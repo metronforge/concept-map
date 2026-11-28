@@ -1,7 +1,9 @@
+import { relationBounds } from "./bounds.js";
 import { normalizeRelations } from "./normalize.js";
 import { longestPaths } from "./paths.js";
 import { solveRelations } from "./solve.js";
 import type { RelationSolution } from "./result.js";
+import type { RelationBound } from "./bounds.js";
 import type { RelationEdge, RelationGraph, RelationSystem } from "./types.js";
 
 export interface RelationVerdict {
@@ -14,6 +16,8 @@ export interface RelationExplanation {
   solution: RelationSolution;
   /** Source order; empty if anchors contradict, ends at the first conflict. */
   verdicts: RelationVerdict[];
+  /** Exact feasible intervals; absent when the judged prefix contradicts. */
+  bounds: RelationBound[] | null;
 }
 
 /** A bound is implied iff an existing path is at least as strong.
@@ -59,5 +63,9 @@ export function explainRelations(system: RelationSystem): RelationExplanation {
     verdicts.push({ id: relation.id, status });
     prior.edges.push(...bounds);
   }
-  return { solution, verdicts };
+  return {
+    solution,
+    verdicts,
+    bounds: solution.status === "contradictory" ? null : relationBounds(graph),
+  };
 }

@@ -1,4 +1,6 @@
 import { expect, it } from "vitest";
+import { checkRelationBoundPaths } from "../../../src/layout/relations/check-witness.js";
+import { normalizeRelations } from "../../../src/layout/relations/normalize.js";
 import { explainRelations } from "../../../src/layout/relations/explain.js";
 import { checkRelations } from "../../../src/layout/relations/check.js";
 import type {
@@ -23,6 +25,26 @@ function system(relations: DifferenceRelation[]): RelationSystem {
     relations,
   };
 }
+
+it("includes checked two-sided bounds in a feasible explanation", () => {
+  const input = system([relation("ab", "a", "b", 2)]);
+  const report = explainRelations(input);
+  expect(
+    report.bounds?.map(({ variable, lower, upper, determined }) => ({
+      variable,
+      lower,
+      upper,
+      determined,
+    })),
+  ).toEqual([
+    { variable: "a", lower: 0, upper: 0, determined: true },
+    { variable: "b", lower: 128, upper: null, determined: false },
+    { variable: "c", lower: null, upper: null, determined: false },
+  ]);
+  expect(
+    checkRelationBoundPaths(normalizeRelations(input), report.bounds!),
+  ).toBe(true);
+});
 
 it("judges transitive bounds in order and closes on the first contradiction", () => {
   const input = system([

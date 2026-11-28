@@ -13,7 +13,9 @@ of moved labels and numbers. Server quality baselines are unchanged.
 Each split file retains one report under its original key. All three browsers
 cover coffee, door and gcd with dagre and ELK. Each browser folder contains
 `coffee-dagre.json`, `coffee-elk.json`, `door-dagre.json`, `door-elk.json`,
-`gcd-dagre.json` and `gcd-elk.json`.
+`gcd-dagre.json` and `gcd-elk.json`. The 390 px Chromium reports use the same
+per-example layout in [`390/chromium/`](390/chromium/); the other two browsers
+still have one file each.
 
 ## Measurement uncertainty
 

@@ -125,15 +125,17 @@ it.each([0, NaN, -0.001])("rejects a zero or off-grid shift: %s", (delta) => {
   expect(checkRelations(freeSystem, claim)).toBe(false);
 });
 
-it("rejects a finite shift of a bounded but nonminimal placement", () => {
+it("accepts a finite shift inside the feasible interval", () => {
   const claim = underdetermined();
   claim.placements[1].position = 2;
   claim.placements[2].position = 4;
-  // Moving b/c down one tick is feasible, but both have a lower bound from a.
+  expect(checkRelations(system, claim)).toBe(true);
+  claim.placements[1].position = 1;
+  claim.placements[2].position = 3;
   expect(checkRelations(system, claim)).toBe(false);
 });
 
-it("accepts an upward shift only when the variable has no upper bound", () => {
+it("accepts an upward shift until it crosses an upper bound", () => {
   const input: RelationSystem = {
     variables: [
       { id: "a", size: 0 },
@@ -158,6 +160,8 @@ it("accepts an upward shift only when the variable has no upper bound", () => {
     kind: "minimum",
     gap: -4,
   });
+  expect(checkRelations(input, claim)).toBe(true);
+  claim.placements[1].position = 4;
   expect(checkRelations(input, claim)).toBe(false);
 });
 

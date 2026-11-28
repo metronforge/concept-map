@@ -76,16 +76,8 @@ export function checkShift(
   if (delta === undefined || delta === 0n || !moving.size || moving.has(0))
     return false;
   if (moving.size !== indices.length) return false;
-  // A downward shift needs no incoming bound; an upward shift needs no
-  // outgoing bound. Either can then continue indefinitely.
-  if (
-    graph.edges.some((edge) =>
-      delta < 0n
-        ? moving.has(edge.to) && !moving.has(edge.from)
-        : moving.has(edge.from) && !moving.has(edge.to),
-    )
-  )
-    return false;
+  // A second feasible placement proves freedom even when a bound limits
+  // how far the group can move.
   return satisfies(
     graph,
     coordinates.map((value, i) => value + (moving.has(i) ? delta : 0n)),

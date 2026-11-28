@@ -114,3 +114,26 @@ error `issues` rather than checking for a classic `ZodError`. `parse` and
 32,108 bytes gzip, and the validation consumer from 27,165 to 11,053 bytes
 gzip. The size limits above record the earlier baseline; current limits live
 in `.size-limit.js`.
+
+## On-demand layout size amendment (2026-11-28)
+
+### Context
+
+Most maps have no `sameRank` or `free` hint. Counting every optional solver and
+router in the ordinary layout download would obscure its cost, while excluding
+them entirely would leave their download sizes unchecked.
+
+### Decision
+
+Keep separate gzip budgets for the static layout entry, on-demand same-rank
+alignment, and on-demand channel routing in `.size-limit.js`. Measure each entry
+with Zod and shared imports included where they are used. The alignment and
+routing entries shipped in [PR #81](https://github.com/metronforge/concept-map/pull/81)
+and [PR #88](https://github.com/metronforge/concept-map/pull/88).
+
+### Consequences
+
+Maps without these hints pay only for the layout entry. Size checks still catch
+growth in the optional downloads. The current limits are 24,810 bytes for the
+layout entry, 29,032 for alignment, and 4,525 for channel routing; future
+changes must measure and explain any increase under the repository size rule.

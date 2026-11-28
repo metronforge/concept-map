@@ -384,3 +384,28 @@ Free arrows and moved boxes can be routed without a WASM download or a new
 runtime dependency. A route that fails its geometry check is reported as a
 routing failure, not as a contradiction in the author's placement constraints.
 The independent quality report still records contacts that routing cannot fix.
+
+## Amendment: load hint stages on demand (2026-11-28)
+
+Status: accepted; implemented in [the same-rank change](https://github.com/metronforge/concept-map/pull/81)
+and [the routing change](https://github.com/metronforge/concept-map/pull/88).
+
+### Context
+
+The shared relation solver and channel router are useful only when a map asks
+for alignment, exact pins, or free arrows. They add a substantial download for
+maps that do not use those hints.
+
+### Decision
+
+Load same-rank alignment for a map with `sameRank` or a required pin, and load
+free-arrow routing for a map with `free`. The free-arrow stage also handles a
+map that combines `free` with alignment. Keep the ordinary placement path for
+maps without those hints. Measure the optional entries separately from the
+static layout entry.
+
+### Consequences
+
+Ordinary maps keep their existing drawing and do not download these stages.
+Hinted maps can use the shared solver and router with either layout engine;
+their extra download sizes remain visible in the size audit.

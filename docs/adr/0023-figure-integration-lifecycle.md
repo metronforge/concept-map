@@ -1,6 +1,9 @@
 # ADR 0023: shared figure markup and explicit element inputs
 
-Status: implemented for review as part of the integration in ADR 0010
+Status: accepted
+
+2026-11-28: Accepted after the shared figure, mount, and custom element shipped
+in [PR #22](https://github.com/metronforge/concept-map/pull/22).
 
 ## Decision
 

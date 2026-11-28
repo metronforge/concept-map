@@ -35,6 +35,7 @@ export function extendLongestPaths(
     predecessors[edge.to] = edge;
     frontier.add(edge.to);
   }
+  if (!frontier.size) return { distances, predecessors, changed: undefined };
   for (let pass = 1; pass < distances.length; pass++) {
     const next = new Set<number>();
     for (const edge of graph.edges) {

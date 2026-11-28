@@ -1,5 +1,6 @@
 import { relationBounds } from "./bounds.js";
 import { normalizeRelations } from "./normalize.js";
+import { trackImplication } from "./implication.js";
 import { extendLongestPaths, longestPaths } from "./paths.js";
 import { solveRelations } from "./solve.js";
 import type { RelationSolution } from "./result.js";
@@ -22,24 +23,13 @@ export interface RelationExplanation {
   bounds: RelationBound[] | null;
 }
 
-/** A bound is implied iff an existing path is at least as strong.
- * Test every directed bound of an equality against the same prior graph.
- * Comparing compact coordinates alone would miss information in slack bounds.
- */
-function implies(graph: RelationGraph, bounds: RelationEdge[]): boolean {
-  return bounds.every((edge) => {
-    const initial = Array<number>(graph.variables.length + 1).fill(-Infinity);
-    initial[edge.from] = 0;
-    return longestPaths(graph, initial).distances[edge.to] >= edge.weight;
-  });
-}
-
 function addRelation(
   prior: RelationGraph,
   paths: ReturnType<typeof longestPaths>,
   bounds: RelationEdge[],
+  implies: ReturnType<typeof trackImplication>,
 ) {
-  const redundant = implies(prior, bounds);
+  const redundant = bounds.every(implies);
   prior.edges.push(...bounds);
   const next = extendLongestPaths(prior, paths, bounds);
   const status: RelationVerdict["status"] =
@@ -63,6 +53,7 @@ export function explainRelations(system: RelationSystem): RelationExplanation {
   };
   let solution = solveRelations({ ...system, relations: [] });
   let paths = longestPaths(prior, Array(graph.variables.length + 1).fill(0));
+  const implies = trackImplication(prior);
   const verdicts: RelationVerdict[] = [];
   for (const [i, relation] of system.relations.entries()) {
     if (solution.status === "contradictory") break;
@@ -70,7 +61,7 @@ export function explainRelations(system: RelationSystem): RelationExplanation {
       (edge) =>
         edge.source.kind === "relation" && edge.source.id === relation.id,
     );
-    const next = addRelation(prior, paths, bounds);
+    const next = addRelation(prior, paths, bounds, implies);
     paths = next.paths;
     if (next.status === "contradicts")
       solution = solveRelations({

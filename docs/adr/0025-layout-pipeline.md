@@ -311,3 +311,25 @@ report proves a defect is removed.
   layouts.
 - The source format gains optional fields only; maps without them lay out as
   before.
+
+## Amendment: sketch pins (2026-11-28)
+
+Status: accepted; implemented in [the pinned-box change](https://github.com/metronforge/concept-map/pull/92).
+
+### Context
+
+The original sketch plan named preferred and required pins but did not define
+their source format or the point on a box that a pin fixes.
+
+### Decision
+
+A source map states a pin in `layout.hints` with `kind: "pin"`, a node id,
+`at: [x, y]`, and optional strength (default `preferred`). `at` names the box
+centre. Preferred pins guide ELK's placement; required pins fix the centre
+exactly after either engine places the map.
+
+### Consequences
+
+Authors can retain hand box positions without supplying resolved geometry.
+The quality report measures distance from the requested centre; a required
+pin may preserve an overlap, which the report shows as a defect.

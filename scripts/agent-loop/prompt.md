@@ -9,8 +9,11 @@ memory of earlier iterations: everything you know is in the repository and in
    numbers down before you change anything.
 3. Choose the single most useful next change toward the goal. Make it small
    enough to finish and verify in this iteration.
-4. Run `npm run verify` and the browser tests the task names. If they fail,
-   fix the cause or revert your change; never leave the branch red.
+4. Run `npm run verify`. Run related browser specs in Chromium only; skip
+   browser tests when the change is unrelated to browser behavior. Before
+   writing DONE, run the full Chromium suite. Run Firefox and WebKit locally
+   only for a browser-specific change. If a required check fails, fix the
+   cause or revert your change; never leave the branch red.
 5. Measure again. If the checks pass and the measure is no worse, keep the
    change in the working tree and write its commit message (Conventional
    Commits, plain words) to {{STATE}}/COMMIT; the loop script commits it after
@@ -27,9 +30,10 @@ Stop conditions, checked at the end of every iteration:
 - A decision belongs to the author (the task says which ones), or the task
   contradicts AGENTS.md, the ADRs or the code: write the question to
   {{STATE}}/STOP and stop.
-- Three iterations in a row without improving the measure (an iteration
-  whose change you kept with a COMMIT counts as an improvement): write what you
-  tried and what you suspect to {{STATE}}/STOP and stop.
+- Three iterations in a row without improving the measure stated in task.md:
+  write what you tried and what you suspect to {{STATE}}/STOP and stop. A
+  commit alone does not count as improvement, and an iteration stopped for a
+  question reserved for the author does not count toward the three.
 
 Never: commit, push, open pull requests, edit files under {{STATE}} other
 than progress.md, COMMIT, DONE, STOP and pr.md, change thresholds or bands of check(),

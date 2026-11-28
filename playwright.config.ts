@@ -1,4 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
+const port = Number(process.env.CONCEPT_MAP_TEST_PORT ?? 4324);
+const baseURL = `http://127.0.0.1:${port}`;
 export default defineConfig({
   testDir: "test/browser",
   fullyParallel: true,
@@ -7,7 +9,7 @@ export default defineConfig({
   workers: 2,
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
-    baseURL: "http://127.0.0.1:4324",
+    baseURL,
     viewport: { width: 1440, height: 1000 },
     trace: "retain-on-failure",
   },
@@ -25,8 +27,8 @@ export default defineConfig({
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
   ],
   webServer: {
-    command: "vite preview --outDir demo-dist --host 127.0.0.1 --port 4324",
-    url: "http://127.0.0.1:4324",
+    command: `vite preview --outDir demo-dist --host 127.0.0.1 --port ${port} --strictPort`,
+    url: baseURL,
     reuseExistingServer: false,
   },
 });

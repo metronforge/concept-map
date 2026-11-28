@@ -19,7 +19,8 @@ for (const { id, map } of JSON.parse(
   const resolved = ResolvedMapSchema.parse(map);
   book[id] = check(resolved, resolved);
 }
-write("book.json", book);
+for (const [id, report] of Object.entries(book))
+  write(`book/${id}.json`, { [id]: report });
 
 const examples = {};
 for (const name of ["coffee", "door", "gcd"]) {

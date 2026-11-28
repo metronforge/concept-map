@@ -1,0 +1,22 @@
+Ran 1.95 tests per mutant on average.
+--------------|------------------|----------|-----------|------------|----------|----------|
+              | % Mutation score |          |           |            |          |          |
+File          |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+--------------|--------|---------|----------|-----------|------------|----------|----------|
+All files     |  85.02 |   87.56 |      689 |        15 |        100 |       24 |        0 |
+ model        |  81.84 |   82.53 |      388 |         4 |         83 |        4 |        0 |
+  flow.ts     |  81.58 |   81.58 |       62 |         0 |         14 |        0 |        0 |
+  frame.ts    |  97.04 |   97.04 |      197 |         0 |          6 |        0 |        0 |
+  labels.ts   |  83.58 |   83.58 |       56 |         0 |         11 |        0 |        0 |
+  path.ts     |  67.00 |   69.79 |       63 |         4 |         29 |        4 |        0 |
+  state.ts    |  30.30 |   30.30 |       10 |         0 |         23 |        0 |        0 |
+ render       |  89.40 |   94.83 |      301 |        11 |         17 |       20 |        0 |
+  concepts.ts | 100.00 |  100.00 |       31 |         0 |          0 |        0 |        0 |
+  inline.ts   |  74.40 |   85.32 |       82 |        11 |         16 |       16 |        0 |
+  panel.ts    |  96.43 |  100.00 |      108 |         0 |          0 |        4 |        0 |
+  svg.ts      |  98.77 |   98.77 |       80 |         0 |          1 |        0 |        0 |
+--------------|--------|---------|----------|-----------|------------|----------|----------|
+23:04:26 (327662) INFO MutationTestReportHelper Final mutation score of 85.02 is greater than or equal to break threshold 0
+23:04:26 (327662) INFO JsonReporter Your report can be found at: file:///workspace/concept-map/reports/mutation/mutation.json
+23:04:26 (327662) INFO HtmlReporter Your report can be found at: file:///workspace/concept-map/reports/mutation/mutation.html
+23:04:26 (327662) INFO MutationTestExecutor Done in 5 minutes and 12 seconds.

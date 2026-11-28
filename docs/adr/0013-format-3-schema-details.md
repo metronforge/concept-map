@@ -1,6 +1,9 @@
 # ADR 0013: format 3 schema details and migration evidence
 
-Status: proposed for task 0.2.0 item 2; author approves by merging this PR.
+Status: accepted
+
+2026-11-28: Marked accepted after the format 3 implementation merged in
+[PR #7](https://github.com/metronforge/concept-map/pull/7).
 
 ## Context
 

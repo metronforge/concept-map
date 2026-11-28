@@ -311,3 +311,101 @@ report proves a defect is removed.
   layouts.
 - The source format gains optional fields only; maps without them lay out as
   before.
+
+## Amendment: sketch pins (2026-11-28)
+
+Status: accepted; implemented in [the pinned-box change](https://github.com/metronforge/concept-map/pull/92).
+
+### Context
+
+The original sketch plan named preferred and required pins but did not define
+their source format or the point on a box that a pin fixes.
+
+### Decision
+
+A source map states a pin in `layout.hints` with `kind: "pin"`, a node id,
+`at: [x, y]`, and optional strength (default `preferred`). `at` names the box
+centre. Preferred pins guide ELK's placement; required pins fix the centre
+exactly after either engine places the map.
+
+### Consequences
+
+Authors can retain hand box positions without supplying resolved geometry.
+The quality report measures distance from the requested centre; a required
+pin may preserve an overlap, which the report shows as a defect.
+
+## Amendment: required pins and derived relations (2026-11-28)
+
+Status: accepted; implemented in [the pinned-box change](https://github.com/metronforge/concept-map/pull/92).
+
+### Context
+
+The first scenario supplies a reading order and the placement engine supplies
+positions and gaps. Those derived preferences can disagree with an author's
+exact position for a box.
+
+### Decision
+
+A required pin fixes the box centre on both axes. Derived engine positions and
+spacing may give way to it. Forward-arrow gaps between two required pins are
+not imposed. A stated required relation that conflicts with a required pin
+still produces a contradiction with a checked witness.
+
+### Consequences
+
+The author's exact position survives automatic placement. The quality report
+still exposes overlaps or awkward routes caused by that position; the solver
+does not silently move the pinned box to hide them.
+
+## Amendment: routing around placed boxes (2026-11-28)
+
+Status: accepted; the [routing experiment](https://github.com/metronforge/concept-map/pull/84)
+led to the [shipped channel router](https://github.com/metronforge/concept-map/pull/88).
+An optional libavoid adapter remains
+[deferred](https://github.com/metronforge/concept-map/issues/107).
+
+### Context
+
+Arrows marked free and arrows whose boxes move after engine placement need
+routes around fixed boxes. The experiment compared a small channel router with
+libavoid on the same boxes and ports. Both met the routing target, but libavoid
+added about 201 kB gzip and LGPL distribution work.
+
+### Decision
+
+Use the dependency-free channel router for these routes. It finds orthogonal
+paths between boxes, spreads parallel paths across shared channels, and checks
+the result before accepting it. Keep libavoid outside the package unless a
+concrete user need justifies a separately installed adapter.
+
+### Consequences
+
+Free arrows and moved boxes can be routed without a WASM download or a new
+runtime dependency. A route that fails its geometry check is reported as a
+routing failure, not as a contradiction in the author's placement constraints.
+The independent quality report still records contacts that routing cannot fix.
+
+## Amendment: load hint stages on demand (2026-11-28)
+
+Status: accepted; implemented in [the same-rank change](https://github.com/metronforge/concept-map/pull/81)
+and [the routing change](https://github.com/metronforge/concept-map/pull/88).
+
+### Context
+
+The shared relation solver and channel router are useful only when a map asks
+for alignment, exact pins, or free arrows. They add a substantial download for
+maps that do not use those hints.
+
+### Decision
+
+Load same-rank alignment for a map with `sameRank` or a required pin, and load
+free-arrow routing for a map with `free`. The free-arrow stage also handles a
+map that combines `free` with alignment. Keep the ordinary placement path for
+maps without those hints. Measure the optional entries separately from the
+static layout entry.
+
+### Consequences
+
+Ordinary maps keep their existing drawing and do not download these stages.
+Hinted maps can use the shared solver and router with either layout engine;
+their extra download sizes remain visible in the size audit.

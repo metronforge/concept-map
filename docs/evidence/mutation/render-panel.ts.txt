@@ -1,0 +1,23 @@
+[NoCoverage] StringLiteral
+src/render/panel.ts:45:402
+-     details += `<div class="refs"><div class="src"><h3>${esc(ui.source)}</h3><ul>${p.sources.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a></li>`).join("")}</ul></div>${p.deeper.length ? `<div><h3>${esc(ui.goDeeper)}</h3><ul>${p.deeper.map((d) => `<li><a href="${esc(d.href)}" target="_blank" rel="noopener">${esc(d.title)}</a></li>`).join("")}</ul></div>` : ""}</div>`;
++     details += `<div class="refs"><div class="src"><h3>${esc(ui.source)}</h3><ul>${p.sources.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a></li>`).join("")}</ul></div>${p.deeper.length ? `<div><h3>${esc(ui.goDeeper)}</h3><ul>${p.deeper.map((d) => `<li><a href="${esc(d.href)}" target="_blank" rel="noopener">${esc(d.title)}</a></li>`).join("")}</ul></div>` : "Stryker was here!"}</div>`;
+
+[NoCoverage] BlockStatement
+src/render/panel.ts:66:3
+-   ) {
+-     const p = parts(map, frame, strings);
+-     return { head: p.lead + p.controls, more: p.details };
+-   }
++   ) {}
+
+[NoCoverage] ObjectLiteral
+src/render/panel.ts:68:10
+-     return { head: p.lead + p.controls, more: p.details };
++     return {};
+
+[NoCoverage] ArithmeticOperator
+src/render/panel.ts:68:18
+-     return { head: p.lead + p.controls, more: p.details };
++     return { head: p.lead - p.controls, more: p.details };
+

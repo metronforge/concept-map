@@ -169,9 +169,8 @@ const example = (name: string) =>
 
 describe("recorded baseline", () => {
   it("matches the hand-drawn book maps", () => {
-    expect(
-      Object.fromEntries(book.map(({ id, map: m }) => [id, check(m, m)])),
-    ).toEqual(recorded("book.json"));
+    for (const { id, map: m } of book)
+      expect({ [id]: check(m, m) }).toEqual(recorded(`book/${id}.json`));
   });
   it("matches the examples laid out by each engine", async () => {
     const reports: Record<string, LayoutReport> = {};

@@ -84,11 +84,22 @@ type with the largest effect on users.
 
 ## Visual acceptance
 
+Browser tests use `CONCEPT_MAP_TEST_PORT` for their Vite preview server and
+Playwright base URL (default `4324`). The agent loop chooses a free port for
+each run, starting at `4324 + issue % 500`, and exports it to the agent.
+
+For each agent-loop iteration, run `npm run verify` and only browser specs
+related to the change in Chromium. A change unrelated to browser behavior
+needs no browser spec in that iteration. Before writing `DONE`, run the full
+Chromium browser suite. Run Firefox and WebKit locally only when a change is
+browser-specific. CI remains the check across all three browsers before a
+pull request is ready to merge.
+
 A change that can alter what a reader sees (rendering, layout, CSS, the
 player, the examples) is accepted on pictures, not only on numbers.
 
-- **Checks on the examples in all three browsers** (Chromium, Firefox,
-  WebKit), in every step of every scenario and in whole-map mode:
+- **Checks on the examples** in every step of every scenario and in whole-map
+  mode, in the browsers required above:
   - no arrow label is crossed by a line, a box or a step number;
   - no step number covers a label or a box;
   - no self-transition loop or label touches another box;

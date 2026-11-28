@@ -1,0 +1,225 @@
+[Survived] ArithmeticOperator
+src/model/state.ts:21:66
+-   const clamp = (n: number, count: number) => Math.max(0, Math.min(count - 1, n));
++   const clamp = (n: number, count: number) => Math.max(0, Math.min(count + 1, n));
+Tests ran:
+    state follows a small independent command model (with seed=-570554871)
+    I1 closed for finite integer go actions (with seed=-1251031714)
+    I1 counterexample: a number action can produce NaN or a fractional index
+
+
+[Survived] ConditionalExpression
+src/model/state.ts:28:5
+-       case "reset":
+-         return { ...initialState };
++       case "reset":
+Tests ran:
+    state follows a small independent command model (with seed=-570554871)
+
+
+[Survived] ObjectLiteral
+src/model/state.ts:29:14
+-         return { ...initialState };
++         return {};
+Tests ran:
+    state follows a small independent command model (with seed=-570554871)
+
+
+[Survived] StringLiteral
+src/model/state.ts:28:10
+-       case "reset":
++       case "":
+Tests ran:
+    state follows a small independent command model (with seed=-570554871)
+    I1 closed for finite integer go actions (with seed=-1251031714)
+    I1 counterexample: a number action can produce NaN or a fractional index
+
+
+[Survived] ConditionalExpression
+src/model/state.ts:30:5
+-       case "mode":
+-         return { ...s, mode: a.mode };
++       case "mode":
+Tests ran:
+    state follows a small independent command model (with seed=-570554871)
+
+
+[Survived] ObjectLiteral
+src/model/state.ts:31:14
+-         return { ...s, mode: a.mode };
++         return {};
+Tests ran:
+    state follows a small independent command model (with seed=-570554871)
+
+
+[Survived] StringLiteral
+src/model/state.ts:30:10
+-       case "mode":
++       case "":
+Tests ran:
+    state follows a small independent command model (with seed=-570554871)
+    I1 closed for finite integer go actions (with seed=-1251031714)
+    I1 counterexample: a number action can produce NaN or a fractional index
+
+
+[Survived] ConditionalExpression
+src/model/state.ts:32:5
+-       case "scenario":
+-         return { ...s, scenario: clamp(a.index, map.scenarios.length), step: 0 };
++       case "scenario":
+Tests ran:
+    state follows a small independent command model (with seed=-570554871)
+
+
+[Survived] ObjectLiteral
+src/model/state.ts:33:14
+-         return { ...s, scenario: clamp(a.index, map.scenarios.length), step: 0 };
++         return {};
+Tests ran:
+    state follows a small independent command model (with seed=-570554871)
+
+
+[Survived] ConditionalExpression
+src/model/state.ts:34:5
+-       case "concept": {
+-         const scenario = clamp(a.scenario, map.scenarios.length);
+-         return {
+-           scenario,
+-           step: clamp(a.step, map.scenarios[scenario].steps.length),
+-           mode: "step",
+-         };
+-       }
++       case "concept":
+Tests ran:
+    state follows a small independent command model (with seed=-570554871)
+
+
+[Survived] StringLiteral
+src/model/state.ts:32:10
+-       case "scenario":
++       case "":
+Tests ran:
+    state follows a small independent command model (with seed=-570554871)
+    I1 closed for finite integer go actions (with seed=-1251031714)
+    I1 counterexample: a number action can produce NaN or a fractional index
+
+
+[Survived] BlockStatement
+src/model/state.ts:34:21
+-       case "concept": {
+-         const scenario = clamp(a.scenario, map.scenarios.length);
+-         return {
+-           scenario,
+-           step: clamp(a.step, map.scenarios[scenario].steps.length),
+-           mode: "step",
+-         };
+-       }
++       case "concept": {}
+Tests ran:
+    state follows a small independent command model (with seed=-570554871)
+
+
+[Survived] StringLiteral
+src/model/state.ts:34:10
+-       case "concept": {
++       case "": {
+Tests ran:
+    state follows a small independent command model (with seed=-570554871)
+    I1 closed for finite integer go actions (with seed=-1251031714)
+    I1 counterexample: a number action can produce NaN or a fractional index
+
+
+[Survived] ObjectLiteral
+src/model/state.ts:36:14
+-         return {
+-           scenario,
+-           step: clamp(a.step, map.scenarios[scenario].steps.length),
+-           mode: "step",
+-         };
++         return {};
+Tests ran:
+    state follows a small independent command model (with seed=-570554871)
+
+
+[Survived] StringLiteral
+src/model/state.ts:39:15
+-           mode: "step",
++           mode: "",
+Tests ran:
+    state follows a small independent command model (with seed=-570554871)
+
+
+[Survived] ObjectLiteral
+src/model/state.ts:43:14
+-         return {
+-           ...s,
+-           step: clamp(
+-             a.type === "go" ? a.step : s.step + (a.type === "next" ? 1 : -1),
+-             map.scenarios[s.scenario].steps.length,
+-           ),
+-         };
++         return {};
+Tests ran:
+    state follows a small independent command model (with seed=-570554871)
+    I1 closed for finite integer go actions (with seed=-1251031714)
+    I1 counterexample: a number action can produce NaN or a fractional index
+
+
+[Survived] ConditionalExpression
+src/model/state.ts:46:11
+-             a.type === "go" ? a.step : s.step + (a.type === "next" ? 1 : -1),
++             true ? a.step : s.step + (a.type === "next" ? 1 : -1),
+Tests ran:
+    state follows a small independent command model (with seed=-570554871)
+    I1 closed for finite integer go actions (with seed=-1251031714)
+    I1 counterexample: a number action can produce NaN or a fractional index
+
+
+[Survived] ArithmeticOperator
+src/model/state.ts:46:38
+-             a.type === "go" ? a.step : s.step + (a.type === "next" ? 1 : -1),
++             a.type === "go" ? a.step : s.step - (a.type === "next" ? 1 : -1),
+Tests ran:
+    state follows a small independent command model (with seed=-570554871)
+
+
+[Survived] ConditionalExpression
+src/model/state.ts:46:48
+-             a.type === "go" ? a.step : s.step + (a.type === "next" ? 1 : -1),
++             a.type === "go" ? a.step : s.step + (true ? 1 : -1),
+Tests ran:
+    state follows a small independent command model (with seed=-570554871)
+
+
+[Survived] ConditionalExpression
+src/model/state.ts:46:48
+-             a.type === "go" ? a.step : s.step + (a.type === "next" ? 1 : -1),
++             a.type === "go" ? a.step : s.step + (false ? 1 : -1),
+Tests ran:
+    state follows a small independent command model (with seed=-570554871)
+
+
+[Survived] EqualityOperator
+src/model/state.ts:46:48
+-             a.type === "go" ? a.step : s.step + (a.type === "next" ? 1 : -1),
++             a.type === "go" ? a.step : s.step + (a.type !== "next" ? 1 : -1),
+Tests ran:
+    state follows a small independent command model (with seed=-570554871)
+
+
+[Survived] StringLiteral
+src/model/state.ts:46:59
+-             a.type === "go" ? a.step : s.step + (a.type === "next" ? 1 : -1),
++             a.type === "go" ? a.step : s.step + (a.type === "" ? 1 : -1),
+Tests ran:
+    state follows a small independent command model (with seed=-570554871)
+
+
+[Survived] UnaryOperator
+src/model/state.ts:46:72
+-             a.type === "go" ? a.step : s.step + (a.type === "next" ? 1 : -1),
++             a.type === "go" ? a.step : s.step + (a.type === "next" ? 1 : +1),
+Tests ran:
+    state follows a small independent command model (with seed=-570554871)
+
+

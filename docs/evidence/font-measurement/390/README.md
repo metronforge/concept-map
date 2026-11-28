@@ -1,5 +1,26 @@
 # Reports at 390 px
 
+Chromium reports are split by example and engine in [`chromium/`](chromium/):
+[`coffee-dagre.json`](chromium/coffee-dagre.json),
+[`coffee-elk.json`](chromium/coffee-elk.json),
+[`door-dagre.json`](chromium/door-dagre.json),
+[`door-elk.json`](chromium/door-elk.json),
+[`gcd-dagre.json`](chromium/gcd-dagre.json) and
+[`gcd-elk.json`](chromium/gcd-elk.json). Firefox reports use the same six-file layout in [`firefox/`](firefox/):
+[`coffee-dagre.json`](firefox/coffee-dagre.json),
+[`coffee-elk.json`](firefox/coffee-elk.json),
+[`door-dagre.json`](firefox/door-dagre.json),
+[`door-elk.json`](firefox/door-elk.json),
+[`gcd-dagre.json`](firefox/gcd-dagre.json) and
+[`gcd-elk.json`](firefox/gcd-elk.json). WebKit reports use the same six-file layout in [`webkit/`](webkit/):
+[`coffee-dagre.json`](webkit/coffee-dagre.json),
+[`coffee-elk.json`](webkit/coffee-elk.json),
+[`door-dagre.json`](webkit/door-dagre.json),
+[`door-elk.json`](webkit/door-elk.json),
+[`gcd-dagre.json`](webkit/gcd-dagre.json) and
+[`gcd-elk.json`](webkit/gcd-elk.json). Each split file retains one report under its original key.
+Reproduce these reports with the command in the [parent README](../README.md).
+
 All three browsers have the same hard-defect identities. The maps shrink to
 the host width, while the font floor keeps arrow text readable. This makes
 text larger in map units than the server estimate; some labels also wrap.

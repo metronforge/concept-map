@@ -1,0 +1,93 @@
+{
+  "coffee dagre": {
+    "viewport": 1280,
+    "report": {
+      "hard": 1,
+      "constraints": [],
+      "crossings": {
+        "count": 1,
+        "pairs": [["ready", "offer"]]
+      },
+      "labels": {
+        "labels": [],
+        "lines": [
+          {
+            "a": "label:offer",
+            "b": "line:offer",
+            "band": "defect",
+            "gap": -2.313,
+            "uncertainty": 0.016
+          }
+        ],
+        "boxes": []
+      },
+      "steps": {
+        "labels": [],
+        "boxes": [],
+        "steps": []
+      },
+      "lines": {
+        "boxes": []
+      },
+      "reading": {
+        "edges": 3,
+        "forward": 2,
+        "share": 0.667
+      },
+      "text": {
+        "width": 50.4,
+        "height": 18.3
+      }
+    },
+    "measurement": {
+      "name": "dom",
+      "labels": {
+        "order": {
+          "width": 31.609375,
+          "height": 12.59375,
+          "ascent": 10.296875,
+          "uncertainty": 0.1640625,
+          "padding": 2
+        },
+        "ticket": {
+          "width": 69.546875,
+          "height": 12.59375,
+          "ascent": 10.296875,
+          "uncertainty": 0.1640625,
+          "padding": 2
+        },
+        "ready": {
+          "width": 75.859375,
+          "height": 12.59375,
+          "ascent": 10.296875,
+          "uncertainty": 0.1640625,
+          "padding": 2
+        },
+        "empty": {
+          "width": 69.546875,
+          "height": 12.59375,
+          "ascent": 10.296875,
+          "uncertainty": 0.1640625,
+          "padding": 2.661865234375
+        },
+        "offer": {
+          "width": 94.828125,
+          "height": 12.59375,
+          "ascent": 10.296875,
+          "uncertainty": 0.1640625,
+          "padding": 2
+        }
+      }
+    },
+    "defects": ["a line crosses an arrow label: label:offer and line:offer"],
+    "serverHard": 1,
+    "moved": [
+      "label:order",
+      "label:ticket",
+      "label:ready",
+      "label:empty",
+      "label:offer"
+    ],
+    "extraDefects": []
+  }
+}

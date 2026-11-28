@@ -4,9 +4,10 @@
 for the 23 hand-drawn book maps and for the three examples laid out by dagre
 and by ELK, so later layout work can be measured against it.
 
-- [`book.json`](book.json) and [`examples.json`](examples.json): full reports,
-  including tight contacts. `test/unit/report/check.test.ts` fails when a
-  report changes, so a change to the drawings or to the check shows up here.
+- [`book/`](book/README.md) holds one report per hand-drawn map;
+  [`examples.json`](examples.json) holds the six example reports. Both include
+  tight contacts. `test/unit/report/check.test.ts` fails when a report changes,
+  so a change to the drawings or to the check shows up here.
 - Regenerate: `npm run build && node scripts/quality-baseline.mjs`.
 
 ## How to read the table

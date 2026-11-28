@@ -1,0 +1,173 @@
+{
+  "gcd elk": {
+    "viewport": 390,
+    "report": {
+      "hard": 6,
+      "constraints": [],
+      "crossings": {
+        "count": 0,
+        "pairs": []
+      },
+      "labels": {
+        "labels": [],
+        "lines": [
+          {
+            "a": "label:input",
+            "b": "line:input",
+            "band": "tight",
+            "gap": 0.068,
+            "uncertainty": 0.017
+          },
+          {
+            "a": "label:no",
+            "b": "line:no",
+            "band": "tight",
+            "gap": 0.142,
+            "uncertainty": 0.017
+          },
+          {
+            "a": "label:assign",
+            "b": "line:assign",
+            "band": "tight",
+            "gap": 0.139,
+            "uncertainty": 0.017
+          },
+          {
+            "a": "label:loop",
+            "b": "line:loop",
+            "band": "tight",
+            "gap": 0.044,
+            "uncertainty": 0.017
+          },
+          {
+            "a": "label:yes",
+            "b": "line:yes",
+            "band": "tight",
+            "gap": 0.117,
+            "uncertainty": 0.017
+          }
+        ],
+        "boxes": []
+      },
+      "steps": {
+        "labels": [
+          {
+            "a": "label:input",
+            "b": "step:input",
+            "band": "tight",
+            "gap": 0.266,
+            "uncertainty": 0.017
+          }
+        ],
+        "boxes": [],
+        "steps": [
+          {
+            "a": "step:loop",
+            "b": "repeat:0:turn-1",
+            "band": "defect",
+            "gap": -1.524
+          },
+          {
+            "a": "step:loop",
+            "b": "repeat:0:turn-2",
+            "band": "defect",
+            "gap": -1.524
+          },
+          {
+            "a": "step:loop",
+            "b": "repeat:0:turn-3",
+            "band": "defect",
+            "gap": -1.524
+          },
+          {
+            "a": "repeat:0:turn-1",
+            "b": "repeat:0:turn-2",
+            "band": "defect",
+            "gap": -1.524
+          },
+          {
+            "a": "repeat:0:turn-1",
+            "b": "repeat:0:turn-3",
+            "band": "defect",
+            "gap": -1.524
+          },
+          {
+            "a": "repeat:0:turn-2",
+            "b": "repeat:0:turn-3",
+            "band": "defect",
+            "gap": -1.524
+          }
+        ]
+      },
+      "lines": {
+        "boxes": []
+      },
+      "reading": {
+        "edges": 5,
+        "forward": 4,
+        "share": 0.8
+      },
+      "text": {
+        "width": 29.9,
+        "height": 56.93
+      }
+    },
+    "measurement": {
+      "name": "dom",
+      "labels": {
+        "input": {
+          "width": 34.16667175292969,
+          "height": 13.616668701171875,
+          "ascent": 10.816665649414062,
+          "uncertainty": 0.177246875,
+          "padding": 2
+        },
+        "no": {
+          "width": 13.666671752929688,
+          "height": 13.616668701171875,
+          "ascent": 10.816665649414062,
+          "uncertainty": 0.177246875,
+          "padding": 2.183328247070312
+        },
+        "assign": {
+          "width": 41,
+          "height": 13.616668701171875,
+          "ascent": 10.816665649414062,
+          "uncertainty": 0.177246875,
+          "padding": 2.1999969482421875
+        },
+        "loop": {
+          "width": 41,
+          "height": 13.616668701171875,
+          "ascent": 10.816665649414062,
+          "uncertainty": 0.177246875,
+          "padding": 2.1999969482421875
+        },
+        "yes": {
+          "width": 20.5,
+          "height": 13.616668701171875,
+          "ascent": 10.816665649414062,
+          "uncertainty": 0.177246875,
+          "padding": 2
+        }
+      }
+    },
+    "defects": [
+      "step numbers overlap: step:loop and repeat:0:turn-1",
+      "step numbers overlap: step:loop and repeat:0:turn-2",
+      "step numbers overlap: step:loop and repeat:0:turn-3",
+      "step numbers overlap: repeat:0:turn-1 and repeat:0:turn-2",
+      "step numbers overlap: repeat:0:turn-1 and repeat:0:turn-3",
+      "step numbers overlap: repeat:0:turn-2 and repeat:0:turn-3"
+    ],
+    "serverHard": 6,
+    "moved": [
+      "label:input",
+      "label:no",
+      "label:assign",
+      "label:loop",
+      "label:yes"
+    ],
+    "extraDefects": []
+  }
+}

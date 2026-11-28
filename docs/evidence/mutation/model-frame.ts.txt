@@ -1,0 +1,66 @@
+[Survived] ArithmeticOperator
+src/model/frame.ts:50:22
+-     const upto = all ? steps.length - 1 : state.step;
++     const upto = all ? steps.length + 1 : state.step;
+Tests ran:
+    derive preserves revealed sets, current and panel rules (with seed=187246103)
+    edge badge partitions > edge badges disabled in step but enabled in all
+    edge badge partitions > repeat replaces current edge badge, all shows both
+  and 4 more tests!
+
+
+[Survived] ArrayDeclaration
+src/model/frame.ts:59:33
+-     const current = new Set(all ? [] : steps[state.step].current);
++     const current = new Set(all ? ["Stryker was here"] : steps[state.step].current);
+Tests ran:
+    derive preserves revealed sets, current and panel rules (with seed=187246103)
+    edge badge partitions > edge badges disabled in step but enabled in all
+    edge badge partitions > repeat replaces current edge badge, all shows both
+  and 4 more tests!
+
+
+[Survived] ArrayDeclaration
+src/model/frame.ts:60:38
+-     const currentEdges = new Set(all ? [] : steps[state.step].edges);
++     const currentEdges = new Set(all ? ["Stryker was here"] : steps[state.step].edges);
+Tests ran:
+    derive preserves revealed sets, current and panel rules (with seed=187246103)
+    edge badge partitions > edge badges disabled in step but enabled in all
+    edge badge partitions > repeat replaces current edge badge, all shows both
+  and 4 more tests!
+
+
+[Survived] ArrayDeclaration
+src/model/frame.ts:86:36
+-     const repeat = s.repeatBadges ?? [];
++     const repeat = s.repeatBadges ?? ["Stryker was here"];
+Tests ran:
+    derive preserves revealed sets, current and panel rules (with seed=187246103)
+    a first revealing step implies the edge is revealed (with seed=678177055)
+    derive invariants hold exhaustively for every published map
+  and 3 more tests!
+
+
+[Survived] ArrayDeclaration
+src/model/frame.ts:90:57
+-       if (edge.label) edgeLabels[id] = { revealed, lines: [edge.label.text] };
++       if (edge.label) edgeLabels[id] = { revealed, lines: [] };
+Tests ran:
+    derive preserves revealed sets, current and panel rules (with seed=187246103)
+    a first revealing step implies the edge is revealed (with seed=678177055)
+    derive invariants hold exhaustively for every published map
+  and 4 more tests!
+
+
+[Survived] OptionalChaining
+src/model/frame.ts:111:44
+-       if ((!all && index !== state.step) || !steps[index]?.edges.includes(b.edge))
++       if ((!all && index !== state.step) || !steps[index].edges.includes(b.edge))
+Tests ran:
+    derive preserves revealed sets, current and panel rules (with seed=187246103)
+    edge badge partitions > repeat replaces current edge badge, all shows both
+    a first revealing step implies the edge is revealed (with seed=678177055)
+  and 6 more tests!
+
+

@@ -26,10 +26,15 @@ read-only, so it leaves its change in the tree with a message in `COMMIT`, and
 the script commits after the iteration (the commit-msg hook still checks the
 message). When it
 writes `DONE`, the script pushes the branch (the pre-push hook runs the full
-checks) and opens a draft pull request. When it writes `STOP`, the script
+checks) and opens a draft pull request, or updates the body of an existing
+pull request for that branch. When it writes `STOP`, the script
 prints the question and exits with status 2; answer in `.loop/<n>/task.md` or
 on the issue, delete `STOP` and run the script again: it continues the same
 branch and keeps `progress.md`.
+
+Each run exports `CONCEPT_MAP_TEST_PORT` for Playwright and its Vite preview
+server. It tries `4324 + issue % 500`, then increments until a port is free.
+Outside the loop, browser tests use port `4324` unless you set the variable.
 
 Only tasks with a measurable goal fit a loop. Each issue for a loop names the
 goal, the commands that measure it, and the decisions that stay with the

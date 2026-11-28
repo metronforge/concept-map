@@ -1,0 +1,163 @@
+{
+  "coffee elk": {
+    "viewport": 390,
+    "report": {
+      "hard": 6,
+      "constraints": [],
+      "crossings": {
+        "count": 0,
+        "pairs": []
+      },
+      "labels": {
+        "labels": [
+          {
+            "a": "label:order",
+            "b": "label:offer",
+            "band": "tight",
+            "gap": 0.154,
+            "uncertainty": 0.072
+          }
+        ],
+        "lines": [
+          {
+            "a": "label:order",
+            "b": "line:order",
+            "band": "defect",
+            "gap": -0.494,
+            "uncertainty": 0.036
+          },
+          {
+            "a": "label:ticket",
+            "b": "line:ticket",
+            "band": "defect",
+            "gap": -0.494,
+            "uncertainty": 0.036
+          },
+          {
+            "a": "label:ready",
+            "b": "line:ready",
+            "band": "defect",
+            "gap": -0.494,
+            "uncertainty": 0.036
+          },
+          {
+            "a": "label:empty",
+            "b": "line:empty",
+            "band": "defect",
+            "gap": -0.494,
+            "uncertainty": 0.036
+          },
+          {
+            "a": "label:offer",
+            "b": "line:empty",
+            "band": "defect",
+            "gap": -2.037,
+            "uncertainty": 0.036
+          },
+          {
+            "a": "label:offer",
+            "b": "line:offer",
+            "band": "defect",
+            "gap": -0.494,
+            "uncertainty": 0.036
+          }
+        ],
+        "boxes": [
+          {
+            "a": "label:offer",
+            "b": "node:cashier",
+            "band": "tight",
+            "gap": 0.217,
+            "uncertainty": 0.036
+          }
+        ]
+      },
+      "steps": {
+        "labels": [],
+        "boxes": [],
+        "steps": []
+      },
+      "lines": {
+        "boxes": []
+      },
+      "reading": {
+        "edges": 3,
+        "forward": 2,
+        "share": 0.667
+      },
+      "text": {
+        "width": 63.64,
+        "height": 15.64
+      }
+    },
+    "measurement": {
+      "name": "dom",
+      "labels": {
+        "order": {
+          "width": 72.75,
+          "height": 28.98333740234375,
+          "ascent": 23,
+          "uncertainty": 0.3774421875,
+          "padding": 2
+        },
+        "ticket": {
+          "width": 160.0500030517578,
+          "height": 28.98333740234375,
+          "ascent": 23,
+          "uncertainty": 0.3774421875,
+          "padding": 2
+        },
+        "ready": {
+          "width": 174.60000610351562,
+          "height": 28.98333740234375,
+          "ascent": 23,
+          "uncertainty": 0.3774421875,
+          "padding": 2
+        },
+        "empty": {
+          "width": 160.0500030517578,
+          "height": 28.98333740234375,
+          "ascent": 23,
+          "uncertainty": 0.3774421875,
+          "padding": 2.9499969482421875
+        },
+        "offer": {
+          "width": 218.25,
+          "height": 28.98333740234375,
+          "ascent": 23,
+          "uncertainty": 0.3774421875,
+          "padding": 2
+        }
+      }
+    },
+    "defects": [
+      "a line crosses an arrow label: label:order and line:order",
+      "a line crosses an arrow label: label:ticket and line:ticket",
+      "a line crosses an arrow label: label:ready and line:ready",
+      "a line crosses an arrow label: label:empty and line:empty",
+      "a line crosses an arrow label: label:offer and line:empty",
+      "a line crosses an arrow label: label:offer and line:offer"
+    ],
+    "serverHard": 0,
+    "moved": [
+      "label:order",
+      "step:order",
+      "label:ticket",
+      "step:ticket",
+      "label:ready",
+      "step:ready",
+      "label:empty",
+      "step:empty",
+      "label:offer",
+      "step:offer"
+    ],
+    "extraDefects": [
+      "a line crosses an arrow label: label:order and line:order",
+      "a line crosses an arrow label: label:ticket and line:ticket",
+      "a line crosses an arrow label: label:ready and line:ready",
+      "a line crosses an arrow label: label:empty and line:empty",
+      "a line crosses an arrow label: label:offer and line:empty",
+      "a line crosses an arrow label: label:offer and line:offer"
+    ]
+  }
+}

@@ -18,8 +18,11 @@ All three passed. The module and CSS use
 `https://esm.sh/@metronforge/concept-map@0.2.0/element` and
 `https://esm.sh/@metronforge/concept-map@0.2.0/css`. The CSS entry resolves to
 `/css/concept-map.css`; the element loads its dagre adapter and engine from the
-CDN when resolving the source map. `network.json` records responses, selected
-assets and final player state. There were no failed requests or page errors.
+CDN when resolving the source map. [`coffee-network.json`](coffee-network.json),
+[`door-network.json`](door-network.json) and [`gcd-network.json`](gcd-network.json)
+each record one example's responses, selected assets and final player state.
+There were no failed requests or page errors. To reproduce these reports,
+repeat the browser steps above against the published 0.2.0 assets.
 
 The server-rendering snippet in the root README was also run against the three
 example JSON files after `npm run build`. Each call returned figure markup with

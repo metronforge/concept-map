@@ -31,7 +31,9 @@ function addRelation(
   implies: ReturnType<typeof trackImplication>,
 ) {
   const redundant = bounds.every(implies);
-  prior.edges.push(...bounds);
+  // An implied bound cannot improve any path, so later prefixes need not
+  // revisit it. The full graph still supplies source-backed interval proofs.
+  if (!redundant) prior.edges.push(...bounds);
   const next = redundant ? paths : extendLongestPaths(prior, paths, bounds);
   const status: RelationVerdict["status"] =
     next.changed !== undefined

@@ -30,6 +30,11 @@ export CONCEPT_MAP_TEST_PORT=$port
 echo "Browser test port: $CONCEPT_MAP_TEST_PORT"
 
 mkdir -p "$state"
+if [[ -n $(git status --porcelain) ]]; then
+  stash_name="agent-loop issue $issue startup $(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+  git stash push -u -m "$stash_name" >>"$state/agent.log" 2>&1
+  echo "Stashed startup changes: $(git stash list -1 --format='%gd %s')" | tee -a "$state/agent.log"
+fi
 gh issue view "$issue" --json title,body \
   --jq '"# " + .title + "\n\n" + .body' > "$state/task.md"
 touch "$state/progress.md"

@@ -1,0 +1,10 @@
+[Survived] ConditionalExpression
+src/render/svg.ts:47:9
+-       if (!n) continue;
++       if (false) continue;
+Tests ran:
+    all renderer outputs equal the frozen pre-extraction book oracle
+    SVG attributes, labels and panel plain text escape untrusted strings (with seed=699531239)
+    SVG starts with initial frame classes, stable group order and permanent callouts
+
+

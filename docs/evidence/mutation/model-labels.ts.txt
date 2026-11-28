@@ -1,0 +1,88 @@
+[Survived] ConditionalExpression
+src/model/labels.ts:11:5
+-       main.y >= y &&
++       true &&
+Tests ran:
+    label fitting restores baselines and wraps words exactly
+
+
+[Survived] EqualityOperator
+src/model/labels.ts:11:5
+-       main.y >= y &&
++       main.y > y &&
+Tests ran:
+    label fitting restores baselines and wraps words exactly
+
+
+[Survived] EqualityOperator
+src/model/labels.ts:12:5
+-       main.y + main.height <= tag.y &&
++       main.y + main.height < tag.y &&
+Tests ran:
+    label fitting restores baselines and wraps words exactly
+
+
+[Survived] ConditionalExpression
+src/model/labels.ts:13:5
+-       tag.y + tag.height <= y + h
++       true
+Tests ran:
+    label fitting restores baselines and wraps words exactly
+
+
+[Survived] EqualityOperator
+src/model/labels.ts:13:5
+-       tag.y + tag.height <= y + h
++       tag.y + tag.height < y + h
+Tests ran:
+    label fitting restores baselines and wraps words exactly
+
+
+[Survived] ArithmeticOperator
+src/model/labels.ts:13:5
+-       tag.y + tag.height <= y + h
++       tag.y - tag.height <= y + h
+Tests ran:
+    label fitting restores baselines and wraps words exactly
+
+
+[Survived] ArithmeticOperator
+src/model/labels.ts:17:20
+-     const top = y + (h - main.height - gap - tag.height) / 2;
++     const top = y + (h - main.height + gap - tag.height) / 2;
+Tests ran:
+    label fitting restores baselines and wraps words exactly
+
+
+[Survived] ArithmeticOperator
+src/model/labels.ts:20:10
+-       tag: baseline.tag + top + main.height + gap - tag.y,
++       tag: baseline.tag + top + main.height - gap - tag.y,
+Tests ran:
+    label fitting restores baselines and wraps words exactly
+
+
+[Survived] EqualityOperator
+src/model/labels.ts:30:7
+-     if (measuredWidth <= viewBoxWidth - x - 6 || !text.includes(" ")) return null;
++     if (measuredWidth < viewBoxWidth - x - 6 || !text.includes(" ")) return null;
+Tests ran:
+    label fitting restores baselines and wraps words exactly
+
+
+[Survived] ArithmeticOperator
+src/model/labels.ts:30:24
+-     if (measuredWidth <= viewBoxWidth - x - 6 || !text.includes(" ")) return null;
++     if (measuredWidth <= viewBoxWidth - x + 6 || !text.includes(" ")) return null;
+Tests ran:
+    label fitting restores baselines and wraps words exactly
+
+
+[Survived] StringLiteral
+src/model/labels.ts:30:63
+-     if (measuredWidth <= viewBoxWidth - x - 6 || !text.includes(" ")) return null;
++     if (measuredWidth <= viewBoxWidth - x - 6 || !text.includes("")) return null;
+Tests ran:
+    label fitting restores baselines and wraps words exactly
+
+

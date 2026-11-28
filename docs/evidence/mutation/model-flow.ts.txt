@@ -1,0 +1,148 @@
+[Survived] ArrayDeclaration
+src/model/flow.ts:32:22
+-       flow = s.flow ?? [];
++       flow = s.flow ?? ["Stryker was here"];
+Tests ran:
+    flow plans and reduced routes retain authored hop order, steps and logs (with seed=1425268251)
+    I6 adapter-validated hop references exist and reducedFlow computes a final result (with seed=-2030515357)
+
+
+[Survived] EqualityOperator
+src/model/flow.ts:43:9
+-       if (distance < 2) return;
++       if (distance <= 2) return;
+Tests ran:
+    flow lengths change travel duration, never hops, logs, pauses or jumps (with seed=-921984550)
+    flow timings, initial pause, reverse path and failed dwell
+    jump duration follows center-to-path distance and its minimum (with seed=-1659246248)
+  and 7 more tests!
+
+
+[Survived] ArithmeticOperator
+src/model/flow.ts:46:31
+-         duration: Math.max(120, distance / 0.28),
++         duration: Math.max(120, distance * 0.28),
+Tests ran:
+    flow lengths change travel duration, never hops, logs, pauses or jumps (with seed=-921984550)
+    flow timings, initial pause, reverse path and failed dwell
+    jump duration follows center-to-path distance and its minimum (with seed=-1659246248)
+  and 6 more tests!
+
+
+[Survived] ArithmeticOperator
+src/model/flow.ts:60:33
+-           duration: Math.max(220, geo.length(h.edge) / 0.28),
++           duration: Math.max(220, geo.length(h.edge) * 0.28),
+Tests ran:
+    flow lengths change travel duration, never hops, logs, pauses or jumps (with seed=-921984550)
+    flow timings, initial pause, reverse path and failed dwell
+    jump duration follows center-to-path distance and its minimum (with seed=-1659246248)
+  and 7 more tests!
+
+
+[Survived] CallExpression
+src/model/flow.ts:67:12
+-       } else jump(center(h.node));
++       } else ;
+Tests ran:
+    flow lengths change travel duration, never hops, logs, pauses or jumps (with seed=-921984550)
+    flow timings, initial pause, reverse path and failed dwell
+    jump duration follows center-to-path distance and its minimum (with seed=-1659246248)
+  and 6 more tests!
+
+
+[Survived] ArrowFunction
+src/model/flow.ts:71:31
+-         step: s.steps.findIndex((t) => t.id === h.step),
++         step: s.steps.findIndex(() => undefined),
+Tests ran:
+    flow lengths change travel duration, never hops, logs, pauses or jumps (with seed=-921984550)
+    flow timings, initial pause, reverse path and failed dwell
+    jump duration follows center-to-path distance and its minimum (with seed=-1659246248)
+  and 7 more tests!
+
+
+[Survived] ConditionalExpression
+src/model/flow.ts:71:38
+-         step: s.steps.findIndex((t) => t.id === h.step),
++         step: s.steps.findIndex((t) => true),
+Tests ran:
+    flow lengths change travel duration, never hops, logs, pauses or jumps (with seed=-921984550)
+    flow timings, initial pause, reverse path and failed dwell
+    jump duration follows center-to-path distance and its minimum (with seed=-1659246248)
+  and 7 more tests!
+
+
+[Survived] ConditionalExpression
+src/model/flow.ts:71:38
+-         step: s.steps.findIndex((t) => t.id === h.step),
++         step: s.steps.findIndex((t) => false),
+Tests ran:
+    flow lengths change travel duration, never hops, logs, pauses or jumps (with seed=-921984550)
+    flow timings, initial pause, reverse path and failed dwell
+    jump duration follows center-to-path distance and its minimum (with seed=-1659246248)
+  and 7 more tests!
+
+
+[Survived] EqualityOperator
+src/model/flow.ts:71:38
+-         step: s.steps.findIndex((t) => t.id === h.step),
++         step: s.steps.findIndex((t) => t.id !== h.step),
+Tests ran:
+    flow lengths change travel duration, never hops, logs, pauses or jumps (with seed=-921984550)
+    flow timings, initial pause, reverse path and failed dwell
+    jump duration follows center-to-path distance and its minimum (with seed=-1659246248)
+  and 7 more tests!
+
+
+[Survived] BooleanLiteral
+src/model/flow.ts:74:13
+-         fail: !!h.fail,
++         fail: !h.fail,
+Tests ran:
+    flow lengths change travel duration, never hops, logs, pauses or jumps (with seed=-921984550)
+    flow timings, initial pause, reverse path and failed dwell
+    jump duration follows center-to-path distance and its minimum (with seed=-1659246248)
+  and 7 more tests!
+
+
+[Survived] BooleanLiteral
+src/model/flow.ts:74:14
+-         fail: !!h.fail,
++         fail: !h.fail,
+Tests ran:
+    flow lengths change travel duration, never hops, logs, pauses or jumps (with seed=-921984550)
+    flow timings, initial pause, reverse path and failed dwell
+    jump duration follows center-to-path distance and its minimum (with seed=-1659246248)
+  and 7 more tests!
+
+
+[Survived] MethodExpression
+src/model/flow.ts:89:13
+-         kind: text.startsWith("Error") ? ("err" as const) : ("new" as const),
++         kind: text.endsWith("Error") ? ("err" as const) : ("new" as const),
+Tests ran:
+    reduced flow preserves failure-without-visit and empty-log ageing
+    flow plans and reduced routes retain authored hop order, steps and logs (with seed=1425268251)
+    I6 adapter-validated hop references exist and reducedFlow computes a final result (with seed=-2030515357)
+
+
+[Survived] StringLiteral
+src/model/flow.ts:89:29
+-         kind: text.startsWith("Error") ? ("err" as const) : ("new" as const),
++         kind: text.startsWith("") ? ("err" as const) : ("new" as const),
+Tests ran:
+    reduced flow preserves failure-without-visit and empty-log ageing
+    flow plans and reduced routes retain authored hop order, steps and logs (with seed=1425268251)
+    I6 adapter-validated hop references exist and reducedFlow computes a final result (with seed=-2030515357)
+
+
+[Survived] ArrayDeclaration
+src/model/flow.ts:109:29
+-     for (const h of s.flow ?? []) {
++     for (const h of s.flow ?? ["Stryker was here"]) {
+Tests ran:
+    flow plans and reduced routes retain authored hop order, steps and logs (with seed=1425268251)
+    I6 adapter-validated hop references exist and reducedFlow computes a final result (with seed=-2030515357)
+
+

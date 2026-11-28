@@ -333,3 +333,26 @@ exactly after either engine places the map.
 Authors can retain hand box positions without supplying resolved geometry.
 The quality report measures distance from the requested centre; a required
 pin may preserve an overlap, which the report shows as a defect.
+
+## Amendment: required pins and derived relations (2026-11-28)
+
+Status: accepted; implemented in [the pinned-box change](https://github.com/metronforge/concept-map/pull/92).
+
+### Context
+
+The first scenario supplies a reading order and the placement engine supplies
+positions and gaps. Those derived preferences can disagree with an author's
+exact position for a box.
+
+### Decision
+
+A required pin fixes the box centre on both axes. Derived engine positions and
+spacing may give way to it. Forward-arrow gaps between two required pins are
+not imposed. A stated required relation that conflicts with a required pin
+still produces a contradiction with a checked witness.
+
+### Consequences
+
+The author's exact position survives automatic placement. The quality report
+still exposes overlaps or awkward routes caused by that position; the solver
+does not silently move the pinned box to hide them.

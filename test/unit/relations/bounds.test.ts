@@ -1,0 +1,25 @@
+import { expect, it } from "vitest";
+import { relationBounds } from "../../../src/layout/relations/bounds.js";
+import { normalizeRelations } from "../../../src/layout/relations/normalize.js";
+
+it("finds finite and unbounded ends of each feasible interval", () => {
+  const graph = normalizeRelations({
+    variables: ["a", "b", "c", "d", "e"].map((id) => ({ id, size: 0 })),
+    anchors: [
+      { id: "start", variable: "a", position: 0 },
+      { id: "end", variable: "c", position: 5 },
+    ],
+    relations: [
+      { id: "ab", from: "a", to: "b", kind: "minimum", gap: 2 },
+      { id: "bc", from: "b", to: "c", kind: "minimum", gap: 0 },
+      { id: "ae", from: "a", to: "e", kind: "minimum", gap: 3 },
+    ],
+  });
+  expect(relationBounds(graph)).toEqual([
+    { variable: "a", lower: 0, upper: 0 },
+    { variable: "b", lower: 128, upper: 320 },
+    { variable: "c", lower: 320, upper: 320 },
+    { variable: "d", lower: null, upper: null },
+    { variable: "e", lower: 192, upper: null },
+  ]);
+});

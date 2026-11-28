@@ -1,11 +1,22 @@
 # Text measured in the player
 
 These reports use the package stylesheet and default page fonts at 1280 px and
-390 px viewports. The 390 px reports are in the `390/` directory. They come from `check(source, player.map, { measureLabel:
+390 px viewports. The 1280 px Chromium reports are split by example and engine
+in [`1280/chromium/`](1280/chromium/). The other 1280 px reports are
+[`firefox.json`](firefox.json) and [`webkit.json`](webkit.json). The 390 px
+reports are in the [`390/`](390/) directory. They come from `check(source, player.map, { measureLabel:
 domMeasurer(player.root) })` after fonts load. The test visits every scenario,
 step and whole-map view and checks that the SVG uses the map's label and
 number positions, and that the SVG fits its host. The JSON contains full reports, measurements and the ids
 of moved labels and numbers. Server quality baselines are unchanged.
+
+The split Chromium files each retain one report under its original key:
+[`coffee-dagre`](1280/chromium/coffee-dagre.json),
+[`coffee-elk`](1280/chromium/coffee-elk.json),
+[`door-dagre`](1280/chromium/door-dagre.json),
+[`door-elk`](1280/chromium/door-elk.json),
+[`gcd-dagre`](1280/chromium/gcd-dagre.json), and
+[`gcd-elk`](1280/chromium/gcd-elk.json).
 
 ## Measurement uncertainty
 

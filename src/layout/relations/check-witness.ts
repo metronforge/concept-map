@@ -73,12 +73,18 @@ export function checkShift(
     (id) => graph.variables.indexOf(id) + 1,
   );
   const moving = new Set(indices);
-  if (delta === undefined || delta >= 0n || !moving.size || moving.has(0))
+  if (delta === undefined || delta === 0n || !moving.size || moving.has(0))
     return false;
   if (moving.size !== indices.length) return false;
-  // No incoming bound: the set can move down indefinitely, not just through
-  // slack in a nonminimal placement of an otherwise determined system.
-  if (graph.edges.some((edge) => moving.has(edge.to) && !moving.has(edge.from)))
+  // A downward shift needs no incoming bound; an upward shift needs no
+  // outgoing bound. Either can then continue indefinitely.
+  if (
+    graph.edges.some((edge) =>
+      delta < 0n
+        ? moving.has(edge.to) && !moving.has(edge.from)
+        : moving.has(edge.from) && !moving.has(edge.to),
+    )
+  )
     return false;
   return satisfies(
     graph,

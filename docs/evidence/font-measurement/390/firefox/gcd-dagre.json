@@ -1,0 +1,141 @@
+{
+  "gcd dagre": {
+    "viewport": 390,
+    "report": {
+      "hard": 6,
+      "constraints": [],
+      "crossings": {
+        "count": 0,
+        "pairs": []
+      },
+      "labels": {
+        "labels": [],
+        "lines": [],
+        "boxes": []
+      },
+      "steps": {
+        "labels": [
+          {
+            "a": "label:input",
+            "b": "step:input",
+            "band": "tight",
+            "gap": 0.203,
+            "uncertainty": 0.017
+          }
+        ],
+        "boxes": [],
+        "steps": [
+          {
+            "a": "step:loop",
+            "b": "repeat:0:turn-1",
+            "band": "defect",
+            "gap": -1.524
+          },
+          {
+            "a": "step:loop",
+            "b": "repeat:0:turn-2",
+            "band": "defect",
+            "gap": -1.524
+          },
+          {
+            "a": "step:loop",
+            "b": "repeat:0:turn-3",
+            "band": "defect",
+            "gap": -1.524
+          },
+          {
+            "a": "repeat:0:turn-1",
+            "b": "repeat:0:turn-2",
+            "band": "defect",
+            "gap": -1.524
+          },
+          {
+            "a": "repeat:0:turn-1",
+            "b": "repeat:0:turn-3",
+            "band": "defect",
+            "gap": -1.524
+          },
+          {
+            "a": "repeat:0:turn-2",
+            "b": "repeat:0:turn-3",
+            "band": "defect",
+            "gap": -1.524
+          }
+        ]
+      },
+      "lines": {
+        "boxes": []
+      },
+      "reading": {
+        "edges": 5,
+        "forward": 4,
+        "share": 0.8
+      },
+      "text": {
+        "width": 30.99,
+        "height": 38.65
+      }
+    },
+    "measurement": {
+      "name": "dom",
+      "labels": {
+        "input": {
+          "width": 35.33332824707031,
+          "height": 14.100006103515625,
+          "ascent": 11.050003051757812,
+          "uncertainty": 0.18359375,
+          "padding": 2
+        },
+        "no": {
+          "width": 14.133331298828125,
+          "height": 14.100006103515625,
+          "ascent": 11.050003051757812,
+          "uncertainty": 0.18359375,
+          "padding": 2
+        },
+        "assign": {
+          "width": 42.399993896484375,
+          "height": 14.100006103515625,
+          "ascent": 11.050003051757812,
+          "uncertainty": 0.18359375,
+          "padding": 2
+        },
+        "loop": {
+          "width": 42.399993896484375,
+          "height": 14.100006103515625,
+          "ascent": 11.050003051757812,
+          "uncertainty": 0.18359375,
+          "padding": 2
+        },
+        "yes": {
+          "width": 21.199996948242188,
+          "height": 14.100006103515625,
+          "ascent": 11.050003051757812,
+          "uncertainty": 0.18359375,
+          "padding": 2
+        }
+      }
+    },
+    "defects": [
+      "step numbers overlap: step:loop and repeat:0:turn-1",
+      "step numbers overlap: step:loop and repeat:0:turn-2",
+      "step numbers overlap: step:loop and repeat:0:turn-3",
+      "step numbers overlap: repeat:0:turn-1 and repeat:0:turn-2",
+      "step numbers overlap: repeat:0:turn-1 and repeat:0:turn-3",
+      "step numbers overlap: repeat:0:turn-2 and repeat:0:turn-3"
+    ],
+    "serverHard": 6,
+    "moved": [
+      "label:input",
+      "label:no",
+      "label:assign",
+      "label:loop",
+      "step:loop",
+      "label:yes",
+      "repeat:0:turn-1",
+      "repeat:0:turn-2",
+      "repeat:0:turn-3"
+    ],
+    "extraDefects": []
+  }
+}

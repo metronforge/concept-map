@@ -1,0 +1,145 @@
+{
+  "coffee dagre": {
+    "viewport": 390,
+    "report": {
+      "hard": 5,
+      "constraints": [],
+      "crossings": {
+        "count": 1,
+        "pairs": [["ready", "offer"]]
+      },
+      "labels": {
+        "labels": [],
+        "lines": [
+          {
+            "a": "label:ticket",
+            "b": "line:ticket",
+            "band": "defect",
+            "gap": -0.731,
+            "uncertainty": 0.028
+          },
+          {
+            "a": "label:ticket",
+            "b": "line:empty",
+            "band": "defect",
+            "gap": -1.078,
+            "uncertainty": 0.028
+          },
+          {
+            "a": "label:ready",
+            "b": "line:offer",
+            "band": "defect",
+            "gap": -1.908,
+            "uncertainty": 0.028
+          },
+          {
+            "a": "label:offer",
+            "b": "line:offer",
+            "band": "defect",
+            "gap": -2.836,
+            "uncertainty": 0.028
+          }
+        ],
+        "boxes": [
+          {
+            "a": "label:offer",
+            "b": "node:guest",
+            "band": "defect",
+            "gap": -0.302,
+            "uncertainty": 0.028
+          }
+        ]
+      },
+      "steps": {
+        "labels": [
+          {
+            "a": "label:order",
+            "b": "step:order",
+            "band": "tight",
+            "gap": 0.247,
+            "uncertainty": 0.028
+          }
+        ],
+        "boxes": [],
+        "steps": []
+      },
+      "lines": {
+        "boxes": []
+      },
+      "reading": {
+        "edges": 3,
+        "forward": 2,
+        "share": 0.667
+      },
+      "text": {
+        "width": 50.4,
+        "height": 18.3
+      }
+    },
+    "measurement": {
+      "name": "dom",
+      "labels": {
+        "order": {
+          "width": 57.58332824707031,
+          "height": 22.949996948242188,
+          "ascent": 17.98333740234375,
+          "uncertainty": 0.298828125,
+          "padding": 2
+        },
+        "ticket": {
+          "width": 126.68333435058594,
+          "height": 22.949996948242188,
+          "ascent": 17.98333740234375,
+          "uncertainty": 0.298828125,
+          "padding": 2
+        },
+        "ready": {
+          "width": 138.1999969482422,
+          "height": 22.949996948242188,
+          "ascent": 17.98333740234375,
+          "uncertainty": 0.298828125,
+          "padding": 2
+        },
+        "empty": {
+          "width": 126.68333435058594,
+          "height": 22.949996948242188,
+          "ascent": 17.98333740234375,
+          "uncertainty": 0.298828125,
+          "padding": 2
+        },
+        "offer": {
+          "width": 172.75,
+          "height": 22.949996948242188,
+          "ascent": 17.98333740234375,
+          "uncertainty": 0.298828125,
+          "padding": 2
+        }
+      }
+    },
+    "defects": [
+      "a line crosses an arrow label: label:ticket and line:ticket",
+      "a line crosses an arrow label: label:ticket and line:empty",
+      "a line crosses an arrow label: label:ready and line:offer",
+      "a line crosses an arrow label: label:offer and line:offer",
+      "an arrow label covers a box: label:offer and node:guest"
+    ],
+    "serverHard": 1,
+    "moved": [
+      "label:order",
+      "label:ticket",
+      "step:ticket",
+      "label:ready",
+      "step:ready",
+      "label:empty",
+      "step:empty",
+      "label:offer",
+      "step:offer"
+    ],
+    "extraDefects": [
+      "a line crosses an arrow label: label:ticket and line:ticket",
+      "a line crosses an arrow label: label:ticket and line:empty",
+      "a line crosses an arrow label: label:ready and line:offer",
+      "an arrow label covers a box: label:offer and node:guest"
+    ]
+  }
+}

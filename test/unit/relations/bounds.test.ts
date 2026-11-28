@@ -36,6 +36,9 @@ it("finds finite and unbounded ends of each feasible interval", () => {
   expect(checkRelationBoundPaths(graph, bounds)).toBe(true);
   expect(bounds[1]).toHaveProperty("lowerAttainment", [0, 0, 128, 320, 0, 192]);
   expect(bounds[1]).toHaveProperty("upperAttainment", [0, 0, 320, 320, 0, 192]);
+  expect(bounds[3].lowerRay?.variables).toEqual(["d"]);
+  expect(bounds[3].upperRay?.variables).toEqual(["d"]);
+  expect(bounds[4].upperRay?.variables).toEqual(["e"]);
   const forged = structuredClone(bounds);
   forged[1].upper = 256;
   expect(checkRelationBoundPaths(graph, forged)).toBe(false);
@@ -47,5 +50,16 @@ it("finds finite and unbounded ends of each feasible interval", () => {
   Object.assign(forged[1], { lowerAttainment: [0, 0, 129, 320, 0, 192] });
   expect(checkRelationBoundPaths(graph, forged)).toBe(false);
   forged[1] = { ...bounds[1], determined: true };
+  expect(checkRelationBoundPaths(graph, forged)).toBe(false);
+  forged[1] = bounds[1];
+  forged[4] = {
+    ...bounds[4],
+    upperRay: { ...bounds[4].upperRay!, variables: ["a", "e"] },
+  };
+  expect(checkRelationBoundPaths(graph, forged)).toBe(false);
+  forged[4] = {
+    ...bounds[4],
+    upperRay: { ...bounds[4].upperRay!, placement: [0, 0, 0, 0, 0, 0] },
+  };
   expect(checkRelationBoundPaths(graph, forged)).toBe(false);
 });

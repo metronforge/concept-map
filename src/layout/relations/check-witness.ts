@@ -134,6 +134,39 @@ function checkAttainment(
   return satisfies(graph, placement.map(BigInt));
 }
 
+function checkRay(
+  graph: RelationGraph,
+  target: number,
+  value: number | null,
+  ray: { placement: number[]; variables: string[] } | null,
+  upward: boolean,
+): boolean {
+  if (value !== null) return ray === null;
+  if (!ray || !Array.isArray(ray.placement) || !Array.isArray(ray.variables))
+    return false;
+  if (
+    ray.placement.length !== graph.variables.length + 1 ||
+    ray.placement[0] !== 0
+  )
+    return false;
+  if (!ray.placement.every(Number.isSafeInteger)) return false;
+  const moving = new Set(
+    ray.variables.map((id) => graph.variables.indexOf(id) + 1),
+  );
+  if (
+    moving.has(0) ||
+    !moving.has(target) ||
+    moving.size !== ray.variables.length
+  )
+    return false;
+  if (!satisfies(graph, ray.placement.map(BigInt))) return false;
+  return graph.edges.every((edge) =>
+    upward
+      ? !moving.has(edge.from) || moving.has(edge.to)
+      : !moving.has(edge.to) || moving.has(edge.from),
+  );
+}
+
 /** Check endpoint paths, reachability and feasible attainment independently. */
 export function checkRelationBoundPaths(
   graph: RelationGraph,
@@ -150,6 +183,8 @@ export function checkRelationBoundPaths(
       checkBoundPath(graph, i + 1, bound.lower, bound.lowerPath, false) &&
       checkBoundPath(graph, i + 1, bound.upper, bound.upperPath, true) &&
       checkAttainment(graph, i + 1, bound.lower, bound.lowerAttainment) &&
-      checkAttainment(graph, i + 1, bound.upper, bound.upperAttainment),
+      checkAttainment(graph, i + 1, bound.upper, bound.upperAttainment) &&
+      checkRay(graph, i + 1, bound.lower, bound.lowerRay, false) &&
+      checkRay(graph, i + 1, bound.upper, bound.upperRay, true),
   );
 }

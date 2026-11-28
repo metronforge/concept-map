@@ -11,6 +11,32 @@ export interface RelationBound {
   /** Feasible coordinates in ticks with this finite end reached. */
   lowerAttainment: number[] | null;
   upperAttainment: number[] | null;
+  /** A feasible placement and a group that can move without limit. */
+  lowerRay: { placement: number[]; variables: string[] } | null;
+  upperRay: { placement: number[]; variables: string[] } | null;
+}
+
+function ray(
+  graph: RelationGraph,
+  target: number,
+  upward: boolean,
+  placement: number[],
+) {
+  const seen = new Set([target]);
+  const queue = [target];
+  for (let i = 0; i < queue.length; i++)
+    for (const edge of graph.edges) {
+      const from = upward ? edge.from : edge.to;
+      const to = upward ? edge.to : edge.from;
+      if (from !== queue[i] || seen.has(to)) continue;
+      seen.add(to);
+      queue.push(to);
+    }
+  if (seen.has(0)) throw new Error("Unbounded ray reaches the origin");
+  return {
+    placement,
+    variables: graph.variables.filter((_, i) => seen.has(i + 1)),
+  };
 }
 
 function attain(graph: RelationGraph, target: number, value: number | null) {
@@ -48,6 +74,12 @@ function tightPaths(graph: RelationGraph, distances: number[]) {
   return paths;
 }
 
+function feasiblePlacement(graph: RelationGraph): number[] {
+  const initial = Array(graph.variables.length + 1).fill(0);
+  const feasible = longestPaths(graph, initial).distances;
+  return feasible.map((value) => value - feasible[0]);
+}
+
 /** Feasible bounds in exact 1/64 ticks; null means no bound on that side. */
 export function relationBounds(graph: RelationGraph): RelationBound[] {
   const initial = [0, ...graph.variables.map(() => -Infinity)];
@@ -65,6 +97,7 @@ export function relationBounds(graph: RelationGraph): RelationBound[] {
   const negativeUpper = longestPaths(reversed, initial).distances;
   const lowerPaths = tightPaths(graph, lower);
   const upperPaths = tightPaths(reversed, negativeUpper);
+  const placement = feasiblePlacement(graph);
   return graph.variables.map((variable, i) => {
     const low = lower[i + 1] === -Infinity ? null : lower[i + 1];
     const high =
@@ -82,6 +115,8 @@ export function relationBounds(graph: RelationGraph): RelationBound[] {
       upper: high,
       upperPath: upperPaths.get(i + 1) ?? null,
       upperAttainment: attain(graph, i + 1, high),
+      lowerRay: low === null ? ray(graph, i + 1, false, placement) : null,
+      upperRay: high === null ? ray(graph, i + 1, true, placement) : null,
     };
   });
 }

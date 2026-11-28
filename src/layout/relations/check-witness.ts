@@ -188,3 +188,13 @@ export function checkRelationBoundPaths(
       checkRay(graph, i + 1, bound.upper, bound.upperRay, true),
   );
 }
+export function checkRelationBoundStatus(
+  graph: RelationGraph,
+  bounds: RelationBound[],
+  status: "determined" | "underdetermined" | "contradictory",
+): boolean {
+  if (status === "contradictory" || !checkRelationBoundPaths(graph, bounds))
+    return false;
+  const fixed = bounds.every((bound) => bound.determined);
+  return status === (fixed ? "determined" : "underdetermined");
+}

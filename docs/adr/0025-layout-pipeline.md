@@ -356,3 +356,31 @@ still produces a contradiction with a checked witness.
 The author's exact position survives automatic placement. The quality report
 still exposes overlaps or awkward routes caused by that position; the solver
 does not silently move the pinned box to hide them.
+
+## Amendment: routing around placed boxes (2026-11-28)
+
+Status: accepted; the [routing experiment](https://github.com/metronforge/concept-map/pull/84)
+led to the [shipped channel router](https://github.com/metronforge/concept-map/pull/88).
+An optional libavoid adapter remains
+[deferred](https://github.com/metronforge/concept-map/issues/107).
+
+### Context
+
+Arrows marked free and arrows whose boxes move after engine placement need
+routes around fixed boxes. The experiment compared a small channel router with
+libavoid on the same boxes and ports. Both met the routing target, but libavoid
+added about 201 kB gzip and LGPL distribution work.
+
+### Decision
+
+Use the dependency-free channel router for these routes. It finds orthogonal
+paths between boxes, spreads parallel paths across shared channels, and checks
+the result before accepting it. Keep libavoid outside the package unless a
+concrete user need justifies a separately installed adapter.
+
+### Consequences
+
+Free arrows and moved boxes can be routed without a WASM download or a new
+runtime dependency. A route that fails its geometry check is reported as a
+routing failure, not as a contradiction in the author's placement constraints.
+The independent quality report still records contacts that routing cannot fix.

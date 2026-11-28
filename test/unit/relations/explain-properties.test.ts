@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 import fc from "fast-check";
 import { explainRelations } from "../../../src/layout/relations/explain.js";
 import { checkRelations } from "../../../src/layout/relations/check.js";
+import { checkRelationBoundStatus } from "../../../src/layout/relations/check-witness.js";
 import { normalizeRelations } from "../../../src/layout/relations/normalize.js";
 import { solveRelations } from "../../../src/layout/relations/solve.js";
 import type {
@@ -75,6 +76,41 @@ it("carries an independently accepted witness using only judged relations", () =
       expect(explainRelations(system)).toEqual(report);
     }),
     { numRuns: 1000, seed: 82 },
+  );
+});
+
+it("matches exhaustive two-sided uniqueness and checks its certificates", () => {
+  fc.assert(
+    fc.property(systems, (system) => {
+      const graph = normalizeRelations(system);
+      const report = explainRelations(system);
+      if (enumerate(graph).positiveCycle) {
+        expect(report.status).toBe("contradictory");
+        expect(report.bounds).toBeNull();
+        return;
+      }
+      const reversed: RelationGraph = {
+        ...graph,
+        edges: graph.edges.map((edge) => ({
+          ...edge,
+          from: edge.to,
+          to: edge.from,
+        })),
+      };
+      const lower = enumerate(graph).fromOrigin;
+      const negativeUpper = enumerate(reversed).fromOrigin;
+      const fixed = graph.variables.every(
+        (_, i) =>
+          lower[i + 1] !== -Infinity &&
+          negativeUpper[i + 1] !== -Infinity &&
+          lower[i + 1] === -negativeUpper[i + 1],
+      );
+      expect(report.status).toBe(fixed ? "determined" : "underdetermined");
+      expect(
+        checkRelationBoundStatus(graph, report.bounds!, report.status),
+      ).toBe(true);
+    }),
+    { numRuns: 1000, seed: 93 },
   );
 });
 

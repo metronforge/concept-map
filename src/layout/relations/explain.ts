@@ -31,7 +31,7 @@ function addRelation(
 ) {
   const redundant = bounds.every(implies);
   prior.edges.push(...bounds);
-  const next = extendLongestPaths(prior, paths, bounds);
+  const next = redundant ? paths : extendLongestPaths(prior, paths, bounds);
   const status: RelationVerdict["status"] =
     next.changed !== undefined
       ? "contradicts"

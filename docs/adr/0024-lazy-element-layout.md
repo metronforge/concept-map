@@ -1,6 +1,9 @@
 # ADR 0024: load an engine only when an element needs layout
 
-Status: implemented for review; requested by the author for 0.2.0
+Status: accepted
+
+2026-11-28: Accepted after the lazy engine selection shipped in
+[#25](https://github.com/metronforge/concept-map/pull/25).
 
 ## Decision
 

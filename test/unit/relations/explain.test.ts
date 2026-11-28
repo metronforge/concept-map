@@ -29,6 +29,7 @@ function system(relations: DifferenceRelation[]): RelationSystem {
 it("includes checked two-sided bounds in a feasible explanation", () => {
   const input = system([relation("ab", "a", "b", 2)]);
   const report = explainRelations(input);
+  expect(report.status).toBe("underdetermined");
   expect(
     report.bounds?.map(({ variable, lower, upper, determined }) => ({
       variable,
@@ -44,6 +45,16 @@ it("includes checked two-sided bounds in a feasible explanation", () => {
   expect(
     checkRelationBoundPaths(normalizeRelations(input), report.bounds!),
   ).toBe(true);
+});
+
+it("reports determination only when every variable has one possible value", () => {
+  const input = system([
+    relation("ab", "a", "b", 2, "equal"),
+    relation("ac", "a", "c", 3, "equal"),
+  ]);
+  const report = explainRelations(input);
+  expect(report.status).toBe("determined");
+  expect(report.bounds?.every((bound) => bound.determined)).toBe(true);
 });
 
 it("judges transitive bounds in order and closes on the first contradiction", () => {

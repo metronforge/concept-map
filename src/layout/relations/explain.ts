@@ -12,6 +12,8 @@ export interface RelationVerdict {
 }
 
 export interface RelationExplanation {
+  /** Uniqueness from both interval ends, independent of compact placement. */
+  status: RelationSolution["status"];
   /** A status witness using only anchors and the judged relation prefix. */
   solution: RelationSolution;
   /** Source order; empty if anchors contradict, ends at the first conflict. */
@@ -63,9 +65,16 @@ export function explainRelations(system: RelationSystem): RelationExplanation {
     verdicts.push({ id: relation.id, status });
     prior.edges.push(...bounds);
   }
+  const bounds =
+    solution.status === "contradictory" ? null : relationBounds(graph);
   return {
+    status: bounds
+      ? bounds.every((bound) => bound.determined)
+        ? "determined"
+        : "underdetermined"
+      : "contradictory",
     solution,
     verdicts,
-    bounds: solution.status === "contradictory" ? null : relationBounds(graph),
+    bounds,
   };
 }

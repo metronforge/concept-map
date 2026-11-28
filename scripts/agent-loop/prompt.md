@@ -27,9 +27,10 @@ Stop conditions, checked at the end of every iteration:
 - A decision belongs to the author (the task says which ones), or the task
   contradicts AGENTS.md, the ADRs or the code: write the question to
   {{STATE}}/STOP and stop.
-- Three iterations in a row without improving the measure (an iteration
-  whose change you kept with a COMMIT counts as an improvement): write what you
-  tried and what you suspect to {{STATE}}/STOP and stop.
+- Three iterations in a row without improving the measure stated in task.md:
+  write what you tried and what you suspect to {{STATE}}/STOP and stop. A
+  commit alone does not count as improvement, and an iteration stopped for a
+  question reserved for the author does not count toward the three.
 
 Never: commit, push, open pull requests, edit files under {{STATE}} other
 than progress.md, COMMIT, DONE, STOP and pr.md, change thresholds or bands of check(),

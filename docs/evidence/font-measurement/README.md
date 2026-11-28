@@ -14,8 +14,8 @@ Each split file retains one report under its original key. All three browsers
 cover coffee, door and gcd with dagre and ELK. Each browser folder contains
 `coffee-dagre.json`, `coffee-elk.json`, `door-dagre.json`, `door-elk.json`,
 `gcd-dagre.json` and `gcd-elk.json`. The 390 px Chromium and Firefox reports use the same
-per-example layout in [`390/chromium/`](390/chromium/) and
-[`390/firefox/`](390/firefox/); WebKit still has one file.
+per-example layout in [`390/chromium/`](390/chromium/),
+[`390/firefox/`](390/firefox/) and [`390/webkit/`](390/webkit/).
 
 ## Measurement uncertainty
 

@@ -143,6 +143,10 @@ export function checkRelationBoundPaths(
   return bounds.every(
     (bound, i) =>
       bound.variable === graph.variables[i] &&
+      bound.determined ===
+        (bound.lower !== null &&
+          bound.upper !== null &&
+          bound.lower === bound.upper) &&
       checkBoundPath(graph, i + 1, bound.lower, bound.lowerPath, false) &&
       checkBoundPath(graph, i + 1, bound.upper, bound.upperPath, true) &&
       checkAttainment(graph, i + 1, bound.lower, bound.lowerAttainment) &&

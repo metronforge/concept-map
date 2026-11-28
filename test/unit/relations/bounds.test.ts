@@ -26,6 +26,13 @@ it("finds finite and unbounded ends of each feasible interval", () => {
     { variable: "d", lower: null, upper: null },
     { variable: "e", lower: 192, upper: null },
   ]);
+  expect(bounds.map(({ determined }) => determined)).toEqual([
+    true,
+    false,
+    true,
+    false,
+    false,
+  ]);
   expect(checkRelationBoundPaths(graph, bounds)).toBe(true);
   expect(bounds[1]).toHaveProperty("lowerAttainment", [0, 0, 128, 320, 0, 192]);
   expect(bounds[1]).toHaveProperty("upperAttainment", [0, 0, 320, 320, 0, 192]);
@@ -38,5 +45,7 @@ it("finds finite and unbounded ends of each feasible interval", () => {
   expect(checkRelationBoundPaths(graph, forged)).toBe(false);
   forged[1] = { ...bounds[1] };
   Object.assign(forged[1], { lowerAttainment: [0, 0, 129, 320, 0, 192] });
+  expect(checkRelationBoundPaths(graph, forged)).toBe(false);
+  forged[1] = { ...bounds[1], determined: true };
   expect(checkRelationBoundPaths(graph, forged)).toBe(false);
 });

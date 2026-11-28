@@ -3,6 +3,7 @@ import type { RelationGraph, RelationSource } from "./types.js";
 
 export interface RelationBound {
   variable: string;
+  determined: boolean;
   lower: number | null;
   upper: number | null;
   lowerPath: RelationSource[] | null;
@@ -74,6 +75,7 @@ export function relationBounds(graph: RelationGraph): RelationBound[] {
           : -negativeUpper[i + 1];
     return {
       variable,
+      determined: low !== null && high !== null && low === high,
       lower: low,
       lowerPath: lowerPaths.get(i + 1) ?? null,
       lowerAttainment: attain(graph, i + 1, low),

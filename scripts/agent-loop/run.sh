@@ -42,6 +42,7 @@ else
 fi
 
 immediate_exits=0
+committed_since_push=0
 for i in $(seq 1 "$max"); do
   if [[ -f $state/DONE || -f $state/STOP ]]; then break; fi
   echo "== iteration $i/$max ($(date '+%H:%M'))"
@@ -66,6 +67,15 @@ for i in $(seq 1 "$max"); do
     git add -A
     if git commit -q -F "$state/COMMIT"; then
       echo "   committed: $(head -n 1 "$state/COMMIT")"
+      committed_since_push=$((committed_since_push + 1))
+      if ((committed_since_push == 3)); then
+        if git push -u origin HEAD >>"$state/agent.log" 2>&1; then
+          echo "   pushed after 3 commits"
+        else
+          echo "   push failed after 3 commits; continuing (see $state/agent.log)"
+        fi
+        committed_since_push=0
+      fi
     else
       echo "   commit refused (see the message above); changes left in the tree"
     fi

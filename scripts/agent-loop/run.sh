@@ -102,5 +102,9 @@ if [[ ! -f $state/DONE ]]; then
 fi
 
 git push -u origin "$branch"
-gh pr create --draft --base main --head "$branch" \
-  --title "$(head -n 1 "$state/DONE")" --body-file "$state/pr.md"
+if gh pr view "$branch" --json number --jq .number >/dev/null 2>&1; then
+  gh pr edit "$branch" --body-file "$state/pr.md"
+else
+  gh pr create --draft --base main --head "$branch" \
+    --title "$(head -n 1 "$state/DONE")" --body-file "$state/pr.md"
+fi

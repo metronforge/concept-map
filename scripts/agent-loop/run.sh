@@ -17,6 +17,18 @@ state="$root/.loop/$issue"
 branch="loop/issue-$issue"
 agent=${AGENT_CMD:-codex exec --sandbox workspace-write -}
 
+port=$((4324 + issue % 500))
+while ! CONCEPT_MAP_TEST_PORT="$port" node -e '
+  const net = require("node:net");
+  const server = net.createServer();
+  server.once("error", () => process.exit(1));
+  server.listen(Number(process.env.CONCEPT_MAP_TEST_PORT), "127.0.0.1", () => server.close());
+'; do
+  port=$((port + 1))
+done
+export CONCEPT_MAP_TEST_PORT=$port
+echo "Browser test port: $CONCEPT_MAP_TEST_PORT"
+
 mkdir -p "$state"
 gh issue view "$issue" --json title,body \
   --jq '"# " + .title + "\n\n" + .body' > "$state/task.md"

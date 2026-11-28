@@ -31,6 +31,10 @@ prints the question and exits with status 2; answer in `.loop/<n>/task.md` or
 on the issue, delete `STOP` and run the script again: it continues the same
 branch and keeps `progress.md`.
 
+Each run exports `CONCEPT_MAP_TEST_PORT` for Playwright and its Vite preview
+server. It tries `4324 + issue % 500`, then increments until a port is free.
+Outside the loop, browser tests use port `4324` unless you set the variable.
+
 Only tasks with a measurable goal fit a loop. Each issue for a loop names the
 goal, the commands that measure it, and the decisions that stay with the
 author. The rules for every iteration are in [prompt.md](prompt.md).

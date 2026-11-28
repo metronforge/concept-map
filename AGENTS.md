@@ -84,6 +84,10 @@ type with the largest effect on users.
 
 ## Visual acceptance
 
+Browser tests use `CONCEPT_MAP_TEST_PORT` for their Vite preview server and
+Playwright base URL (default `4324`). The agent loop chooses a free port for
+each run, starting at `4324 + issue % 500`, and exports it to the agent.
+
 A change that can alter what a reader sees (rendering, layout, CSS, the
 player, the examples) is accepted on pictures, not only on numbers.
 

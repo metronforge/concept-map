@@ -117,7 +117,24 @@ function checkBoundPath(
   return vertex === target && weight === BigInt(reverse ? -value : value);
 }
 
-/** Check endpoint paths and reachability; attainment is checked separately. */
+function checkAttainment(
+  graph: RelationGraph,
+  target: number,
+  value: number | null,
+  placement: number[] | null,
+): boolean {
+  if (value === null) return placement === null;
+  if (
+    !Array.isArray(placement) ||
+    placement.length !== graph.variables.length + 1
+  )
+    return false;
+  if (placement[0] !== 0 || placement[target] !== value) return false;
+  if (!placement.every(Number.isSafeInteger)) return false;
+  return satisfies(graph, placement.map(BigInt));
+}
+
+/** Check endpoint paths, reachability and feasible attainment independently. */
 export function checkRelationBoundPaths(
   graph: RelationGraph,
   bounds: RelationBound[],
@@ -127,6 +144,8 @@ export function checkRelationBoundPaths(
     (bound, i) =>
       bound.variable === graph.variables[i] &&
       checkBoundPath(graph, i + 1, bound.lower, bound.lowerPath, false) &&
-      checkBoundPath(graph, i + 1, bound.upper, bound.upperPath, true),
+      checkBoundPath(graph, i + 1, bound.upper, bound.upperPath, true) &&
+      checkAttainment(graph, i + 1, bound.lower, bound.lowerAttainment) &&
+      checkAttainment(graph, i + 1, bound.upper, bound.upperAttainment),
   );
 }

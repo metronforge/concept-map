@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { relationBounds } from "../../../src/layout/relations/bounds.js";
+import { checkRelationBoundPaths } from "../../../src/layout/relations/check-witness.js";
 import { normalizeRelations } from "../../../src/layout/relations/normalize.js";
 
 it("finds finite and unbounded ends of each feasible interval", () => {
@@ -15,11 +16,22 @@ it("finds finite and unbounded ends of each feasible interval", () => {
       { id: "ae", from: "a", to: "e", kind: "minimum", gap: 3 },
     ],
   });
-  expect(relationBounds(graph)).toEqual([
+  const bounds = relationBounds(graph);
+  expect(
+    bounds.map(({ variable, lower, upper }) => ({ variable, lower, upper })),
+  ).toEqual([
     { variable: "a", lower: 0, upper: 0 },
     { variable: "b", lower: 128, upper: 320 },
     { variable: "c", lower: 320, upper: 320 },
     { variable: "d", lower: null, upper: null },
     { variable: "e", lower: 192, upper: null },
   ]);
+  expect(checkRelationBoundPaths(graph, bounds)).toBe(true);
+  const forged = structuredClone(bounds);
+  forged[1].upper = 256;
+  expect(checkRelationBoundPaths(graph, forged)).toBe(false);
+  forged[1] = { ...bounds[1], upperPath: bounds[1].lowerPath };
+  expect(checkRelationBoundPaths(graph, forged)).toBe(false);
+  forged[1] = { ...bounds[1], lower: null, lowerPath: null };
+  expect(checkRelationBoundPaths(graph, forged)).toBe(false);
 });

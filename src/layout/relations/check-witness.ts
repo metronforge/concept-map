@@ -1,4 +1,5 @@
 import type { RelationEdge, RelationGraph, RelationSource } from "./types.js";
+import type { RelationBound } from "./bounds.js";
 
 /** Claims can contain extreme values: use integers even for their differences. */
 export function exactTicks(value: number): bigint | undefined {
@@ -81,5 +82,51 @@ export function checkShift(
   return satisfies(
     graph,
     coordinates.map((value, i) => value + (moving.has(i) ? delta : 0n)),
+  );
+}
+
+/** Check a path to the origin, or independently prove that none exists. */
+function checkBoundPath(
+  graph: RelationGraph,
+  target: number,
+  value: number | null,
+  path: RelationSource[] | null,
+  reverse: boolean,
+): boolean {
+  const seen = new Set([0]);
+  const queue = [0];
+  for (let i = 0; i < queue.length; i++)
+    for (const edge of graph.edges) {
+      const from = reverse ? edge.to : edge.from;
+      const to = reverse ? edge.from : edge.to;
+      if (from !== queue[i] || seen.has(to)) continue;
+      seen.add(to);
+      queue.push(to);
+    }
+  if (value === null) return path === null && !seen.has(target);
+  if (!Number.isSafeInteger(value) || !path?.length || !seen.has(target))
+    return false;
+  let vertex = 0;
+  let weight = 0n;
+  for (const source of path) {
+    const edge = sourceEdge(graph, source);
+    if (!edge || (reverse ? edge.to : edge.from) !== vertex) return false;
+    vertex = reverse ? edge.from : edge.to;
+    weight += BigInt(edge.weight);
+  }
+  return vertex === target && weight === BigInt(reverse ? -value : value);
+}
+
+/** Check endpoint paths and reachability; attainment is checked separately. */
+export function checkRelationBoundPaths(
+  graph: RelationGraph,
+  bounds: RelationBound[],
+): boolean {
+  if (bounds.length !== graph.variables.length) return false;
+  return bounds.every(
+    (bound, i) =>
+      bound.variable === graph.variables[i] &&
+      checkBoundPath(graph, i + 1, bound.lower, bound.lowerPath, false) &&
+      checkBoundPath(graph, i + 1, bound.upper, bound.upperPath, true),
   );
 }

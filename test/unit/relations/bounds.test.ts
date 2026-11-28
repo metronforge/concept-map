@@ -1,7 +1,9 @@
 import { expect, it } from "vitest";
+import fc from "fast-check";
 import { relationBounds } from "../../../src/layout/relations/bounds.js";
 import { checkRelationBoundPaths } from "../../../src/layout/relations/check-witness.js";
 import { normalizeRelations } from "../../../src/layout/relations/normalize.js";
+import { enumerate, systems } from "./systems.js";
 
 it("finds finite and unbounded ends of each feasible interval", () => {
   const graph = normalizeRelations({
@@ -62,4 +64,43 @@ it("finds finite and unbounded ends of each feasible interval", () => {
     upperRay: { ...bounds[4].upperRay!, placement: [0, 0, 0, 0, 0, 0] },
   };
   expect(checkRelationBoundPaths(graph, forged)).toBe(false);
+});
+
+it("proves both interval ends on random feasible systems", () => {
+  fc.assert(
+    fc.property(systems, (system) => {
+      const graph = normalizeRelations(system);
+      const forward = enumerate(graph);
+      if (forward.positiveCycle) return;
+      const reversed = {
+        ...graph,
+        edges: graph.edges.map((edge) => ({
+          ...edge,
+          from: edge.to,
+          to: edge.from,
+        })),
+      };
+      const backward = enumerate(reversed);
+      const bounds = relationBounds(graph);
+      expect(checkRelationBoundPaths(graph, bounds)).toBe(true);
+      for (const [i, bound] of bounds.entries()) {
+        const lower = forward.fromOrigin[i + 1];
+        const negativeUpper = backward.fromOrigin[i + 1];
+        expect(bound.lower).toBe(lower === -Infinity ? null : lower);
+        expect(bound.upper).toBe(
+          negativeUpper === -Infinity
+            ? null
+            : negativeUpper === 0
+              ? 0
+              : -negativeUpper,
+        );
+        expect(bound.determined).toBe(
+          lower !== -Infinity &&
+            negativeUpper !== -Infinity &&
+            lower === -negativeUpper,
+        );
+      }
+    }),
+    { numRuns: 1000, seed: 93 },
+  );
 });

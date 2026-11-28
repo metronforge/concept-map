@@ -106,7 +106,9 @@ export function relationBounds(graph: RelationGraph): RelationBound[] {
   return graph.variables.map((variable, i) => {
     const low = lower[i + 1] === -Infinity ? null : lower[i + 1];
     const high = upperValue(negativeUpper[i + 1]);
-    const lowerAttainment = attain(graph, i + 1, low);
+    // Every feasible placement reaches both ends of a fixed interval.
+    const lowerAttainment =
+      low !== null && low === high ? placement : attain(graph, i + 1, low);
     return {
       variable,
       determined: low !== null && high !== null && low === high,

@@ -1,6 +1,6 @@
 import { relationBounds } from "./bounds.js";
 import { normalizeRelations } from "./normalize.js";
-import { longestPaths } from "./paths.js";
+import { extendLongestPaths, longestPaths } from "./paths.js";
 import { solveRelations } from "./solve.js";
 import type { RelationSolution } from "./result.js";
 import type { RelationBound } from "./bounds.js";
@@ -34,6 +34,23 @@ function implies(graph: RelationGraph, bounds: RelationEdge[]): boolean {
   });
 }
 
+function addRelation(
+  prior: RelationGraph,
+  paths: ReturnType<typeof longestPaths>,
+  bounds: RelationEdge[],
+) {
+  const redundant = implies(prior, bounds);
+  prior.edges.push(...bounds);
+  const next = extendLongestPaths(prior, paths, bounds);
+  const status: RelationVerdict["status"] =
+    next.changed !== undefined
+      ? "contradicts"
+      : redundant
+        ? "redundant"
+        : "adds-information";
+  return { paths: next, status };
+}
+
 /** Internal ordered diagnostics. checkRelations independently checks solution;
  * verdicts describe implication by preceding relations, not just one placement.
  * Contradictory anchors close the report before any relation is judged.
@@ -45,6 +62,7 @@ export function explainRelations(system: RelationSystem): RelationExplanation {
     edges: graph.edges.filter((edge) => edge.source.kind === "anchor"),
   };
   let solution = solveRelations({ ...system, relations: [] });
+  let paths = longestPaths(prior, Array(graph.variables.length + 1).fill(0));
   const verdicts: RelationVerdict[] = [];
   for (const [i, relation] of system.relations.entries()) {
     if (solution.status === "contradictory") break;
@@ -52,19 +70,17 @@ export function explainRelations(system: RelationSystem): RelationExplanation {
       (edge) =>
         edge.source.kind === "relation" && edge.source.id === relation.id,
     );
-    solution = solveRelations({
-      ...system,
-      relations: system.relations.slice(0, i + 1),
-    });
-    const status =
-      solution.status === "contradictory"
-        ? "contradicts"
-        : implies(prior, bounds)
-          ? "redundant"
-          : "adds-information";
-    verdicts.push({ id: relation.id, status });
-    prior.edges.push(...bounds);
+    const next = addRelation(prior, paths, bounds);
+    paths = next.paths;
+    if (next.status === "contradicts")
+      solution = solveRelations({
+        ...system,
+        relations: system.relations.slice(0, i + 1),
+      });
+    verdicts.push({ id: relation.id, status: next.status });
   }
+  if (solution.status !== "contradictory" && system.relations.length)
+    solution = solveRelations(system);
   const bounds =
     solution.status === "contradictory" ? null : relationBounds(graph);
   return {

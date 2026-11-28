@@ -19,6 +19,40 @@ export function longestPaths(graph: RelationGraph, initial: number[]) {
   return { distances, predecessors, changed };
 }
 
+/** Relax only vertices reached by newly added bounds from a feasible prefix. */
+export function extendLongestPaths(
+  graph: RelationGraph,
+  prior: ReturnType<typeof longestPaths>,
+  added: RelationEdge[],
+) {
+  const distances = [...prior.distances];
+  const predecessors = [...prior.predecessors];
+  let frontier = new Set<number>();
+  for (const edge of added) {
+    const candidate = distances[edge.from] + edge.weight;
+    if (candidate <= distances[edge.to]) continue;
+    distances[edge.to] = candidate;
+    predecessors[edge.to] = edge;
+    frontier.add(edge.to);
+  }
+  for (let pass = 1; pass < distances.length; pass++) {
+    const next = new Set<number>();
+    for (const edge of graph.edges) {
+      if (!frontier.has(edge.from)) continue;
+      const candidate = distances[edge.from] + edge.weight;
+      if (candidate <= distances[edge.to]) continue;
+      distances[edge.to] = candidate;
+      predecessors[edge.to] = edge;
+      next.add(edge.to);
+    }
+    if (!next.size) return { distances, predecessors, changed: undefined };
+    if (pass === distances.length - 1)
+      return { distances, predecessors, changed: next.values().next().value };
+    frontier = next;
+  }
+  return { distances, predecessors, changed: undefined };
+}
+
 /** A vertex changed on sweep V has a positive cycle in its predecessor walk. */
 export function positiveCycle(
   predecessors: (RelationEdge | undefined)[],

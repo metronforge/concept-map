@@ -2,7 +2,7 @@ import { relationBounds } from "./bounds.js";
 import { normalizeRelations } from "./normalize.js";
 import { trackImplication } from "./implication.js";
 import { extendLongestPaths, longestPaths } from "./paths.js";
-import { solveRelations } from "./solve.js";
+import { solutionFromPaths } from "./solve.js";
 import type { RelationSolution } from "./result.js";
 import type { RelationBound } from "./bounds.js";
 import type { RelationEdge, RelationGraph, RelationSystem } from "./types.js";
@@ -51,27 +51,20 @@ export function explainRelations(system: RelationSystem): RelationExplanation {
     ...graph,
     edges: graph.edges.filter((edge) => edge.source.kind === "anchor"),
   };
-  let solution = solveRelations({ ...system, relations: [] });
   let paths = longestPaths(prior, Array(graph.variables.length + 1).fill(0));
   const implies = trackImplication(prior);
   const verdicts: RelationVerdict[] = [];
   for (const [i, relation] of system.relations.entries()) {
-    if (solution.status === "contradictory") break;
+    if (paths.changed !== undefined) break;
     const bounds = graph.edges.filter(
       (edge) =>
         edge.source.kind === "relation" && edge.source.id === relation.id,
     );
     const next = addRelation(prior, paths, bounds, implies);
     paths = next.paths;
-    if (next.status === "contradicts")
-      solution = solveRelations({
-        ...system,
-        relations: system.relations.slice(0, i + 1),
-      });
     verdicts.push({ id: relation.id, status: next.status });
   }
-  if (solution.status !== "contradictory" && system.relations.length)
-    solution = solveRelations(system);
+  const solution = solutionFromPaths(prior, paths);
   const bounds =
     solution.status === "contradictory" ? null : relationBounds(graph);
   return {

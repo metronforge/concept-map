@@ -53,13 +53,17 @@ export function explainRelations(system: RelationSystem): RelationExplanation {
   };
   let paths = longestPaths(prior, Array(graph.variables.length + 1).fill(0));
   const implies = trackImplication(prior);
+  const relationEdges = new Map<string, RelationEdge[]>();
+  for (const edge of graph.edges) {
+    if (edge.source.kind !== "relation") continue;
+    const edges = relationEdges.get(edge.source.id) ?? [];
+    edges.push(edge);
+    relationEdges.set(edge.source.id, edges);
+  }
   const verdicts: RelationVerdict[] = [];
-  for (const [i, relation] of system.relations.entries()) {
+  for (const relation of system.relations) {
     if (paths.changed !== undefined) break;
-    const bounds = graph.edges.filter(
-      (edge) =>
-        edge.source.kind === "relation" && edge.source.id === relation.id,
-    );
+    const bounds = relationEdges.get(relation.id)!;
     const next = addRelation(prior, paths, bounds, implies);
     paths = next.paths;
     verdicts.push({ id: relation.id, status: next.status });

@@ -41,12 +41,26 @@ else
   git switch -q -c "$branch" origin/main
 fi
 
+immediate_exits=0
 for i in $(seq 1 "$max"); do
   if [[ -f $state/DONE || -f $state/STOP ]]; then break; fi
   echo "== iteration $i/$max ($(date '+%H:%M'))"
-  sed -e "s|{{STATE}}|.loop/$issue|g" -e "s|{{ITERATION}}|$i|g" \
+  started=$SECONDS
+  if sed -e "s|{{STATE}}|.loop/$issue|g" -e "s|{{ITERATION}}|$i|g" \
     "$root/scripts/agent-loop/prompt.md" |
-    bash -c "$agent" >>"$state/agent.log" 2>&1 || echo "agent exited with $?"
+    bash -c "$agent" >>"$state/agent.log" 2>&1; then
+    agent_status=0
+  else
+    agent_status=$?
+    echo "   agent exited with $agent_status"
+  fi
+  elapsed=$((SECONDS - started))
+  echo "   elapsed: ${elapsed}s"
+  if ((agent_status != 0 && elapsed < 5)); then
+    immediate_exits=$((immediate_exits + 1))
+  else
+    immediate_exits=0
+  fi
   # The agent's sandbox keeps .git read-only, so the script commits for it.
   if [[ -s $state/COMMIT ]]; then
     git add -A
@@ -56,6 +70,9 @@ for i in $(seq 1 "$max"); do
       echo "   commit refused (see the message above); changes left in the tree"
     fi
     rm -f "$state/COMMIT"
+  fi
+  if ((immediate_exits == 2)); then
+    echo "Two immediate agent exits; stopping for a possible usage limit." > "$state/STOP"
   fi
 done
 

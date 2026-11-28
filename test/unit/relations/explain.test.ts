@@ -45,6 +45,20 @@ it("includes checked two-sided bounds in a feasible explanation", () => {
   expect(
     checkRelationBoundPaths(normalizeRelations(input), report.bounds!),
   ).toBe(true);
+  expect(report.solution.status).toBe("underdetermined");
+  expect(checkRelations(input, report.solution)).toBe(true);
+});
+
+it("gives a checked free witness for a finite interval", () => {
+  const input = system([
+    relation("ab", "a", "b", 2),
+    relation("ba", "b", "a", -4),
+    relation("ac", "a", "c", 0, "equal"),
+  ]);
+  const report = explainRelations(input);
+  expect(report.status).toBe("underdetermined");
+  expect(report.solution.status).toBe("underdetermined");
+  expect(checkRelations(input, report.solution)).toBe(true);
 });
 
 it("reports determination only when every variable has one possible value", () => {
@@ -95,7 +109,7 @@ it("recognizes new bounds even when the compact coordinates stay the same", () =
   expect(report.verdicts.map((v) => v.status)).toEqual(
     Array(3).fill("adds-information"),
   );
-  expect(report.solution.status).toBe("determined");
+  expect(report.solution.status).toBe("underdetermined");
 });
 
 it("judges both sides of an equality as one relation", () => {

@@ -1,4 +1,5 @@
 import { relationBounds } from "./bounds.js";
+import { freeWitness } from "./free-witness.js";
 import { normalizeRelations } from "./normalize.js";
 import { trackImplication } from "./implication.js";
 import { extendLongestPaths, longestPaths } from "./paths.js";
@@ -41,6 +42,26 @@ function addRelation(
   return { paths: next, status };
 }
 
+function explanationResult(
+  graph: RelationGraph,
+  prior: RelationGraph,
+  paths: ReturnType<typeof longestPaths>,
+) {
+  const compact = solutionFromPaths(prior, paths);
+  const bounds =
+    compact.status === "contradictory" ? null : relationBounds(graph);
+  const status = bounds
+    ? bounds.every((bound) => bound.determined)
+      ? "determined"
+      : "underdetermined"
+    : "contradictory";
+  const solution =
+    status === "underdetermined" && bounds
+      ? freeWitness(graph, bounds)
+      : compact;
+  return { status, solution, bounds } as const;
+}
+
 /** Internal ordered diagnostics. checkRelations independently checks solution;
  * verdicts describe implication by preceding relations, not just one placement.
  * Contradictory anchors close the report before any relation is judged.
@@ -68,17 +89,8 @@ export function explainRelations(system: RelationSystem): RelationExplanation {
     paths = next.paths;
     verdicts.push({ id: relation.id, status: next.status });
   }
-  const solution = solutionFromPaths(prior, paths);
-  const bounds =
-    solution.status === "contradictory" ? null : relationBounds(graph);
   return {
-    status: bounds
-      ? bounds.every((bound) => bound.determined)
-        ? "determined"
-        : "underdetermined"
-      : "contradictory",
-    solution,
+    ...explanationResult(graph, prior, paths),
     verdicts,
-    bounds,
   };
 }

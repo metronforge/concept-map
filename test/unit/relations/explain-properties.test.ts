@@ -4,7 +4,6 @@ import { explainRelations } from "../../../src/layout/relations/explain.js";
 import { checkRelations } from "../../../src/layout/relations/check.js";
 import { checkRelationBoundStatus } from "../../../src/layout/relations/check-witness.js";
 import { normalizeRelations } from "../../../src/layout/relations/normalize.js";
-import { solveRelations } from "../../../src/layout/relations/solve.js";
 import type {
   RelationGraph,
   RelationSystem,
@@ -71,7 +70,7 @@ it("carries an independently accepted witness using only judged relations", () =
       };
       expect(checkRelations(prefix, report.solution)).toBe(true);
       expect(checkRelations(system, report.solution)).toBe(true);
-      expect(report.solution.status).toBe(solveRelations(system).status);
+      expect(report.solution.status).toBe(report.status);
       expect(system).toEqual(before);
       expect(explainRelations(system)).toEqual(report);
     }),

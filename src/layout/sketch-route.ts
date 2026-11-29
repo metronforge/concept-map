@@ -3,7 +3,7 @@ import type { LayoutProblem } from "./problem.js";
 import type { LayoutGraph, LayoutResult } from "./types.js";
 import type { Measurer } from "./ports.js";
 import type { RouteRefinement } from "./inspect-routes.js";
-import { sketchPlacement } from "./relations/sketch-placement.js";
+import { sketchPlacements } from "./relations/sketch-placement.js";
 import { routeMoved } from "./route/channel-moved.js";
 import { routeLayout } from "./route/channel-layout.js";
 import { createRouteInspector } from "./inspect-routes.js";
@@ -25,17 +25,13 @@ export function routeSketch(
   measurer: Measurer,
   refinement?: RouteRefinement,
 ): LayoutResult {
-  const placements = [
-    sketchPlacement(problem, original, 0, false),
-    sketchPlacement(problem, original, 0),
-  ];
   const rerouted = routeLayout(
     graph,
     original,
     original.nodes,
     routeBounds(original.nodes),
   );
-  const candidates = placements.flatMap((nodes) =>
+  const candidates = sketchPlacements(problem, original).flatMap((nodes) =>
     sketchRoutes(graph, original, nodes),
   );
   return [rerouted, ...candidates].reduce<LayoutResult>((best, option) => {

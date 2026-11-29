@@ -2,7 +2,10 @@ import { solveRelations } from "../../../src/layout/relations/solve";
 import { crossRelations } from "../../../src/layout/relations/cross";
 import { followSketchOrder } from "../../../src/layout/relations/sketch-order";
 import { expect, test } from "vitest";
-import { sketchPlacement } from "../../../src/layout/relations/sketch-placement";
+import {
+  sketchPlacement,
+  sketchRankPlacement,
+} from "../../../src/layout/relations/sketch-placement";
 import type { LayoutProblem } from "../../../src/layout/problem";
 import type { LayoutResult } from "../../../src/layout/types";
 
@@ -140,4 +143,45 @@ test("a box without arrows follows its preferred cross-axis centre", () => {
   expect(sketchPlacement(problem, original, 0)?.a).toEqual([
     52.75, 200, 21, 20,
   ]);
+});
+
+test("rank placement respects forward gaps when pins request the reverse order", () => {
+  const problem: LayoutProblem = {
+    nodes: ["a", "b", "c"].map((id) => ({ id, width: 20, height: 20 })),
+    edges: [{ id: "ab", from: "a", to: "b" }],
+    groups: [],
+    constraints: [
+      { kind: "pin", strength: "preferred", node: "a", position: [10, 200] },
+      { kind: "pin", strength: "preferred", node: "b", position: [10, 50] },
+      { kind: "pin", strength: "preferred", node: "c", position: [100, 75] },
+    ],
+  };
+  const original: LayoutResult = {
+    nodes: { a: [0, 0, 20, 20], b: [0, 100, 20, 20], c: [90, 300, 20, 20] },
+    edges: {},
+    lanes: {},
+  };
+  const nodes = sketchRankPlacement(problem, original)!;
+  expect(nodes.b[1] - nodes.a[1]).toBeGreaterThanOrEqual(84);
+  expect(nodes.c).toEqual([90, 65, 20, 20]);
+});
+
+test("a preferred rank pin leaves room for the lane heading", () => {
+  const problem: LayoutProblem = {
+    nodes: [
+      { id: "a", width: 20, height: 20, lane: "work" },
+      { id: "b", width: 20, height: 20, lane: "work" },
+    ],
+    edges: [],
+    groups: [{ id: "work", label: { width: 40, height: 12 } }],
+    constraints: [
+      { kind: "pin", strength: "preferred", node: "b", position: [70, 10] },
+    ],
+  };
+  const original: LayoutResult = {
+    nodes: { a: [10, 32, 20, 20], b: [60, 100, 20, 20] },
+    edges: {},
+    lanes: { work: [0, 0, 100, 140] },
+  };
+  expect(sketchRankPlacement(problem, original)?.b[1]).toBe(32);
 });

@@ -5,6 +5,7 @@ import type { Measurer } from "./ports.js";
 import type { RouteRefinement } from "./inspect-routes.js";
 import { sketchPlacement } from "./relations/sketch-placement.js";
 import { routeMoved } from "./route/channel-moved.js";
+import { routeLayout } from "./route/channel-layout.js";
 import { createRouteInspector } from "./inspect-routes.js";
 import { resolveMeasured } from "./resolve-measured.js";
 import { placeAnnotations } from "./stages/placement.js";
@@ -24,13 +25,41 @@ export function routeSketch(
   refinement?: RouteRefinement,
 ): LayoutResult {
   const nodes = sketchPlacement(problem, original);
-  if (!nodes) return original;
+  const candidate = nodes
+    ? routeMoved(graph, original, nodes, routeBounds(nodes))
+    : null;
+  if (
+    candidate &&
+    safeSketch(source, graph, original, candidate, measurer, refinement)
+  )
+    return candidate;
+  const rerouted = routeLayout(
+    graph,
+    original,
+    original.nodes,
+    routeBounds(original.nodes),
+  );
+  return rerouted &&
+    safeSketch(source, graph, original, rerouted, measurer, refinement)
+    ? rerouted
+    : original;
+}
+
+function routeBounds(nodes: LayoutResult["nodes"]): [number, number] {
   const boxes = Object.values(nodes);
-  const bounds: [number, number] = [0, 1].map(
+  return [0, 1].map(
     (axis) => Math.max(...boxes.map((box) => box[axis] + box[axis + 2])) + 20,
   ) as [number, number];
-  const candidate = routeMoved(graph, original, nodes, bounds);
-  if (!candidate) return original;
+}
+
+function safeSketch(
+  source: SourceMap,
+  graph: LayoutGraph,
+  original: LayoutResult,
+  candidate: LayoutResult,
+  measurer: Measurer,
+  refinement?: RouteRefinement,
+): boolean {
   const inspect = createRouteInspector(
     source,
     graph,
@@ -38,10 +67,10 @@ export function routeSketch(
     measurer,
     refinement,
   );
-  if (inspect(candidate).length) return original;
-  return addsCrossings(source, graph, original, candidate, measurer, refinement)
-    ? original
-    : candidate;
+  return (
+    !inspect(candidate).length &&
+    !addsCrossings(source, graph, original, candidate, measurer, refinement)
+  );
 }
 
 function addsCrossings(

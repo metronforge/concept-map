@@ -7,20 +7,20 @@
   "meanHandReadingShare": 0.6673913043478261,
   "preferredHardDefects": 0,
   "preferredCrossings": 0,
-  "preferredBends": 962,
+  "preferredBends": 784,
   "meanPreferredReadingShare": 0.852086956521739,
-  "meanAbsolutePinDistance": 305.7477237032209,
-  "maximumAbsolutePinDistance": 1306.7342652582429,
-  "meanTranslatedPinDistance": 201.5401130570839,
+  "meanAbsolutePinDistance": 327.3894441438318,
+  "maximumAbsolutePinDistance": 1314.404260492182,
+  "meanTranslatedPinDistance": 206.40608893804333,
   "preferredRankOrder": {
     "matching": 1402,
     "pairs": 1559,
     "share": 0.8992944194996793
   },
   "preferredWithinRankOrder": {
-    "matching": 84,
+    "matching": 73,
     "pairs": 114,
-    "share": 0.7368421052631579
+    "share": 0.6403508771929824
   },
   "requiredElkDrawn": 23,
   "requiredDagreDrawn": 23,

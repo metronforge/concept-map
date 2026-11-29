@@ -10,7 +10,7 @@
   "preferredElk": {
     "hardDefects": 0,
     "crossings": 0,
-    "bends": 24,
+    "bends": 12,
     "readingShare": 0.8,
     "pinDistance": {
       "absolute": {

@@ -56,4 +56,10 @@ test("a preferred sketch keeps boxes inside required lanes", async () => {
       (constraint) => constraint.strength === "required" && !constraint.holds,
     ),
   ).toEqual([]);
+  const before = placeAnnotations(
+    resolveMeasured(source, graph, original, measure),
+  );
+  expect(geometryMetrics(source, resolved).bends).toBeLessThan(
+    geometryMetrics(source, before).bends,
+  );
 });

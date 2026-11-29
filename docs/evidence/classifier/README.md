@@ -2,7 +2,9 @@
 
 Recommendation: **adopt later**, only if a caller needs a sequence of equality
 verdicts. Keep the current elimination and its independent checker for 0.6.0.
-This is a research result, not an adoption or licence decision.
+The author decided on 30 November to adopt later and merge the report only.
+No prototype is retained in this branch; a future production port still needs
+a separate implementation and licence decision.
 
 The exact streaming prototype agrees with elimination on 9,541 prefixes.
 It helps the synthetic repeated-prefix workload at 50 and 200 rows, but does
@@ -51,7 +53,13 @@ floating-point router result or a nearby proof as evidence about exact ticks.
 
 ## Exact adaptation
 
-The research port is in `experiments/classifier/`, never imported by `src/`.
+The measured research port was temporary and has been removed at the author’s
+request. Its insertion logic corresponds to `BState` and `bs_insert` in
+upstream `src/bsolver_core.c`; certified row arbitration and stream lifecycle
+live in `src/bsolver.c`, and final witness checking in
+`src/status_certificate.c`. The exact adaptation below describes the removed
+experiment, rather than code shipped by this package. It was never imported
+by `src/`.
 It shares the package's reduced BigInt-rational arithmetic. Integer inputs must
 be safe JS integers or BigInts; direct rational inputs must have positive
 nonzero denominators. It does not convert coefficients to floating point.
@@ -65,8 +73,8 @@ otherwise contradictory. Empty systems and zero columns are supported.
 Each normal retains its exact combination of original rows. A dependent row
 returns weights `w` with nonzero last weight, `w^T A = 0`, and either
 `w^T b = 0` or `w^T b != 0`. A new-direction certificate returns a vector
-orthogonal to every prior row and nonorthogonal to the new row. `check-row.ts`
-recomputes these identities from source rows and certificates, without the
+orthogonal to every prior row and nonorthogonal to the new row. The temporary
+independent row checker recomputed these identities from source rows and certificates, without the
 stream's normals, solution, rank or verdict history.
 
 `result()` returns the current exact particular solution, a complete kernel
@@ -148,14 +156,55 @@ bytes from today's package. Operation counts below describe possible savings;
 claiming gzip or millisecond savings requires implementing and measuring each
 candidate, including dispatch and fallback, against an actual caller.
 
-| Offline result                                               | Produce once                                                                                                                                                      | Independent check                                                                                                                                                | Potential size and speed saving; recommendation                                                                                                                                                                                              |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Incidence projector shape and cycle/shift certificate shapes | Derive component-mean formula and signed path identity symbolically; do not enumerate graphs.                                                                     | Verify symmetry, `P*P=P`, row preservation, and annihilation of each component indicator; source edges verify cycles.                                            | Avoid dense projector storage and projection work; weighted unions cost amortised O(alpha(v)) excluding BigInt bit costs and proof extraction, which can take O(v). Package bytes and time unmeasured. Prefer this formula to tables, later. |
-| Midpoint and fixed `k` of `n` isolated-row projectors        | Generate integer outer product `a*a^T` and denominator `d`, reducing fractions exactly.                                                                           | Check `P*P=P`, `P*a=a`, and scalar substitution with rational arithmetic.                                                                                        | Replace generic dot products with a few integer operations, but today's scalar caller already avoids the projector. A 3-by-3 table adds bytes there. Do not ship it.                                                                         |
-| Equal-part interpolation and rounding rule                   | Derive `y=((n-k)*a+k*b)/n`; use quotient/remainder with ties toward minus infinity.                                                                               | Check `n*y=(n-k)*a+k*b` before rounding, then check the rounded tick independently, including negative ties.                                                     | Removes scalar elimination/provenance allocation if adopted; retain BigInt and the independent check. No lookup table is needed. Size/time unmeasured; assess separately before adoption.                                                    |
-| Fixed second-difference chain kernel and endpoint solution   | Symbolically solve the recurrence to obtain the two basis vectors `1` and `i`; derive endpoint interpolation.                                                     | Substitute both modes into each row; verify independence and that the source is exactly the claimed chain. Check endpoint equations separately.                  | O(v) direct evaluation instead of generic elimination for a recognised chain. Recognition/dispatch costs bytes; not a current derived input. Defer until a caller supplies chains.                                                           |
-| Integer and rational bounds                                  | For a declared dimension/coefficient/right-hand-side envelope, generate exact integer bounds on minors and on every arithmetic operation of the chosen algorithm. | Recompute conservative bounds with BigInt; test boundary and overflow cases against the existing rational solver. A bound only on final answers is insufficient. | Might bypass BigInt for strictly bounded inputs; guards/fallback add bytes and have no measured benefit. No global safe-number envelope exists in today's input contract. Do not take a blanket number path.                                 |
-| Generated TypeScript or finite lookup tables                 | Enumerate only an explicitly finite stencil catalogue; emit rational constants plus source pattern ids. Optional C runs may propose values.                       | Exact substitution/projector identities for every entry, plus pattern validation and differential fallback tests.                                                | Trades setup arithmetic for table and dispatch bytes. `parts` is any positive safe integer, and graph topology is dynamic, so a complete finite table is unavailable. Prefer formulas; reject tables and a C build dependency now.           |
+## Precomputation candidates
+
+“Ship” below would mean a future separately measured change; the current
+verdict is to ship no classifier code. The C code is a numerical evaluator,
+not a symbolic generator. An offline harness could submit each finite
+representative system to `bs_insert` and the status-certificate API to propose
+results. Exact rational checks must establish the identities independently;
+C output alone cannot prove them. No such harness was built for this report.
+
+| Candidate (kind)                                                                                                  | Depends on                                                                                                          | Offline production with the C code                                                                                                                               | Independent check                                                                                                     | Size/speed it would save                                                                                                               | Verdict                                                  |
+| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Midpoint normal `(1,-2,1)`, squared norm `6`, projector `a*a^T/6` (constant/closed form)                          | Map-independent for three distinct variables                                                                        | Feed the single row to `bs_insert` with `beta=a[j]` to propose projector column `j`; derive integer outer product exactly                                        | Verify `P*P=P`, `P*a=a` and symmetry in rationals                                                                     | Avoid general dot products for an isolated row; a 3-by-3 table adds bytes to today's scalar caller. No measured saving                 | Not needed: keep scalar interpolation                    |
+| `k` of `n` equal parts, `a=(n-k,-n,k)`, `d=(n-k)^2+n^2+k^2`, `y=((n-k)*u+k*v)/n` (closed form/generated code)     | Formula is map-independent; `k,n`, endpoints and aliasing are map-dependent                                         | Evaluate a chosen finite catalogue of stencils with C as a cross-check, then emit the exact formula from a rational generator; C cannot enumerate arbitrary `n`  | Exact substitution before rounding, negative-tie checks and duplicate-variable handling                               | Could remove scalar elimination and proof allocation; dispatch/checking cost unmeasured. No finite table covers every safe-integer `n` | Revisit formula only; no table or C build dependency     |
+| Second-difference chain modes `1,i` and endpoint interpolation (closed form)                                      | Map-independent for a chain template; length, order, pins and mixed constraints are map-dependent                   | Run representative chain matrices through C to propose rank/kernel; derive recurrence symbolically for arbitrary length                                          | Substitute both modes; prove completeness from the recurrence; validate topology and distinct endpoint pins           | O(v) evaluation instead of generic elimination for recognised chains; recognition bytes and actual time unmeasured                     | Revisit for repeated spacing groups                      |
+| Incidence projector `I-1*1^T/s` and pinned block `I` (closed form)                                                | Shape is map-independent; component membership, sizes and pins are map-dependent                                    | Use C on representative connected components to cross-check the component-mean identity; do not enumerate graphs                                                 | Symmetry, idempotence, row preservation and annihilation of component indicators                                      | Avoid dense projection/storage; weighted connectivity replaces it. No measured package delta                                           | Not needed as a shipped matrix; revisit weighted forests |
+| Signed cycle and component-shift certificate templates (certificate shape)                                        | Template is map-independent; source paths, orientations, offsets and components are map-dependent                   | Ask C for inconsistent/infinite witnesses on small cycles/components; extract the exact source identities rather than numerical witness values                   | Independently check source edge incidence, signed offset sum and complete component basis                             | Sparse paths replace dense row weights; proof extraction still costs up to O(v). Bytes/time unmeasured                                 | Revisit with an equality-only streaming caller           |
+| Hadamard minor bounds and algorithm intermediate bounds (bound)                                                   | Map-independent only for a fixed dimension/coefficient/RHS envelope and algorithm; actual envelope is map-dependent | C can explore extremal cases and suggest an envelope, but cannot establish a universal bound; produce the bound with exact integer/symbolic arithmetic           | Prove bounds for every producer/checker operation, then check guarded boundary cases against BigInt                   | Might avoid BigInt within a proved envelope; guards and fallback add bytes. Final-answer bounds alone save nothing safely              | Not needed now: retain BigInt                            |
+| `u=DBL_EPSILON/2`, `gamma=(3*ell+2)*u/(1-(3*ell+2)*u)`, `ceil(sqrt(n))`, underflow term (configuration constants) | Fixed by floating-point ABI, operation count and dimensions; row magnitudes and residuals remain map-dependent      | Evaluate `fg_sketch_formation_eps` / `fg_row_norm_upper_from_max` in `src/formation_guard.c` once per declared configuration, retaining upward rounding          | Recompute interval bounds under the same ABI and rounding policy; numerical constants are not exact-arithmetic proofs | Could hoist a few floating operations in a numerical solver. Saves 0 operations in our exact solver, which has no rounding envelope    | Not needed                                               |
+| Dependence/growth/quality thresholds and orthogonality cushions (policy constants)                                | C build/policy and, for cushions, rank; not universal layout constants                                              | Read `abs_thresholds`, `abs_quality_threshold`, default operational policy and `bs_set_backend_orth_bound`; values are declared policy or numerical error bounds | Match headers/build and policy validation; never use them to infer exact zero                                         | No exact-solver size or speed saving; importing them would change status semantics                                                     | Not needed; keep outside the package                     |
+
+## When precomputation would pay off
+
+For the stated-relation work planned for 0.6.0, the useful structure would be
+in relation templates, not in a map's coordinates. These are conditional
+opportunities, not new commitments to support every pattern in that release.
+
+- **Grids:** a rectangular template has repeated horizontal and vertical
+  incidence rows. Derive edge orientations, cycle-check shapes and independent
+  translation modes offline. Build actual components and offsets at runtime;
+  a general graph projector table would not help. Revisit only if grid groups
+  become explicit and template recognition is cheaper than the existing solve.
+- **Symmetric layouts:** a pair mirrored about a known centre uses the midpoint
+  identity; repeated pairs reuse its coefficient pattern. Precompute the sparse
+  equation/check template, then substitute actual centres and pins at runtime.
+  Keep arbitrary coupled symmetry in exact elimination. No separate table is
+  needed for today's single derived midpoint.
+- **Repeated equal-spacing groups:** an ordered chain has the fixed recurrence
+  `x[i+1]-2*x[i]+x[i-1]=0`. Derive its two free modes and endpoint interpolation
+  once, generating a formula rather than one table per group length. This is
+  the strongest candidate if joint spacing groups become a real workload;
+  validate chain membership, pins, overlaps and rounding independently.
+
+A runtime cache of a map's factorisation is different from offline
+precomputation: it depends on actual topology and coefficients. Lane order,
+containment and collision gaps include inequalities and cannot use these
+linear-equality templates alone. Revisit only after real repeated templates
+are measured, including recognition, independent checking and fallback costs.
+Until then the formulas document the opportunity; they save **0 B and no
+runtime work** in the shipped package.
 
 For example, an integer `r`-by-`r` matrix with entries bounded by `C` has
 determinant magnitude at most `(sqrt(r)*C)^r`, since each row norm is at most
@@ -216,13 +265,27 @@ raw samples and is not a regression finding: production source is unchanged.
 
 ## Verification and reproduction
 
-From the repository root after `npm ci`:
+The following commands produced the retained reports before the temporary
+`experiments/classifier/` tree was removed:
 
 ```sh
 node experiments/classifier/test.mjs
 node experiments/classifier/measure.mjs
 npx tsc --ignoreConfig --noEmit --strict --target ES2023 --module NodeNext --moduleResolution NodeNext --skipLibCheck experiments/classifier/stream.ts experiments/classifier/check-row.ts
+```
+
+Those historical experiment commands cannot run from this report-only branch.
+The JSON files preserve the protocol, samples, environment and test counts;
+they do not contain the removed runner or make its exact implementation
+reproducible. To repeat the comparison, reconstruct the exact adaptation above
+from the pinned C sources and use the recorded seed and workloads. This is a
+limitation of retaining only the report, not a fresh benchmark claim.
+
+Current repository checks, from the root after `npm ci`:
+
+```sh
 npm run verify
+npm run test:browser -- --project=chromium
 ```
 
 - `differential.json`: seeded test summary. 600 generated integer systems,
@@ -233,16 +296,16 @@ npm run verify
   number rejection and BigInts beyond the safe-number range. This is a finite
   differential battery, not a proof or a full mutation score.
 - `measurements.json`: one report containing the six workloads, all samples,
-  environment and size results from `measure.mjs`. Reproduce to stdout; retain
-  a new run separately rather than overwriting this evidence to pass checks.
+  environment and size results from the removed `measure.mjs`. Retain any
+  reconstructed comparison separately rather than overwriting this evidence to pass checks.
 - `before.json`: pre-edit elimination-only baseline from the same coordinate
-  family, timing protocol and bundle settings; the checked-in measurement
-  runner reproduces that baseline as its coordinate elimination columns.
+  family, timing protocol and bundle settings; the recorded post-edit coordinate
+  elimination columns use the same workload as that baseline.
 
 Browser behavior is unchanged: no source, CSS, examples, recorded quality
-baseline or resolved map was changed. No browser spec or screenshots are needed
-for this research iteration. The experiment is outside the default Vitest
-include, so its test and TypeScript commands must be run explicitly above.
+baseline or resolved map was changed. No screenshots are needed. The final
+report iteration runs the full Chromium suite as the completion gate; the removed experiment was outside
+the default Vitest include.
 
 ## Decisions taken
 
@@ -251,14 +314,17 @@ include, so its test and TypeScript commands must be run explicitly above.
 - Test prefix agreement and source-only row proofs; keep checker code separate.
 - Measure fixed eight-variable systems and both one-shot and prefix workloads;
   report their limits instead of extrapolating to layout speed.
-- Keep the adapted prototype Apache-2.0, with upstream LICENSE and NOTICE;
-  package MIT licensing and published contents are unchanged. Adoption and any
-  relicensing remain the author's decision.
+- Remove the temporary Apache-2.0 prototype, including its LICENSE and NOTICE,
+  as requested by the author. No adapted code enters this MIT package.
 
-## Decision for the author
+## Author's decision
 
-Choose **adopt later** (recommended), **adopt in 0.6.0**, or **not at all**.
-Later adoption should first demonstrate a real prefix-classification caller,
-compare incremental elimination against this exact projection, and measure
-actual relation shapes with growing variable counts. A production move also
-needs the author's licence decision. The experiment does not authorize either.
+**Adopt later; merge the report only** (30 November). Keep current exact
+elimination and its independent checker for 0.6.0. No `src/`, public API,
+size-limit or published dependency changes are proposed.
+
+Before later adoption, demonstrate a real prefix-classification caller,
+compare incremental elimination and the special-case reductions against exact
+projection, and measure actual relation shapes with growing variable counts.
+Any production port needs a separate licence decision. No implementation or
+licence question remains open for this report-only change.

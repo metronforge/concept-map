@@ -8,6 +8,7 @@ import { solveRelations } from "./solve.js";
 import type { RelationGraph, RelationSystem } from "./types.js";
 import { arrowObjective } from "./objective.js";
 import { optimiseArrows } from "./optimise.js";
+import type { RecordSketchConflict } from "./sketch-order.js";
 import { followSketchOrder, restoreConflicts } from "./sketch-order.js";
 
 /** Measure centre-to-pin distance against the graph's fixed zero vertex. */
@@ -40,6 +41,7 @@ export function sketchPlacement(
   original: LayoutResult,
   minimum?: number,
   sketchOrder = true,
+  record?: RecordSketchConflict,
 ): LayoutResult["nodes"] | null {
   const direction = problem.constraints.find((c) => c.kind === "direction");
   const cross = direction?.direction === "right" ? 1 : 0;
@@ -48,7 +50,7 @@ export function sketchPlacement(
   containMembers(problem, original, system, cross);
   if (
     sketchOrder
-      ? !followSketchOrder(problem, system, cross, gap)
+      ? !followSketchOrder(problem, system, cross, gap, record)
       : solveRelations(system).status === "contradictory"
   )
     return null;
@@ -104,6 +106,7 @@ export function sketchRankPlacement(
   problem: LayoutProblem,
   original: LayoutResult,
   groupRanks = false,
+  record?: RecordSketchConflict,
 ) {
   const direction = problem.constraints.find((c) => c.kind === "direction");
   const rank = direction?.direction === "right" ? 0 : 1;
@@ -112,7 +115,9 @@ export function sketchRankPlacement(
   const groups = groupRanks ? hintRelations(sketchRanks(problem, rank)) : [];
   if (groupRanks && !groups.length) return null;
   system.relations.push(...groups);
-  if (!restoreConflicts(system, new Map(groups.map((r) => [r.id, null]))))
+  if (
+    !restoreConflicts(system, new Map(groups.map((r) => [r.id, null])), record)
+  )
     return null;
   const graph = normalizeRelations(system);
   return placeAxis(original, graph, rank, pinObjective(problem, graph, rank));
@@ -151,17 +156,18 @@ function placeAxis(
 export function sketchPlacements(
   problem: LayoutProblem,
   original: LayoutResult,
+  record?: RecordSketchConflict,
 ) {
   const placements = [
     sketchPlacement(problem, original, 0, false),
-    sketchPlacement(problem, original, 0),
+    sketchPlacement(problem, original, 0, true, record),
   ];
   for (const grouped of [false, true]) {
-    const ranked = sketchRankPlacement(problem, original, grouped);
+    const ranked = sketchRankPlacement(problem, original, grouped, record);
     if (!ranked) continue;
     placements.push(
       ranked,
-      sketchPlacement(problem, { ...original, nodes: ranked }, 0),
+      sketchPlacement(problem, { ...original, nodes: ranked }, 0, true, record),
     );
   }
   return placements;

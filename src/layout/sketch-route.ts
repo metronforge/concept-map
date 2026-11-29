@@ -35,6 +35,7 @@ export function routeSketch(
   const candidates = sketchPlacements(problem, original).flatMap((nodes) =>
     sketchRoutes(problem, graph, original, nodes),
   );
+  const originalBends = resolvedBends(source, graph, original, measurer);
   return [rerouted, ...candidates].reduce<LayoutResult>((best, option) => {
     if (!option) return best;
     const orderGain =
@@ -42,7 +43,11 @@ export function routeSketch(
     return !meritsSketchCheck(problem, orderGain, best, option) ||
       !safeSketch(source, graph, original, option, measurer, refinement) ||
       resolvedBends(source, graph, option, measurer) >
-        resolvedBends(source, graph, best, measurer) + (orderGain > 0 ? 4 : 0)
+        Math.min(
+          originalBends,
+          resolvedBends(source, graph, best, measurer) +
+            (orderGain > 0 ? 4 : 0),
+        )
       ? best
       : option;
   }, original);

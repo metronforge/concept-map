@@ -103,11 +103,10 @@ nodes and repeated pins are reference errors.
 
 The checker reports a preferred pin's distance from the drawn box centre
 without counting it as a defect. A required pin holds when the centre is at
-the requested point within the measurement tolerance. Preferred ELK pins keep
-about 90% of the sketch's rank order and about 74% of the order within ranks:
-across 23 book sketches, 89.9% of rank-order box pairs and 73.7% of
-within-rank pairs match the hand drawings, with no extra crossings. These
-orders are approximate; use `required` for exact positions.
+the requested point within the measurement tolerance. For preferred sketches, dagre and ELK supply
+starting positions. The shared solver uses pin centres to propose box order
+and spacing, and the router checks each proposed drawing. Use `required` for
+exact positions.
 
 `sameRank` names at least two distinct nodes. With direction `down`, their box
 `y` coordinates must agree (a row); with direction `right`, their `x` coordinates
@@ -192,12 +191,12 @@ shows a loop attached to the top of a box.
 
 Support through `layout()`:
 
-| Hint       | Dagre                                                     | ELK                                                                     |
-| ---------- | --------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `sameRank` | preferred and required, through the shared solver         | preferred and required, through the shared solver                       |
-| `side`     | unsupported                                               | preferred and required                                                  |
-| `free`     | preferred and required, through shared routing            | preferred and required, through shared routing                          |
-| `pin`      | required through the shared solver; preferred unsupported | preferred with interactive layering; required through the shared solver |
+| Hint       | Dagre                                             | ELK                                               |
+| ---------- | ------------------------------------------------- | ------------------------------------------------- |
+| `sameRank` | preferred and required, through the shared solver | preferred and required, through the shared solver |
+| `side`     | unsupported                                       | preferred and required                            |
+| `free`     | preferred and required, through shared routing    | preferred and required, through shared routing    |
+| `pin`      | preferred and required, through the shared solver | preferred and required, through the shared solver |
 
 Same-rank alignment loads only when a source map states a `sameRank` hint.
 It follows engine placement, including for custom engines. Boxes move only

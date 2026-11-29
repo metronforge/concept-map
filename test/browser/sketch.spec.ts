@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { SourceMapSchema } from "../../src/schema";
 import { layout } from "../../src/layout/index";
+import { dagreEngine } from "../../src/layout/dagre";
 import { elkEngine } from "../../src/layout/elk";
 import { exampleMaps } from "../../scripts/comparison/maps.mjs";
 import { page as comparison } from "../../scripts/comparison/page.mjs";
@@ -8,15 +9,19 @@ import { geometryMetrics } from "../../scripts/comparison/metrics.mjs";
 import { mountSameRank, sameRankState } from "./same-rank-page";
 
 for (const width of [1280, 390])
-  for (const id of ["sketch-plain", "sketch", "sketch-required"])
-    test(`${id} at ${width}: real-font geometry holds in every state`, async ({
+  for (const [id, name, engine] of [
+    ["sketch-plain", "elk", elkEngine],
+    ["sketch", "elk", elkEngine],
+    ["sketch-required", "elk", elkEngine],
+    ["sketch", "dagre", dagreEngine],
+  ] as const)
+    test(`${name} ${id} at ${width}: real-font geometry holds in every state`, async ({
       page,
     }) => {
       const source = SourceMapSchema.parse(
         exampleMaps().find((example) => example.id === id)!.source,
       );
-      const map = await layout(source, elkEngine);
-      const name = "elk";
+      const map = await layout(source, engine);
       const markup = comparison.mapSection(
         {
           id,

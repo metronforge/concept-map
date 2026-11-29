@@ -56,10 +56,42 @@ test("pin hints keep centre coordinates and reject duplicate or unknown nodes", 
   );
 });
 
-test("unsupported pin reports its source coordinates", async () => {
+test("dagre follows preferred pin spacing through the shared sketch pass", async () => {
   const map = SourceMapSchema.parse({
     ...source,
-    layout: { hints: [{ kind: "pin", node: "guest", at: [80, 120] }] },
+    nodes: {
+      ...source.nodes,
+      host: { label: "Host", layer: "service" },
+    },
+    layout: {
+      hints: [
+        { kind: "pin", node: "guest", at: [80, 120] },
+        { kind: "pin", node: "host", at: [380, 120] },
+      ],
+    },
+  });
+  const unsupported: unknown[] = [];
+  const result = await layout(map, dagreEngine, {
+    onUnsupportedHints: (hints) => unsupported.push(...hints),
+  });
+  const centre = (id: string) => {
+    const [x, , width] = result.nodes[id].box;
+    return x + width / 2;
+  };
+  expect(centre("host") - centre("guest")).toBe(300);
+  expect(unsupported).toEqual([]);
+});
+
+test("a preferred pin outside the sketch pass reports its source coordinates", async () => {
+  const map = SourceMapSchema.parse({
+    ...source,
+    nodes: { ...source.nodes, host: { label: "Host", layer: "service" } },
+    layout: {
+      hints: [
+        { kind: "pin", node: "guest", at: [80, 120] },
+        { kind: "pin", node: "host", at: [380, 120], strength: "required" },
+      ],
+    },
   });
   const unsupported: unknown[] = [];
   await layout(map, dagreEngine, {

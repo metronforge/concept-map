@@ -19,6 +19,7 @@ export async function placeSketch(
   const graph = problemGraph(problem);
   return {
     ...outcome,
+    unsupported: outcome.unsupported.filter((hint) => hint.kind !== "pin"),
     result: routeSketch(
       source,
       problem,

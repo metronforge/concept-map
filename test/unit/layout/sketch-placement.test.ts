@@ -69,6 +69,29 @@ test.each([0, 4])(
   },
 );
 
+test("boxes separated by a forward gap keep their order across the sketch rank", () => {
+  const problem: LayoutProblem = {
+    nodes: ["a", "b"].map((id) => ({ id, width: 20, height: 20 })),
+    edges: [{ id: "ab", from: "a", to: "b" }],
+    groups: [],
+    constraints: [
+      { kind: "pin", strength: "preferred", node: "a", position: [11, 10] },
+      { kind: "pin", strength: "preferred", node: "b", position: [10, 10] },
+    ],
+  };
+  const nodes: LayoutResult["nodes"] = {
+    a: [0, 0, 20, 20],
+    b: [0, 100, 20, 20],
+  };
+  const proposal = sketchPlacement(
+    problem,
+    { nodes, edges: {}, lanes: {} },
+    0,
+  )!;
+  expect(proposal.a[0] - proposal.b[0]).toBeGreaterThanOrEqual(36);
+  expect([proposal.a[1], proposal.b[1]]).toEqual([0, 100]);
+});
+
 test("a sketch can move the last box ahead of two neighbours in its rank", () => {
   const ids = ["a", "b", "c", "target"];
   const problem: LayoutProblem = {
@@ -125,7 +148,7 @@ test("a required gap restores only the sketch pair in its cycle", () => {
     gap: 1,
   });
   expect(
-    followSketchOrder(problem, system, 0)?.map((r) => [r.from, r.to]),
+    followSketchOrder(problem, system, 0, 16)?.map((r) => [r.from, r.to]),
   ).toEqual([["b", "a"]]);
   expect(system.relations.map((r) => r.id)).toEqual(
     expect.arrayContaining(["separate.a:b", "required-gap", "sketch.d:c"]),

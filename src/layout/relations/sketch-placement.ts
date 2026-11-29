@@ -43,11 +43,12 @@ export function sketchPlacement(
 ): LayoutResult["nodes"] | null {
   const direction = problem.constraints.find((c) => c.kind === "direction");
   const cross = direction?.direction === "right" ? 1 : 0;
-  const system = crossRelations(problem, original.nodes, 16, minimum);
+  const gap = 16;
+  const system = crossRelations(problem, original.nodes, gap, minimum);
   containMembers(problem, original, system, cross);
   if (
     sketchOrder
-      ? !followSketchOrder(problem, system, cross)
+      ? !followSketchOrder(problem, system, cross, gap)
       : solveRelations(system).status === "contradictory"
   )
     return null;

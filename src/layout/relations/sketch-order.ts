@@ -30,40 +30,50 @@ export function restoreConflicts(
   return dropped;
 }
 
-export function followSketchOrder(
-  problem: LayoutProblem,
-  system: RelationSystem,
-  cross: 0 | 1,
-): DifferenceRelation[] | null {
-  const rank = 1 - cross;
-  const pins = new Map(
+function preferredPins(problem: LayoutProblem) {
+  return new Map(
     problem.constraints.flatMap((c) =>
       c.kind === "pin" && c.strength === "preferred"
         ? [[c.node, c.position] as const]
         : [],
     ),
   );
-  const originals = new Map<string, DifferenceRelation>();
-  for (const [index, relation] of system.relations.entries()) {
-    if (!relation.id.startsWith("separate.")) continue;
-    const from = pins.get(relation.from);
-    const to = pins.get(relation.to);
-    if (
-      !from ||
-      !to ||
-      rankTick(from[rank]) !== rankTick(to[rank]) ||
-      from[cross] <= to[cross]
-    )
-      continue;
-    const id = `sketch.${relation.to}:${relation.from}`;
-    originals.set(id, relation);
-    system.relations[index] = {
-      ...relation,
-      id,
-      from: relation.to,
-      to: relation.from,
-      size: relation.to,
-    };
+}
+
+export function followSketchOrder(
+  problem: LayoutProblem,
+  system: RelationSystem,
+  cross: 0 | 1,
+  gap: number,
+): DifferenceRelation[] | null {
+  const rank = 1 - cross;
+  const pins = preferredPins(problem);
+  const originals = new Map<string, DifferenceRelation | null>();
+  const indices = new Map(system.relations.map((r, i) => [r.id, i]));
+  for (const [from, a] of pins) {
+    for (const [to, b] of pins) {
+      if (rankTick(a[rank]) !== rankTick(b[rank]) || a[cross] >= b[cross])
+        continue;
+      if (indices.has(`separate.${from}:${to}`)) continue;
+      const id = `sketch.${from}:${to}`;
+      const order: DifferenceRelation = {
+        id,
+        from,
+        to,
+        kind: "minimum",
+        gap,
+        size: from,
+      };
+      const reverse = indices.get(`separate.${to}:${from}`);
+      if (reverse === undefined) {
+        // Boxes on separate drawn ranks have no engine bound to restore.
+        originals.set(id, null);
+        system.relations.push(order);
+      } else {
+        originals.set(id, system.relations[reverse]);
+        system.relations[reverse] = order;
+      }
+    }
   }
   return restoreConflicts(system, originals);
 }

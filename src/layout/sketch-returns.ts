@@ -1,14 +1,12 @@
 import type { LayoutProblem } from "./problem.js";
+import { shortenArrows } from "./sketch-shortcuts.js";
 import { sketchOrder } from "./sketch-agreement.js";
 import type { LayoutGraph, LayoutPoint, LayoutResult } from "./types.js";
 import { routeBounds, routeLayout } from "./route/channel-layout.js";
 
 /** Try one straight return at a time through the overlap of its two boxes. */
-function* alignedReturns(
-  graph: LayoutGraph,
-  placed: LayoutResult,
-  bounds: LayoutPoint,
-) {
+function* alignedReturns(graph: LayoutGraph, placed: LayoutResult) {
+  const bounds = routeBounds(placed.nodes);
   const rank = graph.direction === "right" ? 0 : 1;
   const cross = 1 - rank;
   for (const edge of graph.edges) {
@@ -44,7 +42,7 @@ function* alignedReturns(
   }
 }
 
-export function shortenReturns(
+export function shortenSketchRoutes(
   problem: LayoutProblem,
   graph: LayoutGraph,
   original: LayoutResult,
@@ -55,30 +53,29 @@ export function shortenReturns(
 ): LayoutResult {
   if (problem.constraints.some((hint) => hint.kind === "side")) return placed;
   let best = placed;
+  const repairable: LayoutResult[] = [];
   const originalBends = bends(original);
+  const cap = () => Math.min(originalBends, bends(best) + 4);
+  const improvesOrder = (route: LayoutResult) =>
+    sketchOrder(problem, route.nodes) > sketchOrder(problem, best.nodes);
+  const safeFinal = (route: LayoutResult) =>
+    safe(original, route) && safe(best, route);
   for (const candidate of candidates) {
-    if (
-      !candidate ||
-      sketchOrder(problem, candidate.nodes) <= sketchOrder(problem, best.nodes)
-    )
-      continue;
-    const cap = Math.min(originalBends, bends(best) + 4);
-    if (bends(candidate) <= cap || !safe(original, candidate)) continue;
-    for (const route of alignedReturns(
-      graph,
-      candidate,
-      routeBounds(candidate.nodes),
-    )) {
-      if (
-        bends(route) <= cap &&
-        safe(candidate, route) &&
-        safe(best, route) &&
-        safe(original, route)
-      ) {
+    if (!candidate || !improvesOrder(candidate)) continue;
+    const excess = bends(candidate) - cap();
+    if (excess <= 0 || !safe(original, candidate)) continue;
+    if (excess <= 4) repairable.push(candidate);
+    for (const route of alignedReturns(graph, candidate)) {
+      if (bends(route) <= cap() && safe(candidate, route) && safeFinal(route)) {
         best = route;
         break;
       }
     }
   }
-  return best;
+  const cheapest = repairable
+    .filter(improvesOrder)
+    .sort((a, b) => bends(a) - bends(b))[0];
+  if (!cheapest) return best;
+  const route = shortenArrows(graph, cheapest, cap(), bends, safe);
+  return route && safeFinal(route) ? route : best;
 }

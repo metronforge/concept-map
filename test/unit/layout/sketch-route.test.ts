@@ -215,3 +215,24 @@ test("a straight return keeps all eight sketch pairs within nine bends", async (
     bends: 9,
   });
 });
+
+test.each([
+  ["4-3", 4, 10],
+  ["6-1", 6, 8],
+] as const)(
+  "shorter arrows preserve sketch order on %s",
+  async (id, matches, cap) => {
+    const { manual } = bookMaps().find((entry) => entry.id === id)!;
+    const source = sketchSource(manual);
+    const resolved = await layout(source, dagreEngine);
+    const boxes = Object.fromEntries(
+      Object.entries(resolved.nodes).map(([id, node]) => [id, node.box]),
+    );
+    expect(
+      sketchOrder(buildProblem(source, fontTableMeasurer.measure), boxes),
+    ).toBeGreaterThanOrEqual(matches);
+    const metrics = geometryMetrics(source, resolved);
+    expect(metrics).toMatchObject({ hard: 0, crossings: 0 });
+    expect(metrics.bends).toBeLessThanOrEqual(cap);
+  },
+);

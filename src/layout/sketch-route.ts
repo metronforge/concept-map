@@ -6,7 +6,7 @@ import type { LayoutGraph, LayoutResult } from "./types.js";
 import type { Measurer } from "./ports.js";
 import type { RouteRefinement } from "./inspect-routes.js";
 import { sketchPlacements } from "./relations/sketch-placement.js";
-import { shortenReturns } from "./sketch-returns.js";
+import { shortenSketchRoutes } from "./sketch-returns.js";
 import { routeMoved } from "./route/channel-moved.js";
 import { routeLayout, routeBounds } from "./route/channel-layout.js";
 import { resolveMeasured } from "./resolve-measured.js";
@@ -106,7 +106,7 @@ function choosePlacement(
   // Align return ports on the final box sizes. A sizing pass only estimates text width.
   if (sizingWidthEm !== undefined && needsWidthPass(draw(best), sizingWidthEm))
     return best;
-  return shortenReturns(
+  return shortenSketchRoutes(
     problem,
     graph,
     original,

@@ -63,8 +63,8 @@ const cases = [
     name: "preferred sketch placement (standalone on-demand entry)",
     path: "dist/layout/place-sketch.js",
     gzip: true,
-    // Includes aligned return ports: measured 29634 B + 128 B margin.
-    limit: "29762 B",
+    // Includes two-arrow rerouting: measured 29898 B + 128 B margin.
+    limit: "30026 B",
   },
   {
     name: "channel routing (standalone on-demand entry)",

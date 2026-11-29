@@ -80,6 +80,17 @@ function feasiblePlacement(graph: RelationGraph): number[] {
   return feasible.map((value) => value - feasible[0]);
 }
 
+function endpointPlacement(
+  graph: RelationGraph,
+  target: number,
+  value: number | null,
+  placement: number[],
+): number[] | null {
+  return value !== null && placement[target] === value
+    ? placement
+    : attain(graph, target, value);
+}
+
 function upperValue(negativeUpper: number): number | null {
   if (negativeUpper === -Infinity) return null;
   return negativeUpper === 0 ? 0 : -negativeUpper;
@@ -106,9 +117,7 @@ export function relationBounds(graph: RelationGraph): RelationBound[] {
   return graph.variables.map((variable, i) => {
     const low = lower[i + 1] === -Infinity ? null : lower[i + 1];
     const high = upperValue(negativeUpper[i + 1]);
-    // Every feasible placement reaches both ends of a fixed interval.
-    const lowerAttainment =
-      low !== null && low === high ? placement : attain(graph, i + 1, low);
+    const lowerAttainment = endpointPlacement(graph, i + 1, low, placement);
     return {
       variable,
       determined: low !== null && high !== null && low === high,
@@ -117,10 +126,7 @@ export function relationBounds(graph: RelationGraph): RelationBound[] {
       lowerAttainment,
       upper: high,
       upperPath: upperPaths.get(i + 1) ?? null,
-      upperAttainment:
-        low !== null && low === high
-          ? lowerAttainment
-          : attain(graph, i + 1, high),
+      upperAttainment: endpointPlacement(graph, i + 1, high, placement),
       lowerRay: low === null ? ray(graph, i + 1, false, placement) : null,
       upperRay: high === null ? ray(graph, i + 1, true, placement) : null,
     };

@@ -94,6 +94,33 @@ test("routing all moved arrows together reduces book sketch bends", async () => 
   expect(bends).toBeLessThanOrEqual(698);
 }, 15_000);
 
+test("preferred sketches improve the order of boxes sharing a hand rank", async () => {
+  let matching = 0;
+  for (const { manual } of bookMaps()) {
+    const source = sketchSource(manual);
+    const resolved = await layout(source, elkEngine);
+    const rank = source.direction === "right" ? 0 : 1;
+    const cross = 1 - rank;
+    const centre = (box: [number, number, number, number], axis: number) =>
+      box[axis] + box[axis + 2] / 2;
+    const ids = Object.keys(manual.nodes);
+    for (const [index, first] of ids.entries())
+      for (const second of ids.slice(index + 1)) {
+        const a = manual.nodes[first].box;
+        const b = manual.nodes[second].box;
+        if (centre(a, rank) !== centre(b, rank)) continue;
+        const hand = Math.sign(centre(a, cross) - centre(b, cross));
+        if (!hand) continue;
+        const drawn = Math.sign(
+          centre(resolved.nodes[first].box, cross) -
+            centre(resolved.nodes[second].box, cross),
+        );
+        if (hand === drawn) matching++;
+      }
+  }
+  expect(matching).toBeGreaterThan(64);
+}, 20_000);
+
 test("leftward placement keeps the shorter route for map 1-2", async () => {
   const { manual } = bookMaps().find((entry) => entry.id === "1-2")!;
   const source = sketchSource(manual);

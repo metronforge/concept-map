@@ -46,7 +46,7 @@ export function routeSketch(
   return [rerouted, ...candidates].reduce<LayoutResult>((best, option) => {
     if (
       !option ||
-      bendCount(option) >= bendCount(best) ||
+      !meritsSketchCheck(problem, best, option) ||
       !safeSketch(source, graph, original, option, measurer, refinement) ||
       resolvedBends(source, graph, option, measurer) >
         resolvedBends(source, graph, best, measurer)
@@ -54,6 +54,46 @@ export function routeSketch(
       return best;
     return option;
   }, original);
+}
+
+function meritsSketchCheck(
+  problem: LayoutProblem,
+  best: LayoutResult,
+  option: LayoutResult,
+): boolean {
+  const bends = bendCount(option);
+  const bestBends = bendCount(best);
+  return (
+    bends < bestBends ||
+    (bends === bestBends &&
+      sketchOrder(problem, option.nodes) > sketchOrder(problem, best.nodes))
+  );
+}
+
+function sketchOrder(
+  problem: LayoutProblem,
+  nodes: LayoutResult["nodes"],
+): number {
+  const direction = problem.constraints.find((c) => c.kind === "direction");
+  const cross = direction?.direction === "right" ? 1 : 0;
+  const rank = 1 - cross;
+  const pins = problem.constraints.filter(
+    (c): c is Extract<typeof c, { kind: "pin" }> =>
+      c.kind === "pin" && c.strength === "preferred",
+  );
+  let matching = 0;
+  for (const [index, first] of pins.entries())
+    for (const second of pins.slice(index + 1)) {
+      if (first.position[rank] !== second.position[rank]) continue;
+      const hand = Math.sign(first.position[cross] - second.position[cross]);
+      const a = nodes[first.node];
+      const b = nodes[second.node];
+      const drawn = Math.sign(
+        a[cross] + a[cross + 2] / 2 - b[cross] - b[cross + 2] / 2,
+      );
+      if (hand && hand === drawn) matching++;
+    }
+  return matching;
 }
 
 function resolvedBends(

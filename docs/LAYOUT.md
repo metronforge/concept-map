@@ -247,14 +247,32 @@ the map also states `sameRank`. It uses the routed drawing only if raw and
 refined checks find no new hard defects. Otherwise preferred hints are listed
 as unsupported and required hints fail.
 
-ELK receives preferred pin centres as starting box positions. For pinned maps,
-interactive layering and node placement guide the sketch. Preferred pins keep
-about 90% of the sketch's rank order and about 74% of the order within ranks.
-In the 23 book sketches, 1,402 of 1,559 box pairs (89.9%) keep their rank
-order, while 84 of 114 pairs (73.7%) keep their order within a hand-drawn
-rank, with no extra crossings. Exact coordinates do not follow the sketch;
-use `required` pins for them. Dagre reports preferred pins as unsupported.
-Required pins use the shared on-demand solver with either engine.
+### Sketches with preferred pins
+
+ELK and dagre supply starting positions to the same shared sketch pass. ELK
+also uses interactive layering and node placement for its starting drawing.
+Pin centres on the same rank tick suggest a preferred row or column; sketch
+order and distance to pins guide the relation solver. Layout checks the routed
+proposals and may keep the engine drawing when alternatives would make it worse.
+
+On the 23 book sketches at natural size, ELK preserves about 90% of within-rank
+order (103/114 box pairs) and 91% of rank order (1,421/1,559 pairs), with zero
+hard defects and crossings. Within-rank order is the order across a sketched
+row or column; rank order is the order along the reading direction. At 39 em,
+ELK keeps 89/114 and 1,401/1,559 pairs. Dagre is weaker: 64/114 and 1,289/1,559
+at natural size, falling to 53/114 and 1,266/1,559 at 39 em, with remaining
+hard defects and crossings. These are measured results on this collection,
+not promises for every map. See the [measurements](evidence/sketches/README.md)
+and [placement decision](adr/0029-preferred-sketch-placement.md).
+
+Exact positions need `required` pins, which use the shared on-demand solver
+with either engine. Preferred pins can move. When their order or rank group
+contradicts arrows or lanes, `onUnsupportedHints` reports the affected pins
+with `reason: "contradiction"` and the checked cycle in `conflicts`.
+`check()` independently judges preferred sketch ranks and within-rank order
+from the drawing, marks affected pins `holds: false`, and reports centre
+distance. A missed preference is not a hard defect. The callback explains
+proposal conflicts; the checker judges the final geometry.
 
 Intent is enabled by default. To compare an engine's graph-only placement
 with these preferences, pass `{ intent: false }` to `layout()`. This omits

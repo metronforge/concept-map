@@ -87,8 +87,8 @@ The last two accept resolved maps. For source maps, call `layout(source, engine)
 from `@metronforge/concept-map/layout` first. See [integration](docs/INTEGRATION.md)
 and [automatic layout](docs/LAYOUT.md).
 
-Framework examples: [React](docs/frameworks/react.md) and
-[Vue](docs/frameworks/vue.md). A Svelte example will follow in its own folder.
+Framework examples: [React](docs/frameworks/react.md),
+[Vue](docs/frameworks/vue.md), and [Svelte](docs/frameworks/svelte.md).
 
 ## Lay out on the server
 

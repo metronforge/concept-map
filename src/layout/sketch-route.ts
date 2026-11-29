@@ -1,3 +1,4 @@
+import type { RecordSketchConflict } from "./relations/sketch-order.js";
 import { needsWidthPass } from "./width.js";
 import { sketchOrder, meritsSketchCheck } from "./sketch-agreement.js";
 import type { ResolvedMap, SourceMap } from "../schema.js";
@@ -15,7 +16,6 @@ import { checkHard } from "./stages/hard-check.js";
 import { resolvedBends, bendCount } from "./sketch-bends.js";
 import { safeSketch } from "./sketch-safety.js";
 export { safeSketch } from "./sketch-safety.js";
-
 /** Keep sketch order gains with at most four extra bends and no new hard
  * contacts or crossings, before and after width refinement. */
 export function routeSketch(
@@ -26,6 +26,7 @@ export function routeSketch(
   measurer: Measurer,
   refinement?: RouteRefinement,
   sizingWidthEm?: number,
+  record?: RecordSketchConflict,
 ): LayoutResult {
   const checks = {
     draw: (result: LayoutResult) =>
@@ -39,6 +40,7 @@ export function routeSketch(
     original,
     checks,
     sizingWidthEm,
+    record,
   );
   return chooseDetour(source, problem, graph, placed, measurer, checks);
 }
@@ -74,7 +76,6 @@ function chooseDetour(
   }
   return best;
 }
-
 interface SketchChecks {
   draw(result: LayoutResult): ResolvedMap;
   safe(base: LayoutResult, route: LayoutResult): boolean;
@@ -86,8 +87,9 @@ function choosePlacement(
   original: LayoutResult,
   { draw, safe }: SketchChecks,
   sizingWidthEm?: number,
+  record?: RecordSketchConflict,
 ): LayoutResult {
-  const candidates = placementRoutes(problem, graph, original);
+  const candidates = placementRoutes(problem, graph, original, record);
   const bends = (result: LayoutResult) => resolvedBends(draw(result));
   const originalBends = bends(original);
   let best = original;
@@ -121,6 +123,7 @@ function placementRoutes(
   problem: LayoutProblem,
   graph: LayoutGraph,
   original: LayoutResult,
+  record?: RecordSketchConflict,
 ) {
   const rerouted = routeLayout(
     graph,
@@ -128,8 +131,8 @@ function placementRoutes(
     original.nodes,
     routeBounds(original.nodes),
   );
-  const candidates = sketchPlacements(problem, original).flatMap((nodes) =>
-    sketchRoutes(problem, graph, original, nodes),
+  const candidates = sketchPlacements(problem, original, record).flatMap(
+    (nodes) => sketchRoutes(problem, graph, original, nodes),
   );
   return [rerouted, ...candidates];
 }

@@ -33,40 +33,68 @@ function sideHolds(
   );
 }
 
+function pinVerdict(
+  hint: Extract<StatedHint, { kind: "pin" }>,
+  pins: Extract<StatedHint, { kind: "pin" }>[],
+  resolved: ResolvedMap,
+  axis: number,
+): ConstraintVerdict {
+  const box = resolved.nodes[hint.node]?.box;
+  const distance = box
+    ? Math.hypot(...hint.at.map((at, i) => box[i] + box[i + 2] / 2 - at))
+    : Infinity;
+  const holds =
+    hint.strength === "required"
+      ? distance <= 1e-6
+      : !box ||
+          pins.some((other) => {
+            const target = resolved.nodes[other.node]?.box;
+            const order = Math.sign(hint.at[1 - axis] - other.at[1 - axis]);
+            return (
+              Math.round(other.at[axis] * 64) ===
+                Math.round(hint.at[axis] * 64) &&
+              (box[axis] !== target?.[axis] ||
+                (order &&
+                  Math.sign(box[1 - axis] - target![1 - axis]) !== order))
+            );
+          })
+        ? false
+        : null;
+  return {
+    ...hint,
+    holds,
+    message: `${constraintName(hint)}: distance: ${distance}`,
+  };
+}
+
 /** Geometry is authoritative; rank exclusion cannot be inferred from it. */
 export function checkHints(
   source: SourceMap | ResolvedMap,
   resolved: ResolvedMap,
 ): ConstraintVerdict[] {
   const axis = source.direction === "right" ? 0 : 1;
-  return statedHints(source).map((hint): ConstraintVerdict => {
-    if (hint.kind === "pin") {
-      const box = resolved.nodes[hint.node]?.box;
-      const distance = box
-        ? Math.hypot(
-            box[0] + box[2] / 2 - hint.at[0],
-            box[1] + box[3] / 2 - hint.at[1],
-          )
-        : Infinity;
-      const message = `${hint.path}: pin (${hint.node}): ${distance} units from box centre`;
-      return hint.strength === "required"
-        ? { ...hint, holds: distance <= 1e-6, message }
-        : { ...hint, holds: null, message };
-    }
+  const hints = statedHints(source);
+  const pins = hints.filter(
+    (h): h is Extract<StatedHint, { kind: "pin" }> =>
+      h.kind === "pin" && h.strength !== "required",
+  );
+  return hints.map((hint): ConstraintVerdict => {
+    if (hint.kind === "pin") return pinVerdict(hint, pins, resolved, axis);
     if (hint.kind === "free")
       return {
         ...hint,
         holds: null,
         message: `${constraintName(hint)}: not verifiable from the drawing`,
       };
-    const positions =
-      hint.kind === "sameRank"
-        ? hint.nodes.map((id) => resolved.nodes[id]?.box[axis])
-        : [];
     const holds =
       hint.kind === "side"
         ? sideHolds(hint, source, resolved)
-        : positions.every((p) => p !== undefined && p === positions[0]);
+        : hint.nodes
+            .map((id) => resolved.nodes[id]?.box[axis])
+            .every(
+              (position, _index, positions) =>
+                position !== undefined && position === positions[0],
+            );
     return {
       ...hint,
       holds,

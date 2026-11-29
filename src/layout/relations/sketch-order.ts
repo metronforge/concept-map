@@ -4,10 +4,16 @@ import { checkRelations } from "./check.js";
 import { solveRelations } from "./solve.js";
 import type { DifferenceRelation, RelationSystem } from "./types.js";
 
+export type RecordSketchConflict = (
+  relation: DifferenceRelation,
+  cycle: readonly string[],
+) => void;
+
 /** Restore the engine bound for each sketch pair in a checked positive cycle. */
 export function restoreConflicts(
   system: RelationSystem,
   originals: ReadonlyMap<string, DifferenceRelation | null>,
+  record?: RecordSketchConflict,
 ): DifferenceRelation[] | null {
   const dropped: DifferenceRelation[] = [];
   for (;;) {
@@ -23,6 +29,10 @@ export function restoreConflicts(
       const engine = originals.get(relation.id);
       if (engine === undefined || !pairs.has(relation.id)) return relation;
       dropped.push(relation);
+      record?.(
+        relation,
+        result.cycle.map((source) => source.id),
+      );
       return engine ?? [];
     });
     if (dropped.length === count) return null;
@@ -45,6 +55,7 @@ export function followSketchOrder(
   system: RelationSystem,
   cross: 0 | 1,
   gap: number,
+  record?: RecordSketchConflict,
 ): DifferenceRelation[] | null {
   const rank = 1 - cross;
   const pins = preferredPins(problem);
@@ -75,5 +86,5 @@ export function followSketchOrder(
       }
     }
   }
-  return restoreConflicts(system, originals);
+  return restoreConflicts(system, originals, record);
 }

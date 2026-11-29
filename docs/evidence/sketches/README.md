@@ -1,4 +1,44 @@
-# Book sketches with preferred ELK pins
+# Book sketches with preferred pins
+
+## Results with the relation solver
+
+Each row covers 23 hand-drawn maps and 283 pinned boxes. Within-rank agreement
+counts pairs that keep their order across a hand-drawn rank. Rank agreement
+counts pairs that keep their order along the reading direction. Distance is
+the mean Euclidean distance per box after removing each map's average shift.
+Defects, crossings and bends are totals for the preferred drawings.
+
+| Engine | Width    | Within-rank pairs | Rank pairs | Distance | Hard defects | Crossings | Bends |
+| ------ | -------- | ----------------- | ---------- | -------: | -----------: | --------: | ----: |
+| ELK    | Original | 103/114           | 1421/1559  |   168.45 |            0 |         0 |   526 |
+| ELK    | 39 em    | 89/114            | 1401/1559  |   250.84 |            0 |         0 |   800 |
+| dagre  | Original | 64/114            | 1289/1559  |   220.35 |            8 |         6 |   154 |
+| dagre  | 39 em    | 53/114            | 1266/1559  |   431.08 |           15 |         9 |   164 |
+
+At original size, ELK meets the 90% within-rank and 89.9% rank targets
+(90.35% and 91.15%). Dagre reaches 56.14% and 82.68%. Both engines beat the
+234-unit distance target at original size. At 39 em, both exceed that distance
+and fall below both order targets. ELK draws every map without hard defects
+or crossings at both widths. On dagre, six original-size maps account for
+the remaining defects and crossings. In the separate required-pin check,
+both engines place every centre exactly on all 23 maps.
+
+Run these commands from the repository root to reproduce the table. Each
+output directory holds one JSON file per map and a summary. The 39 em run
+uses width-aware layout and refinement with the server font table.
+
+```sh
+npm run build
+for engine in elk dagre; do
+  node scripts/sketches/score.mjs "/tmp/book-sketches/$engine/raw" "$engine"
+  node scripts/sketches/score.mjs "/tmp/book-sketches/$engine/narrow" "$engine" 39
+done
+```
+
+## Historical ELK baseline
+
+The JSON files beside this README record the engine drawings from commit
+`5045feb`, before the shared solver placed preferred pins.
 
 Each `<map-id>.json` scores one of the 23 book maps against its hand drawing.
 The source map keeps the book's nodes, arrows, lanes, labels and scenarios,
@@ -25,12 +65,12 @@ summary also totals crossings and bends, and gives the mean reading share
 across maps. Each map has equal weight in that mean. These figures keep an
 option that moves boxes nearer its pins from hiding a loss in arrow clarity.
 
-Run `npm run build && node scripts/sketches/score.mjs` from the repository root
-to regenerate the reports. `summary.json` aggregates the 23 per-map files.
+At commit `5045feb`, run `npm run build` and then
+`node scripts/sketches/score.mjs /tmp/book-sketch-baseline` to reproduce these reports. `summary.json` aggregates the 23 per-map files.
 The measurements use the server font table, as in the comparison page. The
 browser visual checks use real fonts separately.
 
-Preferred sketches use the engine drawing directly. The post-ELK straightening
+In that baseline, preferred sketches used the engine drawing directly. The post-ELK straightening
 pass was disabled because it reduced agreement within hand-drawn ranks. The
 score script fails if preferred ELK preserves fewer than 84 of 114 such pairs.
 All 23 required sketches remain exact with both engines.

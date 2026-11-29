@@ -5,6 +5,8 @@ import {
 import type { ArrowTerm } from "./objective.js";
 import { arrowObjective } from "./objective.js";
 import { normalizeRelations } from "./normalize.js";
+import { minimumCostFlow } from "./min-cost-flow.js";
+import { reduceArrowObjective } from "./reduce-objective.js";
 import type { LayoutProblem } from "../problem.js";
 import type { LayoutResult } from "../types.js";
 import type { RelationSolution } from "./result.js";
@@ -20,17 +22,20 @@ export function optimiseSingleArrow(
   return optimiseArrows(graph, [term], positions);
 }
 
-/** Align all arrow targets when a feasible zero-cost placement exists. */
+/** Find and independently certify a minimum-cost placement on the grid. */
 export function optimiseArrows(
   graph: RelationGraph,
   terms: ArrowTerm[],
   positions: number[],
 ): { positions: number[]; certificate: ObjectiveCertificate } | null {
-  const next = [...positions];
-  for (const term of terms) next[term.to] = next[term.from] + term.offset;
+  const reduced = reduceArrowObjective(graph, terms);
+  const optimum = minimumCostFlow(reduced);
+  const next = optimum.positions.slice(0, graph.variables.length + 1);
   const certificate = {
-    slopes: terms.map(() => 0),
-    flows: graph.edges.map(() => 0),
+    slopes: terms.map(
+      (term, i) => optimum.flow[graph.edges.length + 2 * i] - term.weight,
+    ),
+    flows: optimum.flow.slice(0, graph.edges.length),
   };
   return checkObjectiveCertificate(graph, terms, next, certificate)
     ? { positions: next, certificate }

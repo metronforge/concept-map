@@ -49,7 +49,7 @@ it("straightens one free endpoint and certifies the optimum", () => {
   ).toBe(true);
 });
 
-it("declines an arrow whose floor prevents exact alignment", () => {
+it("certifies the best feasible position when a floor prevents alignment", () => {
   const graph: RelationGraph = {
     variables: ["fixed", "free"],
     sizes: [0, 0],
@@ -75,8 +75,17 @@ it("declines an arrow whose floor prevents exact alignment", () => {
     ],
   };
   const term = { from: 1, to: 2, weight: 4, offset: 8 };
-  const result = optimiseSingleArrow(graph, term, [0, 0, 12]);
-  expect(result).toBeNull();
+  const result = optimiseSingleArrow(graph, term, [0, 0, 20]);
+  expect(result?.positions).toEqual([0, 0, 12]);
+  expect(
+    result &&
+      checkObjectiveCertificate(
+        graph,
+        [term],
+        result.positions,
+        result.certificate,
+      ),
+  ).toBe(true);
 });
 
 it("straightens two arrows from one fixed box with one certificate", () => {

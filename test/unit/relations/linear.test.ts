@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { solveLinearEqualities } from "../../../src/layout/relations/linear.js";
+import { checkLinearEqualities } from "../../../src/layout/relations/check-linear.js";
 
 it("finds exact values when every variable is fixed by equalities", () => {
   const result = solveLinearEqualities(
@@ -97,4 +98,71 @@ it("certifies a contradiction with a left null vector", () => {
       { numerator: 1n, denominator: 1n },
     ],
   });
+});
+
+it("checks each linear status against the original equations", () => {
+  const variables = ["a", "b"];
+  const sum = {
+    kind: "linear" as const,
+    terms: [
+      { variable: "a", coefficient: 1 },
+      { variable: "b", coefficient: 1 },
+    ],
+    constant: 2,
+  };
+  const fixed = {
+    kind: "linear" as const,
+    terms: [{ variable: "a", coefficient: 1 }],
+    constant: 1,
+  };
+  const conflict = { ...sum, constant: 3 };
+  expect(
+    checkLinearEqualities(
+      variables,
+      [sum, fixed],
+      solveLinearEqualities(variables, [sum, fixed]),
+    ),
+  ).toBe(true);
+  expect(
+    checkLinearEqualities(
+      variables,
+      [sum],
+      solveLinearEqualities(variables, [sum]),
+    ),
+  ).toBe(true);
+  expect(
+    checkLinearEqualities(
+      variables,
+      [sum, conflict],
+      solveLinearEqualities(variables, [sum, conflict]),
+    ),
+  ).toBe(true);
+  expect(
+    checkLinearEqualities(variables, [sum], {
+      status: "determined",
+      values: [
+        { numerator: 1n, denominator: 1n },
+        { numerator: 1n, denominator: 1n },
+      ],
+    }),
+  ).toBe(false);
+  expect(
+    checkLinearEqualities(variables, [sum], {
+      status: "underdetermined",
+      particular: [
+        { numerator: 2n, denominator: 1n },
+        { numerator: 0n, denominator: 1n },
+      ],
+      basis: [],
+    }),
+  ).toBe(false);
+  expect(
+    checkLinearEqualities(variables, [sum, conflict], {
+      status: "contradictory",
+      witness: [
+        { numerator: 1n, denominator: 1n },
+        { numerator: 0n, denominator: 1n },
+      ],
+    }),
+  ).toBe(false);
 });

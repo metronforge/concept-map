@@ -15,7 +15,7 @@ import { refine } from "./stages/refine.js";
 import { atWidth } from "./width.js";
 import { polylines } from "./stages/paths.js";
 
-/** Keep a sketch move only when its rerouted drawing adds no hard
+/** Keep sketch order gains with at most four extra bends and no new hard
  * contacts or crossings, before and after width refinement. */
 export function routeSketch(
   source: SourceMap,
@@ -36,26 +36,33 @@ export function routeSketch(
     routeBounds(original.nodes),
   );
   const candidates = placements.flatMap((nodes) =>
-    nodes
-      ? [
-          routeMoved(graph, original, nodes, routeBounds(nodes)),
-          routeLayout(graph, original, nodes, routeBounds(nodes)),
-        ]
-      : [],
+    sketchRoutes(graph, original, nodes),
   );
   return [rerouted, ...candidates].reduce<LayoutResult>((best, option) => {
-    if (
-      !option ||
+    const improvesOrder =
+      option &&
+      sketchOrder(problem, option.nodes) > sketchOrder(problem, best.nodes);
+    return !option ||
       !meritsSketchCheck(problem, best, option) ||
       !safeSketch(source, graph, original, option, measurer, refinement) ||
       resolvedBends(source, graph, option, measurer) >
-        resolvedBends(source, graph, best, measurer)
-    )
-      return best;
-    return option;
+        resolvedBends(source, graph, best, measurer) + (improvesOrder ? 4 : 0)
+      ? best
+      : option;
   }, original);
 }
-
+function sketchRoutes(
+  graph: LayoutGraph,
+  original: LayoutResult,
+  nodes: LayoutResult["nodes"] | null,
+): (LayoutResult | null)[] {
+  if (!nodes) return [];
+  const bounds = routeBounds(nodes);
+  return [
+    routeMoved(graph, original, nodes, bounds),
+    routeLayout(graph, original, nodes, bounds),
+  ];
+}
 function meritsSketchCheck(
   problem: LayoutProblem,
   best: LayoutResult,
@@ -65,11 +72,10 @@ function meritsSketchCheck(
   const bestBends = bendCount(best);
   return (
     bends < bestBends ||
-    (bends === bestBends &&
+    (bends <= bestBends + 4 &&
       sketchOrder(problem, option.nodes) > sketchOrder(problem, best.nodes))
   );
 }
-
 function sketchOrder(
   problem: LayoutProblem,
   nodes: LayoutResult["nodes"],
@@ -95,7 +101,6 @@ function sketchOrder(
     }
   return matching;
 }
-
 function resolvedBends(
   source: SourceMap,
   graph: LayoutGraph,

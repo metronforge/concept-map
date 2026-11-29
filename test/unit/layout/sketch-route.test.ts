@@ -118,7 +118,7 @@ test("preferred sketches improve the order of boxes sharing a hand rank", async 
         if (hand === drawn) matching++;
       }
   }
-  expect(matching).toBeGreaterThan(64);
+  expect(matching).toBeGreaterThan(65);
 }, 20_000);
 
 test("leftward placement keeps the shorter route for map 1-2", async () => {

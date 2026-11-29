@@ -1,0 +1,29 @@
+{
+  "subject": "Route all arrows after preferred sketch placement",
+  "before": {
+    "bends": 782,
+    "crossings": 0,
+    "hardDefects": 0,
+    "requiredElkExact": 23,
+    "requiredDagreExact": 23
+  },
+  "after": {
+    "bends": 758,
+    "crossings": 0,
+    "hardDefects": 0,
+    "requiredElkExact": 23,
+    "requiredDagreExact": 23
+  },
+  "changedMaps": [
+    {
+      "id": "4-3",
+      "before": 46,
+      "after": 24
+    },
+    {
+      "id": "6-2",
+      "before": 6,
+      "after": 4
+    }
+  ]
+}

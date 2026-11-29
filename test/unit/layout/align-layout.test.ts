@@ -3,6 +3,43 @@ import fc from "fast-check";
 import { alignLayout } from "../../../src/layout/relations/align-layout.js";
 import { laneFixture } from "./lane-rank-fixture.js";
 
+test("a free arrow endpoint moves across its available cross-axis slack", () => {
+  const result = {
+    nodes: {
+      a: [100, 0, 20, 20] as [number, number, number, number],
+      b: [0, 100, 20, 20] as [number, number, number, number],
+    },
+    edges: {},
+    lanes: {},
+  };
+  const problem = {
+    nodes: [
+      { id: "a", width: 20, height: 20 },
+      { id: "b", width: 20, height: 20 },
+    ],
+    edges: [{ id: "follow", from: "a", to: "b" }],
+    groups: [],
+    constraints: [
+      {
+        kind: "direction" as const,
+        strength: "preferred" as const,
+        direction: "down" as const,
+      },
+      {
+        kind: "pin" as const,
+        strength: "required" as const,
+        node: "a",
+        position: [110, 10] as [number, number],
+      },
+    ],
+  };
+  const aligned = alignLayout(problem, result, 20, 20);
+  expect(aligned.status).toBe("determined");
+  if (aligned.status !== "determined") return;
+  expect(aligned.nodes.a[0]).toBe(100);
+  expect(aligned.nodes.b[0]).toBe(100);
+});
+
 for (const right of [false, true]) {
   test(`cross separation widens containing lanes and retains empty extents (${right})`, () => {
     const { problem, result } = laneFixture(right);

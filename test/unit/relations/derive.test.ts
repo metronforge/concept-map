@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { derivePositions } from "../../../src/layout/relations/derive.js";
+import { derivedEquation } from "../../../src/layout/relations/derived-input.js";
 import { checkDerivedPositions } from "../../../src/layout/relations/check-derived.js";
 import { solveRelations } from "../../../src/layout/relations/solve.js";
 import { anchored, endpoints, midpoint } from "./derived-fixtures.js";
@@ -40,6 +41,16 @@ it("places equal parts on the grid and preserves request order", () => {
       claim.reverse(),
     ),
   ).toBe(true);
+});
+
+it("expresses a midpoint as an exact checked equality before rounding", () => {
+  expect(derivedEquation({ id: "middle", a: 0n, b: 1n, k: 1n, n: 2n })).toEqual(
+    {
+      kind: "linear",
+      terms: [{ variable: "middle", coefficient: 2n }],
+      constant: 1n,
+    },
+  );
 });
 
 it.each([

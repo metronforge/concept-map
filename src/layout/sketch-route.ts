@@ -1,0 +1,130 @@
+import type { SourceMap } from "../schema.js";
+import type { LayoutProblem } from "./problem.js";
+import type { LayoutGraph, LayoutResult } from "./types.js";
+import type { Measurer } from "./ports.js";
+import type { RouteRefinement } from "./inspect-routes.js";
+import { sketchPlacement } from "./relations/sketch-placement.js";
+import { routeMoved } from "./route/channel-moved.js";
+import { routeLayout } from "./route/channel-layout.js";
+import { createRouteInspector } from "./inspect-routes.js";
+import { resolveMeasured } from "./resolve-measured.js";
+import { placeAnnotations } from "./stages/placement.js";
+import { check } from "./stages/report.js";
+import { checkConstraints } from "./stages/constraints.js";
+import { refine } from "./stages/refine.js";
+import { atWidth } from "./width.js";
+
+/** Keep an ELK sketch move only when its rerouted drawing adds no hard
+ * contacts or crossings, before and after width refinement. */
+export function routeSketch(
+  source: SourceMap,
+  problem: LayoutProblem,
+  graph: LayoutGraph,
+  original: LayoutResult,
+  measurer: Measurer,
+  refinement?: RouteRefinement,
+): LayoutResult {
+  const placements = [
+    sketchPlacement(problem, original),
+    sketchPlacement(problem, original, 0),
+  ];
+  const rerouted = routeLayout(
+    graph,
+    original,
+    original.nodes,
+    routeBounds(original.nodes),
+  );
+  const candidates = placements.flatMap((nodes) =>
+    nodes
+      ? [
+          routeMoved(graph, original, nodes, routeBounds(nodes)),
+          routeLayout(graph, original, nodes, routeBounds(nodes)),
+        ]
+      : [],
+  );
+  return [rerouted, ...candidates].reduce<LayoutResult>((best, option) => {
+    if (
+      !option ||
+      bendCount(option) >= bendCount(best) ||
+      !safeSketch(source, graph, original, option, measurer, refinement)
+    )
+      return best;
+    return option;
+  }, original);
+}
+
+function bendCount(result: LayoutResult): number {
+  return Object.values(result.edges).reduce((total, { points }) => {
+    for (let i = 1; i < points.length - 1; i++) {
+      const [a, b, c] = [points[i - 1], points[i], points[i + 1]];
+      const ux = b[0] - a[0],
+        uy = b[1] - a[1];
+      const vx = c[0] - b[0],
+        vy = c[1] - b[1];
+      if (Math.abs(ux * vy - uy * vx) > 1e-7 || ux * vx + uy * vy < 0) total++;
+    }
+    return total;
+  }, 0);
+}
+
+function routeBounds(nodes: LayoutResult["nodes"]): [number, number] {
+  const boxes = Object.values(nodes);
+  return [0, 1].map(
+    (axis) => Math.max(...boxes.map((box) => box[axis] + box[axis + 2])) + 20,
+  ) as [number, number];
+}
+
+function safeSketch(
+  source: SourceMap,
+  graph: LayoutGraph,
+  original: LayoutResult,
+  candidate: LayoutResult,
+  measurer: Measurer,
+  refinement?: RouteRefinement,
+): boolean {
+  const inspect = createRouteInspector(
+    source,
+    graph,
+    original,
+    measurer,
+    refinement,
+  );
+  return (
+    !inspect(candidate).length &&
+    !addsCrossings(source, graph, original, candidate, measurer, refinement)
+  );
+}
+
+function addsCrossings(
+  source: SourceMap,
+  graph: LayoutGraph,
+  original: LayoutResult,
+  candidate: LayoutResult,
+  measurer: Measurer,
+  refinement?: RouteRefinement,
+): boolean {
+  const resolved = (result: LayoutResult) =>
+    placeAnnotations(resolveMeasured(source, graph, result, measurer));
+  const before = resolved(original);
+  const after = resolved(candidate);
+  if (
+    checkConstraints(source, after).some(
+      (constraint) => constraint.strength === "required" && !constraint.holds,
+    )
+  )
+    return true;
+  if (
+    check(source, after).crossings.count > check(source, before).crossings.count
+  )
+    return true;
+  if (refinement) {
+    const narrow = (result: typeof before) =>
+      refine(result, atWidth(refinement.measurer, result, refinement.widthEm));
+    if (
+      check(source, narrow(after)).crossings.count >
+      check(source, narrow(before)).crossings.count
+    )
+      return true;
+  }
+  return false;
+}

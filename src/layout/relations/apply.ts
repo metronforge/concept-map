@@ -89,6 +89,10 @@ export function applyRelations(
   if (!checkRelations(system, solution))
     throw new Error("Internal alignment error: invalid relation witness");
   if (solution.status === "contradictory") return solution;
+  if (solution.status === "underdetermined")
+    throw new Error(
+      `Internal alignment error: unexpected free shift ${JSON.stringify(solution.shift)}`,
+    );
   const nodes = Object.fromEntries(
     Object.entries(boxes).map(([id, box]) => [id, [...box] as LayoutBox]),
   );

@@ -45,6 +45,7 @@ export function crossRelations(
   problem: LayoutProblem,
   boxes: LayoutResult["nodes"],
   nodeGap: number,
+  minimum?: number,
 ): RelationSystem {
   const direction = problem.constraints.find((c) => c.kind === "direction");
   const axis = direction?.direction === "right" ? 1 : 0;
@@ -64,7 +65,7 @@ export function crossRelations(
           from: origin,
           to: id,
           kind: "minimum",
-          gap: boxes[id][axis],
+          gap: minimum ?? boxes[id][axis],
         })),
       ...separationRelations(
         problem.nodes.map(({ id }) => id),

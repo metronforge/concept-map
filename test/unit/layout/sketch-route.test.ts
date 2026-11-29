@@ -76,14 +76,14 @@ test("a preferred sketch chooses the safer route with fewer bends", async () => 
   expect(geometryMetrics(source, resolved).bends).toBe(4);
 });
 
-test("preferred book sketches retain the engine's routes", async () => {
+test("preferred book sketches reduce bends across the collection", async () => {
   let bends = 0;
   for (const { manual } of bookMaps()) {
     const source = sketchSource(manual);
     const resolved = await layout(source, elkEngine);
     bends += geometryMetrics(source, resolved).bends;
   }
-  expect(bends).toBe(962);
+  expect(bends).toBeLessThanOrEqual(788);
 }, 15_000);
 
 test("preferred sketches keep at least 84 of 114 hand-rank pairs", async () => {

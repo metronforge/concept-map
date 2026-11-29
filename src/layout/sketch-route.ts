@@ -26,7 +26,7 @@ export function routeSketch(
   refinement?: RouteRefinement,
 ): LayoutResult {
   const placements = [
-    sketchPlacement(problem, original, undefined, false),
+    sketchPlacement(problem, original, 0, false),
     sketchPlacement(problem, original, 0),
   ];
   const rerouted = routeLayout(
@@ -39,14 +39,13 @@ export function routeSketch(
     sketchRoutes(graph, original, nodes),
   );
   return [rerouted, ...candidates].reduce<LayoutResult>((best, option) => {
-    const improvesOrder =
-      option &&
-      sketchOrder(problem, option.nodes) > sketchOrder(problem, best.nodes);
-    return !option ||
-      !meritsSketchCheck(problem, best, option) ||
+    if (!option) return best;
+    const orderGain =
+      sketchOrder(problem, option.nodes) - sketchOrder(problem, best.nodes);
+    return !meritsSketchCheck(orderGain, best, option) ||
       !safeSketch(source, graph, original, option, measurer, refinement) ||
       resolvedBends(source, graph, option, measurer) >
-        resolvedBends(source, graph, best, measurer) + (improvesOrder ? 4 : 0)
+        resolvedBends(source, graph, best, measurer) + (orderGain > 0 ? 4 : 0)
       ? best
       : option;
   }, original);
@@ -64,16 +63,15 @@ function sketchRoutes(
   ];
 }
 function meritsSketchCheck(
-  problem: LayoutProblem,
+  orderGain: number,
   best: LayoutResult,
   option: LayoutResult,
 ): boolean {
   const bends = bendCount(option);
   const bestBends = bendCount(best);
   return (
-    bends < bestBends ||
-    (bends <= bestBends + 4 &&
-      sketchOrder(problem, option.nodes) > sketchOrder(problem, best.nodes))
+    (orderGain >= 0 && bends < bestBends) ||
+    (orderGain > 0 && bends <= bestBends + 4)
   );
 }
 function sketchOrder(

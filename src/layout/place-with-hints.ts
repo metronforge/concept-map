@@ -22,5 +22,9 @@ export async function placeWithHints(
   if ((sameRank || requiredPin) && !free)
     return (await import("./place-same-rank.js")).placeSameRank(...args);
   if (free) return (await import("./place-free.js")).placeFree(...args);
+  const pin = placer.capabilities.pin;
+  const supportsPin = typeof pin === "object" ? pin.stated : pin;
+  if (supportsPin && hints.some((hint) => hint.kind === "pin"))
+    return (await import("./place-sketch.js")).placeSketch(...args);
   return place(problem, placer);
 }

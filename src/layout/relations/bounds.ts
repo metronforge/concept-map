@@ -33,7 +33,7 @@ function ray(
   if (seen.has(0)) throw new Error("Unbounded ray reaches the origin");
   return {
     placement,
-    variables: graph.variables.filter((_, i) => seen.has(i + 1)),
+    variables: queue.sort((a, b) => a - b).map((i) => graph.variables[i - 1]),
   };
 }
 

@@ -80,8 +80,8 @@ const cases = [
       "dist/layout/stages/report.js": "{ check }",
     },
     gzip: true,
-    // Measured 5554 B + 166 B margin.
-    limit: "5720 B",
+    // Measured 5719 B + 171 B margin (3% rounded down).
+    limit: "5890 B",
   },
   {
     name: "complete root API (with Zod)",

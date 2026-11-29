@@ -101,12 +101,18 @@ nodes and repeated pins are reference errors.
 }
 ```
 
-The checker reports a preferred pin's distance from the drawn box centre
-without counting it as a defect. A required pin holds when the centre is at
-the requested point within the measurement tolerance. For preferred sketches, dagre and ELK supply
-starting positions. The shared solver uses pin centres to propose box order
-and spacing, and the router checks each proposed drawing. Use `required` for
-exact positions.
+The checker reports a preferred pin's distance from the drawn box centre and
+judges whether the drawing keeps shared sketch ranks and within-rank order.
+Affected preferred pins have `holds: false`; a missed preference adds no hard
+defect. A required pin holds when the centre is at the requested point within
+the measurement tolerance. For preferred sketches, dagre and ELK supply starting
+positions to the same shared solver and checked routing pass.
+
+On the 23 book sketches at natural size, ELK keeps about 90% of within-rank
+order and 91% of rank order. Narrow widths and dagre are weaker. These measured
+results do not promise the same agreement for every map; preferred pins may
+move or lose order. Use `required` for exact positions. See
+[sketch guarantees and measurements](LAYOUT.md#sketches-with-preferred-pins).
 
 `sameRank` names at least two distinct nodes. With direction `down`, their box
 `y` coordinates must agree (a row); with direction `right`, their `x` coordinates

@@ -418,3 +418,25 @@ static layout entry.
 Ordinary maps keep their existing drawing and do not download these stages.
 Hinted maps can use the shared solver and router with either layout engine;
 their extra download sizes remain visible in the size audit.
+
+## Amendment: relation proofs and preferred sketches (2026-11-29)
+
+Status: accepted for 0.4.0 and 0.4.1.
+
+The later records refine the relation and sketch decisions above:
+
+- [ADR 0027](0027-two-sided-relation-bounds.md) amends the status table:
+  determined in relation explanations means equal finite lower and upper
+  bounds, witnessed by two opposite tight paths. A compact placement alone
+  does not prove uniqueness.
+- [ADR 0028](0028-exact-placement-objectives-and-equalities.md) records the
+  certified straightness objective and exact rational equality intermediates;
+  output coordinates retain the existing 1/64-grid rounding rule.
+- [ADR 0029](0029-preferred-sketch-placement.md) replaces engine-only preferred
+  pins with shared sketch placement for ELK and dagre, records the order
+  regression and guards, and separates checked contradiction diagnostics from
+  the checker's verdict on the drawing.
+
+These records describe shipped decisions, with links to their pull requests
+and measured limits. They do not make the broader relative-placement syntax
+or every sketch target a public guarantee.

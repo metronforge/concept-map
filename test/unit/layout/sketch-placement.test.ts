@@ -1,3 +1,6 @@
+import { solveRelations } from "../../../src/layout/relations/solve";
+import { crossRelations } from "../../../src/layout/relations/cross";
+import { followSketchOrder } from "../../../src/layout/relations/sketch-order";
 import { expect, test } from "vitest";
 import { sketchPlacement } from "../../../src/layout/relations/sketch-placement";
 import type { LayoutProblem } from "../../../src/layout/problem";
@@ -54,4 +57,68 @@ test("a preferred sketch can reverse boxes in the same rank", () => {
   const proposed = sketchPlacement(problem, original);
   expect(proposed).not.toBeNull();
   expect(proposed!.b[1] + proposed!.b[3]).toBeLessThan(proposed!.a[1]);
+});
+
+test("a sketch can move the last box ahead of two neighbours in its rank", () => {
+  const ids = ["a", "b", "c", "target"];
+  const problem: LayoutProblem = {
+    nodes: ids.map((id) => ({ id, width: 20, height: 20 })),
+    edges: [{ id: "edge", from: "a", to: "target" }],
+    groups: [],
+    constraints: ["c", "a", "b"].map((node, i) => ({
+      kind: "pin",
+      strength: "preferred",
+      node,
+      position: [50 * i, 10],
+    })),
+  };
+  const original: LayoutResult = {
+    nodes: {
+      a: [0, 0, 20, 20],
+      b: [50, 0, 20, 20],
+      c: [100, 0, 20, 20],
+      target: [0, 100, 20, 20],
+    },
+    edges: {},
+    lanes: {},
+  };
+  const nodes = sketchPlacement(problem, original, 0)!;
+  expect(nodes.c[0] + 36).toBeLessThanOrEqual(nodes.a[0]);
+  expect(nodes.a[0] + 36).toBeLessThanOrEqual(nodes.b[0]);
+});
+
+test("a required gap restores only the sketch pair in its cycle", () => {
+  const ids = ["a", "b", "c", "d"];
+  const nodes: LayoutResult["nodes"] = {
+    a: [0, 0, 20, 20],
+    b: [40, 0, 20, 20],
+    c: [0, 100, 20, 20],
+    d: [40, 100, 20, 20],
+  };
+  const problem: LayoutProblem = {
+    nodes: ids.map((id) => ({ id, width: 20, height: 20 })),
+    groups: [],
+    edges: [],
+    constraints: ids.map((node, i) => ({
+      kind: "pin",
+      strength: "preferred",
+      node,
+      position: [i % 2 ? 0 : 40, nodes[node][1]],
+    })),
+  };
+  const system = crossRelations(problem, nodes, 16, 0);
+  system.relations.push({
+    id: "required-gap",
+    from: "a",
+    to: "b",
+    kind: "minimum",
+    gap: 1,
+  });
+  expect(
+    followSketchOrder(problem, nodes, system, 0)?.map((r) => [r.from, r.to]),
+  ).toEqual([["b", "a"]]);
+  expect(system.relations.map((r) => r.id)).toEqual(
+    expect.arrayContaining(["separate.a:b", "required-gap", "sketch.d:c"]),
+  );
+  expect(solveRelations(system).status).toBe("determined");
 });

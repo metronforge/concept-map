@@ -122,3 +122,22 @@ test("a required gap restores only the sketch pair in its cycle", () => {
   );
   expect(solveRelations(system).status).toBe("determined");
 });
+
+test("a box without arrows follows its preferred cross-axis centre", () => {
+  const problem: LayoutProblem = {
+    nodes: [{ id: "a", width: 21, height: 20 }],
+    edges: [],
+    groups: [],
+    constraints: [
+      { kind: "pin", strength: "preferred", node: "a", position: [63.25, 30] },
+    ],
+  };
+  const original: LayoutResult = {
+    nodes: { a: [100, 200, 21, 20] },
+    edges: {},
+    lanes: {},
+  };
+  expect(sketchPlacement(problem, original, 0)?.a).toEqual([
+    52.75, 200, 21, 20,
+  ]);
+});

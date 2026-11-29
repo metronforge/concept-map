@@ -73,3 +73,8 @@ drawn boxes still overlap on the rank axis. The first table records the trace
 before port selection changed (commit `0769597`). To reproduce the current table, run
 `npm run build` and then `node scripts/sketches/trace-order.mjs` from the
 repository root. The script uses the same server measurements as the scorer.
+
+[The separate-rank trace](disjoint-pairs.md) covers the other 17 misses.
+It records whether the rank-group proposal aligns each pair and which forward
+arrows require a gap between the boxes. After building, run
+`node scripts/sketches/trace-order.mjs --disjoint` to reproduce the table.

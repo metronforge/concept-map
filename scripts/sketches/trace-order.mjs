@@ -7,8 +7,15 @@ import { resolveMeasured } from "../../dist/layout/resolve-measured.js";
 import { createRouteInspector } from "../../dist/layout/inspect-routes.js";
 import { asPlacer } from "../../dist/layout/legacy.js";
 import { place } from "../../dist/layout/place.js";
-import { sketchPlacements } from "../../dist/layout/relations/sketch-placement.js";
+import {
+  sketchPlacements,
+  sketchRankPlacement,
+} from "../../dist/layout/relations/sketch-placement.js";
 import { safeSketch, sketchRoutes } from "../../dist/layout/sketch-route.js";
+
+import { rankRelations } from "../../dist/layout/relations/rank.js";
+
+const separateRanks = process.argv.includes("--disjoint");
 
 function missedPairs(source, resolved) {
   const rank = source.direction === "right" ? 0 : 1;
@@ -28,8 +35,9 @@ function missedPairs(source, resolved) {
           : [second.node, first.node];
       const x = resolved.nodes[a].box,
         y = resolved.nodes[b].box;
-      if (x[rank] >= y[rank] + y[rank + 2] || y[rank] >= x[rank] + x[rank + 2])
-        continue;
+      const disjoint =
+        x[rank] >= y[rank] + y[rank + 2] || y[rank] >= x[rank] + x[rank + 2];
+      if (disjoint !== separateRanks) continue;
       const matches = (left, right) =>
         left[cross] + left[cross + 2] / 2 < right[cross] + right[cross + 2] / 2;
       if (!matches(x, y))
@@ -39,10 +47,32 @@ function missedPairs(source, resolved) {
   return pairs;
 }
 
+// A path of forward gaps rules out putting both boxes on the same rank.
+function forwardPath(relations, start, end) {
+  const parent = new Map([[start, null]]);
+  const queue = [start];
+  for (const node of queue) {
+    if (node === end) {
+      const path = [];
+      for (let id = end; id !== null; id = parent.get(id)) path.push(id);
+      return path.reverse().join(" → ");
+    }
+    for (const { from, to } of relations) {
+      if (from === node && !parent.has(to)) {
+        parent.set(to, from);
+        queue.push(to);
+      }
+    }
+  }
+}
+
+const groupColumn = separateRanks ? " Grouped rank | Forward path |" : "";
 console.log(
-  "| Map | First box | Second box | Matching proposals | Matching routes | Without new contacts | Fewest crossings | Safe routes | Lost at |",
+  `| Map | First box | Second box |${groupColumn} Matching proposals | Matching routes | Without new contacts | Fewest crossings | Safe routes | Lost at |`,
 );
-console.log("| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |");
+console.log(
+  `| --- | --- | --- |${separateRanks ? " --- | --- |" : ""} ---: | ---: | ---: | ---: | ---: | --- |`,
+);
 for (const { id, manual } of bookMaps()) {
   const source = sketchSource(manual);
   const pairs = missedPairs(source, await layout(source, elkEngine));
@@ -52,6 +82,13 @@ for (const { id, manual } of bookMaps()) {
   const outcome = await place(problem, asPlacer(elkEngine));
   if (outcome.kind !== "placed") throw new Error(id + ": " + outcome.kind);
   const original = outcome.result;
+  const grouped = separateRanks && sketchRankPlacement(problem, original, true);
+  const rank = source.direction === "right" ? 0 : 1;
+  const forward = separateRanks
+    ? rankRelations(problem, original.nodes, 64, 0).relations.filter((r) =>
+        r.id.startsWith("edges."),
+      )
+    : [];
   const proposals = sketchPlacements(problem, original).filter(Boolean);
   const routes = proposals
     .flatMap((nodes) => sketchRoutes(problem, graph, original, nodes))
@@ -89,8 +126,16 @@ for (const { id, manual } of bookMaps()) {
         : proposed
           ? "Routing"
           : "Proposal";
+    const alignment = grouped
+      ? grouped[a][rank] === grouped[b][rank]
+        ? "Aligned"
+        : "Apart"
+      : "No proposal";
+    const groupCell = separateRanks
+      ? ` ${alignment} | ${forwardPath(forward, a, b) ?? forwardPath(forward, b, a) ?? "—"} |`
+      : "";
     console.log(
-      `| ${id} | ${a} | ${b} | ${proposed} | ${routed} | ${matchingClear.length} | ${minimum} | ${safeCount} | ${stage} |`,
+      `| ${id} | ${a} | ${b} |${groupCell} ${proposed} | ${routed} | ${matchingClear.length} | ${minimum} | ${safeCount} | ${stage} |`,
     );
   }
 }

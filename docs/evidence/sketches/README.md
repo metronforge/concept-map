@@ -150,3 +150,10 @@ arrows separately and together, at the original size and at 39 em. Run
 The [bend trace for 4-3 and 6-1](dagre-bends.md) identifies the individual arrows
 that can recover sketch order within the engine bend count. Build the layout
 at `0e6345b` and run `node scripts/sketches/trace-dagre-order.mjs --bends`.
+
+## Dropped sketch relations
+
+The [contradiction reports](contradictions/README.md) list every dropped order
+pair and rank-group relation by map for both engines at original size, with
+the checked cycles and the affected pins reported through `onUnsupportedHints`.
+They include reproduction commands and a summary of the counts.

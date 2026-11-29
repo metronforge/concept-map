@@ -25,7 +25,7 @@ export async function placeWithHints(
   if ((sameRank || requiredPin) && !free)
     return (await import("./place-same-rank.js")).placeSameRank(...args);
   if (free) return (await import("./place-free.js")).placeFree(...args);
-  if (preferredSketch && placer.name === "elk")
+  if (preferredSketch && (placer.name === "elk" || placer.name === "dagre"))
     return (await import("./place-sketch.js")).placeSketch(...args);
   return place(problem, placer);
 }

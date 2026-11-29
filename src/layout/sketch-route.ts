@@ -14,7 +14,7 @@ import { checkConstraints } from "./stages/constraints.js";
 import { refine } from "./stages/refine.js";
 import { atWidth } from "./width.js";
 
-/** Keep an ELK sketch move only when its rerouted drawing adds no hard
+/** Keep a sketch move only when its rerouted drawing adds no hard
  * contacts or crossings, before and after width refinement. */
 export function routeSketch(
   source: SourceMap,

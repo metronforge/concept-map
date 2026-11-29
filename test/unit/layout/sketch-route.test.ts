@@ -6,6 +6,7 @@ import {
   problemGraph,
 } from "../../../src/layout/build-problem.js";
 import { elkEngine } from "../../../src/layout/elk.js";
+import { dagreEngine } from "../../../src/layout/dagre.js";
 import { layout } from "../../../src/layout/index.js";
 import { fontTableMeasurer } from "../../../src/layout/measure.js";
 import { routeSketch } from "../../../src/layout/sketch-route.js";
@@ -98,4 +99,11 @@ test("leftward placement keeps the shorter route for map 1-2", async () => {
   const source = sketchSource(manual);
   const resolved = await layout(source, elkEngine);
   expect(geometryMetrics(source, resolved).bends).toBeLessThanOrEqual(16);
+});
+
+test("dagre preferred sketch reroutes the book map without adding bends", async () => {
+  const { manual } = bookMaps().find((entry) => entry.id === "4-2")!;
+  const source = sketchSource(manual);
+  const resolved = await layout(source, dagreEngine);
+  expect(geometryMetrics(source, resolved).bends).toBe(8);
 });

@@ -53,7 +53,18 @@ fi
 
 git fetch -q origin
 if git rev-parse -q --verify "$branch" >/dev/null; then
-  git switch -q "$branch"
+  merged_head=$(gh pr list --head "$branch" --state merged \
+    --json headRefOid --jq '.[0].headRefOid // empty')
+  if [[ -z $(gh pr list --head "$branch" --state open --json number \
+    --jq '.[0].number // empty') ]] &&
+    [[ -n $merged_head ]] &&
+    git merge-base --is-ancestor "$merged_head" "$branch"; then
+    previous_branch="$branch-$(date -u '+%Y%m%d%H%M%S')"
+    git branch -m "$branch" "$previous_branch"
+    git switch -q -c "$branch" origin/main
+  else
+    git switch -q "$branch"
+  fi
 else
   git switch -q -c "$branch" origin/main
 fi

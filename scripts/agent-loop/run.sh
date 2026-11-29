@@ -16,6 +16,8 @@ root=$(git rev-parse --show-toplevel)
 state="$root/.loop/$issue"
 branch="loop/issue-$issue"
 agent=${AGENT_CMD:-codex exec --sandbox workspace-write -}
+export npm_config_ignore_scripts=true
+export npm_config_cache=/tmp/concept-map-npm-cache
 
 port=$((4324 + issue % 500))
 while ! CONCEPT_MAP_TEST_PORT="$port" node -e '
@@ -38,10 +40,31 @@ fi
 gh issue view "$issue" --json title,body \
   --jq '"# " + .title + "\n\n" + .body' > "$state/task.md"
 touch "$state/progress.md"
+if [[ -f $state/DONE ]] &&
+  [[ -z $(gh pr list --head "$branch" --state open --json number \
+    --jq '.[0].number // empty') ]] &&
+  [[ -n $(gh pr list --head "$branch" --state closed --json number \
+    --jq '.[0].number // empty') ]]; then
+  mkdir -p "$state/previous"
+  for file in DONE pr.md COMMIT; do
+    if [[ -f $state/$file ]]; then mv "$state/$file" "$state/previous/$file"; fi
+  done
+fi
 
 git fetch -q origin
 if git rev-parse -q --verify "$branch" >/dev/null; then
-  git switch -q "$branch"
+  merged_head=$(gh pr list --head "$branch" --state merged \
+    --json headRefOid --jq '.[0].headRefOid // empty')
+  if [[ -z $(gh pr list --head "$branch" --state open --json number \
+    --jq '.[0].number // empty') ]] &&
+    [[ -n $merged_head ]] &&
+    git merge-base --is-ancestor "$merged_head" "$branch"; then
+    previous_branch="$branch-$(date -u '+%Y%m%d%H%M%S')"
+    git branch -m "$branch" "$previous_branch"
+    git switch -q -c "$branch" origin/main
+  else
+    git switch -q "$branch"
+  fi
 else
   git switch -q -c "$branch" origin/main
 fi
@@ -102,7 +125,8 @@ if [[ ! -f $state/DONE ]]; then
 fi
 
 git push -u origin "$branch"
-if gh pr view "$branch" --json number --jq .number >/dev/null 2>&1; then
+if [[ -n $(gh pr list --head "$branch" --state open --json number \
+  --jq '.[0].number // empty') ]]; then
   gh pr edit "$branch" --body-file "$state/pr.md"
 else
   gh pr create --draft --base main --head "$branch" \

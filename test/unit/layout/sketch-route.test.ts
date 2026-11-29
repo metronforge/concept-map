@@ -63,3 +63,22 @@ test("a preferred sketch keeps boxes inside required lanes", async () => {
     geometryMetrics(source, before).bends,
   );
 });
+
+test("a preferred sketch chooses the safer route with fewer bends", async () => {
+  const { manual } = bookMaps().find((entry) => entry.id === "6-2")!;
+  const source = sketchSource(manual);
+  const problem = buildProblem(source, fontTableMeasurer.measure);
+  const graph = problemGraph(problem);
+  const original = await elkEngine.place(problem);
+  const routed = routeSketch(
+    source,
+    problem,
+    graph,
+    original,
+    fontTableMeasurer,
+  );
+  const resolved = placeAnnotations(
+    resolveMeasured(source, graph, routed, fontTableMeasurer),
+  );
+  expect(geometryMetrics(source, resolved).bends).toBe(6);
+});

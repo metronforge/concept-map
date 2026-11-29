@@ -28,21 +28,40 @@ export function routeSketch(
   const candidate = nodes
     ? routeMoved(graph, original, nodes, routeBounds(nodes))
     : null;
-  if (
-    candidate &&
-    safeSketch(source, graph, original, candidate, measurer, refinement)
-  )
-    return candidate;
   const rerouted = routeLayout(
     graph,
     original,
     original.nodes,
     routeBounds(original.nodes),
   );
-  return rerouted &&
+  const safeCandidate =
+    candidate &&
+    safeSketch(source, graph, original, candidate, measurer, refinement)
+      ? candidate
+      : null;
+  const safeReroute =
+    rerouted &&
     safeSketch(source, graph, original, rerouted, measurer, refinement)
-    ? rerouted
-    : original;
+      ? rerouted
+      : null;
+  if (!safeCandidate) return safeReroute ?? original;
+  return safeReroute && bendCount(safeReroute) < bendCount(safeCandidate)
+    ? safeReroute
+    : safeCandidate;
+}
+
+function bendCount(result: LayoutResult): number {
+  return Object.values(result.edges).reduce((total, { points }) => {
+    for (let i = 1; i < points.length - 1; i++) {
+      const [a, b, c] = [points[i - 1], points[i], points[i + 1]];
+      const ux = b[0] - a[0],
+        uy = b[1] - a[1];
+      const vx = c[0] - b[0],
+        vy = c[1] - b[1];
+      if (Math.abs(ux * vy - uy * vx) > 1e-7 || ux * vx + uy * vy < 0) total++;
+    }
+    return total;
+  }, 0);
 }
 
 function routeBounds(nodes: LayoutResult["nodes"]): [number, number] {

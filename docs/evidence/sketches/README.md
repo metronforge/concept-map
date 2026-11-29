@@ -30,11 +30,10 @@ to regenerate the reports. `summary.json` aggregates the 23 per-map files.
 The measurements use the server font table, as in the comparison page. The
 browser visual checks use real fonts separately.
 
-The current post-ELK straightening pass leaves 698 preferred bends, with no
-crossings or hard defects. It preserves 1,402 of 1,559 rank-order pairs and
-63 of 114 within-rank pairs. All 23 required sketches remain exact with both
-engines. The figures below describe the original ELK baseline before this
-pass was added.
+Preferred sketches use the engine drawing directly. The post-ELK straightening
+pass was disabled because it reduced agreement within hand-drawn ranks. The
+score script fails if preferred ELK preserves fewer than 84 of 114 such pairs.
+All 23 required sketches remain exact with both engines.
 
 Across 283 boxes, preferred ELK has 0 hard defects, 0 crossings and 962
 bends, versus 14, 19 and 260 in the hand drawings. Its mean absolute pin

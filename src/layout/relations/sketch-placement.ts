@@ -46,7 +46,7 @@ export function sketchPlacement(
   containMembers(problem, original, system, cross);
   if (
     sketchOrder
-      ? !followSketchOrder(problem, original.nodes, system, cross)
+      ? !followSketchOrder(problem, system, cross)
       : solveRelations(system).status === "contradictory"
   )
     return null;

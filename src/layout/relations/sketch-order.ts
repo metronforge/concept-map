@@ -1,5 +1,4 @@
 import type { LayoutProblem } from "../problem.js";
-import type { LayoutResult } from "../types.js";
 import { checkRelations } from "./check.js";
 import { solveRelations } from "./solve.js";
 import type { DifferenceRelation, RelationSystem } from "./types.js";
@@ -33,7 +32,6 @@ function restoreConflicts(
 
 export function followSketchOrder(
   problem: LayoutProblem,
-  nodes: LayoutResult["nodes"],
   system: RelationSystem,
   cross: 0 | 1,
 ): DifferenceRelation[] | null {
@@ -52,9 +50,6 @@ export function followSketchOrder(
     const to = pins.get(relation.to);
     if (!from || !to || from[rank] !== to[rank] || from[cross] <= to[cross])
       continue;
-    const a = nodes[relation.from];
-    const b = nodes[relation.to];
-    if (a[rank] + a[rank + 2] / 2 !== b[rank] + b[rank + 2] / 2) continue;
     const id = `sketch.${relation.to}:${relation.from}`;
     originals.set(id, relation);
     system.relations[index] = {

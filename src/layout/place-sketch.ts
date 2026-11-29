@@ -6,7 +6,7 @@ import { place } from "./place.js";
 import { problemGraph } from "./build-problem.js";
 import { routeSketch } from "./sketch-route.js";
 
-/** Optional preferred-pin pass after ELK places the boxes. */
+/** Optional preferred-pin pass after an engine places the boxes. */
 export async function placeSketch(
   source: SourceMap,
   problem: LayoutProblem,

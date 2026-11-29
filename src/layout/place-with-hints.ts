@@ -18,14 +18,9 @@ export async function placeWithHints(
     (h) => h.kind === "pin" && h.strength === "required",
   );
   const free = hints.some((h) => h.kind === "free");
-  const preferredSketch = hints.some(
-    (h) => h.kind === "pin" && h.strength !== "required",
-  );
   const args = [map, problem, placer, measurer, refinement] as const;
   if ((sameRank || requiredPin) && !free)
     return (await import("./place-same-rank.js")).placeSameRank(...args);
   if (free) return (await import("./place-free.js")).placeFree(...args);
-  if (preferredSketch && placer.name === "elk")
-    return (await import("./place-sketch.js")).placeSketch(...args);
   return place(problem, placer);
 }

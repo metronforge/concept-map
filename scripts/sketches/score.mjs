@@ -186,6 +186,8 @@ const summary = {
     (row) => row.requiredDagre.withinHandDefects,
   ).length,
 };
+if (summary.preferredWithinRankOrder.share < 84 / 114)
+  throw new Error("Preferred ELK sketches lost within-rank order");
 writeFileSync(
   `${destination}/summary.json`,
   JSON.stringify(summary, null, 2) + "\n",

@@ -102,3 +102,7 @@ the table, build the layout from commit `1a0e0a7` and run
 The [return-arrow trace for 2-1](dagre-2-1.md) compares aligned ports on two
 arrows separately and together, at the original size and at 39 em. Run
 `node scripts/sketches/trace-dagre-2-1.mjs` after building commit `a6f6671`.
+
+The [bend trace for 4-3 and 6-1](dagre-bends.md) identifies the individual arrows
+that can recover sketch order within the engine bend count. Build the layout
+at `0e6345b` and run `node scripts/sketches/trace-dagre-order.mjs --bends`.

@@ -104,7 +104,8 @@ if [[ ! -f $state/DONE ]]; then
 fi
 
 git push -u origin "$branch"
-if gh pr view "$branch" --json number --jq .number >/dev/null 2>&1; then
+if [[ -n $(gh pr list --head "$branch" --state open --json number \
+  --jq '.[0].number // empty') ]]; then
   gh pr edit "$branch" --body-file "$state/pr.md"
 else
   gh pr create --draft --base main --head "$branch" \

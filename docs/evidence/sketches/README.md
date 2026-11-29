@@ -23,19 +23,20 @@ or crossings at both widths. On dagre, six original-size maps account for
 the remaining defects and crossings. In the separate required-pin check,
 both engines place every centre exactly on all 23 maps.
 
-Run these commands from the repository root to reproduce the table. Each
-output directory holds one JSON file per map and a summary. The 39 em run
+The [solver reports](solver/) are grouped by engine and width. Each directory
+holds one JSON file per map and a summary for the corresponding table row.
+Run these commands from the repository root to reproduce the reports. The 39 em run
 uses width-aware layout and refinement with the server font table.
 
 ```sh
 npm run build
 for engine in elk dagre; do
-  node scripts/sketches/score.mjs "/tmp/book-sketches/$engine/raw" "$engine"
-  node scripts/sketches/score.mjs "/tmp/book-sketches/$engine/narrow" "$engine" 39
+  node scripts/sketches/score.mjs "docs/evidence/sketches/solver/$engine/raw" "$engine"
+  node scripts/sketches/score.mjs "docs/evidence/sketches/solver/$engine/narrow" "$engine" 39
 done
 ```
 
-## Historical ELK baseline
+## Historical ELK baseline (0.3.2)
 
 The JSON files beside this README record the engine drawings from commit
 `5045feb`, before the shared solver placed preferred pins.

@@ -5,8 +5,11 @@ import { dagreEngine } from "../../dist/layout/dagre.js";
 import { bookMaps, sketchSource } from "../comparison/maps.mjs";
 import { geometryMetrics } from "../comparison/metrics.mjs";
 
-const [destination = "docs/evidence/sketches", engineName = "elk", width] =
-  process.argv.slice(2);
+const [
+  destination = "docs/evidence/sketches/solver/elk/raw",
+  engineName = "elk",
+  width,
+] = process.argv.slice(2);
 if (!["elk", "dagre"].includes(engineName))
   throw new Error("Preferred sketch engine must be elk or dagre");
 const engine = engineName === "elk" ? elkEngine : dagreEngine;

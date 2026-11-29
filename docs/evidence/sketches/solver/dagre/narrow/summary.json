@@ -1,0 +1,31 @@
+{
+  "maps": 23,
+  "boxes": 283,
+  "handHardDefects": 14,
+  "handCrossings": 19,
+  "handBends": 260,
+  "meanHandReadingShare": 0.6673913043478261,
+  "preferredHardDefects": 15,
+  "preferredCrossings": 9,
+  "preferredBends": 164,
+  "meanPreferredReadingShare": 0.8554347826086957,
+  "meanAbsolutePinDistance": 733.7390969773518,
+  "maximumAbsolutePinDistance": 4003.3672803480003,
+  "meanTranslatedPinDistance": 431.07842698094737,
+  "preferredRankOrder": {
+    "matching": 1266,
+    "pairs": 1559,
+    "share": 0.8120590121872996
+  },
+  "preferredWithinRankOrder": {
+    "matching": 53,
+    "pairs": 114,
+    "share": 0.4649122807017544
+  },
+  "requiredElkDrawn": 23,
+  "requiredDagreDrawn": 23,
+  "requiredElkExact": 23,
+  "requiredDagreExact": 23,
+  "requiredElkWithinHandDefects": 23,
+  "requiredDagreWithinHandDefects": 23
+}

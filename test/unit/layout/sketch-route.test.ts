@@ -7,6 +7,7 @@ import {
 } from "../../../src/layout/build-problem.js";
 import type { Placer } from "../../../src/layout/ports.js";
 import { asPlacer } from "../../../src/layout/legacy.js";
+import { dagreEngine } from "../../../src/layout/dagre.js";
 import { elkEngine } from "../../../src/layout/elk.js";
 import { layout } from "../../../src/layout/index.js";
 import { fontTableMeasurer } from "../../../src/layout/measure.js";
@@ -167,4 +168,20 @@ test("equally straight drawings move independent boxes toward their sketch pins"
     return x + width / 2;
   };
   expect(centre("b") - centre("a")).toBe(300);
+});
+
+test("a sketch arrow avoids intervening boxes without adding bends", async () => {
+  const { manual } = bookMaps().find((entry) => entry.id === "4-4")!;
+  const source = sketchSource(manual);
+  const resolved = await layout(source, dagreEngine);
+  const report = check(source, resolved);
+  expect(
+    report.lines.boxes.filter(
+      (contact) =>
+        contact.band === "defect" && contact.b === "line:dispatch_fresh",
+    ),
+  ).toEqual([]);
+  expect(report.hard).toBeLessThanOrEqual(3);
+  expect(report.crossings.count).toBeLessThanOrEqual(1);
+  expect(geometryMetrics(source, resolved).bends).toBeLessThanOrEqual(13);
 });

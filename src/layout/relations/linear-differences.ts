@@ -1,6 +1,8 @@
 import { relationBounds } from "./bounds.js";
 import { normalizeRelations } from "./normalize.js";
 import { solveRelations } from "./solve.js";
+import { solveLinearEqualities } from "./linear.js";
+import { checkLinearEqualities } from "./check-linear.js";
 import type { LinearRelation } from "./linear.js";
 import type { RelationSystem } from "./types.js";
 
@@ -47,4 +49,27 @@ export function substituteDeterminedLinear(
       .map((bound) => bound.variable),
     relations: relations.map((relation) => substitute(relation, fixed)),
   };
+}
+
+/** Solve the equality remainder without letting it determine free difference coordinates. */
+export function solveWithDifferences(
+  system: RelationSystem,
+  relations: LinearRelation[],
+): {
+  status: "determined" | "underdetermined" | "contradictory";
+  certificate: ReturnType<typeof solveLinearEqualities>;
+} | null {
+  const remainder = substituteDeterminedLinear(system, relations);
+  if (!remainder) return null;
+  const { variables, relations: equations } = remainder;
+  const certificate = solveLinearEqualities(variables, equations);
+  if (!checkLinearEqualities(variables, equations, certificate))
+    throw new Error("Invalid linear equality certificate");
+  const status =
+    certificate.status === "contradictory"
+      ? "contradictory"
+      : variables.length
+        ? "underdetermined"
+        : "determined";
+  return { status, certificate };
 }

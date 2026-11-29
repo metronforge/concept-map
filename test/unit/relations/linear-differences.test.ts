@@ -1,5 +1,8 @@
 import { expect, it } from "vitest";
-import { substituteDeterminedLinear } from "../../../src/layout/relations/linear-differences.js";
+import {
+  solveWithDifferences,
+  substituteDeterminedLinear,
+} from "../../../src/layout/relations/linear-differences.js";
 import type { RelationSystem } from "../../../src/layout/relations/types.js";
 
 it("substitutes only coordinates fixed by the difference system", () => {
@@ -38,4 +41,46 @@ it("substitutes only coordinates fixed by the difference system", () => {
       },
     ],
   });
+});
+
+it("keeps an equality involving a free difference coordinate underdetermined", () => {
+  const system: RelationSystem = {
+    variables: [
+      { id: "a", size: 0 },
+      { id: "b", size: 0 },
+    ],
+    anchors: [{ id: "pin-a", variable: "a", position: 2 / 64 }],
+    relations: [{ id: "gap", from: "a", to: "b", kind: "minimum", gap: 0 }],
+  };
+  const result = solveWithDifferences(system, [
+    {
+      kind: "linear",
+      terms: [{ variable: "b", coefficient: 1 }],
+      constant: 5,
+    },
+  ]);
+  expect(result?.status).toBe("underdetermined");
+  expect(result?.certificate).toEqual({
+    status: "determined",
+    values: [{ numerator: 5n, denominator: 1n }],
+  });
+});
+
+it("checks fixed equalities and exposes their contradiction", () => {
+  const system: RelationSystem = {
+    variables: [{ id: "a", size: 0 }],
+    anchors: [{ id: "pin-a", variable: "a", position: 2 / 64 }],
+    relations: [],
+  };
+  const equality = (constant: number) => [
+    {
+      kind: "linear" as const,
+      terms: [{ variable: "a", coefficient: 2 }],
+      constant,
+    },
+  ];
+  expect(solveWithDifferences(system, equality(4))?.status).toBe("determined");
+  expect(solveWithDifferences(system, equality(5))?.status).toBe(
+    "contradictory",
+  );
 });

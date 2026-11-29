@@ -1,5 +1,5 @@
 import { longestPaths } from "./paths.js";
-import type { RelationGraph, RelationSource } from "./types.js";
+import type { RelationEdge, RelationGraph, RelationSource } from "./types.js";
 
 export interface RelationBound {
   variable: string;
@@ -19,16 +19,14 @@ export interface RelationBound {
 function ray(
   graph: RelationGraph,
   target: number,
-  upward: boolean,
+  neighbors: number[][],
   placement: number[],
 ) {
   const seen = new Set([target]);
   const queue = [target];
   for (let i = 0; i < queue.length; i++)
-    for (const edge of graph.edges) {
-      const from = upward ? edge.from : edge.to;
-      const to = upward ? edge.to : edge.from;
-      if (from !== queue[i] || seen.has(to)) continue;
+    for (const to of neighbors[queue[i]]) {
+      if (seen.has(to)) continue;
       seen.add(to);
       queue.push(to);
     }
@@ -59,19 +57,34 @@ function attain(graph: RelationGraph, target: number, value: number | null) {
   return result.distances.map((distance) => distance - result.distances[0]);
 }
 
-function tightPaths(graph: RelationGraph, distances: number[]) {
+function tightPaths(edges: RelationEdge[][], distances: number[]) {
   const paths = new Map<number, RelationSource[]>([[0, []]]);
   const queue = [0];
   for (let i = 0; i < queue.length; i++) {
     const from = queue[i];
-    for (const edge of graph.edges) {
-      if (edge.from !== from || paths.has(edge.to)) continue;
+    for (const edge of edges[from]) {
+      if (paths.has(edge.to)) continue;
       if (distances[edge.to] !== distances[from] + edge.weight) continue;
       paths.set(edge.to, [...paths.get(from)!, edge.source]);
       queue.push(edge.to);
     }
   }
   return paths;
+}
+
+function edgeIndex(graph: RelationGraph) {
+  const size = graph.variables.length + 1;
+  const outgoing: RelationEdge[][] = Array.from({ length: size }, () => []);
+  const incoming: RelationEdge[][] = Array.from({ length: size }, () => []);
+  const successors: number[][] = Array.from({ length: size }, () => []);
+  const predecessors: number[][] = Array.from({ length: size }, () => []);
+  for (const edge of graph.edges) {
+    outgoing[edge.from].push(edge);
+    incoming[edge.to].push({ ...edge, from: edge.to, to: edge.from });
+    successors[edge.from].push(edge.to);
+    predecessors[edge.to].push(edge.from);
+  }
+  return { outgoing, incoming, successors, predecessors };
 }
 
 function feasiblePlacement(graph: RelationGraph): number[] {
@@ -111,8 +124,9 @@ export function relationBounds(graph: RelationGraph): RelationBound[] {
     })),
   };
   const negativeUpper = longestPaths(reversed, initial).distances;
-  const lowerPaths = tightPaths(graph, lower);
-  const upperPaths = tightPaths(reversed, negativeUpper);
+  const index = edgeIndex(graph);
+  const lowerPaths = tightPaths(index.outgoing, lower);
+  const upperPaths = tightPaths(index.incoming, negativeUpper);
   const placement = feasiblePlacement(graph);
   return graph.variables.map((variable, i) => {
     const low = lower[i + 1] === -Infinity ? null : lower[i + 1];
@@ -127,8 +141,10 @@ export function relationBounds(graph: RelationGraph): RelationBound[] {
       upper: high,
       upperPath: upperPaths.get(i + 1) ?? null,
       upperAttainment: endpointPlacement(graph, i + 1, high, placement),
-      lowerRay: low === null ? ray(graph, i + 1, false, placement) : null,
-      upperRay: high === null ? ray(graph, i + 1, true, placement) : null,
+      lowerRay:
+        low === null ? ray(graph, i + 1, index.predecessors, placement) : null,
+      upperRay:
+        high === null ? ray(graph, i + 1, index.successors, placement) : null,
     };
   });
 }

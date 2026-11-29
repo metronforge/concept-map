@@ -48,8 +48,8 @@ const cases = [
       "dist/layout/index.js": "{ layout, measureLabel }",
     },
     gzip: true,
-    // Static entry: measured 24088 B + 722 B; deferred alignment is below.
-    limit: "24810 B",
+    // Static entry: measured 24863 B + 740 B; preferred sketches load on demand.
+    limit: "25603 B",
   },
   {
     name: "same-rank alignment (standalone on-demand entry; includes shared Zod)",
@@ -58,6 +58,13 @@ const cases = [
     // Complete lazy stage: 29044 B + 871 B (3%) margin; includes channel routing.
     // Author approved the 4 KB rise for this on-demand alignment entry.
     limit: "29915 B",
+  },
+  {
+    name: "preferred sketch placement (standalone on-demand entry)",
+    path: "dist/layout/place-sketch.js",
+    gzip: true,
+    // Measured 26694 B + 800 B margin (3%) with all dependencies.
+    limit: "27494 B",
   },
   {
     name: "channel routing (standalone on-demand entry)",

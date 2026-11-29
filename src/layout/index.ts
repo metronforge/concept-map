@@ -8,7 +8,7 @@ import { refine } from "./stages/refine.js";
 import { buildProblem, problemGraph } from "./build-problem.js";
 import { reportUnsupportedHints } from "./hints.js";
 import { asPlacer } from "./legacy.js";
-import { place } from "./place.js";
+import { placeWithHints } from "./place-with-hints.js";
 import { checkConstraints } from "./stages/constraints.js";
 import { resolveMeasured } from "./resolve-measured.js";
 import type { RouteRefinement } from "./inspect-routes.js";
@@ -131,21 +131,13 @@ async function resolveSource(
   const problem = buildProblem(map, measure, options.intent);
   const graph = problemGraph(problem);
   const placer = asPlacer(engine);
-  const sameRank = map.layout?.hints.some((h) => h.kind === "sameRank");
-  const requiredPin = map.layout?.hints.some(
-    (h) => h.kind === "pin" && h.strength === "required",
+  const outcome = await placeWithHints(
+    map,
+    problem,
+    placer,
+    measurer,
+    refinement,
   );
-  const free = map.layout?.hints.some((h) => h.kind === "free");
-  const outcome =
-    (sameRank || requiredPin) && !free
-      ? await (
-          await import("./place-same-rank.js")
-        ).placeSameRank(map, problem, placer, measurer, refinement)
-      : free
-        ? await (
-            await import("./place-free.js")
-          ).placeFree(map, problem, placer, measurer, refinement)
-        : await place(problem, placer);
   if (outcome.kind === "engine-failed") throw new EngineFailedError(outcome);
   if (outcome.kind === "unsupported-constraints")
     throw new UnsupportedConstraintsError(outcome);

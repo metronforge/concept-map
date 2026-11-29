@@ -1,0 +1,59 @@
+import { expect, test } from "vitest";
+import { bookMaps, sketchSource } from "../../../scripts/comparison/maps.mjs";
+import { geometryMetrics } from "../../../scripts/comparison/metrics.mjs";
+import {
+  buildProblem,
+  problemGraph,
+} from "../../../src/layout/build-problem.js";
+import { elkEngine } from "../../../src/layout/elk.js";
+import { layout } from "../../../src/layout/index.js";
+import { fontTableMeasurer } from "../../../src/layout/measure.js";
+import { routeSketch } from "../../../src/layout/sketch-route.js";
+import { resolveMeasured } from "../../../src/layout/resolve-measured.js";
+import { placeAnnotations } from "../../../src/layout/stages/placement.js";
+import { check } from "../../../src/layout/stages/report.js";
+import { checkConstraints } from "../../../src/layout/stages/constraints.js";
+
+test("a preferred sketch accepts only a routed drawing without new defects or crossings", async () => {
+  const { manual } = bookMaps().find((entry) => entry.id === "1-2")!;
+  const source = sketchSource(manual);
+  const measure = fontTableMeasurer;
+  const problem = buildProblem(source, measure.measure);
+  const graph = problemGraph(problem);
+  const original = await elkEngine.place(problem);
+  const routed = routeSketch(source, problem, graph, original, measure);
+  const report = (result: typeof original) =>
+    check(
+      source,
+      placeAnnotations(resolveMeasured(source, graph, result, measure)),
+    );
+  expect(report(routed).crossings.count).toBeLessThanOrEqual(
+    report(original).crossings.count,
+  );
+  expect(report(routed).hard).toBeLessThanOrEqual(report(original).hard);
+  const before = placeAnnotations(
+    resolveMeasured(source, graph, original, measure),
+  );
+  const after = await layout(source, elkEngine);
+  expect(geometryMetrics(source, after).bends).toBeLessThan(
+    geometryMetrics(source, before).bends,
+  );
+});
+
+test("a preferred sketch keeps boxes inside required lanes", async () => {
+  const { manual } = bookMaps().find((entry) => entry.id === "1-3")!;
+  const source = sketchSource(manual);
+  const measure = fontTableMeasurer;
+  const problem = buildProblem(source, measure.measure);
+  const graph = problemGraph(problem);
+  const original = await elkEngine.place(problem);
+  const routed = routeSketch(source, problem, graph, original, measure);
+  const resolved = placeAnnotations(
+    resolveMeasured(source, graph, routed, measure),
+  );
+  expect(
+    checkConstraints(source, resolved).filter(
+      (constraint) => constraint.strength === "required" && !constraint.holds,
+    ),
+  ).toEqual([]);
+});

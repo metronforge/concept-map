@@ -33,26 +33,46 @@ function sideHolds(
   );
 }
 
+function pinVerdict(
+  hint: Extract<StatedHint, { kind: "pin" }>,
+  hints: StatedHint[],
+  resolved: ResolvedMap,
+  axis: number,
+): ConstraintVerdict {
+  const box = resolved.nodes[hint.node]?.box;
+  const distance = box
+    ? Math.hypot(
+        box[0] + box[2] / 2 - hint.at[0],
+        box[1] + box[3] / 2 - hint.at[1],
+      )
+    : Infinity;
+  const lost =
+    hint.strength !== "required" &&
+    (!box ||
+      hints.some(
+        (other) =>
+          other.kind === "pin" &&
+          other.strength !== "required" &&
+          Math.round(other.at[axis] * 64) === Math.round(hint.at[axis] * 64) &&
+          box[axis] !== resolved.nodes[other.node]?.box[axis],
+      ));
+  return {
+    ...hint,
+    holds:
+      hint.strength === "required" ? distance <= 1e-6 : lost ? false : null,
+    message: `${constraintName(hint)}: ${distance} units from box centre${lost ? "; rank not honoured" : ""}`,
+  };
+}
+
 /** Geometry is authoritative; rank exclusion cannot be inferred from it. */
 export function checkHints(
   source: SourceMap | ResolvedMap,
   resolved: ResolvedMap,
 ): ConstraintVerdict[] {
   const axis = source.direction === "right" ? 0 : 1;
-  return statedHints(source).map((hint): ConstraintVerdict => {
-    if (hint.kind === "pin") {
-      const box = resolved.nodes[hint.node]?.box;
-      const distance = box
-        ? Math.hypot(
-            box[0] + box[2] / 2 - hint.at[0],
-            box[1] + box[3] / 2 - hint.at[1],
-          )
-        : Infinity;
-      const message = `${hint.path}: pin (${hint.node}): ${distance} units from box centre`;
-      return hint.strength === "required"
-        ? { ...hint, holds: distance <= 1e-6, message }
-        : { ...hint, holds: null, message };
-    }
+  const hints = statedHints(source);
+  return hints.map((hint): ConstraintVerdict => {
+    if (hint.kind === "pin") return pinVerdict(hint, hints, resolved, axis);
     if (hint.kind === "free")
       return {
         ...hint,

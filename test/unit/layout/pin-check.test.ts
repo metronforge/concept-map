@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { drawing } from "./same-rank-fixture";
 import { check } from "../../../src/layout/index";
 import { resolvedFixture } from "../fixtures/map";
 
@@ -21,3 +22,44 @@ test("pin verdicts use box centres and report preferred distance", () => {
     holds: false,
   });
 });
+
+for (const direction of ["down", "right"] as const) {
+  test(`${direction}: check finds broken sketch ranks from geometry alone`, () => {
+    const map = drawing(direction);
+    const rank = direction === "right" ? 0 : 1;
+    map.layout = {
+      hints: [
+        {
+          kind: "pin",
+          node: "a",
+          at: direction === "down" ? [35, 25] : [25, 35],
+        },
+        {
+          kind: "pin",
+          node: "b",
+          at: direction === "down" ? [135, 25] : [25, 135],
+          strength: "preferred",
+        },
+      ],
+    };
+    const pins = () =>
+      check(map, map).constraints.filter((c) => c.kind === "pin");
+    expect(pins().map((pin) => pin.holds)).toEqual([null, null]);
+    // Shared ranks use leading edges even when box sizes differ.
+    map.nodes.b.box[rank] += 100;
+    expect(pins().map((pin) => pin.holds)).toEqual([false, false]);
+    expect(pins()[0].message).toContain("rank not honoured");
+    // Required pins are exact positions, not members of a preferred rank.
+    map.layout.hints[1].strength = "required";
+    expect(pins()[0].holds).toBeNull();
+    map.layout.hints[1].strength = "preferred";
+    // Rank membership follows the sketch's 1/64 grid, not raw equality.
+    map.layout.hints[1].at[rank] += 1 / 256;
+    expect(pins().map((pin) => pin.holds)).toEqual([false, false]);
+    map.layout.hints[1].at[rank] += 1 / 64;
+    expect(pins().map((pin) => pin.holds)).toEqual([null, null]);
+    map.layout.hints[1].at[rank] = map.layout.hints[0].at[rank];
+    delete (map.nodes as Partial<typeof map.nodes>).b;
+    expect(pins().map((pin) => pin.holds)).toEqual([false, false]);
+  });
+}

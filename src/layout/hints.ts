@@ -1,6 +1,6 @@
 import type { SourceMap, ResolvedMap } from "../schema.js";
 import type { Constraint } from "./problem.js";
-import type { LayoutOptions, UnsupportedHint } from "./types.js";
+import type { LayoutOptions, StatedHint, UnsupportedHint } from "./types.js";
 
 export function statedHints(map: SourceMap | ResolvedMap) {
   return (map.layout?.hints ?? []).map((hint, i) => ({
@@ -11,7 +11,7 @@ export function statedHints(map: SourceMap | ResolvedMap) {
 }
 
 /** Name source hints in capability refusals without losing their references. */
-export function constraintName(constraint: Constraint): string {
+export function constraintName(constraint: Constraint | StatedHint): string {
   if (!constraint.path) return constraint.kind;
   const ids =
     constraint.kind === "side"

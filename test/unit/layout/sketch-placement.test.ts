@@ -215,3 +215,33 @@ test.each([
     expect(sketchPlacement(problem, original, 0)?.a[0]).toBe(expected);
   },
 );
+
+test("a conflicting rank member leaves the other sketch members aligned", () => {
+  const nodes: LayoutResult["nodes"] = {
+    a: [0, 0, 20, 20],
+    b: [40, 100, 20, 20],
+    c: [80, 200, 20, 40],
+  };
+  const problem: LayoutProblem = {
+    nodes: Object.entries(nodes).map(([id, box]) => ({
+      id,
+      width: box[2],
+      height: box[3],
+    })),
+    groups: [],
+    edges: [{ id: "ab", from: "a", to: "b" }],
+    constraints: Object.keys(nodes).map((node) => ({
+      kind: "pin",
+      strength: "preferred",
+      node,
+      position: [nodes[node][0], node === "c" ? 200.001 : 200],
+    })),
+  };
+  const ranked = sketchRankPlacement(
+    problem,
+    { nodes, edges: {}, lanes: {} },
+    true,
+  )!;
+  expect(ranked.b[1] - ranked.a[1]).toBeGreaterThanOrEqual(84);
+  expect(ranked.a[1]).toBe(ranked.c[1]);
+});

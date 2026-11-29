@@ -2,12 +2,13 @@ import type { LayoutProblem } from "../problem.js";
 import type { LayoutResult } from "../types.js";
 import { crossRelations } from "./cross.js";
 import { normalizeRelations } from "./normalize.js";
-import { rankRelations } from "./rank.js";
+import { sketchRanks } from "./sketch-ranks.js";
+import { hintRelations, rankRelations } from "./rank.js";
 import { solveRelations } from "./solve.js";
 import type { RelationGraph, RelationSystem } from "./types.js";
 import { arrowObjective } from "./objective.js";
 import { optimiseArrows } from "./optimise.js";
-import { followSketchOrder } from "./sketch-order.js";
+import { followSketchOrder, restoreConflicts } from "./sketch-order.js";
 
 /** Measure centre-to-pin distance against the graph's fixed zero vertex. */
 function pinObjective(
@@ -101,12 +102,17 @@ function containMembers(
 export function sketchRankPlacement(
   problem: LayoutProblem,
   original: LayoutResult,
+  groupRanks = false,
 ) {
   const direction = problem.constraints.find((c) => c.kind === "direction");
   const rank = direction?.direction === "right" ? 0 : 1;
   const system = rankRelations(problem, original.nodes, 64, 0);
   containMembers(problem, original, system, rank, true);
-  if (solveRelations(system).status === "contradictory") return null;
+  const groups = groupRanks ? hintRelations(sketchRanks(problem, rank)) : [];
+  if (groupRanks && !groups.length) return null;
+  system.relations.push(...groups);
+  if (!restoreConflicts(system, new Map(groups.map((r) => [r.id, null]))))
+    return null;
   const graph = normalizeRelations(system);
   return placeAxis(original, graph, rank, pinObjective(problem, graph, rank));
 }
@@ -149,8 +155,9 @@ export function sketchPlacements(
     sketchPlacement(problem, original, 0, false),
     sketchPlacement(problem, original, 0),
   ];
-  const ranked = sketchRankPlacement(problem, original);
-  if (ranked) {
+  for (const grouped of [false, true]) {
+    const ranked = sketchRankPlacement(problem, original, grouped);
+    if (!ranked) continue;
     placements.push(
       ranked,
       sketchPlacement(problem, { ...original, nodes: ranked }, 0),

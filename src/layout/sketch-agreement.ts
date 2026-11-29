@@ -1,3 +1,4 @@
+import { rankTick } from "./relations/sketch-ranks.js";
 import type { LayoutProblem } from "./problem.js";
 import type { LayoutResult } from "./types.js";
 
@@ -15,7 +16,8 @@ export function sketchOrder(
   let matching = 0;
   for (const [index, first] of pins.entries())
     for (const second of pins.slice(index + 1)) {
-      if (first.position[rank] !== second.position[rank]) continue;
+      if (rankTick(first.position[rank]) !== rankTick(second.position[rank]))
+        continue;
       const hand = Math.sign(first.position[cross] - second.position[cross]);
       const a = nodes[first.node];
       const b = nodes[second.node];

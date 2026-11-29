@@ -16,6 +16,8 @@ root=$(git rev-parse --show-toplevel)
 state="$root/.loop/$issue"
 branch="loop/issue-$issue"
 agent=${AGENT_CMD:-codex exec --sandbox workspace-write -}
+export npm_config_ignore_scripts=true
+export npm_config_cache=/tmp/concept-map-npm-cache
 
 port=$((4324 + issue % 500))
 while ! CONCEPT_MAP_TEST_PORT="$port" node -e '

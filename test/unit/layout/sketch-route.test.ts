@@ -80,5 +80,15 @@ test("a preferred sketch chooses the safer route with fewer bends", async () => 
   const resolved = placeAnnotations(
     resolveMeasured(source, graph, routed, fontTableMeasurer),
   );
-  expect(geometryMetrics(source, resolved).bends).toBe(6);
+  expect(geometryMetrics(source, resolved).bends).toBe(4);
 });
+
+test("routing all moved arrows together reduces book sketch bends", async () => {
+  let bends = 0;
+  for (const { manual } of bookMaps()) {
+    const source = sketchSource(manual);
+    const resolved = await layout(source, elkEngine);
+    bends += geometryMetrics(source, resolved).bends;
+  }
+  expect(bends).toBeLessThan(782);
+}, 15_000);

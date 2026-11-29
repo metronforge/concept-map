@@ -24,3 +24,10 @@ node scripts/benchmark-relations.mjs /tmp/concept-map-relations-before > docs/ev
 
 The rank and cross systems are benchmark inputs; they are not changes to the
 book drawings. Browser and layout equivalence are checked separately.
+
+`preferred-sketch-routing.json` compares the 23 preferred book sketches before
+and after routing all arrows together when their boxes move. The before build
+is revision `8bd1d27`; the after build includes the sketch routing change.
+Both runs use `node scripts/sketches/score.mjs` after `npm run build`.
+The full per-map reports are in `docs/evidence/sketches/`; only maps 4-3 and
+6-2 changed. Browser checks use real fonts separately.

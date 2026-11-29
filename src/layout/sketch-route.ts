@@ -34,20 +34,21 @@ export function routeSketch(
     original.nodes,
     routeBounds(original.nodes),
   );
-  const safeCandidate =
-    candidate &&
-    safeSketch(source, graph, original, candidate, measurer, refinement)
-      ? candidate
-      : null;
-  const safeReroute =
-    rerouted &&
-    safeSketch(source, graph, original, rerouted, measurer, refinement)
-      ? rerouted
-      : null;
-  if (!safeCandidate) return safeReroute ?? original;
-  return safeReroute && bendCount(safeReroute) < bendCount(safeCandidate)
-    ? safeReroute
-    : safeCandidate;
+  const movedReroute = nodes
+    ? routeLayout(graph, original, nodes, routeBounds(nodes))
+    : null;
+  return [candidate, rerouted, movedReroute].reduce<LayoutResult>(
+    (best, option) => {
+      if (
+        !option ||
+        bendCount(option) >= bendCount(best) ||
+        !safeSketch(source, graph, original, option, measurer, refinement)
+      )
+        return best;
+      return option;
+    },
+    original,
+  );
 }
 
 function bendCount(result: LayoutResult): number {

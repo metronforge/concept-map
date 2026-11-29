@@ -17,15 +17,49 @@ export function optimiseSingleArrow(
   term: ArrowTerm,
   positions: number[],
 ): { positions: number[]; certificate: ObjectiveCertificate } | null {
+  return optimiseArrows(graph, [term], positions);
+}
+
+/** Align all arrow targets when a feasible zero-cost placement exists. */
+export function optimiseArrows(
+  graph: RelationGraph,
+  terms: ArrowTerm[],
+  positions: number[],
+): { positions: number[]; certificate: ObjectiveCertificate } | null {
   const next = [...positions];
-  next[term.to] = positions[term.from] + term.offset;
-  const certificate = { slopes: [0], flows: graph.edges.map(() => 0) };
-  return checkObjectiveCertificate(graph, [term], next, certificate)
+  for (const term of terms) next[term.to] = next[term.from] + term.offset;
+  const certificate = {
+    slopes: terms.map(() => 0),
+    flows: graph.edges.map(() => 0),
+  };
+  return checkObjectiveCertificate(graph, terms, next, certificate)
     ? { positions: next, certificate }
     : null;
 }
 
-/** Apply a certified one-arrow improvement after the checked placement. */
+function placedNodes(
+  graph: RelationGraph,
+  nodes: LayoutResult["nodes"],
+  before: number[],
+  after: number[],
+  axis: 0 | 1,
+): LayoutResult["nodes"] {
+  const changed = graph.variables.flatMap((id, i) =>
+    after[i + 1] === before[i + 1]
+      ? []
+      : [
+          [
+            id,
+            nodes[id].map((value, j) =>
+              j === axis ? after[i + 1] / 64 : value,
+            ) as (typeof nodes)[string],
+          ] as const,
+        ],
+  );
+  return changed.length ? { ...nodes, ...Object.fromEntries(changed) } : nodes;
+}
+
+/** Apply a certified zero-cost improvement after the checked placement. */
 export function optimiseAligned(
   problem: LayoutProblem,
   system: RelationSystem,
@@ -43,7 +77,7 @@ export function optimiseAligned(
     return nodes;
   const graph = normalizeRelations(system);
   const terms = arrowObjective(problem, graph);
-  if (terms.length !== 1) return nodes;
+  if (terms.length === 0) return nodes;
   const positions = [
     0,
     ...graph.variables.map(
@@ -52,15 +86,7 @@ export function optimiseAligned(
           solution.placements.find((p) => p.variable === id)!.position) * 64,
     ),
   ];
-  const improved = optimiseSingleArrow(graph, terms[0], positions);
+  const improved = optimiseArrows(graph, terms, positions);
   if (!improved) return nodes;
-  const index = terms[0].to;
-  if (improved.positions[index] === positions[index]) return nodes;
-  const id = graph.variables[index - 1];
-  return {
-    ...nodes,
-    [id]: nodes[id].map((value, i) =>
-      i === axis ? improved.positions[index] / 64 : value,
-    ) as (typeof nodes)[string],
-  };
+  return placedNodes(graph, nodes, positions, improved.positions, axis);
 }

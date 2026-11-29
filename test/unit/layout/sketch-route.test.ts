@@ -185,3 +185,16 @@ test("a sketch arrow avoids intervening boxes without adding bends", async () =>
   expect(report.crossings.count).toBeLessThanOrEqual(1);
   expect(geometryMetrics(source, resolved).bends).toBeLessThanOrEqual(13);
 });
+
+test("diagonal sketch arrows keep hand order within the original bend count", async () => {
+  const { manual } = bookMaps().find((entry) => entry.id === "3-3")!;
+  const source = sketchSource(manual);
+  const resolved = await layout(source, dagreEngine);
+  const centreX = (id: string) => {
+    const [x, , width] = resolved.nodes[id].box;
+    return x + width / 2;
+  };
+  expect(centreX("read")).toBeLessThan(centreX("error"));
+  expect(centreX("fixture")).toBeLessThan(centreX("hookEnd"));
+  expect(geometryMetrics(source, resolved).bends).toBeLessThanOrEqual(2);
+});

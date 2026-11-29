@@ -135,8 +135,17 @@ export function sketchRoutes(
         hint.kind === "pin" ? [hint.node] : [],
       ),
     );
-    if (pins.size > 1)
-      routes.push(routeMoved(graph, original, nodes, bounds, pins));
+    if (pins.size > 1) {
+      const facing = routeMoved(graph, original, nodes, bounds, pins);
+      routes.push(facing);
+      // Perpendicular ports can remove a bend between diagonally separated boxes.
+      if (
+        facing &&
+        bendCount(facing) > bendCount(original) &&
+        sketchOrder(problem, nodes) > sketchOrder(problem, original.nodes)
+      )
+        routes.push(routeMoved(graph, original, nodes, bounds, pins, true));
+    }
   }
   return routes;
 }

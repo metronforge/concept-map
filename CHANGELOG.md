@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.4.0](https://github.com/metronforge/concept-map/compare/v0.3.2...v0.4.0) (2026-11-29)
+
+
+### Features
+
+* check midpoint and equal-spacing positions with exact linear equalities ([e47fc58](https://github.com/metronforge/concept-map/commit/e47fc5836c91a0686a1acdc4195c0d24e2a55d5b))
+* follow preferred sketch pins with elk and dagre ([3dfae42](https://github.com/metronforge/concept-map/commit/3dfae420682f7834f9ba3c456b0f4f5ff382e6bd))
+* straighten arrows in preferred sketches ([e47fc58](https://github.com/metronforge/concept-map/commit/e47fc5836c91a0686a1acdc4195c0d24e2a55d5b))
+
+
+### Bug Fixes
+
+* keep the engine's order within ranks for sketches ([5045feb](https://github.com/metronforge/concept-map/commit/5045feb534a3d867d98b7858685c4c31c32a18a3))
+
 ## [0.3.2](https://github.com/metronforge/concept-map/compare/v0.3.1...v0.3.2) (2026-11-28)
 
 

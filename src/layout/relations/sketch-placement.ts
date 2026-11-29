@@ -43,7 +43,12 @@ export function sketchPlacement(
   const direction = problem.constraints.find((c) => c.kind === "direction");
   const cross = direction?.direction === "right" ? 1 : 0;
   const system = crossRelations(problem, original.nodes, 16, minimum);
-  if (sketchOrder && !followSketchOrder(problem, original.nodes, system, cross))
+  containMembers(problem, original, system, cross);
+  if (
+    sketchOrder
+      ? !followSketchOrder(problem, original.nodes, system, cross)
+      : solveRelations(system).status === "contradictory"
+  )
     return null;
   const graph = normalizeRelations(system);
   return placeAxis(original, graph, cross, [
@@ -52,20 +57,23 @@ export function sketchPlacement(
   ]);
 }
 
-/** Keep the existing lane boxes while optimising rank coordinates inside them. */
+/** Keep the existing lane boxes while optimising member positions inside them. */
 function containMembers(
   problem: LayoutProblem,
   original: LayoutResult,
   system: RelationSystem,
   axis: 0 | 1,
+  preserveHeading = false,
 ) {
   const origin = system.anchors[0].variable;
   for (const lane of problem.groups) {
     const members = problem.nodes.filter((node) => node.lane === lane.id);
     // Keep the engine's heading space while using the full trailing extent.
     const boxes = members.map((node) => original.nodes[node.id]);
-    const start = Math.min(...boxes.map((box) => box[axis]));
     const laneBox = original.lanes[lane.id];
+    const start = preserveHeading
+      ? Math.min(...boxes.map((box) => box[axis]))
+      : laneBox[axis];
     const end = laneBox[axis] + laneBox[axis + 2];
     for (const { id } of members) {
       system.relations.push(
@@ -97,7 +105,7 @@ export function sketchRankPlacement(
   const direction = problem.constraints.find((c) => c.kind === "direction");
   const rank = direction?.direction === "right" ? 0 : 1;
   const system = rankRelations(problem, original.nodes, 64, 0);
-  containMembers(problem, original, system, rank);
+  containMembers(problem, original, system, rank, true);
   if (solveRelations(system).status === "contradictory") return null;
   const graph = normalizeRelations(system);
   return placeAxis(original, graph, rank, pinObjective(problem, graph, rank));

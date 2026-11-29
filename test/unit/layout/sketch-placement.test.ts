@@ -185,3 +185,26 @@ test("a preferred rank pin leaves room for the lane heading", () => {
   };
   expect(sketchRankPlacement(problem, original)?.b[1]).toBe(32);
 });
+
+test.each([
+  [500, 80],
+  [0, 10],
+])(
+  "a preferred cross-axis pin at %i keeps the box inside its lane at %i",
+  (pin, expected) => {
+    const problem: LayoutProblem = {
+      nodes: [{ id: "a", width: 20, height: 20, lane: "work" }],
+      edges: [],
+      groups: [{ id: "work", label: { width: 40, height: 12 } }],
+      constraints: [
+        { kind: "pin", strength: "preferred", node: "a", position: [pin, 30] },
+      ],
+    };
+    const original: LayoutResult = {
+      nodes: { a: [20, 20, 20, 20] },
+      edges: {},
+      lanes: { work: [10, 0, 90, 100] },
+    };
+    expect(sketchPlacement(problem, original, 0)?.a[0]).toBe(expected);
+  },
+);

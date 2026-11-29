@@ -1,5 +1,6 @@
 import { exactTicks } from "./check-witness.js";
 import type { RelationPlacement } from "./result.js";
+import type { LinearRelation } from "./linear.js";
 
 /** A position at part / parts between two already placed variables.
  * Midpoints use part = 1, parts = 2; rows use successive parts from 0 to parts.
@@ -50,6 +51,18 @@ export function prepareDerivations(
       );
     return { id, a, b, k: BigInt(part), n: BigInt(parts) };
   });
+}
+
+/** Exact unrounded relation n * position = (n - k) * a + k * b. */
+export function derivedEquation(
+  input: ReturnType<typeof prepareDerivations>[number],
+): LinearRelation {
+  const { id, a, b, k, n } = input;
+  return {
+    kind: "linear",
+    terms: [{ variable: id, coefficient: n }],
+    constant: (n - k) * a + k * b,
+  };
 }
 
 /** Exact nearest integer, with ties toward minus infinity, even below zero. */

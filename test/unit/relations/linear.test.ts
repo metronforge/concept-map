@@ -33,6 +33,20 @@ it("finds exact values when every variable is fixed by equalities", () => {
   });
 });
 
+it("keeps large integer equalities exact", () => {
+  const relation = {
+    kind: "linear" as const,
+    terms: [{ variable: "middle", coefficient: 2n }],
+    constant: 18014398509481985n,
+  };
+  const result = solveLinearEqualities(["middle"], [relation]);
+  expect(result).toEqual({
+    status: "determined",
+    values: [{ numerator: 18014398509481985n, denominator: 2n }],
+  });
+  expect(checkLinearEqualities(["middle"], [relation], result)).toBe(true);
+});
+
 it("returns a null-space basis for free variables", () => {
   const result = solveLinearEqualities(
     ["a", "b", "c"],

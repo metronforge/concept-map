@@ -16,19 +16,21 @@ function substitute(
   relation: LinearRelation,
   fixed: Record<string, number>,
 ): LinearRelation {
-  if (!Number.isSafeInteger(relation.constant))
+  if (
+    typeof relation.constant !== "bigint" &&
+    !Number.isSafeInteger(relation.constant)
+  )
     throw new RangeError("Unsafe linear constant");
   let constant = BigInt(relation.constant);
   const terms = relation.terms.filter(({ variable, coefficient }) => {
-    if (!Number.isSafeInteger(coefficient))
+    if (typeof coefficient !== "bigint" && !Number.isSafeInteger(coefficient))
       throw new RangeError("Unsafe linear coefficient");
     if (!Object.hasOwn(fixed, variable)) return true;
     constant -= BigInt(coefficient) * BigInt(fixed[variable]);
     return false;
   });
   const value = Number(constant);
-  if (!Number.isSafeInteger(value))
-    throw new RangeError("Substituted linear constant exceeds safe integers");
+  if (!Number.isSafeInteger(value)) return { kind: "linear", terms, constant };
   return { kind: "linear", terms, constant: value };
 }
 

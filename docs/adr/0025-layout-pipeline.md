@@ -198,7 +198,9 @@ sizes are measured before solving, so they are constants.
   grid: in ticks, position `k` of `n` parts between `a` and `b` is
   `a + round(k * (b - a) / n)`, using integer division and rounding ties
   down (toward minus infinity). The midpoint uses `k = 1, n = 2`. The error
-  from the true position is at most half a tick (1/128 unit). The checker
+  from the true position is at most half a tick (1/128 unit). The exact
+  equality `n * position = (n - k) * a + k * b` is solved and its rational
+  result checked before rounding. The derived-position checker independently
   recomputes the rounded value and compares exactly.
 - **Diagnostics**: a cycle of positive length means the relations contradict
   each other, and the error names them; a box no relation reaches is

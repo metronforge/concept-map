@@ -17,7 +17,10 @@ function matrix(variables: string[], relations: LinearRelation[]): bigint[][] {
       const column = index.get(term.variable);
       if (column === undefined)
         throw new Error(`Unknown linear variable: ${term.variable}`);
-      if (!Number.isSafeInteger(term.coefficient))
+      if (
+        typeof term.coefficient !== "bigint" &&
+        !Number.isSafeInteger(term.coefficient)
+      )
         throw new RangeError("Unsafe coefficient");
       row[column] += BigInt(term.coefficient);
     }
@@ -130,7 +133,10 @@ export function checkLinearEqualities(
 ): boolean {
   const rows = matrix(variables, relations);
   const right = relations.map((relation) => {
-    if (!Number.isSafeInteger(relation.constant))
+    if (
+      typeof relation.constant !== "bigint" &&
+      !Number.isSafeInteger(relation.constant)
+    )
       throw new RangeError("Unsafe constant");
     return BigInt(relation.constant);
   });

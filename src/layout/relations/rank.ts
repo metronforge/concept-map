@@ -37,8 +37,10 @@ function forwardRelations(
     }));
 }
 
-function hintRelations(problem: LayoutProblem): DifferenceRelation[] {
-  return problem.constraints.flatMap((hint, index) => {
+export function hintRelations(
+  constraints: LayoutProblem["constraints"],
+): DifferenceRelation[] {
+  return constraints.flatMap((hint, index) => {
     if (hint.kind !== "sameRank") return [];
     return hint.nodes.slice(1).map((node, i) => ({
       id: `${hint.path ?? `constraints[${index}]`}.nodes[${i + 1}]`,
@@ -58,6 +60,7 @@ export function rankRelations(
   problem: LayoutProblem,
   boxes: LayoutResult["nodes"],
   rankGap: number,
+  minimum?: number,
 ): RelationSystem {
   const direction = problem.constraints.find((c) => c.kind === "direction");
   const axis = direction?.direction === "right" ? 0 : 1;
@@ -77,10 +80,10 @@ export function rankRelations(
           from: origin,
           to: id,
           kind: "minimum",
-          gap: boxes[id][axis],
+          gap: minimum ?? boxes[id][axis],
         })),
       ...forwardRelations(problem, boxes, axis, rankGap),
-      ...hintRelations(problem),
+      ...hintRelations(problem.constraints),
     ],
   };
 }

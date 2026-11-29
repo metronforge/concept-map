@@ -3,7 +3,7 @@ import { validateReferences } from "../schema/references.js";
 import { parseMap } from "./check.js";
 import { asMeasurer } from "./measure.js";
 import type { Measurer } from "./ports.js";
-import { atWidth } from "./width.js";
+import { atWidth, needsWidthPass } from "./width.js";
 import { refine } from "./stages/refine.js";
 import { buildProblem, problemGraph } from "./build-problem.js";
 import { reportUnsupportedHints } from "./hints.js";
@@ -104,7 +104,7 @@ async function resolveAtWidth(
   let resolved = await resolveSource(map, engine, measurer, collect);
   if (
     options.widthEm !== undefined &&
-    resolved.viewBox[0] / options.widthEm > 10.5
+    needsWidthPass(resolved, options.widthEm)
   ) {
     hints = [];
     resolved = await resolveSource(
@@ -137,6 +137,7 @@ async function resolveSource(
     placer,
     measurer,
     refinement,
+    refinement ? undefined : options.widthEm,
   );
   if (outcome.kind === "engine-failed") throw new EngineFailedError(outcome);
   if (outcome.kind === "unsupported-constraints")

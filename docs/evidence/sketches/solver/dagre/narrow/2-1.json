@@ -1,0 +1,65 @@
+{
+  "id": "2-1",
+  "boxes": 13,
+  "note": "Every variant omits only timeout_outer (timeout to the outer frame) and its step reference. Frame endpoints are not implemented yet. The original book fixture is unchanged.",
+  "hand": {
+    "hardDefects": 0,
+    "crossings": 0,
+    "bends": 13,
+    "readingShare": 0.556
+  },
+  "preferredDagre": {
+    "hardDefects": 0,
+    "crossings": 1,
+    "bends": 9,
+    "readingShare": 1,
+    "pinDistance": {
+      "absolute": {
+        "mean": 474.6163163491559,
+        "max": 862.330025649168
+      },
+      "afterTranslation": {
+        "mean": 266.2912803515312,
+        "max": 439.3331538872709
+      }
+    },
+    "sketchOrder": {
+      "rank": {
+        "matching": 68,
+        "pairs": 70,
+        "share": 0.9714285714285714
+      },
+      "withinRank": {
+        "matching": 4,
+        "pairs": 8,
+        "share": 0.5
+      }
+    }
+  },
+  "requiredElk": {
+    "status": "drawn",
+    "exact": true,
+    "withinHandDefects": true,
+    "hardDefects": 0,
+    "crossings": 3,
+    "bends": 26,
+    "readingShare": 0.556,
+    "pinDistance": {
+      "mean": 0,
+      "max": 0
+    }
+  },
+  "requiredDagre": {
+    "status": "drawn",
+    "exact": true,
+    "withinHandDefects": true,
+    "hardDefects": 0,
+    "crossings": 3,
+    "bends": 26,
+    "readingShare": 0.556,
+    "pinDistance": {
+      "mean": 0,
+      "max": 0
+    }
+  }
+}

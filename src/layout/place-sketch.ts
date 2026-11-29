@@ -13,12 +13,14 @@ export async function placeSketch(
   placer: Placer,
   measurer: Measurer,
   refinement?: RouteRefinement,
+  sizingWidthEm?: number,
 ) {
   const outcome = await place(problem, placer);
   if (outcome.kind !== "placed") return outcome;
   const graph = problemGraph(problem);
   return {
     ...outcome,
+    unsupported: outcome.unsupported.filter((hint) => hint.kind !== "pin"),
     result: routeSketch(
       source,
       problem,
@@ -26,6 +28,7 @@ export async function placeSketch(
       outcome.result,
       measurer,
       refinement,
+      sizingWidthEm,
     ),
   };
 }

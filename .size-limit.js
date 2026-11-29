@@ -60,6 +60,13 @@ const cases = [
     limit: "29915 B",
   },
   {
+    name: "preferred sketch placement (standalone on-demand entry)",
+    path: "dist/layout/place-sketch.js",
+    gzip: true,
+    // Measured 29898 B + 896 B margin (3% rounded down).
+    limit: "30794 B",
+  },
+  {
     name: "channel routing (standalone on-demand entry)",
     path: "dist/layout/route/channel-layout.js",
     gzip: true,

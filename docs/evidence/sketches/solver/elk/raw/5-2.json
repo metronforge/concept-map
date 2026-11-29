@@ -1,0 +1,64 @@
+{
+  "id": "5-2",
+  "boxes": 13,
+  "hand": {
+    "hardDefects": 0,
+    "crossings": 1,
+    "bends": 4,
+    "readingShare": 0.9
+  },
+  "preferredElk": {
+    "hardDefects": 0,
+    "crossings": 0,
+    "bends": 8,
+    "readingShare": 1,
+    "pinDistance": {
+      "absolute": {
+        "mean": 188.2170884136202,
+        "max": 371.35368429287274
+      },
+      "afterTranslation": {
+        "mean": 106.17989120773356,
+        "max": 192.17285635088163
+      }
+    },
+    "sketchOrder": {
+      "rank": {
+        "matching": 72,
+        "pairs": 72,
+        "share": 1
+      },
+      "withinRank": {
+        "matching": 6,
+        "pairs": 6,
+        "share": 1
+      }
+    }
+  },
+  "requiredElk": {
+    "status": "drawn",
+    "exact": true,
+    "withinHandDefects": true,
+    "hardDefects": 0,
+    "crossings": 0,
+    "bends": 14,
+    "readingShare": 0.9,
+    "pinDistance": {
+      "mean": 0,
+      "max": 0
+    }
+  },
+  "requiredDagre": {
+    "status": "drawn",
+    "exact": true,
+    "withinHandDefects": true,
+    "hardDefects": 0,
+    "crossings": 0,
+    "bends": 14,
+    "readingShare": 0.9,
+    "pinDistance": {
+      "mean": 0,
+      "max": 0
+    }
+  }
+}

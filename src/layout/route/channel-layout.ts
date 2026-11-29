@@ -28,3 +28,10 @@ export function routeLayout(
   }
   return { ...original, nodes, edges };
 }
+
+export function routeBounds(nodes: LayoutResult["nodes"]): [number, number] {
+  const boxes = Object.values(nodes);
+  return [0, 1].map(
+    (axis) => Math.max(...boxes.map((box) => box[axis] + box[axis + 2])) + 20,
+  ) as [number, number];
+}

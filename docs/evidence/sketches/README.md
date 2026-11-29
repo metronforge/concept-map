@@ -79,3 +79,9 @@ repository root. The script uses the same server measurements as the scorer.
 It records whether the rank-group proposal aligns each pair and which forward
 arrows require a gap between the boxes. After building commit `0f47e1c`, run
 `node scripts/sketches/trace-order.mjs --disjoint` to reproduce the table.
+
+## Pin distance and arrow straightness
+
+[The weight comparison](weights.md) scores three ratios on the 23 book sketches
+with both engines, at the original size and at 39 em. It records the weights
+selected for preferred pins and how to reproduce the measurements.

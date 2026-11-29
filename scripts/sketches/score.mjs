@@ -5,7 +5,15 @@ import { dagreEngine } from "../../dist/layout/dagre.js";
 import { bookMaps, sketchSource } from "../comparison/maps.mjs";
 import { geometryMetrics } from "../comparison/metrics.mjs";
 
-const destination = "docs/evidence/sketches";
+const [destination = "docs/evidence/sketches", engineName = "elk", width] =
+  process.argv.slice(2);
+if (!["elk", "dagre"].includes(engineName))
+  throw new Error("Preferred sketch engine must be elk or dagre");
+const engine = engineName === "elk" ? elkEngine : dagreEngine;
+const preferred = engineName === "elk" ? "preferredElk" : "preferredDagre";
+const widthEm = width === undefined ? undefined : Number(width);
+if (widthEm !== undefined && !(Number.isFinite(widthEm) && widthEm > 0))
+  throw new Error("Sketch width must be a positive number in em");
 
 function pinDistances(source, resolved) {
   const offsets = source.layout.hints
@@ -101,11 +109,11 @@ async function requiredResult(manual, engine) {
 
 function orderTotal(rows, kind) {
   const matching = rows.reduce(
-    (sum, row) => sum + row.preferredElk.sketchOrder[kind].matching,
+    (sum, row) => sum + row[preferred].sketchOrder[kind].matching,
     0,
   );
   const pairs = rows.reduce(
-    (sum, row) => sum + row.preferredElk.sketchOrder[kind].pairs,
+    (sum, row) => sum + row[preferred].sketchOrder[kind].pairs,
     0,
   );
   return { matching, pairs, share: pairs ? matching / pairs : null };
@@ -115,14 +123,14 @@ mkdirSync(destination, { recursive: true });
 const rows = [];
 for (const { id, manual, note } of bookMaps()) {
   const source = sketchSource(manual);
-  const resolved = await layout(source, elkEngine);
+  const resolved = await layout(source, engine, { widthEm });
   const pins = pinDistances(source, resolved);
   const row = {
     id,
     boxes: Object.keys(manual.nodes).length,
     ...(note ? { note } : {}),
     hand: quality(source, manual),
-    preferredElk: {
+    [preferred]: {
       ...quality(source, resolved),
       pinDistance: pins,
       sketchOrder: sketchOrder(source, manual, resolved),
@@ -145,30 +153,29 @@ const summary = {
   meanHandReadingShare:
     rows.reduce((sum, row) => sum + row.hand.readingShare, 0) / rows.length,
   preferredHardDefects: rows.reduce(
-    (sum, row) => sum + row.preferredElk.hardDefects,
+    (sum, row) => sum + row[preferred].hardDefects,
     0,
   ),
   preferredCrossings: rows.reduce(
-    (sum, row) => sum + row.preferredElk.crossings,
+    (sum, row) => sum + row[preferred].crossings,
     0,
   ),
-  preferredBends: rows.reduce((sum, row) => sum + row.preferredElk.bends, 0),
+  preferredBends: rows.reduce((sum, row) => sum + row[preferred].bends, 0),
   meanPreferredReadingShare:
-    rows.reduce((sum, row) => sum + row.preferredElk.readingShare, 0) /
+    rows.reduce((sum, row) => sum + row[preferred].readingShare, 0) /
     rows.length,
   meanAbsolutePinDistance:
     rows.reduce(
-      (sum, row) =>
-        sum + row.boxes * row.preferredElk.pinDistance.absolute.mean,
+      (sum, row) => sum + row.boxes * row[preferred].pinDistance.absolute.mean,
       0,
     ) / rows.reduce((sum, row) => sum + row.boxes, 0),
   maximumAbsolutePinDistance: Math.max(
-    ...rows.map((row) => row.preferredElk.pinDistance.absolute.max),
+    ...rows.map((row) => row[preferred].pinDistance.absolute.max),
   ),
   meanTranslatedPinDistance:
     rows.reduce(
       (sum, row) =>
-        sum + row.boxes * row.preferredElk.pinDistance.afterTranslation.mean,
+        sum + row.boxes * row[preferred].pinDistance.afterTranslation.mean,
       0,
     ) / rows.reduce((sum, row) => sum + row.boxes, 0),
   preferredRankOrder: orderTotal(rows, "rank"),
@@ -186,7 +193,7 @@ const summary = {
     (row) => row.requiredDagre.withinHandDefects,
   ).length,
 };
-if (summary.preferredWithinRankOrder.share < 84 / 114)
+if (engineName === "elk" && summary.preferredWithinRankOrder.share < 84 / 114)
   throw new Error("Preferred ELK sketches lost within-rank order");
 writeFileSync(
   `${destination}/summary.json`,

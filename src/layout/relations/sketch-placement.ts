@@ -12,10 +12,11 @@ import { optimiseArrows } from "./optimise.js";
 export function sketchPlacement(
   problem: LayoutProblem,
   original: LayoutResult,
+  minimum?: number,
 ): LayoutResult["nodes"] | null {
   const direction = problem.constraints.find((c) => c.kind === "direction");
   const cross = direction?.direction === "right" ? 1 : 0;
-  const system = crossRelations(problem, original.nodes, 32);
+  const system = crossRelations(problem, original.nodes, 32, minimum);
   const graph = normalizeRelations(system);
   const terms = arrowObjective(problem, graph);
   if (!terms.length) return null;

@@ -24,31 +24,33 @@ export function routeSketch(
   measurer: Measurer,
   refinement?: RouteRefinement,
 ): LayoutResult {
-  const nodes = sketchPlacement(problem, original);
-  const candidate = nodes
-    ? routeMoved(graph, original, nodes, routeBounds(nodes))
-    : null;
+  const placements = [
+    sketchPlacement(problem, original),
+    sketchPlacement(problem, original, 0),
+  ];
   const rerouted = routeLayout(
     graph,
     original,
     original.nodes,
     routeBounds(original.nodes),
   );
-  const movedReroute = nodes
-    ? routeLayout(graph, original, nodes, routeBounds(nodes))
-    : null;
-  return [candidate, rerouted, movedReroute].reduce<LayoutResult>(
-    (best, option) => {
-      if (
-        !option ||
-        bendCount(option) >= bendCount(best) ||
-        !safeSketch(source, graph, original, option, measurer, refinement)
-      )
-        return best;
-      return option;
-    },
-    original,
+  const candidates = placements.flatMap((nodes) =>
+    nodes
+      ? [
+          routeMoved(graph, original, nodes, routeBounds(nodes)),
+          routeLayout(graph, original, nodes, routeBounds(nodes)),
+        ]
+      : [],
   );
+  return [rerouted, ...candidates].reduce<LayoutResult>((best, option) => {
+    if (
+      !option ||
+      bendCount(option) >= bendCount(best) ||
+      !safeSketch(source, graph, original, option, measurer, refinement)
+    )
+      return best;
+    return option;
+  }, original);
 }
 
 function bendCount(result: LayoutResult): number {

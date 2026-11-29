@@ -90,5 +90,12 @@ test("routing all moved arrows together reduces book sketch bends", async () => 
     const resolved = await layout(source, elkEngine);
     bends += geometryMetrics(source, resolved).bends;
   }
-  expect(bends).toBeLessThan(782);
+  expect(bends).toBeLessThan(758);
 }, 15_000);
+
+test("leftward placement keeps the shorter route for map 1-2", async () => {
+  const { manual } = bookMaps().find((entry) => entry.id === "1-2")!;
+  const source = sketchSource(manual);
+  const resolved = await layout(source, elkEngine);
+  expect(geometryMetrics(source, resolved).bends).toBeLessThanOrEqual(16);
+});

@@ -196,8 +196,19 @@ const summary = {
     (row) => row.requiredDagre.withinHandDefects,
   ).length,
 };
-if (engineName === "elk" && summary.preferredWithinRankOrder.share < 84 / 114)
-  throw new Error("Preferred ELK sketches lost within-rank order");
+if (engineName === "elk") {
+  const minWithinRank = widthEm === undefined ? 103 / 114 : 84 / 114;
+  if (summary.preferredWithinRankOrder.share < minWithinRank)
+    throw new Error("Preferred ELK sketches lost within-rank order");
+  if (widthEm === undefined) {
+    if (summary.preferredRankOrder.share < 1421 / 1559)
+      throw new Error("Original-size ELK sketches lost rank order");
+    if (summary.preferredHardDefects !== 0)
+      throw new Error("Original-size ELK sketches have hard defects");
+    if (summary.preferredCrossings !== 0)
+      throw new Error("Original-size ELK sketches have crossings");
+  }
+}
 writeFileSync(
   `${destination}/summary.json`,
   JSON.stringify(summary, null, 2) + "\n",

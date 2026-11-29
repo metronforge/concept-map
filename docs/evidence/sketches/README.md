@@ -27,6 +27,9 @@ The [solver reports](solver/) are grouped by engine and width. Each directory
 holds one JSON file per map and a summary for the corresponding table row.
 Run these commands from the repository root to reproduce the reports. The 39 em run
 uses width-aware layout and refinement with the server font table.
+CI runs the original-size ELK scorer on each change. It requires at least
+103/114 within-rank agreement and 1,421/1,559 rank agreement, with zero
+hard defects and zero crossings.
 
 ```sh
 npm run build
@@ -73,7 +76,7 @@ browser visual checks use real fonts separately.
 
 In that baseline, preferred sketches used the engine drawing directly. The post-ELK straightening
 pass was disabled because it reduced agreement within hand-drawn ranks. The
-score script fails if preferred ELK preserves fewer than 84 of 114 such pairs.
+baseline scorer required preferred ELK to preserve at least 84 of 114 such pairs.
 All 23 required sketches remain exact with both engines.
 
 Across 283 boxes, preferred ELK has 0 hard defects, 0 crossings and 962

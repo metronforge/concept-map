@@ -63,8 +63,8 @@ const cases = [
     name: "preferred sketch placement (standalone on-demand entry)",
     path: "dist/layout/place-sketch.js",
     gzip: true,
-    // Includes two-arrow rerouting: measured 29898 B + 128 B margin.
-    limit: "30026 B",
+    // Measured 29898 B + 896 B margin (3% rounded down).
+    limit: "30794 B",
   },
   {
     name: "channel routing (standalone on-demand entry)",

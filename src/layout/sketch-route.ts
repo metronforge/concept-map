@@ -13,6 +13,7 @@ import { check } from "./stages/report.js";
 import { checkConstraints } from "./stages/constraints.js";
 import { refine } from "./stages/refine.js";
 import { atWidth } from "./width.js";
+import { polylines } from "./stages/paths.js";
 
 /** Keep a sketch move only when its rerouted drawing adds no hard
  * contacts or crossings, before and after width refinement. */
@@ -25,7 +26,7 @@ export function routeSketch(
   refinement?: RouteRefinement,
 ): LayoutResult {
   const placements = [
-    sketchPlacement(problem, original),
+    sketchPlacement(problem, original, undefined, false),
     sketchPlacement(problem, original, 0),
   ];
   const rerouted = routeLayout(
@@ -46,11 +47,35 @@ export function routeSketch(
     if (
       !option ||
       bendCount(option) >= bendCount(best) ||
-      !safeSketch(source, graph, original, option, measurer, refinement)
+      !safeSketch(source, graph, original, option, measurer, refinement) ||
+      resolvedBends(source, graph, option, measurer) >
+        resolvedBends(source, graph, best, measurer)
     )
       return best;
     return option;
   }, original);
+}
+
+function resolvedBends(
+  source: SourceMap,
+  graph: LayoutGraph,
+  result: LayoutResult,
+  measurer: Measurer,
+): number {
+  const resolved = resolveMeasured(source, graph, result, measurer);
+  return Object.values(resolved.edges).reduce((total, edge) => {
+    for (const points of polylines(edge.path))
+      for (let i = 1; i < points.length - 1; i++) {
+        const [a, b, c] = [points[i - 1], points[i], points[i + 1]];
+        const ux = b[0] - a[0],
+          uy = b[1] - a[1];
+        const vx = c[0] - b[0],
+          vy = c[1] - b[1];
+        if (Math.abs(ux * vy - uy * vx) > 1e-7 || ux * vx + uy * vy < 0)
+          total++;
+      }
+    return total;
+  }, 0);
 }
 
 function bendCount(result: LayoutResult): number {

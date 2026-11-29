@@ -10,16 +10,16 @@
   "preferredElk": {
     "hardDefects": 0,
     "crossings": 0,
-    "bends": 16,
+    "bends": 12,
     "readingShare": 1,
     "pinDistance": {
       "absolute": {
-        "mean": 343.57922676860323,
-        "max": 624.1047107657498
+        "mean": 345.6772326137004,
+        "max": 624.8093229137992
       },
       "afterTranslation": {
-        "mean": 212.52857242106913,
-        "max": 387.64623573928884
+        "mean": 213.37304350240458,
+        "max": 389.0347567411719
       }
     },
     "sketchOrder": {

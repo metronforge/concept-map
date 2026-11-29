@@ -33,7 +33,7 @@ export function routeSketch(
     routeBounds(original.nodes),
   );
   const candidates = sketchPlacements(problem, original).flatMap((nodes) =>
-    sketchRoutes(graph, original, nodes),
+    sketchRoutes(problem, graph, original, nodes),
   );
   return [rerouted, ...candidates].reduce<LayoutResult>((best, option) => {
     if (!option) return best;
@@ -48,16 +48,28 @@ export function routeSketch(
   }, original);
 }
 export function sketchRoutes(
+  problem: LayoutProblem,
   graph: LayoutGraph,
   original: LayoutResult,
   nodes: LayoutResult["nodes"] | null,
 ): (LayoutResult | null)[] {
   if (!nodes) return [];
   const bounds = routeBounds(nodes);
-  return [
+  const routes = [
     routeMoved(graph, original, nodes, bounds),
     routeLayout(graph, original, nodes, bounds),
   ];
+  // Engine ports can face away from neighbours after a sketch reorders boxes.
+  if (!problem.constraints.some((hint) => hint.kind === "side")) {
+    const pins = new Set(
+      problem.constraints.flatMap((hint) =>
+        hint.kind === "pin" ? [hint.node] : [],
+      ),
+    );
+    if (pins.size > 1)
+      routes.push(routeMoved(graph, original, nodes, bounds, pins));
+  }
+  return routes;
 }
 function meritsSketchCheck(
   problem: LayoutProblem,

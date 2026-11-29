@@ -69,6 +69,7 @@ numbers drawn on boxes.
 ## Where preferred sketch order is lost
 
 [The pair trace](overlapping-pairs.md) follows each within-rank miss whose
-drawn boxes still overlap on the rank axis. To reproduce its table, run
+drawn boxes still overlap on the rank axis. The first table records the trace
+before port selection changed (commit `0769597`). To reproduce the current table, run
 `npm run build` and then `node scripts/sketches/trace-order.mjs` from the
 repository root. The script uses the same server measurements as the scorer.

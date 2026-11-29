@@ -1,5 +1,7 @@
 # Within-rank pairs missed by preferred ELK placement
 
+## With the engine’s original port sides
+
 The accepted drawings reverse or tie 30 of the 114 pairs with a shared hand
 rank. For 14 of those misses the drawn rank intervals are disjoint. The table
 follows the other 16 through the solver and router, in hand-drawn order.
@@ -41,3 +43,23 @@ crossing. Those routes give small cases for investigating arrow routing.
 On 3-3 two safe routes preserve the order of `own` and `tests`, but the
 whole-map comparison selects another drawing. The solver produces no matching
 proposal for the remaining three pairs.
+
+## With port sides chosen from moved boxes
+
+The router also tries connecting moved arrows on sides chosen from their
+pinned endpoints' new positions. This recovers the order of seven pairs
+across the collection. On 2-6, input now precedes iframe with zero crossings,
+and the bend count falls from 68 to 16.
+
+The current trace covers six of the 23 remaining misses. The other 17 pairs
+occupy disjoint rank intervals in the accepted drawing. Three of the six
+have matching routes that still cross, and three have no matching proposal.
+
+| Map | First box  | Second box | Matching proposals | Matching routes | Without new contacts | Fewest crossings | Safe routes | Lost at             |
+| --- | ---------- | ---------- | -----------------: | --------------: | -------------------: | ---------------: | ----------: | ------------------- |
+| 0-1 | pw         | yours      |                  3 |               5 |                    5 |                1 |           0 | Acceptance (safety) |
+| 1-1 | call       | await      |                  3 |               6 |                    6 |                2 |           0 | Acceptance (safety) |
+| 2-1 | call       | timeout    |                  3 |               9 |                    9 |                1 |           0 | Acceptance (safety) |
+| 3-3 | reason     | afterAll   |                  0 |               0 |                    0 |                — |           0 | Proposal            |
+| 4-5 | workerAuto | title      |                  0 |               0 |                    0 |                — |           0 | Proposal            |
+| 4-5 | hooks      | override   |                  0 |               0 |                    0 |                — |           0 | Proposal            |

@@ -54,7 +54,7 @@ for (const { id, manual } of bookMaps()) {
   const original = outcome.result;
   const proposals = sketchPlacements(problem, original).filter(Boolean);
   const routes = proposals
-    .flatMap((nodes) => sketchRoutes(graph, original, nodes))
+    .flatMap((nodes) => sketchRoutes(problem, graph, original, nodes))
     .filter(Boolean);
   const inspect = createRouteInspector(
     source,

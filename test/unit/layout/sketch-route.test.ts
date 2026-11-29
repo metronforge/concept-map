@@ -75,7 +75,7 @@ test("a preferred sketch chooses the safer route with fewer bends", async () => 
   const resolved = placeAnnotations(
     resolveMeasured(source, graph, routed, fontTableMeasurer),
   );
-  expect(geometryMetrics(source, resolved).bends).toBe(4);
+  expect(geometryMetrics(source, resolved).bends).toBe(2);
 });
 
 test("preferred book sketches reduce bends across the collection", async () => {
@@ -88,7 +88,7 @@ test("preferred book sketches reduce bends across the collection", async () => {
   expect(bends).toBeLessThanOrEqual(788);
 }, 15_000);
 
-test("preferred sketches keep at least 84 of 114 hand-rank pairs", async () => {
+test("preferred sketches keep at least 91 of 114 hand-rank pairs", async () => {
   let matching = 0;
   let pairs = 0;
   for (const { manual } of bookMaps()) {
@@ -115,7 +115,7 @@ test("preferred sketches keep at least 84 of 114 hand-rank pairs", async () => {
       }
   }
   expect(pairs).toBe(114);
-  expect(matching).toBeGreaterThanOrEqual(84);
+  expect(matching).toBeGreaterThanOrEqual(91);
 }, 20_000);
 
 test("equally straight drawings move independent boxes toward their sketch pins", async () => {

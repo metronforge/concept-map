@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.1](https://github.com/metronforge/concept-map/compare/v0.4.0...v0.4.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* report sketch pins dropped by conflicting placement rules ([dc2e988](https://github.com/metronforge/concept-map/commit/dc2e98899dcc1177a2cb8653ea5a4f138f015aca))
+
+
+### Performance Improvements
+
+* reduce the first layout download ([7987315](https://github.com/metronforge/concept-map/commit/7987315eb81f46d12fedb7ec0c69bbbae2a07ec8))
+
 ## [0.4.0](https://github.com/metronforge/concept-map/compare/v0.3.2...v0.4.0) (2026-11-29)
 
 

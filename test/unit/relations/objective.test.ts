@@ -28,15 +28,15 @@ const problem: LayoutProblem = {
 
 it("weights main arrows above ordinary arrows and returns", () => {
   expect(arrowObjective(problem, graph)).toEqual([
-    { from: 1, to: 2, weight: 4, offset: -128 },
-    { from: 2, to: 3, weight: 2, offset: 192 },
-    { from: 3, to: 1, weight: 1, offset: -64 },
+    { from: 1, to: 2, weight: 4, offset: -64 },
+    { from: 2, to: 3, weight: 2, offset: 96 },
+    { from: 3, to: 1, weight: 1, offset: -32 },
   ]);
 });
 
-it("scores box-center alignment in exact half-ticks", () => {
+it("scores box-center alignment in exact grid ticks", () => {
   const objective = arrowObjective(problem, graph);
-  expect(objectiveCost(objective, [0, 0, 0, 0])).toBe(960n);
+  expect(objectiveCost(objective, [0, 0, 0, 0])).toBe(480n);
 });
 
 it("checks a matching primal and dual objective independently", () => {
@@ -69,19 +69,33 @@ it("checks a matching primal and dual objective independently", () => {
   expect(
     checkObjectiveCertificate(constrained, terms, positions, {
       slopes: [-1],
-      flows: [0, 0, 2],
+      flows: [0, 0, 1],
     }),
   ).toBe(true);
   expect(
     checkObjectiveCertificate(constrained, terms, positions, {
       slopes: [-1],
-      flows: [0, 0, 1],
+      flows: [0, 0, 2],
     }),
   ).toBe(false);
   expect(
     checkObjectiveCertificate(constrained, terms, [0, 0, 1], {
       slopes: [-1],
-      flows: [0, 0, 2],
+      flows: [0, 0, 1],
     }),
   ).toBe(false);
+});
+
+it("certifies the rounded optimum for an odd half-tick center offset", () => {
+  const odd = { ...graph, sizes: [1, 0, 0] };
+  const terms = arrowObjective(problem, odd).slice(0, 1);
+  expect(terms).toEqual([{ from: 1, to: 2, weight: 4, offset: 0 }]);
+  // The unrounded expression is |2x + 1|. The rounded grid objective is |x|.
+  expect(objectiveCost(terms, [0, 0, 0, 0])).toBe(0n);
+  expect(
+    checkObjectiveCertificate(odd, terms, [0, 0, 0, 0], {
+      slopes: [0],
+      flows: [],
+    }),
+  ).toBe(true);
 });

@@ -49,12 +49,12 @@ export function checkObjectiveCertificate(
     if (!Number.isSafeInteger(slope) || Math.abs(slope) > term.weight)
       return false;
     const difference =
-      2n * (values[term.from] - values[term.to]) + BigInt(term.offset);
+      values[term.from] - values[term.to] + BigInt(term.offset);
     primal +=
       BigInt(term.weight) * (difference < 0n ? -difference : difference);
     dual += BigInt(slope) * BigInt(term.offset);
-    balance[term.from] += 2n * BigInt(slope);
-    balance[term.to] -= 2n * BigInt(slope);
+    balance[term.from] += BigInt(slope);
+    balance[term.to] -= BigInt(slope);
   }
   return balance.slice(1).every((value) => value === 0n) && primal === dual;
 }

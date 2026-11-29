@@ -186,6 +186,13 @@ sizes are measured before solving, so they are constants.
   difference constraints this solution is unique and is found by the longest
   path in the constraint graph. A box right of two boxes of different widths
   lands behind the wider one, with no extra rule.
+- **Arrow straightening** uses a weighted absolute difference between box
+  centers on the 1/64 grid. An odd width difference places the true center
+  offset halfway between ticks; round that offset toward minus infinity,
+  as for derived positions below. This changes alignment by at most half a
+  tick (1/128 drawing unit). Integer offsets preserve the network constraint
+  matrix and an integral optimum, so an exact flow dual can certify the
+  grid result without a separate integer-programming bound.
 - **Derived positions** are computed afterwards from boxes already placed:
   midway between two boxes, equal spacing in a row. They stay on the 1/64
   grid: in ticks, position `k` of `n` parts between `a` and `b` is

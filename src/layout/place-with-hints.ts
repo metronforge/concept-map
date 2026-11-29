@@ -11,6 +11,7 @@ export async function placeWithHints(
   placer: Placer,
   measurer: Measurer,
   refinement?: RouteRefinement,
+  sizingWidthEm?: number,
 ) {
   const hints = map.layout?.hints ?? [];
   const sameRank = hints.some((h) => h.kind === "sameRank");
@@ -23,6 +24,9 @@ export async function placeWithHints(
     return (await import("./place-same-rank.js")).placeSameRank(...args);
   if (free) return (await import("./place-free.js")).placeFree(...args);
   if (hints.some((hint) => hint.kind === "pin"))
-    return (await import("./place-sketch.js")).placeSketch(...args);
+    return (await import("./place-sketch.js")).placeSketch(
+      ...args,
+      sizingWidthEm,
+    );
   return place(problem, placer);
 }

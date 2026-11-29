@@ -1,12 +1,14 @@
-import { sketchOrder, translatedPinDistance } from "./sketch-agreement.js";
-import type { SourceMap } from "../schema.js";
+import { needsWidthPass } from "./width.js";
+import { sketchOrder, meritsSketchCheck } from "./sketch-agreement.js";
+import type { ResolvedMap, SourceMap } from "../schema.js";
 import type { LayoutProblem } from "./problem.js";
 import type { LayoutGraph, LayoutResult } from "./types.js";
 import type { Measurer } from "./ports.js";
 import type { RouteRefinement } from "./inspect-routes.js";
 import { sketchPlacements } from "./relations/sketch-placement.js";
+import { shortenReturns } from "./sketch-returns.js";
 import { routeMoved } from "./route/channel-moved.js";
-import { routeLayout } from "./route/channel-layout.js";
+import { routeLayout, routeBounds } from "./route/channel-layout.js";
 import { resolveMeasured } from "./resolve-measured.js";
 import { placeAnnotations } from "./stages/placement.js";
 import { checkHard } from "./stages/hard-check.js";
@@ -23,17 +25,33 @@ export function routeSketch(
   original: LayoutResult,
   measurer: Measurer,
   refinement?: RouteRefinement,
+  sizingWidthEm?: number,
 ): LayoutResult {
+  const checks = {
+    draw: (result: LayoutResult) =>
+      resolveMeasured(source, graph, result, measurer),
+    safe: (base: LayoutResult, route: LayoutResult) =>
+      safeSketch(source, graph, base, route, measurer, refinement),
+  };
   const placed = choosePlacement(
-    source,
     problem,
     graph,
     original,
-    measurer,
-    refinement,
+    checks,
+    sizingWidthEm,
   );
-  const draw = (result: LayoutResult) =>
-    placeAnnotations(resolveMeasured(source, graph, result, measurer));
+  return chooseDetour(source, problem, graph, placed, measurer, checks);
+}
+
+function chooseDetour(
+  source: SourceMap,
+  problem: LayoutProblem,
+  graph: LayoutGraph,
+  placed: LayoutResult,
+  measurer: Measurer,
+  checks: SketchChecks,
+): LayoutResult {
+  const draw = (result: LayoutResult) => placeAnnotations(checks.draw(result));
   const before = draw(placed);
   const options = { measureLabel: measurer };
   const initial = checkHard(source, before, options);
@@ -48,7 +66,7 @@ export function routeSketch(
     if (
       defects < hard &&
       resolvedBends(after) <= resolvedBends(before) &&
-      safeSketch(source, graph, placed, candidate, measurer, refinement)
+      checks.safe(placed, candidate)
     ) {
       best = candidate;
       hard = defects;
@@ -57,14 +75,53 @@ export function routeSketch(
   return best;
 }
 
+interface SketchChecks {
+  draw(result: LayoutResult): ResolvedMap;
+  safe(base: LayoutResult, route: LayoutResult): boolean;
+}
+
 function choosePlacement(
-  source: SourceMap,
   problem: LayoutProblem,
   graph: LayoutGraph,
   original: LayoutResult,
-  measurer: Measurer,
-  refinement?: RouteRefinement,
+  { draw, safe }: SketchChecks,
+  sizingWidthEm?: number,
 ): LayoutResult {
+  const candidates = placementRoutes(problem, graph, original);
+  const bends = (result: LayoutResult) => resolvedBends(draw(result));
+  const originalBends = bends(original);
+  let best = original;
+  for (const option of candidates) {
+    if (!option) continue;
+    const gain =
+      sketchOrder(problem, option.nodes) - sketchOrder(problem, best.nodes);
+    if (
+      meritsSketchCheck(problem, gain, best, option) &&
+      bends(option) <=
+        Math.min(originalBends, bends(best) + (gain > 0 ? 4 : 0)) &&
+      safe(original, option)
+    )
+      best = option;
+  }
+  // Align return ports on the final box sizes. A sizing pass only estimates text width.
+  if (sizingWidthEm !== undefined && needsWidthPass(draw(best), sizingWidthEm))
+    return best;
+  return shortenReturns(
+    problem,
+    graph,
+    original,
+    best,
+    candidates,
+    bends,
+    safe,
+  );
+}
+
+function placementRoutes(
+  problem: LayoutProblem,
+  graph: LayoutGraph,
+  original: LayoutResult,
+) {
   const rerouted = routeLayout(
     graph,
     original,
@@ -74,21 +131,9 @@ function choosePlacement(
   const candidates = sketchPlacements(problem, original).flatMap((nodes) =>
     sketchRoutes(problem, graph, original, nodes),
   );
-  const bends = (result: LayoutResult) =>
-    resolvedBends(resolveMeasured(source, graph, result, measurer));
-  const originalBends = bends(original);
-  return [rerouted, ...candidates].reduce<LayoutResult>((best, option) => {
-    if (!option) return best;
-    const orderGain =
-      sketchOrder(problem, option.nodes) - sketchOrder(problem, best.nodes);
-    return !meritsSketchCheck(problem, orderGain, best, option) ||
-      !safeSketch(source, graph, original, option, measurer, refinement) ||
-      bends(option) >
-        Math.min(originalBends, bends(best) + (orderGain > 0 ? 4 : 0))
-      ? best
-      : option;
-  }, original);
+  return [rerouted, ...candidates];
 }
+
 /** A side shared by both ends can take an arrow around an intervening box. */
 function* detours(
   problem: LayoutProblem,
@@ -148,27 +193,4 @@ export function sketchRoutes(
     }
   }
   return routes;
-}
-function meritsSketchCheck(
-  problem: LayoutProblem,
-  orderGain: number,
-  best: LayoutResult,
-  option: LayoutResult,
-): boolean {
-  const bends = bendCount(option);
-  const bestBends = bendCount(best);
-  return (
-    (orderGain >= 0 && bends < bestBends) ||
-    (orderGain > 0 && bends <= bestBends + 4) ||
-    (orderGain === 0 &&
-      bends === bestBends &&
-      translatedPinDistance(problem, option) <
-        translatedPinDistance(problem, best))
-  );
-}
-function routeBounds(nodes: LayoutResult["nodes"]): [number, number] {
-  const boxes = Object.values(nodes);
-  return [0, 1].map(
-    (axis) => Math.max(...boxes.map((box) => box[axis] + box[axis + 2])) + 20,
-  ) as [number, number];
 }

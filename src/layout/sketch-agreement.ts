@@ -1,3 +1,4 @@
+import { bendCount } from "./sketch-bends.js";
 import { rankTick } from "./relations/sketch-ranks.js";
 import type { LayoutProblem } from "./problem.js";
 import type { LayoutResult } from "./types.js";
@@ -46,5 +47,23 @@ export function translatedPinDistance(
   return offsets.reduce(
     (sum, [x, y]) => sum + Math.hypot(x - meanX, y - meanY),
     0,
+  );
+}
+
+export function meritsSketchCheck(
+  problem: LayoutProblem,
+  orderGain: number,
+  best: LayoutResult,
+  option: LayoutResult,
+): boolean {
+  const bends = bendCount(option);
+  const bestBends = bendCount(best);
+  return (
+    (orderGain >= 0 && bends < bestBends) ||
+    (orderGain > 0 && bends <= bestBends + 4) ||
+    (orderGain === 0 &&
+      bends === bestBends &&
+      translatedPinDistance(problem, option) <
+        translatedPinDistance(problem, best))
   );
 }

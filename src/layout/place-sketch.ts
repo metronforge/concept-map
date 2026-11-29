@@ -13,6 +13,7 @@ export async function placeSketch(
   placer: Placer,
   measurer: Measurer,
   refinement?: RouteRefinement,
+  sizingWidthEm?: number,
 ) {
   const outcome = await place(problem, placer);
   if (outcome.kind !== "placed") return outcome;
@@ -27,6 +28,7 @@ export async function placeSketch(
       outcome.result,
       measurer,
       refinement,
+      sizingWidthEm,
     ),
   };
 }

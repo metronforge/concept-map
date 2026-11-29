@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { sketchOrder } from "../../../src/layout/sketch-agreement.js";
 import { bookMaps, sketchSource } from "../../../scripts/comparison/maps.mjs";
 import { geometryMetrics } from "../../../scripts/comparison/metrics.mjs";
 import {
@@ -197,4 +198,20 @@ test("diagonal sketch arrows keep hand order within the original bend count", as
   expect(centreX("read")).toBeLessThan(centreX("error"));
   expect(centreX("fixture")).toBeLessThan(centreX("hookEnd"));
   expect(geometryMetrics(source, resolved).bends).toBeLessThanOrEqual(2);
+});
+
+test("a straight return keeps all eight sketch pairs within nine bends", async () => {
+  const { manual } = bookMaps().find((entry) => entry.id === "2-1")!;
+  const source = sketchSource(manual);
+  const resolved = await layout(source, dagreEngine);
+  const problem = buildProblem(source, fontTableMeasurer.measure);
+  const boxes = Object.fromEntries(
+    Object.entries(resolved.nodes).map(([id, node]) => [id, node.box]),
+  );
+  expect(sketchOrder(problem, boxes)).toBe(8);
+  expect(geometryMetrics(source, resolved)).toMatchObject({
+    hard: 0,
+    crossings: 0,
+    bends: 9,
+  });
 });

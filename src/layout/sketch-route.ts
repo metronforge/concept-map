@@ -1,3 +1,4 @@
+import { sketchOrder, translatedPinDistance } from "./sketch-agreement.js";
 import type { SourceMap } from "../schema.js";
 import type { LayoutProblem } from "./problem.js";
 import type { LayoutGraph, LayoutResult } from "./types.js";
@@ -38,7 +39,7 @@ export function routeSketch(
     if (!option) return best;
     const orderGain =
       sketchOrder(problem, option.nodes) - sketchOrder(problem, best.nodes);
-    return !meritsSketchCheck(orderGain, best, option) ||
+    return !meritsSketchCheck(problem, orderGain, best, option) ||
       !safeSketch(source, graph, original, option, measurer, refinement) ||
       resolvedBends(source, graph, option, measurer) >
         resolvedBends(source, graph, best, measurer) + (orderGain > 0 ? 4 : 0)
@@ -59,6 +60,7 @@ function sketchRoutes(
   ];
 }
 function meritsSketchCheck(
+  problem: LayoutProblem,
   orderGain: number,
   best: LayoutResult,
   option: LayoutResult,
@@ -67,33 +69,12 @@ function meritsSketchCheck(
   const bestBends = bendCount(best);
   return (
     (orderGain >= 0 && bends < bestBends) ||
-    (orderGain > 0 && bends <= bestBends + 4)
+    (orderGain > 0 && bends <= bestBends + 4) ||
+    (orderGain === 0 &&
+      bends === bestBends &&
+      translatedPinDistance(problem, option) <
+        translatedPinDistance(problem, best))
   );
-}
-function sketchOrder(
-  problem: LayoutProblem,
-  nodes: LayoutResult["nodes"],
-): number {
-  const direction = problem.constraints.find((c) => c.kind === "direction");
-  const cross = direction?.direction === "right" ? 1 : 0;
-  const rank = 1 - cross;
-  const pins = problem.constraints.filter(
-    (c): c is Extract<typeof c, { kind: "pin" }> =>
-      c.kind === "pin" && c.strength === "preferred",
-  );
-  let matching = 0;
-  for (const [index, first] of pins.entries())
-    for (const second of pins.slice(index + 1)) {
-      if (first.position[rank] !== second.position[rank]) continue;
-      const hand = Math.sign(first.position[cross] - second.position[cross]);
-      const a = nodes[first.node];
-      const b = nodes[second.node];
-      const drawn = Math.sign(
-        a[cross] + a[cross + 2] / 2 - b[cross] - b[cross + 2] / 2,
-      );
-      if (hand && hand === drawn) matching++;
-    }
-  return matching;
 }
 function resolvedBends(
   source: SourceMap,

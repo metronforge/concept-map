@@ -5,6 +5,8 @@ import {
   buildProblem,
   problemGraph,
 } from "../../../src/layout/build-problem.js";
+import type { Placer } from "../../../src/layout/ports.js";
+import { asPlacer } from "../../../src/layout/legacy.js";
 import { elkEngine } from "../../../src/layout/elk.js";
 import { layout } from "../../../src/layout/index.js";
 import { fontTableMeasurer } from "../../../src/layout/measure.js";
@@ -115,3 +117,54 @@ test("preferred sketches keep at least 84 of 114 hand-rank pairs", async () => {
   expect(pairs).toBe(114);
   expect(matching).toBeGreaterThanOrEqual(84);
 }, 20_000);
+
+test("equally straight drawings move independent boxes toward their sketch pins", async () => {
+  const source = {
+    format: 3,
+    id: "pair",
+    title: "Pair",
+    layers: { work: { label: "Work" } },
+    nodes: {
+      a: { label: "A", layer: "work" },
+      b: { label: "B", layer: "work" },
+    },
+    edges: {},
+    scenarios: [
+      {
+        id: "pair",
+        label: "Pair",
+        steps: [
+          {
+            id: "both",
+            title: "Both",
+            text: "Show both boxes.",
+            show: ["a", "b"],
+            edges: [],
+          },
+        ],
+      },
+    ],
+    layout: {
+      hints: [
+        { kind: "pin", node: "a", at: [100, 100] },
+        { kind: "pin", node: "b", at: [400, 100] },
+      ],
+    },
+  };
+  const placer = asPlacer(elkEngine);
+  const engine: typeof elkEngine & Placer = {
+    ...elkEngine,
+    ...placer,
+    async place(problem) {
+      const placed = await placer.place(problem);
+      placed.nodes.b[0] += 60;
+      return placed;
+    },
+  };
+  const resolved = await layout(source, engine);
+  const centre = (id: string) => {
+    const [x, , width] = resolved.nodes[id].box;
+    return x + width / 2;
+  };
+  expect(centre("b") - centre("a")).toBe(300);
+});

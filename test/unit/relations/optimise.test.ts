@@ -1,6 +1,10 @@
 import { expect, it } from "vitest";
 import { checkObjectiveCertificate } from "../../../src/layout/relations/check-objective.js";
 import { optimiseSingleArrow } from "../../../src/layout/relations/optimise.js";
+import {
+  reduceArrowObjective,
+  reducedCost,
+} from "../../../src/layout/relations/reduce-objective.js";
 import type { RelationGraph } from "../../../src/layout/relations/types.js";
 
 it("straightens one free endpoint and certifies the optimum", () => {
@@ -70,4 +74,27 @@ it("declines an arrow whose floor prevents exact alignment", () => {
   const term = { from: 1, to: 2, weight: 4, offset: 8 };
   const result = optimiseSingleArrow(graph, term, [0, 0, 12]);
   expect(result).toBeNull();
+});
+
+it("reduces multiple arrow terms to exact integer bound costs", () => {
+  const graph: RelationGraph = {
+    variables: ["a", "b"],
+    sizes: [0, 0],
+    edges: [],
+  };
+  const terms = [
+    { from: 1, to: 2, weight: 4, offset: 8 },
+    { from: 2, to: 1, weight: 2, offset: -4 },
+  ];
+  const reduced = reduceArrowObjective(graph, terms);
+  expect(
+    reduced.graph.edges.map(({ from, to, weight }) => [from, to, weight]),
+  ).toEqual([
+    [1, 3, 0],
+    [2, 3, -8],
+    [2, 4, 0],
+    [1, 4, 4],
+  ]);
+  expect(reducedCost(reduced, [0, 0, 12, 4, 12])).toBe(32n);
+  expect(reducedCost(reduced, [0, 0, 12, 5, 12])).toBe(40n);
 });

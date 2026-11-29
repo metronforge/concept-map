@@ -103,6 +103,21 @@ it("finds finite and unbounded ends of each feasible interval", () => {
   expect(checkRelationBoundPaths(graph, forged)).toBe(false);
 });
 
+it("reuses a feasible prefix placement when proving interval endpoints", () => {
+  const graph = normalizeRelations({
+    variables: ["a", "b", "c"].map((id) => ({ id, size: 0 })),
+    anchors: [
+      { id: "start", variable: "a", position: 0 },
+      { id: "end", variable: "b", position: 5 },
+    ],
+    relations: [],
+  });
+  const placement = [0, 0, 320, 448];
+  const bounds = relationBounds(graph, placement);
+  expect(bounds[1].upperAttainment).toEqual(placement);
+  expect(checkRelationBoundPaths(graph, bounds)).toBe(true);
+});
+
 it("proves both interval ends on random feasible systems", () => {
   fc.assert(
     fc.property(systems, (system) => {

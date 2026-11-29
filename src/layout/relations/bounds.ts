@@ -93,6 +93,12 @@ function feasiblePlacement(graph: RelationGraph): number[] {
   return feasible.map((value) => value - feasible[0]);
 }
 
+function startingPlacement(graph: RelationGraph, feasible?: number[]) {
+  return feasible
+    ? feasible.map((value) => value - feasible[0])
+    : feasiblePlacement(graph);
+}
+
 function endpointPlacement(
   graph: RelationGraph,
   target: number,
@@ -109,13 +115,8 @@ function upperValue(negativeUpper: number): number | null {
   return negativeUpper === 0 ? 0 : -negativeUpper;
 }
 
-/** Feasible bounds in exact 1/64 ticks; null means no bound on that side. */
-export function relationBounds(graph: RelationGraph): RelationBound[] {
-  const initial = [0, ...graph.variables.map(() => -Infinity)];
-  const lower = longestPaths(graph, initial).distances;
-  // For y = -x, x[to] - x[from] >= weight becomes
-  // y[from] - y[to] >= weight. The same path search gives -upper.
-  const reversed: RelationGraph = {
+function reverseGraph(graph: RelationGraph): RelationGraph {
+  return {
     ...graph,
     edges: graph.edges.map((edge) => ({
       ...edge,
@@ -123,11 +124,23 @@ export function relationBounds(graph: RelationGraph): RelationBound[] {
       to: edge.from,
     })),
   };
+}
+
+/** Feasible bounds in exact 1/64 ticks; null means no bound on that side. */
+export function relationBounds(
+  graph: RelationGraph,
+  feasible?: number[],
+): RelationBound[] {
+  const initial = [0, ...graph.variables.map(() => -Infinity)];
+  const lower = longestPaths(graph, initial).distances;
+  // For y = -x, x[to] - x[from] >= weight becomes
+  // y[from] - y[to] >= weight. The same path search gives -upper.
+  const reversed = reverseGraph(graph);
   const negativeUpper = longestPaths(reversed, initial).distances;
   const index = edgeIndex(graph);
   const lowerPaths = tightPaths(index.outgoing, lower);
   const upperPaths = tightPaths(index.incoming, negativeUpper);
-  const placement = feasiblePlacement(graph);
+  const placement = startingPlacement(graph, feasible);
   return graph.variables.map((variable, i) => {
     const low = lower[i + 1] === -Infinity ? null : lower[i + 1];
     const high = upperValue(negativeUpper[i + 1]);

@@ -51,7 +51,9 @@ function explanationResult(
 ) {
   const compact = solutionFromPaths(prior, paths);
   const bounds =
-    compact.status === "contradictory" ? null : relationBounds(graph);
+    compact.status === "contradictory"
+      ? null
+      : relationBounds(graph, paths.distances);
   const status = bounds
     ? bounds.every((bound) => bound.determined)
       ? "determined"

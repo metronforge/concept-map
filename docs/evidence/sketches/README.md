@@ -65,3 +65,10 @@ peer arrows that previously retained vertical engine ports. Where pinned
 boxes overlap, arrows use ports outside both boxes instead of facing ports
 inside their neighbour. Label placement also keeps arrow labels clear of step
 numbers drawn on boxes.
+
+## Where preferred sketch order is lost
+
+[The pair trace](overlapping-pairs.md) follows each within-rank miss whose
+drawn boxes still overlap on the rank axis. To reproduce its table, run
+`npm run build` and then `node scripts/sketches/trace-order.mjs` from the
+repository root. The script uses the same server measurements as the scorer.

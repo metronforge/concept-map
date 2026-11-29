@@ -47,7 +47,7 @@ export function routeSketch(
       : option;
   }, original);
 }
-function sketchRoutes(
+export function sketchRoutes(
   graph: LayoutGraph,
   original: LayoutResult,
   nodes: LayoutResult["nodes"] | null,
@@ -119,7 +119,7 @@ function routeBounds(nodes: LayoutResult["nodes"]): [number, number] {
   ) as [number, number];
 }
 
-function safeSketch(
+export function safeSketch(
   source: SourceMap,
   graph: LayoutGraph,
   original: LayoutResult,

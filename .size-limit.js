@@ -48,8 +48,8 @@ const cases = [
       "dist/layout/index.js": "{ layout, measureLabel }",
     },
     gzip: true,
-    // Static entry: measured 24863 B + 740 B.
-    limit: "25603 B",
+    // Static entry: measured 24140 B + 724 B margin (3% rounded down).
+    limit: "24864 B",
   },
   {
     name: "same-rank alignment (standalone on-demand entry; includes shared Zod)",

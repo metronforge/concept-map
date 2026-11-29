@@ -49,12 +49,11 @@ function feasibleResult(
   };
 }
 
-/** Internal proposal only: independent witness checking is a separate step. */
-export function solveRelations(system: RelationSystem): RelationSolution {
-  const graph = normalizeRelations(system);
-  // Starting everywhere detects contradictions outside the anchored component.
-  const initial = Array<number>(graph.variables.length + 1).fill(0);
-  const paths = longestPaths(graph, initial);
+/** Turn already relaxed exact paths into a checked witness candidate. */
+export function solutionFromPaths(
+  graph: RelationGraph,
+  paths: ReturnType<typeof longestPaths>,
+): RelationSolution {
   if (paths.changed !== undefined) {
     const cycle = positiveCycle(paths.predecessors, paths.changed);
     return {
@@ -64,4 +63,13 @@ export function solveRelations(system: RelationSystem): RelationSolution {
     };
   }
   return feasibleResult(graph, paths.distances);
+}
+
+/** Internal proposal only: independent witness checking is a separate step. */
+export function solveRelations(system: RelationSystem): RelationSolution {
+  const graph = normalizeRelations(system);
+  // Starting everywhere detects contradictions outside the anchored component.
+  const initial = Array<number>(graph.variables.length + 1).fill(0);
+  const paths = longestPaths(graph, initial);
+  return solutionFromPaths(graph, paths);
 }

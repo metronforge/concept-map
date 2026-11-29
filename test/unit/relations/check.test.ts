@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { checkRelations } from "../../../src/layout/relations/check.js";
+import type { RelationSystem } from "../../../src/layout/relations/types.js";
 import {
   determined,
   freeSystem,
@@ -118,21 +119,50 @@ it("accepts a free downward shift but rejects empty, duplicate and partial sets"
   }
 });
 
-it.each([0, 1 / 64, NaN, -0.001])(
-  "rejects a shift that is not a negative grid displacement: %s",
-  (delta) => {
-    const claim = underdetermined();
-    claim.shift.delta = delta;
-    expect(checkRelations(freeSystem, claim)).toBe(false);
-  },
-);
+it.each([0, NaN, -0.001])("rejects a zero or off-grid shift: %s", (delta) => {
+  const claim = underdetermined();
+  claim.shift.delta = delta;
+  expect(checkRelations(freeSystem, claim)).toBe(false);
+});
 
-it("rejects a finite shift of a bounded but nonminimal placement", () => {
+it("accepts a finite shift inside the feasible interval", () => {
   const claim = underdetermined();
   claim.placements[1].position = 2;
   claim.placements[2].position = 4;
-  // Moving b/c down one tick is feasible, but both have a lower bound from a.
+  expect(checkRelations(system, claim)).toBe(true);
+  claim.placements[1].position = 1;
+  claim.placements[2].position = 3;
   expect(checkRelations(system, claim)).toBe(false);
+});
+
+it("accepts an upward shift until it crosses an upper bound", () => {
+  const input: RelationSystem = {
+    variables: [
+      { id: "a", size: 0 },
+      { id: "b", size: 0 },
+    ],
+    anchors: [{ id: "pin", variable: "a", position: 0 }],
+    relations: [{ id: "ab", from: "a", to: "b", kind: "minimum", gap: 2 }],
+  };
+  const claim = {
+    status: "underdetermined" as const,
+    placements: [
+      { variable: "a", position: 0 },
+      { variable: "b", position: 2 },
+    ],
+    shift: { variables: ["b"], delta: 1 / 64 },
+  };
+  expect(checkRelations(input, claim)).toBe(true);
+  input.relations.push({
+    id: "ba",
+    from: "b",
+    to: "a",
+    kind: "minimum",
+    gap: -4,
+  });
+  expect(checkRelations(input, claim)).toBe(true);
+  claim.placements[1].position = 4;
+  expect(checkRelations(input, claim)).toBe(false);
 });
 
 it("rejects underdetermination when the proposed placement violates an equality", () => {

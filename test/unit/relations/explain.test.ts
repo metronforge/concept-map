@@ -1,4 +1,6 @@
 import { expect, it } from "vitest";
+import { checkRelationBoundPaths } from "../../../src/layout/relations/check-witness.js";
+import { normalizeRelations } from "../../../src/layout/relations/normalize.js";
 import { explainRelations } from "../../../src/layout/relations/explain.js";
 import { checkRelations } from "../../../src/layout/relations/check.js";
 import type {
@@ -23,6 +25,51 @@ function system(relations: DifferenceRelation[]): RelationSystem {
     relations,
   };
 }
+
+it("includes checked two-sided bounds in a feasible explanation", () => {
+  const input = system([relation("ab", "a", "b", 2)]);
+  const report = explainRelations(input);
+  expect(report.status).toBe("underdetermined");
+  expect(
+    report.bounds?.map(({ variable, lower, upper, determined }) => ({
+      variable,
+      lower,
+      upper,
+      determined,
+    })),
+  ).toEqual([
+    { variable: "a", lower: 0, upper: 0, determined: true },
+    { variable: "b", lower: 128, upper: null, determined: false },
+    { variable: "c", lower: null, upper: null, determined: false },
+  ]);
+  expect(
+    checkRelationBoundPaths(normalizeRelations(input), report.bounds!),
+  ).toBe(true);
+  expect(report.solution.status).toBe("underdetermined");
+  expect(checkRelations(input, report.solution)).toBe(true);
+});
+
+it("gives a checked free witness for a finite interval", () => {
+  const input = system([
+    relation("ab", "a", "b", 2),
+    relation("ba", "b", "a", -4),
+    relation("ac", "a", "c", 0, "equal"),
+  ]);
+  const report = explainRelations(input);
+  expect(report.status).toBe("underdetermined");
+  expect(report.solution.status).toBe("underdetermined");
+  expect(checkRelations(input, report.solution)).toBe(true);
+});
+
+it("reports determination only when every variable has one possible value", () => {
+  const input = system([
+    relation("ab", "a", "b", 2, "equal"),
+    relation("ac", "a", "c", 3, "equal"),
+  ]);
+  const report = explainRelations(input);
+  expect(report.status).toBe("determined");
+  expect(report.bounds?.every((bound) => bound.determined)).toBe(true);
+});
 
 it("judges transitive bounds in order and closes on the first contradiction", () => {
   const input = system([
@@ -62,7 +109,7 @@ it("recognizes new bounds even when the compact coordinates stay the same", () =
   expect(report.verdicts.map((v) => v.status)).toEqual(
     Array(3).fill("adds-information"),
   );
-  expect(report.solution.status).toBe("determined");
+  expect(report.solution.status).toBe("underdetermined");
 });
 
 it("judges both sides of an equality as one relation", () => {

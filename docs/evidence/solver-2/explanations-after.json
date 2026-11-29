@@ -1,0 +1,204 @@
+{
+  "revision": "current",
+  "method": "five timed runs after one warm-up; median milliseconds",
+  "book": {
+    "0-1-rank": {
+      "relations": 41,
+      "medianMs": 0.788
+    },
+    "0-1-cross": {
+      "relations": 32,
+      "medianMs": 0.245
+    },
+    "1-1-rank": {
+      "relations": 16,
+      "medianMs": 0.119
+    },
+    "1-1-cross": {
+      "relations": 12,
+      "medianMs": 0.142
+    },
+    "1-2-rank": {
+      "relations": 31,
+      "medianMs": 0.292
+    },
+    "1-2-cross": {
+      "relations": 21,
+      "medianMs": 0.116
+    },
+    "1-3-rank": {
+      "relations": 18,
+      "medianMs": 0.095
+    },
+    "1-3-cross": {
+      "relations": 15,
+      "medianMs": 0.081
+    },
+    "2-1-rank": {
+      "relations": 24,
+      "medianMs": 0.12
+    },
+    "2-1-cross": {
+      "relations": 20,
+      "medianMs": 0.076
+    },
+    "2-2-rank": {
+      "relations": 19,
+      "medianMs": 0.066
+    },
+    "2-2-cross": {
+      "relations": 10,
+      "medianMs": 0.046
+    },
+    "2-3-rank": {
+      "relations": 24,
+      "medianMs": 0.089
+    },
+    "2-3-cross": {
+      "relations": 15,
+      "medianMs": 0.058
+    },
+    "2-4-rank": {
+      "relations": 21,
+      "medianMs": 0.073
+    },
+    "2-4-cross": {
+      "relations": 11,
+      "medianMs": 0.046
+    },
+    "2-5-rank": {
+      "relations": 18,
+      "medianMs": 0.066
+    },
+    "2-5-cross": {
+      "relations": 9,
+      "medianMs": 0.042
+    },
+    "2-6-rank": {
+      "relations": 28,
+      "medianMs": 0.101
+    },
+    "2-6-cross": {
+      "relations": 17,
+      "medianMs": 0.061
+    },
+    "3-1-rank": {
+      "relations": 21,
+      "medianMs": 0.075
+    },
+    "3-1-cross": {
+      "relations": 15,
+      "medianMs": 0.055
+    },
+    "3-2-rank": {
+      "relations": 19,
+      "medianMs": 0.074
+    },
+    "3-2-cross": {
+      "relations": 15,
+      "medianMs": 0.064
+    },
+    "3-3-rank": {
+      "relations": 18,
+      "medianMs": 0.067
+    },
+    "3-3-cross": {
+      "relations": 18,
+      "medianMs": 0.057
+    },
+    "4-1-rank": {
+      "relations": 17,
+      "medianMs": 0.059
+    },
+    "4-1-cross": {
+      "relations": 10,
+      "medianMs": 0.046
+    },
+    "4-2-rank": {
+      "relations": 15,
+      "medianMs": 0.049
+    },
+    "4-2-cross": {
+      "relations": 10,
+      "medianMs": 0.038
+    },
+    "4-3-rank": {
+      "relations": 25,
+      "medianMs": 0.089
+    },
+    "4-3-cross": {
+      "relations": 18,
+      "medianMs": 0.055
+    },
+    "4-4-rank": {
+      "relations": 23,
+      "medianMs": 0.067
+    },
+    "4-4-cross": {
+      "relations": 16,
+      "medianMs": 0.047
+    },
+    "4-5-rank": {
+      "relations": 26,
+      "medianMs": 0.084
+    },
+    "4-5-cross": {
+      "relations": 22,
+      "medianMs": 0.064
+    },
+    "4-6-rank": {
+      "relations": 19,
+      "medianMs": 0.057
+    },
+    "4-6-cross": {
+      "relations": 14,
+      "medianMs": 0.039
+    },
+    "5-1-rank": {
+      "relations": 22,
+      "medianMs": 0.064
+    },
+    "5-1-cross": {
+      "relations": 21,
+      "medianMs": 0.055
+    },
+    "5-2-rank": {
+      "relations": 27,
+      "medianMs": 0.072
+    },
+    "5-2-cross": {
+      "relations": 18,
+      "medianMs": 0.055
+    },
+    "6-1-rank": {
+      "relations": 23,
+      "medianMs": 0.065
+    },
+    "6-1-cross": {
+      "relations": 18,
+      "medianMs": 0.048
+    },
+    "6-2-rank": {
+      "relations": 21,
+      "medianMs": 0.06
+    },
+    "6-2-cross": {
+      "relations": 17,
+      "medianMs": 0.042
+    }
+  },
+  "random": {
+    "50": {
+      "relations": 50,
+      "medianMs": 0.152
+    },
+    "200": {
+      "relations": 200,
+      "medianMs": 1.131
+    },
+    "500": {
+      "relations": 500,
+      "medianMs": 2.423
+    }
+  }
+}

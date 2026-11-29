@@ -123,15 +123,16 @@ test("a corrupted solver witness cannot be applied", () => {
   );
 });
 
-test("an unexpected free shift is an internal error carrying its witness", () => {
+test("a checked free shift keeps the unrelated engine box", () => {
   const { problem, boxes } = fixture("down");
   const system = rankRelations(problem, boxes, 64);
   system.relations = system.relations.filter((r) => r.to !== "unrelated");
   const result = solveRelations(system);
   expect(result.status).toBe("underdetermined");
-  expect(() => applyRelations(system, result, boxes, 1)).toThrow(
-    /internal.*unrelated.*-0\.015625/i,
-  );
+  const aligned = applyRelations(system, result, boxes, 1);
+  expect(aligned.status).toBe("determined");
+  if (aligned.status !== "determined") throw new Error(aligned.status);
+  expect(aligned.nodes.unrelated).toEqual(boxes.unrelated);
 });
 
 for (const direction of ["down", "right"] as const) {

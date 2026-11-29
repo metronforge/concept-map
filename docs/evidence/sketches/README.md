@@ -91,3 +91,10 @@ selected for preferred pins and how to reproduce the measurements.
 The [route trace for 4-4](dagre-4-4.md) records which box placements could be
 routed and compares a single-arrow repair at two widths. After building, run
 `node scripts/sketches/trace-dagre-routes.mjs` to reproduce it.
+
+## Dagre order across all sketches
+
+The [dagre order trace](dagre-order.md) measures the best within-rank agreement
+at each placement and routing check for the 23 original-size maps. To reproduce
+the table, build the layout from commit `1a0e0a7` and run
+`node scripts/sketches/trace-dagre-order.mjs` with that build.

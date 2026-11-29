@@ -1,0 +1,18 @@
+{
+  "seed": 95,
+  "randomSystems": 1200,
+  "prefixes": 9541,
+  "rowCertificates": 7266,
+  "tampered": 7266,
+  "closed": 1071,
+  "statuses": {
+    "determined": 2635,
+    "underdetermined": 5433,
+    "contradictory": 1473
+  },
+  "verdicts": {
+    "new-direction": 3266,
+    "redundant": 3598,
+    "contradictory": 402
+  }
+}

@@ -3,6 +3,7 @@ import type { LayoutResult } from "../types.js";
 import { alignLaneRanks } from "./align-lanes.js";
 import { applyRelations } from "./apply.js";
 import { crossRelations } from "./cross.js";
+import { optimiseAligned } from "./optimise.js";
 import { solveRelations } from "./solve.js";
 
 /** Grow only the trailing cross boundary, retaining the engine's padding.
@@ -56,16 +57,20 @@ export function alignLayout(
   const direction = problem.constraints.find((c) => c.kind === "direction");
   const cross = direction?.direction === "right" ? 1 : 0;
   const system = crossRelations(problem, ranked.nodes, nodeGap);
-  const aligned = applyRelations(
-    system,
-    solveRelations(system),
-    ranked.nodes,
-    cross,
-  );
+  const solution = solveRelations(system);
+  const aligned = applyRelations(system, solution, ranked.nodes, cross);
   if (aligned.status === "contradictory")
     throw new Error("Internal cross-axis separation contradiction");
+  const nodes = optimiseAligned(
+    problem,
+    system,
+    solution,
+    aligned.nodes,
+    cross,
+  );
   return {
     ...aligned,
-    lanes: widenLanes(problem, original, aligned.nodes, ranked.lanes, cross),
+    nodes,
+    lanes: widenLanes(problem, original, nodes, ranked.lanes, cross),
   };
 }

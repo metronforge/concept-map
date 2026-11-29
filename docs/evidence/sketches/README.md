@@ -98,3 +98,7 @@ The [dagre order trace](dagre-order.md) measures the best within-rank agreement
 at each placement and routing check for the 23 original-size maps. To reproduce
 the table, build the layout from commit `1a0e0a7` and run
 `node scripts/sketches/trace-dagre-order.mjs` with that build.
+
+The [return-arrow trace for 2-1](dagre-2-1.md) compares aligned ports on two
+arrows separately and together, at the original size and at 39 em. Run
+`node scripts/sketches/trace-dagre-2-1.mjs` after building commit `a6f6671`.

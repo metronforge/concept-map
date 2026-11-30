@@ -32,7 +32,8 @@ it.each([
   ["1-1", elkEngine, true],
   ["2-2", dagreEngine, true],
   ["4-3", elkEngine, true],
-  ["6-1", elkEngine, false],
+  ["6-1", elkEngine, true],
+  ["0-1", elkEngine, false],
 ] as const)(
   "checks reserved %s with %s at its final width",
   async (id, engine, safe) => {

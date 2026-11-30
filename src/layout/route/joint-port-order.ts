@@ -3,7 +3,7 @@ import type { channelInput } from "./channel-input.js";
 
 type Input = NonNullable<ReturnType<typeof channelInput>>;
 type Port = Input["edges"][number]["from"];
-type Slot = { port: Port; axis: number; target: number };
+type Slot = { port: Port; axis: number; target: number; distance: number };
 
 function portGroups(input: Input, nodes: LayoutResult["nodes"]) {
   const groups = new Map<string, Slot[]>();
@@ -26,15 +26,56 @@ function portGroups(input: Input, nodes: LayoutResult["nodes"]) {
       const target = nodes[edge[other].id];
       const key = JSON.stringify([port.id, port.sides[0]]);
       const group = groups.get(key) ?? [];
-      group.push({ port, axis, target: target[axis] + target[axis + 2] / 2 });
+      group.push({
+        port,
+        axis,
+        target: target[axis] + target[axis + 2] / 2,
+        distance: Math.abs(
+          target[1 - axis] +
+            target[3 - axis] / 2 -
+            box[1 - axis] -
+            box[3 - axis] / 2,
+        ),
+      });
       groups.set(key, group);
     }
   }
   return groups.values();
 }
 
+/** For aligned targets, a farther route uses the outside attachment only when
+ * all assigned slots lie strictly on that side of the target centre. Slots
+ * spanning the centre and diagonal targets retain their engine order. */
+function orderAlignedTargets(
+  group: Slot[],
+  slots: number[],
+  nodes: LayoutResult["nodes"],
+) {
+  const { axis, port } = group[0];
+  const box = nodes[port.id];
+  for (let start = 0; start < group.length;) {
+    let end = start + 1;
+    const target = group[start].target;
+    while (end < group.length && group[end].target === target) end++;
+    if (target >= box[axis] && target <= box[axis] + box[axis + 2]) {
+      const direction =
+        slots[start] > target ? 1 : slots[end - 1] < target ? -1 : 0;
+      const tied = group
+        .slice(start, end)
+        .sort(
+          (a, b) =>
+            (a.distance - b.distance) * direction ||
+            a.port.point[axis] - b.port.point[axis],
+        );
+      group.splice(start, end - start, ...tied);
+    }
+    start = end;
+  }
+}
+
 /** Permute existing side slots toward moved targets before routing once.
- * Equal target centres retain their old order; no new attachments are added. */
+ * Aligned targets sharing a centre use outside slots for farther routes;
+ * otherwise equal targets retain their order. No new attachments are added. */
 export function orderJointPorts(
   input: Input,
   nodes: LayoutResult["nodes"],
@@ -47,6 +88,7 @@ export function orderJointPorts(
     group.sort(
       (a, b) => a.target - b.target || a.port.point[axis] - b.port.point[axis],
     );
+    orderAlignedTargets(group, slots, nodes);
     group.forEach(({ port }, i) => {
       port.point[axis] = slots[i];
     });

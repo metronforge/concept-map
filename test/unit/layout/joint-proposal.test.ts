@@ -28,6 +28,8 @@ it.each([
   ["1-1", elkEngine, 39],
   ["2-2", dagreEngine, 39],
   ["4-3", elkEngine, 39],
+  ["6-1", elkEngine, undefined],
+  ["6-1", elkEngine, 39],
 ] as const)(
   "returns a checked single optimum for %s with %s at %s em",
   async (id, engine, width) => {
@@ -110,7 +112,7 @@ it.each([
 );
 
 it("keeps the engine fallback and dropped-pair reports when the optimum adds crossings", async () => {
-  const { source, problem, original } = await fixture("6-1");
+  const { source, problem, original } = await fixture("0-1");
   const dropped: string[] = [];
   const proposal = proposeJointSketch(
     source,
@@ -125,7 +127,7 @@ it("keeps the engine fallback and dropped-pair reports when the optimum adds cro
   expect(proposal.resolved).toEqual(
     resolveJointSketch(source, problemGraph(problem), original, measure, 39),
   );
-  expect(dropped).toContain("sketch.network:apiReset");
+  expect(dropped).toContain("sketch.test:client");
 });
 
 it("keeps the engine fallback when required relations contradict", async () => {

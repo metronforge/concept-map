@@ -1,15 +1,18 @@
+import type { Constraint } from "../problem.js";
 import type { LayoutGraph, LayoutPoint, LayoutResult } from "../types.js";
 import { channelInput } from "./channel-input.js";
 import { routeChannelLayout } from "./channel-layout.js";
 import { jointPorts } from "./joint-ports.js";
+import { turnJointPorts } from "./joint-turns.js";
 
-/** Route a joint placement once, preserving exact engine boundary attachments.
+/** Route a joint placement once, preserving exact attachments unless boxes turn.
  * The caller still checks raw and refined geometry before accepting it. */
 export function routeJointSketch(
   graph: LayoutGraph,
   original: LayoutResult,
   nodes: LayoutResult["nodes"],
   viewBox: LayoutPoint,
+  constraints: readonly Constraint[] = [],
 ): LayoutResult | null {
   const ports = jointPorts(graph, original);
   const input = channelInput(graph, ports, nodes);
@@ -31,5 +34,6 @@ export function routeJointSketch(
       }
     }
   }
+  turnJointPorts(input, original, nodes, constraints);
   return routeChannelLayout(graph, original, nodes, viewBox, input);
 }

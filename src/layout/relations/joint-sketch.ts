@@ -6,7 +6,10 @@ import { containMembers } from "./sketch-lanes.js";
 import type { RelationSystem } from "./types.js";
 
 /** Qualify variables and source ids so both axes share one solver graph. */
-function qualify(system: RelationSystem, axis: 0 | 1): RelationSystem {
+export function qualifySketchRelations(
+  system: RelationSystem,
+  axis: 0 | 1,
+): RelationSystem {
   const name = (id: string) => `${axis === 0 ? "x" : "y"}.${id}`;
   return {
     variables: system.variables.map((v) => ({ ...v, id: name(v.id) })),
@@ -42,7 +45,7 @@ export function jointSketchRelations(
         ? rankRelations(problem, original.nodes, 64, 0)
         : crossRelations(problem, original.nodes, 16, 0);
     containMembers(problem, original, system, axis, axis === rank);
-    return qualify(system, axis);
+    return qualifySketchRelations(system, axis);
   });
   return {
     variables: axes.flatMap((s) => s.variables),

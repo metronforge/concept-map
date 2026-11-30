@@ -49,8 +49,8 @@ function preferences(problem: LayoutProblem, rank: 0 | 1, axis: 0 | 1) {
   ).relations;
 }
 
-/** A dropped rank preference must not collapse previously disjoint ranks.
- * This restores geometric separation only; forward-arrow gaps remain separate.
+/** Keep a routing channel when a dropped preference restores engine rank order.
+ * Preserve at most the normal rank gap, never more than the engine left free.
  */
 function rankSeparation(
   relation: DifferenceRelation,
@@ -77,7 +77,7 @@ function rankSeparation(
     from: `${prefix}${from}`,
     to: `${prefix}${to}`,
     kind: "minimum",
-    gap: 0,
+    gap: Math.min(64, b[rank] - a[rank] - a[rank + 2]),
     size: `${prefix}${from}`,
   };
 }

@@ -72,7 +72,7 @@ it.each(["top", "right", "bottom", "left"] as const)(
   },
 );
 
-it.each(["1-2", "4-3", "6-1"])(
+it.each(["1-2", "4-3", "6-1", "3-3", "4-2", "4-5", "5-1"])(
   "routes certified book sketch %s without moving its boxes",
   async (id) => {
     const manual = bookMaps().find((map) => map.id === id)!.manual;

@@ -102,9 +102,18 @@ test("reports dropped sketch pairs while preserving the forward arrow gap", () =
   expect(result.nodes.a[1] - result.nodes.b[1]).toBeGreaterThanOrEqual(84);
 });
 
-test.each(["down", "right"] as const)(
-  "%s preserves engine rank separation after a conflicting sketch order is dropped",
-  (direction) => {
+test.each([
+  ["down", 0, 20],
+  ["right", 0, 20],
+  ["down", 8, 28],
+  ["right", 8, 28],
+  ["down", 50, 70],
+  ["right", 50, 70],
+  ["down", 100, 84],
+  ["right", 100, 84],
+] as const)(
+  "%s preserves clearance from a %s-unit engine gap after dropping rank order",
+  (direction, engineGap, minimumDistance) => {
     const rank = direction === "right" ? 0 : 1;
     const point = (cross: number, along: number): [number, number] =>
       rank === 0 ? [along, cross] : [cross, along];
@@ -134,7 +143,7 @@ test.each(["down", "right"] as const)(
     };
     const original: LayoutResult = {
       nodes: {
-        a: [...point(0, 100), 20, 20],
+        a: [...point(0, 50 + engineGap), 20, 20],
         b: [...point(0, 30), 20, 20],
         c: [...point(100, 0), 20, 20],
       },
@@ -148,10 +157,8 @@ test.each(["down", "right"] as const)(
     expect(result).not.toBeNull();
     expect(dropped).toEqual(["sketch.a:b"]);
     // The lane permits b up to 100; a's forward gap starts it at 84.
-    // Dropping sketch order must not allow these boxes to overlap.
-    expect(result.nodes.a[rank] - result.nodes.b[rank]).toBeGreaterThanOrEqual(
-      20,
-    );
+    // Keep a routable gap, capped at the normal forward-arrow spacing.
+    expect(result.nodes.a[rank] - result.nodes.b[rank]).toBe(minimumDistance);
     expect(
       checkObjectiveCertificate(
         normalizeRelations(result.system),

@@ -101,7 +101,8 @@ test("element loader permits dynamic imports but rejects static layout imports",
       'export const load = () => import("../layout/index.js");',
     ),
   ).toContain("player-only-pure-refinement");
-});
+  // Three dependency-cruiser processes exceeded 5 s under parallel load.
+}, 20_000);
 
 for (const entry of ["../element.js", "../element/input.js"]) {
   test(`DOM cannot import element entry ${entry}`, () => {

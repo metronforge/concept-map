@@ -13,6 +13,17 @@ export function routeLayout(
 ): LayoutResult | null {
   const input = channelInput(graph, original, nodes, sides);
   if (!input) return null;
+  return routeChannelLayout(graph, original, nodes, viewBox, input);
+}
+
+/** Share channel routing and label assembly across port input policies. */
+export function routeChannelLayout(
+  graph: LayoutGraph,
+  original: LayoutResult,
+  nodes: LayoutResult["nodes"],
+  viewBox: LayoutPoint,
+  input: NonNullable<ReturnType<typeof channelInput>>,
+): LayoutResult | null {
   const routes = routeChannel({ ...input, viewBox });
   if (routes.some((route) => !route.points)) return null;
   const edges = { ...original.edges };

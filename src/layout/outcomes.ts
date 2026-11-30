@@ -1,4 +1,4 @@
-import type { Constraint } from "./problem.js";
+import type { Constraint, LayoutProblem } from "./problem.js";
 import type { LayoutResult, UnsupportedHint } from "./types.js";
 
 export interface EngineFailure {
@@ -22,6 +22,8 @@ export type PlacementOutcome =
       result: LayoutResult;
       unsupported: readonly Constraint[];
       dropped?: readonly UnsupportedHint[];
+      /** Natural engine start, retained only by preferred-sketch placement. */
+      sketch?: { problem: LayoutProblem; original: LayoutResult };
     };
 const hasKind = (value: unknown, kind: string): boolean =>
   typeof value === "object" &&

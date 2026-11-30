@@ -54,3 +54,21 @@ export function reportUnsupportedHints(
   });
   if (hints.length || dropped.length) notify?.([...hints, ...dropped]);
 }
+
+/** Cycles have no distinguished first relation. Keep the first witness in its
+ * original order while suppressing equivalent rotations from another solver. */
+export function mergeUnsupportedHints(
+  ...groups: (readonly UnsupportedHint[])[]
+): UnsupportedHint[] {
+  const seen = new Set<string>();
+  return groups.flat().filter((hint) => {
+    const cycle = hint.conflicts ?? [];
+    const rotations = cycle.map((_, i) =>
+      JSON.stringify([...cycle.slice(i), ...cycle.slice(0, i)]),
+    );
+    const key = JSON.stringify([hint.path, hint.reason, rotations.sort()[0]]);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}

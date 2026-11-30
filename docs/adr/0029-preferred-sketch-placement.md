@@ -63,3 +63,42 @@ The full optimisation envisioned in issue #122 is not claimed: layout still
 chooses among axis proposals and an engine fallback. Explicit order relations
 between distinct sketch ranks, and eliminating and counting fixed coordinates
 in the sketch optimiser, remain open. No new source field or API was needed.
+
+## Amendment: guarded joint proposals (0.5.0)
+
+Status: accepted by the author for the joint-sketch task.
+
+Build one relation graph over both axes, with shared rank groups, sketch order
+within and between ranks, required pins, lanes and forward-arrow gaps. Drop
+exactly the sketch members of checked contradiction cycles and report them.
+Use two-sided bounds to eliminate fixed coordinates and count fixed/free
+coordinates and boxes. Minimise the existing pin and weighted arrow terms with
+multipliers 1/1, and independently check one primal/dual and complementary
+slackness certificate on the final routed placement. Route the joint proposal
+once; label reservation and refinement do not move its boxes.
+
+The author's per-map acceptance decision retains the existing placement pass
+alongside this proposal. Preserve the natural engine start while the existing
+path completes its width pass. Compare the two actual reserved drawings only
+then. Select the joint proposal when raw and refined hard defects and crossings,
+within-rank agreement and rank agreement do not worsen, with at least one gain.
+If those counts tie, lower translated pin distance or fewer bends can decide.
+Natural drawings must also preserve their existing bend count. Reject proposals
+without a surviving certificate, and keep the existing drawing on an exact tie.
+Recheck required constraints and references on the selected result.
+
+Keep joint code on demand in the preferred-sketch path. Choice records contain
+the variant, reason, decisive measures, both measurement records and fixed/free
+counts; they are internal data keyed weakly by the returned map, available to
+the evidence script without adding map fields or public API. Merge equivalent
+rotations of contradiction cycles while preserving the first reported order.
+
+The updated [measurements](../evidence/sketches/README.md) record all four runs
+and per-map choices. CI retains their measured levels in addition to the old
+natural ELK guards. Narrow ELK now reaches 99/114 within-rank pairs and distance
+217.55 without hard defects or crossings. Narrow dagre reaches 79/114 pairs,
+with 7 hard defects and 8 crossings. These results still miss the full order
+and dagre quality targets. Shared-channel spacing can add crossings; consistent
+shared-track ordering remains a separate next step. ELK interactive options
+remain part of the existing starting/fallback path. A returned fallback is not
+claimed to be a joint optimum, and this is not a new weight-grid comparison.

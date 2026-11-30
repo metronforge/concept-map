@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { bookMaps, sketchSource } from "../../../scripts/comparison/maps.mjs";
-import { layout } from "../../../src/layout/layout.js";
+import { resolveExistingAtWidth } from "../../../src/layout/layout.js";
 import { elkEngine } from "../../../src/layout/elk.js";
 import { dagreEngine } from "../../../src/layout/dagre.js";
 import { buildProblem } from "../../../src/layout/build-problem.js";
@@ -12,7 +12,12 @@ async function fixture(id: string, engine = elkEngine, widthEm?: number) {
   const source = sketchSource(bookMaps().find((map) => map.id === id)!.manual);
   const problem = buildProblem(source, measure.measure);
   const original = await engine.place!(problem);
-  const existing = await layout(source, engine, { widthEm });
+  const { resolved: existing } = await resolveExistingAtWidth(
+    source,
+    engine,
+    measure,
+    { widthEm },
+  );
   const choose = (options = {}) =>
     selectSketch(source, problem, original, existing, measure, {
       widthEm,

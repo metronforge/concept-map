@@ -15,8 +15,7 @@ interface SketchSelectionOptions {
 }
 
 /** Compare actual final drawings and retain the chosen reserved geometry.
- * Proposal fallbacks never count as certified joint improvements. This internal
- * selector is ready for the preferred-sketch path, but has no public caller yet. */
+ * Proposal fallbacks never count as certified joint improvements. */
 export function selectSketch(
   source: SourceMap,
   problem: LayoutProblem,

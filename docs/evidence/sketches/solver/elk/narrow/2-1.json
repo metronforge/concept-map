@@ -14,27 +14,42 @@
     "bends": 48,
     "readingShare": 1,
     "pinDistance": {
-      "absolute": {
-        "mean": 439.34916863153865,
-        "max": 831.6226608264111
-      },
+      "absolute": { "mean": 439.34916863153865, "max": 831.6226608264111 },
       "afterTranslation": {
         "mean": 292.5270264715581,
         "max": 515.5219406599249
       }
     },
     "sketchOrder": {
-      "rank": {
-        "matching": 70,
-        "pairs": 70,
-        "share": 1
-      },
-      "withinRank": {
-        "matching": 7,
-        "pairs": 8,
-        "share": 0.875
-      }
+      "rank": { "matching": 70, "pairs": 70, "share": 1 },
+      "withinRank": { "matching": 7, "pairs": 8, "share": 0.875 }
     }
+  },
+  "selection": {
+    "variant": "existing",
+    "reason": "proposal-rejected",
+    "measures": [],
+    "existing": {
+      "rawHard": 0,
+      "refinedHard": 0,
+      "rawCrossings": 0,
+      "refinedCrossings": 0,
+      "withinRank": 7,
+      "rank": 70,
+      "pinDistance": 3802.851344130255,
+      "bends": 48
+    },
+    "joint": {
+      "rawHard": 0,
+      "refinedHard": 0,
+      "rawCrossings": 0,
+      "refinedCrossings": 0,
+      "withinRank": 7,
+      "rank": 70,
+      "pinDistance": 3406.092012372511,
+      "bends": 48
+    },
+    "counts": null
   },
   "requiredElk": {
     "status": "drawn",
@@ -44,10 +59,7 @@
     "crossings": 3,
     "bends": 26,
     "readingShare": 0.556,
-    "pinDistance": {
-      "mean": 0,
-      "max": 0
-    }
+    "pinDistance": { "mean": 0, "max": 0 }
   },
   "requiredDagre": {
     "status": "drawn",
@@ -57,9 +69,6 @@
     "crossings": 3,
     "bends": 26,
     "readingShare": 0.556,
-    "pinDistance": {
-      "mean": 0,
-      "max": 0
-    }
+    "pinDistance": { "mean": 0, "max": 0 }
   }
 }

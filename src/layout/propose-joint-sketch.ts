@@ -14,7 +14,7 @@ import { safeJointSketch } from "./joint-safety.js";
 
 /** One optimum and one route, or the engine fallback. Keep the reserved drawing
  * that passed both safety checks; resolving its routes again loses that reserve.
- * This internal proposal is not yet connected to the public layout path. */
+ * The caller still compares it with the existing preferred-sketch drawing. */
 export function proposeJointSketch(
   source: SourceMap,
   problem: LayoutProblem,

@@ -116,7 +116,7 @@ function insertPreferences(
   return originals;
 }
 
-/** One checked relation graph, ready for joint optimisation. No layout caller yet.
+/** One checked relation graph for joint optimisation.
  * Recovery removes exactly the preferences in each witnessed positive cycle.
  * Reports use the existing unqualified source and node ids.
  */

@@ -1,39 +1,49 @@
 {
   "id": "3-1",
   "boxes": 11,
-  "hand": {
-    "hardDefects": 1,
-    "crossings": 1,
-    "bends": 9,
-    "readingShare": 1
-  },
+  "hand": { "hardDefects": 1, "crossings": 1, "bends": 9, "readingShare": 1 },
   "preferredElk": {
     "hardDefects": 0,
     "crossings": 0,
     "bends": 34,
     "readingShare": 1,
     "pinDistance": {
-      "absolute": {
-        "mean": 308.612416525154,
-        "max": 541.8477505270165
-      },
+      "absolute": { "mean": 308.612416525154, "max": 541.8477505270165 },
       "afterTranslation": {
         "mean": 205.0384680994196,
         "max": 339.59487402381376
       }
     },
     "sketchOrder": {
-      "rank": {
-        "matching": 44,
-        "pairs": 50,
-        "share": 0.88
-      },
-      "withinRank": {
-        "matching": 4,
-        "pairs": 5,
-        "share": 0.8
-      }
+      "rank": { "matching": 44, "pairs": 50, "share": 0.88 },
+      "withinRank": { "matching": 4, "pairs": 5, "share": 0.8 }
     }
+  },
+  "selection": {
+    "variant": "existing",
+    "reason": "proposal-rejected",
+    "measures": [],
+    "existing": {
+      "rawHard": 0,
+      "refinedHard": 0,
+      "rawCrossings": 0,
+      "refinedCrossings": 0,
+      "withinRank": 4,
+      "rank": 44,
+      "pinDistance": 2255.4231490936154,
+      "bends": 34
+    },
+    "joint": {
+      "rawHard": 0,
+      "refinedHard": 0,
+      "rawCrossings": 0,
+      "refinedCrossings": 0,
+      "withinRank": 4,
+      "rank": 44,
+      "pinDistance": 1997.8775120858463,
+      "bends": 34
+    },
+    "counts": null
   },
   "requiredElk": {
     "status": "drawn",
@@ -43,10 +53,7 @@
     "crossings": 2,
     "bends": 12,
     "readingShare": 1,
-    "pinDistance": {
-      "mean": 0,
-      "max": 0
-    }
+    "pinDistance": { "mean": 0, "max": 0 }
   },
   "requiredDagre": {
     "status": "drawn",
@@ -56,9 +63,6 @@
     "crossings": 2,
     "bends": 12,
     "readingShare": 1,
-    "pinDistance": {
-      "mean": 0,
-      "max": 0
-    }
+    "pinDistance": { "mean": 0, "max": 0 }
   }
 }

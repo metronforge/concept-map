@@ -1,38 +1,53 @@
 {
   "id": "1-3",
   "boxes": 11,
-  "hand": {
-    "hardDefects": 0,
-    "crossings": 0,
-    "bends": 4,
-    "readingShare": 0.6
-  },
+  "hand": { "hardDefects": 0, "crossings": 0, "bends": 4, "readingShare": 0.6 },
   "preferredElk": {
     "hardDefects": 0,
     "crossings": 0,
     "bends": 12,
     "readingShare": 0.8,
     "pinDistance": {
-      "absolute": {
-        "mean": 132.3383481733796,
-        "max": 498.5678062103844
-      },
+      "absolute": { "mean": 83.82834516516985, "max": 291.4623303946198 },
       "afterTranslation": {
-        "mean": 123.67557977834285,
-        "max": 395.52400903855477
+        "mean": 79.61646628808354,
+        "max": 226.48800691845156
       }
     },
     "sketchOrder": {
-      "rank": {
-        "matching": 44,
-        "pairs": 50,
-        "share": 0.88
-      },
-      "withinRank": {
-        "matching": 4,
-        "pairs": 5,
-        "share": 0.8
-      }
+      "rank": { "matching": 46, "pairs": 50, "share": 0.92 },
+      "withinRank": { "matching": 5, "pairs": 5, "share": 1 }
+    }
+  },
+  "selection": {
+    "variant": "joint",
+    "reason": "improvement",
+    "measures": ["withinRank", "rank"],
+    "existing": {
+      "rawHard": 0,
+      "refinedHard": 0,
+      "rawCrossings": 0,
+      "refinedCrossings": 0,
+      "withinRank": 4,
+      "rank": 44,
+      "pinDistance": 1360.4313775617713,
+      "bends": 12
+    },
+    "joint": {
+      "rawHard": 0,
+      "refinedHard": 0,
+      "rawCrossings": 0,
+      "refinedCrossings": 0,
+      "withinRank": 5,
+      "rank": 46,
+      "pinDistance": 875.7811291689189,
+      "bends": 12
+    },
+    "counts": {
+      "fixedCoordinates": 2,
+      "freeCoordinates": 22,
+      "fixedBoxes": 0,
+      "freeBoxes": 11
     }
   },
   "requiredElk": {
@@ -43,10 +58,7 @@
     "crossings": 1,
     "bends": 6,
     "readingShare": 0.6,
-    "pinDistance": {
-      "mean": 0,
-      "max": 0
-    }
+    "pinDistance": { "mean": 0, "max": 0 }
   },
   "requiredDagre": {
     "status": "drawn",
@@ -56,9 +68,6 @@
     "crossings": 1,
     "bends": 6,
     "readingShare": 0.6,
-    "pinDistance": {
-      "mean": 0,
-      "max": 0
-    }
+    "pinDistance": { "mean": 0, "max": 0 }
   }
 }

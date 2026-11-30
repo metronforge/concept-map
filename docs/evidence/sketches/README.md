@@ -10,26 +10,45 @@ Defects, crossings and bends are totals for the preferred drawings.
 
 | Engine | Width    | Within-rank pairs | Rank pairs | Distance | Hard defects | Crossings | Bends |
 | ------ | -------- | ----------------- | ---------- | -------: | -----------: | --------: | ----: |
-| ELK    | Original | 103/114           | 1421/1559  |   168.45 |            0 |         0 |   526 |
-| ELK    | 39 em    | 89/114            | 1401/1559  |   250.84 |            0 |         0 |   800 |
-| dagre  | Original | 64/114            | 1289/1559  |   220.35 |            8 |         6 |   154 |
-| dagre  | 39 em    | 53/114            | 1266/1559  |   431.08 |           15 |         9 |   164 |
+| ELK    | Original | 103/114           | 1440/1559  |   164.63 |            0 |         0 |   506 |
+| ELK    | 39 em    | 99/114            | 1432/1559  |   217.55 |            0 |         0 |   550 |
+| dagre  | Original | 64/114            | 1289/1559  |   220.23 |            8 |         6 |   154 |
+| dagre  | 39 em    | 79/114            | 1293/1559  |   226.40 |            7 |         8 |   251 |
 
-At original size, ELK meets the 90% within-rank and 89.9% rank targets
-(90.35% and 91.15%). Dagre reaches 56.14% and 82.68%. Both engines beat the
-234-unit distance target at original size. At 39 em, both exceed that distance
-and fall below both order targets. ELK draws every map without hard defects
-or crossings at both widths. On dagre, six original-size maps account for
-the remaining defects and crossings. In the separate required-pin check,
-both engines place every centre exactly on all 23 maps.
+The joint proposal is selected on 2 original-size ELK maps, 13 narrow ELK maps,
+1 original-size dagre map and 15 narrow dagre maps. Every other map keeps its
+previous drawing exactly. Each accepted proposal preserves raw and refined hard
+defect and crossing counts and both order counts. Natural drawings also keep
+their previous bend ceiling. When guarded counts tie, lower translated pin
+distance or fewer bends can decide. Exact ties keep the previous drawing.
+
+Compared with 0.4.1, narrow ELK gains 10 within-rank pairs, removes 250 bends and
+reduces distance from 250.84 to 217.55. Narrow dagre gains 26 within-rank pairs,
+removes 8 hard defects and 1 crossing, and reduces distance from 431.08 to 226.40.
+Its 87 extra bends are allowed by the guarded order and defect gains. ELK stays
+free of hard defects and crossings at both widths. Both engines place all 23
+required sketches exactly in the separate original-size check.
+
+The 90% within-rank target remains unmet for narrow ELK (86.84%) and dagre at
+either width (56.14% and 69.30%). Dagre still has defects and crossings. Shared
+channel spacing can add crossings to otherwise certified placements: on two
+diagnosed dagre maps, 0-1 increases from 2 to 8 and 1-3 from 0 to 2. Consistent
+shared-track ordering is a separate next step. This comparison keeps the safe
+per-map gains rather than claiming one accepted joint optimum for every map.
 
 The [solver reports](solver/) are grouped by engine and width. Each directory
 holds one JSON file per map and a summary for the corresponding table row.
+Each map's `selection` records the chosen variant, reason, decisive measures,
+both candidates' independent measurements and the fixed/free counts when a
+certified proposal survives routing and safety. `pinDistance` in this record is
+a sum; the table reports its per-box mean. A rejected proposal has null counts.
+Summary files also count joint selections and retained existing drawings.
 Run these commands from the repository root to reproduce the reports. The 39 em run
 uses width-aware layout and refinement with the server font table.
-CI runs the original-size ELK scorer on each change. It requires at least
-103/114 within-rank agreement and 1,421/1,559 rank agreement, with zero
-hard defects and zero crossings.
+CI runs all four scorers on each change. The original ELK guards remain;
+additional guards retain the measured levels above for order, translated pin
+distance, hard defects, crossings and bends. Count limits are exact; distance
+ceilings round up to the next millionth of a drawing unit.
 
 ```sh
 npm run build

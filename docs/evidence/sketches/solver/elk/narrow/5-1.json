@@ -10,29 +10,49 @@
   "preferredElk": {
     "hardDefects": 0,
     "crossings": 0,
-    "bends": 36,
+    "bends": 18,
     "readingShare": 0.556,
     "pinDistance": {
-      "absolute": {
-        "mean": 263.39695438713255,
-        "max": 507.7777565037681
-      },
+      "absolute": { "mean": 205.67698189084476, "max": 393.93443628082406 },
       "afterTranslation": {
-        "mean": 209.07685625336703,
-        "max": 318.74789389434255
+        "mean": 165.91124487084977,
+        "max": 280.11900841002006
       }
     },
     "sketchOrder": {
-      "rank": {
-        "matching": 92,
-        "pairs": 98,
-        "share": 0.9387755102040817
-      },
-      "withinRank": {
-        "matching": 3,
-        "pairs": 7,
-        "share": 0.42857142857142855
-      }
+      "rank": { "matching": 92, "pairs": 98, "share": 0.9387755102040817 },
+      "withinRank": { "matching": 4, "pairs": 7, "share": 0.5714285714285714 }
+    }
+  },
+  "selection": {
+    "variant": "joint",
+    "reason": "improvement",
+    "measures": ["withinRank"],
+    "existing": {
+      "rawHard": 0,
+      "refinedHard": 0,
+      "rawCrossings": 0,
+      "refinedCrossings": 0,
+      "withinRank": 3,
+      "rank": 92,
+      "pinDistance": 3136.1528438005053,
+      "bends": 36
+    },
+    "joint": {
+      "rawHard": 0,
+      "refinedHard": 0,
+      "rawCrossings": 0,
+      "refinedCrossings": 0,
+      "withinRank": 4,
+      "rank": 92,
+      "pinDistance": 2488.6686730627466,
+      "bends": 18
+    },
+    "counts": {
+      "fixedCoordinates": 2,
+      "freeCoordinates": 30,
+      "fixedBoxes": 0,
+      "freeBoxes": 15
     }
   },
   "requiredElk": {
@@ -43,10 +63,7 @@
     "crossings": 0,
     "bends": 2,
     "readingShare": 0.111,
-    "pinDistance": {
-      "mean": 0,
-      "max": 0
-    }
+    "pinDistance": { "mean": 0, "max": 0 }
   },
   "requiredDagre": {
     "status": "drawn",
@@ -56,9 +73,6 @@
     "crossings": 0,
     "bends": 2,
     "readingShare": 0.111,
-    "pinDistance": {
-      "mean": 0,
-      "max": 0
-    }
+    "pinDistance": { "mean": 0, "max": 0 }
   }
 }

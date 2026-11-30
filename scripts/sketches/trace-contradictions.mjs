@@ -9,6 +9,9 @@ import { asPlacer } from "../../dist/layout/legacy.js";
 import { place } from "../../dist/layout/place.js";
 import { sketchConflicts } from "../../dist/layout/sketch-conflicts.js";
 import { sketchPlacements } from "../../dist/layout/relations/sketch-placement.js";
+import { jointSketchProblem } from "../../dist/layout/relations/joint-preferences.js";
+import { rankTick } from "../../dist/layout/relations/sketch-ranks.js";
+import { mergeUnsupportedHints } from "../../dist/layout/hints.js";
 import { bookMaps, sketchSource } from "../comparison/maps.mjs";
 
 const [destination = "docs/evidence/sketches/contradictions"] =
@@ -40,13 +43,26 @@ for (const [engineName, engine] of [
     if (outcome.kind !== "placed") throw new Error(`${id}: ${outcome.kind}`);
     const rows = new Map();
     const traced = [];
-    sketchPlacements(problem, outcome.result, (relation, cycle) => {
+    const rankAxis = source.direction === "right" ? 0 : 1;
+    const ranks = new Map(
+      problem.constraints.flatMap((hint) =>
+        hint.kind === "pin"
+          ? [[hint.node, rankTick(hint.position[rankAxis])]]
+          : [],
+      ),
+    );
+    const record = (proposal) => (relation, cycle) => {
       const translated = sketchConflicts(problem);
       translated.record(relation, cycle);
       traced.push(...translated.hints);
       const row = {
+        proposal,
         id: relation.id,
-        kind: relation.id.startsWith("sketch.rank.") ? "rank group" : "order",
+        kind: relation.id.startsWith("sketch.rank.")
+          ? "rank group"
+          : ranks.get(relation.from) === ranks.get(relation.to)
+            ? "within-rank order"
+            : "between-rank order",
         from: relation.from,
         to: relation.to,
         pins: translated.hints.map((hint) => hint.path),
@@ -54,7 +70,9 @@ for (const [engineName, engine] of [
         conflicts: translated.hints[0].conflicts,
       };
       rows.set(JSON.stringify(row), row);
-    });
+    };
+    sketchPlacements(problem, outcome.result, record("existing"));
+    jointSketchProblem(problem, outcome.result, record("joint"));
     const reported = [];
     await layout(source, engine, {
       onUnsupportedHints: (hints) =>
@@ -66,13 +84,14 @@ for (const [engineName, engine] of [
     });
     // The trace must cover exactly the diagnostics delivered at the public boundary.
     deepStrictEqual(
-      canonical(traced),
+      canonical(mergeUnsupportedHints(traced)),
       canonical(reported),
       `${engineName}/${id}`,
     );
     const pairs = [...rows.values()];
     const pins = new Set(reported.map((hint) => hint.path)).size;
-    const count = (kind) => pairs.filter((row) => row.kind === kind).length;
+    const count = (kind) =>
+      pairs.filter((row) => row.kind.endsWith(kind)).length;
     summary.push(
       `| ${engineName} | [${id}](${engineName}/${id}.md) | ${count("order")} | ${count("rank group")} | ${pins} | ${reported.length} |`,
     );
@@ -82,11 +101,11 @@ for (const [engineName, engine] of [
       ...(note ? [note, ""] : []),
       `${pairs.length} distinct pair/cycle records; ${pins} affected pins; ${reported.length} callback diagnostics.`,
       "",
-      "| Relation | Kind | From | To | Affected pin paths | Checked cycle | Callback conflicts |",
-      "| --- | --- | --- | --- | --- | --- | --- |",
+      "| Proposal | Relation | Kind | From | To | Affected pin paths | Checked cycle | Callback conflicts |",
+      "| --- | --- | --- | --- | --- | --- | --- | --- |",
       ...pairs.map(
         (row) =>
-          `| ${code(row.id)} | ${row.kind} | ${code(row.from)} | ${code(row.to)} | ${list(row.pins)} | ${list(row.cycle)} | ${list(row.conflicts)} |`,
+          `| ${row.proposal} | ${code(row.id)} | ${row.kind} | ${code(row.from)} | ${code(row.to)} | ${list(row.pins)} | ${list(row.cycle)} | ${list(row.conflicts)} |`,
       ),
       ...(pairs.length ? [] : ["", "No sketch pairs were dropped."]),
       "",

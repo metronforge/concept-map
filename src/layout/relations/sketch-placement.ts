@@ -5,32 +5,13 @@ import { normalizeRelations } from "./normalize.js";
 import { sketchRanks } from "./sketch-ranks.js";
 import { hintRelations, rankRelations } from "./rank.js";
 import { solveRelations } from "./solve.js";
-import type { RelationGraph, RelationSystem } from "./types.js";
+import type { RelationGraph } from "./types.js";
+import { containMembers } from "./sketch-lanes.js";
 import { arrowObjective } from "./objective.js";
+import { pinObjective } from "./pin-objective.js";
 import { optimiseArrows } from "./optimise.js";
 import type { RecordSketchConflict } from "./sketch-order.js";
 import { followSketchOrder, restoreConflicts } from "./sketch-order.js";
-
-/** Measure centre-to-pin distance against the graph's fixed zero vertex. */
-function pinObjective(
-  problem: LayoutProblem,
-  graph: RelationGraph,
-  axis: 0 | 1,
-) {
-  const vertices = new Map(graph.variables.map((id, i) => [id, i + 1]));
-  return problem.constraints.flatMap((hint) => {
-    if (hint.kind !== "pin" || hint.strength !== "preferred") return [];
-    const from = vertices.get(hint.node)!;
-    const offset = -Math.round(
-      hint.position[axis] * 64 - graph.sizes[from - 1] / 2,
-    );
-    if (!Number.isSafeInteger(offset))
-      throw new RangeError(
-        "Preferred pin offset exceeds the exact integer range",
-      );
-    return [{ from, to: 0, weight: 1, offset }];
-  });
-}
 
 /** Propose certified cross-axis positions after engine placement. Rank
  * coordinates stay fixed; boxes sharing a rank follow their sketch pins.
@@ -59,46 +40,6 @@ export function sketchPlacement(
     ...arrowObjective(problem, graph),
     ...pinObjective(problem, graph, cross),
   ]);
-}
-
-/** Keep the existing lane boxes while optimising member positions inside them. */
-function containMembers(
-  problem: LayoutProblem,
-  original: LayoutResult,
-  system: RelationSystem,
-  axis: 0 | 1,
-  preserveHeading = false,
-) {
-  const origin = system.anchors[0].variable;
-  for (const lane of problem.groups) {
-    const members = problem.nodes.filter((node) => node.lane === lane.id);
-    // Keep the engine's heading space while using the full trailing extent.
-    const boxes = members.map((node) => original.nodes[node.id]);
-    const laneBox = original.lanes[lane.id];
-    const start = preserveHeading
-      ? Math.min(...boxes.map((box) => box[axis]))
-      : laneBox[axis];
-    const end = laneBox[axis] + laneBox[axis + 2];
-    for (const { id } of members) {
-      system.relations.push(
-        {
-          id: `lane.start.${id}`,
-          from: origin,
-          to: id,
-          kind: "minimum",
-          gap: start,
-        },
-        {
-          id: `lane.end.${id}`,
-          from: id,
-          to: origin,
-          kind: "minimum",
-          gap: -end,
-          size: id,
-        },
-      );
-    }
-  }
 }
 
 /** The rank axis fits pin centres subject to forward-arrow gaps. */

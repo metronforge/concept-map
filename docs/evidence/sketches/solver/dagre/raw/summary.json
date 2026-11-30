@@ -1,5 +1,7 @@
 {
   "maps": 23,
+  "jointSelections": 1,
+  "existingSelections": 22,
   "boxes": 283,
   "handHardDefects": 14,
   "handCrossings": 19,
@@ -9,9 +11,9 @@
   "preferredCrossings": 6,
   "preferredBends": 154,
   "meanPreferredReadingShare": 0.8554347826086957,
-  "meanAbsolutePinDistance": 319.1842221404543,
+  "meanAbsolutePinDistance": 319.3461041007142,
   "maximumAbsolutePinDistance": 1361.5341376642011,
-  "meanTranslatedPinDistance": 220.35087587422333,
+  "meanTranslatedPinDistance": 220.2339428619109,
   "preferredRankOrder": {
     "matching": 1289,
     "pairs": 1559,

@@ -252,15 +252,20 @@ as unsupported and required hints fail.
 ELK and dagre supply starting positions to the same shared sketch pass. ELK
 also uses interactive layering and node placement for its starting drawing.
 Pin centres on the same rank tick suggest a preferred row or column; sketch
-order and distance to pins guide the relation solver. Layout checks the routed
-proposals and may keep the engine drawing when alternatives would make it worse.
+order and distance to pins guide the relation solver. After fitting labels to
+the available width, layout compares the existing drawing with one certified
+joint proposal over both axes. It selects that proposal only when neither raw
+nor refined hard defects, crossings or order counts worsen and at least one
+improves. With those counts tied, lower pin distance or fewer bends can decide.
+Natural drawings also preserve their previous bend ceiling. Otherwise layout
+keeps the existing drawing, including its reserved label geometry.
 
 On the 23 book sketches at natural size, ELK preserves about 90% of within-rank
-order (103/114 box pairs) and 91% of rank order (1,421/1,559 pairs), with zero
+order (103/114 box pairs) and 92% of rank order (1,440/1,559 pairs), with zero
 hard defects and crossings. Within-rank order is the order across a sketched
 row or column; rank order is the order along the reading direction. At 39 em,
-ELK keeps 89/114 and 1,401/1,559 pairs. Dagre is weaker: 64/114 and 1,289/1,559
-at natural size, falling to 53/114 and 1,266/1,559 at 39 em, with remaining
+ELK keeps 99/114 and 1,432/1,559 pairs. Dagre is weaker: 64/114 and 1,289/1,559
+at natural size, improving to 79/114 and 1,293/1,559 at 39 em, with remaining
 hard defects and crossings. These are measured results on this collection,
 not promises for every map. See the [measurements](evidence/sketches/README.md)
 and [placement decision](adr/0029-preferred-sketch-placement.md).

@@ -88,7 +88,7 @@ test("preferred book sketches reduce bends across the collection", async () => {
     bends += geometryMetrics(source, resolved).bends;
   }
   expect(bends).toBeLessThanOrEqual(788);
-}, 15_000);
+}, 60_000); // Lays out all 23 book sketches twice (existing and joint); CI runners are slower.
 
 test("preferred sketches keep at least 91 of 114 hand-rank pairs", async () => {
   let matching = 0;

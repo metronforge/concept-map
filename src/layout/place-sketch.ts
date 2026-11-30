@@ -32,6 +32,7 @@ export async function placeSketch(
   );
   return {
     ...outcome,
+    sketch: { problem, original: outcome.result },
     dropped: diagnostics.hints,
     unsupported: outcome.unsupported.filter((hint) => hint.kind !== "pin"),
     result,

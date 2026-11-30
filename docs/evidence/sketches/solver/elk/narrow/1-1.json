@@ -10,29 +10,49 @@
   "preferredElk": {
     "hardDefects": 0,
     "crossings": 0,
-    "bends": 32,
+    "bends": 14,
     "readingShare": 0.667,
     "pinDistance": {
-      "absolute": {
-        "mean": 199.8050990356728,
-        "max": 378.6901767936422
-      },
+      "absolute": { "mean": 175.96160783808494, "max": 309.09100601602756 },
       "afterTranslation": {
-        "mean": 139.20675588206984,
-        "max": 331.4976455109712
+        "mean": 70.31192531663413,
+        "max": 145.3319847881709
       }
     },
     "sketchOrder": {
-      "rank": {
-        "matching": 32,
-        "pairs": 32,
-        "share": 1
-      },
-      "withinRank": {
-        "matching": 3,
-        "pairs": 4,
-        "share": 0.75
-      }
+      "rank": { "matching": 32, "pairs": 32, "share": 1 },
+      "withinRank": { "matching": 4, "pairs": 4, "share": 1 }
+    }
+  },
+  "selection": {
+    "variant": "joint",
+    "reason": "improvement",
+    "measures": ["withinRank"],
+    "existing": {
+      "rawHard": 0,
+      "refinedHard": 0,
+      "rawCrossings": 0,
+      "refinedCrossings": 0,
+      "withinRank": 3,
+      "rank": 32,
+      "pinDistance": 1252.8608029386287,
+      "bends": 32
+    },
+    "joint": {
+      "rawHard": 0,
+      "refinedHard": 0,
+      "rawCrossings": 0,
+      "refinedCrossings": 0,
+      "withinRank": 4,
+      "rank": 32,
+      "pinDistance": 632.8073278497072,
+      "bends": 14
+    },
+    "counts": {
+      "fixedCoordinates": 2,
+      "freeCoordinates": 18,
+      "fixedBoxes": 0,
+      "freeBoxes": 9
     }
   },
   "requiredElk": {
@@ -43,10 +63,7 @@
     "crossings": 0,
     "bends": 4,
     "readingShare": 0.444,
-    "pinDistance": {
-      "mean": 0,
-      "max": 0
-    }
+    "pinDistance": { "mean": 0, "max": 0 }
   },
   "requiredDagre": {
     "status": "drawn",
@@ -56,9 +73,6 @@
     "crossings": 0,
     "bends": 4,
     "readingShare": 0.444,
-    "pinDistance": {
-      "mean": 0,
-      "max": 0
-    }
+    "pinDistance": { "mean": 0, "max": 0 }
   }
 }

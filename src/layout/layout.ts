@@ -6,7 +6,7 @@ import type { Measurer } from "./ports.js";
 import { atWidth, needsWidthPass } from "./width.js";
 import { refine } from "./stages/refine.js";
 import { buildProblem, problemGraph } from "./build-problem.js";
-import { reportUnsupportedHints } from "./hints.js";
+import { reportUnsupportedHints, mergeUnsupportedHints } from "./hints.js";
 import { asPlacer } from "./legacy.js";
 import { placeWithHints } from "./place-with-hints.js";
 import { checkConstraints } from "./stages/constraints.js";
@@ -58,6 +58,34 @@ async function resolveAtWidth(
   measurer: Measurer,
   options: LayoutOptions,
 ): Promise<ResolvedMap> {
+  const existing = await resolveExistingAtWidth(map, engine, measurer, options);
+  let { resolved, hints } = existing;
+  if (existing.sketch) {
+    const { finishSketch } = await import("./finish-sketch.js");
+    const selected = finishSketch(
+      map,
+      existing.sketch,
+      resolved,
+      measurer,
+      options.widthEm,
+    );
+    resolved = selected.resolved;
+    hints = mergeUnsupportedHints(hints, selected.hints);
+    checkRequired(map, resolved, asPlacer(engine).name);
+    validateReferences(resolved);
+  }
+  if (hints.length) options.onUnsupportedHints?.(hints);
+  return resolved;
+}
+
+/** Existing placement and width passes, before guarded joint selection.
+ * Keep the natural engine start even when the final width needs another pass. */
+export async function resolveExistingAtWidth(
+  map: SourceMap,
+  engine: LayoutEngine,
+  measurer: Measurer,
+  options: LayoutOptions,
+) {
   let hints: readonly UnsupportedHint[] = [];
   const collect = {
     ...options,
@@ -65,23 +93,25 @@ async function resolveAtWidth(
       hints = items;
     },
   };
-  let resolved = await resolveSource(map, engine, measurer, collect);
+  const natural = await resolveSource(map, engine, measurer, collect);
+  let resolved = natural.resolved;
   if (
     options.widthEm !== undefined &&
     needsWidthPass(resolved, options.widthEm)
   ) {
     hints = [];
-    resolved = await resolveSource(
-      map,
-      engine,
-      atWidth(measurer, resolved, options.widthEm),
-      collect,
-      { measurer, widthEm: options.widthEm },
-    );
+    resolved = (
+      await resolveSource(
+        map,
+        engine,
+        atWidth(measurer, resolved, options.widthEm),
+        collect,
+        { measurer, widthEm: options.widthEm },
+      )
+    ).resolved;
     resolved = refine(resolved, atWidth(measurer, resolved, options.widthEm));
   }
-  if (hints.length) options.onUnsupportedHints?.(hints);
-  return resolved;
+  return { resolved, hints, sketch: natural.sketch };
 }
 
 async function resolveSource(
@@ -90,7 +120,7 @@ async function resolveSource(
   measurer: Measurer,
   options: LayoutOptions,
   refinement?: RouteRefinement,
-): Promise<ResolvedMap> {
+) {
   const measure = measurer.measure.bind(measurer);
   const problem = buildProblem(map, measure, options.intent);
   const graph = problemGraph(problem);
@@ -114,7 +144,10 @@ async function resolveSource(
   const resolved = resolveMeasured(map, graph, outcome.result, measurer);
   checkRequired(map, resolved, placer.name);
   validateReferences(resolved);
-  return placeAnnotations(resolved);
+  return {
+    resolved: placeAnnotations(resolved),
+    sketch: outcome.sketch,
+  };
 }
 
 function checkRequired(map: SourceMap, resolved: ResolvedMap, placer: string) {

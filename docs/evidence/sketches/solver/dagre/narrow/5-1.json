@@ -8,31 +8,51 @@
     "readingShare": 0.111
   },
   "preferredDagre": {
-    "hardDefects": 2,
+    "hardDefects": 0,
     "crossings": 0,
-    "bends": 4,
+    "bends": 14,
     "readingShare": 0.556,
     "pinDistance": {
-      "absolute": {
-        "mean": 1681.1778513961765,
-        "max": 3506.6350986275856
-      },
+      "absolute": { "mean": 506.27244119983635, "max": 1144.9521554438304 },
       "afterTranslation": {
-        "mean": 950.327225544283,
-        "max": 1845.0305314947163
+        "mean": 308.6261172482039,
+        "max": 646.6080415538664
       }
     },
     "sketchOrder": {
-      "rank": {
-        "matching": 58,
-        "pairs": 98,
-        "share": 0.5918367346938775
-      },
-      "withinRank": {
-        "matching": 2,
-        "pairs": 7,
-        "share": 0.2857142857142857
-      }
+      "rank": { "matching": 70, "pairs": 98, "share": 0.7142857142857143 },
+      "withinRank": { "matching": 7, "pairs": 7, "share": 1 }
+    }
+  },
+  "selection": {
+    "variant": "joint",
+    "reason": "improvement",
+    "measures": ["rawHard", "refinedHard", "withinRank", "rank"],
+    "existing": {
+      "rawHard": 2,
+      "refinedHard": 2,
+      "rawCrossings": 0,
+      "refinedCrossings": 0,
+      "withinRank": 2,
+      "rank": 58,
+      "pinDistance": 14254.908383164246,
+      "bends": 4
+    },
+    "joint": {
+      "rawHard": 0,
+      "refinedHard": 0,
+      "rawCrossings": 0,
+      "refinedCrossings": 0,
+      "withinRank": 7,
+      "rank": 70,
+      "pinDistance": 4629.391758723059,
+      "bends": 14
+    },
+    "counts": {
+      "fixedCoordinates": 2,
+      "freeCoordinates": 30,
+      "fixedBoxes": 0,
+      "freeBoxes": 15
     }
   },
   "requiredElk": {
@@ -43,10 +63,7 @@
     "crossings": 0,
     "bends": 2,
     "readingShare": 0.111,
-    "pinDistance": {
-      "mean": 0,
-      "max": 0
-    }
+    "pinDistance": { "mean": 0, "max": 0 }
   },
   "requiredDagre": {
     "status": "drawn",
@@ -56,9 +73,6 @@
     "crossings": 0,
     "bends": 2,
     "readingShare": 0.111,
-    "pinDistance": {
-      "mean": 0,
-      "max": 0
-    }
+    "pinDistance": { "mean": 0, "max": 0 }
   }
 }

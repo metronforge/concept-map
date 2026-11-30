@@ -1,9 +1,12 @@
 import { mkdirSync, writeFileSync } from "node:fs";
+import { format } from "prettier";
 import { layout } from "../../dist/layout/index.js";
 import { elkEngine } from "../../dist/layout/elk.js";
 import { dagreEngine } from "../../dist/layout/dagre.js";
 import { bookMaps, sketchSource } from "../comparison/maps.mjs";
 import { geometryMetrics } from "../comparison/metrics.mjs";
+import { sketchChoices } from "../../dist/layout/finish-sketch.js";
+import { guardSketchScores } from "./guard.mjs";
 
 const [
   destination = "docs/evidence/sketches/solver/elk/raw",
@@ -138,17 +141,22 @@ for (const { id, manual, note } of bookMaps()) {
       pinDistance: pins,
       sketchOrder: sketchOrder(source, manual, resolved),
     },
+    selection: sketchChoices.get(resolved),
     requiredElk: await requiredResult(manual, elkEngine),
     requiredDagre: await requiredResult(manual, dagreEngine),
   };
   writeFileSync(
     `${destination}/${id}.json`,
-    JSON.stringify(row, null, 2) + "\n",
+    await format(JSON.stringify(row), { parser: "json" }),
   );
   rows.push(row);
 }
 const summary = {
   maps: rows.length,
+  jointSelections: rows.filter((row) => row.selection.variant === "joint")
+    .length,
+  existingSelections: rows.filter((row) => row.selection.variant === "existing")
+    .length,
   boxes: rows.reduce((sum, row) => sum + row.boxes, 0),
   handHardDefects: rows.reduce((sum, row) => sum + row.hand.hardDefects, 0),
   handCrossings: rows.reduce((sum, row) => sum + row.hand.crossings, 0),
@@ -209,7 +217,8 @@ if (engineName === "elk") {
       throw new Error("Original-size ELK sketches have crossings");
   }
 }
+guardSketchScores(summary, engineName, widthEm);
 writeFileSync(
   `${destination}/summary.json`,
-  JSON.stringify(summary, null, 2) + "\n",
+  await format(JSON.stringify(summary), { parser: "json" }),
 );

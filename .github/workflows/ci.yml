@@ -25,6 +25,11 @@ jobs:
       - run: npm run verify
       - name: Check original-size ELK sketches
         run: node scripts/sketches/score.mjs "$RUNNER_TEMP/elk-sketches" elk
+      - name: Check narrow ELK and dagre sketches
+        run: |
+          node scripts/sketches/score.mjs "$RUNNER_TEMP/elk-sketches-narrow" elk 39
+          node scripts/sketches/score.mjs "$RUNNER_TEMP/dagre-sketches" dagre
+          node scripts/sketches/score.mjs "$RUNNER_TEMP/dagre-sketches-narrow" dagre 39
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:browser
       - uses: actions/upload-artifact@v4

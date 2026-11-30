@@ -1,0 +1,78 @@
+import type { SourceMap } from "../schema.js";
+import type { LayoutProblem } from "./problem.js";
+import type { LayoutResult } from "./types.js";
+import type { Measurer } from "./ports.js";
+import type { RecordSketchConflict } from "./relations/sketch-order.js";
+import { problemGraph } from "./build-problem.js";
+import { jointSketchPlacement } from "./relations/joint-placement.js";
+import { normalizeRelations } from "./relations/normalize.js";
+import { checkObjectiveCertificate } from "./relations/check-objective.js";
+import { routeJointSketch } from "./route/joint-route.js";
+import { routeBounds } from "./route/channel-layout.js";
+import { resolveJointSketch } from "./resolve-joint-sketch.js";
+import { safeJointSketch } from "./joint-safety.js";
+
+/** One optimum and one route, or the engine fallback. Keep the reserved drawing
+ * that passed both safety checks; resolving its routes again loses that reserve.
+ * The caller still compares it with the existing preferred-sketch drawing. */
+export function proposeJointSketch(
+  source: SourceMap,
+  problem: LayoutProblem,
+  original: LayoutResult,
+  measurer: Measurer,
+  widthEm?: number,
+  record?: RecordSketchConflict,
+) {
+  const graph = problemGraph(problem);
+  const draw = (result: LayoutResult) =>
+    resolveJointSketch(source, graph, result, measurer, widthEm);
+  const fallback = {
+    result: original,
+    resolved: draw(original),
+    placement: null,
+  };
+  const placement = jointSketchPlacement(problem, original, record);
+  if (!placement) return fallback;
+  const result = routeJointSketch(
+    graph,
+    original,
+    placement.nodes,
+    routeBounds(placement.nodes),
+    problem.constraints,
+  );
+  if (!result || !certifiedRoute(placement, result)) return fallback;
+  const resolved = draw(result);
+  const refinement = widthEm === undefined ? undefined : { measurer, widthEm };
+  return safeJointSketch(
+    source,
+    fallback.resolved,
+    resolved,
+    measurer,
+    refinement,
+  )
+    ? { result, resolved, placement }
+    : fallback;
+}
+
+/** Certify the routed boxes, rather than a placement saved before routing. */
+function certifiedRoute(
+  placement: NonNullable<ReturnType<typeof jointSketchPlacement>>,
+  result: LayoutResult,
+) {
+  const graph = normalizeRelations(placement.system);
+  const positions = [
+    0,
+    ...graph.variables.map((name, i) => {
+      const box = result.nodes[name.slice(2)];
+      return box
+        ? box[name.startsWith("x.") ? 0 : 1] * 64
+        : placement.positions[i + 1];
+    }),
+  ];
+  return checkObjectiveCertificate(
+    graph,
+    placement.terms,
+    positions,
+    placement.certificate,
+  );
+}

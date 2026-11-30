@@ -49,11 +49,53 @@ function preferences(problem: LayoutProblem, rank: 0 | 1, axis: 0 | 1) {
   ).relations;
 }
 
+/** A dropped rank preference must not collapse previously disjoint ranks.
+ * This restores geometric separation only; forward-arrow gaps remain separate.
+ */
+function rankSeparation(
+  relation: DifferenceRelation,
+  original: LayoutResult,
+  rank: 0 | 1,
+  pinned: Set<string>,
+): DifferenceRelation | null {
+  const prefix = `${rank === 0 ? "x" : "y"}.`;
+  if (
+    !relation.id.startsWith(`${prefix}sketch.`) ||
+    relation.kind !== "minimum"
+  )
+    return null;
+  let from = relation.from.slice(2),
+    to = relation.to.slice(2);
+  if (pinned.has(from) && pinned.has(to)) return null;
+  if (original.nodes[from][rank] > original.nodes[to][rank])
+    [from, to] = [to, from];
+  const a = original.nodes[from],
+    b = original.nodes[to];
+  if (a[rank] + a[rank + 2] > b[rank]) return null;
+  return {
+    id: `${prefix}separate.${from}:${to}`,
+    from: `${prefix}${from}`,
+    to: `${prefix}${to}`,
+    kind: "minimum",
+    gap: 0,
+    size: `${prefix}${from}`,
+  };
+}
+
 /** Replace opposite engine separation bounds; required bounds always survive. */
 function insertPreferences(
   system: RelationSystem,
   relations: DifferenceRelation[],
+  original: LayoutResult,
+  problem: LayoutProblem,
 ) {
+  const direction = problem.constraints.find((c) => c.kind === "direction");
+  const rank = direction?.direction === "right" ? 0 : 1;
+  const pinned = new Set(
+    problem.constraints.flatMap((c) =>
+      c.kind === "pin" && c.strength === "required" ? [c.node] : [],
+    ),
+  );
   const originals = new Map<string, DifferenceRelation | null>();
   for (const relation of relations) {
     const prefix = relation.id.slice(0, 2);
@@ -62,7 +104,12 @@ function insertPreferences(
     const reverse = system.relations.findIndex(
       (r) => r.id === `${prefix}separate.${to}:${from}`,
     );
-    originals.set(relation.id, reverse < 0 ? null : system.relations[reverse]);
+    originals.set(
+      relation.id,
+      reverse < 0
+        ? rankSeparation(relation, original, rank, pinned)
+        : system.relations[reverse],
+    );
     if (reverse < 0) system.relations.push(relation);
     else system.relations[reverse] = relation;
   }
@@ -81,10 +128,12 @@ export function jointSketchProblem(
   const direction = problem.constraints.find((c) => c.kind === "direction");
   const rank = direction?.direction === "right" ? 0 : 1;
   const system = jointSketchRelations(problem, original);
-  const originals = insertPreferences(system, [
-    ...preferences(problem, rank, 0),
-    ...preferences(problem, rank, 1),
-  ]);
+  const originals = insertPreferences(
+    system,
+    [...preferences(problem, rank, 0), ...preferences(problem, rank, 1)],
+    original,
+    problem,
+  );
   const dropped = restoreConflicts(system, originals, (relation, cycle) => {
     record?.(
       {

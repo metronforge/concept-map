@@ -1,6 +1,7 @@
 import type { LayoutGraph, LayoutPoint, LayoutResult } from "../types.js";
 import { channelInput } from "./channel-input.js";
 import { routeChannelLayout } from "./channel-layout.js";
+import { jointPorts } from "./joint-ports.js";
 
 /** Route a joint placement once, preserving exact engine boundary attachments.
  * The caller still checks raw and refined geometry before accepting it. */
@@ -10,10 +11,11 @@ export function routeJointSketch(
   nodes: LayoutResult["nodes"],
   viewBox: LayoutPoint,
 ): LayoutResult | null {
-  const input = channelInput(graph, original, nodes);
+  const ports = jointPorts(graph, original);
+  const input = channelInput(graph, ports, nodes);
   if (!input) return null;
   for (const edge of input.edges) {
-    const points = original.edges[edge.id].points;
+    const points = ports.edges[edge.id].points;
     for (const [terminal, point] of [
       [edge.from, points[0]],
       [edge.to, points.at(-1)!],
@@ -21,7 +23,7 @@ export function routeJointSketch(
       const before = original.nodes[terminal.id];
       const after = nodes[terminal.id];
       for (const axis of [0, 1]) {
-        // Do not use an error band: only an exact engine boundary qualifies.
+        // Inward engine roundoff was repaired before classifying the sides.
         // Keep translated external offsets and tangential positions intact.
         if (point[axis] === before[axis]) terminal.point[axis] = after[axis];
         else if (point[axis] === before[axis] + before[axis + 2])

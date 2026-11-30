@@ -22,6 +22,15 @@ it.each([
   ["1-1", elkEngine],
   ["1-2", dagreEngine],
   ["4-5", elkEngine],
+  ["2-2", dagreEngine],
+  ["2-3", dagreEngine],
+  ["2-5", dagreEngine],
+  ["2-6", dagreEngine],
+  ["3-2", dagreEngine],
+  ["3-3", dagreEngine],
+  ["2-5", elkEngine],
+  ["2-6", elkEngine],
+  ["4-6", elkEngine],
 ] as const)("reserves narrow raw labels for %s with %s", async (id, engine) => {
   const source = sketchSource(bookMaps().find((map) => map.id === id)!.manual);
   const problem = buildProblem(source, measure.measure);

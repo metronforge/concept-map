@@ -3,7 +3,14 @@ import type { channelInput } from "./channel-input.js";
 
 type Input = NonNullable<ReturnType<typeof channelInput>>;
 type Port = Input["edges"][number]["from"];
-type Slot = { port: Port; axis: number; target: number; distance: number };
+type Slot = {
+  port: Port;
+  axis: number;
+  target: number;
+  distance: number;
+  end: "from" | "to";
+  opposite: number;
+};
 
 function portGroups(input: Input, nodes: LayoutResult["nodes"]) {
   const groups = new Map<string, Slot[]>();
@@ -29,6 +36,8 @@ function portGroups(input: Input, nodes: LayoutResult["nodes"]) {
       group.push({
         port,
         axis,
+        end,
+        opposite: edge[other].point[axis],
         target: target[axis] + target[axis + 2] / 2,
         distance: Math.abs(
           target[1 - axis] +
@@ -43,9 +52,21 @@ function portGroups(input: Input, nodes: LayoutResult["nodes"]) {
   return groups.values();
 }
 
-/** For aligned targets, a farther route uses the outside attachment only when
- * all assigned slots lie strictly on that side of the target centre. Slots
- * spanning the centre and diagonal targets retain their engine order. */
+/** A centre slot can serve the nearer branch of a pure fan. Mixed traffic or
+ * opposite terminals across the centre retain their engine slot order. */
+function outsideDirection(group: Slot[], slots: number[], target: number) {
+  const direction = slots[0] >= target ? 1 : slots.at(-1)! <= target ? -1 : 0;
+  if (!slots.includes(target)) return direction;
+  return group.every(
+    (slot) =>
+      slot.end === group[0].end && (slot.opposite - target) * direction >= 0,
+  )
+    ? direction
+    : 0;
+}
+
+/** For aligned targets, a farther route uses the outside attachment. Centre
+ * slots need compatible pure fans; straddled slots and diagonal targets keep order. */
 function orderAlignedTargets(
   group: Slot[],
   slots: number[],
@@ -58,15 +79,13 @@ function orderAlignedTargets(
     const target = group[start].target;
     while (end < group.length && group[end].target === target) end++;
     if (target >= box[axis] && target <= box[axis] + box[axis + 2]) {
-      const direction =
-        slots[start] > target ? 1 : slots[end - 1] < target ? -1 : 0;
-      const tied = group
-        .slice(start, end)
-        .sort(
-          (a, b) =>
-            (a.distance - b.distance) * direction ||
-            a.port.point[axis] - b.port.point[axis],
-        );
+      const tied = group.slice(start, end);
+      const direction = outsideDirection(tied, slots.slice(start, end), target);
+      tied.sort(
+        (a, b) =>
+          (a.distance - b.distance) * direction ||
+          a.port.point[axis] - b.port.point[axis],
+      );
       group.splice(start, end - start, ...tied);
     }
     start = end;

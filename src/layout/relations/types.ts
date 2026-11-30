@@ -1,4 +1,4 @@
-/** Internal one-axis input. All measurements are in drawing units. */
+/** Internal coordinate bounds. All measurements are in drawing units. */
 export interface RelationSystem {
   variables: { id: string; size: number }[];
   /** Fixed coordinates must already lie on the 1/64 grid. */

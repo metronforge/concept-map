@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/metronforge/concept-map/compare/v0.4.1...v0.5.0) (2026-11-30)
+
+
+### Features
+
+* improve sketch order with checked joint placement ([f8a7510](https://github.com/metronforge/concept-map/commit/f8a75101d836eeddf26883fe1d8b2199305baa62))
+
 ## [0.4.1](https://github.com/metronforge/concept-map/compare/v0.4.0...v0.4.1) (2026-11-29)
 
 

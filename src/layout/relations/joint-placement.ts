@@ -1,0 +1,38 @@
+import type { LayoutProblem } from "../problem.js";
+import type { LayoutResult } from "../types.js";
+import { jointSketchProblem } from "./joint-preferences.js";
+import { jointSketchObjective } from "./joint-objective.js";
+import { optimiseJointSketch } from "./joint-optimise.js";
+import { normalizeRelations } from "./normalize.js";
+import type { RecordSketchConflict } from "./sketch-order.js";
+
+/** One certified placement of both box coordinates, before routing. */
+export function jointSketchPlacement(
+  problem: LayoutProblem,
+  original: LayoutResult,
+  record?: RecordSketchConflict,
+) {
+  const system = jointSketchProblem(problem, original, record);
+  if (!system) return null;
+  const graph = normalizeRelations(system);
+  const terms = jointSketchObjective(problem, graph, { pin: 1, arrow: 1 });
+  const optimum = optimiseJointSketch(
+    system,
+    terms,
+    Object.keys(original.nodes),
+  );
+  if (!optimum) return null;
+  const vertices = new Map(graph.variables.map((id, i) => [id, i + 1]));
+  const nodes = Object.fromEntries(
+    Object.entries(original.nodes).map(([id, box]) => [
+      id,
+      [
+        optimum.positions[vertices.get(`x.${id}`)!] / 64,
+        optimum.positions[vertices.get(`y.${id}`)!] / 64,
+        box[2],
+        box[3],
+      ] as LayoutResult["nodes"][string],
+    ]),
+  );
+  return { ...optimum, nodes, system, terms };
+}

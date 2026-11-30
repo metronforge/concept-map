@@ -20,6 +20,7 @@ import { atWidth } from "../../../src/layout/width.js";
 
 it.each([
   ["1-1", elkEngine],
+  ["2-4", elkEngine],
   ["1-2", dagreEngine],
   ["4-5", elkEngine],
   ["2-2", dagreEngine],

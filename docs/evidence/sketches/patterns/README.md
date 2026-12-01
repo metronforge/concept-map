@@ -1,0 +1,61 @@
+# Structural catalogue of joint drawing losses
+
+This is the first pass of the five-iteration pattern investigation. It adds
+structural evidence without changing placement, routing, selection or guards.
+
+[The catalogue](catalogue.md) includes all 92 map/engine/width combinations,
+including successful controls. Each loss or crossing increase links to one
+case report under `<engine>/<width>/<map>.md`. A case report contains endpoint
+degrees, return/free status, arrow labels, endpoint lane changes, original
+and joint boxes, shared channels, and crossing coordinates before and after
+spacing. Each run also has a `controls.json` with the catalogue fields for
+all 23 maps. [Candidate patterns](patterns.md) group those fields and state
+their limitations.
+
+Reproduce from the repository root, using the pinned engine versions:
+
+```sh
+npm run build
+node scripts/sketches/trace-patterns.mjs /tmp/sketch-patterns
+diff -r docs/evidence/sketches/patterns/elk /tmp/sketch-patterns/elk
+diff -r docs/evidence/sketches/patterns/dagre /tmp/sketch-patterns/dagre
+diff docs/evidence/sketches/patterns/catalogue.md /tmp/sketch-patterns/catalogue.md
+```
+
+Run scorers and `npm run verify` sequentially. The trace checks rejection
+stages against production proposals, and replays joint port preparation and
+routing with an equality assertion against the production joint route. The
+unspaced view uses the router's independent shortest paths before spacing.
+It is diagnostic geometry, not a proposed alternative drawing. Required
+placement and routing must succeed for every traced case; the script stops
+if a new refusal stage needs a different trace.
+
+Units and interpretation:
+
+- Coordinates and box movement use drawing units. Movement is top-left
+  Euclidean displacement from the natural engine start, before reservation;
+  it includes translation. The catalogue rounds its maximum to two decimals;
+  case reports retain exact boxes and route points.
+- Channel width is the full obstacle-to-obstacle gap across the shared run,
+  clipped to routing bounds, multiplied by 64. This is the available corridor,
+  not the half-corridor used to limit spacing or a rounded integer tick count.
+  Axis 0 is horizontal; axis 1 is vertical.
+- Return/free means a `free` constraint in the measured problem, including
+  inferred returns. Labels count nonempty arrow labels, zero or one per arrow.
+- Lane changes count arrows with different endpoint lane identifiers. They
+  do not yet count intermediate lanes traversed by a path.
+- Opposite demands are reversed low/high ordering constraints for two runs
+  in one shared channel. A crossing pair with those demands is explicitly
+  marked **join location unverified**. A later pass must locate and count
+  crossings at each join before calling them allowed. Other pairs are called
+  independent paths because the router searches them independently; they can
+  still share a source or target box.
+- Reserved crossing counts compare the engine fallback and routed joint
+  drawing used by proposal safety, before refinement. Unspaced/spaced counts
+  instead compare paths at the joint placement before label reservation.
+  Rejection text also lists refined safety failures when applicable. Final
+  losing measures compare with the completed existing preferred drawing.
+
+No pictures are needed: only diagnostic scripts and new evidence change.
+Remaining catalogue work is to verify join locations, count intermediate lane
+crossings, and narrow patterns to the local region causing each loss.

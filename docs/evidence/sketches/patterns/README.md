@@ -1,6 +1,6 @@
 # Structural catalogue of joint drawing losses
 
-This catalogue starts the five-iteration pattern investigation. It adds
+This catalogue records the completed five-iteration pattern investigation. It adds
 structural evidence without changing placement, routing, selection or guards.
 The [join-location follow-up](joins/README.md) checks the six spacing-only
 routing rejections and all three selected opposite-demand controls. The
@@ -8,6 +8,9 @@ routing rejections and all three selected opposite-demand controls. The
 spacing-increased route rejections. The [independent-path audit](independent/README.md)
 covers the final eight route rejections. The [lane audit](lanes/README.md)
 counts intermediate lane traversal across all 92 cases and selected controls.
+The [final comparison](comparison/README.md) covers all 31 later losses and
+31 selected certified controls. The [recommendation](recommendation.md)
+collects the findings, limitations and next work.
 
 [The catalogue](catalogue.md) includes all 92 map/engine/width combinations,
 including successful controls. Each loss or crossing increase links to one
@@ -66,6 +69,7 @@ Units and interpretation:
   losing measures compare with the completed existing preferred drawing.
 
 No pictures are needed: only diagnostic scripts and new evidence change.
-Remaining catalogue work is to narrow the local independent-path patterns and
-later comparison losses into a final recommendation. The follow-up reports
-are separate so the original trace remains reproducible unchanged.
+The bounded investigation is complete; the wider quality goal remains open.
+The follow-up reports are separate so the original trace remains reproducible
+unchanged. Reproduce final comparison values with the scorer commands in
+its README; the other follow-ups retain their own diagnostic commands.

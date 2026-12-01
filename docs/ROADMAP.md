@@ -40,6 +40,14 @@ automatic layout, engine choice, custom element, examples in three domains
   initial / final / choice pseudostates; composite states laid out inside
   their parent.
 
+## Colour (next)
+
+- Perceptual colour roles: neutral base, muted layers, one accent for the
+  current step (ADR 0030).
+- `./color` entry point: a palette generator for light and dark themes and
+  `checkColors()` for contrast and colour-vision distinguishability.
+- Lane labels in the text colour with a layer swatch.
+
 ## Later
 
 - Stage B debt that remains (ARCHITECTURE §7, DEBT.md).

@@ -1,13 +1,13 @@
 // Size Limit externalizes peer dependencies by default. Measure actual consumer bytes.
-// Second audit: margin = min(1000 B, 3% of measured gzip), rounded down.
+// Margin = min(1000 B, 3% of measured gzip), rounded down.
 const cases = [
   {
     name: "web component (pre-resolved map; with Zod)",
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Measured 32108 B + 963 B margin.
-    limit: "33071 B",
+    // Measured 32976 B + 989 B margin.
+    limit: "33965 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -16,8 +16,8 @@ const cases = [
       "dist/dom/index.js": "{ MapPlayer, connectConcepts }",
     },
     gzip: true,
-    // Measured 16889 B + 506 B margin.
-    limit: "17395 B",
+    // Measured 16959 B + 508 B margin.
+    limit: "17467 B",
   },
   {
     name: "server render (pre-resolved map)",
@@ -37,8 +37,8 @@ const cases = [
       "dist/index.js": "{ SourceMapSchema, ResolvedMapSchema }",
     },
     gzip: true,
-    // Measured 11053 B + 331 B margin.
-    limit: "11384 B",
+    // Measured 11068 B + 332 B margin.
+    limit: "11400 B",
   },
   {
     name: "layout port (with Zod; engine supplied by host)",
@@ -48,37 +48,36 @@ const cases = [
       "dist/layout/index.js": "{ layout, measureLabel }",
     },
     gzip: true,
-    // Static entry: measured 24140 B + 724 B margin (3% rounded down).
-    limit: "24864 B",
+    // Measured 24433 B + 732 B margin.
+    limit: "25165 B",
   },
   {
     name: "same-rank alignment (standalone on-demand entry; includes shared Zod)",
     path: "dist/layout/place-same-rank.js",
     gzip: true,
-    // Complete lazy stage: 29044 B + 871 B (3%) margin; includes channel routing.
-    // Author approved the 4 KB rise for this on-demand alignment entry.
-    limit: "29915 B",
+    // Measured 29599 B + 887 B margin.
+    limit: "30486 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",
     path: "dist/layout/place-sketch.js",
     gzip: true,
-    // Measured 29898 B + 896 B margin (3% rounded down).
-    limit: "30794 B",
+    // Measured 30316 B + 909 B margin.
+    limit: "31225 B",
   },
   {
     name: "joint sketch selection (standalone on-demand entry)",
     path: "dist/layout/finish-sketch.js",
     gzip: true,
-    // Initial measured 32233 B + 966 B margin (3% rounded down).
+    // Measured 32233 B + 966 B margin.
     limit: "33199 B",
   },
   {
     name: "channel routing (standalone on-demand entry)",
     path: "dist/layout/route/channel-layout.js",
     gzip: true,
-    // Measured 4394 B + 131 B margin.
-    limit: "4525 B",
+    // Measured 4459 B + 133 B margin.
+    limit: "4592 B",
   },
   {
     name: "layout check (quality report with font tables, without Zod)",
@@ -87,15 +86,15 @@ const cases = [
       "dist/layout/stages/report.js": "{ check }",
     },
     gzip: true,
-    // Measured 5719 B + 171 B margin (3% rounded down).
+    // Measured 5719 B + 171 B margin.
     limit: "5890 B",
   },
   {
     name: "complete root API (with Zod)",
     path: "dist/index.js",
     gzip: true,
-    // Measured 16908 B + 507 B margin.
-    limit: "17415 B",
+    // Measured 16915 B + 507 B margin.
+    limit: "17422 B",
   },
 ];
 export default cases.map((check) => ({

@@ -34,10 +34,10 @@ than passing through each other; the crossing checker excludes that contact.
 
 These findings explain six of the 30 route rejections (three distinct maps),
 but provide no rule for removing a forbidden channel crossing. No routing
-change follows from this subset. Next, locate the crossings in the other 16
-spacing-increased routing rejections, which also cross before spacing. Count
-intermediate lane traversal separately; endpoint lane changes are still only
-a proxy in the original catalogue.
+change follows from this subset. The [remaining-crossing audit](../crossings/README.md) now locates the
+intersections in the other 16 spacing-increased routing rejections, which
+also cross before spacing. Intermediate lane traversal remains uncounted;
+endpoint lane changes are still only a proxy in the original catalogue.
 
 ## Reports and reproduction
 

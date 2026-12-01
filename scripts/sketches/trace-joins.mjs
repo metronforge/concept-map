@@ -13,9 +13,11 @@ import { bookMaps, sketchSource } from "../comparison/maps.mjs";
 import { patternRoutes } from "./pattern-routes.mjs";
 import { crossingJoins } from "./pattern-joins.mjs";
 import { orderChannels } from "../../dist/layout/route/channel-order.js";
+import { crossingAudit } from "./pattern-crossing-audit.mjs";
 
-const [destination = "/tmp/sketch-joins"] = process.argv.slice(2);
-const cases = [
+const [destination = "/tmp/sketch-joins", scope] = process.argv.slice(2);
+assert.ok(scope === undefined || scope === "remaining");
+const initialCases = [
   ["elk", undefined, "3-3"],
   ["elk", 39, "3-3"],
   ["dagre", undefined, "1-3"],
@@ -26,6 +28,27 @@ const cases = [
   ["dagre", 39, "1-2"],
   ["dagre", 39, "2-6"],
 ];
+const cases =
+  scope === "remaining"
+    ? ["elk", "dagre"].flatMap((name) =>
+        [undefined, 39].flatMap((widthEm) =>
+          JSON.parse(
+            readFileSync(
+              `docs/evidence/sketches/patterns/${name}/${widthEm ?? "natural"}/controls.json`,
+              "utf8",
+            ),
+          )
+            .filter(
+              (r) =>
+                r.reason === "route rejected" &&
+                r.beforeSpacing > 0 &&
+                r.afterSpacing > r.beforeSpacing,
+            )
+            .map((r) => [name, widthEm, r.id]),
+        ),
+      )
+    : initialCases;
+assert.equal(cases.length, scope === "remaining" ? 16 : 9);
 const totals = [];
 for (const [name, widthEm, id] of cases) {
   const width = widthEm ?? "natural";
@@ -124,6 +147,16 @@ for (const [name, widthEm, id] of cases) {
     unresolved: located.filter((p) => !p.witnesses.length).length,
     maximumPerPairJoin: Math.max(0, ...counts.values()),
   };
+  if (scope === "remaining") {
+    const audit = crossingAudit(row, trace, result, pairs);
+    totals.push(audit.summary);
+    const directory = `${destination}/${name}/${width}`;
+    mkdirSync(directory, { recursive: true });
+    const text = await format(audit.report, { parser: "markdown" });
+    assert.ok(text.split("\n").length <= 500);
+    writeFileSync(`${directory}/${id}.md`, text);
+    continue;
+  }
   totals.push(row);
   const directory = `${destination}/${name}/${width}`;
   mkdirSync(directory, { recursive: true });

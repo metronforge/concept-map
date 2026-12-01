@@ -1,0 +1,90 @@
+[
+  {
+    "engine": "elk",
+    "width": "natural",
+    "id": "3-1",
+    "before": 2,
+    "after": 2,
+    "retained": 2,
+    "newOppositeJoin": 0,
+    "unresolvedNew": 0,
+    "maximumPerPairJoin": 0
+  },
+  {
+    "engine": "elk",
+    "width": "natural",
+    "id": "4-2",
+    "before": 2,
+    "after": 2,
+    "retained": 2,
+    "newOppositeJoin": 0,
+    "unresolvedNew": 0,
+    "maximumPerPairJoin": 0
+  },
+  {
+    "engine": "elk",
+    "width": 39,
+    "id": "3-1",
+    "before": 2,
+    "after": 2,
+    "retained": 2,
+    "newOppositeJoin": 0,
+    "unresolvedNew": 0,
+    "maximumPerPairJoin": 0
+  },
+  {
+    "engine": "elk",
+    "width": 39,
+    "id": "4-2",
+    "before": 2,
+    "after": 2,
+    "retained": 2,
+    "newOppositeJoin": 0,
+    "unresolvedNew": 0,
+    "maximumPerPairJoin": 0
+  },
+  {
+    "engine": "dagre",
+    "width": "natural",
+    "id": "3-1",
+    "before": 2,
+    "after": 2,
+    "retained": 2,
+    "newOppositeJoin": 0,
+    "unresolvedNew": 0,
+    "maximumPerPairJoin": 0
+  },
+  {
+    "engine": "dagre",
+    "width": "natural",
+    "id": "5-2",
+    "before": 1,
+    "after": 1,
+    "retained": 1,
+    "newOppositeJoin": 0,
+    "unresolvedNew": 0,
+    "maximumPerPairJoin": 0
+  },
+  {
+    "engine": "dagre",
+    "width": 39,
+    "id": "3-1",
+    "before": 2,
+    "after": 2,
+    "retained": 2,
+    "newOppositeJoin": 0,
+    "unresolvedNew": 0,
+    "maximumPerPairJoin": 0
+  },
+  {
+    "engine": "dagre",
+    "width": 39,
+    "id": "5-2",
+    "before": 1,
+    "after": 1,
+    "retained": 1,
+    "newOppositeJoin": 0,
+    "unresolvedNew": 0,
+    "maximumPerPairJoin": 0
+  }
+]

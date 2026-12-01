@@ -176,3 +176,10 @@ The [contradiction reports](contradictions/README.md) list every dropped order
 pair and rank-group relation by map for both engines at original size, with
 the checked cycles and the affected pins reported through `onUnsupportedHints`.
 They include reproduction commands and a summary of the counts.
+
+## Why a joint drawing is not selected
+
+[The selection trace](selection/README.md) records every retained existing
+book drawing at both widths with both engines. It separates placement,
+routing and safety rejections from losses in the final guarded comparison,
+and lists the checks or measures that decide each case.

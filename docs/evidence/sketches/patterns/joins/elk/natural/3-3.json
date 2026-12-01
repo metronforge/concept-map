@@ -1,0 +1,120 @@
+{
+  "engine": "elk",
+  "width": "natural",
+  "id": "3-3",
+  "selected": false,
+  "before": 0,
+  "after": 1,
+  "locatedAtOppositeJoin": 1,
+  "unresolved": 0,
+  "maximumPerPairJoin": 1,
+  "opposedChannels": [
+    {
+      "index": 0,
+      "axis": 0,
+      "coordinate": 733.203125,
+      "rules": [
+        {
+          "before": "releaseAll",
+          "after": "releaseOne",
+          "end": "low",
+          "at": 131.66666666666669
+        },
+        {
+          "before": "releaseOne",
+          "after": "releaseAll",
+          "end": "high",
+          "at": 192
+        }
+      ],
+      "runs": [
+        {
+          "edge": "releaseOne",
+          "segment": 3,
+          "spacedCoordinate": 735.203125,
+          "terminal": false
+        },
+        {
+          "edge": "releaseAll",
+          "segment": 1,
+          "spacedCoordinate": 731.203125,
+          "terminal": false
+        }
+      ]
+    }
+  ],
+  "paths": [
+    {
+      "edge": "releaseOne",
+      "unspaced": [
+        [286, 665.203125],
+        [286, 594.90625],
+        [192, 594.90625],
+        [192, 733.203125],
+        [74.33333333333334, 733.203125],
+        [74.33333333333334, 701.203125]
+      ],
+      "spaced": [
+        [286, 665.203125],
+        [286, 594.90625],
+        [192, 594.90625],
+        [192, 735.203125],
+        [74.33333333333334, 735.203125],
+        [74.33333333333334, 701.203125]
+      ]
+    },
+    {
+      "edge": "releaseAll",
+      "unspaced": [
+        [467, 765.203125],
+        [467, 733.203125],
+        [131.66666666666669, 733.203125],
+        [131.66666666666669, 701.203125]
+      ],
+      "spaced": [
+        [467, 765.203125],
+        [467, 731.203125],
+        [131.66666666666669, 731.203125],
+        [131.66666666666669, 701.203125]
+      ]
+    }
+  ],
+  "pairs": [
+    {
+      "edges": ["releaseOne", "releaseAll"],
+      "before": [],
+      "crossings": [
+        {
+          "point": [192, 731.203125],
+          "witnesses": [
+            {
+              "channel": 0,
+              "axis": 0,
+              "coordinate": 733.203125,
+              "overlap": [131.66666666666669, 192],
+              "join": "high",
+              "originalJoin": 192,
+              "demand": ["releaseOne", "releaseAll"],
+              "track": {
+                "edge": "releaseAll",
+                "segment": 1,
+                "points": [
+                  [467, 731.203125],
+                  [131.66666666666669, 731.203125]
+                ]
+              },
+              "branch": {
+                "edge": "releaseOne",
+                "segment": 2,
+                "points": [
+                  [192, 594.90625],
+                  [192, 735.203125]
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "engine": "dagre",
+  "width": 39,
+  "id": "1-2",
+  "selected": true,
+  "before": 0,
+  "after": 0,
+  "locatedAtOppositeJoin": 0,
+  "unresolved": 0,
+  "maximumPerPairJoin": 0,
+  "opposedChannels": [
+    {
+      "index": 1,
+      "axis": 1,
+      "coordinate": 132,
+      "rules": [
+        { "before": "contextB", "after": "contextA", "end": "low", "at": 142 },
+        { "before": "contextA", "after": "contextB", "end": "high", "at": 242 }
+      ],
+      "runs": [
+        {
+          "edge": "contextA",
+          "segment": 1,
+          "spacedCoordinate": 134,
+          "terminal": false
+        },
+        {
+          "edge": "contextB",
+          "segment": 1,
+          "spacedCoordinate": 130,
+          "terminal": false
+        }
+      ]
+    }
+  ],
+  "paths": [
+    {
+      "edge": "contextA",
+      "unspaced": [
+        [140, 142],
+        [132, 142],
+        [132, 242],
+        [122, 242]
+      ],
+      "spaced": [
+        [140, 142],
+        [134, 142],
+        [134, 242],
+        [122, 242]
+      ]
+    },
+    {
+      "edge": "contextB",
+      "unspaced": [
+        [124, 142],
+        [132, 142],
+        [132, 242],
+        [194, 242]
+      ],
+      "spaced": [
+        [124, 142],
+        [130, 142],
+        [130, 242],
+        [194, 242]
+      ]
+    }
+  ],
+  "pairs": []
+}

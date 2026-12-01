@@ -1,7 +1,9 @@
 # Structural catalogue of joint drawing losses
 
-This is the first pass of the five-iteration pattern investigation. It adds
+This catalogue starts the five-iteration pattern investigation. It adds
 structural evidence without changing placement, routing, selection or guards.
+The [join-location follow-up](joins/README.md) checks the six spacing-only
+routing rejections and all three selected opposite-demand controls.
 
 [The catalogue](catalogue.md) includes all 92 map/engine/width combinations,
 including successful controls. Each loss or crossing increase links to one
@@ -46,8 +48,9 @@ Units and interpretation:
   do not yet count intermediate lanes traversed by a path.
 - Opposite demands are reversed low/high ordering constraints for two runs
   in one shared channel. A crossing pair with those demands is explicitly
-  marked **join location unverified**. A later pass must locate and count
-  crossings at each join before calling them allowed. Other pairs are called
+  marked **join location unverified** in the original reports. The follow-up
+  verifies nine cases; the remaining cases still need crossings located and
+  counted at each join before calling them allowed. Other pairs are called
   independent paths because the router searches them independently; they can
   still share a source or target box.
 - Reserved crossing counts compare the engine fallback and routed joint
@@ -57,5 +60,7 @@ Units and interpretation:
   losing measures compare with the completed existing preferred drawing.
 
 No pictures are needed: only diagnostic scripts and new evidence change.
-Remaining catalogue work is to verify join locations, count intermediate lane
-crossings, and narrow patterns to the local region causing each loss.
+Remaining catalogue work is to verify the other join locations, count
+intermediate lane crossings, and narrow patterns to the local region causing
+each loss. The new join reports are separate so the original trace remains
+reproducible unchanged.

@@ -35,6 +35,9 @@ branch and keeps `progress.md`.
 Each run exports `CONCEPT_MAP_TEST_PORT` for Playwright and its Vite preview
 server. It tries `4324 + issue % 500`, then increments until a port is free.
 Outside the loop, browser tests use port `4324` unless you set the variable.
+Before each push, the loop uses `lsof` to find and stop TCP listeners on its
+selected test port, then waits up to five seconds for the port to be free.
+Listeners on other ports keep running.
 
 Only tasks with a measurable goal fit a loop. Each issue for a loop names the
 goal, the commands that measure it, and the decisions that stay with the

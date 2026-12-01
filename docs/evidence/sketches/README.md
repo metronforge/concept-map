@@ -183,3 +183,8 @@ They include reproduction commands and a summary of the counts.
 book drawing at both widths with both engines. It separates placement,
 routing and safety rejections from losses in the final guarded comparison,
 and lists the checks or measures that decide each case.
+
+The [acceptance automaton](automaton/README.md) names the ordered guards and
+accounts for all 92 outcomes, including selected joint drawings. It separates
+crossing losses at proposal safety from crossing losses in final comparison,
+and records the unobserved rejection paths before certificate mapping.

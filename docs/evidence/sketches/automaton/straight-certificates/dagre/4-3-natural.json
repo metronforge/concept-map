@@ -1,0 +1,58 @@
+{
+  "id": "4-3",
+  "engine": "dagre",
+  "width": "natural",
+  "terminal": "bend limit",
+  "verdict": "not expressible",
+  "equalities": [
+    {
+      "id": "straight.select",
+      "from": "x.selected",
+      "to": "x.groups",
+      "kind": "equal",
+      "gap": 2
+    },
+    {
+      "id": "straight.hooks",
+      "from": "x.parallel",
+      "to": "x.hooks",
+      "kind": "equal",
+      "gap": -11.5
+    },
+    {
+      "id": "straight.dispatch",
+      "from": "x.shards",
+      "to": "x.dispatch",
+      "kind": "equal",
+      "gap": 8.5
+    },
+    {
+      "id": "straight.run",
+      "from": "x.compatible",
+      "to": "x.tests",
+      "kind": "equal",
+      "gap": 37.5
+    },
+    {
+      "id": "straight.next",
+      "from": "x.tests",
+      "to": "x.next",
+      "kind": "equal",
+      "gap": -1
+    }
+  ],
+  "unsupported": [
+    {
+      "id": "reuse",
+      "reason": "port difference outside the solver grid",
+      "offset": 18.17406749555954
+    }
+  ],
+  "certificateChecked": true,
+  "status": "determined",
+  "cycle": null,
+  "existingBends": 10,
+  "routed": null,
+  "proofStatus": "not expressible",
+  "reason": "Fixed-port alignment does not fix router sides, slots, obstacles or the total bend budget. Infeasibility concerns this chosen arrow set only; preferred pins remain objective terms."
+}

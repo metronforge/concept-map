@@ -122,8 +122,7 @@ objective, not every possible reformulation or future lexicographic bound.
 Production layout, downloads and run time are unchanged; this research adds
 no routing shortcut and produces no drawing change.
 
-The straight-arrow equality mapping remains unmeasured. Complete that
-mapping before assessing whether the hypothesis fails for most transitions
-or whether any proven guard can move into the solver. The order cycles
-still explain dropped relations; their failed stronger rejection rule and
-this objective mismatch do not settle the remaining hypothesis.
+The [straight-arrow equality mapping](../straight-certificates/README.md)
+is now complete. It also fails to certify the existing acceptance guard.
+The [combined conclusions](../README.md#certificate-conclusions-and-stopping-decision)
+record the research stop condition; no solver guard is moved.

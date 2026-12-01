@@ -98,9 +98,10 @@ requires preserving the existing baseline and the earlier safety precedence;
 this report does not implement or certify that change.
 
 The contradiction-rejection edge remains unobserved in this corpus: all
-92 placements survive recovery. Dual-bound no-improvement and straight-arrow
-equality mappings remain unmeasured. Crossings still require routed checks.
-One stronger order decision rule failing does not establish failure of most
-proposed transitions, so continue the remaining research before deciding
-whether any guard can move. Layout, public contracts, downloads and run time
-of production layout are unchanged; no drawing changes or screenshots result.
+92 placements survive recovery. The subsequent [dual-bound mapping](../dual-certificates/README.md)
+and [straight-arrow mapping](../straight-certificates/README.md) are now
+complete. The [combined conclusions](../README.md#certificate-conclusions-and-stopping-decision)
+record why their proposed acceptance implications also fail and why research
+stops before moving guards. Crossings still require routed checks. Layout,
+public contracts, downloads and production execution paths are unchanged;
+no drawing changes or screenshots result.

@@ -151,8 +151,38 @@ predicate agrees numerically on 52 comparison outcomes and disagrees on 10;
 of the five no-improvement terminals. None of these objective bounds proves
 no improvement in the acceptance measures, so no routing shortcut is justified.
 
-Next, test the straight-arrow equality mapping against all 92 outcomes,
-recording agrees, disagrees or not expressible with reasons. An equality
-must be checked against the router's actual ports and bend count before it
-can stand for the natural-size ceiling. The present catalogue establishes
-no such claim and does not authorize moving a guard into the solver.
+The [straight-arrow equality mapping](straight-certificates/README.md) now
+covers all 92 outcomes. All 31 infeasibility cycles and 61 feasible solutions
+check. The numerical ceiling predicate agrees on seven cases, disagrees on
+two, and is not expressible on 83. A feasible fixed-port alignment can still
+route with bent arrows; preserving all selected straight arrows can still
+increase total bends. An infeasible chosen set can belong to an accepted
+joint drawing. No bend-budget guard can move on this evidence.
+
+## Certificate conclusions and stopping decision
+
+| Outcome             | Certified now                                                                                                              | Acceptance still checked from the drawing       |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Order contradiction | Existing independently checked positive cycle; zero terminal cases after recovery                                          | No new guard needed                             |
+| Order regression    | Dropped cycles explain all seven terminal losses, but presence of drops gives 39 false positives in the comparison mapping | Net within-rank and rank counts                 |
+| No improvement      | All 92 weighted-objective primal/dual certificates check; none proves the acceptance measures cannot improve               | Translated distance, bends and guarded gains    |
+| Bend ceiling        | All 92 chosen equality systems have checked feasibility or cycle certificates; none certifies the total bend budget        | Natural-size total routed bends                 |
+| Crossing regression | No linear certificate proposed                                                                                             | Safety crossings and final comparison crossings |
+
+The tested implication fails for three of the four outcomes proposed for
+solver certification: dropped orders do not imply net order regression,
+the current objective bound does not imply no improvement, and a fixed set
+of straight-arrow equalities does not encode a total bend budget. Crossings
+were explicitly left outside the solver from the start. This satisfies the
+task's research stop condition; do not proceed to moving acceptance guards.
+This conclusion concerns these tested objects, not every possible future
+formulation or computing net order counts directly from solver coordinates.
+
+The author must choose a follow-up direction: reformulate the objective and
+bend model to match the existing acceptance rules, or narrow the work to
+certificates explaining solver decisions while retaining drawing checks.
+Production joint selections, within-rank order, rank order and bends stay
+unchanged. No routing is skipped, no product execution path changes, and
+there is no claimed run-time gain. The targeted natural ELK scorer's 24 JSON
+reports are identical before and after this research; no screenshots are
+needed because no drawing changed.

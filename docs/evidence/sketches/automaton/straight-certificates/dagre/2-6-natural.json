@@ -1,0 +1,70 @@
+{
+  "id": "2-6",
+  "engine": "dagre",
+  "width": "natural",
+  "terminal": "crossing regression",
+  "verdict": "not expressible",
+  "equalities": [
+    {
+      "id": "straight.enable",
+      "from": "x.call",
+      "to": "x.barrier",
+      "kind": "equal",
+      "gap": -14
+    },
+    {
+      "id": "straight.commit",
+      "from": "x.request",
+      "to": "x.commit",
+      "kind": "equal",
+      "gap": -5
+    },
+    {
+      "id": "straight.content",
+      "from": "x.load",
+      "to": "x.app",
+      "kind": "equal",
+      "gap": -32
+    },
+    {
+      "id": "straight.accept",
+      "from": "x.predicate",
+      "to": "x.accepted",
+      "kind": "equal",
+      "gap": -11.5
+    },
+    {
+      "id": "straight.ignores",
+      "from": "x.barrier",
+      "to": "x.iframe",
+      "kind": "equal",
+      "gap": 1
+    },
+    {
+      "id": "straight.listens",
+      "from": "x.subscribe",
+      "to": "x.predicate",
+      "kind": "equal",
+      "gap": 19
+    }
+  ],
+  "unsupported": [
+    {
+      "id": "request",
+      "reason": "port difference outside the solver grid",
+      "offset": -28.678223801065712
+    },
+    {
+      "id": "load",
+      "reason": "port difference outside the solver grid",
+      "offset": 51.14209591474244
+    }
+  ],
+  "certificateChecked": true,
+  "status": "determined",
+  "cycle": null,
+  "existingBends": 12,
+  "routed": { "bends": 16, "preservedStraight": 6, "bentArrows": [] },
+  "proofStatus": "not expressible",
+  "reason": "Fixed-port alignment does not fix router sides, slots, obstacles or the total bend budget. Infeasibility concerns this chosen arrow set only; preferred pins remain objective terms."
+}

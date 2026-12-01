@@ -1,0 +1,88 @@
+{
+  "id": "2-1",
+  "engine": "dagre",
+  "width": 39,
+  "terminal": "joint selected",
+  "verdict": "not expressible",
+  "equalities": [
+    {
+      "id": "straight.call_resolve",
+      "from": "x.call",
+      "to": "x.resolve",
+      "kind": "equal",
+      "gap": -32.5
+    },
+    {
+      "id": "straight.visible_enabled",
+      "from": "x.visible",
+      "to": "x.enabled",
+      "kind": "equal",
+      "gap": -1.5
+    },
+    {
+      "id": "straight.scroll_hit",
+      "from": "x.scroll",
+      "to": "x.hit",
+      "kind": "equal",
+      "gap": -24
+    },
+    {
+      "id": "straight.click_mouse",
+      "from": "x.click",
+      "to": "x.mouse",
+      "kind": "equal",
+      "gap": -73.5
+    },
+    {
+      "id": "straight.enabled_inert",
+      "from": "x.enabled",
+      "to": "x.inert",
+      "kind": "equal",
+      "gap": -1.5
+    },
+    {
+      "id": "straight.inert_scroll",
+      "from": "x.inert",
+      "to": "x.scroll",
+      "kind": "equal",
+      "gap": -4
+    }
+  ],
+  "unsupported": [],
+  "certificateChecked": true,
+  "status": "contradictory",
+  "cycle": {
+    "sum": 126,
+    "sources": [
+      {
+        "kind": "relation",
+        "id": "x.sketch.scroll:hit",
+        "reverse": false,
+        "constraint": {
+          "id": "x.sketch.scroll:hit",
+          "from": "x.scroll",
+          "to": "x.hit",
+          "kind": "minimum",
+          "gap": 16,
+          "size": "x.scroll"
+        }
+      },
+      {
+        "kind": "relation",
+        "id": "straight.scroll_hit",
+        "reverse": true,
+        "constraint": {
+          "id": "straight.scroll_hit",
+          "from": "x.scroll",
+          "to": "x.hit",
+          "kind": "equal",
+          "gap": -24
+        }
+      }
+    ]
+  },
+  "existingBends": 9,
+  "routed": null,
+  "proofStatus": "not expressible",
+  "reason": "Fixed-port alignment does not fix router sides, slots, obstacles or the total bend budget. Infeasibility concerns this chosen arrow set only; preferred pins remain objective terms."
+}

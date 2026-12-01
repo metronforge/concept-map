@@ -1,0 +1,93 @@
+{
+  "id": "5-1",
+  "engine": "dagre",
+  "width": "natural",
+  "terminal": "bend limit",
+  "verdict": "agrees",
+  "equalities": [
+    {
+      "id": "straight.deadline",
+      "from": "x.intervals",
+      "to": "x.stop",
+      "kind": "equal",
+      "gap": 24
+    },
+    {
+      "id": "straight.record",
+      "from": "x.soft",
+      "to": "x.failed",
+      "kind": "equal",
+      "gap": -15.5
+    },
+    {
+      "id": "straight.injected",
+      "from": "x.resolve",
+      "to": "x.check",
+      "kind": "equal",
+      "gap": -8.5
+    },
+    {
+      "id": "straight.locatorRetry",
+      "from": "x.check",
+      "to": "x.resolve",
+      "kind": "equal",
+      "gap": 8.5
+    },
+    {
+      "id": "straight.match",
+      "from": "x.check",
+      "to": "x.ready",
+      "kind": "equal",
+      "gap": 13
+    }
+  ],
+  "unsupported": [],
+  "certificateChecked": true,
+  "status": "contradictory",
+  "cycle": {
+    "sum": 138.5,
+    "sources": [
+      {
+        "kind": "relation",
+        "id": "straight.injected",
+        "reverse": true,
+        "constraint": {
+          "id": "straight.injected",
+          "from": "x.resolve",
+          "to": "x.check",
+          "kind": "equal",
+          "gap": -8.5
+        }
+      },
+      {
+        "kind": "relation",
+        "id": "x.sketch.resolve:ready",
+        "reverse": false,
+        "constraint": {
+          "id": "x.sketch.resolve:ready",
+          "from": "x.resolve",
+          "to": "x.ready",
+          "kind": "minimum",
+          "gap": 16,
+          "size": "x.resolve"
+        }
+      },
+      {
+        "kind": "relation",
+        "id": "straight.match",
+        "reverse": true,
+        "constraint": {
+          "id": "straight.match",
+          "from": "x.check",
+          "to": "x.ready",
+          "kind": "equal",
+          "gap": 13
+        }
+      }
+    ]
+  },
+  "existingBends": 4,
+  "routed": null,
+  "proofStatus": "not expressible",
+  "reason": "Fixed-port alignment does not fix router sides, slots, obstacles or the total bend budget. Infeasibility concerns this chosen arrow set only; preferred pins remain objective terms."
+}

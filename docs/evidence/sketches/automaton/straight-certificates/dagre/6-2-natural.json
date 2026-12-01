@@ -1,0 +1,37 @@
+{
+  "id": "6-2",
+  "engine": "dagre",
+  "width": "natural",
+  "terminal": "order regression",
+  "verdict": "not expressible",
+  "equalities": [
+    {
+      "id": "straight.merge",
+      "from": "x.merge",
+      "to": "x.generate",
+      "kind": "equal",
+      "gap": -11.5
+    },
+    {
+      "id": "straight.calls",
+      "from": "x.generate",
+      "to": "x.calls",
+      "kind": "equal",
+      "gap": 3
+    }
+  ],
+  "unsupported": [
+    {
+      "id": "fill",
+      "reason": "port difference outside the solver grid",
+      "offset": -21.83570159857905
+    }
+  ],
+  "certificateChecked": true,
+  "status": "determined",
+  "cycle": null,
+  "existingBends": 2,
+  "routed": { "bends": 6, "preservedStraight": 2, "bentArrows": [] },
+  "proofStatus": "not expressible",
+  "reason": "Fixed-port alignment does not fix router sides, slots, obstacles or the total bend budget. Infeasibility concerns this chosen arrow set only; preferred pins remain objective terms."
+}

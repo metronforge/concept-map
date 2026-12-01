@@ -16,7 +16,7 @@ import { orderChannels } from "../../dist/layout/route/channel-order.js";
 import { crossingAudit } from "./pattern-crossing-audit.mjs";
 
 const [destination = "/tmp/sketch-joins", scope] = process.argv.slice(2);
-assert.ok(scope === undefined || scope === "remaining");
+assert.ok([undefined, "remaining", "independent"].includes(scope));
 const initialCases = [
   ["elk", undefined, "3-3"],
   ["elk", 39, "3-3"],
@@ -29,7 +29,7 @@ const initialCases = [
   ["dagre", 39, "2-6"],
 ];
 const cases =
-  scope === "remaining"
+  scope !== undefined
     ? ["elk", "dagre"].flatMap((name) =>
         [undefined, 39].flatMap((widthEm) =>
           JSON.parse(
@@ -41,14 +41,18 @@ const cases =
             .filter(
               (r) =>
                 r.reason === "route rejected" &&
-                r.beforeSpacing > 0 &&
-                r.afterSpacing > r.beforeSpacing,
+                (scope === "remaining"
+                  ? r.beforeSpacing > 0 && r.afterSpacing > r.beforeSpacing
+                  : r.afterSpacing <= r.beforeSpacing),
             )
             .map((r) => [name, widthEm, r.id]),
         ),
       )
     : initialCases;
-assert.equal(cases.length, scope === "remaining" ? 16 : 9);
+assert.equal(
+  cases.length,
+  scope === "remaining" ? 16 : scope === "independent" ? 8 : 9,
+);
 const totals = [];
 for (const [name, widthEm, id] of cases) {
   const width = widthEm ?? "natural";
@@ -147,7 +151,7 @@ for (const [name, widthEm, id] of cases) {
     unresolved: located.filter((p) => !p.witnesses.length).length,
     maximumPerPairJoin: Math.max(0, ...counts.values()),
   };
-  if (scope === "remaining") {
+  if (scope !== undefined) {
     const audit = crossingAudit(row, trace, result, pairs);
     totals.push(audit.summary);
     const directory = `${destination}/${name}/${width}`;

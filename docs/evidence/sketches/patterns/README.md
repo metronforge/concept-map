@@ -5,7 +5,9 @@ structural evidence without changing placement, routing, selection or guards.
 The [join-location follow-up](joins/README.md) checks the six spacing-only
 routing rejections and all three selected opposite-demand controls. The
 [remaining-crossing audit](crossings/README.md) covers the other 16
-spacing-increased route rejections.
+spacing-increased route rejections. The [independent-path audit](independent/README.md)
+covers the final eight route rejections. The [lane audit](lanes/README.md)
+counts intermediate lane traversal across all 92 cases and selected controls.
 
 [The catalogue](catalogue.md) includes all 92 map/engine/width combinations,
 including successful controls. Each loss or crossing increase links to one
@@ -46,8 +48,9 @@ Units and interpretation:
   Axis 0 is horizontal; axis 1 is vertical.
 - Return/free means a `free` constraint in the measured problem, including
   inferred returns. Labels count nonempty arrow labels, zero or one per arrow.
-- Lane changes count arrows with different endpoint lane identifiers. They
-  do not yet count intermediate lanes traversed by a path.
+- Lane changes in the original catalogue count arrows with different endpoint
+  lane identifiers. The separate lane audit counts non-endpoint lane interiors
+  visited by paths, with exact segment indices and lane rectangles.
 - Opposite demands are reversed low/high ordering constraints for two runs
   in one shared channel. A crossing pair with those demands is explicitly
   marked **join location unverified** in the original reports. The follow-up
@@ -63,6 +66,6 @@ Units and interpretation:
   losing measures compare with the completed existing preferred drawing.
 
 No pictures are needed: only diagnostic scripts and new evidence change.
-Remaining catalogue work is to count intermediate lane crossings and narrow
-patterns to the independent-path crossings and later comparison losses. The new join reports are separate so the original trace remains
-reproducible unchanged.
+Remaining catalogue work is to narrow the local independent-path patterns and
+later comparison losses into a final recommendation. The follow-up reports
+are separate so the original trace remains reproducible unchanged.

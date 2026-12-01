@@ -178,9 +178,12 @@ task's research stop condition; do not proceed to moving acceptance guards.
 This conclusion concerns these tested objects, not every possible future
 formulation or computing net order counts directly from solver coordinates.
 
-The author must choose a follow-up direction: reformulate the objective and
-bend model to match the existing acceptance rules, or narrow the work to
-certificates explaining solver decisions while retaining drawing checks.
+The author chose to keep routed checks as the judge of drawing quality and
+retain certificates as explanations of solver decisions. The
+[ADR addendum](../../../adr/0029-preferred-sketch-placement.md#amendment-certificates-explain-placement-routed-drawings-decide-acceptance)
+records this boundary: the placement objective does not model acceptance of
+the final routed drawing. No acceptance guard moves into the solver. Joint
+placement and routing is a separate research idea, outside this task.
 Production joint selections, within-rank order, rank order and bends stay
 unchanged. No routing is skipped, no product execution path changes, and
 there is no claimed run-time gain. The targeted natural ELK scorer's 24 JSON

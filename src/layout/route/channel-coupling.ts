@@ -91,25 +91,34 @@ function relaxedOrders(component: number[], groups: Group[], bends: Bend[]) {
   }));
   let result = solve(component, relaxed, bends);
   if (!result) return null;
-  // Keep bends mandatory. Admit endpoint demands only when a joint order
-  // still exists, so opposite joins cannot force a crossing inside a bend.
-  for (const end of ["low", "high"] as const) {
-    for (const index of component) {
-      for (const rule of groups[index].constraints.filter(
-        (r) => r.end === end,
-      )) {
-        relaxed[index].constraints.push(rule);
-        const candidate = solve(component, relaxed, bends);
-        if (candidate) result = candidate;
-        else relaxed[index].constraints.pop();
-      }
-    }
+  // Compatible endpoint demands come first. Otherwise an opposite join can
+  // consume the only feasible order and discard an unrelated safe branch.
+  const demands = (["low", "high"] as const).flatMap((end) =>
+    component.flatMap((index) =>
+      groups[index].constraints
+        .filter((r) => r.end === end)
+        .map((rule) => ({
+          index,
+          rule,
+          opposed: groups[index].constraints.some(
+            (r) => r.before === rule.after && r.after === rule.before,
+          ),
+        })),
+    ),
+  );
+  demands.sort((a, b) => Number(a.opposed) - Number(b.opposed));
+  for (const { index, rule } of demands) {
+    relaxed[index].constraints.push(rule);
+    const candidate = solve(component, relaxed, bends);
+    if (candidate) result = candidate;
+    else relaxed[index].constraints.pop();
   }
   return result;
 }
 
 /** Pure track orders with mandatory shared bends. Opposite endpoint demands
- * are relaxed in stable low/high order; incompatible bends remain a refusal.
+ * are relaxed after compatible demands in stable low/high order.
+ * Incompatible bends remain a refusal.
  * No routes are moved, and this is not a geometric clearance guarantee. */
 export function consistentChannels(
   routes: Parameters<typeof orderChannels>[0],

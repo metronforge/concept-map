@@ -147,3 +147,45 @@ it("relaxes opposite joins in a channel with a local constraint cycle", () => {
     "through",
   ]);
 });
+
+it("keeps compatible endpoint demands before relaxing opposite joins", () => {
+  const routes = [
+    {
+      id: "a",
+      points: [
+        [40, 20],
+        [80, 20],
+        [80, 60],
+        [40, 60],
+      ],
+    },
+    {
+      id: "b",
+      points: [
+        [0, 60],
+        [60, 60],
+        [60, 40],
+      ],
+    },
+    {
+      id: "c",
+      points: [
+        [80, 0],
+        [80, 60],
+        [40, 60],
+        [40, 20],
+      ],
+    },
+  ];
+  const groups = orders(routes);
+  const horizontal = groups.find((group) => group.axis === 0)!;
+  // b leaves upwards before a reaches the shared bend: b must stay above a.
+  expect(horizontal.order.map((i) => horizontal.segments[i].edge)).toEqual([
+    "b",
+    "a",
+    "c",
+  ]);
+  expect(consistentChannels([...routes].reverse())).toEqual(
+    consistentChannels(routes),
+  );
+});

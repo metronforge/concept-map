@@ -31,6 +31,21 @@ done
 export CONCEPT_MAP_TEST_PORT=$port
 echo "Browser test port: $CONCEPT_MAP_TEST_PORT"
 
+stop_test_server() {
+  local pids
+  pids=$(lsof -tiTCP:"$CONCEPT_MAP_TEST_PORT" -sTCP:LISTEN) || return 0
+  echo "Stopping browser test server on port $CONCEPT_MAP_TEST_PORT"
+  kill $pids
+  for attempt in {1..50}; do
+    if ! lsof -tiTCP:"$CONCEPT_MAP_TEST_PORT" -sTCP:LISTEN >/dev/null; then
+      return 0
+    fi
+    sleep 0.1
+  done
+  echo "Browser test port $CONCEPT_MAP_TEST_PORT is still occupied" >&2
+  return 1
+}
+
 mkdir -p "$state"
 if [[ -n $(git status --porcelain) ]]; then
   stash_name="agent-loop issue $issue startup $(date -u '+%Y-%m-%dT%H:%M:%SZ')"
@@ -97,6 +112,7 @@ for i in $(seq 1 "$max"); do
       echo "   committed: $(head -n 1 "$state/COMMIT")"
       committed_since_push=$((committed_since_push + 1))
       if ((committed_since_push == 3)); then
+        stop_test_server
         if git push -u origin HEAD >>"$state/agent.log" 2>&1; then
           echo "   pushed after 3 commits"
         else
@@ -124,6 +140,7 @@ if [[ ! -f $state/DONE ]]; then
   exit 1
 fi
 
+stop_test_server
 git push -u origin "$branch"
 if [[ -n $(gh pr list --head "$branch" --state open --json number \
   --jq '.[0].number // empty') ]]; then

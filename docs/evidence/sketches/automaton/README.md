@@ -137,9 +137,16 @@ comparison crossings because they use different baselines. Leave layout,
 quality bands, recorded solver reports and public contracts unchanged.
 There is no drawing change and no screenshot is needed.
 
-Certificate mapping is not measured yet. Next, test each proposed solver
-certificate against all 92 outcomes, recording agrees, disagrees or not
-expressible with reasons. In particular, an objective lower bound must be
+The [order certificate mapping](order-certificates/README.md) now covers all
+92 cases. Checked dropped cycles explain every lost previously matching pair,
+including all seven terminal order regressions. Their presence alone is too
+broad as a guard: 23 comparisons agree, 39 disagree and 30 earlier crossing
+rejections are not expressible by this certificate. Keep the distinction
+between explaining a drop and certifying a net loss against the existing drawing.
+
+Next, test the remaining proposed solver certificates against all 92 outcomes,
+recording agrees, disagrees or not expressible with reasons.
+In particular, an objective lower bound must be
 related to the comparison's translated Euclidean distance and disjunctive
 secondary test before it can prove no improvement. A straight-arrow equality
 must be checked against the router's actual ports and bend count before it

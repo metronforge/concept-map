@@ -144,11 +144,15 @@ broad as a guard: 23 comparisons agree, 39 disagree and 30 earlier crossing
 rejections are not expressible by this certificate. Keep the distinction
 between explaining a drop and certifying a net loss against the existing drawing.
 
-Next, test the remaining proposed solver certificates against all 92 outcomes,
-recording agrees, disagrees or not expressible with reasons.
-In particular, an objective lower bound must be
-related to the comparison's translated Euclidean distance and disjunctive
-secondary test before it can prove no improvement. A straight-arrow equality
+The [dual-bound mapping](dual-certificates/README.md) also covers all 92 cases.
+Every primal/dual certificate checks, but the current weighted-objective
+predicate agrees numerically on 52 comparison outcomes and disagrees on 10;
+30 earlier safety rejections remain outside its scope. It detects only one
+of the five no-improvement terminals. None of these objective bounds proves
+no improvement in the acceptance measures, so no routing shortcut is justified.
+
+Next, test the straight-arrow equality mapping against all 92 outcomes,
+recording agrees, disagrees or not expressible with reasons. An equality
 must be checked against the router's actual ports and bend count before it
 can stand for the natural-size ceiling. The present catalogue establishes
-neither claim and does not authorize moving a guard into the solver.
+no such claim and does not authorize moving a guard into the solver.

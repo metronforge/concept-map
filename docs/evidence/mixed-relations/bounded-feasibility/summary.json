@@ -1,0 +1,16 @@
+{
+  "maxRows": 10000,
+  "systems": 396,
+  "feasible": 345,
+  "checked": 345,
+  "budgetMisses": 0,
+  "contradictoryControls": 51,
+  "largestMinimumRowBudget": 1115,
+  "largestBudgetCase": "book/authored/0-1/rank-midpoint",
+  "profiles": {
+    "book/authored": { "checked": 137, "budgetMisses": 0 },
+    "book/benchmark": { "checked": 104, "budgetMisses": 0 },
+    "examples/dagre": { "checked": 52, "budgetMisses": 0 },
+    "examples/elk": { "checked": 52, "budgetMisses": 0 }
+  }
+}

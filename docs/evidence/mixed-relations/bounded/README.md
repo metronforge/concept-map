@@ -50,7 +50,8 @@ for script in scripts/mixed-relations/test*.mjs; do node "$script" || exit; done
 npm run verify
 ```
 
-Bounded core feasibility, full mixed statuses and integration into the existing
-relation solver remain open. The offline classifier still uses other unbounded
+Bounded core feasibility is now measured separately in
+[bounded-feasibility](../bounded-feasibility/README.md). Full bounded mixed
+statuses and integration into the existing relation solver remain open. The offline classifier still uses other unbounded
 searches; this change does not bound the whole classifier. No runtime speedup
 or general integer-feasibility solver is claimed.

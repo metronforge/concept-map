@@ -542,3 +542,13 @@ seeds need local search; 340 are already integral. Each answer matches the
 offline search on the same seed and passes both independent input checkers.
 Failure remains undecided; this does not classify integer infeasibility or
 uniqueness and does not change layout callers or earlier rational proofs.
+
+## Bounded internal integer-point pairs
+
+The [typed distinct-pair pass](bounded-grid-variation/README.md) checks integer
+motion for all 341 rationally underdetermined corpus systems at 10,000 visited
+nodes per search. Of these, 303 existing pairs are integral and 38 need local
+construction, matching the offline reference. An excluded checked grid point
+is compared by exact value; an independent checker checks both original-row
+points, integrality and distinctness. Local failure remains undecided. General
+grid classification and production integration remain open.

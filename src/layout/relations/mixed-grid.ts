@@ -59,11 +59,19 @@ function canComplete(
   });
 }
 
+function differs(values: (bigint | null)[], excluded?: Rational[]): boolean {
+  return (
+    excluded === undefined ||
+    excluded.some((v, i) => values[i + 1]! * v.denominator !== v.numerator)
+  );
+}
+
 // Iterative depth-first search avoids a call-stack limit on wide systems.
 function search(
   domains: bigint[][],
   input: Constraint[],
   remaining: number,
+  excluded?: Rational[],
 ): Rational[] | null {
   const values: (bigint | null)[] = [0n, ...domains.map(() => null)];
   const ranges = [[0n, 0n], ...domains.map((d) => [d.at(-2)!, d.at(-1)!])];
@@ -73,7 +81,10 @@ function search(
   while (depth > 0) {
     if (visit) {
       if (remaining-- === 0) return null;
-      if (!canComplete(input, values, ranges)) {
+      if (
+        !canComplete(input, values, ranges) ||
+        (depth === values.length && !differs(values, excluded))
+      ) {
         depth--;
         visit = false;
         continue;
@@ -97,7 +108,8 @@ function search(
 
 /** Seek integer ticks in floor-1 through ceil+1 around a checked rational point.
  * maxNodes charges the root and every partial/complete assignment, including
- * pruned ones. An already integral point needs no search nodes. Input checks,
+ * pruned ones. An already integral, nonexcluded point needs no search nodes.
+ * An optional checked grid point is excluded by exact value. Input checks,
  * arithmetic bit size and wall time are not bounded by this cap. Null means
  * undecided, including exhaustion or absence of a nearby integer solution.
  * This is not an integer infeasibility or uniqueness classifier.
@@ -107,13 +119,25 @@ export function nearbyMixedGrid(
   rows: LinearRelation[],
   point: Rational[],
   maxNodes: number,
+  excluded?: Rational[],
 ): Rational[] | null {
   if (!Number.isSafeInteger(maxNodes) || maxNodes < 0)
     throw new RangeError(
       "Mixed grid node budget must be a nonnegative safe integer",
     );
   if (!checkMixedFeasible(graph, rows, point)) return null;
-  if (checkMixedGrid(graph, rows, point)) return point;
-  const result = search(nearby(point), constraints(graph, rows), maxNodes);
+  if (excluded !== undefined && !checkMixedGrid(graph, rows, excluded))
+    return null;
+  if (
+    checkMixedGrid(graph, rows, point) &&
+    differs([0n, ...point.map((v) => v.numerator / v.denominator)], excluded)
+  )
+    return point;
+  const result = search(
+    nearby(point),
+    constraints(graph, rows),
+    maxNodes,
+    excluded,
+  );
   return result && checkMixedGrid(graph, rows, result) ? result : null;
 }

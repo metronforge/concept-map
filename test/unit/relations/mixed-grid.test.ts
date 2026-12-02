@@ -146,3 +146,31 @@ it("agrees with exhaustive local enumeration on coupled rows and repeated terms"
     }
   }
 });
+
+it("excludes equal grid values and charges the rejected complete assignment", () => {
+  const input = { variables: ["a"], edges: [] };
+  const point = [ratio(0n)];
+  const excluded = [{ numerator: 0n, denominator: 2n }];
+  // Root, excluded a=0, accepted a=-1: three visits.
+  expect(nearbyMixedGrid(input, [], point, 2, excluded)).toBeNull();
+  expect(nearbyMixedGrid(input, [], point, 3, excluded)).toEqual([ratio(-1n)]);
+  expect(nearbyMixedGrid(input, [], [ratio(1n)], 0, excluded)).toEqual([
+    ratio(1n),
+  ]);
+});
+
+it("keeps absent second grid solutions undecided and validates the exclusion", () => {
+  const point = [ratio(0n), ratio(0n)];
+  const pinned = [row(1, 0), row(0, 1)];
+  expect(nearbyMixedGrid(graph, pinned, point, 100, point)).toBeNull();
+  // Rational motion exists on a=2b, but this neighborhood has only (0,0).
+  expect(nearbyMixedGrid(graph, [row(1, -2)], point, 100, point)).toBeNull();
+  for (const excluded of [[], Array(2), [ratio(0n), ratio(1n, 2n)]])
+    expect(nearbyMixedGrid(graph, [], point, 100, excluded)).toBeNull();
+  expect(
+    nearbyMixedGrid(graph, pinned, point, 100, [ratio(1n), ratio(0n)]),
+  ).toBeNull();
+  expect(
+    nearbyMixedGrid({ variables: [], edges: [] }, [], [], 10, []),
+  ).toBeNull();
+});

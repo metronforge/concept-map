@@ -53,8 +53,9 @@ function gridMotion(
  * otherwise seek two integer points, trying primitive seed-line steps after
  * nearby searches miss. A fractional rational singleton proves grid
  * infeasibility, as does an integer combination of input equalities whose
- * coefficient gcd cannot divide its constant. Reduced rows propose combinations
- * for checking. Other failures of local search remain undecided.
+ * coefficient gcd cannot divide its constant. Reduced rows and pairwise input
+ * elimination propose combinations for checking. Other failures of local search
+ * remain undecided.
  * maxRows is per rational projection; maxNodes is per nearby search (at most
  * three); the seed-line fallback tries at most four extra checked candidates.
  * Both are nonnegative safe integers. These caps do not bound input

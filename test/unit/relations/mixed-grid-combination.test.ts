@@ -98,15 +98,104 @@ it("retains exact large integer combination coefficients", () => {
   expect(checkMixedGridSystem(system, rows, result!)).toBe(true);
 });
 
-it("leaves conflicts absent from reduced-row divisibility undecided", () => {
+it("proves conflicts absent from individual reduced-row divisibility", () => {
   // x + z/2 = 0 and y + z/2 = 1/2 each admits integer points, but jointly
   // imply 2(x-y) = -1. RREF row checks alone do not find every lattice conflict.
   const rows = [row([2, 0, 1], 0), row([0, 2, 1], 1)];
-  expect(solveMixedGridSystem(system, rows, 100, 0)).toBeNull();
+  const result = solveMixedGridSystem(system, rows, 100, 0);
+  expect(result?.status).toBe("contradictory");
+  expect(checkMixedGridSystem(system, rows, result!)).toBe(true);
   expect(
     checkMixedGridSystem(system, rows, {
       status: "contradictory",
       indivisibleCombination: [0n, 1n, -1n],
+    }),
+  ).toBe(true);
+});
+
+it("eliminates shared coefficients to expose eight nonreduced grid conflicts", () => {
+  // Eliminating z gives k*(5x-3y) = -3, which excludes integer x,y.
+  for (const k of [2, 4, 7, 8, 11, 13, 16, 17]) {
+    const rows = [row([k, 0, 3], 0), row([0, k, 5], 1)];
+    expect(solveMixedSystem(system, rows, 100)?.status).toBe("underdetermined");
+    const result = solveMixedGridSystem(system, rows, 100, 0);
+    expect(result?.status).toBe("contradictory");
+    expect(checkMixedGridSystem(system, rows, result!)).toBe(true);
+  }
+});
+
+it("agrees with parity on signed nonreduced rows in both source orders", () => {
+  // Subtraction gives 2k(x-y) = -c. Odd c is impossible; even c has points.
+  for (const k of [-1, 1])
+    for (const sign of [-1, 1])
+      for (const constant of [-4, -3, -2, -1, 0, 1, 2, 3]) {
+        const rows = [row([2 * k, 0, sign], 0), row([0, 2, sign], constant)];
+        for (const ordered of [rows, [...rows].reverse()]) {
+          const result = solveMixedGridSystem(system, ordered, 100, 1000);
+          expect(result?.status).toBe(
+            constant % 2 ? "contradictory" : "underdetermined",
+          );
+          expect(checkMixedGridSystem(system, ordered, result!)).toBe(true);
+        }
+      }
+});
+
+it("combines repeated terms before exact pair elimination", () => {
+  // The shared coefficients sum to 3 and 5; using individual terms misses it.
+  const k = 2n ** 80n;
+  const rows = [row([k, 0, 1], 0), row([0, k, 5], 1)];
+  rows[0].terms.push({ variable: "z", coefficient: 2 });
+  const result = solveMixedGridSystem(system, rows, 100, 0);
+  expect(result?.status).toBe("contradictory");
+  expect(checkMixedGridSystem(system, rows, result!)).toBe(true);
+  expect(
+    checkMixedGridSystem(system, [rows[0], row([0, k, 5], 0)], result!),
+  ).toBe(false);
+});
+
+it("keeps a three-row lattice conflict undecided when pair proposals miss", () => {
+  // The sum is even on the left and odd on the right; no pair exposes it.
+  const wide: RelationSystem = {
+    ...system,
+    variables: ["origin", "x", "y", "z", "u", "v", "w"].map((id) => ({
+      id,
+      size: 0,
+    })),
+  };
+  const rows: LinearRelation[] = [
+    {
+      kind: "linear",
+      terms: [
+        { variable: "x", coefficient: 2 },
+        { variable: "u", coefficient: 1 },
+        { variable: "v", coefficient: 1 },
+      ],
+      constant: 0,
+    },
+    {
+      kind: "linear",
+      terms: [
+        { variable: "y", coefficient: 2 },
+        { variable: "v", coefficient: 1 },
+        { variable: "w", coefficient: 1 },
+      ],
+      constant: 0,
+    },
+    {
+      kind: "linear",
+      terms: [
+        { variable: "z", coefficient: 2 },
+        { variable: "w", coefficient: 1 },
+        { variable: "u", coefficient: 1 },
+      ],
+      constant: 1,
+    },
+  ];
+  expect(solveMixedGridSystem(wide, rows, 1000, 0)).toBeNull();
+  expect(
+    checkMixedGridSystem(wide, rows, {
+      status: "contradictory",
+      indivisibleCombination: [0n, 1n, 1n, 1n],
     }),
   ).toBe(true);
 });

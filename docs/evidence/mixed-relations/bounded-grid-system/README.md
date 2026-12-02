@@ -70,11 +70,23 @@ This resolves eight further controls with zero integer search nodes; 64 signed
 controls also agree with parity, in both input orders. Tests reject changed
 rows and malformed weights and preserve exact arithmetic above 2^80.
 
-This is still a sufficient test. Reduced rows can each admit integer points
-while their combination excludes them: `2x + z = 0`, `2y + z = 1` remains
-undecided by the search, although a supplied difference certificate checks.
-A search miss proves nothing. The recorded corpus summary remains
-byte-identical.
+After reduced rows miss, eliminate each shared variable between each pair of
+original equalities. Combine duplicate terms first, then use coprime integer
+weights to cancel that variable. The unchanged independent checker reconstructs
+each proposal from the original rows. For example, `2x + z = 0`, `2y + z = 1`
+now gives the checked difference `2x - 2y = -1`. Eight controls with unequal
+shared coefficients previously returned null; all now have checked conflicts
+with zero integer search nodes. Signed controls in both source orders also
+check feasible cases, and repeated terms and large bigints retain exactness.
+Earlier successful proofs return before this fallback.
+
+This is still a sufficient test, not a complete lattice algorithm. For example,
+`2x + u + v = 0`, `2y + v + w = 0`, `2z + w + u = 1` remains undecided,
+although the sum gives an independently checked divisibility contradiction.
+The pair pass tries at most the number of row pairs times the variable count
+proposals; the cost of constructing and checking each proposal also depends on
+input size. Existing search caps do not bound this pass or bigint arithmetic.
+A search miss proves nothing. The recorded corpus summary remains byte-identical.
 
 Null remains undecided. A rationally moving system may have exactly one grid
 point; failed local motion searches prove no uniqueness. A second integer point may also exist beyond all searched

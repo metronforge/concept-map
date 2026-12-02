@@ -35,6 +35,7 @@ Each repeated role/background context counts as one case, not one visible
 object, scenario visit or independent colour sample. Local light and dark
 reports repeat the same colours.
 
-Ghost and current-state APCA, special current overrides, status/frame colours
-and other surface mixes remain outside this report. This is a source inventory,
+Basic ghost and current APCA are recorded separately in
+[apca-painted](../apca-painted/README.md). Special current overrides, status/frame
+colours and other surface mixes remain outside these reports. This is a source inventory,
 not a browser cascade measurement. It makes no generator choices.

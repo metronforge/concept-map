@@ -33,6 +33,9 @@ writing them. The script uses the internal checker; it adds no public API.
   node fills and normal-versus-current checks. See [current/README.md](current/README.md).
 - `apca/`: signed informational APCA Lc for all 82 opaque contexts and their
   lane labels (1,208 role/background rows). See [apca/README.md](apca/README.md).
+- `apca-painted/`: signed informational APCA Lc for the 82 basic ghost and
+  82 basic current contexts (1,620 mark/background rows). See
+  [apca-painted/README.md](apca-painted/README.md).
 - `book-input/`: frozen book colours, reduced map inventories and source
   hashes. The catalogue command reads these without needing the site checkout.
 
@@ -62,7 +65,8 @@ with 600 marks. The current inventory adds 82 reports with 822 mark cases
 and 1,644 current contrast/order checks. Special current overrides, status/frame
 colours and other surface mixes remain to be catalogued. The checker now
 reports APCA as an informational metric; its separate catalogue covers opaque
-roles and lane text, with painted-state APCA still to do. The book inventory comes from a read-only source
+roles and lane text; the painted APCA inventory adds the basic ghost and current
+marks. APCA for the remaining special states and surfaces is still to do. The book inventory comes from a read-only source
 checkout, not a deployed-site scan. Do not draw cross-catalogue patterns before
 the painted-state inventory is complete. No generator choices are made from
 this partial inventory.

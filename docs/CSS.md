@@ -30,6 +30,40 @@ There is no built-in layer list or special case for a layer named `app`.
 }
 ```
 
+## Generate or check a host palette
+
+The independent `@metronforge/concept-map/color` entry generates neutral base
+roles, layer colours and a reserved current-step accent for light and dark themes:
+
+```ts
+import { palette, checkColors } from "@metronforge/concept-map/color";
+
+const p = palette(["service", "guest"]);
+const css = p.toCss({ light: ".map-ui", dark: "[data-theme=dark] .map-ui" });
+const report = checkColors(p.light);
+```
+
+Add `css` to the host stylesheet. The two rules set `--cmap-bg`, `--cmap-node`,
+`--cmap-fg`, `--cmap-muted-fg`, `--cmap-border`, `--cmap-accent` and each
+`--cmap-layer-<id>`. Other properties above keep their existing values. Selectors
+are trusted stylesheet text. The function returns text and does not insert it.
+
+The checker requires 4.5:1 for text roles and 3:1 for meaningful lines. It
+measures layer–layer and layer–accent separation under normal vision and three
+colour vision deficiency simulations: below 0.04 OKLab distance is a hard
+defect, below 0.06 is advice. APCA Lc is informational. Host colours can be
+checked directly; fixed generator colours remain as supplied and may fail.
+See [the colour API](COLOR.md) for fixed colours, exact accents and strict errors.
+
+The measured book lane labels pass text contrast; its colour pairs can still
+be confused under simulation. Generated layers are intended for lines and
+marks with area, so lane labels need a separate drawing change before they
+can use these palettes without their own text contrast check. Today's fallback
+layer and accent retain their recorded hard separation defect. Generating CSS
+does not replace the defaults automatically.
+
+## Existing host integration
+
 The old named properties (for example `--cmap-<old-layer>`) and internal aliases
 (for example `--client`), and concept references to `--pw-*`, are removed.
 Hosts can map existing colours to `--cmap-layer-<id>` themselves. `--c` and

@@ -8,6 +8,7 @@ for (const [name, entry] of Object.entries({
   dagre: "layout/dagre",
   elk: "layout/elk",
   browser: "dom/measureLabel",
+  color: "color/index",
 })) {
   const config = ExtractorConfig.prepare({
     configObject: {

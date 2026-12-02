@@ -19,6 +19,7 @@ assert.deepEqual(Object.keys(pkg.exports), [
   "./layout/browser",
   "./dom",
   "./element",
+  "./color",
 ]);
 const ts = JSON.parse(readFileSync("tsconfig.json", "utf8")).compilerOptions;
 if (ts.sourceMap || ts.declarationMap)

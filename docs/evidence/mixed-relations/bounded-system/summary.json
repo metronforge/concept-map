@@ -1,0 +1,7 @@
+{
+  "maxRowsPerSearch": 10000,
+  "systems": 396,
+  "checked": 396,
+  "identicalProofs": 396,
+  "statuses": { "determined": 4, "underdetermined": 341, "contradictory": 51 }
+}

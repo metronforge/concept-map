@@ -525,3 +525,11 @@ four determined, 341 underdetermined and 51 contradictory, with zero budget
 misses at 10,000 rows per search. Uniqueness requires fixedness proofs for every
 coordinate; failed searches remain undecided. Production integration remains
 open. Earlier classifications, drawings and acceptance thresholds are unchanged.
+
+## Checked source-system entry
+
+The [source-system boundary](bounded-system/README.md) accepts existing relation
+systems with drawing-unit sizes, gaps and pins, plus caller tick equalities.
+It retains source equalities for elimination and independently checks all 396
+corpus results, with complete proofs identical to the earlier JavaScript
+preparation. No layout caller, public export or drawing changes.

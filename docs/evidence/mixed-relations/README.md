@@ -533,3 +533,12 @@ systems with drawing-unit sizes, gaps and pins, plus caller tick equalities.
 It retains source equalities for elimination and independently checks all 396
 corpus results, with complete proofs identical to the earlier JavaScript
 preparation. No layout caller, public export or drawing changes.
+
+## Bounded internal integer-point witnesses
+
+The [typed grid search](bounded-grid/README.md) checks integer points for all
+345 rationally feasible corpus systems within 10,000 search nodes each. Five
+seeds need local search; 340 are already integral. Each answer matches the
+offline search on the same seed and passes both independent input checkers.
+Failure remains undecided; this does not classify integer infeasibility or
+uniqueness and does not change layout callers or earlier rational proofs.

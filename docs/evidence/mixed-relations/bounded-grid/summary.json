@@ -1,0 +1,11 @@
+{
+  "maxRowsPerSearch": 10000,
+  "maxNodesPerSearch": 10000,
+  "systems": 396,
+  "rationalContradictions": 51,
+  "alreadyIntegral": 340,
+  "constructed": 5,
+  "checked": 345,
+  "identicalToOffline": 345,
+  "undecided": []
+}

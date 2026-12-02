@@ -31,6 +31,8 @@ writing them. The script uses the internal checker; it adds no public API.
   floor and ghost-versus-normal checks. See [ghost/README.md](ghost/README.md).
 - `current/`: basic current node, edge and badge paints, including tinted
   node fills and normal-versus-current checks. See [current/README.md](current/README.md).
+- `apca/`: signed informational APCA Lc for all 82 opaque contexts and their
+  lane labels (1,208 role/background rows). See [apca/README.md](apca/README.md).
 - `book-input/`: frozen book colours, reduced map inventories and source
   hashes. The catalogue command reads these without needing the site checkout.
 
@@ -42,7 +44,7 @@ These are today's colours, not the proposed generator's
 dark defaults. The three standalone process examples override the layer with
 `#39766b`; comparison pages use the library fallback instead.
 
-Each report lists opaque input colours, WCAG role contrast, all four OKLab
+Each opaque report lists input colours, WCAG role contrast, all four OKLab
 pair distances, the worst vision model and checker defects. The checker requires
 4.5:1 for base text, 3:1 for accent/layer lines, and treats the decorative base
 border as exempt. Pair distances below 0.04 are hard and below 0.06 advisory.
@@ -58,8 +60,9 @@ painted state. The separate ghost inventory adds 82 reports with 798
 measured mark cases (1,596 floor/order checks), including 46 book reports
 with 600 marks. The current inventory adds 82 reports with 822 mark cases
 and 1,644 current contrast/order checks. Special current overrides, status/frame
-colours, other surface mixes and APCA reporting remain to be catalogued. The checker
-has no APCA metric yet. The book inventory comes from a read-only source
+colours and other surface mixes remain to be catalogued. The checker now
+reports APCA as an informational metric; its separate catalogue covers opaque
+roles and lane text, with painted-state APCA still to do. The book inventory comes from a read-only source
 checkout, not a deployed-site scan. Do not draw cross-catalogue patterns before
 the painted-state inventory is complete. No generator choices are made from
 this partial inventory.

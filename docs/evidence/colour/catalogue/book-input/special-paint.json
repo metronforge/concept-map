@@ -1,9 +1,0 @@
-{
-  "source": "src/styles/map.css",
-  "sha256": "3f9799219ba6e7633979d28a88ab75b60b8be643d6a85ef0f4eabe174b4695ab",
-  "css": ".map-ui .node text {\n  font: 500 12.5px var(--font-sans);\n  fill: var(--fg);\n}\n.map-ui .node text.tag {\n  font: 500 9.5px var(--font-mono);\n  letter-spacing: 0.05em;\n  fill: var(--muted-fg);\n}\n.map-ui .node.hl rect {\n  stroke: var(--accent);\n  stroke-width: 2.6;\n  fill: color-mix(in srgb, var(--accent) 12%, var(--node));\n}\n.map-ui .code pre {\n  margin: 0;\n  padding: 10px 12px;\n  overflow-x: auto;\n  font: 13px/1.55 var(--font-mono);\n  color: var(--fg);\n  background: var(--bg);\n}\n.map-ui .code .bad {\n  color: var(--cmap-fail);\n}\n.map-ui .code .good {\n  color: var(--cmap-success);\n}\n.map-ui .code pre {\n    white-space: pre-wrap;\n    overflow-wrap: anywhere;\n    font-size: 12.5px;\n  }\n.map-ui .node.failnow rect {\n  stroke: var(--cmap-fail);\n  stroke-width: 2.6;\n  fill: color-mix(in srgb, var(--cmap-fail) 12%, var(--node));\n}\n.map-ui .node.oknow rect {\n  stroke: var(--accent);\n  stroke-width: 2.6;\n  fill: color-mix(in srgb, var(--accent) 12%, var(--node));\n}\n.map-ui .node[data-callout-active] rect {\n  stroke: var(--accent);\n  stroke-width: 2.6;\n  fill: color-mix(in srgb, var(--accent) 12%, var(--node));\n}\n.map-ui .code pre {\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n.map-ui .node text.tag {\n  font-size: max(9.5px, var(--map-label-min, 10.5px));\n}\n.map-ui .node text.tag {\n    font-family: var(--font-sans);\n    letter-spacing: 0;\n  }",
-  "colors": {
-    "light": { "success": "#3f7d3a", "fail": "#c0362c" },
-    "dark": { "success": "#8cc47f", "fail": "#f27a6f" }
-  }
-}

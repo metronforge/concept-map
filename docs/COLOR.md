@@ -54,7 +54,7 @@ these palettes guarantee. Moving lane labels to the text colour and adding a
 swatch is a separate drawing change. Painted states, transparency and status
 colours also need their own checks; this entry does not inspect CSS or SVG.
 Today's fallback layer and accent have a known hard distance defect, recorded
-in the [colour catalogue](evidence/colour/catalogue/README.md). Generating a
+in the [colour findings](evidence/colour/README.md). Generating a
 palette does not silently replace those defaults.
 
 See the [generated palette measurements](evidence/colour/palette.md) for

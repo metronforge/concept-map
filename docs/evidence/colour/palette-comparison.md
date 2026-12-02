@@ -2,8 +2,9 @@
 
 Reproduce: `npm run build && node scripts/colour-palette-comparison.mjs`.
 Check without writing: `node scripts/colour-palette-comparison.mjs --check`.
-Inputs: frozen [book theme colours](catalogue/book-input/themes.json), with source
-hashes and export command in [the book inventory](catalogue/book/README.md).
+Inputs: frozen book theme colours from `archive/colour-catalogue-140` at
+`040827a`. Restore them using [the findings reproduction command](README.md#reproduce);
+source hashes remain in the archived `book-input/provenance.json`.
 The public `./color` API supplies generated palettes. No CSS changes.
 
 Each model column is the minimum distance over every layer–layer and
@@ -67,7 +68,7 @@ reaches 0.124394269 and 0.115422484. All exceed the 0.06 advice boundary under
 every vision model. The original 4/6/8-layer prototype targets and fixed-layer
 cases remain in [the palette measurements](palette.md).
 
-The [counted opaque findings](catalogue/patterns/opaque.md) show layer–accent
+The [counted opaque findings](README.md#counted-findings) show layer–accent
 hard confusion in 18 of 82 light cases (deuteranopia alone) and 8 of 82 dark
 cases (tritanopia alone). Layer–layer hard confusion affects 41 of 123 light
 and 21 of 123 dark cases; 39 and 19 respectively pass the normal-vision hard

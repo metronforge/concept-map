@@ -1,7 +1,0 @@
-{
-  "source": "src/content/maps/5-2.yaml",
-  "sha256": "d0ae5c61860804eed1d6357238e211cd2400882305303f55582455caea359657",
-  "declared": ["app", "runner"],
-  "used": ["app", "runner"],
-  "lanes": { "events": { "layer": "app" }, "runner": { "layer": "runner" } }
-}

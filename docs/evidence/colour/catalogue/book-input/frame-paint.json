@@ -1,6 +1,0 @@
-{
-  "source": "src/styles/map.css",
-  "sha256": "3f9799219ba6e7633979d28a88ab75b60b8be643d6a85ef0f4eabe174b4695ab",
-  "css": ".map-ui .frame rect {\n  fill: none;\n  stroke: color-mix(in srgb, var(--cmap-frame) 40%, var(--bg));\n  stroke-dasharray: 4 3;\n}\n.map-ui .frame text {\n  font: 600 10px var(--font-mono);\n  letter-spacing: 0.06em;\n  fill: var(--muted-fg);\n}\n.map-ui .frame.ghost {\n  opacity: 0.25;\n}\n.map-ui .frame text {\n    font-family: var(--font-sans);\n    letter-spacing: -0.4px;\n  }",
-  "colors": { "light": "#6d5bb0", "dark": "#a99ae0" }
-}

@@ -1,7 +1,0 @@
-{
-  "source": "src/content/maps/4-3.yaml",
-  "sha256": "8357d12930246472cda8de61288431885e17e4976f46638f504f52a48f7ff3bf",
-  "declared": ["runner"],
-  "used": ["runner"],
-  "lanes": { "runner": { "layer": "runner" }, "worker": { "layer": "runner" } }
-}

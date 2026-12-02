@@ -11,3 +11,5 @@ source-map.schema.json
 etc
 test/fixtures
 CHANGELOG.md
+
+.cache/colour

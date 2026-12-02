@@ -4,7 +4,10 @@ import { format } from "prettier";
 import { palette, checkColors } from "../dist/color/index.js";
 
 const book = JSON.parse(
-  readFileSync("docs/evidence/colour/catalogue/book-input/themes.json", "utf8"),
+  readFileSync(
+    ".cache/colour/archive/docs/evidence/colour/catalogue/book-input/themes.json",
+    "utf8",
+  ),
 );
 const visions = ["normal", "protanopia", "deuteranopia", "tritanopia"];
 const rows = [];
@@ -99,8 +102,9 @@ const report = await format(
 
 Reproduce: \`npm run build && node scripts/colour-palette-comparison.mjs\`.
 Check without writing: \`node scripts/colour-palette-comparison.mjs --check\`.
-Inputs: frozen [book theme colours](catalogue/book-input/themes.json), with source
-hashes and export command in [the book inventory](catalogue/book/README.md).
+Inputs: frozen book theme colours from \`archive/colour-catalogue-140\` at
+\`040827a\`. Restore them using [the findings reproduction command](README.md#reproduce);
+source hashes remain in the archived \`book-input/provenance.json\`.
 The public \`./color\` API supplies generated palettes. No CSS changes.
 
 Each model column is the minimum distance over every layer–layer and
@@ -133,7 +137,7 @@ reaches ${four("generated, book accent", "light")} and ${four("generated, book a
 every vision model. The original 4/6/8-layer prototype targets and fixed-layer
 cases remain in [the palette measurements](palette.md).
 
-The [counted opaque findings](catalogue/patterns/opaque.md) show layer–accent
+The [counted opaque findings](README.md#counted-findings) show layer–accent
 hard confusion in 18 of 82 light cases (deuteranopia alone) and 8 of 82 dark
 cases (tritanopia alone). Layer–layer hard confusion affects 41 of 123 light
 and 21 of 123 dark cases; 39 and 19 respectively pass the normal-vision hard

@@ -1,6 +1,18 @@
 module.exports = {
   forbidden: [
     {
+      name: "color-only-color",
+      severity: "error",
+      from: { path: "^src/color/" },
+      to: { path: "^src/", pathNot: "^src/color/" },
+    },
+    {
+      name: "color-is-independent",
+      severity: "error",
+      from: { path: "^src/", pathNot: "^src/color/" },
+      to: { path: "^src/color/" },
+    },
+    {
       name: "dom-no-element",
       severity: "error",
       from: { path: "^src/dom/" },

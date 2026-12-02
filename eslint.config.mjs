@@ -18,6 +18,7 @@ export default [
       "src/schema.ts",
       "src/schema/**/*.ts",
       "src/model/**/*.ts",
+      "src/color/**/*.ts",
       "src/render/**/*.ts",
       "src/layout/**/*.ts",
     ],

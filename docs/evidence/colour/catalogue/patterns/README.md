@@ -50,8 +50,8 @@ samples. Local reports include defaults and comparison variants; their light
 and dark colours are identical. Unique-pair rows include only pairs that
 co-occur in a map, not every possible combination in the book palette.
 
-The painted-pattern command separately checks the ghost, current, frame and
-special inventories before writing four reports with 168 role/check counts.
+The painted-pattern command separately checks the ghost, current, frame, special
+and failure inventories before writing five reports with 216 role/check counts.
 Its `--check` mode writes nothing. Each row pools layer or lane IDs within a
 mark and context family/theme, retaining inside/outside stroke distinctions.
 The displayed ratio range describes the painted state, even on order rows.
@@ -74,8 +74,13 @@ checks and repeated ghost comparisons in current reports are excluded.
 - `special.md`: all 820 isolated status-text and special-node contrast
   cases pass. Accent-filled states share one style case, as in the source
   inventory; this does not establish status-colour distinguishability.
+- `failure.md`: 48 counts for persistent failure nodes. Normal contrast passes
+  in 328 out of 328 cases; ghost tags fail in 82 out of 82 contexts. Ghost
+  inside and outside strokes each fail in 23 out of 23 book dark contexts,
+  with no failures in the other 59 contexts. All 328 ghost order cases pass.
+  These are available style contexts, including maps without failure nodes.
 
 These counts describe each inventory separately. They do not combine into
-one defect total or complete the painted-state catalogue. Persistent failure overrides, combined states, tokens and other
-surfaces remain. No cross-catalogue conclusion, generator adjustment, CSS
+one defect total or complete the painted-state catalogue. Combined states,
+tokens and other surfaces remain. No cross-catalogue conclusion, generator adjustment, CSS
 change or APCA acceptance band follows from this increment.

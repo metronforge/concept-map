@@ -45,7 +45,7 @@ writing them. The script uses the internal checker; it adds no public API.
   See [failure/README.md](failure/README.md).
 - `patterns/`: counted opaque findings, unique colour-pair hues, layer-use
   distributions and separate per-role findings for the recorded ghost, current,
-  frame and special paints. These do not combine inventories or select generator
+  frame, special and persistent failure paints. These do not combine inventories or select generator
   adjustments. See [patterns/README.md](patterns/README.md).
 - `book-input/`: frozen book colours, reduced map inventories and source
   hashes. The catalogue command reads these without needing the site checkout.

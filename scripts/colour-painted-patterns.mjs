@@ -22,6 +22,10 @@ const inventories = {
     ["ghost < normal", "Ghost < normal", "WCAG ratio"],
   ],
   special: [["contrast", "Result", "WCAG ratio"]],
+  failure: [
+    ["contrast or ghost floor", "Result", "WCAG ratio"],
+    ["ghost < normal", "Ghost < normal", "WCAG ratio"],
+  ],
 };
 let count = 0;
 for (const [inventory, checks] of Object.entries(inventories)) {
@@ -56,6 +60,15 @@ for (const [inventory, checks] of Object.entries(inventories)) {
       if (resultColumn < 0 || ratioColumn < 0)
         throw new Error(`Missing columns: ${path}`);
       for (const row of cells.slice(2)) {
+        if (
+          inventory === "failure" &&
+          check === "ghost < normal" &&
+          row[0].startsWith("normal ")
+        ) {
+          if (row[resultColumn] !== "—")
+            throw new Error(`Unexpected normal failure order check: ${path}`);
+          continue;
+        }
         const result = row[resultColumn];
         if (result === "n/a") continue;
         if (result !== "pass" && result !== "hard")
@@ -82,7 +95,12 @@ for (const [inventory, checks] of Object.entries(inventories)) {
   count += rows.length;
   const body = `# Counted ${inventory} paint findings\n\nGenerated only from the checked ${inventory} inventory. Counts are eligible role/background cases across repeated map, host and theme contexts, not visible objects, reachable scenario visits or independent colour samples. Layer and lane IDs are pooled within each mark; inside and outside strokes remain separate. Local light/dark repeat the same colours.\n\n${table(["Context", "Mark", "Check", "Affected cases", "Smallest painted ratio", "Largest painted ratio"], rows)}\n\nRatios show the painted state's WCAG contrast, including on order rows; they are not differences between states. Classifications come from the source report's unrounded checks, not these nine-decimal display values. Non-applicable order checks are excluded. Current reports repeat some ghost comparisons; those repeats are excluded here. Frame normal contrast and ghost floors retain separate marks. APCA has no acceptance threshold and is not counted as a defect.\n\nThis report preserves the source inventory's scope and exclusions. It does not combine inventories into one defect total or claim coverage of persistent failure overrides, combined states, tokens, overlapping marks or other surfaces. No checker, CSS or generator decisions change.\n`;
   const path = `${root}/patterns/${inventory}.md`;
-  const text = await format(body, { parser: "markdown" });
+  const text = await format(
+    inventory === "failure"
+      ? body.replace("persistent failure overrides, ", "")
+      : body,
+    { parser: "markdown" },
+  );
   if (text.split("\n").length > 500) throw new Error(`Oversize: ${path}`);
   if (process.argv.includes("--check")) {
     if (read(path) !== text) throw new Error(`Stale painted patterns: ${path}`);
@@ -91,4 +109,6 @@ for (const [inventory, checks] of Object.entries(inventories)) {
     writeFileSync(path, text);
   }
 }
-console.log(`4 painted pattern reports; ${count} role/check finding counts.`);
+console.log(
+  `${Object.keys(inventories).length} painted pattern reports; ${count} role/check finding counts.`,
+);

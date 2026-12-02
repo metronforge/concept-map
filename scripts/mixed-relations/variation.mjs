@@ -40,7 +40,7 @@ function shift(graph, point, direction) {
 
 // Tight bounds constrain the initial direction; slack bounds only cap its step.
 // A nonzero cone direction can be rescaled to have some signed coordinate >= 1.
-function* coupledDirections(graph, point, basis) {
+function* coupledDirections(graph, point, basis, coordinate) {
   const values = [zero, ...point];
   const tight = graph.edges
     .filter(
@@ -51,6 +51,7 @@ function* coupledDirections(graph, point, basis) {
     .map((edge) => ({ ...edge, weight: 0 }));
   const origin = point.map(() => zero);
   for (let i = 1; i <= point.length; i++) {
+    if (coordinate !== undefined && i !== coordinate + 1) continue;
     for (const [from, to] of [
       [0, i],
       [i, 0],
@@ -68,7 +69,15 @@ function* coupledDirections(graph, point, basis) {
 
 // Sufficient underdetermination test over rationals. Null has no uniqueness
 // certificate; every accepted pair is checked against the original input rows.
-export function variationWitness(system, graph, rows, first) {
+// An optional coordinate restricts the search and the independent check.
+export function variationWitness(system, graph, rows, first, coordinate) {
+  if (
+    coordinate !== undefined &&
+    (!Number.isInteger(coordinate) ||
+      coordinate < 0 ||
+      coordinate >= graph.variables.length)
+  )
+    return null;
   if (!checkFeasibleWitness(graph, rows, first)) return null;
   const result = solveLinearEqualities(graph.variables, [
     ...sourceEqualities(system, graph),
@@ -77,15 +86,28 @@ export function variationWitness(system, graph, rows, first) {
   if (result.status !== "underdetermined") return null;
   const point = first.map(([n, d]) => ratio(BigInt(n), BigInt(d)));
   for (const direction of result.basis) {
+    if (coordinate !== undefined && direction[coordinate].numerator === 0n)
+      continue;
     for (const signed of [direction, direction.map(negate)]) {
       const second = shift(graph, point, signed);
-      if (second && checkVariationWitness(graph, rows, [first, second]))
+      if (
+        second &&
+        checkVariationWitness(graph, rows, [first, second], coordinate)
+      )
         return second;
     }
   }
-  for (const direction of coupledDirections(graph, point, result.basis)) {
+  for (const direction of coupledDirections(
+    graph,
+    point,
+    result.basis,
+    coordinate,
+  )) {
     const second = shift(graph, point, direction);
-    if (second && checkVariationWitness(graph, rows, [first, second]))
+    if (
+      second &&
+      checkVariationWitness(graph, rows, [first, second], coordinate)
+    )
       return second;
   }
   return null;

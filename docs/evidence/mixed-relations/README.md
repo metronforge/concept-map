@@ -465,3 +465,13 @@ The existing distinct point pairs show 425 moving coordinates; another 1,934
 coordinate questions remain undecided by this pass. All 209 systems retain their
 underdetermined status. Focused tests also certify whole-system uniqueness for
 mixed inequalities and equalities. No production status or grid claim is added.
+
+## Checked moving coordinates
+
+The [moving-coordinate pass](moving/README.md) closes the 1,934 remaining
+coordinate questions with independently checked, coordinate-specific point
+pairs. All 2,640 occurrences are now classified: 281 fixed and 2,359 moving
+over the rationals, none undecided. System totals stay at 209 underdetermined
+and 51 contradictory probes. Earlier evidence is unchanged. The full proof
+output is reproduced under `/tmp`; a summary and four samples are recorded.
+Production solving and grid feasibility remain open.

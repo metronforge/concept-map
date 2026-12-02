@@ -1,0 +1,79 @@
+{
+  "systems": 396,
+  "base": {
+    "determined": 4,
+    "underdetermined": 132,
+    "contradictory": 0,
+    "undecided": 0
+  },
+  "probes": {
+    "determined": 0,
+    "underdetermined": 209,
+    "contradictory": 51,
+    "undecided": 0
+  },
+  "profiles": {
+    "book/authored": {
+      "base": {
+        "determined": 0,
+        "underdetermined": 46,
+        "contradictory": 0,
+        "undecided": 0
+      },
+      "probes": {
+        "determined": 0,
+        "underdetermined": 91,
+        "contradictory": 1,
+        "undecided": 0
+      }
+    },
+    "book/benchmark": {
+      "base": {
+        "determined": 0,
+        "underdetermined": 46,
+        "contradictory": 0,
+        "undecided": 0
+      },
+      "probes": {
+        "determined": 0,
+        "underdetermined": 58,
+        "contradictory": 34,
+        "undecided": 0
+      }
+    },
+    "examples/dagre": {
+      "base": {
+        "determined": 2,
+        "underdetermined": 20,
+        "contradictory": 0,
+        "undecided": 0
+      },
+      "probes": {
+        "determined": 0,
+        "underdetermined": 30,
+        "contradictory": 8,
+        "undecided": 0
+      }
+    },
+    "examples/elk": {
+      "base": {
+        "determined": 2,
+        "underdetermined": 20,
+        "contradictory": 0,
+        "undecided": 0
+      },
+      "probes": {
+        "determined": 0,
+        "underdetermined": 30,
+        "contradictory": 8,
+        "undecided": 0
+      }
+    }
+  },
+  "determinedCases": [
+    "examples/dagre/sketch-required/rank-base",
+    "examples/dagre/sketch-required/cross-base",
+    "examples/elk/sketch-required/rank-base",
+    "examples/elk/sketch-required/cross-base"
+  ]
+}

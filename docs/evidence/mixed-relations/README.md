@@ -475,3 +475,12 @@ over the rationals, none undecided. System totals stay at 209 underdetermined
 and 51 contradictory probes. Earlier evidence is unchanged. The full proof
 output is reproduced under `/tmp`; a summary and four samples are recorded.
 Production solving and grid feasibility remain open.
+
+## One checked result for all three statuses
+
+The [status classifier](classification/README.md) composes the existing proof
+searches into one offline result contract with a separate checker. It checks
+all 136 base systems and all 260 prospective systems: 4 determined, 341
+underdetermined and 51 contradictory, none undecided. Whole-system uniqueness
+requires a checked point and signed motion-cone certificates for every
+coordinate. All earlier probe statuses agree; no production behavior changes.

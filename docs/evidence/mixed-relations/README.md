@@ -305,3 +305,44 @@ unbounded intervals, violated constant rows and empty intersections. The
 feasibility regressions check the greedy miss against every original input row
 and retain an undecided result for a feasible pair of independent triples that
 requires movement along multiple basis directions.
+
+## Exact intersections of two equality directions
+
+A further diagnostic construction raises checked feasible probes from 126 to
+177 and reduces undecided probes from 91 to 40. All 43 contradiction proofs,
+the original catalogue, and all 126 earlier feasible proof files are unchanged.
+The feasibility folder adds 51 proofs and updates its summary.
+
+| Profile               | Checked feasible | Still undecided |
+| --------------------- | ---------------: | --------------: |
+| Book, authored        |               63 |              29 |
+| Book, benchmark hints |               55 |               4 |
+| Examples, dagre       |               30 |               3 |
+| Examples, ELK         |               29 |               4 |
+| Total                 |              177 |              40 |
+
+After trying the existing points and single lines, try each pair of original
+equality-nullspace basis directions from the same two starting points. Each
+input bound becomes `a*t + b*u >= c`. Eliminate `u` by comparing every lower
+bound with every upper bound, keeping rows independent of `u` as well. Their
+exact interval gives a value of `t`; substitution into the original plane
+bounds then gives an exact interval for `u`. One-sided bounds on `u` impose no
+restriction on `t`. The separate input-row checker validates every resulting
+point against all source bounds and probe equalities before acceptance.
+
+This repairs the regression with two independent midpoint triples: both can
+move together to satisfy their minimum gaps. Ten literal plane tests exercise
+coupled bounds, both parameter signs, fractional coordinates and parameters,
+empty intersections, constant rows and one-sided or absent bounds. Reversing
+input row order preserves the result in those fixtures.
+
+Three new corpus witnesses have fractional ticks. Rational feasibility does
+not establish that a grid placement exists; no rounding is applied. Searching
+planes is still a sufficient construction: failure rejects only those planes,
+not the complete mixed system. The remaining 40 probes stay undecided. General
+feasibility, uniqueness and status certificates remain unfinished. Production
+solving, drawings, acceptance thresholds and public contracts are unchanged.
+
+Reproduce and replay with the feasibility commands above, also running
+`node scripts/mixed-relations/test-plane-witness.mjs`. Earlier single-line counts
+and limitations describe the preceding pass, not the combined search.

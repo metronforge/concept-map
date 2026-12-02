@@ -129,8 +129,8 @@ assert(
     ["0", "1"],
   ]),
 );
-// Two independent triples need two directions. A single-line search must
-// remain undecided, even though the literal joint witness below is feasible.
+// Two independent triples need two directions; checking only single lines
+// misses the literal joint witness below.
 const coupled = {
   variables: ["origin", "a", "b", "c", "d", "e", "f"].map((id) => ({
     id,
@@ -158,7 +158,13 @@ const twoRows = [
   },
 ];
 const coupledGraph = normalizeRelations(coupled);
-assert.equal(feasibleWitness(coupled, coupledGraph, twoRows), null);
+assert(
+  checkFeasibleWitness(
+    coupledGraph,
+    twoRows,
+    feasibleWitness(coupled, coupledGraph, twoRows),
+  ),
+);
 assert(
   checkFeasibleWitness(coupledGraph, twoRows, [
     ["0", "1"],

@@ -1,6 +1,7 @@
 import { solveLinearEqualities } from "../../dist/layout/relations/linear.js";
 import { solveRelations } from "../../dist/layout/relations/solve.js";
 import { lineWitness } from "./line-witness.mjs";
+import { planeWitness } from "./plane-witness.mjs";
 import { checkFeasibleWitness } from "./check-feasible.mjs";
 
 const pack = (values) =>
@@ -38,7 +39,7 @@ function sourceEqualities(system, graph) {
 // Sufficient feasibility test, not a mixed solver. Keep source equalities and
 // probes, then try retaining compact coordinates in source variable order.
 // Consistency with equalities alone may choose a bad point for inequalities;
-// try exact intervals along the original equality nullspace before returning
+// try exact lines and planes in the original equality nullspace before returning
 // null, with NO infeasibility or uniqueness claim.
 export function feasibleWitness(system, graph, probes) {
   const rows = [...sourceEqualities(system, graph), ...probes];
@@ -63,6 +64,15 @@ export function feasibleWitness(system, graph, probes) {
       const shifted = lineWitness(graph, start, direction);
       if (shifted && checkFeasibleWitness(graph, probes, shifted))
         return shifted;
+    }
+  }
+  for (const start of [point, particular]) {
+    for (let i = 0; i < basis.length; i++) {
+      for (let j = i + 1; j < basis.length; j++) {
+        const shifted = planeWitness(graph, start, basis[i], basis[j]);
+        if (shifted && checkFeasibleWitness(graph, probes, shifted))
+          return shifted;
+      }
     }
   }
   return null;

@@ -1,0 +1,25 @@
+{
+  "id": "examples/dagre/free",
+  "axis": "cross",
+  "probe": "midpoint",
+  "conclusion": "feasible-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "plan", "coefficient": 1 },
+        { "variable": "requirements", "coefficient": -2 },
+        { "variable": "review", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": ["$cross-origin", "plan", "requirements", "review", "build"],
+  "values": [
+    ["0", "1"],
+    ["11072", "1"],
+    ["6208", "1"],
+    ["1344", "1"],
+    ["8352", "1"]
+  ]
+}

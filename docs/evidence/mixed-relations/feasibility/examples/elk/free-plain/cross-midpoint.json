@@ -1,0 +1,25 @@
+{
+  "id": "examples/elk/free-plain",
+  "axis": "cross",
+  "probe": "midpoint",
+  "conclusion": "feasible-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "plan", "coefficient": 1 },
+        { "variable": "requirements", "coefficient": -2 },
+        { "variable": "review", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": ["$cross-origin", "plan", "requirements", "review", "build"],
+  "values": [
+    ["0", "1"],
+    ["11552", "1"],
+    ["6688", "1"],
+    ["1824", "1"],
+    ["8352", "1"]
+  ]
+}

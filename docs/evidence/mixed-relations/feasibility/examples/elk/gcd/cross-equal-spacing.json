@@ -1,0 +1,42 @@
+{
+  "id": "examples/elk/gcd",
+  "axis": "cross",
+  "probe": "equal-spacing",
+  "conclusion": "feasible-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "input", "coefficient": 1 },
+        { "variable": "test", "coefficient": -2 },
+        { "variable": "remainder", "coefficient": 1 }
+      ],
+      "constant": 0
+    },
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "test", "coefficient": 1 },
+        { "variable": "remainder", "coefficient": -2 },
+        { "variable": "update", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": [
+    "$cross-origin",
+    "input",
+    "test",
+    "remainder",
+    "update",
+    "result"
+  ],
+  "values": [
+    ["0", "1"],
+    ["21308", "1"],
+    ["17020", "1"],
+    ["12732", "1"],
+    ["8444", "1"],
+    ["1024", "1"]
+  ]
+}

@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { ghostPaint } from "./colour-ghost-paint.mjs";
 import { currentPaint } from "./colour-current-paint.mjs";
+import { specialPaint } from "./colour-special-paint.mjs";
 import { framePaint } from "./colour-frame-paint.mjs";
 import { format } from "prettier";
 
@@ -71,6 +72,7 @@ if (!mapCss.includes("fill: color-mix(in srgb, var(--c) 6%, var(--bg))"))
   throw new Error("Revisit book lane fill: the CSS mix changed");
 const themes = {};
 const frameColors = {};
+const statusColors = {};
 for (const mode of ["light", "dark"]) {
   const properties = {
     ...rootProperties(themeCss, mode),
@@ -79,6 +81,10 @@ for (const mode of ["light", "dark"]) {
   };
   const color = (key) => hex(properties[key], properties);
   frameColors[mode] = color("cmap-frame");
+  statusColors[mode] = {
+    success: color("cmap-success"),
+    fail: color("cmap-fail"),
+  };
   themes[mode] = {
     base: {
       bg: color("bg"),
@@ -169,6 +175,12 @@ outputs.set("frame-paint.json", {
   sha256: sources["src/styles/map.css"],
   css: framePaint(mapCss, ""),
   colors: frameColors,
+});
+outputs.set("special-paint.json", {
+  source: "src/styles/map.css",
+  sha256: sources["src/styles/map.css"],
+  css: specialPaint(mapCss, ""),
+  colors: statusColors,
 });
 outputs.set("provenance.json", {
   repository: "metronforge-site-dev",

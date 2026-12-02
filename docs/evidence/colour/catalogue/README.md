@@ -38,6 +38,8 @@ writing them. The script uses the internal checker; it adds no public API.
   [apca-painted/README.md](apca-painted/README.md).
 - `frame/`: normal and ghost frame text and border WCAG, ghost order and
   informational APCA (82 reports, 328 rows). See [frame/README.md](frame/README.md).
+- `special/`: status code text and isolated 12% special-node fills, with
+  WCAG and informational APCA (82 reports, 820 rows). See [special/README.md](special/README.md).
 - `book-input/`: frozen book colours, reduced map inventories and source
   hashes. The catalogue command reads these without needing the site checkout.
 
@@ -64,8 +66,9 @@ It covers the checker's opaque roles and lane text, not every CSS colour or
 painted state. The separate ghost inventory adds 82 reports with 798
 measured mark cases (1,596 floor/order checks), including 46 book reports
 with 600 marks. The current inventory adds 82 reports with 822 mark cases
-and 1,644 current contrast/order checks. The frame inventory adds 82 reports with 328 WCAG/APCA rows. Special current
-overrides, status colours and other surface mixes remain to be catalogued. The checker now
+and 1,644 current contrast/order checks. The frame inventory adds 82 reports with 328 WCAG/APCA rows. The special inventory adds 82 reports with 820 WCAG/APCA rows for status
+code text and isolated special-node fills. Persistent failure overrides,
+combined states, tokens and other surface mixes remain to be catalogued. The checker now
 reports APCA as an informational metric; its separate catalogue covers opaque
 roles and lane text; the painted APCA inventory adds the basic ghost and current
 marks. APCA for the remaining special states and surfaces is still to do. The book inventory comes from a read-only source

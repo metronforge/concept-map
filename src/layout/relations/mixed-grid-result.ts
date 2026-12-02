@@ -1,7 +1,8 @@
 import type { MixedResult } from "./mixed-result.js";
 
 /** Grid infeasibility may follow from rational uniqueness off the grid or an
- * indivisible input equality, rather than a rational Farkas contradiction.
+ * indivisible integer combination of input equalities, rather than a rational
+ * Farkas contradiction.
  */
 export type MixedGridResult =
   | MixedResult
@@ -12,4 +13,8 @@ export type MixedGridResult =
   | {
       status: "contradictory";
       indivisibleEquality: number;
+    }
+  | {
+      status: "contradictory";
+      indivisibleCombination: bigint[];
     };

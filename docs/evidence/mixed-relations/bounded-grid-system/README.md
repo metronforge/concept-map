@@ -59,8 +59,22 @@ earlier successful proofs first. This fallback resolves eight non-singleton
 controls that previously returned null, with zero integer search nodes. Another
 64 signed controls agree with direct divisibility; tests also cover large
 bigints, repeated and cancelled terms, changed rows and invalid indices.
-It does not combine different equalities or infer anything from a search miss.
-The recorded corpus summary remains byte-identical.
+If no single row excludes integer points, use exact Gaussian reduction to
+propose combinations of original equalities. Clear the row-transform
+denominators to get integer source-row weights. The independent checker sums
+these original rows, combining duplicate variable terms, and recomputes the gcd
+and constant; it does not run elimination or trust a claimed divisor.
+For example, `x + y = 0` and `x - y + 2kz = 1` each have coefficient gcd one,
+but their difference gives `2y - 2kz = -1`, excluding every integer point.
+This resolves eight further controls with zero integer search nodes; 64 signed
+controls also agree with parity, in both input orders. Tests reject changed
+rows and malformed weights and preserve exact arithmetic above 2^80.
+
+This is still a sufficient test. Reduced rows can each admit integer points
+while their combination excludes them: `2x + z = 0`, `2y + z = 1` remains
+undecided by the search, although a supplied difference certificate checks.
+A search miss proves nothing. The recorded corpus summary remains
+byte-identical.
 
 Null remains undecided. A rationally moving system may have exactly one grid
 point; failed local motion searches prove no uniqueness. A second integer point may also exist beyond all searched
@@ -75,7 +89,7 @@ remain open. Earlier evidence is untouched; no runtime gain is claimed.
 
 ```sh
 npm run build
-npx vitest run test/unit/relations/mixed-grid-system.test.ts test/unit/relations/mixed-grid-line.test.ts test/unit/relations/mixed-grid-singleton.test.ts test/unit/relations/mixed-grid-divisibility.test.ts
+npx vitest run test/unit/relations/mixed-grid-system.test.ts test/unit/relations/mixed-grid-line.test.ts test/unit/relations/mixed-grid-singleton.test.ts test/unit/relations/mixed-grid-divisibility.test.ts test/unit/relations/mixed-grid-combination.test.ts
 node scripts/mixed-relations/bounded-grid-system.mjs /tmp/mixed-grid-system-replay
 diff docs/evidence/mixed-relations/bounded-grid-system/summary.json /tmp/mixed-grid-system-replay/summary.json
 for script in scripts/mixed-relations/test*.mjs; do node "$script" || exit; done

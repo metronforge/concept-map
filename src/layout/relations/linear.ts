@@ -105,3 +105,15 @@ export function solveLinearEqualities(
   });
   return { status: "underdetermined", particular, basis };
 }
+
+/** Source-row transforms after exact reduction, for separately checked proposals.
+ * This has the same unbounded elimination/arithmetic cost as the equality solver.
+ */
+export function reducedLinearCombinations(
+  variables: string[],
+  relations: LinearRelation[],
+): Rational[][] {
+  const rows = rowsFor(variables, relations);
+  reduce(rows, variables.length);
+  return rows.map((row) => row.origin);
+}

@@ -12,28 +12,51 @@ function gcd(a: bigint, b: bigint): bigint {
   return a < 0n ? -a : a;
 }
 
-/** Reconstruct one original equality. Its combined integer coefficients must
- * have a nonzero gcd that does not divide its constant. No search or rational
- * classification is trusted; the equality alone excludes every grid point.
+/** Independently reconstruct an integer combination of original equalities.
+ * A nonzero coefficient gcd that cannot divide the constant excludes every
+ * grid point. No row reduction, claimed divisor or search result is trusted.
  */
+export function checkMixedGridCombination(
+  graph: MixedGraph,
+  rows: LinearRelation[],
+  weights: bigint[],
+): boolean {
+  try {
+    if (weights.length !== rows.length) return false;
+    const coefficients = new Map(graph.variables.map((id) => [id, 0n]));
+    if (coefficients.size !== graph.variables.length) return false;
+    let constant = 0n;
+    for (let i = 0; i < rows.length; i++) {
+      const weight = weights[i];
+      if (typeof weight !== "bigint") return false;
+      constant += weight * integer(rows[i].constant);
+      for (const term of rows[i].terms) {
+        const current = coefficients.get(term.variable);
+        if (current === undefined) return false;
+        coefficients.set(
+          term.variable,
+          current + weight * integer(term.coefficient),
+        );
+      }
+    }
+    const divisor = [...coefficients.values()].reduce(gcd, 0n);
+    return divisor !== 0n && constant % divisor !== 0n;
+  } catch {
+    return false;
+  }
+}
+
+/** Check one original equality, combining duplicate variable terms. */
 export function checkMixedGridDivisibility(
   graph: MixedGraph,
   rows: LinearRelation[],
   equality: number,
 ): boolean {
-  try {
-    if (!Number.isSafeInteger(equality) || equality < 0) return false;
-    const row = rows[equality];
-    const coefficients = new Map(graph.variables.map((id) => [id, 0n]));
-    if (coefficients.size !== graph.variables.length) return false;
-    for (const term of row.terms) {
-      const current = coefficients.get(term.variable);
-      if (current === undefined) return false;
-      coefficients.set(term.variable, current + integer(term.coefficient));
-    }
-    const divisor = [...coefficients.values()].reduce(gcd, 0n);
-    return divisor !== 0n && integer(row.constant) % divisor !== 0n;
-  } catch {
+  if (
+    !Number.isSafeInteger(equality) ||
+    equality < 0 ||
+    equality >= rows.length
+  )
     return false;
-  }
+  return checkMixedGridCombination(graph, [rows[equality]], [1n]);
 }

@@ -9,6 +9,7 @@ import { nearbyMixedGrid } from "./mixed-grid.js";
 import { mixedGridLine } from "./mixed-grid-line.js";
 import { checkMixedGridVariation } from "./check-mixed-grid.js";
 import { checkMixedGridSystem } from "./check-mixed-grid-system.js";
+import { mixedGridCombination } from "./mixed-grid-divisibility.js";
 import { checkMixedGridDivisibility } from "./check-mixed-grid-divisibility.js";
 
 function gridPair(
@@ -39,17 +40,21 @@ function gridMotion(
   const indivisibleEquality = rows.findIndex((_, i) =>
     checkMixedGridDivisibility(graph, rows, i),
   );
-  return indivisibleEquality < 0
-    ? null
-    : { status: "contradictory", indivisibleEquality };
+  if (indivisibleEquality >= 0)
+    return { status: "contradictory", indivisibleEquality };
+  const indivisibleCombination = mixedGridCombination(graph, rows);
+  return indivisibleCombination
+    ? { status: "contradictory", indivisibleCombination }
+    : null;
 }
 
 /** Sufficient checked grid statuses for source bounds plus tick equalities.
  * Preserve rational contradiction proofs and integral rational singletons;
  * otherwise seek two integer points, trying primitive seed-line steps after
  * nearby searches miss. A fractional rational singleton proves grid
- * infeasibility, as does an input equality whose coefficient gcd cannot divide
- * its constant. Other failures of local search remain undecided.
+ * infeasibility, as does an integer combination of input equalities whose
+ * coefficient gcd cannot divide its constant. Reduced rows propose combinations
+ * for checking. Other failures of local search remain undecided.
  * maxRows is per rational projection; maxNodes is per nearby search (at most
  * three); the seed-line fallback tries at most four extra checked candidates.
  * Both are nonnegative safe integers. These caps do not bound input

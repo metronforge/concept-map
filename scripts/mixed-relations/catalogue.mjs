@@ -15,7 +15,7 @@ import { derivePositions } from "../../dist/layout/relations/derive.js";
 import { checkDerivedPositions } from "../../dist/layout/relations/check-derived.js";
 import { checkRelationBoundPaths } from "../../dist/layout/relations/check-witness.js";
 
-const destination = resolve(process.argv[2] ?? "docs/evidence/mixed-relations");
+const destination = resolve(process.argv[2] ?? ".cache/mixed-relations");
 async function write(name, data) {
   const file = resolve(destination, `${name}.json`);
   const text = await format(JSON.stringify(data), { parser: "json" });

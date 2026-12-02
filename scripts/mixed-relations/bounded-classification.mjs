@@ -15,7 +15,7 @@ import { crossRelations } from "../../dist/layout/relations/cross.js";
 import { normalizeRelations } from "../../dist/layout/relations/normalize.js";
 
 const destination = resolve(
-  process.argv[2] ?? "/tmp/mixed-bounded-classification",
+  process.argv[2] ?? ".cache/mixed-relations/bounded-classification",
 );
 const maxRowsPerSearch = 10_000;
 const tally = () => ({ determined: 0, underdetermined: 0, contradictory: 0 });

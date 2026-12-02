@@ -17,7 +17,7 @@ import { crossRelations } from "../../dist/layout/relations/cross.js";
 import { normalizeRelations } from "../../dist/layout/relations/normalize.js";
 
 const destination = resolve(
-  process.argv[2] ?? "/tmp/mixed-bounded-grid-system",
+  process.argv[2] ?? ".cache/mixed-relations/bounded-grid-system",
 );
 const tally = () => ({ determined: 0, underdetermined: 0, contradictory: 0 });
 const summary = {

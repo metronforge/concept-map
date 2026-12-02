@@ -17,7 +17,7 @@ import { crossRelations } from "../../dist/layout/relations/cross.js";
 import { normalizeRelations } from "../../dist/layout/relations/normalize.js";
 
 const destination = resolve(
-  process.argv[2] ?? "/tmp/mixed-bounded-grid-variation",
+  process.argv[2] ?? ".cache/mixed-relations/bounded-grid-variation",
 );
 const summary = {
   maxRowsPerSearch: 10_000,

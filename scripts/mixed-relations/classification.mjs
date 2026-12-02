@@ -10,7 +10,9 @@ import { checkMixedResult } from "./check-classify.mjs";
 import { laneRankRelations } from "../../dist/layout/relations/lane-rank.js";
 import { crossRelations } from "../../dist/layout/relations/cross.js";
 
-const destination = resolve(process.argv[2] ?? "/tmp/mixed-classification");
+const destination = resolve(
+  process.argv[2] ?? ".cache/mixed-relations/classification",
+);
 const tally = () => ({
   determined: 0,
   underdetermined: 0,

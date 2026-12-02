@@ -12,7 +12,7 @@ import { crossRelations } from "../../dist/layout/relations/cross.js";
 import { normalizeRelations } from "../../dist/layout/relations/normalize.js";
 
 const destination = resolve(
-  process.argv[2] ?? "docs/evidence/mixed-relations/feasibility",
+  process.argv[2] ?? ".cache/mixed-relations/feasibility",
 );
 async function write(name, data) {
   const file = resolve(destination, `${name}.json`);

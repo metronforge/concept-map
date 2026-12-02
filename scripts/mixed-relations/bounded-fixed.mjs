@@ -14,7 +14,9 @@ import { laneRankRelations } from "../../dist/layout/relations/lane-rank.js";
 import { crossRelations } from "../../dist/layout/relations/cross.js";
 import { normalizeRelations } from "../../dist/layout/relations/normalize.js";
 
-const destination = resolve(process.argv[2] ?? "/tmp/mixed-bounded-fixed");
+const destination = resolve(
+  process.argv[2] ?? ".cache/mixed-relations/bounded-fixed",
+);
 const maxRowsPerSign = 10_000;
 const summary = {
   maxRowsPerSign,
@@ -47,7 +49,7 @@ for await (const { id, problem, resolved } of corpus()) {
     for (const probe of probes(problem.nodes)) {
       for (const coordinate of graph.variables.keys()) {
         const name = `${id}/${axis}-${probe.name}/${coordinate}`;
-        const file = `docs/evidence/mixed-relations/fixed/${name}.json`;
+        const file = `.cache/mixed-relations/fixed/${name}.json`;
         if (!existsSync(file)) continue;
         const recorded = JSON.parse(readFileSync(file, "utf8"));
         const point = recorded.point.map(([n, d]) =>

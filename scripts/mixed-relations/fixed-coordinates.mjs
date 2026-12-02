@@ -12,9 +12,7 @@ import { laneRankRelations } from "../../dist/layout/relations/lane-rank.js";
 import { crossRelations } from "../../dist/layout/relations/cross.js";
 import { normalizeRelations } from "../../dist/layout/relations/normalize.js";
 
-const destination = resolve(
-  process.argv[2] ?? "docs/evidence/mixed-relations/fixed",
-);
+const destination = resolve(process.argv[2] ?? ".cache/mixed-relations/fixed");
 async function write(name, data) {
   const file = resolve(destination, `${name}.json`);
   const text = await format(JSON.stringify(data), { parser: "json" });
@@ -46,7 +44,7 @@ for await (const { id, problem, resolved } of corpus()) {
       try {
         pair = JSON.parse(
           readFileSync(
-            `docs/evidence/mixed-relations/variations/${name}.json`,
+            `.cache/mixed-relations/variations/${name}.json`,
             "utf8",
           ),
         ).values;

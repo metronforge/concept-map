@@ -16,7 +16,7 @@ import { crossRelations } from "../../dist/layout/relations/cross.js";
 import { normalizeRelations } from "../../dist/layout/relations/normalize.js";
 
 const destination = resolve(
-  process.argv[2] ?? "/tmp/mixed-bounded-feasibility",
+  process.argv[2] ?? ".cache/mixed-relations/bounded-feasibility",
 );
 const maxRows = 10_000;
 const summary = {

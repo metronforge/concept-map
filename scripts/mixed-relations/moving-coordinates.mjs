@@ -12,8 +12,8 @@ import { laneRankRelations } from "../../dist/layout/relations/lane-rank.js";
 import { crossRelations } from "../../dist/layout/relations/cross.js";
 import { normalizeRelations } from "../../dist/layout/relations/normalize.js";
 
-const destination = resolve(process.argv[2] ?? "/tmp/mixed-moving-reports");
-const previous = "docs/evidence/mixed-relations";
+const destination = resolve(process.argv[2] ?? ".cache/mixed-relations/moving");
+const previous = ".cache/mixed-relations";
 function read(file) {
   try {
     return JSON.parse(readFileSync(file, "utf8"));

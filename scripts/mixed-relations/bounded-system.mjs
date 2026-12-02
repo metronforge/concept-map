@@ -13,7 +13,9 @@ import { laneRankRelations } from "../../dist/layout/relations/lane-rank.js";
 import { crossRelations } from "../../dist/layout/relations/cross.js";
 import { normalizeRelations } from "../../dist/layout/relations/normalize.js";
 
-const destination = resolve(process.argv[2] ?? "/tmp/mixed-bounded-system");
+const destination = resolve(
+  process.argv[2] ?? ".cache/mixed-relations/bounded-system",
+);
 const summary = {
   maxRowsPerSearch: 10_000,
   systems: 0,

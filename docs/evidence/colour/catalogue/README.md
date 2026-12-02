@@ -43,6 +43,8 @@ writing them. The script uses the internal checker; it adds no public API.
 - `failure/`: persistent failure node text, tags and inside/outside strokes in
   normal and ghost states (82 reports, 656 WCAG/APCA rows, 328 order checks).
   See [failure/README.md](failure/README.md).
+- `token/`: isolated normal/failure token disks, separating outlines and decorative
+  glow (82 reports, 492 WCAG/APCA rows). See [token/README.md](token/README.md).
 - `patterns/`: counted opaque findings, unique colour-pair hues, layer-use
   distributions and separate per-role findings for the recorded ghost, current,
   frame, special and persistent failure paints. These do not combine inventories or select generator
@@ -75,7 +77,7 @@ measured mark cases (1,596 floor/order checks), including 46 book reports
 with 600 marks. The current inventory adds 82 reports with 822 mark cases
 and 1,644 current contrast/order checks. The frame inventory adds 82 reports with 328 WCAG/APCA rows. The special inventory adds 82 reports with 820 WCAG/APCA rows for status
 code text and isolated special-node fills. Persistent failure overrides add 82 reports with 656 WCAG/APCA rows and
-328 ghost order checks in the failure inventory. Combined states, tokens and other surface mixes remain to be catalogued. The checker now
+328 ghost order checks in the failure inventory. Isolated tokens and glow add 82 reports with 492 WCAG/APCA rows. Combined states and other surface mixes remain to be catalogued. The checker now
 reports APCA as an informational metric; its separate catalogue covers opaque
 roles and lane text; the painted APCA inventory adds the basic ghost and current
 marks. APCA for the remaining special states and surfaces is still to do. The book inventory comes from a read-only source

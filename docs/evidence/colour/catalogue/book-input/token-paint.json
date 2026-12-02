@@ -1,0 +1,5 @@
+{
+  "source": "src/styles/map.css",
+  "sha256": "3f9799219ba6e7633979d28a88ab75b60b8be643d6a85ef0f4eabe174b4695ab",
+  "css": ".map-ui .token {\n  fill: var(--accent);\n  stroke: var(--bg);\n  stroke-width: 2;\n}\n.map-ui .token.fail {\n  fill: var(--cmap-fail);\n}\n.map-ui .token-glow {\n  fill: var(--accent);\n  opacity: 0.25;\n}\n.map-ui .token-glow.fail {\n  fill: var(--cmap-fail);\n}"
+}

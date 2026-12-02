@@ -1,0 +1,63 @@
+{
+  "id": "book/benchmark/2-6",
+  "axis": "rank",
+  "probe": "midpoint",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "call", "coefficient": 1 },
+        { "variable": "url", "coefficient": -2 },
+        { "variable": "subscribe", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "proof": {
+    "edges": [
+      { "row": 0, "weight": ["1", "1"] },
+      { "row": 3, "weight": ["1", "1"] },
+      { "row": 27, "weight": ["1", "2"] },
+      { "row": 4, "weight": ["1", "1"] }
+    ],
+    "probes": [{ "row": 0, "weight": ["1", "2"] }]
+  },
+  "bounds": [
+    {
+      "row": 0,
+      "from": 0,
+      "to": 1,
+      "weight": 0,
+      "source": { "kind": "anchor", "id": "rank-origin", "reverse": false }
+    },
+    {
+      "row": 3,
+      "from": 2,
+      "to": 0,
+      "weight": -2048,
+      "source": {
+        "kind": "anchor",
+        "id": "research.pin-first",
+        "reverse": true
+      }
+    },
+    {
+      "row": 27,
+      "from": 4,
+      "to": 2,
+      "weight": 0,
+      "source": {
+        "kind": "relation",
+        "id": "research.same-rank[0].nodes[1]",
+        "reverse": true
+      }
+    },
+    {
+      "row": 4,
+      "from": 1,
+      "to": 3,
+      "weight": 7168,
+      "source": { "kind": "relation", "id": "engine.url", "reverse": false }
+    }
+  ]
+}

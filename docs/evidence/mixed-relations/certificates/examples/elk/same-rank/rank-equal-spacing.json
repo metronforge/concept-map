@@ -1,0 +1,55 @@
+{
+  "id": "examples/elk/same-rank",
+  "axis": "rank",
+  "probe": "equal-spacing",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "start", "coefficient": 1 },
+        { "variable": "quick", "coefficient": -2 },
+        { "variable": "prepare", "coefficient": 1 }
+      ],
+      "constant": 0
+    },
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "quick", "coefficient": 1 },
+        { "variable": "prepare", "coefficient": -2 },
+        { "variable": "finish", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "proof": {
+    "edges": [
+      { "row": 10, "weight": ["1", "2"] },
+      { "row": 6, "weight": ["1", "1"] }
+    ],
+    "probes": [
+      { "row": 0, "weight": ["1", "1"] },
+      { "row": 1, "weight": ["1", "2"] }
+    ]
+  },
+  "bounds": [
+    {
+      "row": 10,
+      "from": 5,
+      "to": 3,
+      "weight": 0,
+      "source": {
+        "kind": "relation",
+        "id": "layout.hints[0].nodes[1]",
+        "reverse": true
+      }
+    },
+    {
+      "row": 6,
+      "from": 2,
+      "to": 3,
+      "weight": 3328,
+      "source": { "kind": "relation", "id": "edges.quick", "reverse": false }
+    }
+  ]
+}

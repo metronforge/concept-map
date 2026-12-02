@@ -1,0 +1,72 @@
+{
+  "id": "book/benchmark/4-3",
+  "axis": "rank",
+  "probe": "equal-spacing",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "selected", "coefficient": 1 },
+        { "variable": "groups", "coefficient": -2 },
+        { "variable": "parallel", "coefficient": 1 }
+      ],
+      "constant": 0
+    },
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "groups", "coefficient": 1 },
+        { "variable": "parallel", "coefficient": -2 },
+        { "variable": "serial", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "proof": {
+    "edges": [
+      { "row": 0, "weight": ["1", "1"] },
+      { "row": 3, "weight": ["1", "1"] },
+      { "row": 25, "weight": ["1", "1"] },
+      { "row": 4, "weight": ["1", "1"] }
+    ],
+    "probes": [{ "row": 0, "weight": ["1", "1"] }]
+  },
+  "bounds": [
+    {
+      "row": 0,
+      "from": 0,
+      "to": 1,
+      "weight": 0,
+      "source": { "kind": "anchor", "id": "rank-origin", "reverse": false }
+    },
+    {
+      "row": 3,
+      "from": 2,
+      "to": 0,
+      "weight": -3072,
+      "source": {
+        "kind": "anchor",
+        "id": "research.pin-first",
+        "reverse": true
+      }
+    },
+    {
+      "row": 25,
+      "from": 4,
+      "to": 3,
+      "weight": 0,
+      "source": {
+        "kind": "relation",
+        "id": "research.same-rank[0].nodes[1]",
+        "reverse": true
+      }
+    },
+    {
+      "row": 4,
+      "from": 1,
+      "to": 3,
+      "weight": 8832,
+      "source": { "kind": "relation", "id": "engine.groups", "reverse": false }
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "id": "examples/dagre/sketch-required",
+  "axis": "cross",
+  "probe": "midpoint",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "start", "coefficient": 1 },
+        { "variable": "review", "coefficient": -2 },
+        { "variable": "approve", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "proof": {
+    "edges": [
+      { "row": 3, "weight": ["1", "1"] },
+      { "row": 4, "weight": ["2", "1"] },
+      { "row": 7, "weight": ["1", "1"] }
+    ],
+    "probes": [{ "row": 0, "weight": ["1", "1"] }]
+  },
+  "bounds": [
+    {
+      "row": 3,
+      "from": 2,
+      "to": 0,
+      "weight": -7040,
+      "source": { "kind": "anchor", "id": "layout.hints[0]", "reverse": true }
+    },
+    {
+      "row": 4,
+      "from": 0,
+      "to": 3,
+      "weight": 11200,
+      "source": { "kind": "anchor", "id": "layout.hints[1]", "reverse": false }
+    },
+    {
+      "row": 7,
+      "from": 4,
+      "to": 0,
+      "weight": -2016,
+      "source": { "kind": "anchor", "id": "layout.hints[2]", "reverse": true }
+    }
+  ]
+}

@@ -153,3 +153,49 @@ must match byte for byte. No runtime/timing gain is claimed. Browser behavior,
 resolved fixtures and recorded quality baselines are unchanged, so this research
 iteration needs no browser specs or screenshots. The full Chromium suite remains
 a gate before declaring the complete mixed-solver task done.
+
+## Source certificates for the existing contradictions
+
+The diagnostic certificate pass now emits and independently checks a sparse
+Farkas vector for all 43 contradictory probes, including all 35 missed by
+substitution. Before this pass, the catalogue emitted no mixed contradiction
+vectors. The 217 undecided probes remain undecided. Production solver behavior
+and the original catalogue reports are unchanged.
+
+The producer eliminates only source anchor/difference equalities and probe
+rows. It tries each source bound against that equality subsystem. It carries
+elimination weights back to those input rows; it never treats a derived fixed
+coordinate as an unproved input. A negative weight on a source equality uses
+its opposite normalized bound, so all emitted bound weights are nonnegative.
+Probe equality weights may have either sign. Fractional weights stay exact.
+
+The separate checker does no elimination or feasibility solving. It retrieves
+the referenced normalized input bounds and prospective equality rows, checks
+nonnegative bound weights, and adds their exact rational multiples. Acceptance
+requires every variable coefficient to cancel and the constant to be strictly
+positive: the resulting inequality is `0 >= positive`. This proves rational
+infeasibility and therefore also rules out grid placements. It is a sufficient
+contradiction test, with no claim of general mixed feasibility or uniqueness.
+
+`certificates/<profile>/<map>/<axis>-<probe>.json` holds one proof per conflicting
+probe. Row indices refer to the normalized graph rebuilt by the replay script;
+`bounds` also records those rows and their source names for inspection. Rational
+weights use `[numerator, denominator]` decimal strings. `certificates/summary.json`
+records 260 probes, 43 contradictions, 43 checked certificates and 35 missed by
+substitution. Each report stays below 500 lines.
+
+Reproduce and independently replay the added reports with:
+
+```sh
+npm run build
+node scripts/mixed-relations/test-certificate.mjs
+node scripts/mixed-relations/certify.mjs
+node scripts/mixed-relations/certify.mjs /tmp/mixed-certificates-replay
+diff -r docs/evidence/mixed-relations/certificates /tmp/mixed-certificates-replay
+```
+
+The focused checks cover source equality propagation, equality-only conflicts,
+feasible systems, fractional multipliers and rejection of missing terms,
+negative bound multipliers and changed input constants. The next research step
+still needs to reduce and decide the 217 remaining mixed probes; these proof
+vectors do not provide that solver.

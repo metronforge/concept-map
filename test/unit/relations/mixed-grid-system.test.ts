@@ -69,15 +69,13 @@ it("constructs integer pairs when rational motion uses fractional ticks", () => 
   expect(solveMixedGridSystem(input, rows, 100, 0)).toBeNull();
 });
 
-it("keeps grid-only uniqueness, fractional singletons and distant motion undecided", () => {
+it("keeps grid-only uniqueness and fractional singletons undecided", () => {
   // In [0,1]^2, a=2b moves rationally but only (0,0) is integral.
   expect(solveMixedGridSystem(bounded, [row(1, -2, 0)], 100, 1000)).toBeNull();
   // A rational singleton at (1/2,0) has no grid solution, no Farkas proof.
   expect(
     solveMixedGridSystem(system, [row(2, 0, 1), row(0, 1, 0)], 100, 1000),
   ).toBeNull();
-  // (21,10) exists, beyond the local neighborhoods of the rational seeds.
-  expect(solveMixedGridSystem(system, [row(10, -21, 0)], 100, 1000)).toBeNull();
 });
 
 it("rejects rational-only proofs, changed source pins and incomplete uniqueness", () => {
@@ -147,4 +145,29 @@ it("agrees with exhaustive grid enumeration for small bounded coupled systems", 
         if (result.status === "underdetermined")
           expect(points.length).toBeGreaterThan(1);
       }
+});
+
+it("finds distant grid motion along coprime equality directions", () => {
+  // Local floor/ceil neighborhoods miss the first nonzero integer solutions.
+  // Omitting direction extrapolation makes all eight results undecided.
+  for (const [a, b] of [
+    [10, 21],
+    [11, 23],
+    [12, 25],
+    [13, 27],
+    [14, 29],
+    [15, 31],
+    [16, 33],
+    [17, 35],
+  ]) {
+    const rows = [row(a, -b, 0)];
+    const result = solveMixedGridSystem(system, rows, 1000, 1000);
+    expect(result?.status).toBe("underdetermined");
+    expect(checkMixedGridSystem(system, rows, result!)).toBe(true);
+    if (result?.status !== "underdetermined") throw new Error("Expected pair");
+    expect(result.values).toEqual([
+      [ratio(0n), ratio(0n), ratio(0n)],
+      [ratio(0n), ratio(BigInt(b)), ratio(BigInt(a))],
+    ]);
+  }
 });

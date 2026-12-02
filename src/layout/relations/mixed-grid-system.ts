@@ -6,6 +6,7 @@ import type { Rational } from "./rational.js";
 import { mixedInput } from "./mixed-input.js";
 import { classifyMixed } from "./mixed-classify.js";
 import { nearbyMixedGrid } from "./mixed-grid.js";
+import { mixedGridLine } from "./mixed-grid-line.js";
 import { checkMixedGridVariation } from "./check-mixed-grid.js";
 import { checkMixedGridSystem } from "./check-mixed-grid-system.js";
 
@@ -20,16 +21,20 @@ function gridPair(
   if (!first) return null;
   const second =
     nearbyMixedGrid(graph, rows, values[1], maxNodes, first) ??
-    nearbyMixedGrid(graph, rows, first, maxNodes, first);
+    nearbyMixedGrid(graph, rows, first, maxNodes, first) ??
+    mixedGridLine(graph, rows, first, values[0]) ??
+    mixedGridLine(graph, rows, first, values[1]);
   return second ? [first, second] : null;
 }
 
 /** Sufficient checked grid statuses for source bounds plus tick equalities.
  * Preserve rational contradiction proofs and integral rational singletons;
- * otherwise seek two integer points. Fractional singletons, rationally moving
+ * otherwise seek two integer points, trying primitive seed-line steps after
+ * nearby searches miss. Fractional singletons, rationally moving
  * systems with one grid point, and failed local searches remain undecided.
  * maxRows is per rational projection; maxNodes is per nearby search (at most
- * three). Both are nonnegative safe integers. These caps do not bound input
+ * three); the seed-line fallback tries at most four extra checked candidates.
+ * Both are nonnegative safe integers. These caps do not bound input
  * processing, equality elimination, arithmetic bit size or wall time.
  * No rounding, general integer infeasibility or grid-only uniqueness proof.
  */

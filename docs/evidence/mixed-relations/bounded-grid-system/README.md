@@ -27,16 +27,25 @@ reproduction script fails on any missing or unchecked result.
 For motion, reuse an integral rational pair when available. Otherwise find an
 integer point near the first seed, then a distinct integer point near the
 second seed, falling back to a search near the first integer point. At most
-three nearby searches run, each with its own visited-node cap. The rational
-projection budget retains its existing per-search meaning. Neither cap bounds
+three nearby searches run, each with its own visited-node cap. If these miss,
+try the primitive integer direction from the first grid point toward each
+rational seed, in both signs: at most four extra candidates. Clear direction
+denominators and divide integer coordinates by their common divisor. Every
+candidate must pass original-row substitution and integrality checks. These
+fixed proposals do not consume nearby-search nodes. Earlier successful pairs
+are returned before this fallback, preserving the recorded corpus results.
+Eight coprime two-coordinate controls that were undecided now return distant
+integer pairs; tests also guard bounded misses and the opposite sign. The
+rational projection budget retains its existing per-search meaning. Neither cap bounds
 input processing, equality elimination, arithmetic bit size or wall time.
 
 Null remains undecided. A fractional rational singleton has no integer point,
 but this entry supplies no integer contradiction proof. A rationally moving
 system may have exactly one grid point; failed local motion searches prove no
 uniqueness. A second integer point may also exist beyond all searched
-neighborhoods. Tests cover each case, both budget checks, fractional-pair
-repair, changed inputs and incomplete or rational-only proofs. An independent
+neighborhoods or off the tried seed lines. Tests cover bounded misses, both
+budget checks, fractional-pair repair, changed inputs and incomplete or
+rational-only proofs. An independent
 exhaustive oracle checks 64 small bounded coupled systems.
 
 No layout caller, public export, drawing or acceptance threshold changes.
@@ -45,7 +54,7 @@ remain open. Earlier evidence is untouched; no runtime gain is claimed.
 
 ```sh
 npm run build
-npx vitest run test/unit/relations/mixed-grid-system.test.ts
+npx vitest run test/unit/relations/mixed-grid-system.test.ts test/unit/relations/mixed-grid-line.test.ts
 node scripts/mixed-relations/bounded-grid-system.mjs /tmp/mixed-grid-system-replay
 diff docs/evidence/mixed-relations/bounded-grid-system/summary.json /tmp/mixed-grid-system-replay/summary.json
 for script in scripts/mixed-relations/test*.mjs; do node "$script" || exit; done

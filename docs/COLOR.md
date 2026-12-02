@@ -43,7 +43,6 @@ and Machado protanopia, deuteranopia and tritanopia simulations. Distances below
 0.04 are hard defects; below 0.06 are advice. More than six layers adds advice.
 Optional `ghost: { text, line }` roles need 2:1 and 1.3:1 respectively and must
 keep ghost contrast below normal contrast, with normal no higher than current.
-Signed APCA Lc metrics are informational and never cause defects.
 
 Invalid colour values throw `ColorError` with a `path`. With
 `checkColors(theme, { strict: true })`, hard defects also throw `ColorError`,

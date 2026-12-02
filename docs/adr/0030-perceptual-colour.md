@@ -2,7 +2,7 @@
 
 Status: accepted (approved by the author by merging the pull request that set
 this status). The author chose a generator in the library, and WCAG 2 as the
-hard norm with APCA for information only; the ghost rules were delegated.
+hard norm; the ghost rules were delegated.
 
 ## Context
 
@@ -58,8 +58,8 @@ layer hues.
 OKLab. Colours are emitted as sRGB hex for compatibility.
 
 **Contrast.** WCAG 2.2 is the hard norm: 4.5:1 for text (1.4.3), 3:1 for
-lines and marks that carry meaning (1.4.11). APCA Lc values are reported for
-information only, because WCAG 3 is a draft.
+lines and marks that carry meaning (1.4.11).
+APCA was dropped for licence reasons; WCAG contrast is the only contrast measure.
 
 **Not colour alone (1.4.1).** Every layer keeps a text label. Lane labels
 use the text colour; the layer colour moves to marks with area (lane tint,

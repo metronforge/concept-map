@@ -1,4 +1,3 @@
-import { apcaLc } from "./apca.js";
 import { contrast } from "./contrast.js";
 import type { Colors } from "./hex.js";
 import type { ColorReport } from "./types.js";
@@ -15,7 +14,6 @@ export function checkRoles(colors: Colors, report: ColorReport): void {
         background,
         ratio,
         minimum,
-        apcaLc: apcaLc(color, colors.get(background)!),
       });
       if (ratio < minimum)
         report.defects.push({

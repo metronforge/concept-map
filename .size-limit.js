@@ -5,8 +5,8 @@ const cases = [
     name: "colour palette and checks (without DOM or Zod)",
     path: "dist/color/index.js",
     gzip: true,
-    // Measured 3559 B + 106 B margin.
-    limit: "3665 B",
+    // Measured 3416 B + 102 B margin.
+    limit: "3518 B",
   },
   {
     name: "web component (pre-resolved map; with Zod)",

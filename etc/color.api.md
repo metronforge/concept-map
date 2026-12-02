@@ -43,7 +43,6 @@ export interface ColorReport {
 
 // @public (undocumented)
 export interface ContrastMetric {
-    apcaLc: number;
     // (undocumented)
     background: string;
     // (undocumented)

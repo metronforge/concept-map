@@ -1,5 +1,12 @@
 # Colour catalogue: opaque roles
 
+The APCA and painted-pattern reports below are historical research. Their
+producer scripts are preserved on `archive/colour-catalogue-140` at commit
+`040827a`; run the commands for those reports from that archive checkout.
+APCA is no longer part of the package because of its licence restrictions.
+The remaining raw catalogue will also be removed before merge, keeping the
+findings and palette summaries.
+
 Reproduce from the repository root with:
 
 ```sh

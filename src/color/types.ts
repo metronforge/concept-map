@@ -26,8 +26,6 @@ export interface ContrastMetric {
   path: string;
   background: string;
   ratio: number;
-  /** Signed APCA SA98G Lc; informational, never a defect threshold. */
-  apcaLc: number;
   minimum: number;
 }
 

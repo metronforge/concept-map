@@ -2,6 +2,7 @@ import { reducedLinearCombinations } from "./linear.js";
 import type { LinearRelation } from "./linear.js";
 import type { MixedGraph } from "./mixed-rows.js";
 import { checkMixedGridCombination } from "./check-mixed-grid-divisibility.js";
+import { mixedGridParity } from "./mixed-grid-parity.js";
 import { ratio } from "./rational.js";
 
 function pairedCombination(
@@ -33,7 +34,7 @@ function pairedCombination(
   return null;
 }
 
-/** Try reduced rows, then eliminate shared variables between input-row pairs.
+/** Try reduced rows, input-row pairs, then parity elimination across all rows.
  * Clear transform denominators so the proof contains only integer source-row
  * weights. Every proposal is reconstructed by the independent checker.
  * Pair proposals use coprime integer weights and the same independent checker.
@@ -52,5 +53,5 @@ export function mixedGridCombination(
     );
     if (checkMixedGridCombination(graph, rows, weights)) return weights;
   }
-  return pairedCombination(graph, rows);
+  return pairedCombination(graph, rows) ?? mixedGridParity(graph, rows);
 }

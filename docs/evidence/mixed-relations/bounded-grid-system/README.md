@@ -80,9 +80,21 @@ with zero integer search nodes. Signed controls in both source orders also
 check feasible cases, and repeated terms and large bigints retain exactness.
 Earlier successful proofs return before this fallback.
 
-This is still a sufficient test, not a complete lattice algorithm. For example,
-`2x + u + v = 0`, `2y + v + w = 0`, `2z + w + u = 1` remains undecided,
-although the sum gives an independently checked divisibility contradiction.
+After pair proposals miss, eliminate all input equalities modulo two, retaining
+the source-row subsets with XOR. A row with zero coefficients and odd constant
+identifies a subset whose original integer sum has even coefficients and odd
+constant. Submit that sum to the unchanged independent gcd checker. For example,
+`2x + u + v = 0`, `2y + v + w = 0`, `2z + w + u = 1` now has a checked
+contradiction without integer search. Tests cover eight cycles needing three
+to seventeen rows, both source orders, signed constants, repeated terms and
+large bigints. Even constants have explicit integer solutions and yield no
+parity proof; changed rows invalidate the original certificates.
+The parity pass uses at most rows times variables elimination steps, operating
+on bigint bitsets for coefficients and source subsets. It does not decide
+conflicts modulo odd primes, or general integer feasibility. Earlier proofs
+return before this fallback, so the recorded corpus summary remains unchanged.
+
+This is still a sufficient test, not a complete lattice algorithm.
 The pair pass tries at most the number of row pairs times the variable count
 proposals; the cost of constructing and checking each proposal also depends on
 input size. Existing search caps do not bound this pass or bigint arithmetic.
@@ -101,7 +113,7 @@ remain open. Earlier evidence is untouched; no runtime gain is claimed.
 
 ```sh
 npm run build
-npx vitest run test/unit/relations/mixed-grid-system.test.ts test/unit/relations/mixed-grid-line.test.ts test/unit/relations/mixed-grid-singleton.test.ts test/unit/relations/mixed-grid-divisibility.test.ts test/unit/relations/mixed-grid-combination.test.ts
+npx vitest run test/unit/relations/mixed-grid-system.test.ts test/unit/relations/mixed-grid-line.test.ts test/unit/relations/mixed-grid-singleton.test.ts test/unit/relations/mixed-grid-divisibility.test.ts test/unit/relations/mixed-grid-combination.test.ts test/unit/relations/mixed-grid-parity.test.ts
 node scripts/mixed-relations/bounded-grid-system.mjs /tmp/mixed-grid-system-replay
 diff docs/evidence/mixed-relations/bounded-grid-system/summary.json /tmp/mixed-grid-system-replay/summary.json
 for script in scripts/mixed-relations/test*.mjs; do node "$script" || exit; done

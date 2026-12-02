@@ -153,7 +153,7 @@ it("combines repeated terms before exact pair elimination", () => {
   ).toBe(false);
 });
 
-it("keeps a three-row lattice conflict undecided when pair proposals miss", () => {
+it("proves a three-row parity conflict missed by pair proposals", () => {
   // The sum is even on the left and odd on the right; no pair exposes it.
   const wide: RelationSystem = {
     ...system,
@@ -191,7 +191,9 @@ it("keeps a three-row lattice conflict undecided when pair proposals miss", () =
       constant: 1,
     },
   ];
-  expect(solveMixedGridSystem(wide, rows, 1000, 0)).toBeNull();
+  const result = solveMixedGridSystem(wide, rows, 1000, 0);
+  expect(result?.status).toBe("contradictory");
+  expect(checkMixedGridSystem(wide, rows, result!)).toBe(true);
   expect(
     checkMixedGridSystem(wide, rows, {
       status: "contradictory",

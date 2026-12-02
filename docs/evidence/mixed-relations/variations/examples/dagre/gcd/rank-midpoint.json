@@ -1,0 +1,43 @@
+{
+  "id": "examples/dagre/gcd",
+  "axis": "rank",
+  "probe": "midpoint",
+  "conclusion": "underdetermined-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "input", "coefficient": 1 },
+        { "variable": "test", "coefficient": -2 },
+        { "variable": "remainder", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": [
+    "$rank-origin",
+    "input",
+    "test",
+    "remainder",
+    "update",
+    "result"
+  ],
+  "values": [
+    [
+      ["0", "1"],
+      ["1024", "1"],
+      ["8231", "1"],
+      ["15438", "1"],
+      ["22644", "1"],
+      ["15437", "1"]
+    ],
+    [
+      ["0", "1"],
+      ["1026", "1"],
+      ["8232", "1"],
+      ["15438", "1"],
+      ["22644", "1"],
+      ["15437", "1"]
+    ]
+  ]
+}

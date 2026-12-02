@@ -1,0 +1,34 @@
+{
+  "id": "examples/dagre/sketch",
+  "axis": "cross",
+  "probe": "midpoint",
+  "conclusion": "underdetermined-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "start", "coefficient": 1 },
+        { "variable": "review", "coefficient": -2 },
+        { "variable": "approve", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": ["$cross-origin", "start", "review", "approve", "publish"],
+  "values": [
+    [
+      ["0", "1"],
+      ["22960", "1"],
+      ["17008", "1"],
+      ["11056", "1"],
+      ["4656", "1"]
+    ],
+    [
+      ["0", "1"],
+      ["22962", "1"],
+      ["17009", "1"],
+      ["11056", "1"],
+      ["4656", "1"]
+    ]
+  ]
+}

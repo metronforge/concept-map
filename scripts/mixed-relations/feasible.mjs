@@ -13,7 +13,7 @@ const fixed = (variable, constant) => ({
   constant,
 });
 
-function sourceEqualities(system, graph) {
+export function sourceEqualities(system, graph) {
   const equalIds = new Set(
     system.relations.filter((r) => r.kind === "equal").map((r) => r.id),
   );

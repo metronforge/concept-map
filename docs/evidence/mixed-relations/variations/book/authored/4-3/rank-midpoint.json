@@ -1,0 +1,79 @@
+{
+  "id": "book/authored/4-3",
+  "axis": "rank",
+  "probe": "midpoint",
+  "conclusion": "underdetermined-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "selected", "coefficient": 1 },
+        { "variable": "groups", "coefficient": -2 },
+        { "variable": "parallel", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": [
+    "$rank-origin",
+    "selected",
+    "groups",
+    "parallel",
+    "serial",
+    "hooks",
+    "shards",
+    "dispatch",
+    "limits",
+    "compatible",
+    "tests",
+    "replacement",
+    "next",
+    "last",
+    "$lane.runner.start",
+    "$lane.runner.end",
+    "$lane.worker.start",
+    "$lane.worker.end"
+  ],
+  "values": [
+    [
+      ["0", "1"],
+      ["3968", "1"],
+      ["8832", "1"],
+      ["13696", "1"],
+      ["14592", "1"],
+      ["17024", "1"],
+      ["20352", "1"],
+      ["26112", "1"],
+      ["26112", "1"],
+      ["31872", "1"],
+      ["39680", "1"],
+      ["44544", "1"],
+      ["39680", "1"],
+      ["39680", "1"],
+      ["384", "1"],
+      ["35328", "1"],
+      ["37760", "1"],
+      ["47232", "1"]
+    ],
+    [
+      ["0", "1"],
+      ["3970", "1"],
+      ["8833", "1"],
+      ["13696", "1"],
+      ["14592", "1"],
+      ["17024", "1"],
+      ["20352", "1"],
+      ["26112", "1"],
+      ["26112", "1"],
+      ["31872", "1"],
+      ["39680", "1"],
+      ["44544", "1"],
+      ["39680", "1"],
+      ["39680", "1"],
+      ["384", "1"],
+      ["35328", "1"],
+      ["37760", "1"],
+      ["47232", "1"]
+    ]
+  ]
+}

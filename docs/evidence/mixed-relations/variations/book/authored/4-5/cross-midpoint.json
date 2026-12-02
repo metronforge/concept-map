@@ -1,0 +1,76 @@
+{
+  "id": "book/authored/4-5",
+  "axis": "cross",
+  "probe": "midpoint",
+  "conclusion": "underdetermined-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "default", "coefficient": 1 },
+        { "variable": "config", "coefficient": -2 },
+        { "variable": "describe", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": [
+    "$cross-origin",
+    "default",
+    "config",
+    "describe",
+    "reset",
+    "reject",
+    "function",
+    "value",
+    "workerAuto",
+    "testAuto",
+    "requested",
+    "hooks",
+    "teardown",
+    "title",
+    "box",
+    "self",
+    "override"
+  ],
+  "values": [
+    [
+      ["0", "1"],
+      ["1536", "1"],
+      ["14464", "1"],
+      ["27392", "1"],
+      ["1536", "1"],
+      ["1536", "1"],
+      ["1536", "1"],
+      ["14464", "1"],
+      ["1536", "1"],
+      ["1536", "1"],
+      ["1536", "1"],
+      ["1536", "1"],
+      ["1536", "1"],
+      ["14464", "1"],
+      ["14464", "1"],
+      ["14464", "1"],
+      ["14464", "1"]
+    ],
+    [
+      ["0", "1"],
+      ["1538", "1"],
+      ["14465", "1"],
+      ["27392", "1"],
+      ["1536", "1"],
+      ["1536", "1"],
+      ["1536", "1"],
+      ["14464", "1"],
+      ["1536", "1"],
+      ["1536", "1"],
+      ["1536", "1"],
+      ["1536", "1"],
+      ["1536", "1"],
+      ["14464", "1"],
+      ["14464", "1"],
+      ["14464", "1"],
+      ["14464", "1"]
+    ]
+  ]
+}

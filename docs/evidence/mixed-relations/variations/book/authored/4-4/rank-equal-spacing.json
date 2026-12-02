@@ -1,0 +1,82 @@
+{
+  "id": "book/authored/4-4",
+  "axis": "rank",
+  "probe": "equal-spacing",
+  "conclusion": "underdetermined-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "budget", "coefficient": 1 },
+        { "variable": "copies", "coefficient": -2 },
+        { "variable": "collect", "coefficient": 1 }
+      ],
+      "constant": 0
+    },
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "copies", "coefficient": 1 },
+        { "variable": "collect", "coefficient": -2 },
+        { "variable": "outcome", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": [
+    "$rank-origin",
+    "budget",
+    "copies",
+    "collect",
+    "outcome",
+    "dispatch",
+    "first",
+    "failed",
+    "later",
+    "stop",
+    "fresh",
+    "retry",
+    "$lane.runner.start",
+    "$lane.runner.end",
+    "$lane.worker.start",
+    "$lane.worker.end"
+  ],
+  "values": [
+    [
+      ["0", "1"],
+      ["5504", "1"],
+      ["7168", "1"],
+      ["8832", "1"],
+      ["10496", "1"],
+      ["14592", "1"],
+      ["22656", "1"],
+      ["22656", "1"],
+      ["22656", "1"],
+      ["28416", "1"],
+      ["28416", "1"],
+      ["34176", "1"],
+      ["384", "1"],
+      ["19584", "1"],
+      ["20352", "1"],
+      ["40192", "1"]
+    ],
+    [
+      ["0", "1"],
+      ["5502", "1"],
+      ["7167", "1"],
+      ["8832", "1"],
+      ["10497", "1"],
+      ["14592", "1"],
+      ["22656", "1"],
+      ["22656", "1"],
+      ["22656", "1"],
+      ["28416", "1"],
+      ["28416", "1"],
+      ["34176", "1"],
+      ["384", "1"],
+      ["19584", "1"],
+      ["20352", "1"],
+      ["40192", "1"]
+    ]
+  ]
+}

@@ -449,3 +449,10 @@ only. Production status handling, independent uniqueness/variation proofs and
 grid feasibility remain unfinished. No public API, drawing or acceptance
 threshold changes; no runtime speedup is claimed. Earlier undecided counts in
 this report describe the preceding passes.
+
+## Checked nonzero shifts
+
+The [variation reports](variations/README.md) now prove underdetermination for
+204 of the 209 rationally feasible probes by checking two distinct feasible
+points. Five uniqueness questions remain undecided; all 51 contradictions and
+209 earlier feasibility witnesses remain unchanged.

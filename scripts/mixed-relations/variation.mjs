@@ -1,0 +1,58 @@
+import { solveLinearEqualities } from "../../dist/layout/relations/linear.js";
+import {
+  add,
+  divide,
+  multiply,
+  negate,
+  one,
+  ratio,
+  zero,
+} from "../../dist/layout/relations/rational.js";
+import { sourceEqualities } from "./feasible.mjs";
+import { checkFeasibleWitness } from "./check-feasible.mjs";
+import { checkVariationWitness } from "./check-variation.mjs";
+
+const subtract = (a, b) => add(a, negate(b));
+
+// From a feasible point, take a positive step up to one along a supplied
+// direction. Each decreasing source gap caps the step at slack / -slope.
+function shift(graph, point, direction) {
+  const values = [zero, ...point];
+  const steps = [zero, ...direction];
+  let parameter = one;
+  for (const { from, to, weight } of graph.edges) {
+    const slope = subtract(steps[to], steps[from]);
+    if (slope.numerator >= 0n) continue;
+    const slack = subtract(
+      subtract(values[to], values[from]),
+      ratio(BigInt(weight)),
+    );
+    const bound = divide(slack, negate(slope));
+    if (subtract(bound, parameter).numerator < 0n) parameter = bound;
+  }
+  if (parameter.numerator <= 0n) return null;
+  return point.map((value, i) => {
+    const r = add(value, multiply(parameter, direction[i]));
+    return [String(r.numerator), String(r.denominator)];
+  });
+}
+
+// Sufficient underdetermination test over rationals. A failed basis-direction
+// search does not establish uniqueness: combinations may permit motion.
+export function variationWitness(system, graph, rows, first) {
+  if (!checkFeasibleWitness(graph, rows, first)) return null;
+  const result = solveLinearEqualities(graph.variables, [
+    ...sourceEqualities(system, graph),
+    ...rows,
+  ]);
+  if (result.status !== "underdetermined") return null;
+  const point = first.map(([n, d]) => ratio(BigInt(n), BigInt(d)));
+  for (const direction of result.basis) {
+    for (const signed of [direction, direction.map(negate)]) {
+      const second = shift(graph, point, signed);
+      if (second && checkVariationWitness(graph, rows, [first, second]))
+        return second;
+    }
+  }
+  return null;
+}

@@ -1,0 +1,70 @@
+{
+  "id": "book/benchmark/3-1",
+  "axis": "cross",
+  "probe": "equal-spacing",
+  "conclusion": "underdetermined-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "B", "coefficient": 1 },
+        { "variable": "A", "coefficient": -2 },
+        { "variable": "D", "coefficient": 1 }
+      ],
+      "constant": 0
+    },
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "A", "coefficient": 1 },
+        { "variable": "D", "coefficient": -2 },
+        { "variable": "C", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": [
+    "$cross-origin",
+    "B",
+    "A",
+    "D",
+    "C",
+    "overrides",
+    "continue",
+    "error",
+    "network",
+    "response",
+    "failed",
+    "worker"
+  ],
+  "values": [
+    [
+      ["0", "1"],
+      ["1280", "1"],
+      ["1280", "1"],
+      ["1280", "1"],
+      ["1280", "1"],
+      ["13824", "1"],
+      ["13824", "1"],
+      ["7680", "1"],
+      ["1280", "1"],
+      ["8704", "1"],
+      ["16128", "1"],
+      ["1280", "1"]
+    ],
+    [
+      ["0", "1"],
+      ["1280", "1"],
+      ["3841", "3"],
+      ["3842", "3"],
+      ["1281", "1"],
+      ["13824", "1"],
+      ["13824", "1"],
+      ["7680", "1"],
+      ["1280", "1"],
+      ["8704", "1"],
+      ["16128", "1"],
+      ["1280", "1"]
+    ]
+  ]
+}

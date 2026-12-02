@@ -1,0 +1,52 @@
+{
+  "id": "examples/elk/gcd",
+  "axis": "rank",
+  "probe": "equal-spacing",
+  "conclusion": "underdetermined-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "input", "coefficient": 1 },
+        { "variable": "test", "coefficient": -2 },
+        { "variable": "remainder", "coefficient": 1 }
+      ],
+      "constant": 0
+    },
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "test", "coefficient": 1 },
+        { "variable": "remainder", "coefficient": -2 },
+        { "variable": "update", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": [
+    "$rank-origin",
+    "input",
+    "test",
+    "remainder",
+    "update",
+    "result"
+  ],
+  "values": [
+    [
+      ["0", "1"],
+      ["1024", "1"],
+      ["12327", "1"],
+      ["23630", "1"],
+      ["34933", "1"],
+      ["23629", "1"]
+    ],
+    [
+      ["0", "1"],
+      ["1027", "1"],
+      ["12329", "1"],
+      ["23631", "1"],
+      ["34933", "1"],
+      ["23629", "1"]
+    ]
+  ]
+}

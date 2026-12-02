@@ -1,0 +1,82 @@
+{
+  "id": "book/authored/6-2",
+  "axis": "rank",
+  "probe": "midpoint",
+  "conclusion": "underdetermined-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "mode", "coefficient": 1 },
+        { "variable": "events", "coefficient": -2 },
+        { "variable": "check", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": [
+    "$rank-origin",
+    "mode",
+    "events",
+    "check",
+    "fill",
+    "locator",
+    "files",
+    "merge",
+    "buffer",
+    "generate",
+    "execute",
+    "calls",
+    "review",
+    "$lane.page.start",
+    "$lane.page.end",
+    "$lane.server.start",
+    "$lane.server.end",
+    "$lane.source.start",
+    "$lane.source.end"
+  ],
+  "values": [
+    [
+      ["0", "1"],
+      ["2688", "1"],
+      ["5760", "1"],
+      ["8832", "1"],
+      ["8832", "1"],
+      ["10368", "1"],
+      ["10368", "1"],
+      ["15872", "1"],
+      ["15872", "1"],
+      ["22912", "1"],
+      ["22912", "1"],
+      ["29056", "1"],
+      ["29056", "1"],
+      ["0", "1"],
+      ["12672", "1"],
+      ["13184", "1"],
+      ["25856", "1"],
+      ["26368", "1"],
+      ["32640", "1"]
+    ],
+    [
+      ["0", "1"],
+      ["2688", "1"],
+      ["5760", "1"],
+      ["8832", "1"],
+      ["8833", "1"],
+      ["10368", "1"],
+      ["10368", "1"],
+      ["15872", "1"],
+      ["15872", "1"],
+      ["22912", "1"],
+      ["22912", "1"],
+      ["29056", "1"],
+      ["29056", "1"],
+      ["0", "1"],
+      ["12672", "1"],
+      ["13184", "1"],
+      ["25856", "1"],
+      ["26368", "1"],
+      ["32640", "1"]
+    ]
+  ]
+}

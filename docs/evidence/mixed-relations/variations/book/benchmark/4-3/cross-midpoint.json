@@ -1,0 +1,67 @@
+{
+  "id": "book/benchmark/4-3",
+  "axis": "cross",
+  "probe": "midpoint",
+  "conclusion": "underdetermined-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "selected", "coefficient": 1 },
+        { "variable": "groups", "coefficient": -2 },
+        { "variable": "parallel", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": [
+    "$cross-origin",
+    "selected",
+    "groups",
+    "parallel",
+    "serial",
+    "hooks",
+    "shards",
+    "dispatch",
+    "limits",
+    "compatible",
+    "tests",
+    "replacement",
+    "next",
+    "last"
+  ],
+  "values": [
+    [
+      ["0", "1"],
+      ["1536", "1"],
+      ["13568", "1"],
+      ["25600", "1"],
+      ["1536", "1"],
+      ["14592", "1"],
+      ["1536", "1"],
+      ["1536", "1"],
+      ["14592", "1"],
+      ["1536", "1"],
+      ["1536", "1"],
+      ["1536", "1"],
+      ["9984", "1"],
+      ["18432", "1"]
+    ],
+    [
+      ["0", "1"],
+      ["1536", "1"],
+      ["27137", "2"],
+      ["25601", "1"],
+      ["1536", "1"],
+      ["14592", "1"],
+      ["1536", "1"],
+      ["1536", "1"],
+      ["14592", "1"],
+      ["1536", "1"],
+      ["1536", "1"],
+      ["1536", "1"],
+      ["9984", "1"],
+      ["18432", "1"]
+    ]
+  ]
+}

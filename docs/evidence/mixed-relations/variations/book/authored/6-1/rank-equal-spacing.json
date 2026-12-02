@@ -1,0 +1,100 @@
+{
+  "id": "book/authored/6-1",
+  "axis": "rank",
+  "probe": "equal-spacing",
+  "conclusion": "underdetermined-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "start", "coefficient": 1 },
+        { "variable": "save", "coefficient": -2 },
+        { "variable": "chunk", "coefficient": 1 }
+      ],
+      "constant": 0
+    },
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "save", "coefficient": 1 },
+        { "variable": "chunk", "coefficient": -2 },
+        { "variable": "calls", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": [
+    "$rank-origin",
+    "start",
+    "save",
+    "chunk",
+    "calls",
+    "network",
+    "api",
+    "dom",
+    "screen",
+    "mode",
+    "steps",
+    "status",
+    "retry",
+    "apiReset",
+    "$lane.client.start",
+    "$lane.client.end",
+    "$lane.server.start",
+    "$lane.server.end",
+    "$lane.page.start",
+    "$lane.page.end",
+    "$lane.runner.start",
+    "$lane.runner.end"
+  ],
+  "values": [
+    [
+      ["0", "1"],
+      ["2688", "1"],
+      ["9088", "1"],
+      ["15488", "1"],
+      ["21888", "1"],
+      ["18560", "1"],
+      ["15488", "1"],
+      ["27264", "1"],
+      ["27264", "1"],
+      ["33920", "1"],
+      ["33920", "1"],
+      ["36992", "1"],
+      ["33920", "1"],
+      ["16384", "1"],
+      ["0", "1"],
+      ["12544", "1"],
+      ["13056", "1"],
+      ["24448", "1"],
+      ["24960", "1"],
+      ["30976", "1"],
+      ["31488", "1"],
+      ["41088", "1"]
+    ],
+    [
+      ["0", "1"],
+      ["2688", "1"],
+      ["9088", "1"],
+      ["15488", "1"],
+      ["21888", "1"],
+      ["18561", "1"],
+      ["15488", "1"],
+      ["27264", "1"],
+      ["27264", "1"],
+      ["33920", "1"],
+      ["33920", "1"],
+      ["36992", "1"],
+      ["33920", "1"],
+      ["16384", "1"],
+      ["0", "1"],
+      ["12544", "1"],
+      ["13056", "1"],
+      ["24448", "1"],
+      ["24960", "1"],
+      ["30976", "1"],
+      ["31488", "1"],
+      ["41088", "1"]
+    ]
+  ]
+}

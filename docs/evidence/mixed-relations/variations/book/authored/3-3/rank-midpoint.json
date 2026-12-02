@@ -1,0 +1,85 @@
+{
+  "id": "book/authored/3-3",
+  "axis": "rank",
+  "probe": "midpoint",
+  "conclusion": "underdetermined-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "pageRequest", "coefficient": 1 },
+        { "variable": "standalone", "coefficient": -2 },
+        { "variable": "read", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": [
+    "$rank-origin",
+    "pageRequest",
+    "standalone",
+    "read",
+    "error",
+    "fixture",
+    "hookEnd",
+    "own",
+    "tests",
+    "reason",
+    "afterAll",
+    "bodies",
+    "one",
+    "all",
+    "$lane.api.start",
+    "$lane.api.end",
+    "$lane.fixture.start",
+    "$lane.fixture.end",
+    "$lane.server.start",
+    "$lane.server.end"
+  ],
+  "values": [
+    [
+      ["0", "1"],
+      ["2560", "1"],
+      ["4960", "1"],
+      ["7360", "1"],
+      ["7360", "1"],
+      ["15040", "1"],
+      ["15040", "1"],
+      ["19840", "1"],
+      ["19840", "1"],
+      ["24640", "1"],
+      ["24640", "1"],
+      ["31360", "1"],
+      ["31360", "1"],
+      ["36160", "1"],
+      ["0", "1"],
+      ["11200", "1"],
+      ["11840", "1"],
+      ["27200", "1"],
+      ["27840", "1"],
+      ["39360", "1"]
+    ],
+    [
+      ["0", "1"],
+      ["2562", "1"],
+      ["4961", "1"],
+      ["7360", "1"],
+      ["7360", "1"],
+      ["15040", "1"],
+      ["15040", "1"],
+      ["19840", "1"],
+      ["19840", "1"],
+      ["24640", "1"],
+      ["24640", "1"],
+      ["31360", "1"],
+      ["31360", "1"],
+      ["36160", "1"],
+      ["0", "1"],
+      ["11200", "1"],
+      ["11840", "1"],
+      ["27200", "1"],
+      ["27840", "1"],
+      ["39360", "1"]
+    ]
+  ]
+}

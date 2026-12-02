@@ -1,0 +1,34 @@
+{
+  "id": "examples/elk/free",
+  "axis": "cross",
+  "probe": "midpoint",
+  "conclusion": "underdetermined-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "plan", "coefficient": 1 },
+        { "variable": "requirements", "coefficient": -2 },
+        { "variable": "review", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": ["$cross-origin", "plan", "requirements", "review", "build"],
+  "values": [
+    [
+      ["0", "1"],
+      ["11179", "1"],
+      ["6315", "1"],
+      ["1451", "1"],
+      ["7979", "1"]
+    ],
+    [
+      ["0", "1"],
+      ["11181", "1"],
+      ["6316", "1"],
+      ["1451", "1"],
+      ["7979", "1"]
+    ]
+  ]
+}

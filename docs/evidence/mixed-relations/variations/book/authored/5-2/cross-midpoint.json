@@ -1,0 +1,67 @@
+{
+  "id": "book/authored/5-2",
+  "axis": "cross",
+  "probe": "midpoint",
+  "conclusion": "underdetermined-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "event", "coefficient": 1 },
+        { "variable": "saved", "coefficient": -2 },
+        { "variable": "list", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": [
+    "$cross-origin",
+    "event",
+    "saved",
+    "list",
+    "blob",
+    "callback",
+    "zip",
+    "resources",
+    "sorted",
+    "ids",
+    "workers",
+    "replay",
+    "passed",
+    "error"
+  ],
+  "values": [
+    [
+      ["0", "1"],
+      ["1536", "1"],
+      ["13952", "1"],
+      ["26368", "1"],
+      ["38784", "1"],
+      ["1536", "1"],
+      ["13952", "1"],
+      ["13952", "1"],
+      ["1536", "1"],
+      ["1536", "1"],
+      ["13952", "1"],
+      ["1536", "1"],
+      ["1536", "1"],
+      ["13952", "1"]
+    ],
+    [
+      ["0", "1"],
+      ["1536", "1"],
+      ["13952", "1"],
+      ["26368", "1"],
+      ["38785", "1"],
+      ["1536", "1"],
+      ["13952", "1"],
+      ["13952", "1"],
+      ["1536", "1"],
+      ["1536", "1"],
+      ["13952", "1"],
+      ["1536", "1"],
+      ["1536", "1"],
+      ["13952", "1"]
+    ]
+  ]
+}

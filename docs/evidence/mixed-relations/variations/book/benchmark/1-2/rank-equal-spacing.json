@@ -1,0 +1,88 @@
+{
+  "id": "book/benchmark/1-2",
+  "axis": "rank",
+  "probe": "equal-spacing",
+  "conclusion": "underdetermined-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "browser", "coefficient": 1 },
+        { "variable": "contextA", "coefficient": -2 },
+        { "variable": "pageA", "coefficient": 1 }
+      ],
+      "constant": 0
+    },
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "contextA", "coefficient": 1 },
+        { "variable": "pageA", "coefficient": -2 },
+        { "variable": "mainA", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": [
+    "$rank-origin",
+    "browser",
+    "contextA",
+    "pageA",
+    "mainA",
+    "childA",
+    "nestedA",
+    "contextB",
+    "pageB",
+    "mainB",
+    "childB",
+    "nestedB",
+    "owned",
+    "shortcut",
+    "call",
+    "error",
+    "$lane.objects.start",
+    "$lane.objects.end"
+  ],
+  "values": [
+    [
+      ["0", "1"],
+      ["2176", "1"],
+      ["6912", "1"],
+      ["11648", "1"],
+      ["16384", "1"],
+      ["21120", "1"],
+      ["25856", "1"],
+      ["6912", "1"],
+      ["11648", "1"],
+      ["16384", "1"],
+      ["21120", "1"],
+      ["25856", "1"],
+      ["30592", "1"],
+      ["30592", "1"],
+      ["35328", "1"],
+      ["35328", "1"],
+      ["384", "1"],
+      ["38144", "1"]
+    ],
+    [
+      ["0", "1"],
+      ["2176", "1"],
+      ["20737", "3"],
+      ["34946", "3"],
+      ["16385", "1"],
+      ["21120", "1"],
+      ["25856", "1"],
+      ["20737", "3"],
+      ["34946", "3"],
+      ["16385", "1"],
+      ["21120", "1"],
+      ["25856", "1"],
+      ["30592", "1"],
+      ["30592", "1"],
+      ["35328", "1"],
+      ["35328", "1"],
+      ["384", "1"],
+      ["38144", "1"]
+    ]
+  ]
+}

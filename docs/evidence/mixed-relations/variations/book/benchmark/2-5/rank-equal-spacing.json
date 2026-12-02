@@ -1,0 +1,91 @@
+{
+  "id": "book/benchmark/2-5",
+  "axis": "rank",
+  "probe": "equal-spacing",
+  "conclusion": "underdetermined-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "call", "coefficient": 1 },
+        { "variable": "resolve", "coefficient": -2 },
+        { "variable": "skip", "coefficient": 1 }
+      ],
+      "constant": 0
+    },
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "resolve", "coefficient": 1 },
+        { "variable": "skip", "coefficient": -2 },
+        { "variable": "scroll", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": [
+    "$rank-origin",
+    "call",
+    "resolve",
+    "skip",
+    "scroll",
+    "hidden",
+    "point",
+    "outside",
+    "force",
+    "mouse",
+    "overlay",
+    "$lane.test.start",
+    "$lane.test.end",
+    "$lane.server.start",
+    "$lane.server.end",
+    "$lane.browser.start",
+    "$lane.browser.end",
+    "$lane.app.start",
+    "$lane.app.end"
+  ],
+  "values": [
+    [
+      ["0", "1"],
+      ["1792", "1"],
+      ["8320", "1"],
+      ["14848", "1"],
+      ["21376", "1"],
+      ["25216", "1"],
+      ["30848", "1"],
+      ["36480", "1"],
+      ["42112", "1"],
+      ["48256", "1"],
+      ["55424", "1"],
+      ["384", "1"],
+      ["4352", "1"],
+      ["6656", "1"],
+      ["45184", "1"],
+      ["46592", "1"],
+      ["51328", "1"],
+      ["53760", "1"],
+      ["58496", "1"]
+    ],
+    [
+      ["0", "1"],
+      ["1792", "1"],
+      ["24961", "3"],
+      ["44546", "3"],
+      ["21377", "1"],
+      ["25216", "1"],
+      ["30848", "1"],
+      ["36480", "1"],
+      ["42112", "1"],
+      ["48256", "1"],
+      ["55424", "1"],
+      ["384", "1"],
+      ["4352", "1"],
+      ["6656", "1"],
+      ["45184", "1"],
+      ["46592", "1"],
+      ["51328", "1"],
+      ["53760", "1"],
+      ["58496", "1"]
+    ]
+  ]
+}

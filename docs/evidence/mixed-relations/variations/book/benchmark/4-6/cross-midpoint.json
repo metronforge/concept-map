@@ -1,0 +1,58 @@
+{
+  "id": "book/benchmark/4-6",
+  "axis": "cross",
+  "probe": "midpoint",
+  "conclusion": "underdetermined-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "test", "coefficient": 1 },
+        { "variable": "setup", "coefficient": -2 },
+        { "variable": "elapsed", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": [
+    "$cross-origin",
+    "test",
+    "setup",
+    "elapsed",
+    "body",
+    "fixture",
+    "ownSetup",
+    "after",
+    "teardown",
+    "action",
+    "expired"
+  ],
+  "values": [
+    [
+      ["0", "1"],
+      ["1536", "1"],
+      ["14464", "1"],
+      ["27392", "1"],
+      ["39552", "1"],
+      ["1536", "1"],
+      ["14464", "1"],
+      ["1536", "1"],
+      ["14464", "1"],
+      ["1536", "1"],
+      ["14464", "1"]
+    ],
+    [
+      ["0", "1"],
+      ["1536", "1"],
+      ["14464", "1"],
+      ["27392", "1"],
+      ["39553", "1"],
+      ["1536", "1"],
+      ["14464", "1"],
+      ["1536", "1"],
+      ["14464", "1"],
+      ["1536", "1"],
+      ["14464", "1"]
+    ]
+  ]
+}

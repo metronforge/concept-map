@@ -1,0 +1,34 @@
+{
+  "id": "examples/dagre/sketch-plain",
+  "axis": "rank",
+  "probe": "midpoint",
+  "conclusion": "underdetermined-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "start", "coefficient": 1 },
+        { "variable": "review", "coefficient": -2 },
+        { "variable": "approve", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": ["$rank-origin", "start", "review", "approve", "publish"],
+  "values": [
+    [
+      ["0", "1"],
+      ["1024", "1"],
+      ["7424", "1"],
+      ["13824", "1"],
+      ["17152", "1"]
+    ],
+    [
+      ["0", "1"],
+      ["1026", "1"],
+      ["7425", "1"],
+      ["13824", "1"],
+      ["17152", "1"]
+    ]
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "id": "book/benchmark/5-1",
+  "axis": "cross",
+  "probe": "midpoint",
+  "conclusion": "underdetermined-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "locator", "coefficient": 1 },
+        { "variable": "timing", "coefficient": -2 },
+        { "variable": "producer", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": [
+    "$cross-origin",
+    "locator",
+    "timing",
+    "producer",
+    "matcher",
+    "pollPass",
+    "finished",
+    "block",
+    "thrown",
+    "intervals",
+    "stop",
+    "soft",
+    "failed",
+    "resolve",
+    "ready",
+    "check"
+  ],
+  "values": [
+    [
+      ["0", "1"],
+      ["1280", "1"],
+      ["13440", "1"],
+      ["25600", "1"],
+      ["37248", "1"],
+      ["1280", "1"],
+      ["13440", "1"],
+      ["1280", "1"],
+      ["13440", "1"],
+      ["1280", "1"],
+      ["13440", "1"],
+      ["1280", "1"],
+      ["13440", "1"],
+      ["1280", "1"],
+      ["13440", "1"],
+      ["1280", "1"]
+    ],
+    [
+      ["0", "1"],
+      ["1280", "1"],
+      ["13440", "1"],
+      ["25600", "1"],
+      ["37249", "1"],
+      ["1280", "1"],
+      ["13440", "1"],
+      ["1280", "1"],
+      ["13440", "1"],
+      ["1280", "1"],
+      ["13440", "1"],
+      ["1280", "1"],
+      ["13440", "1"],
+      ["1280", "1"],
+      ["13440", "1"],
+      ["1280", "1"]
+    ]
+  ]
+}

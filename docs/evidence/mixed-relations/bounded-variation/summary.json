@@ -1,0 +1,16 @@
+{
+  "maxRowsPerSign": 10000,
+  "systems": 396,
+  "checked": 341,
+  "fixedControls": 4,
+  "withoutFeasiblePoint": 51,
+  "budgetMisses": 0,
+  "largestMinimumRowBudgetPerSign": 6,
+  "largestBudgetCase": "examples/dagre/free/rank-equal-spacing",
+  "profiles": {
+    "book/authored": { "checked": 137 },
+    "book/benchmark": { "checked": 104 },
+    "examples/dagre": { "checked": 50 },
+    "examples/elk": { "checked": 50 }
+  }
+}

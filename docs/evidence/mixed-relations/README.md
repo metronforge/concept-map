@@ -499,3 +499,11 @@ feasible probes have two distinct grid solutions: 173 existing rational pairs
 are integral, and a bounded nearby search supplies 36 new pairs. Search failure
 remains undecided. These system-level proofs do not establish grid motion for
 every coordinate or change production solving.
+
+## Bounded internal contradiction projection
+
+The [bounded projection pass](bounded/README.md) moves exact contradiction
+projection into a typed internal module with a separate source-row checker and
+an explicit total row budget. It proves all 51 existing corpus contradictions
+within 1,671 rows each, without changing earlier proofs or rational statuses.
+The full mixed solver and bounded feasibility/status searches remain open.

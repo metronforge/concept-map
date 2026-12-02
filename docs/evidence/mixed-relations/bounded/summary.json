@@ -1,0 +1,95 @@
+{
+  "maxRows": 10000,
+  "contradictory": 51,
+  "checked": 51,
+  "budgetMisses": 0,
+  "cases": [
+    { "id": "book/benchmark/0-1/rank-midpoint", "minimumRowBudget": 1610 },
+    { "id": "book/benchmark/0-1/rank-equal-spacing", "minimumRowBudget": 1671 },
+    { "id": "book/benchmark/1-1/rank-midpoint", "minimumRowBudget": 469 },
+    { "id": "book/benchmark/1-1/rank-equal-spacing", "minimumRowBudget": 512 },
+    { "id": "book/benchmark/1-3/rank-midpoint", "minimumRowBudget": 373 },
+    { "id": "book/benchmark/1-3/rank-equal-spacing", "minimumRowBudget": 405 },
+    { "id": "book/benchmark/2-1/rank-midpoint", "minimumRowBudget": 740 },
+    { "id": "book/benchmark/2-1/rank-equal-spacing", "minimumRowBudget": 792 },
+    { "id": "book/benchmark/2-6/rank-midpoint", "minimumRowBudget": 963 },
+    { "id": "book/benchmark/2-6/rank-equal-spacing", "minimumRowBudget": 1043 },
+    { "id": "book/benchmark/3-2/rank-equal-spacing", "minimumRowBudget": 529 },
+    { "id": "book/benchmark/3-3/rank-midpoint", "minimumRowBudget": 701 },
+    { "id": "book/benchmark/3-3/rank-equal-spacing", "minimumRowBudget": 745 },
+    { "id": "book/benchmark/4-1/rank-midpoint", "minimumRowBudget": 458 },
+    { "id": "book/benchmark/4-1/rank-equal-spacing", "minimumRowBudget": 503 },
+    { "id": "book/benchmark/4-2/rank-midpoint", "minimumRowBudget": 350 },
+    { "id": "book/benchmark/4-2/rank-equal-spacing", "minimumRowBudget": 375 },
+    { "id": "book/benchmark/4-3/rank-midpoint", "minimumRowBudget": 632 },
+    { "id": "book/benchmark/4-3/rank-equal-spacing", "minimumRowBudget": 665 },
+    { "id": "book/benchmark/4-4/rank-midpoint", "minimumRowBudget": 482 },
+    { "id": "book/benchmark/4-4/rank-equal-spacing", "minimumRowBudget": 525 },
+    { "id": "book/authored/4-5/cross-equal-spacing", "minimumRowBudget": 304 },
+    { "id": "book/benchmark/4-5/rank-midpoint", "minimumRowBudget": 792 },
+    { "id": "book/benchmark/4-5/rank-equal-spacing", "minimumRowBudget": 837 },
+    { "id": "book/benchmark/4-5/cross-equal-spacing", "minimumRowBudget": 323 },
+    { "id": "book/benchmark/4-6/rank-midpoint", "minimumRowBudget": 454 },
+    { "id": "book/benchmark/4-6/rank-equal-spacing", "minimumRowBudget": 484 },
+    { "id": "book/benchmark/5-1/rank-midpoint", "minimumRowBudget": 860 },
+    { "id": "book/benchmark/5-1/rank-equal-spacing", "minimumRowBudget": 908 },
+    { "id": "book/benchmark/5-2/rank-midpoint", "minimumRowBudget": 644 },
+    { "id": "book/benchmark/5-2/rank-equal-spacing", "minimumRowBudget": 689 },
+    { "id": "book/benchmark/6-1/rank-midpoint", "minimumRowBudget": 889 },
+    { "id": "book/benchmark/6-1/rank-equal-spacing", "minimumRowBudget": 942 },
+    { "id": "book/benchmark/6-2/rank-midpoint", "minimumRowBudget": 682 },
+    { "id": "book/benchmark/6-2/rank-equal-spacing", "minimumRowBudget": 726 },
+    { "id": "examples/dagre/free/cross-equal-spacing", "minimumRowBudget": 46 },
+    { "id": "examples/elk/free/cross-equal-spacing", "minimumRowBudget": 46 },
+    {
+      "id": "examples/dagre/free-plain/cross-equal-spacing",
+      "minimumRowBudget": 46
+    },
+    {
+      "id": "examples/elk/free-plain/cross-equal-spacing",
+      "minimumRowBudget": 46
+    },
+    { "id": "examples/dagre/same-rank/rank-midpoint", "minimumRowBudget": 45 },
+    {
+      "id": "examples/dagre/same-rank/rank-equal-spacing",
+      "minimumRowBudget": 62
+    },
+    { "id": "examples/elk/same-rank/rank-midpoint", "minimumRowBudget": 45 },
+    {
+      "id": "examples/elk/same-rank/rank-equal-spacing",
+      "minimumRowBudget": 62
+    },
+    {
+      "id": "examples/dagre/sketch-required/rank-midpoint",
+      "minimumRowBudget": 47
+    },
+    {
+      "id": "examples/dagre/sketch-required/rank-equal-spacing",
+      "minimumRowBudget": 61
+    },
+    {
+      "id": "examples/dagre/sketch-required/cross-midpoint",
+      "minimumRowBudget": 47
+    },
+    {
+      "id": "examples/dagre/sketch-required/cross-equal-spacing",
+      "minimumRowBudget": 61
+    },
+    {
+      "id": "examples/elk/sketch-required/rank-midpoint",
+      "minimumRowBudget": 47
+    },
+    {
+      "id": "examples/elk/sketch-required/rank-equal-spacing",
+      "minimumRowBudget": 61
+    },
+    {
+      "id": "examples/elk/sketch-required/cross-midpoint",
+      "minimumRowBudget": 47
+    },
+    {
+      "id": "examples/elk/sketch-required/cross-equal-spacing",
+      "minimumRowBudget": 61
+    }
+  ]
+}

@@ -152,7 +152,7 @@ const bookThemes = JSON.parse(read(`${root}/book-input/themes.json`));
 const bookInputs = [...globSync(`${root}/book-input/*.json`)]
   .filter(
     (path) =>
-      !/\/(themes|provenance|ghost-paint|current-paint|frame-paint|special-paint)\.json$/.test(
+      !/\/(themes|provenance|ghost-paint|current-paint|frame-paint|special-paint|failure-paint)\.json$/.test(
         path,
       ),
   )

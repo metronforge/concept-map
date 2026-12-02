@@ -42,8 +42,8 @@ separately in [../ghost/](../ghost/README.md) and
 [../current/](../current/README.md). Normal and ghost frame paints are measured in [../frame/](../frame/README.md).
 APCA for opaque and basic painted roles is recorded in the separate APCA
 inventories. Status code text and isolated special-node fills are measured in
-[../special/](../special/README.md). Persistent failure overrides, combined
-states, tokens and other surface mixes remain for a later catalogue increment.
+[../special/](../special/README.md). Persistent failure overrides and their basic ghost state are measured in
+[../failure/](../failure/README.md). Combined states, tokens and other surface mixes remain for a later catalogue increment.
 
 `app` and `test` are separate declared layer ids that both resolve to the
 same `--pw-test` colour. They deliberately remain separate in reports: merging

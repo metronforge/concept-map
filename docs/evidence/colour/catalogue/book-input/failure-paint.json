@@ -1,0 +1,5 @@
+{
+  "source": "src/styles/map.css",
+  "sha256": "3f9799219ba6e7633979d28a88ab75b60b8be643d6a85ef0f4eabe174b4695ab",
+  "css": ".map-ui .node rect {\n  fill: var(--node);\n  stroke: var(--c);\n  stroke-width: 1.4;\n}\n.map-ui .node text.tag {\n  font: 500 9.5px var(--font-mono);\n  letter-spacing: 0.05em;\n  fill: var(--muted-fg);\n}\n.map-ui .node.ghost rect {\n  fill: var(--bg);\n  stroke: var(--border);\n  stroke-dasharray: none;\n  stroke-width: 1;\n}\n.map-ui .node.fail rect {\n  stroke: var(--cmap-fail);\n}\n.map-ui .node.fail text:first-of-type {\n  fill: var(--cmap-fail);\n}\n.map-ui .node.fail.ghost rect {\n  stroke: var(--border);\n}\n.map-ui .node.fail.ghost text:first-of-type {\n  fill: var(--fg);\n}\n.map-ui .node text.tag {\n  font-size: max(9.5px, var(--map-label-min, 10.5px));\n}\n.map-ui .node text.tag {\n    font-family: var(--font-sans);\n    letter-spacing: 0;\n  }"
+}

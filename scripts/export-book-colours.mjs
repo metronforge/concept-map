@@ -6,6 +6,7 @@ import { dirname, join, resolve } from "node:path";
 import { ghostPaint } from "./colour-ghost-paint.mjs";
 import { currentPaint } from "./colour-current-paint.mjs";
 import { specialPaint } from "./colour-special-paint.mjs";
+import { failurePaint } from "./colour-failure-paint.mjs";
 import { framePaint } from "./colour-frame-paint.mjs";
 import { format } from "prettier";
 
@@ -168,6 +169,11 @@ outputs.set("current-paint.json", {
   source: "src/styles/map.css",
   sha256: sources["src/styles/map.css"],
   css: currentPaint(mapCss, ""),
+});
+outputs.set("failure-paint.json", {
+  source: "src/styles/map.css",
+  sha256: sources["src/styles/map.css"],
+  css: failurePaint(mapCss, ""),
 });
 outputs.set("themes.json", themes);
 outputs.set("frame-paint.json", {

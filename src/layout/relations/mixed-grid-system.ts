@@ -54,7 +54,8 @@ function gridMotion(
  * nearby searches miss. A fractional rational singleton proves grid
  * infeasibility, as does an integer combination of input equalities whose
  * coefficient gcd cannot divide its constant. Reduced rows, pairwise input
- * elimination and parity elimination propose combinations for checking.
+ * elimination and elimination modulo 2, 3, 5 and 7 propose combinations
+ * for checking.
  * Other failures of local search
  * remain undecided.
  * maxRows is per rational projection; maxNodes is per nearby search (at most

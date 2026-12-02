@@ -94,6 +94,19 @@ on bigint bitsets for coefficients and source subsets. It does not decide
 conflicts modulo odd primes, or general integer feasibility. Earlier proofs
 return before this fallback, so the recorded corpus summary remains unchanged.
 
+After parity proposals miss, repeat finite-field elimination modulo 3, 5 and 7. Normalize each pivot with its field inverse and carry source-row weights
+through every elimination; lift those weights to nonnegative integers and
+submit their original-row sum to the unchanged gcd checker. This resolves
+12 previously undecided controls (cycles of 3, 5, 7 and 9 rows for each prime)
+with zero grid search nodes, in both source orders. Signed constants agree
+with divisibility in 51 controls. Further cases check unequal source weights,
+nonunit pivots, repeated terms, negative coefficients, large bigints and
+changed source rows. Conflicts at other primes and higher prime powers can
+remain undecided; tests preserve those misses. Earlier successful proofs
+return first. The three passes each use at most rows times variables
+elimination steps; each step acts on coefficient and source-weight vectors.
+Existing row and node caps do not bound these passes or arithmetic bit size.
+
 This is still a sufficient test, not a complete lattice algorithm.
 The pair pass tries at most the number of row pairs times the variable count
 proposals; the cost of constructing and checking each proposal also depends on
@@ -113,7 +126,7 @@ remain open. Earlier evidence is untouched; no runtime gain is claimed.
 
 ```sh
 npm run build
-npx vitest run test/unit/relations/mixed-grid-system.test.ts test/unit/relations/mixed-grid-line.test.ts test/unit/relations/mixed-grid-singleton.test.ts test/unit/relations/mixed-grid-divisibility.test.ts test/unit/relations/mixed-grid-combination.test.ts test/unit/relations/mixed-grid-parity.test.ts
+npx vitest run test/unit/relations/mixed-grid-system.test.ts test/unit/relations/mixed-grid-line.test.ts test/unit/relations/mixed-grid-singleton.test.ts test/unit/relations/mixed-grid-divisibility.test.ts test/unit/relations/mixed-grid-combination.test.ts test/unit/relations/mixed-grid-parity.test.ts test/unit/relations/mixed-grid-primes.test.ts
 node scripts/mixed-relations/bounded-grid-system.mjs /tmp/mixed-grid-system-replay
 diff docs/evidence/mixed-relations/bounded-grid-system/summary.json /tmp/mixed-grid-system-replay/summary.json
 for script in scripts/mixed-relations/test*.mjs; do node "$script" || exit; done

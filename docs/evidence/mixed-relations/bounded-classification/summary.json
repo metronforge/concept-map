@@ -1,0 +1,29 @@
+{
+  "maxRowsPerSearch": 10000,
+  "systems": 396,
+  "checked": 396,
+  "budgetMisses": 0,
+  "statuses": { "determined": 4, "underdetermined": 341, "contradictory": 51 },
+  "profiles": {
+    "book/authored": {
+      "determined": 0,
+      "underdetermined": 137,
+      "contradictory": 1
+    },
+    "book/benchmark": {
+      "determined": 0,
+      "underdetermined": 104,
+      "contradictory": 34
+    },
+    "examples/dagre": {
+      "determined": 2,
+      "underdetermined": 50,
+      "contradictory": 8
+    },
+    "examples/elk": {
+      "determined": 2,
+      "underdetermined": 50,
+      "contradictory": 8
+    }
+  }
+}

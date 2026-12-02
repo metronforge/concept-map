@@ -516,3 +516,12 @@ internal modules. All 281 existing fixed-coordinate proofs replay identically
 through the new search and both checkers; the largest minimum row budget is
 625 per sign. Full bounded status orchestration and production integration
 remain open. No public API, drawing or acceptance threshold changes.
+
+## Bounded internal whole-system statuses
+
+The [bounded classifier](bounded-classification/README.md) now composes the
+existing typed proof searches and checks all 396 corpus statuses independently:
+four determined, 341 underdetermined and 51 contradictory, with zero budget
+misses at 10,000 rows per search. Uniqueness requires fixedness proofs for every
+coordinate; failed searches remain undecided. Production integration remains
+open. Earlier classifications, drawings and acceptance thresholds are unchanged.

@@ -117,16 +117,54 @@ assert(
 );
 assert(!checkVariationWitness(graph, midpoint, [pair[0]]));
 assert(!checkVariationWitness(graph, midpoint, null));
-// Basis lines can miss a coupled move; null must never mean determined.
+// Opposite bounds require a coupled move; individual basis lines are blocked.
 const coupled = system([edge("b", "c", 0), edge("c", "b", 0)]);
 const coupledGraph = normalizeRelations(coupled);
-assert.equal(variationWitness(coupled, coupledGraph, [], q(0, 0, 0)), null);
+const coupledSecond = variationWitness(coupled, coupledGraph, [], q(0, 0, 0));
+assert(coupledSecond);
+assert(checkVariationWitness(coupledGraph, [], [q(0, 0, 0), coupledSecond]));
 assert(checkVariationWitness(coupledGraph, [], [q(0, 0, 0), q(0, 1, 1)]));
 const lowerGraph = normalizeRelations(system([edge("a", "b", 0)]));
 assert(
   !checkVariationWitness(lowerGraph, midpoint, [q(0, 0, 0), q(0, -1, -2)]),
 );
 assert(!checkVariationWitness(graph, midpoint, [q(0, 0, 0), q(0, 1)]));
+
+// Coupled negative motion is the only option when an upper bound is tight.
+// A positive cone direction must also respect slack bounds via a fractional cap.
+for (const [bounds, first] of [
+  [[edge("b", "a", 0)], q(0, 0, 0)],
+  [
+    [edge("b", "a", -1), edge("a", "b", 0)],
+    [
+      ["0", "1"],
+      ["3", "4"],
+      ["3", "4"],
+    ],
+  ],
+]) {
+  const input = system([...coupled.relations, ...bounds]);
+  for (const ordered of [
+    input,
+    { ...input, relations: [...input.relations].reverse() },
+  ]) {
+    const graph = normalizeRelations(ordered);
+    const second = variationWitness(ordered, graph, [], first);
+    assert(second);
+    assert(checkVariationWitness(graph, [], [first, second]));
+  }
+}
+// Three tight coordinates require simultaneous motion in three basis directions.
+const triple = {
+  ...coupled,
+  variables: [...coupled.variables, { id: "d", size: 0 }],
+  relations: [...coupled.relations, edge("c", "d", 0), edge("d", "c", 0)],
+};
+const tripleGraph = normalizeRelations(triple);
+const tripleFirst = q(0, 0, 0, 0);
+const tripleSecond = variationWitness(triple, tripleGraph, [], tripleFirst);
+assert(tripleSecond);
+assert(checkVariationWitness(tripleGraph, [], [tripleFirst, tripleSecond]));
 console.log(
-  "Nine variation cases, reversed inputs and witness tampering checks pass",
+  "Variation cases, coupled shifts, reversed inputs and tampering checks pass",
 );

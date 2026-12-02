@@ -8,6 +8,7 @@ import {
   ratio,
   zero,
 } from "../../dist/layout/relations/rational.js";
+import { projectWitness } from "./project-witness.mjs";
 import { sourceEqualities } from "./feasible.mjs";
 import { checkFeasibleWitness } from "./check-feasible.mjs";
 import { checkVariationWitness } from "./check-variation.mjs";
@@ -37,8 +38,36 @@ function shift(graph, point, direction) {
   });
 }
 
-// Sufficient underdetermination test over rationals. A failed basis-direction
-// search does not establish uniqueness: combinations may permit motion.
+// Tight bounds constrain the initial direction; slack bounds only cap its step.
+// A nonzero cone direction can be rescaled to have some signed coordinate >= 1.
+function* coupledDirections(graph, point, basis) {
+  const values = [zero, ...point];
+  const tight = graph.edges
+    .filter(
+      ({ from, to, weight }) =>
+        subtract(subtract(values[to], values[from]), ratio(BigInt(weight)))
+          .numerator === 0n,
+    )
+    .map((edge) => ({ ...edge, weight: 0 }));
+  const origin = point.map(() => zero);
+  for (let i = 1; i <= point.length; i++) {
+    for (const [from, to] of [
+      [0, i],
+      [i, 0],
+    ]) {
+      const cone = {
+        ...graph,
+        edges: [...tight, { from, to, weight: 1 }],
+      };
+      const direction = projectWitness(cone, origin, basis);
+      if (direction)
+        yield direction.map(([n, d]) => ratio(BigInt(n), BigInt(d)));
+    }
+  }
+}
+
+// Sufficient underdetermination test over rationals. Null has no uniqueness
+// certificate; every accepted pair is checked against the original input rows.
 export function variationWitness(system, graph, rows, first) {
   if (!checkFeasibleWitness(graph, rows, first)) return null;
   const result = solveLinearEqualities(graph.variables, [
@@ -53,6 +82,11 @@ export function variationWitness(system, graph, rows, first) {
       if (second && checkVariationWitness(graph, rows, [first, second]))
         return second;
     }
+  }
+  for (const direction of coupledDirections(graph, point, result.basis)) {
+    const second = shift(graph, point, direction);
+    if (second && checkVariationWitness(graph, rows, [first, second]))
+      return second;
   }
   return null;
 }

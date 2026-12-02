@@ -2,8 +2,8 @@
   "probes": 260,
   "contradictory": 51,
   "feasible": 209,
-  "underdetermined": 204,
-  "uniquenessNotDecided": 5,
+  "underdetermined": 209,
+  "uniquenessNotDecided": 0,
   "profiles": {
     "book/authored": {
       "feasible": 91,
@@ -17,32 +17,14 @@
     },
     "examples/dagre": {
       "feasible": 30,
-      "underdetermined": 28,
-      "uniquenessNotDecided": 2
+      "underdetermined": 30,
+      "uniquenessNotDecided": 0
     },
     "examples/elk": {
       "feasible": 30,
-      "underdetermined": 27,
-      "uniquenessNotDecided": 3
+      "underdetermined": 30,
+      "uniquenessNotDecided": 0
     }
   },
-  "unresolved": [
-    { "id": "examples/dagre/free", "axis": "rank", "probe": "equal-spacing" },
-    { "id": "examples/elk/free", "axis": "rank", "probe": "equal-spacing" },
-    {
-      "id": "examples/dagre/free-plain",
-      "axis": "rank",
-      "probe": "equal-spacing"
-    },
-    {
-      "id": "examples/elk/free-plain",
-      "axis": "rank",
-      "probe": "equal-spacing"
-    },
-    {
-      "id": "examples/elk/same-rank-plain",
-      "axis": "cross",
-      "probe": "equal-spacing"
-    }
-  ]
+  "unresolved": []
 }

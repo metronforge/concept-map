@@ -453,6 +453,6 @@ this report describe the preceding passes.
 ## Checked nonzero shifts
 
 The [variation reports](variations/README.md) now prove underdetermination for
-204 of the 209 rationally feasible probes by checking two distinct feasible
-points. Five uniqueness questions remain undecided; all 51 contradictions and
+all 209 rationally feasible probes by checking two distinct feasible
+points, including five requiring coupled directions. All 51 contradictions and
 209 earlier feasibility witnesses remain unchanged.

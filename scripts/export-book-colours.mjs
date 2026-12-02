@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { ghostPaint } from "./colour-ghost-paint.mjs";
 import { currentPaint } from "./colour-current-paint.mjs";
+import { framePaint } from "./colour-frame-paint.mjs";
 import { format } from "prettier";
 
 // The external checkout is read only. Only the small inventory is written here.
@@ -69,6 +70,7 @@ const mapProperties = declarations(
 if (!mapCss.includes("fill: color-mix(in srgb, var(--c) 6%, var(--bg))"))
   throw new Error("Revisit book lane fill: the CSS mix changed");
 const themes = {};
+const frameColors = {};
 for (const mode of ["light", "dark"]) {
   const properties = {
     ...rootProperties(themeCss, mode),
@@ -76,6 +78,7 @@ for (const mode of ["light", "dark"]) {
     ...mapProperties,
   };
   const color = (key) => hex(properties[key], properties);
+  frameColors[mode] = color("cmap-frame");
   themes[mode] = {
     base: {
       bg: color("bg"),
@@ -161,6 +164,12 @@ outputs.set("current-paint.json", {
   css: currentPaint(mapCss, ""),
 });
 outputs.set("themes.json", themes);
+outputs.set("frame-paint.json", {
+  source: "src/styles/map.css",
+  sha256: sources["src/styles/map.css"],
+  css: framePaint(mapCss, ""),
+  colors: frameColors,
+});
 outputs.set("provenance.json", {
   repository: "metronforge-site-dev",
   directory: "illustrated-playwright",

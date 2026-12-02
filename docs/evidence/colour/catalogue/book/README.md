@@ -39,8 +39,10 @@ lane-fill formula stop the export. This is a source inventory, not a browser
 cascade measurement or proof about the deployed site. Other selectors and
 component overrides are outside its scope. Basic ghost opacity and current node, edge and badge paints are measured
 separately in [../ghost/](../ghost/README.md) and
-[../current/](../current/README.md). Status/frame colours, special state
-overrides and APCA remain for a later catalogue increment.
+[../current/](../current/README.md). Normal and ghost frame paints are measured in [../frame/](../frame/README.md).
+APCA for opaque and basic painted roles is recorded in the separate APCA
+inventories. Status colours, special state overrides and other surface mixes
+remain for a later catalogue increment.
 
 `app` and `test` are separate declared layer ids that both resolve to the
 same `--pw-test` colour. They deliberately remain separate in reports: merging

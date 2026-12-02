@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { globSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
+import { ghostPaint } from "./colour-ghost-paint.mjs";
 import { format } from "prettier";
 
 // The external checkout is read only. Only the small inventory is written here.
@@ -129,6 +130,30 @@ for (const path of paths) {
     ),
   });
 }
+// Keep the guarded paint blocks, not the full stylesheet, for offline measurement.
+const paintSelectors = new Set([
+  ".map-ui .node.ghost rect",
+  ".map-ui .node text",
+  ".map-ui .node text.tag",
+  ".map-ui .edge path",
+  ".map-ui .lane.ghost text",
+  ".map-ui .lane.ghost rect",
+  ".map-ui .lane text",
+  ".map-ui .lane rect",
+  ".map-ui .node.ghost text",
+  ".map-ui .node.ghost text.tag",
+  ".map-ui .edge.ghost",
+]);
+ghostPaint(mapCss, "");
+const paintCss = [...mapCss.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+  .filter(([, selector]) => paintSelectors.has(selector.trim()))
+  .map(([, selector, body]) => `${selector.trim()} {${body}}`)
+  .join("\n");
+outputs.set("ghost-paint.json", {
+  source: "src/styles/map.css",
+  sha256: sources["src/styles/map.css"],
+  css: paintCss,
+});
 outputs.set("themes.json", themes);
 outputs.set("provenance.json", {
   repository: "metronforge-site-dev",

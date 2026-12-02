@@ -1,9 +1,55 @@
-# Local ghost inventory
+# Ghost inventory
 
-36 reports, 198 measured marks. Counts are role cases, not distinct colours or visited scenario states. Each mark has one floor check and one ghost < normal check.
+82 reports, 798 measured marks. Counts are role cases, not distinct colours or visited scenario states. Each mark has one floor check and one ghost < normal check.
 
 | Report                                    | Marks | Floor defects | Order defects |
 | ----------------------------------------- | ----- | ------------- | ------------- |
+| book/0-1/dark.md                          | 19    | 13            | 0             |
+| book/0-1/light.md                         | 19    | 1             | 0             |
+| book/1-1/dark.md                          | 14    | 9             | 0             |
+| book/1-1/light.md                         | 14    | 1             | 0             |
+| book/1-2/dark.md                          | 14    | 11            | 0             |
+| book/1-2/light.md                         | 14    | 1             | 0             |
+| book/1-3/dark.md                          | 12    | 9             | 0             |
+| book/1-3/light.md                         | 12    | 1             | 0             |
+| book/2-1/dark.md                          | 16    | 11            | 0             |
+| book/2-1/light.md                         | 16    | 1             | 0             |
+| book/2-2/dark.md                          | 13    | 7             | 0             |
+| book/2-2/light.md                         | 13    | 1             | 0             |
+| book/2-3/dark.md                          | 16    | 9             | 0             |
+| book/2-3/light.md                         | 16    | 1             | 0             |
+| book/2-4/dark.md                          | 17    | 9             | 0             |
+| book/2-4/light.md                         | 17    | 1             | 0             |
+| book/2-5/dark.md                          | 17    | 11            | 0             |
+| book/2-5/light.md                         | 17    | 1             | 0             |
+| book/2-6/dark.md                          | 15    | 9             | 0             |
+| book/2-6/light.md                         | 15    | 1             | 0             |
+| book/3-1/dark.md                          | 11    | 7             | 0             |
+| book/3-1/light.md                         | 11    | 1             | 0             |
+| book/3-2/dark.md                          | 9     | 5             | 0             |
+| book/3-2/light.md                         | 9     | 1             | 0             |
+| book/3-3/dark.md                          | 14    | 9             | 0             |
+| book/3-3/light.md                         | 14    | 1             | 0             |
+| book/4-1/dark.md                          | 12    | 7             | 0             |
+| book/4-1/light.md                         | 12    | 1             | 0             |
+| book/4-2/dark.md                          | 7     | 3             | 0             |
+| book/4-2/light.md                         | 7     | 1             | 0             |
+| book/4-3/dark.md                          | 7     | 3             | 0             |
+| book/4-3/light.md                         | 7     | 1             | 0             |
+| book/4-4/dark.md                          | 13    | 9             | 0             |
+| book/4-4/light.md                         | 13    | 1             | 0             |
+| book/4-5/dark.md                          | 11    | 7             | 0             |
+| book/4-5/light.md                         | 11    | 1             | 0             |
+| book/4-6/dark.md                          | 11    | 7             | 0             |
+| book/4-6/light.md                         | 11    | 1             | 0             |
+| book/5-1/dark.md                          | 16    | 11            | 0             |
+| book/5-1/light.md                         | 16    | 1             | 0             |
+| book/5-2/dark.md                          | 9     | 5             | 0             |
+| book/5-2/light.md                         | 9     | 1             | 0             |
+| book/6-1/dark.md                          | 15    | 9             | 0             |
+| book/6-1/light.md                         | 15    | 1             | 0             |
+| book/6-2/dark.md                          | 12    | 7             | 0             |
+| book/6-2/light.md                         | 12    | 1             | 0             |
 | defaults/dark.md                          | 5     | 1             | 0             |
 | defaults/light.md                         | 5     | 1             | 0             |
 | examples/coffee/comparison-dark.md        | 5     | 1             | 0             |

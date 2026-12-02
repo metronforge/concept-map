@@ -507,3 +507,12 @@ projection into a typed internal module with a separate source-row checker and
 an explicit total row budget. It proves all 51 existing corpus contradictions
 within 1,671 rows each, without changing earlier proofs or rational statuses.
 The full mixed solver and bounded feasibility/status searches remain open.
+
+## Bounded internal fixed-coordinate proofs
+
+The [bounded fixed-coordinate pass](bounded-fixed/README.md) moves two signed
+tight-motion-cone searches and independent input reconstruction into typed
+internal modules. All 281 existing fixed-coordinate proofs replay identically
+through the new search and both checkers; the largest minimum row budget is
+625 per sign. Full bounded status orchestration and production integration
+remain open. No public API, drawing or acceptance threshold changes.

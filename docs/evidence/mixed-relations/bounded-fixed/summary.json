@@ -1,0 +1,14 @@
+{
+  "maxRowsPerSign": 10000,
+  "fixedCoordinates": 281,
+  "checked": 281,
+  "budgetMisses": 0,
+  "largestMinimumRowBudgetPerSign": 625,
+  "largestBudgetCase": "book/benchmark/2-4/rank-midpoint/12",
+  "profiles": {
+    "book/authored": { "checked": 91, "budgetMisses": 0 },
+    "book/benchmark": { "checked": 130, "budgetMisses": 0 },
+    "examples/dagre": { "checked": 30, "budgetMisses": 0 },
+    "examples/elk": { "checked": 30, "budgetMisses": 0 }
+  }
+}

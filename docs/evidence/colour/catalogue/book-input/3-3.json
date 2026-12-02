@@ -1,0 +1,11 @@
+{
+  "source": "src/content/maps/3-3.yaml",
+  "sha256": "0e990fd375e81fc6915e6a0484f8846d06263ae040d662460afa596ed0de5aac",
+  "declared": ["client", "fail", "runner", "server"],
+  "used": ["client", "fail", "runner", "server"],
+  "lanes": {
+    "api": { "layer": "client" },
+    "fixture": { "layer": "runner" },
+    "server": { "layer": "server" }
+  }
+}

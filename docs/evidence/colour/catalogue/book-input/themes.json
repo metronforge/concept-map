@@ -1,0 +1,44 @@
+{
+  "light": {
+    "base": {
+      "bg": "#ffffff",
+      "node": "#ffffff",
+      "fg": "#1a1d21",
+      "mutedFg": "#5f646b",
+      "border": "#dfe1e4"
+    },
+    "accent": "#ad4f0d",
+    "layers": {
+      "runner": "#6d5bb0",
+      "client": "#2d6db0",
+      "server": "#3f7d3a",
+      "page": "#9a4a8e",
+      "browser": "#8a6a12",
+      "app": "#5c6573",
+      "test": "#5c6573",
+      "protocol": "#2e8079",
+      "fail": "#c0362c"
+    }
+  },
+  "dark": {
+    "base": {
+      "bg": "#0f1319",
+      "node": "#0f1319",
+      "fg": "#e4e8ee",
+      "mutedFg": "#8b95a3",
+      "border": "#232a34"
+    },
+    "accent": "#f08a3c",
+    "layers": {
+      "runner": "#a99ae0",
+      "client": "#79b3e6",
+      "server": "#8cc47f",
+      "page": "#d895cc",
+      "browser": "#d6b45a",
+      "app": "#a3adba",
+      "test": "#a3adba",
+      "protocol": "#6cc2bb",
+      "fail": "#f27a6f"
+    }
+  }
+}

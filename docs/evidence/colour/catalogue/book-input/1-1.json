@@ -1,0 +1,11 @@
+{
+  "source": "src/content/maps/1-1.yaml",
+  "sha256": "91d411eee901d6f6565d8f3c1803c4e35594297f35917e0b8c85febad3b949b1",
+  "declared": ["browser", "client", "protocol", "server"],
+  "used": ["browser", "client", "protocol", "server"],
+  "lanes": {
+    "client": { "layer": "client" },
+    "server": { "layer": "server" },
+    "browser": { "layer": "browser" }
+  }
+}

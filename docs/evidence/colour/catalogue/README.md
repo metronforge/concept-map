@@ -1,4 +1,4 @@
-# Colour catalogue: local opaque roles
+# Colour catalogue: opaque roles
 
 Reproduce from the repository root with:
 
@@ -24,10 +24,17 @@ writing them. The script uses the internal checker; it adds no public API.
 - `layer-counts.md`: declared and referenced layers in all ten local map files
   and the 23 checked-in book fixtures. Book counts are fixture counts, not a
   fresh site inventory. References include nodes, lanes and concept groups.
+- `book/`: light and dark reports for each of the 23 book source maps, a
+  report index and source layer counts. See [book/README.md](book/README.md)
+  for the read-only export command and its limits.
+- `book-input/`: frozen book colours, reduced map inventories and source
+  hashes. The catalogue command reads these without needing the site checkout.
 
-There are 36 colour reports and 426 measured role/pair rows. Light and dark
+There are 82 colour reports and 1,666 measured role/pair rows: 36 local reports
+(426 rows) and 46 book reports (1,240 rows). Local light and dark
 reports deliberately show the same colours: the library and these local hosts
-have no dark overrides. These are today's colours, not the proposed generator's
+have no dark overrides. The book has separate light and dark colours.
+These are today's colours, not the proposed generator's
 dark defaults. The three standalone process examples override the layer with
 `#39766b`; comparison pages use the library fallback instead.
 
@@ -45,8 +52,7 @@ than executing the browser cascade or fetching the pinned CDN stylesheet.
 It covers the checker's opaque roles and lane text, not every CSS colour or
 painted state. Opacity-based ghosts, tinted current nodes, status/frame colours,
 other surface mixes and APCA reporting remain to be catalogued. The checker
-has no APCA metric yet. The book site's layer colours and live map counts
-(`metronforge-site-dev`, `illustrated-playwright`) still need a read-only export.
-Do not infer book colour defects from these fixture layer counts, or draw
-cross-catalogue patterns before that inventory is complete. No generator choices
-are made from this partial inventory.
+has no APCA metric yet. The book inventory comes from a read-only source
+checkout, not a deployed-site scan. Do not draw cross-catalogue patterns before
+the painted-state inventory is complete. No generator choices are made from
+this partial inventory.

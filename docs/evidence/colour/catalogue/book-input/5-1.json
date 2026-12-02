@@ -1,0 +1,11 @@
+{
+  "source": "src/content/maps/5-1.yaml",
+  "sha256": "200bd28d2a6fff80834cb890571d4c844588c758f20e2c4466668adb8db198e8",
+  "declared": ["app", "client", "page", "runner", "server"],
+  "used": ["app", "client", "page", "runner", "server"],
+  "lanes": {
+    "worker": { "layer": "runner" },
+    "server": { "layer": "server" },
+    "page": { "layer": "page" }
+  }
+}

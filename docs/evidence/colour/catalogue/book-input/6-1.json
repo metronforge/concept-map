@@ -1,0 +1,12 @@
+{
+  "source": "src/content/maps/6-1.yaml",
+  "sha256": "722738073cc28cef7a22a8e8efeb7e508c7c977e48303dacb8ae3fca9299cf3b",
+  "declared": ["client", "page", "runner", "server"],
+  "used": ["client", "page", "runner", "server"],
+  "lanes": {
+    "client": { "layer": "client" },
+    "server": { "layer": "server" },
+    "page": { "layer": "page" },
+    "runner": { "layer": "runner" }
+  }
+}

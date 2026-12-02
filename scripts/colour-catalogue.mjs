@@ -148,6 +148,45 @@ reports.set(
   "summary.md",
   `# Local opaque colour inventory\n\nHard counts are checker defects; lane text findings are additional contrast rows in each report. Light and dark rows share colours because there are no local dark overrides.\n\n${table(["Report", "Layers", "Contrast rows", "Pair rows", "Hard defects"], summary)}\n`,
 );
+const bookThemes = JSON.parse(read(`${root}/book-input/themes.json`));
+const bookInputs = [...globSync(`${root}/book-input/*.json`)]
+  .filter((path) => !/\/(themes|provenance)\.json$/.test(path))
+  .sort()
+  .map((path) => [path, JSON.parse(read(path))]);
+const localReportCount = summary.length;
+for (const [path, input] of bookInputs) {
+  const id = path.split("/").at(-1).replace(".json", "");
+  for (const mode of ["light", "dark"]) {
+    const theme = bookThemes[mode];
+    record(
+      `book/${id}/${mode}`,
+      {
+        ...theme,
+        layers: Object.fromEntries(
+          input.declared.map((id) => [id, theme.layers[id]]),
+        ),
+      },
+      input.lanes,
+      `book \`${input.source}\`; frozen export \`${path}\` (hash \`${input.sha256}\`); book CSS roles, ${mode} theme`,
+    );
+  }
+}
+reports.set(
+  "book/layer-counts.md",
+  `# Book source map layers\n\nCounts use the read-only source export, not package fixtures. Used means referenced by nodes, lanes or concept groups.\n\n${table(
+    ["Map source", "Declared", "Used", "Used ids"],
+    bookInputs.map(([, input]) => [
+      input.source,
+      input.declared.length,
+      input.used.length,
+      input.used.join(", "),
+    ]),
+  )}\n`,
+);
+reports.set(
+  "book/summary.md",
+  `# Book opaque colour inventory\n\nOne report per map and theme. Hard counts are checker defects; lane text findings are additional contrast rows. The colours come from the book's own stylesheets, not the library defaults.\n\n${table(["Report", "Layers", "Contrast rows", "Pair rows", "Hard defects"], summary.slice(localReportCount))}\n`,
+);
 let rows = 0;
 for (const [name, body] of reports) {
   const path = `${root}/${name}`;
@@ -163,5 +202,5 @@ for (const [name, body] of reports) {
   rows += (body.match(/^\| /gm) ?? []).length;
 }
 console.log(
-  `${summary.length} colour reports; ${summary.reduce((n, r) => n + r[2] + r[3], 0)} measured role/pair rows; ${mapPaths.length} example and ${books.length} book-fixture layer counts (${rows} table lines).`,
+  `${summary.length} colour reports; ${summary.reduce((n, r) => n + r[2] + r[3], 0)} measured role/pair rows; ${mapPaths.length} example, ${books.length} book-fixture and ${bookInputs.length} book-source layer counts (${rows} table lines).`,
 );

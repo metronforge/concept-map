@@ -2,8 +2,8 @@
 
 Reproduce: `npm run build && node scripts/colour-palette.mjs`.
 Check without writing: `node scripts/colour-palette.mjs --check`.
-This measures the internal generator; the public entry and CSS serializer are
-not yet implemented. Public-entry gzip size is not yet available.
+This measures the public `./color` palette API. Measure its combined generator,
+checker and CSS serializer gzip with `npm run size` (the colour entry).
 
 Each distance is the minimum across all layer–layer and layer–accent pairs,
 under normal vision and the three Machado simulations, after hex rounding.

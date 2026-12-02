@@ -90,6 +90,12 @@ and [automatic layout](docs/LAYOUT.md).
 Framework examples: [React](docs/frameworks/react.md),
 [Vue](docs/frameworks/vue.md), and [Svelte](docs/frameworks/svelte.md).
 
+## Choose and check colours
+
+Generate light and dark palettes or check host colours with the independent
+[`@metronforge/concept-map/color` entry](docs/COLOR.md). It emits CSS custom
+properties without loading the player, layout engines or Zod.
+
 ## Lay out on the server
 
 Install the optional engine with `npm install @dagrejs/dagre`. Read the source

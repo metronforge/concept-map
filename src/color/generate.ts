@@ -44,7 +44,7 @@ function accentColor(options: ThemeOptions, dark: boolean) {
   };
 }
 
-/** Internal generator; public packaging and CSS serialization follow separately. */
+/** Search one theme; the public palette combines light and dark. */
 export function generateTheme(
   ids: readonly string[],
   mode: "light" | "dark",

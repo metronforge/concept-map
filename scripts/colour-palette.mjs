@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { format } from "prettier";
-import { generateTheme } from "../dist/color/generate.js";
-import { checkColors } from "../dist/color/check.js";
+import { palette, checkColors } from "../dist/color/index.js";
 
 const rows = [];
 for (let n = 2; n <= 8; n++) {
@@ -10,9 +9,9 @@ for (let n = 2; n <= 8; n++) {
   for (const mode of ["light", "dark"]) {
     for (const fixed of [false, true]) {
       const color = mode === "light" ? "#753646" : "#daa4b2";
-      const theme = generateTheme(ids, mode, {
-        fixed: fixed ? { layer1: color } : {},
-      });
+      const theme = palette(ids, {
+        fixed: { [mode]: fixed ? { layer1: color } : {} },
+      })[mode];
       const report = checkColors(theme);
       const pair = report.metrics.pairs.reduce((a, b) =>
         a.distance <= b.distance ? a : b,
@@ -29,7 +28,7 @@ for (let n = 2; n <= 8; n++) {
 const fallbacks = [];
 for (const mode of ["light", "dark"]) {
   const accent = mode === "light" ? "#285bb5" : "#65a7fa";
-  const theme = generateTheme(["fallback"], mode, { accent });
+  const theme = palette(["fallback"], { accent: { [mode]: accent } })[mode];
   const checked = checkColors(theme);
   const pair = checked.metrics.pairs[0];
   assert.equal(theme.accent, accent);
@@ -43,8 +42,8 @@ const report = await format(
 
 Reproduce: \`npm run build && node scripts/colour-palette.mjs\`.
 Check without writing: \`node scripts/colour-palette.mjs --check\`.
-This measures the internal generator; the public entry and CSS serializer are
-not yet implemented. Public-entry gzip size is not yet available.
+This measures the public \`./color\` palette API. Measure its combined generator,
+checker and CSS serializer gzip with \`npm run size\` (the colour entry).
 
 Each distance is the minimum across all layer–layer and layer–accent pairs,
 under normal vision and the three Machado simulations, after hex rounding.

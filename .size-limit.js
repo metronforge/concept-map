@@ -2,6 +2,13 @@
 // Margin = min(1000 B, 3% of measured gzip), rounded down.
 const cases = [
   {
+    name: "colour palette and checks (without DOM or Zod)",
+    path: "dist/color/index.js",
+    gzip: true,
+    // Measured 3559 B + 106 B margin.
+    limit: "3665 B",
+  },
+  {
     name: "web component (pre-resolved map; with Zod)",
     path: "dist/element.js",
     entry: ["element"],

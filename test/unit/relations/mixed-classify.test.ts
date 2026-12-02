@@ -106,5 +106,4 @@ it("classifies empty and fractional systems without rounding", () => {
   if (result.status === "determined")
     expect(result.point).toEqual([ratio(1n, 2n)]);
   expect(checkMixedResult(input, rows, result)).toBe(true);
-  expect(classifyMixed(input, [], 0)?.status).toBe("underdetermined");
 });

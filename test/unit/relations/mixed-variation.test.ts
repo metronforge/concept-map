@@ -40,14 +40,6 @@ it("finds coupled motion when neither signed basis line is feasible", () => {
   }
 });
 
-it("caps a signed step at the exact fractional slack", () => {
-  const input = { variables: ["a"], edges: [{ from: 1, to: 0, weight: -1 }] };
-  const start = [ratio(3n, 4n)];
-  const second = projectMixedVariation(input, [], start, 0)!;
-  expect(second).toEqual([ratio(1n)]);
-  expect(checkMixedVariation(input, [], [start, second])).toBe(true);
-});
-
 it("leaves fixedness and budget misses undecided", () => {
   expect(projectMixedVariation(graph, [row], first, 0, 1)).toBeNull();
   const fixed = {

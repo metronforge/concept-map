@@ -53,22 +53,6 @@ it("returns checked grid statuses from source bounds and caller equalities", () 
   }
 });
 
-it("constructs integer pairs when rational motion uses fractional ticks", () => {
-  const input: RelationSystem = {
-    ...system,
-    relations: [{ ...system.relations[0], gap: 1 / 64 }],
-  };
-  const rows = [row(1, -2, 0)];
-  const result = solveMixedGridSystem(input, rows, 100, 100)!;
-  expect(result.status).toBe("underdetermined");
-  expect(checkMixedGridSystem(input, rows, result)).toBe(true);
-  if (result.status !== "underdetermined") throw new Error("Expected pair");
-  expect(result.values.every((p) => p.every((v) => v.denominator === 1n))).toBe(
-    true,
-  );
-  expect(solveMixedGridSystem(input, rows, 100, 0)).toBeNull();
-});
-
 it("keeps grid-only uniqueness undecided", () => {
   // In [0,1]^2, a=2b moves rationally but only (0,0) is integral.
   expect(solveMixedGridSystem(bounded, [row(1, -2, 0)], 100, 1000)).toBeNull();

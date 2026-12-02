@@ -68,24 +68,8 @@ function* coupledDirections(
   }
 }
 
-function* directions(
-  graph: MixedGraph,
-  point: Rational[],
-  basis: Rational[][],
-  maxRows: number,
-  coordinate?: number,
-): Generator<Rational[]> {
-  for (const direction of basis) {
-    if (coordinate !== undefined && direction[coordinate].numerator === 0n)
-      continue;
-    yield direction;
-    yield direction.map(negate);
-  }
-  yield* coupledDirections(graph, point, basis, maxRows, coordinate);
-}
-
 /** Return a second rational feasible point, optionally moving one coordinate.
- * First try signed equality basis lines, then project tight-bound motion cones.
+ * Project tight-bound motion cones in the equality nullspace.
  * maxRows counts input and generated rows per signed affine cone search, with
  * at most 2 * variable count searches (two for a requested coordinate).
  * It does not bound equality elimination, bit size, checking cost or wall time.
@@ -112,7 +96,7 @@ export function projectMixedVariation(
   if (!checkMixedFeasible(graph, rows, first)) return null;
   const result = solveLinearEqualities(graph.variables, rows);
   if (result.status !== "underdetermined") return null;
-  for (const direction of directions(
+  for (const direction of coupledDirections(
     graph,
     first,
     result.basis,

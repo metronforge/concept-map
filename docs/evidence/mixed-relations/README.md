@@ -92,12 +92,13 @@ node scripts/mixed-relations/bounded-grid.mjs
 node scripts/mixed-relations/bounded-grid-variation.mjs
 node scripts/mixed-relations/bounded-grid-system.mjs
 node scripts/mixed-relations/ablate-grid.mjs
+node scripts/mixed-relations/ablate-earlier.mjs
 npm run verify
 ```
 
 The order matters: fixed-coordinate reports read generated variation pairs;
 moving-coordinate and bounded-fixed reports also read generated fixed proofs.
-Each writer accepts an optional output-directory argument, except `ablate-grid.mjs`.
+Each writer accepts an optional output-directory argument, except the two ablation scripts.
 Prerequisite reads always use the default cache directory. For independent
 replay, generate prerequisites there first, then pass a separate destination
 and compare JSON byte for byte. Reports retain the 500-line limit.
@@ -134,7 +135,52 @@ All seven mechanisms and their synthetic controls were removed: none meets
 the author's minimum of three changed map-corpus classifications. A failed
 nearby grid search now stays undecided. This changes internal diagnostic
 coverage outside this corpus, with no public export or placement caller.
-Earlier mechanisms still need ablation before this cleanup is complete.
+
+## Ablation of rational and nearby-grid searches
+
+`ablate-earlier.mjs` freezes the implementation at commit `8c800e1` in an
+ignored copy and disables each search separately. It checks all returned proofs
+against source systems. Its count report is
+`.cache/mixed-relations/earlier-ablation/summary.json`; separate
+`<variant>-changed.json` files list changed case names. Historical raw data is on
+`archive/mixed-relations-94` at `0d92b63f`.
+
+| Disabled mechanism                     | Determined | Underdetermined | Contradictory | Undecided | Checked integer points | Changed classifications |
+| -------------------------------------- | ---------: | --------------: | ------------: | --------: | ---------------------: | ----------------------: |
+| None (reference)                       |          4 |             341 |            51 |         0 |                    686 |                       0 |
+| Rational feasibility                   |          0 |               0 |            51 |       345 |                      0 |                     345 |
+| Contradiction projection               |          0 |             341 |             0 |        55 |                    682 |                      55 |
+| Fixed-coordinate proofs                |          0 |             341 |            51 |         4 |                    682 |                       4 |
+| Signed basis lines                     |          4 |             341 |            51 |         0 |                    686 |                       0 |
+| Coupled motion cones                   |          4 |             331 |            51 |        10 |                    666 |                      10 |
+| Nearby integer search                  |          4 |             303 |            51 |        38 |                    610 |                      38 |
+| Search around first integer point      |          4 |             341 |            51 |         0 |                    686 |                       0 |
+| Both zero-contribution paths / current |          4 |             341 |            51 |         0 |                    686 |                       0 |
+
+Signed basis lines and the extra integer-point seed were removed together with
+their synthetic assertions. Their joint removal preserves every corpus status.
+It changes the chosen rational motion points, so this is classification equality,
+not byte-identical witness output. Outside this corpus, a search can now remain
+undecided when those fallbacks previously found a result.
+
+The same script repeats each retained-search ablation after both removals:
+
+| Disabled retained mechanism | Determined | Underdetermined | Contradictory | Undecided | Checked integer points | Changed classifications |
+| --------------------------- | ---------: | --------------: | ------------: | --------: | ---------------------: | ----------------------: |
+| Rational feasibility        |          0 |               0 |            51 |       345 |                      0 |                     345 |
+| Contradiction projection    |          0 |             341 |             0 |        55 |                    682 |                      55 |
+| Fixed-coordinate proofs     |          0 |             341 |            51 |         4 |                    682 |                       4 |
+| Coupled motion cones        |          4 |               0 |            51 |       341 |                      4 |                     341 |
+| Nearby integer search       |          4 |             275 |            51 |        66 |                    554 |                      66 |
+
+Every retained search meets the three-system minimum. Contradiction projection
+also supports the four determined systems' fixedness proofs; its contribution
+is 51 contradictions plus four determined statuses, with overlapping dependencies.
+The diagnostic-only greedy, line, plane and one-bound searches still need
+ablation before this cleanup is complete.
+
+## Known gaps
+
 General integer solving, grid-only uniqueness and placement integration are
 known gaps. Placement integration belongs to the stated-relations work after
 the proposed source format is approved.

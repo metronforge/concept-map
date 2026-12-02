@@ -18,9 +18,7 @@ function gridPair(
   if (checkMixedGridVariation(graph, rows, values)) return values;
   const first = nearbyMixedGrid(graph, rows, values[0], maxNodes);
   if (!first) return null;
-  const second =
-    nearbyMixedGrid(graph, rows, values[1], maxNodes, first) ??
-    nearbyMixedGrid(graph, rows, first, maxNodes, first);
+  const second = nearbyMixedGrid(graph, rows, values[1], maxNodes, first);
   return second ? [first, second] : null;
 }
 
@@ -29,7 +27,7 @@ function gridPair(
  * otherwise seek two integer points with nearby searches. Failure remains
  * undecided, including fractional rational singletons and grid-only uniqueness.
  * maxRows is per rational projection; maxNodes is per nearby search (at most
- * three). Both are nonnegative safe integers. These caps do not bound input
+ * two). Both are nonnegative safe integers. These caps do not bound input
  * processing, equality elimination, arithmetic bit size or wall time.
  * No rounding or general integer infeasibility proof.
  */

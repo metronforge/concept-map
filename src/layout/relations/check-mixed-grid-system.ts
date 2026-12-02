@@ -4,12 +4,14 @@ import type { MixedGridResult } from "./mixed-grid-result.js";
 import { mixedInput } from "./mixed-input.js";
 import { checkMixedResult } from "./check-mixed-result.js";
 import { checkMixedGrid, checkMixedGridVariation } from "./check-mixed-grid.js";
+import { checkMixedGridDivisibility } from "./check-mixed-grid-divisibility.js";
 
 /** Reconstruct source rows without solving. A rational contradiction excludes
  * grid solutions too. Uniqueness needs an integer point and rational fixedness
  * proofs for every coordinate; motion needs two distinct integer points.
  * A checked rational singleton with any fractional coordinate excludes every
- * integer point. This certificate does not claim rational infeasibility.
+ * integer point. An indivisible original equality also excludes grid points.
+ * These certificates do not claim rational infeasibility.
  */
 export function checkMixedGridSystem(
   system: RelationSystem,
@@ -18,6 +20,12 @@ export function checkMixedGridSystem(
 ): boolean {
   try {
     const input = mixedInput(system, rows);
+    if (result.status === "contradictory" && "indivisibleEquality" in result)
+      return checkMixedGridDivisibility(
+        input.graph,
+        input.rows,
+        result.indivisibleEquality,
+      );
     if (result.status === "contradictory" && "singleton" in result) {
       const proof = result.singleton;
       return (

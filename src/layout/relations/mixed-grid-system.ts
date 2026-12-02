@@ -9,6 +9,7 @@ import { nearbyMixedGrid } from "./mixed-grid.js";
 import { mixedGridLine } from "./mixed-grid-line.js";
 import { checkMixedGridVariation } from "./check-mixed-grid.js";
 import { checkMixedGridSystem } from "./check-mixed-grid-system.js";
+import { checkMixedGridDivisibility } from "./check-mixed-grid-divisibility.js";
 
 function gridPair(
   graph: MixedGraph,
@@ -27,12 +28,28 @@ function gridPair(
   return second ? [first, second] : null;
 }
 
+function gridMotion(
+  graph: MixedGraph,
+  rows: LinearRelation[],
+  values: Rational[][],
+  maxNodes: number,
+): MixedGridResult | null {
+  const pair = gridPair(graph, rows, values, maxNodes);
+  if (pair) return { status: "underdetermined", values: pair };
+  const indivisibleEquality = rows.findIndex((_, i) =>
+    checkMixedGridDivisibility(graph, rows, i),
+  );
+  return indivisibleEquality < 0
+    ? null
+    : { status: "contradictory", indivisibleEquality };
+}
+
 /** Sufficient checked grid statuses for source bounds plus tick equalities.
  * Preserve rational contradiction proofs and integral rational singletons;
  * otherwise seek two integer points, trying primitive seed-line steps after
  * nearby searches miss. A fractional rational singleton proves grid
- * infeasibility. Rationally moving systems with one grid point and failed
- * local searches remain undecided.
+ * infeasibility, as does an input equality whose coefficient gcd cannot divide
+ * its constant. Other failures of local search remain undecided.
  * maxRows is per rational projection; maxNodes is per nearby search (at most
  * three); the seed-line fallback tries at most four extra checked candidates.
  * Both are nonnegative safe integers. These caps do not bound input
@@ -50,11 +67,13 @@ export function solveMixedGridSystem(
       "Mixed grid node budget must be a nonnegative safe integer",
     );
   const input = mixedInput(system, rows);
-  let result = classifyMixed(input.graph, input.rows, maxRows);
-  if (result?.status === "underdetermined") {
-    const values = gridPair(input.graph, input.rows, result.values, maxNodes);
-    result = values ? { status: "underdetermined", values } : null;
-  }
+  let result: MixedGridResult | null = classifyMixed(
+    input.graph,
+    input.rows,
+    maxRows,
+  );
+  if (result?.status === "underdetermined")
+    result = gridMotion(input.graph, input.rows, result.values, maxNodes);
   const grid: MixedGridResult | null =
     result?.status === "determined" &&
     result.point.some((v) => v.numerator % v.denominator !== 0n)

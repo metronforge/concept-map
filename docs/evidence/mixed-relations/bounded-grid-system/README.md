@@ -13,6 +13,9 @@ The result uses three statuses with a stricter grid contract:
   Alternatively, a checked rational singleton with a fractional tick coordinate
   excludes every integer point. This distinct proof form contains the full
   rational determined result; it does not claim rational infeasibility.
+  A further proof identifies an original equality whose combined integer
+  coefficient gcd does not divide its constant. The checker reconstructs
+  that row without trusting a claimed divisor or rational classification.
 - Determined: an integer point plus two signed rational fixedness proofs for
   every coordinate proves it is the only solution on the grid too.
 - Underdetermined: two distinct feasible integer points prove grid motion.
@@ -48,6 +51,17 @@ signed singleton controls agree with direct integer divisibility. Tampering
 tests reject absent fixedness, changed source rows, integral singleton proofs
 and rationally moving proofs presented as singletons.
 
+When a rationally moving system yields no integer pair, test each original
+equality for a divisibility conflict. For example, `2a + 4b = 1` has rational
+freedom but no integer solution. Combine repeated variable terms before taking
+the gcd; ignore rows with all-zero coefficients in this proof form. Return
+earlier successful proofs first. This fallback resolves eight non-singleton
+controls that previously returned null, with zero integer search nodes. Another
+64 signed controls agree with direct divisibility; tests also cover large
+bigints, repeated and cancelled terms, changed rows and invalid indices.
+It does not combine different equalities or infer anything from a search miss.
+The recorded corpus summary remains byte-identical.
+
 Null remains undecided. A rationally moving system may have exactly one grid
 point; failed local motion searches prove no uniqueness. A second integer point may also exist beyond all searched
 neighborhoods or off the tried seed lines. Tests cover bounded misses, both
@@ -61,7 +75,7 @@ remain open. Earlier evidence is untouched; no runtime gain is claimed.
 
 ```sh
 npm run build
-npx vitest run test/unit/relations/mixed-grid-system.test.ts test/unit/relations/mixed-grid-line.test.ts test/unit/relations/mixed-grid-singleton.test.ts
+npx vitest run test/unit/relations/mixed-grid-system.test.ts test/unit/relations/mixed-grid-line.test.ts test/unit/relations/mixed-grid-singleton.test.ts test/unit/relations/mixed-grid-divisibility.test.ts
 node scripts/mixed-relations/bounded-grid-system.mjs /tmp/mixed-grid-system-replay
 diff docs/evidence/mixed-relations/bounded-grid-system/summary.json /tmp/mixed-grid-system-replay/summary.json
 for script in scripts/mixed-relations/test*.mjs; do node "$script" || exit; done

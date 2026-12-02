@@ -2,6 +2,7 @@ import { solveLinearEqualities } from "../../dist/layout/relations/linear.js";
 import { solveRelations } from "../../dist/layout/relations/solve.js";
 import { lineWitness } from "./line-witness.mjs";
 import { planeWitness } from "./plane-witness.mjs";
+import { projectWitness } from "./project-witness.mjs";
 import { checkFeasibleWitness } from "./check-feasible.mjs";
 
 const pack = (values) =>
@@ -39,8 +40,8 @@ function sourceEqualities(system, graph) {
 // Sufficient feasibility test, not a mixed solver. Keep source equalities and
 // probes, then try retaining compact coordinates in source variable order.
 // Consistency with equalities alone may choose a bad point for inequalities;
-// try exact lines and planes in the original equality nullspace before returning
-// null, with NO infeasibility or uniqueness claim.
+// try lines, planes, then full exact projection in the original nullspace.
+// Null has NO infeasibility certificate or uniqueness claim.
 export function feasibleWitness(system, graph, probes) {
   const rows = [...sourceEqualities(system, graph), ...probes];
   let result = solveLinearEqualities(graph.variables, rows);
@@ -75,5 +76,8 @@ export function feasibleWitness(system, graph, probes) {
       }
     }
   }
-  return null;
+  const projected = projectWitness(graph, particular, basis);
+  return projected && checkFeasibleWitness(graph, probes, projected)
+    ? projected
+    : null;
 }

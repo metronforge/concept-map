@@ -1,0 +1,70 @@
+{
+  "id": "book/authored/2-2",
+  "axis": "rank",
+  "probe": "equal-spacing",
+  "conclusion": "feasible-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "frame", "coefficient": 1 },
+        { "variable": "parts", "coefficient": -2 },
+        { "variable": "call", "coefficient": 1 }
+      ],
+      "constant": 0
+    },
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "parts", "coefficient": 1 },
+        { "variable": "call", "coefficient": -2 },
+        { "variable": "role", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": [
+    "$rank-origin",
+    "frame",
+    "parts",
+    "call",
+    "role",
+    "text",
+    "nth",
+    "has",
+    "button",
+    "iframe",
+    "content",
+    "pay",
+    "$lane.test.start",
+    "$lane.test.end",
+    "$lane.page.start",
+    "$lane.page.end",
+    "$lane.server.start",
+    "$lane.server.end",
+    "$lane.child.start",
+    "$lane.child.end"
+  ],
+  "values": [
+    ["0", "1"],
+    ["1792", "1"],
+    ["8960", "1"],
+    ["16128", "1"],
+    ["23296", "1"],
+    ["26752", "1"],
+    ["30208", "1"],
+    ["33280", "1"],
+    ["38144", "1"],
+    ["49920", "1"],
+    ["53376", "1"],
+    ["61952", "1"],
+    ["384", "1"],
+    ["19456", "1"],
+    ["21120", "1"],
+    ["46080", "1"],
+    ["47744", "1"],
+    ["58240", "1"],
+    ["59776", "1"],
+    ["64896", "1"]
+  ]
+}

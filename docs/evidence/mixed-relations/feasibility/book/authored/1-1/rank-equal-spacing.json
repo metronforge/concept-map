@@ -1,0 +1,62 @@
+{
+  "id": "book/authored/1-1",
+  "axis": "rank",
+  "probe": "equal-spacing",
+  "conclusion": "feasible-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "call", "coefficient": 1 },
+        { "variable": "await", "coefficient": -2 },
+        { "variable": "request", "coefficient": 1 }
+      ],
+      "constant": 0
+    },
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "await", "coefficient": 1 },
+        { "variable": "request", "coefficient": -2 },
+        { "variable": "reply", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": [
+    "$rank-origin",
+    "call",
+    "await",
+    "request",
+    "reply",
+    "prefix",
+    "work",
+    "response",
+    "input",
+    "browserReply",
+    "$lane.client.start",
+    "$lane.client.end",
+    "$lane.server.start",
+    "$lane.server.end",
+    "$lane.browser.start",
+    "$lane.browser.end"
+  ],
+  "values": [
+    ["0", "1"],
+    ["3968", "1"],
+    ["5696", "1"],
+    ["7424", "1"],
+    ["9152", "1"],
+    ["12608", "1"],
+    ["18752", "1"],
+    ["18752", "1"],
+    ["28224", "1"],
+    ["28224", "1"],
+    ["384", "1"],
+    ["15808", "1"],
+    ["16960", "1"],
+    ["22464", "1"],
+    ["26688", "1"],
+    ["31680", "1"]
+  ]
+}

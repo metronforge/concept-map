@@ -346,3 +346,48 @@ solving, drawings, acceptance thresholds and public contracts are unchanged.
 Reproduce and replay with the feasibility commands above, also running
 `node scripts/mixed-relations/test-plane-witness.mjs`. Earlier single-line counts
 and limitations describe the preceding pass, not the combined search.
+
+## Full nullspace projection for witness construction
+
+The next diagnostic fallback raises checked feasible probes from 177 to 209
+and reduces undecided probes from 40 to eight. All 177 earlier witnesses,
+43 contradiction proofs and original catalogue reports are unchanged. This
+pass adds 32 separate feasible proof reports and updates their summary.
+
+| Profile               | Checked feasible | Still undecided |
+| --------------------- | ---------------: | --------------: |
+| Book, authored        |               91 |               1 |
+| Book, benchmark hints |               58 |               1 |
+| Examples, dagre       |               30 |               3 |
+| Examples, ELK         |               30 |               3 |
+| Total                 |              209 |               8 |
+
+After the existing points, lines and planes fail, substitute the original
+equality particular solution and its full nullspace into every input bound.
+Use exact rational Fourier–Motzkin elimination on the parameters. Choose the
+parameter with the fewest lower/upper pairs at each step; positively normalize
+parallel rows and keep their strongest constant. Rows independent of a parameter
+survive projection. Compare every lower bound with every upper bound, then
+back-substitute feasible parameter values, choosing nearest zero in each interval.
+The existing independent checker accepts the reconstructed point only after
+substitution into every original bound and prospective equality.
+
+This fixes a feasible regression with three independent midpoint triples, where
+moving at most two original basis directions cannot satisfy all minimum gaps.
+Nine literal projection cases also cover coupled contradictions, both signs,
+fractional coordinates, strongest parallel bounds, constant conditions,
+unbounded parameters, empty bases and reconstruction after changing variable order.
+Each literal case is replayed with input rows reversed.
+
+Null still means undecided: projection does not yet carry elimination weights
+back to original source rows, so it emits no new contradiction certificate.
+The eight remaining probes need source certificates or further investigation.
+All 32 added witnesses use integer ticks; the earlier three fractional corpus
+witnesses are unchanged. Rational feasibility does not establish grid feasibility.
+Fourier–Motzkin can grow exponentially; this offline construction is not a
+bounded-cost production solver. General statuses, uniqueness certificates and
+production integration remain unfinished. Drawings and thresholds do not change.
+
+Reproduce and replay with the feasibility commands above, also running
+`node scripts/mixed-relations/test-project-witness.mjs`. Earlier search counts
+and limitations describe their respective passes.

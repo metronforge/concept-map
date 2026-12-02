@@ -1,13 +1,13 @@
 {
   "probes": 260,
   "contradictory": 43,
-  "feasible": 177,
+  "feasible": 209,
   "fractionalWitnesses": 3,
-  "notDecided": 40,
+  "notDecided": 8,
   "profiles": {
-    "book/authored": { "contradictory": 0, "feasible": 63, "notDecided": 29 },
-    "book/benchmark": { "contradictory": 33, "feasible": 55, "notDecided": 4 },
+    "book/authored": { "contradictory": 0, "feasible": 91, "notDecided": 1 },
+    "book/benchmark": { "contradictory": 33, "feasible": 58, "notDecided": 1 },
     "examples/dagre": { "contradictory": 5, "feasible": 30, "notDecided": 3 },
-    "examples/elk": { "contradictory": 5, "feasible": 29, "notDecided": 4 }
+    "examples/elk": { "contradictory": 5, "feasible": 30, "notDecided": 3 }
   }
 }

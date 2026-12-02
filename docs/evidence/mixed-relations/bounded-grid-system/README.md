@@ -1,0 +1,53 @@
+# Checked integer-grid statuses from source systems
+
+The internal `solveMixedGridSystem` entry combines rational classification and
+bounded nearby integer search behind one checked source-system boundary. It
+accepts drawing-unit bounds and pins, caller equalities in 1/64 ticks, a row
+budget per rational projection, and a visited-node budget per nearby search.
+The separate `checkMixedGridSystem` reconstructs source rows and checks proofs
+without calling either search.
+
+The result uses the existing three proof forms with a stricter grid contract:
+
+- Contradictory: a rational Farkas proof also excludes integer solutions.
+- Determined: an integer point plus two signed rational fixedness proofs for
+  every coordinate proves it is the only solution on the grid too.
+- Underdetermined: two distinct feasible integer points prove grid motion.
+
+All 396 existing corpus systems now pass through this single typed boundary:
+four determined, 341 underdetermined, and 51 contradictory. Before this pass,
+JavaScript callers composed the rational and grid searches separately. These
+are existing mathematical conclusions, not newly resolved corpus cases.
+`summary.json` records source checks, checks on separately prepared normalized
+rows, and profile counts. The 686 integer points (four unique points and two
+points per moving system) also pass the offline input-substitution checker.
+The 55 rational contradiction and uniqueness proofs remain identical. The
+reproduction script fails on any missing or unchecked result.
+
+For motion, reuse an integral rational pair when available. Otherwise find an
+integer point near the first seed, then a distinct integer point near the
+second seed, falling back to a search near the first integer point. At most
+three nearby searches run, each with its own visited-node cap. The rational
+projection budget retains its existing per-search meaning. Neither cap bounds
+input processing, equality elimination, arithmetic bit size or wall time.
+
+Null remains undecided. A fractional rational singleton has no integer point,
+but this entry supplies no integer contradiction proof. A rationally moving
+system may have exactly one grid point; failed local motion searches prove no
+uniqueness. A second integer point may also exist beyond all searched
+neighborhoods. Tests cover each case, both budget checks, fractional-pair
+repair, changed inputs and incomplete or rational-only proofs. An independent
+exhaustive oracle checks 64 small bounded coupled systems.
+
+No layout caller, public export, drawing or acceptance threshold changes.
+General integer infeasibility, grid-only uniqueness and placement integration
+remain open. Earlier evidence is untouched; no runtime gain is claimed.
+
+```sh
+npm run build
+npx vitest run test/unit/relations/mixed-grid-system.test.ts
+node scripts/mixed-relations/bounded-grid-system.mjs /tmp/mixed-grid-system-replay
+diff docs/evidence/mixed-relations/bounded-grid-system/summary.json /tmp/mixed-grid-system-replay/summary.json
+for script in scripts/mixed-relations/test*.mjs; do node "$script" || exit; done
+npm run verify
+```

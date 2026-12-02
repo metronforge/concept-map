@@ -22,6 +22,7 @@ const inventories = {
     ["ghost < normal", "Ghost < normal", "WCAG ratio"],
   ],
   special: [["contrast", "Result", "WCAG ratio"]],
+  token: [["disk contrast", "Result", "WCAG ratio"]],
   failure: [
     ["contrast or ghost floor", "Result", "WCAG ratio"],
     ["ghost < normal", "Ghost < normal", "WCAG ratio"],
@@ -70,6 +71,11 @@ for (const [inventory, checks] of Object.entries(inventories)) {
           continue;
         }
         const result = row[resultColumn];
+        if (inventory === "token" && result === "information") {
+          if (row[headers.indexOf("Minimum")] !== "—")
+            throw new Error(`Unexpected token information threshold: ${path}`);
+          continue;
+        }
         if (result === "n/a") continue;
         if (result !== "pass" && result !== "hard")
           throw new Error(`Unrecognized result: ${path}`);
@@ -95,10 +101,22 @@ for (const [inventory, checks] of Object.entries(inventories)) {
   count += rows.length;
   const body = `# Counted ${inventory} paint findings\n\nGenerated only from the checked ${inventory} inventory. Counts are eligible role/background cases across repeated map, host and theme contexts, not visible objects, reachable scenario visits or independent colour samples. Layer and lane IDs are pooled within each mark; inside and outside strokes remain separate. Local light/dark repeat the same colours.\n\n${table(["Context", "Mark", "Check", "Affected cases", "Smallest painted ratio", "Largest painted ratio"], rows)}\n\nRatios show the painted state's WCAG contrast, including on order rows; they are not differences between states. Classifications come from the source report's unrounded checks, not these nine-decimal display values. Non-applicable order checks are excluded. Current reports repeat some ghost comparisons; those repeats are excluded here. Frame normal contrast and ghost floors retain separate marks. APCA has no acceptance threshold and is not counted as a defect.\n\nThis report preserves the source inventory's scope and exclusions. It does not combine inventories into one defect total or claim coverage of persistent failure overrides, combined states, tokens, overlapping marks or other surfaces. No checker, CSS or generator decisions change.\n`;
   const path = `${root}/patterns/${inventory}.md`;
+  const tokenBody = `# Counted token paint findings
+
+Generated only from the checked token inventory. Counts are eligible disk/outline cases across repeated map, host and theme contexts, not visible tokens, animation frames or independent colour samples. Normal and failure disks remain separate. Local light/dark repeat the same colours.
+
+${table(["Context", "Mark", "Check", "Affected cases", "Smallest painted ratio", "Largest painted ratio"], rows)}
+
+Classifications come from the source report's unrounded 3:1 disk/outline checks, not these nine-decimal display values. The decorative glow/map and outline/glow rows have no acceptance threshold and are excluded from defect counts. APCA is informational and is not counted as a defect.
+
+This report preserves the isolated map-background scope of the token inventory. It does not prove contrast along routes, distinguishability of normal and failure colours, or coverage of combined states and overlapping marks. It does not combine inventories into one defect total. No checker, CSS or generator decisions change.
+`;
   const text = await format(
-    inventory === "failure"
-      ? body.replace("persistent failure overrides, ", "")
-      : body,
+    inventory === "token"
+      ? tokenBody
+      : inventory === "failure"
+        ? body.replace("persistent failure overrides, ", "")
+        : body,
     { parser: "markdown" },
   );
   if (text.split("\n").length > 500) throw new Error(`Oversize: ${path}`);

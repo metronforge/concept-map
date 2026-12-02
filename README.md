@@ -96,6 +96,15 @@ Generate light and dark palettes or check host colours with the independent
 [`@metronforge/concept-map/color` entry](docs/COLOR.md). It emits CSS custom
 properties without loading the player, layout engines or Zod.
 
+All ten examples and 18 of 23 book maps use at most four layers. The measured
+lane labels pass text contrast, but some layer pairs and layer–accent pairs
+become hard to tell apart under simulated colour vision deficiencies. The
+generator checks all four vision models. Its two- through six-layer palettes
+beat the book's existing colours, including when the book accent stays fixed.
+See the [comparison and measured distances](docs/evidence/colour/palette-comparison.md).
+Applying a palette is an explicit host choice; lane labels and CSS defaults
+are unchanged.
+
 ## Lay out on the server
 
 Install the optional engine with `npm install @dagrejs/dagre`. Read the source

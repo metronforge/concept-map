@@ -84,3 +84,13 @@ marks. APCA for the remaining special states and surfaces is still to do. The bo
 checkout, not a deployed-site scan. Do not draw cross-catalogue patterns before
 the painted-state inventory is complete. No generator choices are made from
 this partial inventory.
+
+## Final scope
+
+The author stopped catalogue expansion after the opaque findings and counted
+painted reports above. Combined states and other surface mixes remain outside
+this task; they are limitations, not prerequisites for the colour API. See
+[the generator comparison](../palette-comparison.md) for two- through six-layer
+results under all four vision models, including exact book accents. The
+[palette report](../palette.md) records the earlier grid decision and prototype
+targets. No further catalogue roles or threshold changes were needed.

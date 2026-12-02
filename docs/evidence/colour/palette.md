@@ -80,4 +80,6 @@ not mapped. Each score and contrast test uses the final hex channels.
 A fixed host colour can still conflict or have low contrast. The generator
 preserves it; the checker remains responsible for reporting such defects.
 These generated roles do not change CSS defaults, drawing, lane text or
-painted-state findings, and do not complete the outstanding paint inventory.
+painted-state findings. Catalogue expansion has stopped by the author's decision.
+See [the book comparison](palette-comparison.md) for all four vision models
+at 2–6 layers, with generated and exact book accents.

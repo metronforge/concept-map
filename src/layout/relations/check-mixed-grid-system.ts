@@ -1,6 +1,6 @@
 import type { RelationSystem } from "./types.js";
 import type { LinearRelation } from "./linear.js";
-import type { MixedResult } from "./mixed-result.js";
+import type { MixedGridResult } from "./mixed-grid-result.js";
 import { mixedInput } from "./mixed-input.js";
 import { checkMixedResult } from "./check-mixed-result.js";
 import { checkMixedGrid, checkMixedGridVariation } from "./check-mixed-grid.js";
@@ -8,14 +8,24 @@ import { checkMixedGrid, checkMixedGridVariation } from "./check-mixed-grid.js";
 /** Reconstruct source rows without solving. A rational contradiction excludes
  * grid solutions too. Uniqueness needs an integer point and rational fixedness
  * proofs for every coordinate; motion needs two distinct integer points.
+ * A checked rational singleton with any fractional coordinate excludes every
+ * integer point. This certificate does not claim rational infeasibility.
  */
 export function checkMixedGridSystem(
   system: RelationSystem,
   rows: LinearRelation[],
-  result: MixedResult,
+  result: MixedGridResult,
 ): boolean {
   try {
     const input = mixedInput(system, rows);
+    if (result.status === "contradictory" && "singleton" in result) {
+      const proof = result.singleton;
+      return (
+        proof.status === "determined" &&
+        checkMixedResult(input.graph, input.rows, proof) &&
+        proof.point.some((v) => v.numerator % v.denominator !== 0n)
+      );
+    }
     if (!checkMixedResult(input.graph, input.rows, result)) return false;
     if (result.status === "contradictory") return true;
     return result.status === "determined"

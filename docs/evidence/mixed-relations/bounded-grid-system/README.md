@@ -7,9 +7,12 @@ budget per rational projection, and a visited-node budget per nearby search.
 The separate `checkMixedGridSystem` reconstructs source rows and checks proofs
 without calling either search.
 
-The result uses the existing three proof forms with a stricter grid contract:
+The result uses three statuses with a stricter grid contract:
 
 - Contradictory: a rational Farkas proof also excludes integer solutions.
+  Alternatively, a checked rational singleton with a fractional tick coordinate
+  excludes every integer point. This distinct proof form contains the full
+  rational determined result; it does not claim rational infeasibility.
 - Determined: an integer point plus two signed rational fixedness proofs for
   every coordinate proves it is the only solution on the grid too.
 - Underdetermined: two distinct feasible integer points prove grid motion.
@@ -39,10 +42,14 @@ integer pairs; tests also guard bounded misses and the opposite sign. The
 rational projection budget retains its existing per-search meaning. Neither cap bounds
 input processing, equality elimination, arithmetic bit size or wall time.
 
-Null remains undecided. A fractional rational singleton has no integer point,
-but this entry supplies no integer contradiction proof. A rationally moving
-system may have exactly one grid point; failed local motion searches prove no
-uniqueness. A second integer point may also exist beyond all searched
+Eight fractional singleton controls that previously returned null now have
+checked grid contradiction proofs, without any integer search. Another 64
+signed singleton controls agree with direct integer divisibility. Tampering
+tests reject absent fixedness, changed source rows, integral singleton proofs
+and rationally moving proofs presented as singletons.
+
+Null remains undecided. A rationally moving system may have exactly one grid
+point; failed local motion searches prove no uniqueness. A second integer point may also exist beyond all searched
 neighborhoods or off the tried seed lines. Tests cover bounded misses, both
 budget checks, fractional-pair repair, changed inputs and incomplete or
 rational-only proofs. An independent
@@ -54,7 +61,7 @@ remain open. Earlier evidence is untouched; no runtime gain is claimed.
 
 ```sh
 npm run build
-npx vitest run test/unit/relations/mixed-grid-system.test.ts test/unit/relations/mixed-grid-line.test.ts
+npx vitest run test/unit/relations/mixed-grid-system.test.ts test/unit/relations/mixed-grid-line.test.ts test/unit/relations/mixed-grid-singleton.test.ts
 node scripts/mixed-relations/bounded-grid-system.mjs /tmp/mixed-grid-system-replay
 diff docs/evidence/mixed-relations/bounded-grid-system/summary.json /tmp/mixed-grid-system-replay/summary.json
 for script in scripts/mixed-relations/test*.mjs; do node "$script" || exit; done

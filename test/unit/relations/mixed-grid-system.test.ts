@@ -69,13 +69,9 @@ it("constructs integer pairs when rational motion uses fractional ticks", () => 
   expect(solveMixedGridSystem(input, rows, 100, 0)).toBeNull();
 });
 
-it("keeps grid-only uniqueness and fractional singletons undecided", () => {
+it("keeps grid-only uniqueness undecided", () => {
   // In [0,1]^2, a=2b moves rationally but only (0,0) is integral.
   expect(solveMixedGridSystem(bounded, [row(1, -2, 0)], 100, 1000)).toBeNull();
-  // A rational singleton at (1/2,0) has no grid solution, no Farkas proof.
-  expect(
-    solveMixedGridSystem(system, [row(2, 0, 1), row(0, 1, 0)], 100, 1000),
-  ).toBeNull();
 });
 
 it("rejects rational-only proofs, changed source pins and incomplete uniqueness", () => {

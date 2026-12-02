@@ -4,6 +4,7 @@ import { globSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { ghostPaint } from "./colour-ghost-paint.mjs";
+import { currentPaint } from "./colour-current-paint.mjs";
 import { format } from "prettier";
 
 // The external checkout is read only. Only the small inventory is written here.
@@ -153,6 +154,11 @@ outputs.set("ghost-paint.json", {
   source: "src/styles/map.css",
   sha256: sources["src/styles/map.css"],
   css: paintCss,
+});
+outputs.set("current-paint.json", {
+  source: "src/styles/map.css",
+  sha256: sources["src/styles/map.css"],
+  css: currentPaint(mapCss, ""),
 });
 outputs.set("themes.json", themes);
 outputs.set("provenance.json", {

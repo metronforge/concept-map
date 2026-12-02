@@ -150,7 +150,10 @@ reports.set(
 );
 const bookThemes = JSON.parse(read(`${root}/book-input/themes.json`));
 const bookInputs = [...globSync(`${root}/book-input/*.json`)]
-  .filter((path) => !/\/(themes|provenance|ghost-paint)\.json$/.test(path))
+  .filter(
+    (path) =>
+      !/\/(themes|provenance|ghost-paint|current-paint)\.json$/.test(path),
+  )
   .sort()
   .map((path) => [path, JSON.parse(read(path))]);
 const localReportCount = summary.length;

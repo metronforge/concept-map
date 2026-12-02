@@ -37,8 +37,10 @@ The export resolves literal root custom properties and variable aliases in
 the first `.map-ui` block. Unmapped layer ids, unresolved colours and a changed
 lane-fill formula stop the export. This is a source inventory, not a browser
 cascade measurement or proof about the deployed site. Other selectors and
-component overrides are outside its scope. Ghost opacity, current fills,
-status/frame colours and APCA remain for a later catalogue increment.
+component overrides are outside its scope. Basic ghost opacity and current node, edge and badge paints are measured
+separately in [../ghost/](../ghost/README.md) and
+[../current/](../current/README.md). Status/frame colours, special state
+overrides and APCA remain for a later catalogue increment.
 
 `app` and `test` are separate declared layer ids that both resolve to the
 same `--pw-test` colour. They deliberately remain separate in reports: merging

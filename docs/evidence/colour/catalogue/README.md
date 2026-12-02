@@ -29,6 +29,8 @@ writing them. The script uses the internal checker; it adds no public API.
   for the read-only export command and its limits.
 - `ghost/`: local and book opacity-composited node, edge and lane ghost roles, with
   floor and ghost-versus-normal checks. See [ghost/README.md](ghost/README.md).
+- `current/`: basic current node, edge and badge paints, including tinted
+  node fills and normal-versus-current checks. See [current/README.md](current/README.md).
 - `book-input/`: frozen book colours, reduced map inventories and source
   hashes. The catalogue command reads these without needing the site checkout.
 
@@ -54,9 +56,9 @@ than executing the browser cascade or fetching the pinned CDN stylesheet.
 It covers the checker's opaque roles and lane text, not every CSS colour or
 painted state. The separate ghost inventory adds 82 reports with 798
 measured mark cases (1,596 floor/order checks), including 46 book reports
-with 600 marks. Tinted current
-nodes, status/frame colours, other surface mixes and APCA reporting remain
-to be catalogued. The checker
+with 600 marks. The current inventory adds 82 reports with 822 mark cases
+and 1,644 current contrast/order checks. Special current overrides, status/frame
+colours, other surface mixes and APCA reporting remain to be catalogued. The checker
 has no APCA metric yet. The book inventory comes from a read-only source
 checkout, not a deployed-site scan. Do not draw cross-catalogue patterns before
 the painted-state inventory is complete. No generator choices are made from

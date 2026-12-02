@@ -1,0 +1,51 @@
+{
+  "id": "examples/dagre/same-rank",
+  "axis": "rank",
+  "probe": "midpoint",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "start", "coefficient": 1 },
+        { "variable": "quick", "coefficient": -2 },
+        { "variable": "prepare", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "proof": {
+    "edges": [
+      { "row": 6, "weight": ["2", "1"] },
+      { "row": 8, "weight": ["2", "1"] },
+      { "row": 10, "weight": ["2", "1"] }
+    ],
+    "probes": [{ "row": 0, "weight": ["2", "1"] }]
+  },
+  "bounds": [
+    {
+      "row": 6,
+      "from": 2,
+      "to": 3,
+      "weight": 3328,
+      "source": { "kind": "relation", "id": "edges.quick", "reverse": false }
+    },
+    {
+      "row": 8,
+      "from": 4,
+      "to": 5,
+      "weight": 3328,
+      "source": { "kind": "relation", "id": "edges.finish", "reverse": false }
+    },
+    {
+      "row": 10,
+      "from": 5,
+      "to": 3,
+      "weight": 0,
+      "source": {
+        "kind": "relation",
+        "id": "layout.hints[0].nodes[1]",
+        "reverse": true
+      }
+    }
+  ]
+}

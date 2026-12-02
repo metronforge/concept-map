@@ -1,0 +1,59 @@
+{
+  "id": "book/benchmark/4-5",
+  "axis": "cross",
+  "probe": "equal-spacing",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "default", "coefficient": 1 },
+        { "variable": "config", "coefficient": -2 },
+        { "variable": "describe", "coefficient": 1 }
+      ],
+      "constant": 0
+    },
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "config", "coefficient": 1 },
+        { "variable": "describe", "coefficient": -2 },
+        { "variable": "reset", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "proof": {
+    "edges": [
+      { "row": 19, "weight": ["1", "1"] },
+      { "row": 23, "weight": ["1", "1"] }
+    ],
+    "probes": [
+      { "row": 0, "weight": ["1", "1"] },
+      { "row": 1, "weight": ["1", "1"] }
+    ]
+  },
+  "bounds": [
+    {
+      "row": 19,
+      "from": 2,
+      "to": 3,
+      "weight": 12160,
+      "source": {
+        "kind": "relation",
+        "id": "separate.default:config",
+        "reverse": false
+      }
+    },
+    {
+      "row": 23,
+      "from": 5,
+      "to": 4,
+      "weight": 12160,
+      "source": {
+        "kind": "relation",
+        "id": "separate.reset:describe",
+        "reverse": false
+      }
+    }
+  ]
+}

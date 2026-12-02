@@ -391,3 +391,61 @@ production integration remain unfinished. Drawings and thresholds do not change.
 Reproduce and replay with the feasibility commands above, also running
 `node scripts/mixed-relations/test-project-witness.mjs`. Earlier search counts
 and limitations describe their respective passes.
+
+## Source certificates after full projection
+
+The final eight undecided corpus probes now have independently checked Farkas
+vectors. Together with the unchanged 43 earlier contradiction certificates and
+209 feasible witnesses, these cover all 260 prospective probes: 51 contradictory,
+209 feasible over rationals, none undecided. This completes corpus feasibility
+classification, not the production mixed solver or its uniqueness contract.
+
+| Profile               | Earlier contradictions | Added contradictions | Checked feasible |
+| --------------------- | ---------------------: | -------------------: | ---------------: |
+| Book, authored        |                      0 |                    1 |               91 |
+| Book, benchmark hints |                     33 |                    1 |               58 |
+| Examples, dagre       |                      5 |                    3 |               30 |
+| Examples, ELK         |                      5 |                    3 |               30 |
+| Total                 |                     43 |                    8 |              209 |
+
+This diagnostic projects the original variable space, representing every probe
+as two opposite inequalities. Each row carries exact weights on original input
+bounds and probe equalities. Positive normalization, strongest-parallel-row
+selection and lower/upper pairing preserve those weights. A positive constant
+row with all variable coefficients zero produces a contradiction certificate.
+The existing separate checker sums original rows, requiring nonnegative bound
+weights, zero variable coefficients and a strictly positive constant. It does
+not trust projection or any inferred status. Null alone remains undecided.
+
+All eight added proofs need combinations of two or three source bounds; no
+single-bound test could find them. The book case is the cross-axis spacing probe
+in map 4-5, in both profiles. Its two spacing rows sum to the negative of the two
+positive separation gaps between `default`/`config` and `reset`/`describe`.
+The example cases are the cross-axis spacing probes for `free` and `free-plain`,
+and the rank-axis midpoint probe for `same-rank`, in both engines. These are
+prospective constraints on existing boxes, not errors in the current drawings.
+
+`projection-certificates/<profile>/<map>/<axis>-<probe>.json` stores one added
+proof per probe, with input row references and source bounds, using the earlier
+certificate format. Its `summary.json` counts existing checked contradictions,
+checked feasible witnesses, added checked contradictions and undecided probes.
+All earlier catalogue, certificate and feasibility reports remain unchanged.
+Focused tests cover a conflict requiring two inequalities, feasible tight and
+slack systems, signed probe weights, fractional multipliers, strongest parallel
+rows, source equalities, constant conflicts, repeated terms, one-sided bounds,
+empty systems, reversed bound order and tampering.
+
+```sh
+npm run build
+node scripts/mixed-relations/test-project-certificate.mjs
+node scripts/mixed-relations/certify-projection.mjs
+node scripts/mixed-relations/certify-projection.mjs /tmp/mixed-projection-replay
+diff -r docs/evidence/mixed-relations/projection-certificates /tmp/mixed-projection-replay
+```
+
+Projection can grow exponentially and is restricted to offline diagnostics.
+The three fractional feasible witnesses still establish rational feasibility
+only. Production status handling, independent uniqueness/variation proofs and
+grid feasibility remain unfinished. No public API, drawing or acceptance
+threshold changes; no runtime speedup is claimed. Earlier undecided counts in
+this report describe the preceding passes.

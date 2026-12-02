@@ -2,6 +2,7 @@ import { candidate, lchHex } from "./candidates.js";
 import { ColorError } from "./errors.js";
 import { parseHex } from "./hex.js";
 import { search } from "./search.js";
+import { toOklab, toOklch } from "./space.js";
 import type { Theme } from "./types.js";
 
 const bases: Record<"light" | "dark", Theme["base"]> = {
@@ -21,19 +22,37 @@ const bases: Record<"light" | "dark", Theme["base"]> = {
   },
 };
 
+interface ThemeOptions {
+  fixed?: Record<string, string>;
+  accentHue?: number;
+  /** Exact host accent; its measured hue sets the layer exclusion window. */
+  accent?: string;
+}
+
+function accentColor(options: ThemeOptions, dark: boolean) {
+  const rawHue = options.accentHue ?? 255;
+  if (!Number.isFinite(rawHue))
+    throw new ColorError("Expected a finite accentHue", "accentHue");
+  if (options.accent !== undefined) {
+    const rgb = parseHex(options.accent, "accent");
+    return { hex: options.accent, hue: toOklch(toOklab(rgb))[2] };
+  }
+  const hue = ((rawHue % 360) + 360) % 360;
+  return {
+    hex: lchHex(dark ? 0.72 : 0.5, dark ? 0.14 : 0.17, hue, true)!,
+    hue,
+  };
+}
+
 /** Internal generator; public packaging and CSS serialization follow separately. */
 export function generateTheme(
   ids: readonly string[],
   mode: "light" | "dark",
-  options: { fixed?: Record<string, string>; accentHue?: number } = {},
+  options: ThemeOptions = {},
 ): Theme {
-  const rawHue = options.accentHue ?? 255;
-  if (!Number.isFinite(rawHue))
-    throw new ColorError("Expected a finite accentHue", "accentHue");
-  const hue = ((rawHue % 360) + 360) % 360;
   const dark = mode === "dark";
   const base = { ...bases[mode] };
-  const accent = lchHex(dark ? 0.72 : 0.5, dark ? 0.14 : 0.17, hue, true)!;
+  const { hex: accent, hue } = accentColor(options, dark);
   const fixed = ids.map((id) => {
     const hex =
       options.fixed && Object.hasOwn(options.fixed, id)

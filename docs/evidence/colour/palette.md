@@ -42,6 +42,19 @@ seven and eight layers still receive the layer-count advice.
 | 8      | dark  | none         | 0.069343370    | deuteranopia | layers.layer1 / layers.layer4 | 0            |
 | 8      | dark  | #daa4b2      | 0.067501296    | protanopia   | layers.layer5 / layers.layer6 | 0            |
 
+## Fixed-accent fallback candidates
+
+The one-layer search also accepts an exact host accent, without gamut mapping
+or changing its hex spelling. Its measured OKLCH hue sets the exclusion window;
+`accentHue` controls only generated accents. The light case uses today's library
+CSS accent; the dark case fixes the generated dark accent. These are candidates
+for a later CSS change, not new CSS defaults. Both pass all hard checker rules.
+
+| Theme | Fixed accent | Generated fallback | Worst distance | Vision       | Hard defects |
+| ----- | ------------ | ------------------ | -------------- | ------------ | ------------ |
+| light | #285bb5      | #511902            | 0.276083531    | deuteranopia | 0            |
+| dark  | #65a7fa      | #d88015            | 0.278158602    | deuteranopia | 0            |
+
 ## Decisions taken
 
 The opaque catalogue counts at most four used layers in 18 out of 23 book maps

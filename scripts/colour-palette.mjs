@@ -26,6 +26,18 @@ for (let n = 2; n <= 8; n++) {
     }
   }
 }
+const fallbacks = [];
+for (const mode of ["light", "dark"]) {
+  const accent = mode === "light" ? "#285bb5" : "#65a7fa";
+  const theme = generateTheme(["fallback"], mode, { accent });
+  const checked = checkColors(theme);
+  const pair = checked.metrics.pairs[0];
+  assert.equal(theme.accent, accent);
+  assert.equal(checked.defects.filter((d) => d.severity === "hard").length, 0);
+  fallbacks.push(
+    `| ${mode} | ${accent} | ${theme.layers.fallback} | ${pair.distance.toFixed(9)} | ${pair.vision} | 0 |`,
+  );
+}
 const report = await format(
   `# Generated palette distances
 
@@ -43,6 +55,18 @@ seven and eight layers still receive the layer-count advice.
 | Layers | Theme | Fixed layer1 | Worst distance | Vision | Limiting pair | Hard defects |
 | --- | --- | --- | --- | --- | --- | --- |
 ${rows.join("\n")}
+
+## Fixed-accent fallback candidates
+
+The one-layer search also accepts an exact host accent, without gamut mapping
+or changing its hex spelling. Its measured OKLCH hue sets the exclusion window;
+\`accentHue\` controls only generated accents. The light case uses today's library
+CSS accent; the dark case fixes the generated dark accent. These are candidates
+for a later CSS change, not new CSS defaults. Both pass all hard checker rules.
+
+| Theme | Fixed accent | Generated fallback | Worst distance | Vision | Hard defects |
+| --- | --- | --- | --- | --- | --- |
+${fallbacks.join("\n")}
 
 ## Decisions taken
 
@@ -77,4 +101,6 @@ const path = "docs/evidence/colour/palette.md";
 if (process.argv.includes("--check"))
   assert.equal(readFileSync(path, "utf8"), report, `${path} is stale`);
 else writeFileSync(path, report);
-console.log(`Palette: ${rows.length} theme/fixed cases, no hard defects`);
+console.log(
+  `Palette: ${rows.length} theme/fixed cases and ${fallbacks.length} fixed-accent fallbacks, no hard defects`,
+);

@@ -1,4 +1,4 @@
-# Counted opaque colour patterns
+# Counted colour patterns
 
 Reproduce from the repository root:
 
@@ -6,6 +6,8 @@ Reproduce from the repository root:
 npm run build
 node scripts/colour-patterns.mjs
 node scripts/colour-patterns.mjs --check
+node scripts/colour-painted-patterns.mjs
+node scripts/colour-painted-patterns.mjs --check
 ```
 
 Check mode writes nothing and first checks the source opaque catalogue for
@@ -48,7 +50,32 @@ samples. Local reports include defaults and comparison variants; their light
 and dark colours are identical. Unique-pair rows include only pairs that
 co-occur in a map, not every possible combination in the book palette.
 
-This is an opaque-only pattern report, not completion of the painted-state
-catalogue. Persistent failure overrides, combined states, tokens and other
+The painted-pattern command separately checks the ghost, current, frame and
+special inventories before writing four reports with 168 role/check counts.
+Its `--check` mode writes nothing. Each row pools layer or lane IDs within a
+mark and context family/theme, retaining inside/outside stroke distinctions.
+The displayed ratio range describes the painted state, even on order rows.
+Source classifications use unrounded measurements. Non-applicable order
+checks and repeated ghost comparisons in current reports are excluded.
+
+- `ghost.md`: floors and ghost < normal for basic marks. Tag floors fail in
+  82 out of 82 contexts; dark book node strokes fail in 164 out of 164
+  inside/outside cases. All 798 ghost order comparisons pass.
+- `current.md`: current contrast and normal ≤ current, separated by mark.
+  All 822 contrast cases pass; node text, tag and badge text lose contrast
+  in 82 out of 82 contexts each. Book inside strokes lose contrast in 82
+  out of 82 cases per theme; outside strokes lose contrast in 40 out of 82
+  light and 63 out of 82 dark cases. Local node strokes pass all 84 order
+  comparisons. The 46 book light edge/badge outline order cases all fail;
+  their 46 dark counterparts all pass.
+- `frame.md`: normal text passes in 82 out of 82 contexts, while normal
+  borders, ghost text and ghost borders each fail in 82 out of 82 contexts.
+  All 164 ghost order comparisons pass.
+- `special.md`: all 820 isolated status-text and special-node contrast
+  cases pass. Accent-filled states share one style case, as in the source
+  inventory; this does not establish status-colour distinguishability.
+
+These counts describe each inventory separately. They do not combine into
+one defect total or complete the painted-state catalogue. Persistent failure overrides, combined states, tokens and other
 surfaces remain. No cross-catalogue conclusion, generator adjustment, CSS
 change or APCA acceptance band follows from this increment.

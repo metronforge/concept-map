@@ -1,0 +1,81 @@
+{
+  "id": "4-5",
+  "engine": "dagre",
+  "width": "natural",
+  "terminal": "bend limit",
+  "verdict": "agrees",
+  "equalities": [
+    {
+      "id": "straight.default_config",
+      "from": "x.default",
+      "to": "x.config",
+      "kind": "equal",
+      "gap": 25
+    },
+    {
+      "id": "straight.function_value",
+      "from": "x.function",
+      "to": "x.value",
+      "kind": "equal",
+      "gap": 2
+    },
+    {
+      "id": "straight.worker_test",
+      "from": "x.workerAuto",
+      "to": "x.testAuto",
+      "kind": "equal",
+      "gap": 9.5
+    },
+    {
+      "id": "straight.test_requested",
+      "from": "x.testAuto",
+      "to": "x.requested",
+      "kind": "equal",
+      "gap": -12
+    },
+    {
+      "id": "straight.hooks_teardown",
+      "from": "x.hooks",
+      "to": "x.teardown",
+      "kind": "equal",
+      "gap": 4
+    }
+  ],
+  "unsupported": [],
+  "certificateChecked": true,
+  "status": "contradictory",
+  "cycle": {
+    "sum": 137,
+    "sources": [
+      {
+        "kind": "relation",
+        "id": "straight.function_value",
+        "reverse": true,
+        "constraint": {
+          "id": "straight.function_value",
+          "from": "x.function",
+          "to": "x.value",
+          "kind": "equal",
+          "gap": 2
+        }
+      },
+      {
+        "kind": "relation",
+        "id": "x.sketch.function:value",
+        "reverse": false,
+        "constraint": {
+          "id": "x.sketch.function:value",
+          "from": "x.function",
+          "to": "x.value",
+          "kind": "minimum",
+          "gap": 16,
+          "size": "x.function"
+        }
+      }
+    ]
+  },
+  "existingBends": 4,
+  "routed": null,
+  "proofStatus": "not expressible",
+  "reason": "Fixed-port alignment does not fix router sides, slots, obstacles or the total bend budget. Infeasibility concerns this chosen arrow set only; preferred pins remain objective terms."
+}

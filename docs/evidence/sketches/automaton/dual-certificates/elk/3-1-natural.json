@@ -1,0 +1,27 @@
+{
+  "id": "3-1",
+  "engine": "elk",
+  "width": "natural",
+  "terminal": "safety crossing",
+  "verdict": "not expressible",
+  "certificateChecked": true,
+  "primal": "619439",
+  "dual": "619439",
+  "baselineCost": 935151.8080000003,
+  "baselineOffGridCoordinates": 11,
+  "baselineViolatedBounds": 13,
+  "predictedNoImprovement": false,
+  "existing": {
+    "rawHard": 0,
+    "refinedHard": 0,
+    "rawCrossings": 0,
+    "refinedCrossings": 0,
+    "withinRank": 4,
+    "rank": 44,
+    "pinDistance": 1997.8775120858463,
+    "bends": 34
+  },
+  "joint": null,
+  "proofStatus": "not expressible",
+  "reason": "The dual bounds absolute weighted L1 cost, not translated Euclidean distance, routed bends or guarded gains."
+}

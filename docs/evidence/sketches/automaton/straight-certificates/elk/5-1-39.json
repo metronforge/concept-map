@@ -1,0 +1,16 @@
+{
+  "id": "5-1",
+  "engine": "elk",
+  "width": 39,
+  "terminal": "joint selected",
+  "verdict": "not expressible",
+  "equalities": [],
+  "unsupported": [],
+  "certificateChecked": true,
+  "status": "determined",
+  "cycle": null,
+  "existingBends": 36,
+  "routed": { "bends": 22, "preservedStraight": 0, "bentArrows": [] },
+  "proofStatus": "not expressible",
+  "reason": "Fixed-port alignment does not fix router sides, slots, obstacles or the total bend budget. Infeasibility concerns this chosen arrow set only; preferred pins remain objective terms."
+}

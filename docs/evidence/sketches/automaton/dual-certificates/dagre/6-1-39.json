@@ -1,0 +1,36 @@
+{
+  "id": "6-1",
+  "engine": "dagre",
+  "width": 39,
+  "terminal": "joint selected",
+  "verdict": "agrees",
+  "certificateChecked": true,
+  "primal": "684800",
+  "dual": "684800",
+  "baselineCost": 2170995.2000000007,
+  "baselineOffGridCoordinates": 11,
+  "baselineViolatedBounds": 22,
+  "predictedNoImprovement": false,
+  "existing": {
+    "rawHard": 2,
+    "refinedHard": 2,
+    "rawCrossings": 0,
+    "refinedCrossings": 0,
+    "withinRank": 4,
+    "rank": 63,
+    "pinDistance": 7171.413582653885,
+    "bends": 8
+  },
+  "joint": {
+    "rawHard": 0,
+    "refinedHard": 0,
+    "rawCrossings": 0,
+    "refinedCrossings": 0,
+    "withinRank": 6,
+    "rank": 65,
+    "pinDistance": 1163.3249490919936,
+    "bends": 11
+  },
+  "proofStatus": "not expressible",
+  "reason": "The dual bounds absolute weighted L1 cost, not translated Euclidean distance, routed bends or guarded gains."
+}

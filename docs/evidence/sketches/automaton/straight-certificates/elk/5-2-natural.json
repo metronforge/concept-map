@@ -1,0 +1,58 @@
+{
+  "id": "5-2",
+  "engine": "elk",
+  "width": "natural",
+  "terminal": "no improvement",
+  "verdict": "not expressible",
+  "equalities": [
+    {
+      "id": "straight.caught",
+      "from": "x.list",
+      "to": "x.callback",
+      "kind": "equal",
+      "gap": -6
+    },
+    {
+      "id": "straight.save",
+      "from": "x.blob",
+      "to": "x.zip",
+      "kind": "equal",
+      "gap": 12
+    },
+    {
+      "id": "straight.include",
+      "from": "x.zip",
+      "to": "x.resources",
+      "kind": "equal",
+      "gap": -45
+    },
+    {
+      "id": "straight.patchIds",
+      "from": "x.sorted",
+      "to": "x.ids",
+      "kind": "equal",
+      "gap": 8.5
+    },
+    {
+      "id": "straight.dispatch",
+      "from": "x.workers",
+      "to": "x.replay",
+      "kind": "equal",
+      "gap": -3
+    }
+  ],
+  "unsupported": [
+    {
+      "id": "toList",
+      "reason": "port difference outside the solver grid",
+      "offset": 2.6666666666666856
+    }
+  ],
+  "certificateChecked": true,
+  "status": "determined",
+  "cycle": null,
+  "existingBends": 8,
+  "routed": { "bends": 10, "preservedStraight": 5, "bentArrows": [] },
+  "proofStatus": "not expressible",
+  "reason": "Fixed-port alignment does not fix router sides, slots, obstacles or the total bend budget. Infeasibility concerns this chosen arrow set only; preferred pins remain objective terms."
+}

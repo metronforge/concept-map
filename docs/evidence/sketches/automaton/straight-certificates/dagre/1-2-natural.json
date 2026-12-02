@@ -1,0 +1,213 @@
+{
+  "id": "1-2",
+  "engine": "dagre",
+  "width": "natural",
+  "terminal": "bend limit",
+  "verdict": "agrees",
+  "equalities": [
+    {
+      "id": "straight.contextA",
+      "from": "x.contextA",
+      "to": "x.pageA",
+      "kind": "equal",
+      "gap": 28
+    },
+    {
+      "id": "straight.pageA",
+      "from": "x.pageA",
+      "to": "x.mainA",
+      "kind": "equal",
+      "gap": -20.5
+    },
+    {
+      "id": "straight.mainA",
+      "from": "x.mainA",
+      "to": "x.childA",
+      "kind": "equal",
+      "gap": -1
+    },
+    {
+      "id": "straight.childA",
+      "from": "x.childA",
+      "to": "x.nestedA",
+      "kind": "equal",
+      "gap": -6.5
+    },
+    {
+      "id": "straight.contextB",
+      "from": "x.contextB",
+      "to": "x.pageB",
+      "kind": "equal",
+      "gap": 28
+    },
+    {
+      "id": "straight.pageB",
+      "from": "x.pageB",
+      "to": "x.mainB",
+      "kind": "equal",
+      "gap": -20.5
+    },
+    {
+      "id": "straight.mainB",
+      "from": "x.mainB",
+      "to": "x.childB",
+      "kind": "equal",
+      "gap": -1
+    },
+    {
+      "id": "straight.childB",
+      "from": "x.childB",
+      "to": "x.nestedB",
+      "kind": "equal",
+      "gap": -6.5
+    },
+    {
+      "id": "straight.owns",
+      "from": "x.shortcut",
+      "to": "x.owned",
+      "kind": "equal",
+      "gap": -2.5
+    },
+    {
+      "id": "straight.closed",
+      "from": "x.call",
+      "to": "x.error",
+      "kind": "equal",
+      "gap": 9
+    }
+  ],
+  "unsupported": [],
+  "certificateChecked": true,
+  "status": "contradictory",
+  "cycle": {
+    "sum": 280,
+    "sources": [
+      {
+        "kind": "relation",
+        "id": "straight.contextA",
+        "reverse": false,
+        "constraint": {
+          "id": "straight.contextA",
+          "from": "x.contextA",
+          "to": "x.pageA",
+          "kind": "equal",
+          "gap": 28
+        }
+      },
+      {
+        "kind": "relation",
+        "id": "straight.pageA",
+        "reverse": false,
+        "constraint": {
+          "id": "straight.pageA",
+          "from": "x.pageA",
+          "to": "x.mainA",
+          "kind": "equal",
+          "gap": -20.5
+        }
+      },
+      {
+        "kind": "relation",
+        "id": "straight.mainA",
+        "reverse": false,
+        "constraint": {
+          "id": "straight.mainA",
+          "from": "x.mainA",
+          "to": "x.childA",
+          "kind": "equal",
+          "gap": -1
+        }
+      },
+      {
+        "kind": "relation",
+        "id": "straight.childA",
+        "reverse": false,
+        "constraint": {
+          "id": "straight.childA",
+          "from": "x.childA",
+          "to": "x.nestedA",
+          "kind": "equal",
+          "gap": -6.5
+        }
+      },
+      {
+        "kind": "relation",
+        "id": "x.sketch.nestedA:nestedB",
+        "reverse": false,
+        "constraint": {
+          "id": "x.sketch.nestedA:nestedB",
+          "from": "x.nestedA",
+          "to": "x.nestedB",
+          "kind": "minimum",
+          "gap": 16,
+          "size": "x.nestedA"
+        }
+      },
+      {
+        "kind": "relation",
+        "id": "straight.childB",
+        "reverse": true,
+        "constraint": {
+          "id": "straight.childB",
+          "from": "x.childB",
+          "to": "x.nestedB",
+          "kind": "equal",
+          "gap": -6.5
+        }
+      },
+      {
+        "kind": "relation",
+        "id": "straight.mainB",
+        "reverse": true,
+        "constraint": {
+          "id": "straight.mainB",
+          "from": "x.mainB",
+          "to": "x.childB",
+          "kind": "equal",
+          "gap": -1
+        }
+      },
+      {
+        "kind": "relation",
+        "id": "straight.pageB",
+        "reverse": true,
+        "constraint": {
+          "id": "straight.pageB",
+          "from": "x.pageB",
+          "to": "x.mainB",
+          "kind": "equal",
+          "gap": -20.5
+        }
+      },
+      {
+        "kind": "relation",
+        "id": "straight.contextB",
+        "reverse": true,
+        "constraint": {
+          "id": "straight.contextB",
+          "from": "x.contextB",
+          "to": "x.pageB",
+          "kind": "equal",
+          "gap": 28
+        }
+      },
+      {
+        "kind": "relation",
+        "id": "x.separate.contextB:contextA",
+        "reverse": false,
+        "constraint": {
+          "id": "x.separate.contextB:contextA",
+          "from": "x.contextB",
+          "to": "x.contextA",
+          "kind": "minimum",
+          "gap": 16,
+          "size": "x.contextB"
+        }
+      }
+    ]
+  },
+  "existingBends": 2,
+  "routed": null,
+  "proofStatus": "not expressible",
+  "reason": "Fixed-port alignment does not fix router sides, slots, obstacles or the total bend budget. Infeasibility concerns this chosen arrow set only; preferred pins remain objective terms."
+}

@@ -1,0 +1,53 @@
+{
+  "id": "4-6",
+  "engine": "dagre",
+  "width": "natural",
+  "terminal": "safety crossing",
+  "verdict": "not expressible",
+  "equalities": [
+    {
+      "id": "straight.action_expired",
+      "from": "x.action",
+      "to": "x.expired",
+      "kind": "equal",
+      "gap": 2.5
+    }
+  ],
+  "unsupported": [],
+  "certificateChecked": true,
+  "status": "contradictory",
+  "cycle": {
+    "sum": 135.5,
+    "sources": [
+      {
+        "kind": "relation",
+        "id": "straight.action_expired",
+        "reverse": true,
+        "constraint": {
+          "id": "straight.action_expired",
+          "from": "x.action",
+          "to": "x.expired",
+          "kind": "equal",
+          "gap": 2.5
+        }
+      },
+      {
+        "kind": "relation",
+        "id": "x.sketch.action:expired",
+        "reverse": false,
+        "constraint": {
+          "id": "x.sketch.action:expired",
+          "from": "x.action",
+          "to": "x.expired",
+          "kind": "minimum",
+          "gap": 16,
+          "size": "x.action"
+        }
+      }
+    ]
+  },
+  "existingBends": 12,
+  "routed": null,
+  "proofStatus": "not expressible",
+  "reason": "Fixed-port alignment does not fix router sides, slots, obstacles or the total bend budget. Infeasibility concerns this chosen arrow set only; preferred pins remain objective terms."
+}

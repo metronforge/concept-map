@@ -102,3 +102,32 @@ and dagre quality targets. Shared-channel spacing can add crossings; consistent
 shared-track ordering remains a separate next step. ELK interactive options
 remain part of the existing starting/fallback path. A returned fallback is not
 claimed to be a joint optimum, and this is not a new weight-grid comparison.
+
+## Amendment: certificates explain placement; routed drawings decide acceptance
+
+Status: accepted by the author after the sketch acceptance investigation.
+
+The [acceptance automaton and certificate mappings](../evidence/sketches/automaton/README.md)
+cover 92 map, engine and width cases. Checked cycles explain dropped sketch
+relations, but a dropped relation does not imply a net loss of order against
+the existing drawing. The weighted L1 objective's dual bound does not bound
+translated Euclidean pin distance, routed bends or gains in guarded counts.
+Fixed-port equalities can be feasible while routing bends those arrows, and
+preserving every previously straight arrow can still increase total bends.
+
+Acceptance measures describe the final drawing; they are not the solver's
+objective. The boundary is the routing model: ports, obstacles and shared
+channels affect paths after placement. Current solver certificates therefore
+cannot certify acceptance or justify skipping routing. Within-rank and rank
+order remain independently counted from the final boxes; crossings, contacts
+and bends remain checked on the routed drawing, with the existing baselines
+and guard precedence.
+
+Keep certificates available for diagnostics: positive cycles explain why
+orders were dropped, tight bounds explain why a box cannot move, and dual
+bounds certify the stated placement objective. Keep the research evidence
+and replay scripts. Production placement, routing, acceptance guards, quality
+bands and public contracts remain unchanged; no run-time gain is claimed.
+
+Joint placement and routing with an objective that models drawing acceptance
+is a separate research idea. It is not authorized or implemented by this task.

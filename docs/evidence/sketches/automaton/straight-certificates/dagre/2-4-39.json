@@ -1,0 +1,59 @@
+{
+  "id": "2-4",
+  "engine": "dagre",
+  "width": 39,
+  "terminal": "joint selected",
+  "verdict": "not expressible",
+  "equalities": [
+    {
+      "id": "straight.request",
+      "from": "x.call",
+      "to": "x.scroll",
+      "kind": "equal",
+      "gap": -8
+    },
+    {
+      "id": "straight.frames",
+      "from": "x.point",
+      "to": "x.frames",
+      "kind": "equal",
+      "gap": -16.5
+    },
+    {
+      "id": "straight.pre",
+      "from": "x.frames",
+      "to": "x.pre",
+      "kind": "equal",
+      "gap": 12.5
+    },
+    {
+      "id": "straight.install",
+      "from": "x.pre",
+      "to": "x.listener",
+      "kind": "equal",
+      "gap": 2.5
+    },
+    {
+      "id": "straight.input",
+      "from": "x.listener",
+      "to": "x.mouse",
+      "kind": "equal",
+      "gap": -13.5
+    },
+    {
+      "id": "straight.event",
+      "from": "x.mouse",
+      "to": "x.event",
+      "kind": "equal",
+      "gap": 14.5
+    }
+  ],
+  "unsupported": [],
+  "certificateChecked": true,
+  "status": "determined",
+  "cycle": null,
+  "existingBends": 9,
+  "routed": { "bends": 12, "preservedStraight": 6, "bentArrows": [] },
+  "proofStatus": "not expressible",
+  "reason": "Fixed-port alignment does not fix router sides, slots, obstacles or the total bend budget. Infeasibility concerns this chosen arrow set only; preferred pins remain objective terms."
+}

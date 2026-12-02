@@ -1,0 +1,27 @@
+{
+  "id": "5-1",
+  "engine": "elk",
+  "width": "natural",
+  "terminal": "order regression",
+  "verdict": "not expressible",
+  "equalities": [],
+  "unsupported": [
+    {
+      "id": "injected",
+      "reason": "port difference outside the solver grid",
+      "offset": -23.333333333333314
+    },
+    {
+      "id": "locatorRetry",
+      "reason": "port difference outside the solver grid",
+      "offset": 29.666666666666686
+    }
+  ],
+  "certificateChecked": true,
+  "status": "determined",
+  "cycle": null,
+  "existingBends": 14,
+  "routed": { "bends": 22, "preservedStraight": 0, "bentArrows": [] },
+  "proofStatus": "not expressible",
+  "reason": "Fixed-port alignment does not fix router sides, slots, obstacles or the total bend budget. Infeasibility concerns this chosen arrow set only; preferred pins remain objective terms."
+}

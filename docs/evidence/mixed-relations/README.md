@@ -484,3 +484,12 @@ all 136 base systems and all 260 prospective systems: 4 determined, 341
 underdetermined and 51 contradictory, none undecided. Whole-system uniqueness
 requires a checked point and signed motion-cone certificates for every
 coordinate. All earlier probe statuses agree; no production behavior changes.
+
+## Checked integer-tick feasibility
+
+The [grid feasibility pass](grid/README.md) adds integer-tick points for the
+three previously fractional witnesses. All 209 rationally feasible prospective
+probes now have checked points on the placement grid; the other 51 have checked
+rational contradictions. Earlier rational points and status proofs are unchanged.
+This is a bounded local witness search, with no general integer infeasibility
+claim, production change or grid underdetermination claim.

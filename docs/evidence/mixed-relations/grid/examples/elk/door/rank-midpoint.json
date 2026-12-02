@@ -1,0 +1,26 @@
+{
+  "id": "examples/elk/door",
+  "axis": "rank",
+  "probe": "midpoint",
+  "conclusion": "feasible-on-integer-ticks",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "start", "coefficient": 1 },
+        { "variable": "closed", "coefficient": -2 },
+        { "variable": "open", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": ["$rank-origin", "start", "closed", "open", "locked", "end"],
+  "values": [
+    ["0", "1"],
+    ["1024", "1"],
+    ["22663", "1"],
+    ["44302", "1"],
+    ["44301", "1"],
+    ["44301", "1"]
+  ]
+}

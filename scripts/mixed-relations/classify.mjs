@@ -1,6 +1,5 @@
 import { normalizeRelations } from "../../dist/layout/relations/normalize.js";
 import { feasibleWitness } from "./feasible.mjs";
-import { certificate } from "./certificate.mjs";
 import { projectionCertificate } from "./project-certificate.mjs";
 import { variationWitness } from "./variation.mjs";
 import { fixedWitness } from "./fixed.mjs";
@@ -13,8 +12,7 @@ export function classifyMixed(system, rows) {
   const point = feasibleWitness(system, graph, rows);
   let result;
   if (!point) {
-    const proof =
-      certificate(system, graph, rows) ?? projectionCertificate(graph, rows);
+    const proof = projectionCertificate(graph, rows);
     result = { status: "contradictory", proof };
   } else {
     const second = variationWitness(system, graph, rows, point);

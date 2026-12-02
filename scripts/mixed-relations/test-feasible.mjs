@@ -26,7 +26,7 @@ const proof = [
 ];
 assert(checkFeasibleWitness(graph, rows, proof));
 assert.deepEqual(feasibleWitness(system, graph, rows), proof);
-// The zero particular fails the floor, but a compact equality solution works.
+// Projection finds a point satisfying the floor.
 assert(checkFeasibleWitness(graph, [], feasibleWitness(system, graph, [])));
 assert.equal(feasibleWitness(system, graph, [fixed(19)]), null);
 assert.equal(feasibleWitness(system, graph, [fixed(21), fixed(22)]), null);
@@ -89,92 +89,6 @@ assert(
     ],
     proof,
   ),
-);
-// Greedy coordinate retention misses this point; a nullspace shift repairs it.
-const missed = {
-  variables: ["origin", "a", "b", "c"].map((id) => ({ id, size: 0 })),
-  anchors: [{ id: "pin", variable: "origin", position: 0 }],
-  relations: ["a", "b", "c"].map((to) => ({
-    id: to,
-    from: "origin",
-    to,
-    kind: "minimum",
-    gap: to === "a" ? 10 / 64 : 0,
-  })),
-};
-const midpoint = [
-  {
-    kind: "linear",
-    terms: [
-      { variable: "a", coefficient: 1 },
-      { variable: "b", coefficient: -2 },
-      { variable: "c", coefficient: 1 },
-    ],
-    constant: 0,
-  },
-];
-const missedGraph = normalizeRelations(missed);
-assert(
-  checkFeasibleWitness(
-    missedGraph,
-    midpoint,
-    feasibleWitness(missed, missedGraph, midpoint),
-  ),
-);
-assert(
-  checkFeasibleWitness(missedGraph, midpoint, [
-    ["0", "1"],
-    ["10", "1"],
-    ["5", "1"],
-    ["0", "1"],
-  ]),
-);
-// Two independent triples need two directions; checking only single lines
-// misses the literal joint witness below.
-const coupled = {
-  variables: ["origin", "a", "b", "c", "d", "e", "f"].map((id) => ({
-    id,
-    size: 0,
-  })),
-  anchors: missed.anchors,
-  relations: ["a", "b", "c", "d", "e", "f"].map((to) => ({
-    id: to,
-    from: "origin",
-    to,
-    kind: "minimum",
-    gap: to === "a" || to === "d" ? 10 / 64 : 0,
-  })),
-};
-const twoRows = [
-  ...midpoint,
-  {
-    kind: "linear",
-    terms: [
-      { variable: "d", coefficient: 1 },
-      { variable: "e", coefficient: -2 },
-      { variable: "f", coefficient: 1 },
-    ],
-    constant: 0,
-  },
-];
-const coupledGraph = normalizeRelations(coupled);
-assert(
-  checkFeasibleWitness(
-    coupledGraph,
-    twoRows,
-    feasibleWitness(coupled, coupledGraph, twoRows),
-  ),
-);
-assert(
-  checkFeasibleWitness(coupledGraph, twoRows, [
-    ["0", "1"],
-    ["10", "1"],
-    ["5", "1"],
-    ["0", "1"],
-    ["10", "1"],
-    ["5", "1"],
-    ["0", "1"],
-  ]),
 );
 console.log(
   "Mixed feasible witnesses pass, including rational and tampering cases",

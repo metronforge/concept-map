@@ -4,8 +4,8 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { format } from "prettier";
 import { corpus, geometry } from "./corpus.mjs";
-import { probes } from "./probes.mjs";
-import { certificate, checkCertificate } from "./certificate.mjs";
+import { probes, auditProbe } from "./probes.mjs";
+import { checkCertificate } from "./certificate.mjs";
 import { projectionCertificate } from "./project-certificate.mjs";
 import { feasibleWitness } from "./feasible.mjs";
 import { checkFeasibleWitness } from "./check-feasible.mjs";
@@ -40,9 +40,12 @@ for await (const { id, problem, resolved } of corpus()) {
     const graph = normalizeRelations(system);
     for (const probe of probes(problem.nodes)) {
       counts.probes++;
-      const existing = certificate(system, graph, probe.rows);
-      if (existing) {
-        assert(checkCertificate(graph, probe.rows, existing));
+      // Preserve the historical split using the catalogue, not a second solver.
+      if (
+        auditProbe(system, graph, probe).mixedConclusion === "contradictory"
+      ) {
+        const proof = projectionCertificate(graph, probe.rows);
+        assert(checkCertificate(graph, probe.rows, proof));
         counts.existingContradictions++;
         continue;
       }

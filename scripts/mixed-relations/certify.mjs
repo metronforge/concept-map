@@ -4,8 +4,9 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { format } from "prettier";
 import { corpus, geometry } from "./corpus.mjs";
+import { projectionCertificate } from "./project-certificate.mjs";
 import { probes, auditProbe } from "./probes.mjs";
-import { certificate, checkCertificate } from "./certificate.mjs";
+import { checkCertificate } from "./certificate.mjs";
 import { laneRankRelations } from "../../dist/layout/relations/lane-rank.js";
 import { crossRelations } from "../../dist/layout/relations/cross.js";
 import { normalizeRelations } from "../../dist/layout/relations/normalize.js";
@@ -39,7 +40,7 @@ for await (const { id, problem, resolved } of corpus()) {
       const audit = auditProbe(system, graph, probe);
       if (audit.mixedConclusion !== "contradictory") continue;
       counts.contradictions++;
-      const proof = certificate(system, graph, probe.rows);
+      const proof = projectionCertificate(graph, probe.rows);
       assert(
         checkCertificate(graph, probe.rows, proof),
         `${id}/${axis}/${probe.name}`,

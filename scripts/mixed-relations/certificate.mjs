@@ -1,13 +1,10 @@
-import { solveLinearEqualities } from "../../dist/layout/relations/linear.js";
 import {
   add,
   multiply,
-  negate,
   ratio,
   zero,
 } from "../../dist/layout/relations/rational.js";
 
-const pack = (r) => [String(r.numerator), String(r.denominator)];
 const unpack = ([n, d]) => ratio(BigInt(n), BigInt(d));
 const edgeRow = (graph, e) => ({
   kind: "linear",
@@ -19,64 +16,6 @@ const edgeRow = (graph, e) => ({
   ],
   constant: e.weight,
 });
-
-function proofFrom(graph, rows, sources, witness) {
-  const sum = witness.reduce(
-    (s, w, i) => add(s, multiply(w, ratio(BigInt(rows[i].constant)))),
-    zero,
-  );
-  const sign = sum.numerator < 0n ? negate : (r) => r;
-  const proof = { edges: [], probes: [] };
-  for (const [i, raw] of witness.entries()) {
-    let weight = sign(raw);
-    if (weight.numerator === 0n) continue;
-    const source = sources[i];
-    if (source.probe !== undefined) {
-      proof.probes.push({ row: source.probe, weight: pack(weight) });
-      continue;
-    }
-    let index = source.edge;
-    if (weight.numerator < 0n) {
-      if (!source.equal) return null;
-      const e = graph.edges[index];
-      index = graph.edges.findIndex(
-        (r) => r.from === e.to && r.to === e.from && r.weight === -e.weight,
-      );
-      if (index < 0) return null;
-      weight = negate(weight);
-    }
-    proof.edges.push({ row: index, weight: pack(weight) });
-  }
-  return proof;
-}
-
-// Diagnostic sufficient test only: equality contradictions and fixed-gap conflicts.
-// No substitution of derived fixed values: every proof ends at input rows.
-export function certificate(system, graph, probes) {
-  const sources = graph.edges.flatMap((e, edge) =>
-    !e.source.reverse &&
-    (e.source.kind === "anchor" ||
-      system.relations.find((r) => r.id === e.source.id)?.kind === "equal")
-      ? [{ edge, equal: true }]
-      : [],
-  );
-  const rows = sources.map((s) => edgeRow(graph, graph.edges[s.edge]));
-  sources.push(...probes.map((_, probe) => ({ probe })));
-  rows.push(...probes);
-  const attempt = (equations, origins) => {
-    const result = solveLinearEqualities(graph.variables, equations);
-    return result.status === "contradictory"
-      ? proofFrom(graph, equations, origins, result.witness)
-      : null;
-  };
-  const equal = attempt(rows, sources);
-  if (equal) return equal;
-  for (const [edge, e] of graph.edges.entries()) {
-    const proof = attempt([...rows, edgeRow(graph, e)], [...sources, { edge }]);
-    if (proof) return proof;
-  }
-  return null;
-}
 
 // Independent Farkas check: nonnegative input inequalities plus signed input
 // equalities must sum to 0 >= a strictly positive rational constant.

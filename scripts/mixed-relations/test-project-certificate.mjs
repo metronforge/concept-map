@@ -1,13 +1,8 @@
 import assert from "node:assert/strict";
 import { projectionCertificate } from "./project-certificate.mjs";
-import { certificate, checkCertificate } from "./certificate.mjs";
+import { checkCertificate } from "./certificate.mjs";
 
 // Neither bound alone conflicts with a+b=3. Their combination does.
-const system = {
-  variables: ["a", "b"].map((id) => ({ id, size: 0 })),
-  anchors: [],
-  relations: [],
-};
 const graph = { variables: ["a", "b"] };
 graph.edges = [
   { from: 1, to: 0, weight: -1, source: { kind: "minimum", id: "a" } },
@@ -21,7 +16,6 @@ const row = (constant) => ({
   ],
   constant,
 });
-assert.equal(certificate(system, graph, [row(6)]), null);
 for (const edges of [graph.edges, [...graph.edges].reverse()]) {
   const input = { ...graph, edges };
   const proof = projectionCertificate(input, [row(6)]);

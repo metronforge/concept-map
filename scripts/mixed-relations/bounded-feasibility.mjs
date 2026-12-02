@@ -1,5 +1,4 @@
-// Rebuild first. Directly exercise the typed feasible-point search, not the
-// greedy/line/plane shortcuts used by the existing offline classifier.
+// Rebuild first. Exercise typed feasible-point search over prepared source rows.
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";

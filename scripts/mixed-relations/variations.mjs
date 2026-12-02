@@ -9,7 +9,7 @@ import { feasibleWitness } from "./feasible.mjs";
 import { checkFeasibleWitness } from "./check-feasible.mjs";
 import { variationWitness } from "./variation.mjs";
 import { checkVariationWitness } from "./check-variation.mjs";
-import { certificate, checkCertificate } from "./certificate.mjs";
+import { checkCertificate } from "./certificate.mjs";
 import { projectionCertificate } from "./project-certificate.mjs";
 import { laneRankRelations } from "../../dist/layout/relations/lane-rank.js";
 import { crossRelations } from "../../dist/layout/relations/cross.js";
@@ -52,9 +52,7 @@ for await (const { id, problem, resolved } of corpus()) {
       counts.probes++;
       const first = feasibleWitness(system, graph, probe.rows);
       if (!first) {
-        const proof =
-          certificate(system, graph, probe.rows) ??
-          projectionCertificate(graph, probe.rows);
+        const proof = projectionCertificate(graph, probe.rows);
         assert(
           proof && checkCertificate(graph, probe.rows, proof),
           `${id}/${axis}/${probe.name}: missing feasibility classification`,

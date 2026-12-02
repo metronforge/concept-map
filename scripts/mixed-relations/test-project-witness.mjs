@@ -110,7 +110,7 @@ for (const [edges, point, basis, expected] of cases) {
     if (proof) assert(checkFeasibleWitness(ordered, [], proof));
   }
 }
-// Integration: point/line/plane search cannot repair three independent triples.
+// Integration: projection repairs three independent triples.
 const triples = {
   variables: ["origin", "a", "b", "c", "d", "e", "f", "g", "h", "i"].map(
     (id) => ({ id, size: 0 }),

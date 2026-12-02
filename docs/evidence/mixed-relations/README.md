@@ -93,12 +93,13 @@ node scripts/mixed-relations/bounded-grid-variation.mjs
 node scripts/mixed-relations/bounded-grid-system.mjs
 node scripts/mixed-relations/ablate-grid.mjs
 node scripts/mixed-relations/ablate-earlier.mjs
+node scripts/mixed-relations/ablate-diagnostics.mjs
 npm run verify
 ```
 
 The order matters: fixed-coordinate reports read generated variation pairs;
 moving-coordinate and bounded-fixed reports also read generated fixed proofs.
-Each writer accepts an optional output-directory argument, except the two ablation scripts.
+Each writer accepts an optional output-directory argument, except the three ablation scripts.
 Prerequisite reads always use the default cache directory. For independent
 replay, generate prerequisites there first, then pass a separate destination
 and compare JSON byte for byte. Reports retain the 500-line limit.
@@ -176,8 +177,34 @@ The same script repeats each retained-search ablation after both removals:
 Every retained search meets the three-system minimum. Contradiction projection
 also supports the four determined systems' fixedness proofs; its contribution
 is 51 contradictions plus four determined statuses, with overlapping dependencies.
-The diagnostic-only greedy, line, plane and one-bound searches still need
-ablation before this cleanup is complete.
+
+## Ablation of diagnostic shortcuts
+
+`ablate-diagnostics.mjs` restores the diagnostic classifier and shortcuts from
+commit `0d92b63fd096df4cd4632115e1f770af609cc2eb` in ignored copies. It classifies
+all base systems and real-map probes, checks rational proofs, then constructs
+and independently checks integer witnesses using `gridWitness`. It disables
+shortcuts individually and together, and repeats with current code. Counts and
+changed-case lists go to `.cache/mixed-relations/diagnostic-ablation/`.
+Historical raw reports remain on `archive/mixed-relations-94` at `0d92b63f`.
+
+| Disabled diagnostic mechanism | Determined | Underdetermined | Contradictory | Undecided | Checked integer points | Changed classifications |
+| ----------------------------- | ---------: | --------------: | ------------: | --------: | ---------------------: | ----------------------: |
+| None (reference)              |          4 |             341 |            51 |         0 |                    686 |                       0 |
+| Greedy coordinate retention   |          4 |             341 |            51 |         0 |                    686 |                       0 |
+| Nullspace line search         |          4 |             341 |            51 |         0 |                    686 |                       0 |
+| Nullspace plane search        |          4 |             341 |            51 |         0 |                    686 |                       0 |
+| Equality-conflict shortcut    |          4 |             341 |            51 |         0 |                    686 |                       0 |
+| Single-bound conflict search  |          4 |             341 |            51 |         0 |                    686 |                       0 |
+| All five / current            |          4 |             341 |            51 |         0 |                    686 |                       0 |
+
+All five shortcuts and their dedicated controls were removed. Diagnostic
+feasibility and contradiction reports now use the retained bounded projection
+implementation. Independent certificate checkers remain. The historical split
+between initial and additional contradictions is reproduced by the catalogue's
+input analysis in `certify-projection.mjs`, rather than a second proof search.
+Witness choices can differ from the archive; classifications remain equal.
+There is no public export, placement integration or runtime performance claim.
 
 ## Known gaps
 

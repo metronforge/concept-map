@@ -1,0 +1,13 @@
+{
+  "probes": 260,
+  "contradictory": 43,
+  "feasible": 77,
+  "fractionalWitnesses": 0,
+  "notDecided": 140,
+  "profiles": {
+    "book/authored": { "contradictory": 0, "feasible": 31, "notDecided": 61 },
+    "book/benchmark": { "contradictory": 33, "feasible": 31, "notDecided": 28 },
+    "examples/dagre": { "contradictory": 5, "feasible": 8, "notDecided": 25 },
+    "examples/elk": { "contradictory": 5, "feasible": 7, "notDecided": 26 }
+  }
+}

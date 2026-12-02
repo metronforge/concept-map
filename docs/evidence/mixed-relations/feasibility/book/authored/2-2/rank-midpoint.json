@@ -1,0 +1,61 @@
+{
+  "id": "book/authored/2-2",
+  "axis": "rank",
+  "probe": "midpoint",
+  "conclusion": "feasible-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "frame", "coefficient": 1 },
+        { "variable": "parts", "coefficient": -2 },
+        { "variable": "call", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": [
+    "$rank-origin",
+    "frame",
+    "parts",
+    "call",
+    "role",
+    "text",
+    "nth",
+    "has",
+    "button",
+    "iframe",
+    "content",
+    "pay",
+    "$lane.test.start",
+    "$lane.test.end",
+    "$lane.page.start",
+    "$lane.page.end",
+    "$lane.server.start",
+    "$lane.server.end",
+    "$lane.child.start",
+    "$lane.child.end"
+  ],
+  "values": [
+    ["0", "1"],
+    ["1792", "1"],
+    ["6656", "1"],
+    ["11520", "1"],
+    ["18688", "1"],
+    ["23552", "1"],
+    ["28416", "1"],
+    ["33280", "1"],
+    ["38144", "1"],
+    ["45312", "1"],
+    ["50176", "1"],
+    ["57344", "1"],
+    ["384", "1"],
+    ["14848", "1"],
+    ["16512", "1"],
+    ["41472", "1"],
+    ["43136", "1"],
+    ["53632", "1"],
+    ["55168", "1"],
+    ["60288", "1"]
+  ]
+}

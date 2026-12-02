@@ -1,0 +1,45 @@
+{
+  "id": "book/benchmark/2-2",
+  "axis": "cross",
+  "probe": "midpoint",
+  "conclusion": "feasible-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "frame", "coefficient": 1 },
+        { "variable": "parts", "coefficient": -2 },
+        { "variable": "call", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": [
+    "$cross-origin",
+    "frame",
+    "parts",
+    "call",
+    "role",
+    "text",
+    "nth",
+    "has",
+    "button",
+    "iframe",
+    "content",
+    "pay"
+  ],
+  "values": [
+    ["0", "1"],
+    ["1536", "1"],
+    ["1536", "1"],
+    ["1536", "1"],
+    ["1536", "1"],
+    ["1536", "1"],
+    ["1536", "1"],
+    ["1536", "1"],
+    ["1536", "1"],
+    ["1536", "1"],
+    ["1536", "1"],
+    ["1536", "1"]
+  ]
+}

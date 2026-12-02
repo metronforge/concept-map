@@ -1,0 +1,24 @@
+{
+  "id": "examples/elk/coffee",
+  "axis": "rank",
+  "probe": "midpoint",
+  "conclusion": "feasible-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "guest", "coefficient": 1 },
+        { "variable": "cashier", "coefficient": -2 },
+        { "variable": "barista", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": ["$rank-origin", "guest", "cashier", "barista"],
+  "values": [
+    ["0", "1"],
+    ["1024", "1"],
+    ["19312", "1"],
+    ["37600", "1"]
+  ]
+}

@@ -199,3 +199,63 @@ feasible systems, fractional multipliers and rejection of missing terms,
 negative bound multipliers and changed input constants. The next research step
 still needs to reduce and decide the 217 remaining mixed probes; these proof
 vectors do not provide that solver.
+
+## Constructive feasibility witnesses
+
+A separate diagnostic now proves rational feasibility for 77 of the original
+217 undecided probes. Together with the 43 checked contradictions, this leaves
+140 of 260 probes undecided. The original catalogue and contradiction reports
+are unchanged; their counts describe the earlier passes.
+
+| Profile               | Checked feasible | Still undecided |
+| --------------------- | ---------------: | --------------: |
+| Book, authored        |               31 |              61 |
+| Book, benchmark hints |               31 |              28 |
+| Examples, dagre       |                8 |              25 |
+| Examples, ELK         |                7 |              26 |
+| Total                 |               77 |             140 |
+
+The producer solves source anchor/difference equalities and the prospective
+probe together. In source variable order, it tries fixing each coordinate to
+its value in the existing compact difference placement, retaining that equation
+only if the equality subsystem stays consistent. It then proposes the exact
+particular solution of those retained rows. These temporary coordinate choices
+are construction hints, not extra input constraints or uniqueness proofs.
+
+The independent checker imports no solver. It substitutes the proposed exact
+rational coordinates into every normalized input bound and every prospective
+input equality. It accepts only if all bounds and equalities hold, including
+both orientations of pins and source equalities. A report therefore proves the
+whole mixed system feasible, rather than just its equality subsystem. All 77
+retained witnesses happen to have integer tick coordinates. The checker and
+focused tests also support fractional tick coordinates; rational feasibility
+alone does not in general imply feasibility on the output grid.
+
+This is a sufficient construction, not a general mixed solver. A rejected
+candidate leaves the probe undecided. For example, take an origin at zero,
+`a >= 10`, `b >= 0`, `c >= 0` and `a - 2b + c = 0` (all in ticks). Greedily
+keeping `a = 10` and `b = 0` forces `c = -10`, which the checker rejects.
+The feasible point `(a,b,c) = (10,5,0)` shows why that failure cannot prove a
+contradiction. The focused diagnostic checks both results explicitly.
+No determined/underdetermined status is inferred from one feasible witness.
+
+`feasibility/<profile>/<map>/<axis>-<probe>.json` holds the input probe,
+normalized variable order, and checked coordinates as decimal-string
+`[numerator, denominator]` pairs in ticks. `feasibility/summary.json` records
+all outcomes and profile counts. Each file remains below 500 lines. Reproduce
+and replay into a separate directory with:
+
+```sh
+npm run build
+node scripts/mixed-relations/test-feasible.mjs
+node scripts/mixed-relations/feasibility.mjs
+node scripts/mixed-relations/feasibility.mjs /tmp/mixed-feasibility-replay
+diff -r docs/evidence/mixed-relations/feasibility /tmp/mixed-feasibility-replay
+```
+
+The checker tests reject altered minimum gaps, source equalities, pins, probe
+constants, missing coordinates, unknown variables and invalid rational values.
+The remaining 140 probes still need reduced inequality analysis and general
+exact feasibility, with independent contradiction and status certificates.
+This pass changes no production source, drawings, quality checks or thresholds;
+no runtime improvement is claimed.

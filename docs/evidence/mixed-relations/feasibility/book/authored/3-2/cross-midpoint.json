@@ -1,0 +1,45 @@
+{
+  "id": "book/authored/3-2",
+  "axis": "cross",
+  "probe": "midpoint",
+  "conclusion": "feasible-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "match", "coefficient": 1 },
+        { "variable": "body", "coefficient": -2 },
+        { "variable": "headers", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": [
+    "$cross-origin",
+    "match",
+    "body",
+    "headers",
+    "response",
+    "redirect",
+    "missing",
+    "abort",
+    "fallback",
+    "record",
+    "defaults",
+    "export"
+  ],
+  "values": [
+    ["0", "1"],
+    ["1280", "1"],
+    ["1280", "1"],
+    ["1280", "1"],
+    ["13824", "1"],
+    ["13824", "1"],
+    ["13824", "1"],
+    ["13824", "1"],
+    ["13824", "1"],
+    ["1280", "1"],
+    ["1280", "1"],
+    ["1280", "1"]
+  ]
+}

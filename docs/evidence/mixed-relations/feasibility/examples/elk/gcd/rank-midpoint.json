@@ -1,0 +1,33 @@
+{
+  "id": "examples/elk/gcd",
+  "axis": "rank",
+  "probe": "midpoint",
+  "conclusion": "feasible-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "input", "coefficient": 1 },
+        { "variable": "test", "coefficient": -2 },
+        { "variable": "remainder", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": [
+    "$rank-origin",
+    "input",
+    "test",
+    "remainder",
+    "update",
+    "result"
+  ],
+  "values": [
+    ["0", "1"],
+    ["1024", "1"],
+    ["12327", "1"],
+    ["23630", "1"],
+    ["34932", "1"],
+    ["23629", "1"]
+  ]
+}

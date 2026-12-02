@@ -1,0 +1,257 @@
+{
+  "id": "book/benchmark/1-3",
+  "axis": "rank",
+  "constraints": [
+    { "kind": "direction", "strength": "preferred", "direction": "down" },
+    {
+      "kind": "lanes",
+      "strength": "required",
+      "direction": "down",
+      "lanes": ["page"]
+    },
+    {
+      "kind": "order",
+      "strength": "preferred",
+      "nodes": [
+        "main",
+        "utility",
+        "globals",
+        "dom",
+        "navigation",
+        "worlds",
+        "interrupted",
+        "retry",
+        "old",
+        "fresh",
+        "stale"
+      ]
+    },
+    {
+      "kind": "mainPath",
+      "strength": "preferred",
+      "edges": ["globals", "dom", "mainDOM", "replace", "belongs"]
+    },
+    { "kind": "free", "strength": "preferred", "edge": "belongs" },
+    {
+      "kind": "pin",
+      "node": "main",
+      "position": [92, 81],
+      "strength": "required",
+      "path": "research.pin-first"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["main", "utility"],
+      "strength": "required",
+      "path": "research.same-rank[0]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["globals", "dom"],
+      "strength": "required",
+      "path": "research.same-rank[1]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["navigation", "worlds"],
+      "strength": "required",
+      "path": "research.same-rank[2]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["interrupted", "retry"],
+      "strength": "required",
+      "path": "research.same-rank[3]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["old", "fresh"],
+      "strength": "required",
+      "path": "research.same-rank[4]"
+    }
+  ],
+  "variables": 14,
+  "relations": 43,
+  "status": "underdetermined",
+  "bounds": [
+    ["$rank-origin", 0, 0],
+    ["main", 4096, 4096],
+    ["utility", 4096, 4096],
+    ["globals", 8448, null],
+    ["dom", 8448, null],
+    ["navigation", 14592, null],
+    ["worlds", 14592, null],
+    ["interrupted", 19840, null],
+    ["retry", 19840, null],
+    ["old", 25984, null],
+    ["fresh", 25984, null],
+    ["stale", 31232, null],
+    ["$lane.page.start", 384, 384],
+    ["$lane.page.end", 34176, null]
+  ],
+  "derived": {
+    "requests": [
+      {
+        "id": "$derived.1.2",
+        "from": "main",
+        "to": "utility",
+        "part": 1,
+        "parts": 2
+      },
+      {
+        "id": "$derived.1.3",
+        "from": "main",
+        "to": "utility",
+        "part": 1,
+        "parts": 3
+      },
+      {
+        "id": "$derived.2.3",
+        "from": "main",
+        "to": "utility",
+        "part": 2,
+        "parts": 3
+      }
+    ],
+    "placements": [
+      { "variable": "$derived.1.2", "position": 64 },
+      { "variable": "$derived.1.3", "position": 64 },
+      { "variable": "$derived.2.3", "position": 64 }
+    ]
+  },
+  "probes": [
+    {
+      "name": "midpoint",
+      "rows": [
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "main", "coefficient": 1 },
+            { "variable": "utility", "coefficient": -2 },
+            { "variable": "globals", "coefficient": 1 }
+          ],
+          "constant": 0
+        }
+      ],
+      "freeSupport": ["globals"],
+      "coupling": [
+        ["engine.utility", "minimum", "$rank-origin", "utility"],
+        ["engine.globals", "minimum", "$rank-origin", "globals"],
+        ["edges.mainDOM", "minimum", "main", "dom"],
+        ["edges.globals", "minimum", "main", "globals"],
+        ["edges.dom", "minimum", "utility", "dom"],
+        ["research.same-rank[0].nodes[1]", "equal", "main", "utility"],
+        ["research.same-rank[1].nodes[1]", "equal", "globals", "dom"],
+        ["lanes.page.nodes.main.start", "minimum", "$lane.page.start", "main"],
+        ["lanes.page.nodes.main.end", "minimum", "main", "$lane.page.end"],
+        [
+          "lanes.page.nodes.utility.start",
+          "minimum",
+          "$lane.page.start",
+          "utility"
+        ],
+        [
+          "lanes.page.nodes.utility.end",
+          "minimum",
+          "utility",
+          "$lane.page.end"
+        ],
+        [
+          "lanes.page.nodes.globals.start",
+          "minimum",
+          "$lane.page.start",
+          "globals"
+        ],
+        ["lanes.page.nodes.globals.end", "minimum", "globals", "$lane.page.end"]
+      ],
+      "currentStatus": "underdetermined",
+      "remainderStatus": "underdetermined",
+      "remainderDimension": 9,
+      "withDifferenceEqualities": "underdetermined",
+      "equalityDimensions": [6, 5],
+      "mixedConclusion": "contradictory",
+      "violations": [
+        { "kind": "relation", "id": "engine.globals", "reverse": false },
+        { "kind": "relation", "id": "engine.dom", "reverse": false },
+        { "kind": "relation", "id": "edges.mainDOM", "reverse": false },
+        { "kind": "relation", "id": "edges.globals", "reverse": false },
+        { "kind": "relation", "id": "edges.dom", "reverse": false }
+      ]
+    },
+    {
+      "name": "equal-spacing",
+      "rows": [
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "main", "coefficient": 1 },
+            { "variable": "utility", "coefficient": -2 },
+            { "variable": "globals", "coefficient": 1 }
+          ],
+          "constant": 0
+        },
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "utility", "coefficient": 1 },
+            { "variable": "globals", "coefficient": -2 },
+            { "variable": "dom", "coefficient": 1 }
+          ],
+          "constant": 0
+        }
+      ],
+      "freeSupport": ["globals", "dom"],
+      "coupling": [
+        ["engine.utility", "minimum", "$rank-origin", "utility"],
+        ["engine.globals", "minimum", "$rank-origin", "globals"],
+        ["engine.dom", "minimum", "$rank-origin", "dom"],
+        ["edges.mainDOM", "minimum", "main", "dom"],
+        ["edges.globals", "minimum", "main", "globals"],
+        ["edges.dom", "minimum", "utility", "dom"],
+        ["research.same-rank[0].nodes[1]", "equal", "main", "utility"],
+        ["research.same-rank[1].nodes[1]", "equal", "globals", "dom"],
+        ["lanes.page.nodes.main.start", "minimum", "$lane.page.start", "main"],
+        ["lanes.page.nodes.main.end", "minimum", "main", "$lane.page.end"],
+        [
+          "lanes.page.nodes.utility.start",
+          "minimum",
+          "$lane.page.start",
+          "utility"
+        ],
+        [
+          "lanes.page.nodes.utility.end",
+          "minimum",
+          "utility",
+          "$lane.page.end"
+        ],
+        [
+          "lanes.page.nodes.globals.start",
+          "minimum",
+          "$lane.page.start",
+          "globals"
+        ],
+        [
+          "lanes.page.nodes.globals.end",
+          "minimum",
+          "globals",
+          "$lane.page.end"
+        ],
+        ["lanes.page.nodes.dom.start", "minimum", "$lane.page.start", "dom"],
+        ["lanes.page.nodes.dom.end", "minimum", "dom", "$lane.page.end"]
+      ],
+      "currentStatus": "underdetermined",
+      "remainderStatus": "underdetermined",
+      "remainderDimension": 8,
+      "withDifferenceEqualities": "underdetermined",
+      "equalityDimensions": [6, 5],
+      "mixedConclusion": "contradictory",
+      "violations": [
+        { "kind": "relation", "id": "engine.globals", "reverse": false },
+        { "kind": "relation", "id": "engine.dom", "reverse": false },
+        { "kind": "relation", "id": "edges.mainDOM", "reverse": false },
+        { "kind": "relation", "id": "edges.globals", "reverse": false },
+        { "kind": "relation", "id": "edges.dom", "reverse": false }
+      ]
+    }
+  ]
+}

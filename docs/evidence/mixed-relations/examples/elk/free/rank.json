@@ -1,0 +1,137 @@
+{
+  "id": "examples/elk/free",
+  "axis": "rank",
+  "constraints": [
+    { "kind": "direction", "strength": "preferred", "direction": "down" },
+    {
+      "kind": "order",
+      "strength": "preferred",
+      "nodes": ["plan", "requirements", "build", "review"]
+    },
+    {
+      "kind": "mainPath",
+      "strength": "preferred",
+      "edges": ["build", "review", "criteria", "feedback"]
+    },
+    { "kind": "free", "strength": "preferred", "edge": "feedback" },
+    {
+      "kind": "free",
+      "edge": "feedback",
+      "strength": "required",
+      "origin": "stated",
+      "path": "layout.hints[0]"
+    }
+  ],
+  "variables": 5,
+  "relations": 7,
+  "status": "underdetermined",
+  "bounds": [
+    ["$rank-origin", 0, 0],
+    ["plan", 1024, null],
+    ["requirements", 1024, null],
+    ["review", 7424, null],
+    ["build", 7424, null]
+  ],
+  "derived": {
+    "requests": [
+      {
+        "id": "$derived.1.2",
+        "from": "plan",
+        "to": "requirements",
+        "part": 1,
+        "parts": 2
+      },
+      {
+        "id": "$derived.1.3",
+        "from": "plan",
+        "to": "requirements",
+        "part": 1,
+        "parts": 3
+      },
+      {
+        "id": "$derived.2.3",
+        "from": "plan",
+        "to": "requirements",
+        "part": 2,
+        "parts": 3
+      }
+    ],
+    "placements": [
+      { "variable": "$derived.1.2", "position": 16 },
+      { "variable": "$derived.1.3", "position": 16 },
+      { "variable": "$derived.2.3", "position": 16 }
+    ]
+  },
+  "probes": [
+    {
+      "name": "midpoint",
+      "rows": [
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "plan", "coefficient": 1 },
+            { "variable": "requirements", "coefficient": -2 },
+            { "variable": "review", "coefficient": 1 }
+          ],
+          "constant": 0
+        }
+      ],
+      "freeSupport": ["plan", "requirements", "review"],
+      "coupling": [
+        ["engine.plan", "minimum", "$rank-origin", "plan"],
+        ["engine.requirements", "minimum", "$rank-origin", "requirements"],
+        ["engine.review", "minimum", "$rank-origin", "review"],
+        ["edges.review", "minimum", "plan", "review"],
+        ["edges.build", "minimum", "plan", "build"],
+        ["edges.criteria", "minimum", "requirements", "review"]
+      ],
+      "currentStatus": "underdetermined",
+      "remainderStatus": "underdetermined",
+      "remainderDimension": 3,
+      "withDifferenceEqualities": "underdetermined",
+      "equalityDimensions": [4, 3],
+      "mixedConclusion": "not-decided",
+      "violations": []
+    },
+    {
+      "name": "equal-spacing",
+      "rows": [
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "plan", "coefficient": 1 },
+            { "variable": "requirements", "coefficient": -2 },
+            { "variable": "review", "coefficient": 1 }
+          ],
+          "constant": 0
+        },
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "requirements", "coefficient": 1 },
+            { "variable": "review", "coefficient": -2 },
+            { "variable": "build", "coefficient": 1 }
+          ],
+          "constant": 0
+        }
+      ],
+      "freeSupport": ["plan", "requirements", "review", "build"],
+      "coupling": [
+        ["engine.plan", "minimum", "$rank-origin", "plan"],
+        ["engine.requirements", "minimum", "$rank-origin", "requirements"],
+        ["engine.review", "minimum", "$rank-origin", "review"],
+        ["engine.build", "minimum", "$rank-origin", "build"],
+        ["edges.review", "minimum", "plan", "review"],
+        ["edges.build", "minimum", "plan", "build"],
+        ["edges.criteria", "minimum", "requirements", "review"]
+      ],
+      "currentStatus": "underdetermined",
+      "remainderStatus": "underdetermined",
+      "remainderDimension": 2,
+      "withDifferenceEqualities": "underdetermined",
+      "equalityDimensions": [4, 2],
+      "mixedConclusion": "not-decided",
+      "violations": []
+    }
+  ]
+}

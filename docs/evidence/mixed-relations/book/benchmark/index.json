@@ -1,0 +1,370 @@
+[
+  {
+    "case": "book/benchmark/0-1/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 2,
+    "missedConflicts": 2,
+    "lostEqualityDimensions": 2
+  },
+  {
+    "case": "book/benchmark/0-1/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/benchmark/1-1/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 2,
+    "missedConflicts": 2,
+    "lostEqualityDimensions": 2
+  },
+  {
+    "case": "book/benchmark/1-1/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/benchmark/1-2/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 2
+  },
+  {
+    "case": "book/benchmark/1-2/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/benchmark/1-3/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 2,
+    "missedConflicts": 2,
+    "lostEqualityDimensions": 2
+  },
+  {
+    "case": "book/benchmark/1-3/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/benchmark/2-1/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 2,
+    "missedConflicts": 2,
+    "lostEqualityDimensions": 2
+  },
+  {
+    "case": "book/benchmark/2-1/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/benchmark/2-2/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/benchmark/2-2/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/benchmark/2-3/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 2
+  },
+  {
+    "case": "book/benchmark/2-3/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/benchmark/2-4/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 2
+  },
+  {
+    "case": "book/benchmark/2-4/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/benchmark/2-5/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/benchmark/2-5/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/benchmark/2-6/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 2,
+    "missedConflicts": 2,
+    "lostEqualityDimensions": 2
+  },
+  {
+    "case": "book/benchmark/2-6/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/benchmark/3-1/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 2
+  },
+  {
+    "case": "book/benchmark/3-1/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/benchmark/3-2/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 1,
+    "missedConflicts": 1,
+    "lostEqualityDimensions": 2
+  },
+  {
+    "case": "book/benchmark/3-2/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/benchmark/3-3/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 2,
+    "missedConflicts": 2,
+    "lostEqualityDimensions": 2
+  },
+  {
+    "case": "book/benchmark/3-3/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/benchmark/4-1/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 2,
+    "missedConflicts": 2,
+    "lostEqualityDimensions": 2
+  },
+  {
+    "case": "book/benchmark/4-1/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/benchmark/4-2/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 2,
+    "missedConflicts": 2,
+    "lostEqualityDimensions": 2
+  },
+  {
+    "case": "book/benchmark/4-2/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/benchmark/4-3/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 2,
+    "missedConflicts": 2,
+    "lostEqualityDimensions": 2
+  },
+  {
+    "case": "book/benchmark/4-3/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/benchmark/4-4/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 2,
+    "missedConflicts": 2,
+    "lostEqualityDimensions": 2
+  },
+  {
+    "case": "book/benchmark/4-4/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/benchmark/4-5/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 2,
+    "missedConflicts": 2,
+    "lostEqualityDimensions": 2
+  },
+  {
+    "case": "book/benchmark/4-5/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/benchmark/4-6/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 2,
+    "missedConflicts": 2,
+    "lostEqualityDimensions": 2
+  },
+  {
+    "case": "book/benchmark/4-6/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/benchmark/5-1/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 2,
+    "missedConflicts": 2,
+    "lostEqualityDimensions": 2
+  },
+  {
+    "case": "book/benchmark/5-1/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/benchmark/5-2/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 2,
+    "missedConflicts": 2,
+    "lostEqualityDimensions": 2
+  },
+  {
+    "case": "book/benchmark/5-2/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/benchmark/6-1/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 2,
+    "missedConflicts": 2,
+    "lostEqualityDimensions": 2
+  },
+  {
+    "case": "book/benchmark/6-1/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/benchmark/6-2/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 2,
+    "missedConflicts": 2,
+    "lostEqualityDimensions": 2
+  },
+  {
+    "case": "book/benchmark/6-2/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  }
+]

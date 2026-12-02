@@ -1,0 +1,219 @@
+{
+  "id": "book/benchmark/4-5",
+  "axis": "cross",
+  "constraints": [
+    { "kind": "direction", "strength": "preferred", "direction": "down" },
+    {
+      "kind": "lanes",
+      "strength": "required",
+      "direction": "down",
+      "lanes": ["config", "worker"]
+    },
+    {
+      "kind": "order",
+      "strength": "preferred",
+      "nodes": [
+        "default",
+        "config",
+        "reject",
+        "describe",
+        "reset",
+        "function",
+        "value",
+        "workerAuto",
+        "testAuto",
+        "requested",
+        "hooks",
+        "teardown",
+        "title",
+        "box",
+        "self",
+        "override"
+      ]
+    },
+    {
+      "kind": "mainPath",
+      "strength": "preferred",
+      "edges": [
+        "default_config",
+        "config_describe",
+        "describe_reset",
+        "reset_config",
+        "function_value",
+        "worker_test",
+        "test_requested",
+        "hooks_teardown"
+      ]
+    },
+    { "kind": "free", "strength": "preferred", "edge": "reset_config" },
+    {
+      "kind": "pin",
+      "node": "default",
+      "position": [111, 66],
+      "strength": "required",
+      "path": "research.pin-first"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["default", "config"],
+      "strength": "required",
+      "path": "research.same-rank[0]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["describe", "reset"],
+      "strength": "required",
+      "path": "research.same-rank[1]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["function", "value"],
+      "strength": "required",
+      "path": "research.same-rank[2]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["workerAuto", "title"],
+      "strength": "required",
+      "path": "research.same-rank[3]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["testAuto", "box"],
+      "strength": "required",
+      "path": "research.same-rank[4]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["requested", "self"],
+      "strength": "required",
+      "path": "research.same-rank[5]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["hooks", "override"],
+      "strength": "required",
+      "path": "research.same-rank[6]"
+    }
+  ],
+  "variables": 17,
+  "relations": 22,
+  "status": "underdetermined",
+  "bounds": [
+    ["$cross-origin", 0, 0],
+    ["default", 1536, 1536],
+    ["config", 14464, null],
+    ["describe", 14464, null],
+    ["reset", 1536, null],
+    ["reject", 1536, null],
+    ["function", 1536, null],
+    ["value", 14464, null],
+    ["workerAuto", 1536, null],
+    ["testAuto", 1536, null],
+    ["requested", 1536, null],
+    ["hooks", 1536, null],
+    ["teardown", 1536, null],
+    ["title", 14464, null],
+    ["box", 14464, null],
+    ["self", 14464, null],
+    ["override", 14464, null]
+  ],
+  "derived": {
+    "requests": [
+      {
+        "id": "$derived.1.2",
+        "from": "default",
+        "to": "config",
+        "part": 1,
+        "parts": 2
+      },
+      {
+        "id": "$derived.1.3",
+        "from": "default",
+        "to": "config",
+        "part": 1,
+        "parts": 3
+      },
+      {
+        "id": "$derived.2.3",
+        "from": "default",
+        "to": "config",
+        "part": 2,
+        "parts": 3
+      }
+    ],
+    "placements": [
+      { "variable": "$derived.1.2", "position": 125 },
+      { "variable": "$derived.1.3", "position": 91.328125 },
+      { "variable": "$derived.2.3", "position": 158.671875 }
+    ]
+  },
+  "probes": [
+    {
+      "name": "midpoint",
+      "rows": [
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "default", "coefficient": 1 },
+            { "variable": "config", "coefficient": -2 },
+            { "variable": "describe", "coefficient": 1 }
+          ],
+          "constant": 0
+        }
+      ],
+      "freeSupport": ["config", "describe"],
+      "coupling": [
+        ["engine.config", "minimum", "$cross-origin", "config"],
+        ["engine.describe", "minimum", "$cross-origin", "describe"],
+        ["separate.default:config", "minimum", "default", "config"],
+        ["separate.reset:describe", "minimum", "reset", "describe"]
+      ],
+      "currentStatus": "underdetermined",
+      "remainderStatus": "underdetermined",
+      "remainderDimension": 14,
+      "withDifferenceEqualities": "underdetermined",
+      "equalityDimensions": [15, 14],
+      "mixedConclusion": "not-decided",
+      "violations": []
+    },
+    {
+      "name": "equal-spacing",
+      "rows": [
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "default", "coefficient": 1 },
+            { "variable": "config", "coefficient": -2 },
+            { "variable": "describe", "coefficient": 1 }
+          ],
+          "constant": 0
+        },
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "config", "coefficient": 1 },
+            { "variable": "describe", "coefficient": -2 },
+            { "variable": "reset", "coefficient": 1 }
+          ],
+          "constant": 0
+        }
+      ],
+      "freeSupport": ["config", "describe", "reset"],
+      "coupling": [
+        ["engine.config", "minimum", "$cross-origin", "config"],
+        ["engine.describe", "minimum", "$cross-origin", "describe"],
+        ["engine.reset", "minimum", "$cross-origin", "reset"],
+        ["separate.default:config", "minimum", "default", "config"],
+        ["separate.reset:describe", "minimum", "reset", "describe"]
+      ],
+      "currentStatus": "underdetermined",
+      "remainderStatus": "underdetermined",
+      "remainderDimension": 13,
+      "withDifferenceEqualities": "underdetermined",
+      "equalityDimensions": [15, 13],
+      "mixedConclusion": "not-decided",
+      "violations": []
+    }
+  ]
+}

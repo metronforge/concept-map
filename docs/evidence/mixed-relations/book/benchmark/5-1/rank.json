@@ -1,0 +1,316 @@
+{
+  "id": "book/benchmark/5-1",
+  "axis": "rank",
+  "constraints": [
+    { "kind": "direction", "strength": "preferred", "direction": "down" },
+    {
+      "kind": "lanes",
+      "strength": "required",
+      "direction": "down",
+      "lanes": ["worker", "server", "page"]
+    },
+    {
+      "kind": "order",
+      "strength": "preferred",
+      "nodes": [
+        "locator",
+        "resolve",
+        "check",
+        "ready",
+        "producer",
+        "matcher",
+        "pollPass",
+        "block",
+        "thrown",
+        "finished",
+        "timing",
+        "intervals",
+        "stop",
+        "soft",
+        "failed"
+      ]
+    },
+    {
+      "kind": "mainPath",
+      "strength": "preferred",
+      "edges": [
+        "injected",
+        "locatorRetry",
+        "match",
+        "value",
+        "pollRetry",
+        "throws",
+        "blockRetry",
+        "deadline",
+        "record"
+      ]
+    },
+    { "kind": "free", "strength": "preferred", "edge": "pollRetry" },
+    { "kind": "free", "strength": "preferred", "edge": "blockRetry" },
+    { "kind": "free", "strength": "preferred", "edge": "locatorRetry" },
+    {
+      "kind": "pin",
+      "node": "locator",
+      "position": [103, 56],
+      "strength": "required",
+      "path": "research.pin-first"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["locator", "timing"],
+      "strength": "required",
+      "path": "research.same-rank[0]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["producer", "matcher"],
+      "strength": "required",
+      "path": "research.same-rank[1]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["pollPass", "finished"],
+      "strength": "required",
+      "path": "research.same-rank[2]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["block", "thrown"],
+      "strength": "required",
+      "path": "research.same-rank[3]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["intervals", "stop"],
+      "strength": "required",
+      "path": "research.same-rank[4]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["soft", "failed"],
+      "strength": "required",
+      "path": "research.same-rank[5]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["resolve", "ready"],
+      "strength": "required",
+      "path": "research.same-rank[6]"
+    }
+  ],
+  "variables": 22,
+  "relations": 63,
+  "status": "underdetermined",
+  "bounds": [
+    ["$rank-origin", 0, 0],
+    ["locator", 2560, 2560],
+    ["timing", 2560, 2560],
+    ["producer", 7360, null],
+    ["matcher", 7360, null],
+    ["pollPass", 12160, null],
+    ["finished", 12160, null],
+    ["block", 16960, null],
+    ["thrown", 16960, null],
+    ["intervals", 21760, null],
+    ["stop", 21760, null],
+    ["soft", 26560, null],
+    ["failed", 26560, null],
+    ["resolve", 32960, null],
+    ["ready", 32960, null],
+    ["check", 40000, null],
+    ["$lane.worker.start", 0, 0],
+    ["$lane.worker.end", 30400, null],
+    ["$lane.server.start", 31040, null],
+    ["$lane.server.end", 36800, null],
+    ["$lane.page.start", 37760, null],
+    ["$lane.page.end", 43520, null]
+  ],
+  "derived": {
+    "requests": [
+      {
+        "id": "$derived.1.2",
+        "from": "locator",
+        "to": "timing",
+        "part": 1,
+        "parts": 2
+      },
+      {
+        "id": "$derived.1.3",
+        "from": "locator",
+        "to": "timing",
+        "part": 1,
+        "parts": 3
+      },
+      {
+        "id": "$derived.2.3",
+        "from": "locator",
+        "to": "timing",
+        "part": 2,
+        "parts": 3
+      }
+    ],
+    "placements": [
+      { "variable": "$derived.1.2", "position": 40 },
+      { "variable": "$derived.1.3", "position": 40 },
+      { "variable": "$derived.2.3", "position": 40 }
+    ]
+  },
+  "probes": [
+    {
+      "name": "midpoint",
+      "rows": [
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "locator", "coefficient": 1 },
+            { "variable": "timing", "coefficient": -2 },
+            { "variable": "producer", "coefficient": 1 }
+          ],
+          "constant": 0
+        }
+      ],
+      "freeSupport": ["producer"],
+      "coupling": [
+        ["engine.timing", "minimum", "$rank-origin", "timing"],
+        ["engine.producer", "minimum", "$rank-origin", "producer"],
+        ["research.same-rank[0].nodes[1]", "equal", "locator", "timing"],
+        ["research.same-rank[1].nodes[1]", "equal", "producer", "matcher"],
+        [
+          "lanes.worker.nodes.locator.start",
+          "minimum",
+          "$lane.worker.start",
+          "locator"
+        ],
+        [
+          "lanes.worker.nodes.locator.end",
+          "minimum",
+          "locator",
+          "$lane.worker.end"
+        ],
+        [
+          "lanes.worker.nodes.timing.start",
+          "minimum",
+          "$lane.worker.start",
+          "timing"
+        ],
+        [
+          "lanes.worker.nodes.timing.end",
+          "minimum",
+          "timing",
+          "$lane.worker.end"
+        ],
+        [
+          "lanes.worker.nodes.producer.start",
+          "minimum",
+          "$lane.worker.start",
+          "producer"
+        ],
+        [
+          "lanes.worker.nodes.producer.end",
+          "minimum",
+          "producer",
+          "$lane.worker.end"
+        ]
+      ],
+      "currentStatus": "underdetermined",
+      "remainderStatus": "underdetermined",
+      "remainderDimension": 17,
+      "withDifferenceEqualities": "underdetermined",
+      "equalityDimensions": [12, 11],
+      "mixedConclusion": "contradictory",
+      "violations": [
+        { "kind": "relation", "id": "engine.producer", "reverse": false },
+        { "kind": "relation", "id": "engine.matcher", "reverse": false }
+      ]
+    },
+    {
+      "name": "equal-spacing",
+      "rows": [
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "locator", "coefficient": 1 },
+            { "variable": "timing", "coefficient": -2 },
+            { "variable": "producer", "coefficient": 1 }
+          ],
+          "constant": 0
+        },
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "timing", "coefficient": 1 },
+            { "variable": "producer", "coefficient": -2 },
+            { "variable": "matcher", "coefficient": 1 }
+          ],
+          "constant": 0
+        }
+      ],
+      "freeSupport": ["producer", "matcher"],
+      "coupling": [
+        ["engine.timing", "minimum", "$rank-origin", "timing"],
+        ["engine.producer", "minimum", "$rank-origin", "producer"],
+        ["engine.matcher", "minimum", "$rank-origin", "matcher"],
+        ["research.same-rank[0].nodes[1]", "equal", "locator", "timing"],
+        ["research.same-rank[1].nodes[1]", "equal", "producer", "matcher"],
+        [
+          "lanes.worker.nodes.locator.start",
+          "minimum",
+          "$lane.worker.start",
+          "locator"
+        ],
+        [
+          "lanes.worker.nodes.locator.end",
+          "minimum",
+          "locator",
+          "$lane.worker.end"
+        ],
+        [
+          "lanes.worker.nodes.timing.start",
+          "minimum",
+          "$lane.worker.start",
+          "timing"
+        ],
+        [
+          "lanes.worker.nodes.timing.end",
+          "minimum",
+          "timing",
+          "$lane.worker.end"
+        ],
+        [
+          "lanes.worker.nodes.producer.start",
+          "minimum",
+          "$lane.worker.start",
+          "producer"
+        ],
+        [
+          "lanes.worker.nodes.producer.end",
+          "minimum",
+          "producer",
+          "$lane.worker.end"
+        ],
+        [
+          "lanes.worker.nodes.matcher.start",
+          "minimum",
+          "$lane.worker.start",
+          "matcher"
+        ],
+        [
+          "lanes.worker.nodes.matcher.end",
+          "minimum",
+          "matcher",
+          "$lane.worker.end"
+        ]
+      ],
+      "currentStatus": "underdetermined",
+      "remainderStatus": "underdetermined",
+      "remainderDimension": 16,
+      "withDifferenceEqualities": "underdetermined",
+      "equalityDimensions": [12, 11],
+      "mixedConclusion": "contradictory",
+      "violations": [
+        { "kind": "relation", "id": "engine.producer", "reverse": false },
+        { "kind": "relation", "id": "engine.matcher", "reverse": false }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,241 @@
+{
+  "id": "book/authored/2-3",
+  "axis": "rank",
+  "constraints": [
+    { "kind": "direction", "strength": "preferred", "direction": "down" },
+    {
+      "kind": "lanes",
+      "strength": "required",
+      "direction": "down",
+      "lanes": ["test", "server", "page", "continuation", "browser"]
+    },
+    {
+      "kind": "order",
+      "strength": "preferred",
+      "nodes": [
+        "call",
+        "retry",
+        "stable",
+        "box",
+        "frame",
+        "stored",
+        "compare",
+        "changed",
+        "count",
+        "visible",
+        "enabled",
+        "inert",
+        "click"
+      ]
+    },
+    {
+      "kind": "mainPath",
+      "strength": "preferred",
+      "edges": [
+        "request",
+        "check",
+        "measure",
+        "nextframe",
+        "first",
+        "next",
+        "changed",
+        "equal",
+        "reached",
+        "then",
+        "click",
+        "enabled_inert",
+        "retry",
+        "fresh"
+      ]
+    },
+    { "kind": "free", "strength": "preferred", "edge": "retry" },
+    { "kind": "free", "strength": "preferred", "edge": "nextframe" }
+  ],
+  "variables": 24,
+  "relations": 67,
+  "status": "underdetermined",
+  "bounds": [
+    ["$rank-origin", 0, 0],
+    ["call", 1792, null],
+    ["retry", 7552, null],
+    ["stable", 14976, null],
+    ["frame", 53376, null],
+    ["box", 20608, null],
+    ["stored", 20608, null],
+    ["compare", 26240, null],
+    ["count", 31872, null],
+    ["changed", 26240, null],
+    ["visible", 37504, null],
+    ["enabled", 37504, null],
+    ["click", 45696, null],
+    ["inert", 40832, null],
+    ["$lane.test.start", 384, null],
+    ["$lane.test.end", 4352, null],
+    ["$lane.server.start", 5888, null],
+    ["$lane.server.end", 10624, null],
+    ["$lane.page.start", 12160, null],
+    ["$lane.page.end", 42880, null],
+    ["$lane.continuation.start", 44160, null],
+    ["$lane.continuation.end", 49024, null],
+    ["$lane.browser.start", 51712, null],
+    ["$lane.browser.end", 56192, null]
+  ],
+  "derived": {
+    "requests": [
+      {
+        "id": "$derived.1.2",
+        "from": "call",
+        "to": "retry",
+        "part": 1,
+        "parts": 2
+      },
+      {
+        "id": "$derived.1.3",
+        "from": "call",
+        "to": "retry",
+        "part": 1,
+        "parts": 3
+      },
+      {
+        "id": "$derived.2.3",
+        "from": "call",
+        "to": "retry",
+        "part": 2,
+        "parts": 3
+      }
+    ],
+    "placements": [
+      { "variable": "$derived.1.2", "position": 73 },
+      { "variable": "$derived.1.3", "position": 58 },
+      { "variable": "$derived.2.3", "position": 88 }
+    ]
+  },
+  "probes": [
+    {
+      "name": "midpoint",
+      "rows": [
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "call", "coefficient": 1 },
+            { "variable": "retry", "coefficient": -2 },
+            { "variable": "stable", "coefficient": 1 }
+          ],
+          "constant": 0
+        }
+      ],
+      "freeSupport": ["call", "retry", "stable"],
+      "coupling": [
+        ["engine.call", "minimum", "$rank-origin", "call"],
+        ["engine.retry", "minimum", "$rank-origin", "retry"],
+        ["engine.stable", "minimum", "$rank-origin", "stable"],
+        ["edges.request", "minimum", "call", "retry"],
+        ["edges.check", "minimum", "retry", "stable"],
+        ["edges.measure", "minimum", "stable", "box"],
+        ["edges.fresh", "minimum", "retry", "stable"],
+        ["lanes.test.nodes.call.start", "minimum", "$lane.test.start", "call"],
+        ["lanes.test.nodes.call.end", "minimum", "call", "$lane.test.end"],
+        [
+          "lanes.server.nodes.retry.start",
+          "minimum",
+          "$lane.server.start",
+          "retry"
+        ],
+        [
+          "lanes.server.nodes.retry.end",
+          "minimum",
+          "retry",
+          "$lane.server.end"
+        ],
+        [
+          "lanes.page.nodes.stable.start",
+          "minimum",
+          "$lane.page.start",
+          "stable"
+        ],
+        ["lanes.page.nodes.stable.end", "minimum", "stable", "$lane.page.end"]
+      ],
+      "currentStatus": "underdetermined",
+      "remainderStatus": "underdetermined",
+      "remainderDimension": 22,
+      "withDifferenceEqualities": "underdetermined",
+      "equalityDimensions": [23, 22],
+      "mixedConclusion": "not-decided",
+      "violations": []
+    },
+    {
+      "name": "equal-spacing",
+      "rows": [
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "call", "coefficient": 1 },
+            { "variable": "retry", "coefficient": -2 },
+            { "variable": "stable", "coefficient": 1 }
+          ],
+          "constant": 0
+        },
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "retry", "coefficient": 1 },
+            { "variable": "stable", "coefficient": -2 },
+            { "variable": "frame", "coefficient": 1 }
+          ],
+          "constant": 0
+        }
+      ],
+      "freeSupport": ["call", "retry", "stable", "frame"],
+      "coupling": [
+        ["engine.call", "minimum", "$rank-origin", "call"],
+        ["engine.retry", "minimum", "$rank-origin", "retry"],
+        ["engine.stable", "minimum", "$rank-origin", "stable"],
+        ["engine.frame", "minimum", "$rank-origin", "frame"],
+        ["edges.request", "minimum", "call", "retry"],
+        ["edges.check", "minimum", "retry", "stable"],
+        ["edges.measure", "minimum", "stable", "box"],
+        ["edges.fresh", "minimum", "retry", "stable"],
+        ["lanes.test.nodes.call.start", "minimum", "$lane.test.start", "call"],
+        ["lanes.test.nodes.call.end", "minimum", "call", "$lane.test.end"],
+        [
+          "lanes.server.nodes.retry.start",
+          "minimum",
+          "$lane.server.start",
+          "retry"
+        ],
+        [
+          "lanes.server.nodes.retry.end",
+          "minimum",
+          "retry",
+          "$lane.server.end"
+        ],
+        [
+          "lanes.page.nodes.stable.start",
+          "minimum",
+          "$lane.page.start",
+          "stable"
+        ],
+        ["lanes.page.nodes.stable.end", "minimum", "stable", "$lane.page.end"],
+        [
+          "lanes.browser.nodes.frame.start",
+          "minimum",
+          "$lane.browser.start",
+          "frame"
+        ],
+        [
+          "lanes.browser.nodes.frame.end",
+          "minimum",
+          "frame",
+          "$lane.browser.end"
+        ]
+      ],
+      "currentStatus": "underdetermined",
+      "remainderStatus": "underdetermined",
+      "remainderDimension": 21,
+      "withDifferenceEqualities": "underdetermined",
+      "equalityDimensions": [23, 21],
+      "mixedConclusion": "not-decided",
+      "violations": []
+    }
+  ]
+}

@@ -1,0 +1,370 @@
+[
+  {
+    "case": "book/authored/0-1/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/0-1/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/1-1/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/1-1/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/1-2/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/1-2/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/1-3/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/1-3/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/2-1/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/2-1/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/2-2/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/2-2/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/2-3/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/2-3/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/2-4/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/2-4/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/2-5/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/2-5/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/2-6/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/2-6/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/3-1/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/3-1/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/3-2/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/3-2/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/3-3/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/3-3/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/4-1/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/4-1/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/4-2/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/4-2/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/4-3/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/4-3/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/4-4/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/4-4/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/4-5/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/4-5/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/4-6/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/4-6/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/5-1/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/5-1/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/5-2/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/5-2/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/6-1/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/6-1/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/6-2/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "book/authored/6-2/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  }
+]

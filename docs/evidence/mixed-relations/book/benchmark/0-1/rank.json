@@ -1,0 +1,323 @@
+{
+  "id": "book/benchmark/0-1",
+  "axis": "rank",
+  "constraints": [
+    { "kind": "direction", "strength": "preferred", "direction": "down" },
+    {
+      "kind": "lanes",
+      "strength": "required",
+      "direction": "down",
+      "lanes": ["runner", "worker", "browser", "app"]
+    },
+    {
+      "kind": "order",
+      "strength": "preferred",
+      "nodes": [
+        "cli",
+        "config",
+        "files",
+        "dispatch",
+        "test",
+        "pw",
+        "browserFx",
+        "contextFx",
+        "pageFx",
+        "Browser",
+        "Context",
+        "Page",
+        "client",
+        "server",
+        "app",
+        "request",
+        "yours",
+        "cookies",
+        "pageRequest",
+        "apiCookies"
+      ]
+    },
+    {
+      "kind": "mainPath",
+      "strength": "preferred",
+      "edges": [
+        "cli_config",
+        "config_files",
+        "files_dispatch",
+        "dispatch_test",
+        "pw_browser",
+        "browser_ctx",
+        "ctx_page",
+        "mk_browser",
+        "mk_ctx",
+        "mk_page",
+        "test_client",
+        "client_server",
+        "server_page",
+        "page_app"
+      ]
+    },
+    { "kind": "free", "strength": "preferred", "edge": "server_page" },
+    { "kind": "free", "strength": "preferred", "edge": "shared" },
+    { "kind": "free", "strength": "preferred", "edge": "cookie_page" },
+    {
+      "kind": "pin",
+      "node": "cli",
+      "position": [108, 49],
+      "strength": "required",
+      "path": "research.pin-first"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["cli", "config"],
+      "strength": "required",
+      "path": "research.same-rank[0]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["files", "dispatch"],
+      "strength": "required",
+      "path": "research.same-rank[1]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["client", "server"],
+      "strength": "required",
+      "path": "research.same-rank[2]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["pw", "request", "yours"],
+      "strength": "required",
+      "path": "research.same-rank[3]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["browserFx", "contextFx", "pageFx"],
+      "strength": "required",
+      "path": "research.same-rank[4]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["Browser", "Context", "Page"],
+      "strength": "required",
+      "path": "research.same-rank[5]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["pageRequest", "apiCookies"],
+      "strength": "required",
+      "path": "research.same-rank[6]"
+    }
+  ],
+  "variables": 29,
+  "relations": 94,
+  "status": "underdetermined",
+  "bounds": [
+    ["$rank-origin", 0, 0],
+    ["cli", 2048, 2048],
+    ["config", 2048, 2048],
+    ["files", 5504, null],
+    ["dispatch", 5504, null],
+    ["test", 11008, null],
+    ["client", 14336, null],
+    ["server", 14336, null],
+    ["pw", 19200, null],
+    ["request", 19200, null],
+    ["yours", 19200, null],
+    ["browserFx", 24320, null],
+    ["contextFx", 24320, null],
+    ["pageFx", 24320, null],
+    ["Browser", 34176, null],
+    ["Context", 34176, null],
+    ["Page", 34176, null],
+    ["app", 43776, null],
+    ["cookies", 38016, null],
+    ["pageRequest", 28416, null],
+    ["apiCookies", 28416, null],
+    ["$lane.runner.start", 384, 384],
+    ["$lane.runner.end", 8576, null],
+    ["$lane.worker.start", 9344, null],
+    ["$lane.worker.end", 31232, null],
+    ["$lane.browser.start", 32256, null],
+    ["$lane.browser.end", 40448, null],
+    ["$lane.app.start", 41344, null],
+    ["$lane.app.end", 46720, null]
+  ],
+  "derived": {
+    "requests": [
+      {
+        "id": "$derived.1.2",
+        "from": "cli",
+        "to": "config",
+        "part": 1,
+        "parts": 2
+      },
+      {
+        "id": "$derived.1.3",
+        "from": "cli",
+        "to": "config",
+        "part": 1,
+        "parts": 3
+      },
+      {
+        "id": "$derived.2.3",
+        "from": "cli",
+        "to": "config",
+        "part": 2,
+        "parts": 3
+      }
+    ],
+    "placements": [
+      { "variable": "$derived.1.2", "position": 32 },
+      { "variable": "$derived.1.3", "position": 32 },
+      { "variable": "$derived.2.3", "position": 32 }
+    ]
+  },
+  "probes": [
+    {
+      "name": "midpoint",
+      "rows": [
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "cli", "coefficient": 1 },
+            { "variable": "config", "coefficient": -2 },
+            { "variable": "files", "coefficient": 1 }
+          ],
+          "constant": 0
+        }
+      ],
+      "freeSupport": ["files"],
+      "coupling": [
+        ["engine.config", "minimum", "$rank-origin", "config"],
+        ["engine.files", "minimum", "$rank-origin", "files"],
+        ["edges.config_files", "minimum", "config", "files"],
+        ["research.same-rank[0].nodes[1]", "equal", "cli", "config"],
+        ["research.same-rank[1].nodes[1]", "equal", "files", "dispatch"],
+        [
+          "lanes.runner.nodes.cli.start",
+          "minimum",
+          "$lane.runner.start",
+          "cli"
+        ],
+        ["lanes.runner.nodes.cli.end", "minimum", "cli", "$lane.runner.end"],
+        [
+          "lanes.runner.nodes.config.start",
+          "minimum",
+          "$lane.runner.start",
+          "config"
+        ],
+        [
+          "lanes.runner.nodes.config.end",
+          "minimum",
+          "config",
+          "$lane.runner.end"
+        ],
+        [
+          "lanes.runner.nodes.files.start",
+          "minimum",
+          "$lane.runner.start",
+          "files"
+        ],
+        ["lanes.runner.nodes.files.end", "minimum", "files", "$lane.runner.end"]
+      ],
+      "currentStatus": "underdetermined",
+      "remainderStatus": "underdetermined",
+      "remainderDimension": 24,
+      "withDifferenceEqualities": "underdetermined",
+      "equalityDimensions": [16, 15],
+      "mixedConclusion": "contradictory",
+      "violations": [
+        { "kind": "relation", "id": "engine.files", "reverse": false },
+        { "kind": "relation", "id": "engine.dispatch", "reverse": false },
+        { "kind": "relation", "id": "edges.config_files", "reverse": false }
+      ]
+    },
+    {
+      "name": "equal-spacing",
+      "rows": [
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "cli", "coefficient": 1 },
+            { "variable": "config", "coefficient": -2 },
+            { "variable": "files", "coefficient": 1 }
+          ],
+          "constant": 0
+        },
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "config", "coefficient": 1 },
+            { "variable": "files", "coefficient": -2 },
+            { "variable": "dispatch", "coefficient": 1 }
+          ],
+          "constant": 0
+        }
+      ],
+      "freeSupport": ["files", "dispatch"],
+      "coupling": [
+        ["engine.config", "minimum", "$rank-origin", "config"],
+        ["engine.files", "minimum", "$rank-origin", "files"],
+        ["engine.dispatch", "minimum", "$rank-origin", "dispatch"],
+        ["edges.config_files", "minimum", "config", "files"],
+        ["edges.dispatch_test", "minimum", "dispatch", "test"],
+        ["research.same-rank[0].nodes[1]", "equal", "cli", "config"],
+        ["research.same-rank[1].nodes[1]", "equal", "files", "dispatch"],
+        [
+          "lanes.runner.nodes.cli.start",
+          "minimum",
+          "$lane.runner.start",
+          "cli"
+        ],
+        ["lanes.runner.nodes.cli.end", "minimum", "cli", "$lane.runner.end"],
+        [
+          "lanes.runner.nodes.config.start",
+          "minimum",
+          "$lane.runner.start",
+          "config"
+        ],
+        [
+          "lanes.runner.nodes.config.end",
+          "minimum",
+          "config",
+          "$lane.runner.end"
+        ],
+        [
+          "lanes.runner.nodes.files.start",
+          "minimum",
+          "$lane.runner.start",
+          "files"
+        ],
+        [
+          "lanes.runner.nodes.files.end",
+          "minimum",
+          "files",
+          "$lane.runner.end"
+        ],
+        [
+          "lanes.runner.nodes.dispatch.start",
+          "minimum",
+          "$lane.runner.start",
+          "dispatch"
+        ],
+        [
+          "lanes.runner.nodes.dispatch.end",
+          "minimum",
+          "dispatch",
+          "$lane.runner.end"
+        ]
+      ],
+      "currentStatus": "underdetermined",
+      "remainderStatus": "underdetermined",
+      "remainderDimension": 23,
+      "withDifferenceEqualities": "underdetermined",
+      "equalityDimensions": [16, 15],
+      "mixedConclusion": "contradictory",
+      "violations": [
+        { "kind": "relation", "id": "engine.files", "reverse": false },
+        { "kind": "relation", "id": "engine.dispatch", "reverse": false },
+        { "kind": "relation", "id": "edges.config_files", "reverse": false }
+      ]
+    }
+  ]
+}

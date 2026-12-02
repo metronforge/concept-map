@@ -1,0 +1,90 @@
+{
+  "id": "examples/elk/coffee",
+  "axis": "rank",
+  "constraints": [
+    { "kind": "direction", "strength": "preferred", "direction": "right" },
+    {
+      "kind": "order",
+      "strength": "preferred",
+      "nodes": ["guest", "cashier", "barista"]
+    },
+    {
+      "kind": "mainPath",
+      "strength": "preferred",
+      "edges": ["order", "ticket", "ready"]
+    },
+    { "kind": "free", "strength": "preferred", "edge": "ready" },
+    { "kind": "free", "strength": "preferred", "edge": "empty" },
+    { "kind": "free", "strength": "preferred", "edge": "offer" }
+  ],
+  "variables": 4,
+  "relations": 5,
+  "status": "underdetermined",
+  "bounds": [
+    ["$rank-origin", 0, 0],
+    ["guest", 1024, null],
+    ["cashier", 19312, null],
+    ["barista", 36685, null]
+  ],
+  "derived": {
+    "requests": [
+      {
+        "id": "$derived.1.2",
+        "from": "guest",
+        "to": "cashier",
+        "part": 1,
+        "parts": 2
+      },
+      {
+        "id": "$derived.1.3",
+        "from": "guest",
+        "to": "cashier",
+        "part": 1,
+        "parts": 3
+      },
+      {
+        "id": "$derived.2.3",
+        "from": "guest",
+        "to": "cashier",
+        "part": 2,
+        "parts": 3
+      }
+    ],
+    "placements": [
+      { "variable": "$derived.1.2", "position": 158.875 },
+      { "variable": "$derived.1.3", "position": 111.25 },
+      { "variable": "$derived.2.3", "position": 206.5 }
+    ]
+  },
+  "probes": [
+    {
+      "name": "midpoint",
+      "rows": [
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "guest", "coefficient": 1 },
+            { "variable": "cashier", "coefficient": -2 },
+            { "variable": "barista", "coefficient": 1 }
+          ],
+          "constant": 0
+        }
+      ],
+      "freeSupport": ["guest", "cashier", "barista"],
+      "coupling": [
+        ["engine.guest", "minimum", "$rank-origin", "guest"],
+        ["engine.cashier", "minimum", "$rank-origin", "cashier"],
+        ["engine.barista", "minimum", "$rank-origin", "barista"],
+        ["edges.order", "minimum", "guest", "cashier"],
+        ["edges.ticket", "minimum", "cashier", "barista"]
+      ],
+      "currentStatus": "underdetermined",
+      "remainderStatus": "underdetermined",
+      "remainderDimension": 2,
+      "withDifferenceEqualities": "underdetermined",
+      "equalityDimensions": [3, 2],
+      "mixedConclusion": "not-decided",
+      "violations": []
+    }
+  ]
+}

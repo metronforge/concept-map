@@ -1,0 +1,298 @@
+{
+  "id": "book/benchmark/4-4",
+  "axis": "rank",
+  "constraints": [
+    { "kind": "direction", "strength": "preferred", "direction": "down" },
+    {
+      "kind": "lanes",
+      "strength": "required",
+      "direction": "down",
+      "lanes": ["runner", "worker"]
+    },
+    {
+      "kind": "order",
+      "strength": "preferred",
+      "nodes": [
+        "failed",
+        "budget",
+        "stop",
+        "dispatch",
+        "fresh",
+        "retry",
+        "first",
+        "later",
+        "collect",
+        "outcome",
+        "copies"
+      ]
+    },
+    {
+      "kind": "mainPath",
+      "strength": "preferred",
+      "edges": [
+        "failed_stop",
+        "stop_budget",
+        "budget_dispatch",
+        "dispatch_fresh",
+        "fresh_retry",
+        "first_failed",
+        "failed_later",
+        "budget_collect",
+        "collect_dispatch",
+        "retry_outcome",
+        "copies_dispatch"
+      ]
+    },
+    { "kind": "free", "strength": "preferred", "edge": "first_failed" },
+    { "kind": "free", "strength": "preferred", "edge": "stop_budget" },
+    { "kind": "free", "strength": "preferred", "edge": "collect_dispatch" },
+    { "kind": "free", "strength": "preferred", "edge": "copies_dispatch" },
+    { "kind": "free", "strength": "preferred", "edge": "later_stop" },
+    {
+      "kind": "pin",
+      "node": "budget",
+      "position": [111, 66],
+      "strength": "required",
+      "path": "research.pin-first"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["budget", "copies"],
+      "strength": "required",
+      "path": "research.same-rank[0]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["collect", "outcome"],
+      "strength": "required",
+      "path": "research.same-rank[1]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["first", "failed", "later"],
+      "strength": "required",
+      "path": "research.same-rank[2]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["stop", "fresh"],
+      "strength": "required",
+      "path": "research.same-rank[3]"
+    }
+  ],
+  "variables": 16,
+  "relations": 49,
+  "status": "underdetermined",
+  "bounds": [
+    ["$rank-origin", 0, 0],
+    ["budget", 3072, 3072],
+    ["copies", 3072, 3072],
+    ["collect", 8832, null],
+    ["outcome", 8832, null],
+    ["dispatch", 14592, null],
+    ["first", 22656, null],
+    ["failed", 22656, null],
+    ["later", 22656, null],
+    ["stop", 28416, null],
+    ["fresh", 28416, null],
+    ["retry", 34176, null],
+    ["$lane.runner.start", 384, 384],
+    ["$lane.runner.end", 19584, null],
+    ["$lane.worker.start", 20352, null],
+    ["$lane.worker.end", 40192, null]
+  ],
+  "derived": {
+    "requests": [
+      {
+        "id": "$derived.1.2",
+        "from": "budget",
+        "to": "copies",
+        "part": 1,
+        "parts": 2
+      },
+      {
+        "id": "$derived.1.3",
+        "from": "budget",
+        "to": "copies",
+        "part": 1,
+        "parts": 3
+      },
+      {
+        "id": "$derived.2.3",
+        "from": "budget",
+        "to": "copies",
+        "part": 2,
+        "parts": 3
+      }
+    ],
+    "placements": [
+      { "variable": "$derived.1.2", "position": 48 },
+      { "variable": "$derived.1.3", "position": 48 },
+      { "variable": "$derived.2.3", "position": 48 }
+    ]
+  },
+  "probes": [
+    {
+      "name": "midpoint",
+      "rows": [
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "budget", "coefficient": 1 },
+            { "variable": "copies", "coefficient": -2 },
+            { "variable": "collect", "coefficient": 1 }
+          ],
+          "constant": 0
+        }
+      ],
+      "freeSupport": ["collect"],
+      "coupling": [
+        ["engine.copies", "minimum", "$rank-origin", "copies"],
+        ["engine.collect", "minimum", "$rank-origin", "collect"],
+        ["edges.budget_dispatch", "minimum", "budget", "dispatch"],
+        ["edges.budget_collect", "minimum", "budget", "collect"],
+        ["research.same-rank[0].nodes[1]", "equal", "budget", "copies"],
+        ["research.same-rank[1].nodes[1]", "equal", "collect", "outcome"],
+        [
+          "lanes.runner.nodes.budget.start",
+          "minimum",
+          "$lane.runner.start",
+          "budget"
+        ],
+        [
+          "lanes.runner.nodes.budget.end",
+          "minimum",
+          "budget",
+          "$lane.runner.end"
+        ],
+        [
+          "lanes.runner.nodes.copies.start",
+          "minimum",
+          "$lane.runner.start",
+          "copies"
+        ],
+        [
+          "lanes.runner.nodes.copies.end",
+          "minimum",
+          "copies",
+          "$lane.runner.end"
+        ],
+        [
+          "lanes.runner.nodes.collect.start",
+          "minimum",
+          "$lane.runner.start",
+          "collect"
+        ],
+        [
+          "lanes.runner.nodes.collect.end",
+          "minimum",
+          "collect",
+          "$lane.runner.end"
+        ]
+      ],
+      "currentStatus": "underdetermined",
+      "remainderStatus": "underdetermined",
+      "remainderDimension": 11,
+      "withDifferenceEqualities": "underdetermined",
+      "equalityDimensions": [8, 7],
+      "mixedConclusion": "contradictory",
+      "violations": [
+        { "kind": "relation", "id": "engine.collect", "reverse": false },
+        { "kind": "relation", "id": "engine.outcome", "reverse": false },
+        { "kind": "relation", "id": "edges.budget_collect", "reverse": false }
+      ]
+    },
+    {
+      "name": "equal-spacing",
+      "rows": [
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "budget", "coefficient": 1 },
+            { "variable": "copies", "coefficient": -2 },
+            { "variable": "collect", "coefficient": 1 }
+          ],
+          "constant": 0
+        },
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "copies", "coefficient": 1 },
+            { "variable": "collect", "coefficient": -2 },
+            { "variable": "outcome", "coefficient": 1 }
+          ],
+          "constant": 0
+        }
+      ],
+      "freeSupport": ["collect", "outcome"],
+      "coupling": [
+        ["engine.copies", "minimum", "$rank-origin", "copies"],
+        ["engine.collect", "minimum", "$rank-origin", "collect"],
+        ["engine.outcome", "minimum", "$rank-origin", "outcome"],
+        ["edges.budget_dispatch", "minimum", "budget", "dispatch"],
+        ["edges.budget_collect", "minimum", "budget", "collect"],
+        ["research.same-rank[0].nodes[1]", "equal", "budget", "copies"],
+        ["research.same-rank[1].nodes[1]", "equal", "collect", "outcome"],
+        [
+          "lanes.runner.nodes.budget.start",
+          "minimum",
+          "$lane.runner.start",
+          "budget"
+        ],
+        [
+          "lanes.runner.nodes.budget.end",
+          "minimum",
+          "budget",
+          "$lane.runner.end"
+        ],
+        [
+          "lanes.runner.nodes.copies.start",
+          "minimum",
+          "$lane.runner.start",
+          "copies"
+        ],
+        [
+          "lanes.runner.nodes.copies.end",
+          "minimum",
+          "copies",
+          "$lane.runner.end"
+        ],
+        [
+          "lanes.runner.nodes.collect.start",
+          "minimum",
+          "$lane.runner.start",
+          "collect"
+        ],
+        [
+          "lanes.runner.nodes.collect.end",
+          "minimum",
+          "collect",
+          "$lane.runner.end"
+        ],
+        [
+          "lanes.runner.nodes.outcome.start",
+          "minimum",
+          "$lane.runner.start",
+          "outcome"
+        ],
+        [
+          "lanes.runner.nodes.outcome.end",
+          "minimum",
+          "outcome",
+          "$lane.runner.end"
+        ]
+      ],
+      "currentStatus": "underdetermined",
+      "remainderStatus": "underdetermined",
+      "remainderDimension": 10,
+      "withDifferenceEqualities": "underdetermined",
+      "equalityDimensions": [8, 7],
+      "mixedConclusion": "contradictory",
+      "violations": [
+        { "kind": "relation", "id": "engine.collect", "reverse": false },
+        { "kind": "relation", "id": "engine.outcome", "reverse": false },
+        { "kind": "relation", "id": "edges.budget_collect", "reverse": false }
+      ]
+    }
+  ]
+}

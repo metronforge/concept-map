@@ -1,0 +1,178 @@
+[
+  {
+    "case": "examples/dagre/coffee/rank",
+    "status": "underdetermined",
+    "probes": 1,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "examples/dagre/coffee/cross",
+    "status": "underdetermined",
+    "probes": 1,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "examples/dagre/door/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "examples/dagre/door/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "examples/dagre/gcd/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "examples/dagre/gcd/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "examples/dagre/side-hints/rank",
+    "status": "underdetermined",
+    "probes": 0,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "examples/dagre/side-hints/cross",
+    "status": "underdetermined",
+    "probes": 0,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "examples/dagre/free/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "examples/dagre/free/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "examples/dagre/free-plain/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "examples/dagre/free-plain/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "examples/dagre/same-rank/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 1,
+    "missedConflicts": 1,
+    "lostEqualityDimensions": 2
+  },
+  {
+    "case": "examples/dagre/same-rank/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "examples/dagre/same-rank-plain/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "examples/dagre/same-rank-plain/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "examples/dagre/sketch/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "examples/dagre/sketch/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "examples/dagre/sketch-plain/rank",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "examples/dagre/sketch-plain/cross",
+    "status": "underdetermined",
+    "probes": 2,
+    "contradictions": 0,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "examples/dagre/sketch-required/rank",
+    "status": "determined",
+    "probes": 2,
+    "contradictions": 2,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  },
+  {
+    "case": "examples/dagre/sketch-required/cross",
+    "status": "determined",
+    "probes": 2,
+    "contradictions": 2,
+    "missedConflicts": 0,
+    "lostEqualityDimensions": 0
+  }
+]

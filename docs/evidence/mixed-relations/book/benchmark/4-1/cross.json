@@ -1,0 +1,172 @@
+{
+  "id": "book/benchmark/4-1",
+  "axis": "cross",
+  "constraints": [
+    { "kind": "direction", "strength": "preferred", "direction": "down" },
+    {
+      "kind": "lanes",
+      "strength": "required",
+      "direction": "down",
+      "lanes": ["run", "phases", "cleanup"]
+    },
+    {
+      "kind": "order",
+      "strength": "preferred",
+      "nodes": [
+        "config",
+        "probe",
+        "ready",
+        "global",
+        "setup",
+        "web",
+        "clean",
+        "returned",
+        "server"
+      ]
+    },
+    {
+      "kind": "mainPath",
+      "strength": "preferred",
+      "edges": [
+        "config_ready",
+        "probe_ready",
+        "ready_global",
+        "global_setup",
+        "setup_web",
+        "web_clean",
+        "clean_returned",
+        "returned_server"
+      ]
+    },
+    {
+      "kind": "pin",
+      "node": "config",
+      "position": [210, 51],
+      "strength": "required",
+      "path": "research.pin-first"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["ready", "global"],
+      "strength": "required",
+      "path": "research.same-rank[0]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["returned", "server"],
+      "strength": "required",
+      "path": "research.same-rank[1]"
+    }
+  ],
+  "variables": 10,
+  "relations": 10,
+  "status": "underdetermined",
+  "bounds": [
+    ["$cross-origin", 0, 0],
+    ["config", 1024, 1024],
+    ["ready", 1024, null],
+    ["global", 14080, null],
+    ["setup", 2560, null],
+    ["web", 2560, null],
+    ["clean", 2560, null],
+    ["returned", 1024, null],
+    ["server", 14080, null],
+    ["probe", 1024, null]
+  ],
+  "derived": {
+    "requests": [
+      {
+        "id": "$derived.1.2",
+        "from": "config",
+        "to": "ready",
+        "part": 1,
+        "parts": 2
+      },
+      {
+        "id": "$derived.1.3",
+        "from": "config",
+        "to": "ready",
+        "part": 1,
+        "parts": 3
+      },
+      {
+        "id": "$derived.2.3",
+        "from": "config",
+        "to": "ready",
+        "part": 2,
+        "parts": 3
+      }
+    ],
+    "placements": [
+      { "variable": "$derived.1.2", "position": 16 },
+      { "variable": "$derived.1.3", "position": 16 },
+      { "variable": "$derived.2.3", "position": 16 }
+    ]
+  },
+  "probes": [
+    {
+      "name": "midpoint",
+      "rows": [
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "config", "coefficient": 1 },
+            { "variable": "ready", "coefficient": -2 },
+            { "variable": "global", "coefficient": 1 }
+          ],
+          "constant": 0
+        }
+      ],
+      "freeSupport": ["ready", "global"],
+      "coupling": [
+        ["engine.ready", "minimum", "$cross-origin", "ready"],
+        ["engine.global", "minimum", "$cross-origin", "global"],
+        ["separate.ready:global", "minimum", "ready", "global"]
+      ],
+      "currentStatus": "underdetermined",
+      "remainderStatus": "underdetermined",
+      "remainderDimension": 7,
+      "withDifferenceEqualities": "underdetermined",
+      "equalityDimensions": [8, 7],
+      "mixedConclusion": "not-decided",
+      "violations": []
+    },
+    {
+      "name": "equal-spacing",
+      "rows": [
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "config", "coefficient": 1 },
+            { "variable": "ready", "coefficient": -2 },
+            { "variable": "global", "coefficient": 1 }
+          ],
+          "constant": 0
+        },
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "ready", "coefficient": 1 },
+            { "variable": "global", "coefficient": -2 },
+            { "variable": "setup", "coefficient": 1 }
+          ],
+          "constant": 0
+        }
+      ],
+      "freeSupport": ["ready", "global", "setup"],
+      "coupling": [
+        ["engine.ready", "minimum", "$cross-origin", "ready"],
+        ["engine.global", "minimum", "$cross-origin", "global"],
+        ["engine.setup", "minimum", "$cross-origin", "setup"],
+        ["separate.ready:global", "minimum", "ready", "global"]
+      ],
+      "currentStatus": "underdetermined",
+      "remainderStatus": "underdetermined",
+      "remainderDimension": 6,
+      "withDifferenceEqualities": "underdetermined",
+      "equalityDimensions": [8, 6],
+      "mixedConclusion": "not-decided",
+      "violations": []
+    }
+  ]
+}

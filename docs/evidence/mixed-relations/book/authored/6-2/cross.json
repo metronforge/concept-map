@@ -1,0 +1,154 @@
+{
+  "id": "book/authored/6-2",
+  "axis": "cross",
+  "constraints": [
+    { "kind": "direction", "strength": "preferred", "direction": "down" },
+    {
+      "kind": "lanes",
+      "strength": "required",
+      "direction": "down",
+      "lanes": ["page", "server", "source"]
+    },
+    {
+      "kind": "order",
+      "strength": "preferred",
+      "nodes": [
+        "mode",
+        "events",
+        "check",
+        "fill",
+        "locator",
+        "merge",
+        "buffer",
+        "generate",
+        "calls",
+        "execute",
+        "files",
+        "review"
+      ]
+    },
+    {
+      "kind": "mainPath",
+      "strength": "preferred",
+      "edges": ["check", "fill", "merge", "calls"]
+    }
+  ],
+  "variables": 13,
+  "relations": 18,
+  "status": "underdetermined",
+  "bounds": [
+    ["$cross-origin", 0, 0],
+    ["mode", 1536, null],
+    ["events", 13952, null],
+    ["check", 1536, null],
+    ["fill", 13952, null],
+    ["locator", 1536, null],
+    ["files", 13952, null],
+    ["merge", 1536, null],
+    ["buffer", 13952, null],
+    ["generate", 1536, null],
+    ["execute", 13952, null],
+    ["calls", 1536, null],
+    ["review", 13952, null]
+  ],
+  "derived": {
+    "requests": [
+      {
+        "id": "$derived.1.2",
+        "from": "mode",
+        "to": "events",
+        "part": 1,
+        "parts": 2
+      },
+      {
+        "id": "$derived.1.3",
+        "from": "mode",
+        "to": "events",
+        "part": 1,
+        "parts": 3
+      },
+      {
+        "id": "$derived.2.3",
+        "from": "mode",
+        "to": "events",
+        "part": 2,
+        "parts": 3
+      }
+    ],
+    "placements": [
+      { "variable": "$derived.1.2", "position": 121 },
+      { "variable": "$derived.1.3", "position": 88.671875 },
+      { "variable": "$derived.2.3", "position": 153.328125 }
+    ]
+  },
+  "probes": [
+    {
+      "name": "midpoint",
+      "rows": [
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "mode", "coefficient": 1 },
+            { "variable": "events", "coefficient": -2 },
+            { "variable": "check", "coefficient": 1 }
+          ],
+          "constant": 0
+        }
+      ],
+      "freeSupport": ["mode", "events", "check"],
+      "coupling": [
+        ["engine.mode", "minimum", "$cross-origin", "mode"],
+        ["engine.events", "minimum", "$cross-origin", "events"],
+        ["engine.check", "minimum", "$cross-origin", "check"],
+        ["separate.check:fill", "minimum", "check", "fill"],
+        ["separate.mode:events", "minimum", "mode", "events"]
+      ],
+      "currentStatus": "underdetermined",
+      "remainderStatus": "underdetermined",
+      "remainderDimension": 11,
+      "withDifferenceEqualities": "underdetermined",
+      "equalityDimensions": [12, 11],
+      "mixedConclusion": "not-decided",
+      "violations": []
+    },
+    {
+      "name": "equal-spacing",
+      "rows": [
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "mode", "coefficient": 1 },
+            { "variable": "events", "coefficient": -2 },
+            { "variable": "check", "coefficient": 1 }
+          ],
+          "constant": 0
+        },
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "events", "coefficient": 1 },
+            { "variable": "check", "coefficient": -2 },
+            { "variable": "fill", "coefficient": 1 }
+          ],
+          "constant": 0
+        }
+      ],
+      "freeSupport": ["mode", "events", "check", "fill"],
+      "coupling": [
+        ["engine.mode", "minimum", "$cross-origin", "mode"],
+        ["engine.events", "minimum", "$cross-origin", "events"],
+        ["engine.check", "minimum", "$cross-origin", "check"],
+        ["engine.fill", "minimum", "$cross-origin", "fill"],
+        ["separate.check:fill", "minimum", "check", "fill"],
+        ["separate.mode:events", "minimum", "mode", "events"]
+      ],
+      "currentStatus": "underdetermined",
+      "remainderStatus": "underdetermined",
+      "remainderDimension": 10,
+      "withDifferenceEqualities": "underdetermined",
+      "equalityDimensions": [12, 10],
+      "mixedConclusion": "not-decided",
+      "violations": []
+    }
+  ]
+}

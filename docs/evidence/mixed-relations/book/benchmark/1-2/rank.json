@@ -1,0 +1,316 @@
+{
+  "id": "book/benchmark/1-2",
+  "axis": "rank",
+  "constraints": [
+    { "kind": "direction", "strength": "preferred", "direction": "down" },
+    {
+      "kind": "lanes",
+      "strength": "required",
+      "direction": "down",
+      "lanes": ["objects"]
+    },
+    {
+      "kind": "order",
+      "strength": "preferred",
+      "nodes": [
+        "browser",
+        "contextA",
+        "contextB",
+        "pageA",
+        "pageB",
+        "mainA",
+        "mainB",
+        "childA",
+        "childB",
+        "nestedA",
+        "nestedB",
+        "shortcut",
+        "owned",
+        "call",
+        "error"
+      ]
+    },
+    {
+      "kind": "mainPath",
+      "strength": "preferred",
+      "edges": [
+        "browserA",
+        "browserB",
+        "contextA",
+        "contextB",
+        "pageA",
+        "pageB",
+        "mainA",
+        "mainB",
+        "childA",
+        "childB",
+        "owns",
+        "closed"
+      ]
+    },
+    {
+      "kind": "pin",
+      "node": "browser",
+      "position": [180, 51],
+      "strength": "required",
+      "path": "research.pin-first"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["contextA", "contextB"],
+      "strength": "required",
+      "path": "research.same-rank[0]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["pageA", "pageB"],
+      "strength": "required",
+      "path": "research.same-rank[1]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["mainA", "mainB"],
+      "strength": "required",
+      "path": "research.same-rank[2]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["childA", "childB"],
+      "strength": "required",
+      "path": "research.same-rank[3]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["nestedA", "nestedB"],
+      "strength": "required",
+      "path": "research.same-rank[4]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["owned", "shortcut"],
+      "strength": "required",
+      "path": "research.same-rank[5]"
+    },
+    {
+      "kind": "sameRank",
+      "nodes": ["call", "error"],
+      "strength": "required",
+      "path": "research.same-rank[6]"
+    }
+  ],
+  "variables": 18,
+  "relations": 64,
+  "status": "underdetermined",
+  "bounds": [
+    ["$rank-origin", 0, 0],
+    ["browser", 2176, 2176],
+    ["contextA", 6912, null],
+    ["pageA", 11648, null],
+    ["mainA", 16384, null],
+    ["childA", 21120, null],
+    ["nestedA", 25856, null],
+    ["contextB", 6912, null],
+    ["pageB", 11648, null],
+    ["mainB", 16384, null],
+    ["childB", 21120, null],
+    ["nestedB", 25856, null],
+    ["owned", 30592, null],
+    ["shortcut", 30592, null],
+    ["call", 35328, null],
+    ["error", 35328, null],
+    ["$lane.objects.start", 384, 384],
+    ["$lane.objects.end", 38144, null]
+  ],
+  "derived": {
+    "requests": [
+      {
+        "id": "$derived.1.2",
+        "from": "browser",
+        "to": "contextA",
+        "part": 1,
+        "parts": 2
+      },
+      {
+        "id": "$derived.1.3",
+        "from": "browser",
+        "to": "contextA",
+        "part": 1,
+        "parts": 3
+      },
+      {
+        "id": "$derived.2.3",
+        "from": "browser",
+        "to": "contextA",
+        "part": 2,
+        "parts": 3
+      }
+    ],
+    "placements": [
+      { "variable": "$derived.1.2", "position": 71 },
+      { "variable": "$derived.1.3", "position": 58.671875 },
+      { "variable": "$derived.2.3", "position": 83.328125 }
+    ]
+  },
+  "probes": [
+    {
+      "name": "midpoint",
+      "rows": [
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "browser", "coefficient": 1 },
+            { "variable": "contextA", "coefficient": -2 },
+            { "variable": "pageA", "coefficient": 1 }
+          ],
+          "constant": 0
+        }
+      ],
+      "freeSupport": ["contextA", "pageA"],
+      "coupling": [
+        ["engine.contextA", "minimum", "$rank-origin", "contextA"],
+        ["engine.pageA", "minimum", "$rank-origin", "pageA"],
+        ["edges.browserA", "minimum", "browser", "contextA"],
+        ["edges.contextA", "minimum", "contextA", "pageA"],
+        ["edges.pageA", "minimum", "pageA", "mainA"],
+        ["edges.browserB", "minimum", "browser", "contextB"],
+        ["research.same-rank[0].nodes[1]", "equal", "contextA", "contextB"],
+        ["research.same-rank[1].nodes[1]", "equal", "pageA", "pageB"],
+        [
+          "lanes.objects.nodes.browser.start",
+          "minimum",
+          "$lane.objects.start",
+          "browser"
+        ],
+        [
+          "lanes.objects.nodes.browser.end",
+          "minimum",
+          "browser",
+          "$lane.objects.end"
+        ],
+        [
+          "lanes.objects.nodes.contextA.start",
+          "minimum",
+          "$lane.objects.start",
+          "contextA"
+        ],
+        [
+          "lanes.objects.nodes.contextA.end",
+          "minimum",
+          "contextA",
+          "$lane.objects.end"
+        ],
+        [
+          "lanes.objects.nodes.pageA.start",
+          "minimum",
+          "$lane.objects.start",
+          "pageA"
+        ],
+        [
+          "lanes.objects.nodes.pageA.end",
+          "minimum",
+          "pageA",
+          "$lane.objects.end"
+        ]
+      ],
+      "currentStatus": "underdetermined",
+      "remainderStatus": "underdetermined",
+      "remainderDimension": 14,
+      "withDifferenceEqualities": "underdetermined",
+      "equalityDimensions": [8, 7],
+      "mixedConclusion": "not-decided",
+      "violations": []
+    },
+    {
+      "name": "equal-spacing",
+      "rows": [
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "browser", "coefficient": 1 },
+            { "variable": "contextA", "coefficient": -2 },
+            { "variable": "pageA", "coefficient": 1 }
+          ],
+          "constant": 0
+        },
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "contextA", "coefficient": 1 },
+            { "variable": "pageA", "coefficient": -2 },
+            { "variable": "mainA", "coefficient": 1 }
+          ],
+          "constant": 0
+        }
+      ],
+      "freeSupport": ["contextA", "pageA", "mainA"],
+      "coupling": [
+        ["engine.contextA", "minimum", "$rank-origin", "contextA"],
+        ["engine.pageA", "minimum", "$rank-origin", "pageA"],
+        ["engine.mainA", "minimum", "$rank-origin", "mainA"],
+        ["edges.browserA", "minimum", "browser", "contextA"],
+        ["edges.contextA", "minimum", "contextA", "pageA"],
+        ["edges.pageA", "minimum", "pageA", "mainA"],
+        ["edges.mainA", "minimum", "mainA", "childA"],
+        ["edges.browserB", "minimum", "browser", "contextB"],
+        ["research.same-rank[0].nodes[1]", "equal", "contextA", "contextB"],
+        ["research.same-rank[1].nodes[1]", "equal", "pageA", "pageB"],
+        ["research.same-rank[2].nodes[1]", "equal", "mainA", "mainB"],
+        [
+          "lanes.objects.nodes.browser.start",
+          "minimum",
+          "$lane.objects.start",
+          "browser"
+        ],
+        [
+          "lanes.objects.nodes.browser.end",
+          "minimum",
+          "browser",
+          "$lane.objects.end"
+        ],
+        [
+          "lanes.objects.nodes.contextA.start",
+          "minimum",
+          "$lane.objects.start",
+          "contextA"
+        ],
+        [
+          "lanes.objects.nodes.contextA.end",
+          "minimum",
+          "contextA",
+          "$lane.objects.end"
+        ],
+        [
+          "lanes.objects.nodes.pageA.start",
+          "minimum",
+          "$lane.objects.start",
+          "pageA"
+        ],
+        [
+          "lanes.objects.nodes.pageA.end",
+          "minimum",
+          "pageA",
+          "$lane.objects.end"
+        ],
+        [
+          "lanes.objects.nodes.mainA.start",
+          "minimum",
+          "$lane.objects.start",
+          "mainA"
+        ],
+        [
+          "lanes.objects.nodes.mainA.end",
+          "minimum",
+          "mainA",
+          "$lane.objects.end"
+        ]
+      ],
+      "currentStatus": "underdetermined",
+      "remainderStatus": "underdetermined",
+      "remainderDimension": 13,
+      "withDifferenceEqualities": "underdetermined",
+      "equalityDimensions": [8, 6],
+      "mixedConclusion": "not-decided",
+      "violations": []
+    }
+  ]
+}

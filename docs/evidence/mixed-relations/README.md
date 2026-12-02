@@ -1,0 +1,155 @@
+# Mixed relation catalogue
+
+This is the research-first step toward solving difference inequalities and
+linear equalities together. It changes no solver, map, drawing or public API.
+The baseline had 46 book-axis benchmark systems with 890 relations, but no
+mixed-system catalogue. The new catalogue covers 136 axis systems, checks
+408 output-only derived positions and evaluates 260 prospective constraints.
+
+## Inputs and what the counts mean
+
+| Profile               | Axis systems | Prospective probes | Proven contradictions | Missed by substitution | Smaller equality dimension |
+| --------------------- | -----------: | -----------------: | --------------------: | ---------------------: | -------------------------: |
+| Book, authored        |           46 |                 92 |                     0 |                      0 |                          0 |
+| Book, benchmark hints |           46 |                 92 |                    33 |                     33 |                         42 |
+| Examples, dagre       |           22 |                 38 |                     5 |                      1 |                          2 |
+| Examples, ELK         |           22 |                 38 |                     5 |                      1 |                          2 |
+| Total                 |          136 |                260 |                    43 |                     35 |                         46 |
+
+The base systems have 132 underdetermined and four determined cases, with no
+contradictions. Status uses checked two-sided bounds, not the compact placement
+solver's older meaning of determined. The four fixed cases are the two axes of
+the required-pin sketch example in each engine. Origins and lane boundaries
+count as variables; counts are not just boxes.
+
+The 23 book maps use unchanged hand geometry and source constraints. A second
+profile adds the existing benchmark's first-node required pin and same-rank
+groups inferred from equal hand centre heights. Those are **research hints**,
+not authored requirements. The benchmark groups use the rank builder's existing
+leading-edge equality semantics, even when hand box heights differ. This profile
+also adds lane bounds and scenario intent, so it does not replace or claim to
+reproduce the old benchmark's 890 relations. The authored profile keeps these
+research hints out. Both profiles use the established comparison copy of 2-1,
+which omits the frame-endpoint arrow; the case reports retain that note.
+
+Examples are all 11 variants in `scripts/comparison/maps.mjs`, including plain
+and required-pin controls, laid out once with each engine. Framework wrapper
+copies are not separate semantic examples. `buildProblem` supplies source and
+scenario constraints. Rank systems use `laneRankRelations` and cross systems
+use `crossRelations`, with 16-unit gaps. These are diagnostic systems built from
+final geometry, not captures of every intermediate production placement or
+preferred-sketch recovery cycle. Cross-lane widening stays outside this model.
+Preferred pins are recorded but are not converted to hard anchors.
+
+## Existing derivations and prospective constraints
+
+There is no production layout caller of `solveWithDifferences` or
+`derivePositions`: their current callers are tests. Source maps have no general
+midpoint or equal-spacing field. The classifier report's scalar special case
+therefore remains the relevant existing derivation model.
+
+For every feasible axis system, the audit takes the first two source-order
+nodes in the checked compact placement and requests a midpoint and the two
+third-points. All 408 results pass `checkDerivedPositions`. These are output-only
+positions computed from a chosen placement; they do not fix any free box.
+An underdetermined supporting system can produce a determined scalar value
+without determining the underlying layout. This is intended behavior.
+
+Separately, the audit imposes a midpoint on the first three source-order boxes,
+`a - 2b + c = 0`, and an equal-spacing chain on the first four,
+`a - 2b + c = 0`, `b - 2c + d = 0`. Coordinates are leading edges, in exact
+ticks. These are deliberately prospective constraints on **existing** boxes,
+not output-only derived points and not claims about what an author intended.
+There is no probe for fewer than three boxes, and no chain for fewer than four.
+This fixed selection is reproducible but not an exhaustive survey of possible
+triplets, chains, centre-based symmetry or user-intended spacing groups.
+
+For each probe the report records the equations, free coordinates in their
+support, incident difference relations, the current helper's status and the
+rank of the equality remainder. It then uses existing exact elimination and
+its independent checker on anchors, checked fixed coordinates, source difference
+equalities and the probe together. It does not turn minimum gaps into equalities.
+
+A smaller dimension in 46 probes means that forwarding the source equalities
+retains information that the helper's equality certificate alone omits. This
+counts probes, not dimensions lost or incorrect published results. The helper
+is intentionally conservative and does not promise a joint certificate.
+
+## What the apparatus can already prove
+
+An inconsistent equality subset proves contradiction. Otherwise, an inequality
+is impossible when its endpoint difference is constant across the complete,
+independently checked equality nullspace and that constant is smaller than its
+minimum gap. This is an exact sufficient contradiction test, not a mixed solver.
+A bad arbitrary particular solution alone is never treated as a contradiction.
+
+Of the 260 probes, 43 have a proved contradiction. Eight are detected by the
+current helper after substituting required pins. Another 35 remain
+`underdetermined` there, although the retained equality information proves an
+incompatible gap. No general mixed feasibility conclusion is drawn for the
+remaining 217: combinations of inequalities may still conflict. The audit
+checks equality certificates on replay; it does not emit a mixed Farkas vector.
+
+A small concrete case is `examples/dagre/same-rank/rank.json` (also ELK).
+`quick = finish` is authored; `start`, `quick`, `prepare` and `finish` are all
+free in the difference bounds. The prospective equal-spacing chain and that
+same-rank equality force all four coordinates to coincide. The forward gaps
+`start -> quick`, `start -> prepare` and `prepare -> finish` are positive, so
+this is impossible. The substitution helper still reports underdetermined.
+This is a reproducible prospective mixed contradiction, not a bug in today's
+same-rank drawing. In the required-pin sketch control, conflicting prospective
+spacing is already caught by substitution; adding a mixed solver helps nothing
+in those eight probes.
+
+## Next implementation priority
+
+The counts support carrying free difference equalities through elimination
+before introducing a general backend. Use equality components with offsets for
+same-rank and pin rows, as described by the classifier report's incidence special
+case. Reduce midpoint/chain rows against those components; check resulting
+fixed differences against minimum gaps. Keep original-row combination weights
+so a future mixed contradiction has a separately checked source certificate.
+
+Then measure the remaining non-difference rows and their coupling to lane
+containment/order and forward gaps. The 217 undecided probes are inputs for that
+next step, not evidence of feasibility or justification for skipping them.
+A general exact LP or Fourier–Motzkin fallback, all three joint statuses,
+independent Farkas certificates and rational-to-grid behavior remain unfinished.
+Do not adopt the removed streaming-classifier prototype or change drawing
+acceptance based on these counts.
+
+## Files and reproduction
+
+Run from the repository root with locked dependencies installed:
+
+```sh
+npm run build
+node scripts/benchmark-relations.mjs > /tmp/relations-baseline.json
+node scripts/mixed-relations/test.mjs
+node scripts/mixed-relations/catalogue.mjs
+node scripts/mixed-relations/catalogue.mjs /tmp/relations-replay
+diff -r --exclude=README.md docs/evidence/mixed-relations /tmp/relations-replay
+npm run verify
+```
+
+- `summary.json`: total and per-profile counts.
+- `book/{authored,benchmark}/index.json`: per-case status and diagnostic counts.
+- `examples/{dagre,elk}/index.json`: the same index for comparison examples.
+- Each profile's `<map>/{rank,cross}.json`: one axis report, including source
+  constraints, bounds, derivations and prospective probe results. Bounds use
+  integer 1/64 ticks; derived placements use drawing units. `null` is an
+  unbounded endpoint. `equalityDimensions` gives dimensions before/after adding
+  the probe to the retained equality subsystem; `remainderDimension` is the
+  current helper's remainder dimension. `violations` names universally violated
+  normalized source bounds, or is null for an inconsistent equality subset.
+
+Six focused diagnostic cases cover an arbitrary bad particular, a feasible fixed
+gap, a conflicting fixed gap with another coordinate still free, equality
+propagation, inconsistent equalities and rational-only feasibility.
+
+The runner asserts independent placement, bound, derivation and equality checks
+and refuses evidence files over 500 lines. Replaying into a separate directory
+must match byte for byte. No runtime/timing gain is claimed. Browser behavior,
+resolved fixtures and recorded quality baselines are unchanged, so this research
+iteration needs no browser specs or screenshots. The full Chromium suite remains
+a gate before declaring the complete mixed-solver task done.

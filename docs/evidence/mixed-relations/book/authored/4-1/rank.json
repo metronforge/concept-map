@@ -1,0 +1,207 @@
+{
+  "id": "book/authored/4-1",
+  "axis": "rank",
+  "constraints": [
+    { "kind": "direction", "strength": "preferred", "direction": "down" },
+    {
+      "kind": "lanes",
+      "strength": "required",
+      "direction": "down",
+      "lanes": ["run", "phases", "cleanup"]
+    },
+    {
+      "kind": "order",
+      "strength": "preferred",
+      "nodes": [
+        "config",
+        "probe",
+        "ready",
+        "global",
+        "setup",
+        "web",
+        "clean",
+        "returned",
+        "server"
+      ]
+    },
+    {
+      "kind": "mainPath",
+      "strength": "preferred",
+      "edges": [
+        "config_ready",
+        "probe_ready",
+        "ready_global",
+        "global_setup",
+        "setup_web",
+        "web_clean",
+        "clean_returned",
+        "returned_server"
+      ]
+    }
+  ],
+  "variables": 16,
+  "relations": 45,
+  "status": "underdetermined",
+  "bounds": [
+    ["$rank-origin", 0, 0],
+    ["config", 2176, null],
+    ["ready", 10240, null],
+    ["global", 10240, null],
+    ["setup", 18048, null],
+    ["web", 23168, null],
+    ["clean", 28288, null],
+    ["returned", 35328, null],
+    ["server", 35328, null],
+    ["probe", 6656, null],
+    ["$lane.run.start", 384, null],
+    ["$lane.run.end", 15488, null],
+    ["$lane.phases.start", 16256, null],
+    ["$lane.phases.end", 31104, null],
+    ["$lane.cleanup.start", 32768, null],
+    ["$lane.cleanup.end", 38016, null]
+  ],
+  "derived": {
+    "requests": [
+      {
+        "id": "$derived.1.2",
+        "from": "config",
+        "to": "ready",
+        "part": 1,
+        "parts": 2
+      },
+      {
+        "id": "$derived.1.3",
+        "from": "config",
+        "to": "ready",
+        "part": 1,
+        "parts": 3
+      },
+      {
+        "id": "$derived.2.3",
+        "from": "config",
+        "to": "ready",
+        "part": 2,
+        "parts": 3
+      }
+    ],
+    "placements": [
+      { "variable": "$derived.1.2", "position": 97 },
+      { "variable": "$derived.1.3", "position": 76 },
+      { "variable": "$derived.2.3", "position": 118 }
+    ]
+  },
+  "probes": [
+    {
+      "name": "midpoint",
+      "rows": [
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "config", "coefficient": 1 },
+            { "variable": "ready", "coefficient": -2 },
+            { "variable": "global", "coefficient": 1 }
+          ],
+          "constant": 0
+        }
+      ],
+      "freeSupport": ["config", "ready", "global"],
+      "coupling": [
+        ["engine.config", "minimum", "$rank-origin", "config"],
+        ["engine.ready", "minimum", "$rank-origin", "ready"],
+        ["engine.global", "minimum", "$rank-origin", "global"],
+        ["edges.config_ready", "minimum", "config", "probe"],
+        ["edges.global_setup", "minimum", "global", "setup"],
+        ["edges.ready_server", "minimum", "ready", "server"],
+        ["edges.probe_ready", "minimum", "probe", "ready"],
+        [
+          "lanes.run.nodes.config.start",
+          "minimum",
+          "$lane.run.start",
+          "config"
+        ],
+        ["lanes.run.nodes.config.end", "minimum", "config", "$lane.run.end"],
+        ["lanes.run.nodes.ready.start", "minimum", "$lane.run.start", "ready"],
+        ["lanes.run.nodes.ready.end", "minimum", "ready", "$lane.run.end"],
+        [
+          "lanes.run.nodes.global.start",
+          "minimum",
+          "$lane.run.start",
+          "global"
+        ],
+        ["lanes.run.nodes.global.end", "minimum", "global", "$lane.run.end"]
+      ],
+      "currentStatus": "underdetermined",
+      "remainderStatus": "underdetermined",
+      "remainderDimension": 14,
+      "withDifferenceEqualities": "underdetermined",
+      "equalityDimensions": [15, 14],
+      "mixedConclusion": "not-decided",
+      "violations": []
+    },
+    {
+      "name": "equal-spacing",
+      "rows": [
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "config", "coefficient": 1 },
+            { "variable": "ready", "coefficient": -2 },
+            { "variable": "global", "coefficient": 1 }
+          ],
+          "constant": 0
+        },
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "ready", "coefficient": 1 },
+            { "variable": "global", "coefficient": -2 },
+            { "variable": "setup", "coefficient": 1 }
+          ],
+          "constant": 0
+        }
+      ],
+      "freeSupport": ["config", "ready", "global", "setup"],
+      "coupling": [
+        ["engine.config", "minimum", "$rank-origin", "config"],
+        ["engine.ready", "minimum", "$rank-origin", "ready"],
+        ["engine.global", "minimum", "$rank-origin", "global"],
+        ["engine.setup", "minimum", "$rank-origin", "setup"],
+        ["edges.config_ready", "minimum", "config", "probe"],
+        ["edges.global_setup", "minimum", "global", "setup"],
+        ["edges.setup_web", "minimum", "setup", "web"],
+        ["edges.ready_server", "minimum", "ready", "server"],
+        ["edges.probe_ready", "minimum", "probe", "ready"],
+        [
+          "lanes.run.nodes.config.start",
+          "minimum",
+          "$lane.run.start",
+          "config"
+        ],
+        ["lanes.run.nodes.config.end", "minimum", "config", "$lane.run.end"],
+        ["lanes.run.nodes.ready.start", "minimum", "$lane.run.start", "ready"],
+        ["lanes.run.nodes.ready.end", "minimum", "ready", "$lane.run.end"],
+        [
+          "lanes.run.nodes.global.start",
+          "minimum",
+          "$lane.run.start",
+          "global"
+        ],
+        ["lanes.run.nodes.global.end", "minimum", "global", "$lane.run.end"],
+        [
+          "lanes.phases.nodes.setup.start",
+          "minimum",
+          "$lane.phases.start",
+          "setup"
+        ],
+        ["lanes.phases.nodes.setup.end", "minimum", "setup", "$lane.phases.end"]
+      ],
+      "currentStatus": "underdetermined",
+      "remainderStatus": "underdetermined",
+      "remainderDimension": 13,
+      "withDifferenceEqualities": "underdetermined",
+      "equalityDimensions": [15, 13],
+      "mixedConclusion": "not-decided",
+      "violations": []
+    }
+  ]
+}

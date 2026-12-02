@@ -1,0 +1,215 @@
+{
+  "id": "book/benchmark/2-2",
+  "axis": "rank",
+  "constraints": [
+    { "kind": "direction", "strength": "preferred", "direction": "down" },
+    {
+      "kind": "lanes",
+      "strength": "required",
+      "direction": "down",
+      "lanes": ["test", "page", "server", "child"]
+    },
+    {
+      "kind": "order",
+      "strength": "preferred",
+      "nodes": [
+        "frame",
+        "parts",
+        "call",
+        "role",
+        "text",
+        "nth",
+        "has",
+        "button",
+        "iframe",
+        "content",
+        "pay"
+      ]
+    },
+    {
+      "kind": "mainPath",
+      "strength": "preferred",
+      "edges": [
+        "stores",
+        "sends",
+        "runs",
+        "filter",
+        "first",
+        "inner",
+        "inside",
+        "find",
+        "enter",
+        "rest"
+      ]
+    },
+    { "kind": "free", "strength": "preferred", "edge": "sends" },
+    {
+      "kind": "pin",
+      "node": "frame",
+      "position": [138, 47],
+      "strength": "required",
+      "path": "research.pin-first"
+    }
+  ],
+  "variables": 20,
+  "relations": 56,
+  "status": "underdetermined",
+  "bounds": [
+    ["$rank-origin", 0, 0],
+    ["frame", 1792, 1792],
+    ["parts", 6656, null],
+    ["call", 11520, null],
+    ["role", 18688, null],
+    ["text", 23552, null],
+    ["nth", 28416, null],
+    ["has", 33280, null],
+    ["button", 38144, null],
+    ["iframe", 45312, null],
+    ["content", 50176, null],
+    ["pay", 57344, null],
+    ["$lane.test.start", 384, 384],
+    ["$lane.test.end", 14848, null],
+    ["$lane.page.start", 16512, null],
+    ["$lane.page.end", 41472, null],
+    ["$lane.server.start", 43136, null],
+    ["$lane.server.end", 53632, null],
+    ["$lane.child.start", 55168, null],
+    ["$lane.child.end", 60288, null]
+  ],
+  "derived": {
+    "requests": [
+      {
+        "id": "$derived.1.2",
+        "from": "frame",
+        "to": "parts",
+        "part": 1,
+        "parts": 2
+      },
+      {
+        "id": "$derived.1.3",
+        "from": "frame",
+        "to": "parts",
+        "part": 1,
+        "parts": 3
+      },
+      {
+        "id": "$derived.2.3",
+        "from": "frame",
+        "to": "parts",
+        "part": 2,
+        "parts": 3
+      }
+    ],
+    "placements": [
+      { "variable": "$derived.1.2", "position": 66 },
+      { "variable": "$derived.1.3", "position": 53.328125 },
+      { "variable": "$derived.2.3", "position": 78.671875 }
+    ]
+  },
+  "probes": [
+    {
+      "name": "midpoint",
+      "rows": [
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "frame", "coefficient": 1 },
+            { "variable": "parts", "coefficient": -2 },
+            { "variable": "call", "coefficient": 1 }
+          ],
+          "constant": 0
+        }
+      ],
+      "freeSupport": ["parts", "call"],
+      "coupling": [
+        ["engine.parts", "minimum", "$rank-origin", "parts"],
+        ["engine.call", "minimum", "$rank-origin", "call"],
+        ["edges.stores", "minimum", "frame", "parts"],
+        ["edges.runs", "minimum", "call", "role"],
+        ["edges.find", "minimum", "call", "iframe"],
+        [
+          "lanes.test.nodes.frame.start",
+          "minimum",
+          "$lane.test.start",
+          "frame"
+        ],
+        ["lanes.test.nodes.frame.end", "minimum", "frame", "$lane.test.end"],
+        [
+          "lanes.test.nodes.parts.start",
+          "minimum",
+          "$lane.test.start",
+          "parts"
+        ],
+        ["lanes.test.nodes.parts.end", "minimum", "parts", "$lane.test.end"],
+        ["lanes.test.nodes.call.start", "minimum", "$lane.test.start", "call"],
+        ["lanes.test.nodes.call.end", "minimum", "call", "$lane.test.end"]
+      ],
+      "currentStatus": "underdetermined",
+      "remainderStatus": "underdetermined",
+      "remainderDimension": 16,
+      "withDifferenceEqualities": "underdetermined",
+      "equalityDimensions": [17, 16],
+      "mixedConclusion": "not-decided",
+      "violations": []
+    },
+    {
+      "name": "equal-spacing",
+      "rows": [
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "frame", "coefficient": 1 },
+            { "variable": "parts", "coefficient": -2 },
+            { "variable": "call", "coefficient": 1 }
+          ],
+          "constant": 0
+        },
+        {
+          "kind": "linear",
+          "terms": [
+            { "variable": "parts", "coefficient": 1 },
+            { "variable": "call", "coefficient": -2 },
+            { "variable": "role", "coefficient": 1 }
+          ],
+          "constant": 0
+        }
+      ],
+      "freeSupport": ["parts", "call", "role"],
+      "coupling": [
+        ["engine.parts", "minimum", "$rank-origin", "parts"],
+        ["engine.call", "minimum", "$rank-origin", "call"],
+        ["engine.role", "minimum", "$rank-origin", "role"],
+        ["edges.stores", "minimum", "frame", "parts"],
+        ["edges.runs", "minimum", "call", "role"],
+        ["edges.filter", "minimum", "role", "text"],
+        ["edges.inner", "minimum", "role", "has"],
+        ["edges.find", "minimum", "call", "iframe"],
+        [
+          "lanes.test.nodes.frame.start",
+          "minimum",
+          "$lane.test.start",
+          "frame"
+        ],
+        ["lanes.test.nodes.frame.end", "minimum", "frame", "$lane.test.end"],
+        [
+          "lanes.test.nodes.parts.start",
+          "minimum",
+          "$lane.test.start",
+          "parts"
+        ],
+        ["lanes.test.nodes.parts.end", "minimum", "parts", "$lane.test.end"],
+        ["lanes.test.nodes.call.start", "minimum", "$lane.test.start", "call"],
+        ["lanes.test.nodes.call.end", "minimum", "call", "$lane.test.end"],
+        ["lanes.page.nodes.role.start", "minimum", "$lane.page.start", "role"],
+        ["lanes.page.nodes.role.end", "minimum", "role", "$lane.page.end"]
+      ],
+      "currentStatus": "underdetermined",
+      "remainderStatus": "underdetermined",
+      "remainderDimension": 15,
+      "withDifferenceEqualities": "underdetermined",
+      "equalityDimensions": [17, 15],
+      "mixedConclusion": "not-decided",
+      "violations": []
+    }
+  ]
+}

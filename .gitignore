@@ -15,3 +15,6 @@ output/
 
 # Agent loop state (scripts/agent-loop)
 .loop/
+
+# Reproducible research output
+.cache/

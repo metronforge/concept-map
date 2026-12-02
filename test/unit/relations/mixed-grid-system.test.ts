@@ -142,28 +142,3 @@ it("agrees with exhaustive grid enumeration for small bounded coupled systems", 
           expect(points.length).toBeGreaterThan(1);
       }
 });
-
-it("finds distant grid motion along coprime equality directions", () => {
-  // Local floor/ceil neighborhoods miss the first nonzero integer solutions.
-  // Omitting direction extrapolation makes all eight results undecided.
-  for (const [a, b] of [
-    [10, 21],
-    [11, 23],
-    [12, 25],
-    [13, 27],
-    [14, 29],
-    [15, 31],
-    [16, 33],
-    [17, 35],
-  ]) {
-    const rows = [row(a, -b, 0)];
-    const result = solveMixedGridSystem(system, rows, 1000, 1000);
-    expect(result?.status).toBe("underdetermined");
-    expect(checkMixedGridSystem(system, rows, result!)).toBe(true);
-    if (result?.status !== "underdetermined") throw new Error("Expected pair");
-    expect(result.values).toEqual([
-      [ratio(0n), ratio(0n), ratio(0n)],
-      [ratio(0n), ratio(BigInt(b)), ratio(BigInt(a))],
-    ]);
-  }
-});

@@ -552,3 +552,34 @@ construction, matching the offline reference. An excluded checked grid point
 is compared by exact value; an independent checker checks both original-row
 points, integrality and distinctness. Local failure remains undecided. General
 grid classification and production integration remain open.
+
+## Ablation of late grid fallbacks
+
+`node scripts/mixed-relations/ablate-grid.mjs` reconstructs the pre-cleanup
+modules from commit `7aaa38f1bdd4443b3b1557c1a9c3e987f95d6bd3` in an ignored
+copy, disables each fallback separately, and independently checks every
+returned source-system result. It also disables all seven together and runs
+the current implementation. Output goes to
+`.cache/mixed-relations/grid-ablation/summary.json`; no archive branch is changed.
+The raw map catalogue remains on `archive/mixed-relations-94` at `0d92b63f`.
+
+| Disabled mechanism                 | Determined | Underdetermined | Contradictory | Undecided | Checked integer points | Changed classifications |
+| ---------------------------------- | ---------: | --------------: | ------------: | --------: | ---------------------: | ----------------------: |
+| None (reference)                   |          4 |             341 |            51 |         0 |                    686 |                       0 |
+| Primitive seed line                |          4 |             341 |            51 |         0 |                    686 |                       0 |
+| Fractional singleton               |          4 |             341 |            51 |         0 |                    686 |                       0 |
+| Single-row divisibility            |          4 |             341 |            51 |         0 |                    686 |                       0 |
+| Reduced-row divisibility           |          4 |             341 |            51 |         0 |                    686 |                       0 |
+| Pairwise divisibility              |          4 |             341 |            51 |         0 |                    686 |                       0 |
+| Parity elimination                 |          4 |             341 |            51 |         0 |                    686 |                       0 |
+| Odd-prime elimination              |          4 |             341 |            51 |         0 |                    686 |                       0 |
+| All seven / current implementation |          4 |             341 |            51 |         0 |                    686 |                       0 |
+
+All seven mechanisms and their synthetic controls were removed: none meets
+the author's minimum of three changed map-corpus classifications. A failed
+nearby grid search now stays undecided. This changes internal diagnostic
+coverage outside this corpus, with no public export or placement caller.
+Earlier mechanisms still need ablation before this cleanup is complete.
+General integer solving, grid-only uniqueness and placement integration are
+known gaps. Placement integration belongs to the stated-relations work after
+the proposed source format is approved.

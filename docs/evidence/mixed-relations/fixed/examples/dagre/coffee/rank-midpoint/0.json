@@ -1,0 +1,30 @@
+{
+  "id": "examples/dagre/coffee",
+  "axis": "rank",
+  "probe": "midpoint",
+  "variable": "$rank-origin",
+  "coordinate": 0,
+  "conclusion": "fixed-over-rationals",
+  "point": [
+    ["0", "1"],
+    ["1024", "1"],
+    ["15216", "1"],
+    ["29408", "1"]
+  ],
+  "proof": [
+    {
+      "edges": [
+        { "row": 1, "weight": ["1", "1"] },
+        { "row": 4, "weight": ["1", "1"] }
+      ],
+      "probes": []
+    },
+    {
+      "edges": [
+        { "row": 0, "weight": ["1", "1"] },
+        { "row": 4, "weight": ["1", "1"] }
+      ],
+      "probes": []
+    }
+  ]
+}

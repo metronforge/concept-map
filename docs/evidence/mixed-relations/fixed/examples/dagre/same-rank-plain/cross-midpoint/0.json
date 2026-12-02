@@ -1,0 +1,31 @@
+{
+  "id": "examples/dagre/same-rank-plain",
+  "axis": "cross",
+  "probe": "midpoint",
+  "variable": "$cross-origin",
+  "coordinate": 0,
+  "conclusion": "fixed-over-rationals",
+  "point": [
+    ["0", "1"],
+    ["22288", "1"],
+    ["16592", "1"],
+    ["10896", "1"],
+    ["1408", "1"]
+  ],
+  "proof": [
+    {
+      "edges": [
+        { "row": 1, "weight": ["1", "1"] },
+        { "row": 4, "weight": ["1", "1"] }
+      ],
+      "probes": []
+    },
+    {
+      "edges": [
+        { "row": 0, "weight": ["1", "1"] },
+        { "row": 4, "weight": ["1", "1"] }
+      ],
+      "probes": []
+    }
+  ]
+}

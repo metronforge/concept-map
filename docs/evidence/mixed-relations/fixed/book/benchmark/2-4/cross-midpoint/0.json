@@ -1,0 +1,38 @@
+{
+  "id": "book/benchmark/2-4",
+  "axis": "cross",
+  "probe": "midpoint",
+  "variable": "$cross-origin",
+  "coordinate": 0,
+  "conclusion": "fixed-over-rationals",
+  "point": [
+    ["0", "1"],
+    ["1536", "1"],
+    ["1536", "1"],
+    ["1536", "1"],
+    ["1536", "1"],
+    ["1536", "1"],
+    ["1536", "1"],
+    ["1536", "1"],
+    ["1536", "1"],
+    ["15360", "1"],
+    ["1536", "1"],
+    ["14080", "1"]
+  ],
+  "proof": [
+    {
+      "edges": [
+        { "row": 1, "weight": ["1", "1"] },
+        { "row": 14, "weight": ["1", "1"] }
+      ],
+      "probes": []
+    },
+    {
+      "edges": [
+        { "row": 0, "weight": ["1", "1"] },
+        { "row": 14, "weight": ["1", "1"] }
+      ],
+      "probes": []
+    }
+  ]
+}

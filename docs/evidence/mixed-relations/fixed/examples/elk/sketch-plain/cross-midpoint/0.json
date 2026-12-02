@@ -1,0 +1,31 @@
+{
+  "id": "examples/elk/sketch-plain",
+  "axis": "cross",
+  "probe": "midpoint",
+  "variable": "$cross-origin",
+  "coordinate": 0,
+  "conclusion": "fixed-over-rationals",
+  "point": [
+    ["0", "1"],
+    ["25696", "1"],
+    ["19744", "1"],
+    ["13792", "1"],
+    ["2016", "1"]
+  ],
+  "proof": [
+    {
+      "edges": [
+        { "row": 1, "weight": ["1", "1"] },
+        { "row": 4, "weight": ["1", "1"] }
+      ],
+      "probes": []
+    },
+    {
+      "edges": [
+        { "row": 0, "weight": ["1", "1"] },
+        { "row": 4, "weight": ["1", "1"] }
+      ],
+      "probes": []
+    }
+  ]
+}

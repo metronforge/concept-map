@@ -1,0 +1,32 @@
+{
+  "id": "examples/elk/gcd",
+  "axis": "rank",
+  "probe": "midpoint",
+  "variable": "$rank-origin",
+  "coordinate": 0,
+  "conclusion": "fixed-over-rationals",
+  "point": [
+    ["0", "1"],
+    ["1024", "1"],
+    ["12327", "1"],
+    ["23630", "1"],
+    ["34932", "1"],
+    ["23629", "1"]
+  ],
+  "proof": [
+    {
+      "edges": [
+        { "row": 1, "weight": ["1", "1"] },
+        { "row": 6, "weight": ["1", "1"] }
+      ],
+      "probes": []
+    },
+    {
+      "edges": [
+        { "row": 0, "weight": ["1", "1"] },
+        { "row": 6, "weight": ["1", "1"] }
+      ],
+      "probes": []
+    }
+  ]
+}

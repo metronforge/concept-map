@@ -1,0 +1,37 @@
+{
+  "id": "book/authored/4-6",
+  "axis": "cross",
+  "probe": "equal-spacing",
+  "variable": "$cross-origin",
+  "coordinate": 0,
+  "conclusion": "fixed-over-rationals",
+  "point": [
+    ["0", "1"],
+    ["1536", "1"],
+    ["14464", "1"],
+    ["27392", "1"],
+    ["40320", "1"],
+    ["1536", "1"],
+    ["14464", "1"],
+    ["1536", "1"],
+    ["14464", "1"],
+    ["1536", "1"],
+    ["14464", "1"]
+  ],
+  "proof": [
+    {
+      "edges": [
+        { "row": 1, "weight": ["1", "1"] },
+        { "row": 10, "weight": ["1", "1"] }
+      ],
+      "probes": []
+    },
+    {
+      "edges": [
+        { "row": 0, "weight": ["1", "1"] },
+        { "row": 10, "weight": ["1", "1"] }
+      ],
+      "probes": []
+    }
+  ]
+}

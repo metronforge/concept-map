@@ -1,0 +1,32 @@
+{
+  "id": "examples/elk/gcd",
+  "axis": "cross",
+  "probe": "equal-spacing",
+  "variable": "$cross-origin",
+  "coordinate": 0,
+  "conclusion": "fixed-over-rationals",
+  "point": [
+    ["0", "1"],
+    ["21308", "1"],
+    ["17020", "1"],
+    ["12732", "1"],
+    ["8444", "1"],
+    ["1024", "1"]
+  ],
+  "proof": [
+    {
+      "edges": [
+        { "row": 1, "weight": ["1", "1"] },
+        { "row": 5, "weight": ["1", "1"] }
+      ],
+      "probes": []
+    },
+    {
+      "edges": [
+        { "row": 0, "weight": ["1", "1"] },
+        { "row": 5, "weight": ["1", "1"] }
+      ],
+      "probes": []
+    }
+  ]
+}

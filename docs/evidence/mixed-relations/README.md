@@ -456,3 +456,12 @@ The [variation reports](variations/README.md) now prove underdetermination for
 all 209 rationally feasible probes by checking two distinct feasible
 points, including five requiring coupled directions. All 51 contradictions and
 209 earlier feasibility witnesses remain unchanged.
+
+## Checked fixed coordinates
+
+The [fixed-coordinate reports](fixed/README.md) add two-sided motion-cone
+contradiction proofs for 281 coordinate occurrences in the 209 feasible probes.
+The existing distinct point pairs show 425 moving coordinates; another 1,934
+coordinate questions remain undecided by this pass. All 209 systems retain their
+underdetermined status. Focused tests also certify whole-system uniqueness for
+mixed inequalities and equalities. No production status or grid claim is added.

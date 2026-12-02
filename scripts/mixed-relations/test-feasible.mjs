@@ -90,7 +90,7 @@ assert(
     proof,
   ),
 );
-// Greedy coordinate retention can miss a feasible point. Null means undecided.
+// Greedy coordinate retention misses this point; a nullspace shift repairs it.
 const missed = {
   variables: ["origin", "a", "b", "c"].map((id) => ({ id, size: 0 })),
   anchors: [{ id: "pin", variable: "origin", position: 0 }],
@@ -114,9 +114,56 @@ const midpoint = [
   },
 ];
 const missedGraph = normalizeRelations(missed);
-assert.equal(feasibleWitness(missed, missedGraph, midpoint), null);
+assert(
+  checkFeasibleWitness(
+    missedGraph,
+    midpoint,
+    feasibleWitness(missed, missedGraph, midpoint),
+  ),
+);
 assert(
   checkFeasibleWitness(missedGraph, midpoint, [
+    ["0", "1"],
+    ["10", "1"],
+    ["5", "1"],
+    ["0", "1"],
+  ]),
+);
+// Two independent triples need two directions. A single-line search must
+// remain undecided, even though the literal joint witness below is feasible.
+const coupled = {
+  variables: ["origin", "a", "b", "c", "d", "e", "f"].map((id) => ({
+    id,
+    size: 0,
+  })),
+  anchors: missed.anchors,
+  relations: ["a", "b", "c", "d", "e", "f"].map((to) => ({
+    id: to,
+    from: "origin",
+    to,
+    kind: "minimum",
+    gap: to === "a" || to === "d" ? 10 / 64 : 0,
+  })),
+};
+const twoRows = [
+  ...midpoint,
+  {
+    kind: "linear",
+    terms: [
+      { variable: "d", coefficient: 1 },
+      { variable: "e", coefficient: -2 },
+      { variable: "f", coefficient: 1 },
+    ],
+    constant: 0,
+  },
+];
+const coupledGraph = normalizeRelations(coupled);
+assert.equal(feasibleWitness(coupled, coupledGraph, twoRows), null);
+assert(
+  checkFeasibleWitness(coupledGraph, twoRows, [
+    ["0", "1"],
+    ["10", "1"],
+    ["5", "1"],
     ["0", "1"],
     ["10", "1"],
     ["5", "1"],

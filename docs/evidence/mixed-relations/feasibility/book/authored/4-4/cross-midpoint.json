@@ -1,0 +1,45 @@
+{
+  "id": "book/authored/4-4",
+  "axis": "cross",
+  "probe": "midpoint",
+  "conclusion": "feasible-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "budget", "coefficient": 1 },
+        { "variable": "copies", "coefficient": -2 },
+        { "variable": "collect", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": [
+    "$cross-origin",
+    "budget",
+    "copies",
+    "collect",
+    "outcome",
+    "dispatch",
+    "first",
+    "failed",
+    "later",
+    "stop",
+    "fresh",
+    "retry"
+  ],
+  "values": [
+    ["0", "1"],
+    ["1536", "1"],
+    ["14464", "1"],
+    ["27392", "1"],
+    ["39552", "1"],
+    ["1536", "1"],
+    ["1536", "1"],
+    ["9984", "1"],
+    ["18432", "1"],
+    ["14464", "1"],
+    ["1536", "1"],
+    ["1536", "1"]
+  ]
+}

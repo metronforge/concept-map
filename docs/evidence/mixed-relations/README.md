@@ -202,9 +202,9 @@ vectors do not provide that solver.
 
 ## Constructive feasibility witnesses
 
-A separate diagnostic now proves rational feasibility for 77 of the original
-217 undecided probes. Together with the 43 checked contradictions, this leaves
-140 of 260 probes undecided. The original catalogue and contradiction reports
+The initial construction pass proved rational feasibility for 77 of the original
+217 undecided probes. Together with the 43 checked contradictions, that left
+140 of 260 probes undecided before the direction search described below. The original catalogue and contradiction reports
 are unchanged; their counts describe the earlier passes.
 
 | Profile               | Checked feasible | Still undecided |
@@ -255,7 +255,53 @@ diff -r docs/evidence/mixed-relations/feasibility /tmp/mixed-feasibility-replay
 
 The checker tests reject altered minimum gaps, source equalities, pins, probe
 constants, missing coordinates, unknown variables and invalid rational values.
-The remaining 140 probes still need reduced inequality analysis and general
+At the end of that pass, 140 probes still needed reduced inequality analysis and general
 exact feasibility, with independent contradiction and status certificates.
 This pass changes no production source, drawings, quality checks or thresholds;
 no runtime improvement is claimed.
+
+## Exact intervals along equality directions
+
+The next construction pass raises checked feasible probes from 77 to 126 and
+reduces undecided probes from 140 to 91. The 43 checked contradictions remain
+unchanged. The earlier catalogue and contradiction reports are byte-identical;
+all 77 earlier feasibility witnesses also retain exactly the same coordinates.
+The feasibility folder adds 49 proofs and updates its summary for this pass.
+
+| Profile               | Checked feasible | Still undecided |
+| --------------------- | ---------------: | --------------: |
+| Book, authored        |               44 |              48 |
+| Book, benchmark hints |               47 |              12 |
+| Examples, dagre       |               20 |              13 |
+| Examples, ELK         |               15 |              18 |
+| Total                 |              126 |              91 |
+
+When the greedy candidate fails an input bound, try each basis direction of the
+original source/probe equality nullspace, starting at both the greedy candidate
+and the original equality particular solution. Temporary coordinate-retention
+rows do not restrict these directions. On each line, substitute the candidate
+plus a rational multiple of the direction into every normalized bound. Each
+bound gives a lower endpoint, an upper endpoint, or a constant condition.
+Intersect those exact intervals and choose the parameter nearest zero when the
+intersection is nonempty. The unchanged independent checker then verifies all
+input inequalities and probe equalities before any witness is accepted.
+
+This fixes the recorded greedy miss: with `a >= 10`, `b >= 0`, `c >= 0` and
+`a - 2b + c = 0`, keeping `a = 10` and `b = 0` forces the invalid `c = -10`.
+A single original nullspace direction from that greedy point still cannot
+satisfy every bound. Starting instead at the original zero particular and
+moving along `(a, b, c) = (2t, t, 0)` reaches a checked point at `t = 5`.
+
+An empty line interval rejects only that line. This search neither combines
+basis directions nor proves infeasibility or uniqueness; the remaining 91
+probes stay undecided. All 126 corpus witnesses still use integer ticks, while
+focused cases exercise fractional coordinates and parameters. Production
+solving, drawings, quality thresholds and public contracts are unchanged.
+
+Reproduce the updated feasibility reports with the commands above; also run
+`node scripts/mixed-relations/test-line-witness.mjs`. Its nine literal cases
+check both slope signs, negative and fractional parameters, tight bounds,
+unbounded intervals, violated constant rows and empty intersections. The
+feasibility regressions check the greedy miss against every original input row
+and retain an undecided result for a feasible pair of independent triples that
+requires movement along multiple basis directions.

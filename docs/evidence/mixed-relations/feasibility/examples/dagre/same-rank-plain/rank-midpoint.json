@@ -1,0 +1,25 @@
+{
+  "id": "examples/dagre/same-rank-plain",
+  "axis": "rank",
+  "probe": "midpoint",
+  "conclusion": "feasible-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "start", "coefficient": 1 },
+        { "variable": "quick", "coefficient": -2 },
+        { "variable": "prepare", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": ["$rank-origin", "start", "quick", "prepare", "finish"],
+  "values": [
+    ["0", "1"],
+    ["1024", "1"],
+    ["7424", "1"],
+    ["13824", "1"],
+    ["17152", "1"]
+  ]
+}

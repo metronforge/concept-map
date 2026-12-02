@@ -1,0 +1,34 @@
+{
+  "id": "examples/dagre/sketch-plain",
+  "axis": "cross",
+  "probe": "equal-spacing",
+  "conclusion": "feasible-over-rationals",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "start", "coefficient": 1 },
+        { "variable": "review", "coefficient": -2 },
+        { "variable": "approve", "coefficient": 1 }
+      ],
+      "constant": 0
+    },
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "review", "coefficient": 1 },
+        { "variable": "approve", "coefficient": -2 },
+        { "variable": "publish", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": ["$cross-origin", "start", "review", "approve", "publish"],
+  "values": [
+    ["0", "1"],
+    ["31968", "1"],
+    ["26016", "1"],
+    ["20064", "1"],
+    ["14112", "1"]
+  ]
+}

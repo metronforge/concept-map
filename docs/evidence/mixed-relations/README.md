@@ -493,3 +493,9 @@ probes now have checked points on the placement grid; the other 51 have checked
 rational contradictions. Earlier rational points and status proofs are unchanged.
 This is a bounded local witness search, with no general integer infeasibility
 claim, production change or grid underdetermination claim.
+
+The [integer-point pair pass](grid-variations/README.md) checks that all 209
+feasible probes have two distinct grid solutions: 173 existing rational pairs
+are integral, and a bounded nearby search supplies 36 new pairs. Search failure
+remains undecided. These system-level proofs do not establish grid motion for
+every coordinate or change production solving.

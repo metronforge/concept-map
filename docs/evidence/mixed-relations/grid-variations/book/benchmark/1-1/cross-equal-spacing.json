@@ -1,0 +1,64 @@
+{
+  "id": "book/benchmark/1-1",
+  "axis": "cross",
+  "probe": "equal-spacing",
+  "conclusion": "two-distinct-integer-tick-solutions",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "call", "coefficient": 1 },
+        { "variable": "await", "coefficient": -2 },
+        { "variable": "request", "coefficient": 1 }
+      ],
+      "constant": 0
+    },
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "await", "coefficient": 1 },
+        { "variable": "request", "coefficient": -2 },
+        { "variable": "reply", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": [
+    "$cross-origin",
+    "call",
+    "await",
+    "request",
+    "reply",
+    "prefix",
+    "work",
+    "response",
+    "input",
+    "browserReply"
+  ],
+  "values": [
+    [
+      ["0", "1"],
+      ["1280", "1"],
+      ["14080", "1"],
+      ["26880", "1"],
+      ["39680", "1"],
+      ["14080", "1"],
+      ["1280", "1"],
+      ["14080", "1"],
+      ["1280", "1"],
+      ["14080", "1"]
+    ],
+    [
+      ["0", "1"],
+      ["1280", "1"],
+      ["14080", "1"],
+      ["26880", "1"],
+      ["39680", "1"],
+      ["14080", "1"],
+      ["1280", "1"],
+      ["14080", "1"],
+      ["1280", "1"],
+      ["14081", "1"]
+    ]
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "book/benchmark/1-3",
+  "axis": "cross",
+  "probe": "equal-spacing",
+  "conclusion": "two-distinct-integer-tick-solutions",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "main", "coefficient": 1 },
+        { "variable": "utility", "coefficient": -2 },
+        { "variable": "globals", "coefficient": 1 }
+      ],
+      "constant": 0
+    },
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "utility", "coefficient": 1 },
+        { "variable": "globals", "coefficient": -2 },
+        { "variable": "dom", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": [
+    "$cross-origin",
+    "main",
+    "utility",
+    "globals",
+    "dom",
+    "navigation",
+    "worlds",
+    "interrupted",
+    "retry",
+    "old",
+    "fresh",
+    "stale"
+  ],
+  "values": [
+    [
+      ["0", "1"],
+      ["1280", "1"],
+      ["12544", "1"],
+      ["23808", "1"],
+      ["35072", "1"],
+      ["1280", "1"],
+      ["12544", "1"],
+      ["1280", "1"],
+      ["12544", "1"],
+      ["1280", "1"],
+      ["12544", "1"],
+      ["1280", "1"]
+    ],
+    [
+      ["0", "1"],
+      ["1280", "1"],
+      ["12544", "1"],
+      ["23808", "1"],
+      ["35072", "1"],
+      ["1280", "1"],
+      ["12544", "1"],
+      ["1280", "1"],
+      ["12544", "1"],
+      ["1280", "1"],
+      ["12544", "1"],
+      ["1281", "1"]
+    ]
+  ]
+}

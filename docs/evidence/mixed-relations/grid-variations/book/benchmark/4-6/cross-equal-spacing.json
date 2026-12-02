@@ -1,0 +1,67 @@
+{
+  "id": "book/benchmark/4-6",
+  "axis": "cross",
+  "probe": "equal-spacing",
+  "conclusion": "two-distinct-integer-tick-solutions",
+  "rows": [
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "test", "coefficient": 1 },
+        { "variable": "setup", "coefficient": -2 },
+        { "variable": "elapsed", "coefficient": 1 }
+      ],
+      "constant": 0
+    },
+    {
+      "kind": "linear",
+      "terms": [
+        { "variable": "setup", "coefficient": 1 },
+        { "variable": "elapsed", "coefficient": -2 },
+        { "variable": "body", "coefficient": 1 }
+      ],
+      "constant": 0
+    }
+  ],
+  "variables": [
+    "$cross-origin",
+    "test",
+    "setup",
+    "elapsed",
+    "body",
+    "fixture",
+    "ownSetup",
+    "after",
+    "teardown",
+    "action",
+    "expired"
+  ],
+  "values": [
+    [
+      ["0", "1"],
+      ["1536", "1"],
+      ["14464", "1"],
+      ["27392", "1"],
+      ["40320", "1"],
+      ["1536", "1"],
+      ["14464", "1"],
+      ["1536", "1"],
+      ["14464", "1"],
+      ["1536", "1"],
+      ["14464", "1"]
+    ],
+    [
+      ["0", "1"],
+      ["1536", "1"],
+      ["14464", "1"],
+      ["27392", "1"],
+      ["40320", "1"],
+      ["1536", "1"],
+      ["14464", "1"],
+      ["1536", "1"],
+      ["14464", "1"],
+      ["1536", "1"],
+      ["14465", "1"]
+    ]
+  ]
+}

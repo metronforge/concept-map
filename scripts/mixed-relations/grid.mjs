@@ -1,4 +1,5 @@
 import { checkFeasibleWitness } from "./check-feasible.mjs";
+import { checkVariationWitness } from "./check-variation.mjs";
 
 // Independent input substitution plus integrality; no search metadata is used.
 export function checkGridWitness(graph, rows, point) {
@@ -58,9 +59,16 @@ function canComplete(constraints, values, ranges) {
 
 // Finite local search only: floor-1 through ceil+1 in integer ticks. Failure
 // proves nothing about grid feasibility elsewhere. Cost can be exponential.
-export function gridWitness(graph, rows, point) {
+// An optional excluded grid point asks for a distinct point in that neighborhood.
+export function gridWitness(graph, rows, point, excluded) {
   if (!checkFeasibleWitness(graph, rows, point)) return null;
-  if (checkGridWitness(graph, rows, point)) return point;
+  if (excluded !== undefined && !checkGridWitness(graph, rows, excluded))
+    return null;
+  const accept = (proof) =>
+    checkGridWitness(graph, rows, proof) &&
+    (excluded === undefined ||
+      checkVariationWitness(graph, rows, [excluded, proof]));
+  if (accept(point)) return point;
   const domains = nearbyDomains(point);
   const constraints = inputConstraints(graph, rows);
   const values = [0n, ...graph.variables.map(() => null)];
@@ -69,7 +77,7 @@ export function gridWitness(graph, rows, point) {
     if (!canComplete(constraints, values, ranges)) return null;
     if (i === values.length) {
       const proof = values.slice(1).map((n) => [String(n), "1"]);
-      return checkGridWitness(graph, rows, proof) ? proof : null;
+      return accept(proof) ? proof : null;
     }
     for (const value of domains[i - 1]) {
       values[i] = value;

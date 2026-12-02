@@ -27,10 +27,12 @@ writing them. The script uses the internal checker; it adds no public API.
 - `book/`: light and dark reports for each of the 23 book source maps, a
   report index and source layer counts. See [book/README.md](book/README.md)
   for the read-only export command and its limits.
+- `ghost/`: local opacity-composited node, edge and lane ghost roles, with
+  floor and ghost-versus-normal checks. See [ghost/README.md](ghost/README.md).
 - `book-input/`: frozen book colours, reduced map inventories and source
   hashes. The catalogue command reads these without needing the site checkout.
 
-There are 82 colour reports and 1,666 measured role/pair rows: 36 local reports
+There are 82 opaque colour reports and 1,666 measured role/pair rows: 36 local reports
 (426 rows) and 46 book reports (1,240 rows). Local light and dark
 reports deliberately show the same colours: the library and these local hosts
 have no dark overrides. The book has separate light and dark colours.
@@ -50,8 +52,10 @@ Numbers are displayed to nine decimals; classification uses unrounded values.
 This is a partial catalogue. It reads local literal custom properties rather
 than executing the browser cascade or fetching the pinned CDN stylesheet.
 It covers the checker's opaque roles and lane text, not every CSS colour or
-painted state. Opacity-based ghosts, tinted current nodes, status/frame colours,
-other surface mixes and APCA reporting remain to be catalogued. The checker
+painted state. The separate ghost inventory adds 36 local reports with 198
+measured mark cases (396 floor/order checks). Book ghosts, tinted current
+nodes, status/frame colours, other surface mixes and APCA reporting remain
+to be catalogued. The checker
 has no APCA metric yet. The book inventory comes from a read-only source
 checkout, not a deployed-site scan. Do not draw cross-catalogue patterns before
 the painted-state inventory is complete. No generator choices are made from

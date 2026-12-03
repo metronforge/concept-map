@@ -62,7 +62,13 @@ function classify(
   if (typeof pure === "string")
     return { status: "undecided", axis, reason: pure };
   const exact = solve(search.options.input, pure);
-  if (exact?.status !== "contradictory")
+  if (!exact)
+    return {
+      status: "undecided",
+      axis,
+      reason: "no checked source grid placement found",
+    };
+  if (exact.status === "feasible")
     return {
       status: "branch",
       axis,

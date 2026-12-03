@@ -251,13 +251,13 @@ facing-edge gap; `align` the spread between the largest and smallest anchor;
 
 Support through `layout()`:
 
-| Hint                                           | Dagre                                                                            | ELK                                                                              |
-| ---------------------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `sameRank`                                     | preferred and required, through the shared solver                                | preferred and required, through the shared solver                                |
-| `side`                                         | unsupported                                                                      | preferred and required                                                           |
-| `free`                                         | preferred and required, through shared routing                                   | preferred and required, through shared routing                                   |
-| `pin`                                          | preferred and required, through the shared solver                                | preferred and required, through the shared solver                                |
-| `relation`, `align`, `between`, `equalSpacing` | not yet: preferred hints are reported as unsupported, required hints are refused | not yet: preferred hints are reported as unsupported, required hints are refused |
+| Hint                                           | Dagre                                             | ELK                                               |
+| ---------------------------------------------- | ------------------------------------------------- | ------------------------------------------------- |
+| `sameRank`                                     | preferred and required, through the shared solver | preferred and required, through the shared solver |
+| `side`                                         | unsupported                                       | preferred and required                            |
+| `free`                                         | preferred and required, through shared routing    | preferred and required, through shared routing    |
+| `pin`                                          | preferred and required, through the shared solver | preferred and required, through the shared solver |
+| `relation`, `align`, `between`, `equalSpacing` | preferred and required, through the shared solver | preferred and required, through the shared solver |
 
 Same-rank alignment loads only when a source map states a `sameRank` hint.
 It follows engine placement, including for custom engines. Boxes move only

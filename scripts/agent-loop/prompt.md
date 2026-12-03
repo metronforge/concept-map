@@ -9,8 +9,12 @@ memory of earlier iterations: everything you know is in the repository and in
    numbers down before you change anything.
 3. Choose the single most useful next change toward the goal. Make it small
    enough to finish and verify in this iteration.
-4. Run `npm run verify`. Do not run browser tests; CI runs them in all three
-   browsers. Run a browser spec only to reproduce a failure CI reported, and
+4. Check the change cheaply: the type check, lint and the unit tests related
+   to the changed files (`npx vitest related <files> --run`), and only the
+   sketch scorers the change can affect. Run the full `npm run verify` when
+   the iteration number is a multiple of three and always before writing
+   DONE; the pre-push hook runs it again. Do not run browser tests; CI runs
+   them in all three browsers. Run a browser spec only to reproduce a failure CI reported, and
    then only that spec. If a required check fails, fix the cause or revert
    your change; never leave the branch red.
 5. Measure again. If the checks pass and the measure is no worse, keep the

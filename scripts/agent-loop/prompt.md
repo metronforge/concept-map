@@ -9,11 +9,10 @@ memory of earlier iterations: everything you know is in the repository and in
    numbers down before you change anything.
 3. Choose the single most useful next change toward the goal. Make it small
    enough to finish and verify in this iteration.
-4. Run `npm run verify`. Run related browser specs in Chromium only; skip
-   browser tests when the change is unrelated to browser behavior. Before
-   writing DONE, run the full Chromium suite. Run Firefox and WebKit locally
-   only for a browser-specific change. If a required check fails, fix the
-   cause or revert your change; never leave the branch red.
+4. Run `npm run verify`. Do not run browser tests; CI runs them in all three
+   browsers. Run a browser spec only to reproduce a failure CI reported, and
+   then only that spec. If a required check fails, fix the cause or revert
+   your change; never leave the branch red.
 5. Measure again. If the checks pass and the measure is no worse, keep the
    change in the working tree and write its commit message (Conventional
    Commits, plain words) to {{STATE}}/COMMIT; the loop script commits it after

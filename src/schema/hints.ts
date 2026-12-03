@@ -7,18 +7,12 @@ const Axis = z.enum(["x", "y"]);
 /** Position k of n parts between two centres; n is kept small and exact. */
 const Fraction = z
   .tuple([z.int().check(z.gte(1)), z.int().check(z.gte(2), z.lte(64))])
-  .check(
-    z.refine(([k, n]) => k < n, {
-      message: "at: expected 0 < k < n",
-    }),
-  );
+  .check(z.refine(([k, n]) => k < n));
 const Axes = z._default(
   z.array(Axis).check(
     z.minLength(1),
     z.maxLength(2),
-    z.refine((axes) => new Set(axes).size === axes.length, {
-      message: "axes: expected distinct axes",
-    }),
+    z.refine((axes) => new Set(axes).size === axes.length),
   ),
   ["x", "y"],
 );

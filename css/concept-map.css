@@ -1,10 +1,10 @@
 :where(.map-ui) {
   --cmap-accent: #285bb5;
   --cmap-accent-low: #e8eef8;
-  --cmap-layer: #526a8a;
-  --cmap-frame: #526a8a;
-  --cmap-success: #526a8a;
-  --cmap-fail: #526a8a;
+  --cmap-layer: #4d5156;
+  --cmap-frame: #4d5156;
+  --cmap-success: #4d5156;
+  --cmap-fail: #4d5156;
   --cmap-bg: #ffffff;
   --cmap-border: #b4b8be;
   --cmap-fg: #202124;

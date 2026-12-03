@@ -13,12 +13,23 @@ const defaults: Theme = {
     border: "#b4b8be",
   },
   accent: "#285bb5",
-  layers: { fallback: "#526a8a" },
+  layers: { fallback: "#4d5156" },
 };
 const clean = (): Theme => ({ ...defaults, layers: {} });
+/** The default before 4 Dec 2026, indistinct from the accent for tritanopia. */
+const former: Theme = { ...defaults, layers: { fallback: "#526a8a" } };
 
-test("today's defaults have exactly the approved layer/accent hard defect", () => {
+test("the default layer colour is distinct from the accent for every vision", () => {
   const report = checkColors(defaults);
+  expect(report.defects).toEqual([]);
+  const distances = report.metrics.pairs[0].distances;
+  expect(Object.keys(distances)).toHaveLength(4);
+  // Above the advice threshold (0.06), not only the hard one (0.04).
+  for (const d of Object.values(distances)) expect(d).toBeGreaterThan(0.06);
+});
+
+test("the former default layer colour had the tritanopia defect", () => {
+  const report = checkColors(former);
   expect(report.defects).toHaveLength(1);
   expect(report.defects[0]).toMatchObject({
     kind: "indistinct",
@@ -26,12 +37,6 @@ test("today's defaults have exactly the approved layer/accent hard defect", () =
     path: "layers.fallback",
     values: { other: "accent", vision: "tritanopia" },
   });
-  expect(report.defects[0].values.distance).toBeCloseTo(
-    0.036455690156507334,
-    12,
-  );
-  expect(report.metrics.pairs[0].distances.normal).toBeGreaterThan(0.04);
-  expect(Object.keys(report.metrics.pairs[0].distances)).toHaveLength(4);
 });
 
 test("text and meaningful lines are checked against both backgrounds", () => {
@@ -152,11 +157,11 @@ test("validates every role including decorative borders and optional ghosts", ()
 
 test("strict throws hard defects and preserves the complete report", () => {
   try {
-    checkColors(defaults, { strict: true });
+    checkColors(former, { strict: true });
     expect.fail("expected a hard colour defect");
   } catch (error) {
     expect(error).toBeInstanceOf(ColorError);
-    expect((error as ColorError).report).toEqual(checkColors(defaults));
+    expect((error as ColorError).report).toEqual(checkColors(former));
   }
   expect(() =>
     checkColors(

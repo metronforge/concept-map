@@ -7,7 +7,7 @@ Import `@metronforge/concept-map/css`. Set these properties on the figure or a h
 - `--cmap-frame` — frame outline colour.
 - `--cmap-success` — successful code-line colour.
 - `--cmap-fail` — failure state, token and error code/log colour (not a layer).
-- `--cmap-layer` — fallback layer colour (`#526a8a`).
+- `--cmap-layer` — fallback layer colour (`#4d5156`, a neutral grey that suits any host and stays distinct from the accent for every colour-vision deficiency).
 - `--cmap-bg` — host colour.
 - `--cmap-border` — host colour.
 - `--cmap-fg` — host colour.

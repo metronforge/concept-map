@@ -105,11 +105,10 @@ export function placeRelations(
   const required = accepted.filter((h) => h.strength === "required");
   const preferred = hints
     .filter((h) => h.strength === "preferred")
-    .map((h): UnsupportedHint => ({
-      ...h,
-      reason: "unsupported",
-      conflicts: [],
-    }));
+    .map((h): UnsupportedHint => {
+      const rejected = unsupported.find((r) => r.path === h.path);
+      return rejected ?? { ...h, reason: "unsupported", conflicts: [] };
+    });
   const fallback = route(selectRelations(input, required).boxes);
   if (!fallback.conflicts.length)
     return mergeDropped(outcome, fallback.result, preferred);

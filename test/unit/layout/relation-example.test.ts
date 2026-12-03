@@ -44,3 +44,35 @@ test("preferred relations whose arrows cannot be routed are dropped, not fatal",
     expect(verdicts.find((c) => c.path === path)?.holds).toBe(true);
   for (const hint of dropped) expect(hint.reason).toBe("unsupported");
 });
+
+test("routing fallback preserves checked contradiction reasons and paths", async () => {
+  const raw = JSON.parse(readFileSync("examples/relations/map.json", "utf8"));
+  raw.edges.order.label = "order";
+  raw.layout.hints.push({
+    kind: "relation",
+    node: "receipt",
+    side: "left",
+    of: "cashier",
+    gap: 48,
+    strength: "preferred",
+  });
+  const labelled = SourceMapSchema.parse(raw);
+  const dropped: import("../../../src/layout/types").UnsupportedHint[] = [];
+  const resolved = await layout(labelled, dagreEngine, {
+    onUnsupportedHints: (hints) => dropped.push(...hints),
+  });
+  expect(dropped.map((h) => [h.path, h.reason])).toEqual([
+    ["layout.hints[2]", "unsupported"],
+    ["layout.hints[3]", "unsupported"],
+    ["layout.hints[4]", "unsupported"],
+    ["layout.hints[5]", "contradiction"],
+  ]);
+  expect(dropped[3].conflicts).toEqual(
+    expect.arrayContaining(["layout.hints[1]", "layout.hints[5]"]),
+  );
+  expect(
+    check(labelled, resolved)
+      .constraints.filter((c) => c.strength === "required")
+      .every((c) => c.holds === true),
+  ).toBe(true);
+});

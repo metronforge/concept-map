@@ -21,7 +21,11 @@ export interface StatedInput {
     path: string;
   }[];
   /** Accepted same-rank groups: leading edges stay equal on the rank axis. */
-  sameRank: readonly { nodes: readonly string[]; path: string }[];
+  sameRank: readonly {
+    nodes: readonly string[];
+    path: string;
+    strength: "required" | "preferred";
+  }[];
   rankGap: number;
   crossGap: number;
   maxRows?: number;

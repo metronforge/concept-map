@@ -419,6 +419,7 @@ export class UnsupportedConstraintsError extends LayoutError<"unsupported-constr
 // @public
 export type UnsupportedHint = StatedHint & {
     reason?: "unsupported" | "contradiction" | "undecided";
+    message?: string;
     conflicts?: readonly string[];
 };
 

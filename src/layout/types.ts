@@ -46,6 +46,8 @@ export type StatedHint = NonNullable<SourceMap["layout"]>["hints"][number] & {
 /** A preferred hint that was not applied, with its diagnostic reason. */
 export type UnsupportedHint = StatedHint & {
   reason?: "unsupported" | "contradiction" | "undecided";
+  /** Explains a later pass that undid an accepted preference. */
+  message?: string;
   /** For a contradiction: source paths or arrow ids in checked cycle order. */
   conflicts?: readonly string[];
 };

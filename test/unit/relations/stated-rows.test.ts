@@ -191,7 +191,19 @@ test("every row names its hint, axis and authored origin", () => {
     gapOf,
   );
   expect(rows.map((r) => r.origin)).toEqual([
-    { path: "layout.hints[0]", axis: "x", role: "between", origin: "authored" },
-    { path: "layout.hints[0]", axis: "y", role: "between", origin: "authored" },
+    {
+      path: "layout.hints[0]",
+      axis: "x",
+      role: "between",
+      origin: "authored",
+      strength: "required",
+    },
+    {
+      path: "layout.hints[0]",
+      axis: "y",
+      role: "between",
+      origin: "authored",
+      strength: "required",
+    },
   ]);
 });

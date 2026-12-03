@@ -1,11 +1,11 @@
 import type { StatedRelation } from "../problem.js";
 import type { DifferenceRelation } from "./types.js";
 import type { LinearRelation } from "./linear.js";
-
 export type Axis = "x" | "y";
 /** Where a row came from, so a certificate can name source hints. */
 export interface RowOrigin {
   path: string;
+  strength: "required" | "preferred";
   axis: Axis;
   role:
     | "relation"
@@ -177,6 +177,7 @@ export function statedRows(
   const add: Add = (axis, role, item) => {
     const origin: RowOrigin = {
       path: hint.path,
+      strength: hint.strength,
       axis,
       role,
       origin: "authored",

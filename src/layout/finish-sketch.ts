@@ -1,5 +1,9 @@
 import type { ResolvedMap, SourceMap } from "../schema.js";
 import type { LayoutProblem } from "./problem.js";
+import { checkHints } from "./stages/hints.js";
+import { statedHints } from "./hints.js";
+import { isStatedRelation } from "./problem.js";
+import type { UnsupportedHint } from "./types.js";
 import type { LayoutResult } from "./types.js";
 import type { Measurer } from "./ports.js";
 import { selectSketch } from "./select-sketch.js";
@@ -20,6 +24,7 @@ export function finishSketch(
   existing: ResolvedMap,
   measurer: Measurer,
   widthEm?: number,
+  rejected: readonly UnsupportedHint[] = [],
 ) {
   const diagnostics = sketchConflicts(start.problem);
   const selected = selectSketch(
@@ -35,5 +40,45 @@ export function finishSketch(
     },
   );
   sketchChoices.set(selected.resolved, selected.choice);
-  return { resolved: selected.resolved, hints: diagnostics.hints };
+  return {
+    resolved: selected.resolved,
+    hints: [
+      ...diagnostics.hints,
+      ...undonePreferences(source, existing, selected.resolved, rejected),
+    ],
+  };
+}
+
+/** Judge the returned geometry without replacing earlier solver rejections. */
+function undonePreferences(
+  source: SourceMap,
+  before: ResolvedMap,
+  after: ResolvedMap,
+  rejected: readonly UnsupportedHint[],
+): UnsupportedHint[] {
+  const accepted = new Set(
+    checkHints(source, before).flatMap((hint) =>
+      hint.holds === true && "path" in hint ? [hint.path] : [],
+    ),
+  );
+  for (const hint of rejected) accepted.delete(hint.path);
+  const lost = new Set(
+    checkHints(source, after).flatMap((hint) =>
+      hint.holds === false && "path" in hint ? [hint.path] : [],
+    ),
+  );
+  return statedHints(source).flatMap((hint): UnsupportedHint[] =>
+    hint.strength === "preferred" &&
+    (hint.kind === "sameRank" || isStatedRelation(hint)) &&
+    accepted.has(hint.path) &&
+    lost.has(hint.path)
+      ? [
+          {
+            ...hint,
+            reason: "unsupported",
+            message: `${hint.path}: undone by sketch selection`,
+          },
+        ]
+      : [],
+  );
 }

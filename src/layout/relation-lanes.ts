@@ -1,3 +1,4 @@
+import { fitEmptyLanes } from "./empty-lane-boundaries.js";
 import type { LayoutProblem } from "./problem.js";
 import type { LayoutResult } from "./types.js";
 import type { StatedInput } from "./relations/stated-solve.js";
@@ -106,5 +107,6 @@ export function grownLanes(
     next[lane.id] = box;
   }
   trimPadding(next, lanes, boxes, along);
+  fitEmptyLanes(next, lanes, boxes, along);
   return next;
 }

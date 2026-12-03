@@ -353,7 +353,13 @@ reserved 20 units on each side of the boundary. When that padding prevents
 placement, layout drops the padded margin while retaining member non-overlap.
 If the fitted lane padding then overlaps, the shared boundary is halfway
 between the trailing member of the earlier lane and the leading member of
-the next lane. Padding on the outside edges remains as drawn by the engine.
+the next lane. Interior empty lanes form a centred block in that free space,
+with each lane exactly 32 units wide along the rank axis. Neighbouring member
+lanes trim their padding to leave that block clear. Exterior empty lanes keep
+their engine positions and extents (at least 32 units) unless a moved member
+lane requires them to move outwards. Nodes without a lane are not moved by
+boundary fitting. Padding on the outside member edges remains as drawn by the
+engine.
 A conflict involving only these preferences and otherwise feasible required
 rows is a branch conflict, not a source contradiction.
 When its checked proof uses no engine rows, a dropped preference still reports
@@ -406,7 +412,8 @@ the public types `SameRankContradictionData` and `SameRankRoutingData`.
 says which statement layout makes: `contradiction` carries a certificate,
 checked independently, whose rows name hint paths, pins, same-rank groups and
 lanes with exact weights, and proves that no exact placement on the 1/64 grid
-exists; `branch` means only the engine's drawing order stood in the way;
+exists; `branch` means the source-only model has a checked grid point, but
+no placement was found from the engine's choices;
 `undecided` means no grid placement was found, which proves nothing about the
 map; `routing` means the boxes were placed but arrows could not be routed.
 Its `data` has the public type `StatedRelationsData`.

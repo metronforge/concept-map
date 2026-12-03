@@ -8,6 +8,7 @@ import { placeAnnotations } from "./stages/placement.js";
 import { newRoutingDefects } from "./routing-defects.js";
 import { atWidth } from "./width.js";
 import { refine } from "./stages/refine.js";
+import { checkHints } from "./stages/hints.js";
 
 export interface RouteRefinement {
   measurer: Measurer;
@@ -45,7 +46,11 @@ export function createRouteInspector(
   const refinedBefore = refinement ? refine(before, measuredAt(before)) : null;
   return (candidate) => {
     const after = resolve(candidate);
-    const rawConflicts = compare(before, after);
+    const rawConflicts = [
+      ...new Set(
+        compare(before, after).concat(requiredSideConflicts(source, after)),
+      ),
+    ];
     if (!refinedBefore) return rawConflicts;
     const refinedAfter = refine(after, measuredAt(after));
     return [
@@ -77,4 +82,23 @@ export function routingConflictEdges(
       ),
     ),
   ];
+}
+
+/** Required endpoint contracts are absolute, even if the engine missed one. */
+function requiredSideConflicts(
+  source: SourceMap,
+  resolved: ResolvedMap,
+): string[] {
+  const hints = source.layout?.hints.filter(
+    (hint) => hint.kind === "side" && hint.strength === "required",
+  );
+  if (!hints?.length) return [];
+  return checkHints({ ...source, layout: { hints } }, resolved).flatMap(
+    (verdict) =>
+      verdict.kind === "side" &&
+      verdict.strength === "required" &&
+      !verdict.holds
+        ? [verdict.edge]
+        : [],
+  );
 }

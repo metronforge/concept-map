@@ -20,7 +20,12 @@ export function rerouteMovedEdges(
 ): LayoutResult {
   const shifts = boxShifts(original.nodes, nodes);
   if ([...shifts.values()].every(([x, y]) => x === 0 && y === 0))
-    return original;
+    return Object.entries(nodes).every(
+      ([id, box]) =>
+        box[2] === original.nodes[id][2] && box[3] === original.nodes[id][3],
+    )
+      ? original
+      : routeSelfEdges(graph, { ...original, nodes });
   const sides = new Set(
     constraints.filter((c) => c.kind === "side").map((c) => c.edge),
   );

@@ -338,6 +338,19 @@ certificate) or `undecided`. Arrows of moved boxes are rerouted as for
 same-rank alignment. There is no promise that the placement is the most
 compact one; it is a checked placement close to the engine drawing.
 
+For automatic maps with stated relations, engine-produced node boxes are
+normalized before relation placement. Positions round to the nearest 1/64
+unit, with half-tick ties toward positive infinity (including negative
+coordinates); widths and heights round up to the grid. The exact solver and
+returned boxes use these same values, including boxes no relation moves.
+Normalization changes a position by at most 1/128 unit and grows each size
+by less than 1/64 unit; text still fits. Solving relations can move positions
+further. Final drawing coordinates may share a translation to fit the view
+box. Required pin centres remain exact and prevent that translation: if a
+pin implies an off-grid leading edge with the normalized size, layout returns
+a typed `undecided` refusal. Authored resolved maps and automatic maps without
+stated relations keep their existing geometry contract.
+
 Preferred relation and same-rank rows are conditional placement choices.
 They stay in the engine placement model but are excluded from the source
 model used to classify and independently check contradiction certificates.

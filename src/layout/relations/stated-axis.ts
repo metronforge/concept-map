@@ -109,6 +109,40 @@ function freeNextSubject(search: AxisSearch): boolean {
   return true;
 }
 
+// Offsets in ticks tried when holding a released box near its engine place.
+const OFFSETS = [0].concat(
+  ...Array.from({ length: 17 }, (_, k) => [2 ** k, -(2 ** k)]),
+);
+
+/** Hold each released box at the nearest tried offset from its engine
+ * coordinate that keeps the axis feasible, so moved boxes stay close to the
+ * engine drawing and the result does not depend on the solver's choice. */
+function settle(search: AxisSearch): Map<string, number> | null {
+  const { input, released } = search.options;
+  const offsets = new Map<string, number>();
+  const order = [...released].sort(
+    (a, b) => search.subjects.indexOf(b) - search.subjects.indexOf(a),
+  );
+  let last: { model: AxisModel; result: MixedResult } | null = null;
+  for (const id of order)
+    for (const d of OFFSETS) {
+      offsets.set(id, d);
+      const model = axisModel({ ...search.options, offsets });
+      const result = typeof model === "string" ? null : solve(input, model);
+      if (
+        result &&
+        result.status !== "contradictory" &&
+        typeof model !== "string"
+      ) {
+        last = { model, result };
+        break;
+      }
+      offsets.delete(id);
+    }
+  if (!last || last.result.status === "contradictory") return null;
+  return positions(last.model, last.result, released);
+}
+
 /** Release engine rows a certificate names until the axis is feasible. */
 export function solveAxis(search: AxisSearch): AxisOutcome {
   const { axis, input } = search.options;
@@ -128,7 +162,8 @@ export function solveAxis(search: AxisSearch): AxisOutcome {
     if (result.status !== "contradictory")
       return {
         status: "placed",
-        positions: positions(model, result, search.options.released),
+        positions:
+          settle(search) ?? positions(model, result, search.options.released),
       };
     if (!relax(search, model, result)) return classify(search, model, result);
   }

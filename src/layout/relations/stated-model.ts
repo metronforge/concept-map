@@ -82,12 +82,14 @@ function addEngineAnchors(parts: Parts, o: ModelOptions): void {
   const i = axisIndex(o.axis);
   const pinned = new Set(o.input.pins.map((p) => p.node));
   for (const id of Object.keys(o.boxes)) {
-    if (o.released.has(id) || pinned.has(id)) continue;
-    const anchor = `engine:${id}`;
+    const offset = o.offsets?.get(id);
+    if (pinned.has(id) || (o.released.has(id) && offset === undefined))
+      continue;
+    const anchor = `${offset === undefined ? "engine" : "settle"}:${id}`;
     parts.anchors.push({
       id: anchor,
       variable: id,
-      position: toGrid(o.boxes[id][i]),
+      position: toGrid(o.boxes[id][i]) + (offset ?? 0) / 64,
     });
     parts.relationOrigins.set(anchor, {
       path: `nodes.${id}`,

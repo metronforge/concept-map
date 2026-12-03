@@ -23,6 +23,8 @@ export interface ModelOptions {
   deferred: ReadonlySet<string>;
   /** False drops every engine-derived row. */
   engine: boolean;
+  /** Released nodes held at their engine coordinate plus these ticks. */
+  offsets?: ReadonlyMap<string, number>;
 }
 export type Parts = AxisModel & { anchors: RelationSystem["anchors"] };
 

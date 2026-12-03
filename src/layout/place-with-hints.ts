@@ -28,7 +28,14 @@ export async function placeWithHints(
     map,
     {
       ...problem,
-      constraints: problem.constraints.filter((c) => !isStatedRelation(c)),
+      // Conditional rank groups belong to the same source-ordered selection as
+      // stated relations; selecting them here can discard a later preference
+      // before the required geometry has released an earlier one.
+      constraints: problem.constraints.filter(
+        (c) =>
+          !isStatedRelation(c) &&
+          !(c.kind === "sameRank" && c.strength === "preferred"),
+      ),
     },
     placer,
     measurer,

@@ -13,8 +13,10 @@ const resolved = await layout(source, dagreEngine);
 Alternatively import `elkEngine` from
 `@metronforge/concept-map/layout/elk` and pass it as the second argument.
 The optional peers are `@dagrejs/dagre@^3.1.3` and `elkjs@^0.12.1`.
-There is no default engine. Engine selection and visual comparison remain
-task 0.2.0 item 4.
+`layout()` requires an explicit engine; dagre is the recommended starting
+choice. The custom element also requires a choice for source maps: set
+`layout="dagre"` or `layout="elk"`, or supply an `element.layout` callback.
+See [integration](INTEGRATION.md).
 
 ## Validation boundary
 
@@ -326,9 +328,11 @@ one more stage on demand, after the engine and the other hint stages. It
 works per axis on exact rows in 1/64 ticks: the hints, required pins,
 accepted same-rank groups and lane order are fixed; the engine's coordinates
 and the order of boxes that overlap across an axis are kept only as far as
-they allow. Each box a hint must move is freed and then held at the nearest
-feasible offset from where the engine put it, so a relation moves as few
-boxes as it can and the result does not depend on an arbitrary solution.
+they allow. The heuristic releases engine anchors named by conflicts,
+prioritizing the boxes the hints position. It then tries a bounded sequence
+of offsets around each released box’s engine position, keeping the first
+checked feasible choice. This is not a globally nearest placement and does
+not minimize the number of moved boxes or the drawing’s area.
 
 Required relations are placed first and must all hold; preferred relations
 follow in source order and are each accepted whole, on every axis they name,
@@ -336,7 +340,18 @@ or dropped. A dropped relation reaches `onUnsupportedHints` with `reason`
 `contradiction` (with `conflicts` naming the source paths in a checked
 certificate) or `undecided`. Arrows of moved boxes are rerouted as for
 same-rank alignment. There is no promise that the placement is the most
-compact one; it is a checked placement close to the engine drawing.
+compact one; settling only tries to keep it close to the engine drawing.
+A checked candidate proves feasibility in the placement model; anchoring a
+compact candidate does not prove uniqueness. Mathematically determined
+coordinates need coincident finite lower and upper bounds, as described in
+[the relation explanation decision](adr/0027-two-sided-relation-bounds.md).
+
+The shared stage supports the four stated hint kinds with either built-in
+engine, alongside required pins, same-rank groups and lanes. Custom engines
+use the same shared stage and gap policy after satisfying the graph port
+contract above. It is not a general integer solver: axis order, conditional
+separations, bounded row elimination and nearby grid search limit which
+placements it can find. A refusal can occur even when a placement exists.
 
 Rerouting after relation placement retains required side hints, free arrows
 and exact pins. Before selecting a route, an independent check verifies
@@ -416,10 +431,20 @@ from this proof model, so changing those choices cannot invalidate a source proo
 The certificate is a statement about the exact grid model, not about
 `check()`. A midpoint between two boxes an odd number of grid steps apart
 has no exact grid placement, yet a drawing with the midpoint half a step off
-passes `check()`, whose tolerance is 1/128 unit. Layout reports such cases as
-undecided, never as contradictions.
+passes the midpoint verdict in `check()`, whose tolerance is 1/128 unit.
+The midpoint alone can return `undecided` when no grid point is found. An
+additional exact alignment to a pinned box can instead yield a checked
+`contradiction`, even though both tolerant drawing verdicts pass. Neither
+outcome is a verdict about the drawing. Certificates depend on the recorded
+measurements and exact source model; changed measurements require a new check.
 
 ### Layout errors and constraint reports
+
+`check(source, resolved)` verifies the specified geometric contract and
+reports contacts, crossings and reading facts. It does not compare all semantic content
+between the two maps or replace schema and reference validation. A successful
+`layout()` is not proof of visual quality; inspect the drawing with real fonts
+and use the report to identify remaining defects.
 
 `check(source, resolved)` returns `constraints` verdicts with `kind`,
 `strength`, `holds` and `message`. Geometric verdicts use boolean `holds`;

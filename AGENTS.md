@@ -122,8 +122,9 @@ player, the examples) is accepted on pictures, not only on numbers.
   and do not keep a pull request in draft for them. Never commit screenshots,
   and do not add tests whose only job is to take them; the browser checks above
   are the proof.
-- A check that passes in one browser and fails in another is a failure. Do
-  not open a pull request until CI is green in all three.
+- A check that passes in one browser and fails in another is a failure. CI
+  runs on pull requests, so open the pull request as a draft to run it; mark
+  it ready for review only when CI is green in all three browsers.
 - Do not relax a visual check or regenerate a snapshot to make a change
   pass; explain the difference in the description instead.
 

@@ -16,5 +16,5 @@ output/
 # Agent loop state (scripts/agent-loop)
 .loop/
 
-# Archived colour research inputs
-.cache/colour/
+# Reproducible research output (includes archived colour inputs in .cache/colour/)
+.cache/

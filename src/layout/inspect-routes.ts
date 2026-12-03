@@ -48,7 +48,7 @@ export function createRouteInspector(
     const after = resolve(candidate);
     const rawConflicts = [
       ...new Set(
-        compare(before, after).concat(requiredSideConflicts(source, after)),
+        compare(before, after).concat(requiredGeometryConflicts(source, after)),
       ),
     ];
     if (!refinedBefore) return rawConflicts;
@@ -84,21 +84,22 @@ export function routingConflictEdges(
   ];
 }
 
-/** Required endpoint contracts are absolute, even if the engine missed one. */
-function requiredSideConflicts(
+/** Required sides and pins are absolute, even if the engine missed one. */
+function requiredGeometryConflicts(
   source: SourceMap,
   resolved: ResolvedMap,
 ): string[] {
   const hints = source.layout?.hints.filter(
-    (hint) => hint.kind === "side" && hint.strength === "required",
+    (hint) =>
+      (hint.kind === "side" || hint.kind === "pin") &&
+      hint.strength === "required",
   );
   if (!hints?.length) return [];
   return checkHints({ ...source, layout: { hints } }, resolved).flatMap(
-    (verdict) =>
-      verdict.kind === "side" &&
-      verdict.strength === "required" &&
-      !verdict.holds
-        ? [verdict.edge]
-        : [],
+    (verdict) => {
+      if (verdict.holds !== false) return [];
+      if (verdict.kind === "side") return [verdict.edge];
+      return verdict.kind === "pin" ? [`node:${verdict.node}`] : [];
+    },
   );
 }

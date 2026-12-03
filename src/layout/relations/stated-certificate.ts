@@ -89,7 +89,7 @@ export function checkStatedCertificate(
       model.relationOrigins.get(row.id) ??
       model.rowOrigins[model.rowIds.indexOf(row.id)];
     const named =
-      origin?.path === row.path &&
+      `${origin?.path}/${origin?.strength}` === `${row.path}/${row.strength}` &&
       `${origin.role}/${origin.origin}/${origin.axis}` ===
         `${row.role}/${row.origin}/${row.axis}`;
     const k =

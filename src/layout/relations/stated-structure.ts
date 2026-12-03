@@ -7,7 +7,13 @@ const structural = (
   o: ModelOptions,
   path: string,
   role: RowOrigin["role"],
-): RowOrigin => ({ path, axis: o.axis, role, origin: "structural" });
+): RowOrigin => ({
+  path,
+  axis: o.axis,
+  role,
+  origin: "structural",
+  strength: "required",
+});
 
 /** Same-rank groups keep equal leading edges on the rank axis. */
 function addSameRank(parts: Parts, o: ModelOptions): void {
@@ -22,7 +28,13 @@ function addSameRank(parts: Parts, o: ModelOptions): void {
           kind: "equal",
           gap: 0,
         },
-        structural(o, group.path, "same-rank"),
+        {
+          path: group.path,
+          axis: o.axis,
+          role: "same-rank",
+          origin: "authored",
+          strength: group.strength,
+        },
       ),
     );
 }

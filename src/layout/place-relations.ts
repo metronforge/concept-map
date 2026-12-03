@@ -1,5 +1,5 @@
 import type { SourceMap } from "../schema.js";
-import type { LayoutProblem, StatedRelation } from "./problem.js";
+import type { LayoutProblem } from "./problem.js";
 import { isStatedRelation } from "./problem.js";
 import type { Measurer } from "./ports.js";
 import type { PlacementOutcome } from "./outcomes.js";
@@ -8,20 +8,14 @@ import type { RouteRefinement } from "./inspect-routes.js";
 import { createRouteInspector } from "./inspect-routes.js";
 import { problemGraph } from "./build-problem.js";
 import { routeAligned } from "./same-rank.js";
-import { placeStated } from "./relations/stated-solve.js";
 import { lanesOf, grownLanes } from "./relation-lanes.js";
-import type { StatedInput, StatedOutcome } from "./relations/stated-solve.js";
+import type { RelationHint } from "./relation-selection.js";
+import { selectRelations } from "./relation-selection.js";
+import type { StatedInput } from "./relations/stated-solve.js";
 import { StatedRelationsError } from "./stated-errors.js";
 
 type Box = [number, number, number, number];
 type Placed = Extract<PlacementOutcome, { kind: "placed" }>;
-
-const describe = (outcome: Exclude<StatedOutcome, { status: "placed" }>) =>
-  outcome.status === "contradiction"
-    ? `Stated relations contradict each other on ${outcome.certificate.axis}: ${outcome.paths.join(", ")}`
-    : outcome.status === "branch"
-      ? `Stated relations conflict with the engine's order on ${outcome.axis}: ${outcome.paths.join(", ")}`
-      : `Stated relations were not placed on ${outcome.axis}: ${outcome.reason}`;
 
 function statedInput(
   source: SourceMap,
@@ -29,7 +23,6 @@ function statedInput(
   outcome: Placed,
 ): StatedInput {
   const direction = source.direction ?? "down";
-  const dropped = new Set((outcome.dropped ?? []).map((h) => h.path));
   return {
     boxes: outcome.result.nodes as Record<string, Box>,
     direction,
@@ -39,48 +32,10 @@ function statedInput(
         ? [{ node: c.node, at: c.position, path: c.path ?? "pin" }]
         : [],
     ),
-    sameRank: problem.constraints.flatMap((c) =>
-      c.kind === "sameRank" && c.path !== undefined && !dropped.has(c.path)
-        ? [{ nodes: c.nodes, path: c.path }]
-        : [],
-    ),
+    sameRank: [],
     rankGap: 64,
     crossGap: 32,
   };
-}
-
-/** Required relations first; preferred ones follow source order, each
- * accepted whole or dropped with its reason. */
-function selectRelations(input: StatedInput, hints: StatedRelation[]) {
-  const accepted = hints.filter((h) => h.strength === "required");
-  let placed = placeStated(input, accepted);
-  if (placed.status !== "placed")
-    throw new StatedRelationsError({
-      status: placed.status,
-      paths: "paths" in placed ? placed.paths : [],
-      certificate:
-        placed.status === "contradiction" ? placed.certificate : undefined,
-      message: describe(placed),
-    });
-  const unsupported: UnsupportedHint[] = [];
-  for (const hint of hints) {
-    if (hint.strength !== "preferred") continue;
-    const candidate = placeStated(input, [...accepted, hint]);
-    if (candidate.status === "placed") {
-      accepted.push(hint);
-      placed = candidate;
-    } else
-      unsupported.push({
-        ...hint,
-        reason:
-          candidate.status === "contradiction" ? "contradiction" : "undecided",
-        conflicts: candidate.status === "undecided" ? [] : candidate.paths,
-      });
-  }
-  const boxes: Record<string, Box> = Object.fromEntries(
-    Object.entries(placed.boxes).map(([id, b]) => [id, [...b] as Box]),
-  );
-  return { accepted, unsupported, boxes };
 }
 
 type Route = (boxes: Record<string, Box>) => {
@@ -132,10 +87,15 @@ export function placeRelations(
   measurer: Measurer,
   refinement?: RouteRefinement,
 ): Placed {
-  const hints = problem.constraints.filter(
-    (c): c is StatedRelation =>
-      isStatedRelation(c) && c.origin === "stated" && c.path !== undefined,
-  );
+  const dropped = new Set((outcome.dropped ?? []).map((h) => h.path));
+  const hints = problem.constraints.flatMap<RelationHint>((c) => {
+    if (c.origin !== "stated" || c.path === undefined) return [];
+    if (c.kind === "sameRank" && !dropped.has(c.path))
+      return [{ ...c, nodes: [...c.nodes], origin: "stated", path: c.path }];
+    return isStatedRelation(c)
+      ? [{ ...c, origin: "stated", path: c.path }]
+      : [];
+  });
   const input = statedInput(source, problem, outcome);
   const route = router(source, problem, input, outcome, measurer, refinement);
   const { accepted, unsupported, boxes } = selectRelations(input, hints);

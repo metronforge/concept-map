@@ -112,7 +112,9 @@ test("a conflict with the engine drawing on both axes is a branch conflict", () 
           { node: "c", at: [120, 10], path: "layout.hints[1]" },
           { node: "d", at: [168, 10], path: "layout.hints[2]" },
         ],
-        sameRank: [{ nodes: ["a", "c"], path: "layout.hints[3]" }],
+        sameRank: [
+          { nodes: ["a", "c"], path: "layout.hints[3]", strength: "required" },
+        ],
       },
     ),
     [

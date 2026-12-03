@@ -41,6 +41,7 @@ jobs:
         if: failure()
         with:
           name: browser-results
+          retention-days: 14
           path: |
             playwright-report/
             test-results/

@@ -13,8 +13,10 @@ export type Band = "clear" | "tight" | "defect";
 //
 // @public
 export interface CertificateRow extends RowOrigin {
+    id: string;
     // (undocumented)
     kind: "bound" | "equality";
+    reverse?: true;
     weight: string;
 }
 

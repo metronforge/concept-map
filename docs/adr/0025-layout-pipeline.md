@@ -181,10 +181,11 @@ sizes are measured before solving, so they are constants.
 
 - **Difference constraints** are the base: `x_B − x_A ≥ c` ("B is right of A
   by at least the gap") and `x_B − x_A = c` (alignment, exact gap), an
-  equality being two inequalities. Among all solutions the most compact one
-  is taken: every coordinate as small as the constraints allow. For
-  difference constraints this solution is unique and is found by the longest
-  path in the constraint graph. A box right of two boxes of different widths
+  equality being two inequalities. When every variable is reachable from the
+  fixed origin, longest paths select the componentwise least feasible placement.
+  Other feasible placements can still exist: a tight lower bound alone does not
+  prove uniqueness. Equal finite lower and upper bounds establish fixedness
+  (ADR 0027). A box right of two boxes of different widths
   lands behind the wider one, with no extra rule.
 - **Arrow straightening** uses a weighted absolute difference between box
   centers on the 1/64 grid. An odd width difference places the true center
@@ -206,9 +207,11 @@ sizes are measured before solving, so they are constants.
   `equalSpacing` hints) are exact rows on the 1/64 grid, not derived
   positions: the rounding rule above applies only to positions computed
   after placement. Centres enter as doubled values `2x + s` so half-tick
-  centres stay exact. A system with a rational solution but no grid point is
-  undecided, never contradictory; a contradiction certificate is checked
-  against rows rebuilt from the source and speaks about this exact model.
+  centres stay exact. A rational solution alone does not prove grid feasibility.
+  Without a checked grid placement or contradiction certificate, the result is
+  `undecided`; checked exact conflicts can be `contradiction` even when a nearby
+  drawing passes the tolerance. Certificates are checked against rows rebuilt
+  from the source and speak about this exact model.
   `check()` judges the drawing separately, with a tolerance of 1/128 unit.
   For automatic maps with stated relations, normalize engine-produced node
   boxes before this stage: round positions to the nearest 1/64 unit (ties
@@ -219,10 +222,10 @@ sizes are measured before solving, so they are constants.
   positions further. Required pin centres remain exact: if their implied
   leading edges with the normalized sizes are off-grid, return `undecided`.
   Authored resolved geometry is never normalized.
-- **Diagnostics**: a cycle of positive length means the relations contradict
-  each other, and the error names them; a box no relation reaches is
-  "not determined" unless an engine places the rest; two boxes that still
-  overlap are reported by name.
+- **Diagnostics**: a checked positive cycle proves that its difference
+  relations contradict each other. Origin reachability supplies a compact
+  candidate, not uniqueness. An engine may choose coordinates that the
+  relations leave free; two boxes that still overlap are reported by name.
 
 This needs no general linear-programming solver and no dependency. If maps
 ever need arbitrary linear constraints with priorities, a solver can stand
@@ -264,7 +267,8 @@ are taken from that design.
 
 | Status          | Witness                                                            | Check                          |
 | --------------- | ------------------------------------------------------------------ | ------------------------------ |
-| determined      | the coordinates                                                    | substitute into every relation |
+| feasible        | the coordinates                                                    | substitute into every relation |
+| determined      | equal finite lower and upper bounds for every coordinate           | check both tight bound paths   |
 | most compact    | for each coordinate, a chain of tight relations back to the anchor | add the gaps along the chain   |
 | contradictory   | a cycle of relations whose sum states `0 ≥ c` with `c > 0`         | add the relations of the cycle |
 | underdetermined | a set of boxes that can shift together without breaking a relation | substitute the shift           |
@@ -272,10 +276,11 @@ are taken from that design.
 The contradiction witness is the error message; the chain answers "why is
 this box here".
 
-- **Exact arithmetic instead of a refusal band.** Relations have coefficients
-  ±1, so solving is additions and comparisons. Measured sizes are rounded up
-  to a grid of 1/64 unit before solving; then double arithmetic is exact and
-  no "cannot decide" outcome is needed in the solver.
+- **Exact arithmetic instead of a refusal band.** Difference relations have
+  coefficients ±1, with grid-normalized sizes and exact integer path weights.
+  The stated midpoint, spacing and centre relations also need exact linear
+  arithmetic and grid checks. Bounded search may return `undecided`; exact
+  arithmetic does not make this a general integer solver.
 - **Two thresholds where measurement is inexact.** The quality report judges
   overlaps of drawn text, where browsers differ by fractions of a pixel. A
   single threshold flips between browsers. Each check has a band: `clear`

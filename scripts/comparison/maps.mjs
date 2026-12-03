@@ -79,6 +79,7 @@ export function exampleMaps() {
     "door",
     "gcd",
     "side-hints",
+    "relations",
     "free",
     "free-plain",
     "same-rank",
@@ -89,23 +90,26 @@ export function exampleMaps() {
   ].map((id) => ({
     id,
     source: SourceMapSchema.parse(exampleSource(id)),
-    note: id.startsWith("sketch")
-      ? id === "sketch"
-        ? "Preferred pins sketch the box centres. ELK starts from these positions but may move boxes to improve the drawing."
-        : id === "sketch-plain"
-          ? "The same source without pins shows what ELK draws without the sketch."
-          : "Required pins reproduce the stated centres exactly; both engines use the relation solver and channel router."
-      : id.startsWith("free")
-        ? id === "free"
-          ? "Review feedback returns to the plan without influencing ranks. Both engines keep the plan above review. The next section removes only the free hint."
-          : "The same source with only the free hint removed. Without derived intent, both engines put review above the plan and push building down."
-        : id.startsWith("same-rank")
-          ? id === "same-rank"
-            ? "Quick and Finish are parallel outcomes. A required sameRank hint aligns them in both engines. Compare the next section, which removes only that hint. Plain columns disable scenario intent, not stated hints."
-            : "The same source with only the sameRank hint removed. Both engines place Quick before Finish because its path is shorter. Compare the aligned outcomes in the preceding section."
-          : id === "side-hints"
-            ? "ELK honours the stated box sides, including the Retry loop above Waiting. Dagre lists side hints as unsupported. Both ELK columns keep stated hints; plain disables only derived scenario intent."
-            : "Current standalone example. No hand-drawn reference is available.",
+    note:
+      id === "relations"
+        ? "Required equal spacing and a right-of gap combine with preferred alignment and a midpoint. Both engines keep all four stated relation kinds in both intent columns. Exact grid placement is not a uniqueness or visual-quality proof. The server report independently judges the drawing with tolerances."
+        : id.startsWith("sketch")
+          ? id === "sketch"
+            ? "Preferred pins sketch the box centres. ELK starts from these positions but may move boxes to improve the drawing."
+            : id === "sketch-plain"
+              ? "The same source without pins shows what ELK draws without the sketch."
+              : "Required pins reproduce the stated centres exactly; both engines use the relation solver and channel router."
+          : id.startsWith("free")
+            ? id === "free"
+              ? "Review feedback returns to the plan without influencing ranks. Both engines keep the plan above review. The next section removes only the free hint."
+              : "The same source with only the free hint removed. Without derived intent, both engines put review above the plan and push building down."
+            : id.startsWith("same-rank")
+              ? id === "same-rank"
+                ? "Quick and Finish are parallel outcomes. A required sameRank hint aligns them in both engines. Compare the next section, which removes only that hint. Plain columns disable scenario intent, not stated hints."
+                : "The same source with only the sameRank hint removed. Both engines place Quick before Finish because its path is shorter. Compare the aligned outcomes in the preceding section."
+              : id === "side-hints"
+                ? "ELK honours the stated box sides, including the Retry loop above Waiting. Dagre lists side hints as unsupported. Both ELK columns keep stated hints; plain disables only derived scenario intent."
+                : "Current standalone example. No hand-drawn reference is available.",
   }));
 }
 

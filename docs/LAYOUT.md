@@ -293,6 +293,11 @@ settings for each engine, a server `check()` report beside every drawing,
 and the unchanged hand references where available. Coffee, door and gcd use
 the exact sources in `examples/`; the original coffee comparison remains
 separately labelled because its source differs from the current example.
+The [relations example](../examples/relations/README.md) compares all four stated
+relation kinds with both engines. Both intent settings retain stated hints;
+`intent: false` removes only derived scenario preferences. Its required equal
+spacing and right-of gap combine with preferred alignment and a midpoint.
+A successful candidate does not prove uniqueness or visual quality.
 The page's reports judge saved geometry with font tables. Players may refine
 labels or move them to the panel at the displayed width, so these reports
 do not replace the browser acceptance checks.

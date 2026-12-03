@@ -1,6 +1,8 @@
 name: CI
 on:
+  # Branches with a pull request are checked once, by pull_request.
   push:
+    branches: [main]
   pull_request:
   workflow_call:
     inputs:
@@ -10,6 +12,9 @@ on:
         type: string
 permissions:
   contents: read
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}-${{ inputs.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   verify:
     runs-on: ubuntu-latest

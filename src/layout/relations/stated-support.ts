@@ -18,10 +18,8 @@ export function supportOf(
   const equalIds = new Set(
     model.system.relations.filter((r) => r.kind === "equal").map((r) => r.id),
   );
-  const sourceRows = graph.edges.filter(
-    (e) =>
-      !e.source.reverse &&
-      (e.source.kind === "anchor" || equalIds.has(e.source.id)),
+  const sourceRows = graph.edges.filter(({ source: e }) =>
+    e.reverse ? false : e.kind === "anchor" || equalIds.has(e.id),
   );
   const named = (id: string, kind: CertificateRow["kind"], w: Rational) => ({
     ...model.relationOrigins.get(id)!,

@@ -239,9 +239,22 @@ reference error.
 
 Distances are in drawing units and must be multiples of 1/64, the layout grid.
 Layout treats these hints as exact equalities and inequalities on that grid.
-A system that has a solution in fractions but none on the grid, such as a
-midpoint between two pinned boxes an odd number of grid steps apart, is
-reported as undecided, never as a contradiction.
+Exact synthesis and the tolerant drawing check answer different questions.
+A midpoint between two pinned boxes an odd number of grid steps apart can
+produce `undecided`: layout has found neither a grid placement nor a checked
+contradiction certificate. Other exact conflicts can produce a checked
+`contradiction`, even when a nearby drawing passes the tolerance below. A certificate proves
+infeasibility only for its recorded model, including the measured box sizes,
+required hints, pins, same-rank groups and lane structure; it does not prove
+that every tolerant drawing fails.
+
+Required stated relations that cannot be placed throw `StatedRelationsError`.
+Its `data.status` is `contradiction` for a checked source-model certificate,
+`branch` when the source model has a checked grid point but placement failed
+under the engine's choices, `undecided` when no grid placement was found without
+such a proof, or `routing` when boxes were placed but arrows could not be routed.
+A feasible placement is a candidate, not proof of a unique solution. See
+[placement limits and errors](LAYOUT.md#stated-relations).
 
 The checker judges each relation from the drawing alone, with a tolerance of
 1/128 unit, so hand drawings off the grid can pass: `relation` measures the
@@ -274,21 +287,32 @@ and arrow; a preferred group is dropped with `reason: "unsupported"` and arrow
 ids in `conflicts`. Dropped groups leave no movement behind. Unsupported
 required `side` hints fail before engine placement.
 
-`check(source, resolved)` independently judges every hint. Geometric hints have
-boolean `holds` values. A missed preferred hint is not a hard defect; a missed
-required hint is. `intent: false` disables derived scenario preferences, not
-stated hints. Raw placer capabilities describe engine placement alone; the
-shared solver provides same-rank support afterwards.
+`check(source, resolved)` independently judges the specified geometric
+constraints from source hints, lanes and resolved geometry. Geometric hints
+have boolean `holds` values; `free` has `holds: null`. A missed preferred hint
+is not a hard defect; a missed required geometric hint is. The checker does
+not compare all semantic content of the two maps, establish uniqueness or
+certify visual quality. Successful layout is also no proof of visual quality.
+`intent: false` disables derived scenario preferences, not stated hints.
+Raw placer capabilities describe engine placement alone; the shared solver
+provides same-rank support afterwards.
 
 To receive unsupported preferred hints through the public API, use
 `layout(source, engine, { onUnsupportedHints: hints => console.warn(hints) })`.
-The callback receives their kind, strength, references, `origin: "stated"`,
-source path and `reason: "unsupported"` for engine capability refusals, once per
-layout call, describing the final pass when narrow layout is also needed. The exported
-`UnsupportedHint` type also allows `reason: "contradiction"` with `conflicts`:
-source paths or arrow ids in checked cycle order. These diagnostic fields are
-optional in the type for compatibility; producers always fill `reason`. They
-are not source-map fields.
+The callback receives their kind, strength, references, `origin: "stated"` and
+source path, once per layout call, describing the final pass when narrow layout
+is also needed. The exported `UnsupportedHint` type allows these reasons:
+
+- `unsupported`: an engine capability refusal or a routing refusal. Routing
+  refusals include a message and conflicting arrow ids.
+- `contradiction`: a checked conflict, with source paths or arrow ids in
+  `conflicts`. Cycle diagnostics preserve checked cycle order. A conflict
+  involving a preference does not prove that the required source constraints
+  are contradictory.
+- `undecided`: placement found no answer; this proves nothing about feasibility.
+
+These diagnostic fields are optional in the type for compatibility; producers
+always fill `reason`. They are not source-map fields.
 It is not called for hand-drawn maps or maps without unsupported hints.
 An unsupported hint can happen to be honoured by the drawing; this callback
 distinguishes engine support from the checker's geometric verdict.

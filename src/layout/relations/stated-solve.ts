@@ -2,6 +2,7 @@ import type { StatedRelation } from "../problem.js";
 import { statedRows } from "./stated-rows.js";
 import type { Axis, StatedRow } from "./stated-rows.js";
 import { solveAxis } from "./stated-axis.js";
+import { checkStatedCertificate } from "./stated-certificate.js";
 import type { Box, StatedInput, StatedOutcome } from "./stated-types.js";
 import { axisIndex, rankAxisOf } from "./stated-types.js";
 
@@ -79,10 +80,23 @@ export function placeStated(
       : hint.nodes.slice(1),
   );
   const first = placeInOrder(input, authored, subjects, [rankAxis, other]);
-  if (first.status === "placed" || first.status === "contradiction")
-    return first;
-  const second = placeInOrder(input, authored, subjects, [other, rankAxis]);
-  return second.status === "placed" || second.status === "contradiction"
-    ? second
-    : first;
+  const second =
+    first.status === "placed" || first.status === "contradiction"
+      ? first
+      : placeInOrder(input, authored, subjects, [other, rankAxis]);
+  const outcome =
+    second.status === "placed" || second.status === "contradiction"
+      ? second
+      : first;
+  // Never report a contradiction the independent checker does not accept.
+  if (
+    outcome.status === "contradiction" &&
+    !checkStatedCertificate(input, accepted, outcome.certificate)
+  )
+    return {
+      status: "undecided",
+      axis: outcome.certificate.axis,
+      reason: "the contradiction certificate did not check",
+    };
+  return outcome;
 }

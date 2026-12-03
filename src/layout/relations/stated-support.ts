@@ -6,7 +6,7 @@ import { ORIGIN } from "./stated-model.js";
 import type { CertificateRow } from "./stated-types.js";
 
 const text = (r: Rational) => `${r.numerator}/${r.denominator}`;
-export type SupportRow = CertificateRow & { id: string };
+export type SupportRow = CertificateRow;
 
 /** Map a Farkas witness back to its rows: bounds follow the normalized edges,
  * equalities follow the source equality rows, then the caller's rows. */
@@ -31,8 +31,9 @@ export function supportOf(
   });
   const rows: SupportRow[] = [];
   proof.bounds.forEach((w, k) => {
-    if (w.numerator !== 0n)
-      rows.push(named(graph.edges[k].source.id, "bound", w));
+    if (w.numerator === 0n) return;
+    const { id, reverse } = graph.edges[k].source;
+    rows.push({ ...named(id, "bound", w), ...(reverse ? { reverse } : {}) });
   });
   proof.equalities.forEach((w, k) => {
     if (w.numerator === 0n) return;
@@ -42,7 +43,7 @@ export function supportOf(
         ? named(sourceRows[k].source.id, "equality", w)
         : {
             ...model.rowOrigins[row],
-            id: `row:${row}`,
+            id: model.rowIds[row],
             kind: "equality",
             weight: text(w),
           },

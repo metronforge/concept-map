@@ -9,6 +9,8 @@ export interface AxisModel {
   rows: LinearRelation[];
   relationOrigins: Map<string, RowOrigin>;
   rowOrigins: RowOrigin[];
+  /** Stable ids of the caller rows, in order. */
+  rowIds: string[];
 }
 export interface ModelOptions {
   input: StatedInput;

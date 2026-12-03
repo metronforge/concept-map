@@ -18,6 +18,7 @@ function addAuthored(parts: Parts, o: ModelOptions): void {
     else {
       parts.rows.push(row.row);
       parts.rowOrigins.push(row.origin);
+      parts.rowIds.push(row.id);
     }
   }
 }
@@ -116,6 +117,7 @@ export function axisModel(o: ModelOptions): AxisModel | string {
     rows: [],
     relationOrigins: new Map(),
     rowOrigins: [],
+    rowIds: [],
   };
   addAuthored(parts, o);
   const pinError = addPins(parts, o);

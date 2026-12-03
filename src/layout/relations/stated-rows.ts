@@ -21,7 +21,7 @@ export interface RowOrigin {
 /** One compiled row: a difference bound or an integer equality in ticks. */
 export type StatedRow = { origin: RowOrigin } & (
   | { kind: "difference"; relation: DifferenceRelation }
-  | { kind: "linear"; row: LinearRelation }
+  | { kind: "linear"; id: string; row: LinearRelation }
 );
 
 /** Measurements are rounded up to the grid, as the relation solver does. */
@@ -188,7 +188,7 @@ export function statedRows(
             origin,
             relation: { ...item.relation, id: `${hint.path}#${rows.length}` },
           }
-        : { ...item, origin },
+        : { ...item, id: `${hint.path}#${rows.length}`, origin },
     );
   };
   if (hint.kind === "relation") relationRows(hint, add, gapOf);

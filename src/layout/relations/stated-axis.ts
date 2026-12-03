@@ -65,7 +65,7 @@ function classify(
     certificate: {
       model: STATED_MODEL,
       axis,
-      rows: support.map(({ id: _id, ...row }) => row),
+      rows: support,
     },
   };
 }

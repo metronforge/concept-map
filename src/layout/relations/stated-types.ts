@@ -30,7 +30,11 @@ export interface StatedInput {
 
 /** One weighted row of a checked Farkas certificate, in source terms. */
 export interface CertificateRow extends RowOrigin {
+  /** Stable row id: the hint path and row number, or a structural name. */
+  id: string;
   kind: "bound" | "equality";
+  /** A bound read in the opposite direction of an equality's row. */
+  reverse?: true;
   /** Exact weight as "numerator/denominator". */
   weight: string;
 }

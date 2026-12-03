@@ -7,7 +7,7 @@ export const STATED_MODEL = "concept-map/stated-relations/grid-1-64/v1";
 export interface StatedInput {
   boxes: Readonly<Record<string, Box>>;
   direction: "down" | "right";
-  /** Lanes in cross-axis order with their member nodes and engine padding. */
+  /** Lanes in order along the rank axis with members and engine padding. */
   lanes: readonly {
     id: string;
     nodes: readonly string[];

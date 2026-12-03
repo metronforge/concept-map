@@ -159,3 +159,93 @@ test("maps without stated relations keep their layout", async () => {
   const again = await layout(plain, dagreEngine);
   expect(again).toEqual(first);
 });
+
+const laned = (hints: unknown[], direction: "down" | "right" = "down") =>
+  SourceMapSchema.parse({
+    format: 3,
+    id: "laned",
+    title: "Laned",
+    direction,
+    layers: { service: { label: "Service" } },
+    lanes: {
+      front: { label: "Front", layer: "service" },
+      back: { label: "Back", layer: "service" },
+    },
+    nodes: {
+      guest: { label: "Guest", layer: "service", lane: "front" },
+      cashier: { label: "Cashier", layer: "service", lane: "front" },
+      barista: { label: "Barista", layer: "service", lane: "back" },
+      pickup: { label: "Pickup", layer: "service", lane: "back" },
+    },
+    edges: {
+      order: { from: "guest", to: "cashier" },
+      ticket: { from: "cashier", to: "barista" },
+      serve: { from: "barista", to: "pickup" },
+    },
+    scenarios: [
+      {
+        id: "all",
+        label: "All",
+        steps: [{ id: "show", title: "Show", text: "" }],
+      },
+    ],
+    layout: { hints },
+  });
+
+for (const direction of ["down", "right"] as const)
+  test(`${direction}: relations keep lanes and required pins`, async () => {
+    const map = laned(
+      [
+        { kind: "pin", node: "guest", at: [100, 100], strength: "required" },
+        {
+          kind: "between",
+          node: "barista",
+          of: ["cashier", "pickup"],
+          axes: [direction === "down" ? "y" : "x"],
+          strength: "required",
+        },
+      ],
+      direction,
+    );
+    const resolved = await layout(map, dagreEngine);
+    const report = check(map, resolved);
+    expect(
+      report.constraints
+        .filter((c) => c.strength === "required")
+        .every((c) => c.holds !== false),
+    ).toBe(true);
+    const [front, back] = ["front", "back"].map((id) => {
+      const l = resolved.lanes[id];
+      return [l.x ?? 6, l.y, l.w ?? resolved.viewBox[0] - 12, l.h];
+    });
+    const cross = direction === "down" ? 1 : 0;
+    for (const [lane, members] of [
+      [front, ["guest", "cashier"]],
+      [back, ["barista", "pickup"]],
+    ] as const)
+      for (const id of members) {
+        const box = resolved.nodes[id].box;
+        expect(box[cross]).toBeGreaterThanOrEqual(lane[cross]);
+        expect(box[cross] + box[cross + 2]).toBeLessThanOrEqual(
+          lane[cross] + lane[cross + 2],
+        );
+      }
+  });
+
+test("a relation against lane order is a contradiction naming the lane", async () => {
+  const map = laned([
+    {
+      kind: "relation",
+      node: "pickup",
+      side: "above",
+      of: "guest",
+      strength: "required",
+    },
+  ]);
+  const error = await layout(map, dagreEngine).catch((e: unknown) => e);
+  expect(isStatedRelationsError(error)).toBe(true);
+  if (!isStatedRelationsError(error)) return;
+  expect(error.data.status).toBe("contradiction");
+  expect(error.data.paths).toContain("layout.hints[0]");
+  expect(error.data.paths.some((p) => p.startsWith("lanes."))).toBe(true);
+});

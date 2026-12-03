@@ -27,7 +27,7 @@ function addSameRank(parts: Parts, o: ModelOptions): void {
     );
 }
 
-/** Lanes keep their order across the rank axis, with their padding. */
+/** Lanes keep their order along the rank axis, with their padding. */
 function addLanes(parts: Parts, o: ModelOptions): void {
   o.input.lanes.forEach((lane, l) => {
     for (const next of o.input.lanes.slice(l + 1))
@@ -49,6 +49,8 @@ function addLanes(parts: Parts, o: ModelOptions): void {
 }
 
 export function addStructure(parts: Parts, o: ModelOptions): void {
-  if (o.axis === rankAxisOf(o.input)) addSameRank(parts, o);
-  else addLanes(parts, o);
+  // Lanes are bands ordered along the rank axis, like same-rank groups.
+  if (o.axis !== rankAxisOf(o.input)) return;
+  addSameRank(parts, o);
+  addLanes(parts, o);
 }

@@ -4,11 +4,11 @@ import type { StatedInput } from "./relations/stated-solve.js";
 
 type Box = [number, number, number, number];
 
-/** Lanes in cross-axis order with the engine's padding around members. */
+/** Lanes in order along the lane axis with the engine's padding around members. */
 export function lanesOf(
   problem: LayoutProblem,
   result: LayoutResult,
-  cross: 0 | 1,
+  along: 0 | 1,
 ): StatedInput["lanes"] {
   return problem.groups
     .map((lane) => {
@@ -16,60 +16,70 @@ export function lanesOf(
         .filter((n) => n.lane === lane.id)
         .map((n) => n.id);
       const box = result.lanes[lane.id];
-      const starts = nodes.map((id) => result.nodes[id][cross]);
+      const starts = nodes.map((id) => result.nodes[id][along]);
       const ends = nodes.map(
-        (id) => result.nodes[id][cross] + result.nodes[id][cross + 2],
+        (id) => result.nodes[id][along] + result.nodes[id][along + 2],
       );
       return {
         id: lane.id,
         nodes,
-        start: box[cross],
-        lead: nodes.length ? Math.max(0, Math.min(...starts) - box[cross]) : 0,
+        start: box[along],
+        lead: nodes.length ? Math.max(0, Math.min(...starts) - box[along]) : 0,
         trail: nodes.length
-          ? Math.max(0, box[cross] + box[cross + 2] - Math.max(...ends))
+          ? Math.max(0, box[along] + box[along + 2] - Math.max(...ends))
           : 0,
       };
     })
     .sort((a, b) => a.start - b.start);
 }
 
-/** Lanes only grow: across to hold their members, along to a common extent. */
+/** One extent across the lanes: the engine's, grown to the moved boxes with
+ * the engine's margin. */
+function across(
+  result: LayoutResult,
+  boxes: Record<string, Box>,
+  axis: number,
+): [number, number] {
+  const span = (list: readonly (readonly number[])[]) => [
+    Math.min(...list.map((b) => b[axis])),
+    Math.max(...list.map((b) => b[axis] + b[axis + 2])),
+  ];
+  const [laneStart, laneEnd] = span(Object.values(result.lanes));
+  const [before, after] = span(Object.values(result.nodes));
+  const [start, end] = span(Object.values(boxes));
+  return [
+    Math.min(laneStart, start - (before - laneStart)),
+    Math.max(laneEnd, end + (laneEnd - after)),
+  ];
+}
+
+/** Lanes fit their members along the lane axis and share one extent across it. */
 export function grownLanes(
   result: LayoutResult,
   lanes: StatedInput["lanes"],
   boxes: Record<string, Box>,
-  cross: 0 | 1,
+  along: 0 | 1,
 ): LayoutResult["lanes"] {
-  const rank = 1 - cross;
-  const all = Object.values(boxes);
+  const rank = 1 - along;
   const next: LayoutResult["lanes"] = {};
-  const original = Object.values(result.lanes);
-  if (!original.length) return next;
-  const padStart = Math.min(...original.map((b) => b[rank]));
-  const nodeStart = Math.min(...all.map((b) => b[rank]));
-  const nodeEnd = Math.max(...all.map((b) => b[rank] + b[rank + 2]));
-  const origStart = Math.min(...original.map((b) => b[rank]));
-  const origEnd = Math.max(...original.map((b) => b[rank] + b[rank + 2]));
-  const before = Math.min(...Object.values(result.nodes).map((b) => b[rank]));
-  const after = Math.max(
-    ...Object.values(result.nodes).map((b) => b[rank] + b[rank + 2]),
-  );
-  const rankStart = Math.min(origStart, nodeStart - (before - origStart));
-  const rankEnd = Math.max(origEnd, nodeEnd + (origEnd - after));
+  if (!Object.keys(result.lanes).length) return next;
+  const [start, end] = across(result, boxes, rank);
   for (const lane of lanes) {
     const box = [...result.lanes[lane.id]] as Box;
     if (lane.nodes.length) {
-      const start = Math.min(...lane.nodes.map((id) => boxes[id][cross]));
-      const end = Math.max(
-        ...lane.nodes.map((id) => boxes[id][cross] + boxes[id][cross + 2]),
-      );
-      const from = Math.min(box[cross], start - lane.lead);
-      const to = Math.max(box[cross] + box[cross + 2], end + lane.trail);
-      box[cross] = from;
-      box[cross + 2] = to - from;
+      // Fit the members with the engine padding; lane rows keep neighbours
+      // apart by the same padding, so lanes stay ordered and disjoint.
+      const from =
+        Math.min(...lane.nodes.map((id) => boxes[id][along])) - lane.lead;
+      const to =
+        Math.max(
+          ...lane.nodes.map((id) => boxes[id][along] + boxes[id][along + 2]),
+        ) + lane.trail;
+      box[along] = from;
+      box[along + 2] = to - from;
     }
-    box[rank] = rankStart;
-    box[rank + 2] = rankEnd - rankStart;
+    box[rank] = start;
+    box[rank + 2] = end - start;
     next[lane.id] = box;
   }
   return next;

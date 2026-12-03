@@ -33,7 +33,7 @@ function statedInput(
   return {
     boxes: outcome.result.nodes as Record<string, Box>,
     direction,
-    lanes: lanesOf(problem, outcome.result, direction === "right" ? 1 : 0),
+    lanes: lanesOf(problem, outcome.result, direction === "right" ? 0 : 1),
     pins: problem.constraints.flatMap((c) =>
       c.kind === "pin" && c.strength === "required"
         ? [{ node: c.node, at: c.position, path: c.path ?? "pin" }]
@@ -98,7 +98,7 @@ function router(
   refinement?: RouteRefinement,
 ): Route {
   const graph = problemGraph(problem);
-  const cross = input.direction === "right" ? 1 : 0;
+  const along = input.direction === "right" ? 0 : 1;
   const inspect = createRouteInspector(
     source,
     graph,
@@ -115,7 +115,7 @@ function router(
       graph,
       result,
       boxes,
-      grownLanes(result, input.lanes, boxes, cross),
+      grownLanes(result, input.lanes, boxes, along),
       problem.constraints.filter((c) => c.kind === "pin"),
       inspect,
     );

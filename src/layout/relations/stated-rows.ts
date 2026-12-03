@@ -1,0 +1,175 @@
+import type { StatedRelation } from "../problem.js";
+import type { DifferenceRelation } from "./types.js";
+import type { LinearRelation } from "./linear.js";
+
+export type Axis = "x" | "y";
+/** Where a row came from, so a certificate can name source hints. */
+export interface RowOrigin {
+  path: string;
+  axis: Axis;
+  role:
+    | "relation"
+    | "align"
+    | "between"
+    | "spacing"
+    | "spacing-minimum"
+    | "pin"
+    | "same-rank"
+    | "separation";
+  origin: "authored" | "structural" | "engine";
+}
+/** One compiled row: a difference bound or an integer equality in ticks. */
+export type StatedRow = { origin: RowOrigin } & (
+  | { kind: "difference"; relation: DifferenceRelation }
+  | { kind: "linear"; row: LinearRelation }
+);
+
+/** Measurements are rounded up to the grid, as the relation solver does. */
+export const ticks = (value: number): number => {
+  const rounded = Math.ceil(value * 64);
+  if (!Number.isSafeInteger(rounded))
+    throw new RangeError("Relation measurements must fit the exact 1/64 grid");
+  return rounded;
+};
+
+const index = (axis: Axis) => (axis === "x" ? 0 : 1);
+const linear = (
+  terms: [string, number][],
+  constant: number,
+): { kind: "linear"; row: LinearRelation } => ({
+  kind: "linear",
+  row: {
+    kind: "linear",
+    terms: terms.map(([variable, coefficient]) => ({ variable, coefficient })),
+    constant,
+  },
+});
+
+/** Compile one stated relation to exact rows on each axis it constrains.
+ * Variables are leading edges named by node id; sizes are box sizes in
+ * drawing units. A missing gap uses the axis spacing from gapOf.
+ */
+export function statedRows(
+  hint: StatedRelation,
+  sizes: ReadonlyMap<string, readonly [number, number]>,
+  gapOf: (axis: Axis) => number,
+): StatedRow[] {
+  const size = (id: string, axis: Axis) => {
+    const box = sizes.get(id);
+    if (!box) throw new Error(`No measured size for ${id}`);
+    return ticks(box[index(axis)]);
+  };
+  const rows: StatedRow[] = [];
+  const add = (
+    axis: Axis,
+    role: RowOrigin["role"],
+    item:
+      | { kind: "difference"; relation: Omit<DifferenceRelation, "id"> }
+      | { kind: "linear"; row: LinearRelation },
+  ) => {
+    const origin: RowOrigin = {
+      path: hint.path,
+      axis,
+      role,
+      origin: "authored",
+    };
+    rows.push(
+      item.kind === "difference"
+        ? {
+            kind: "difference",
+            origin,
+            relation: { ...item.relation, id: `${hint.path}#${rows.length}` },
+          }
+        : { ...item, origin },
+    );
+  };
+  if (hint.kind === "relation") {
+    const axis: Axis =
+      hint.side === "right" || hint.side === "left" ? "x" : "y";
+    const after = hint.side === "right" || hint.side === "below";
+    const [first, second] = after ? [hint.of, hint.node] : [hint.node, hint.of];
+    add(axis, "relation", {
+      kind: "difference",
+      relation: {
+        from: first,
+        to: second,
+        kind: hint.exact ? "equal" : "minimum",
+        gap: hint.gap ?? gapOf(axis),
+        size: first,
+      },
+    });
+  } else if (hint.kind === "align") {
+    const axis = hint.same;
+    const [base, ...rest] = hint.nodes;
+    const anchor = (id: string) =>
+      hint.anchor === "start"
+        ? 0
+        : hint.anchor === "end"
+          ? 2 * size(id, axis)
+          : size(id, axis);
+    // Doubled anchors keep half-tick centres exact: 2x + anchor offset.
+    for (const id of rest)
+      add(
+        axis,
+        "align",
+        linear(
+          [
+            [id, 2],
+            [base, -2],
+          ],
+          anchor(base) - anchor(id),
+        ),
+      );
+  } else if (hint.kind === "between") {
+    const [k, n] = hint.at;
+    const [a, b] = hint.of;
+    for (const axis of hint.axes)
+      add(
+        axis,
+        "between",
+        // n C_m - (n-k) C_a - k C_b = 0 with doubled centres C = 2x + s.
+        linear(
+          [
+            [hint.node, 2 * n],
+            [a, -2 * (n - k)],
+            [b, -2 * k],
+          ],
+          (n - k) * size(a, axis) +
+            k * size(b, axis) -
+            n * size(hint.node, axis),
+        ),
+      );
+  } else {
+    const axis = hint.axis;
+    const minimum = gapOf(axis);
+    hint.nodes.slice(1).forEach((id, i) =>
+      add(axis, "spacing-minimum", {
+        kind: "difference",
+        relation: {
+          from: hint.nodes[i],
+          to: id,
+          kind: "minimum",
+          gap: minimum,
+          size: hint.nodes[i],
+        },
+      }),
+    );
+    // Equal facing gaps: (x_b - x_a - s_a) = (x_c - x_b - s_b).
+    for (let i = 0; i + 2 < hint.nodes.length; i++) {
+      const [a, b, c] = hint.nodes.slice(i, i + 3);
+      add(
+        axis,
+        "spacing",
+        linear(
+          [
+            [a, -1],
+            [b, 2],
+            [c, -1],
+          ],
+          size(a, axis) - size(b, axis),
+        ),
+      );
+    }
+  }
+  return rows;
+}

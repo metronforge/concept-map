@@ -28,13 +28,14 @@ export async function placeWithHints(
     map,
     {
       ...problem,
-      // Conditional rank groups belong to the same source-ordered selection as
-      // stated relations; selecting them here can discard a later preference
-      // before the required geometry has released an earlier one.
+      // Select conditional rank groups with stated relations in source order.
+      // Solve required pins there too, where engine bounds can be released;
+      // an earlier stage can otherwise reject feasible required geometry.
       constraints: problem.constraints.filter(
         (c) =>
           !isStatedRelation(c) &&
-          !(c.kind === "sameRank" && c.strength === "preferred"),
+          !(c.kind === "sameRank" && c.strength === "preferred") &&
+          !(c.kind === "pin" && c.strength === "required"),
       ),
     },
     placer,

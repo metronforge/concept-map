@@ -1,3 +1,4 @@
+import { EMPTY_LANE_EXTENT } from "../lane-policy.js";
 import type { RowOrigin } from "./stated-rows.js";
 import type { ModelOptions, Parts } from "./stated-parts.js";
 import { add } from "./stated-parts.js";
@@ -49,11 +50,16 @@ function addLanePair(
   o: ModelOptions,
   lane: ModelOptions["input"]["lanes"][number],
   next: ModelOptions["input"]["lanes"][number],
+  empty: ModelOptions["input"]["lanes"],
 ): void {
+  const minimum = empty.length * EMPTY_LANE_EXTENT;
+  const path = `lanes.${empty.at(-1)?.id ?? next.id}`;
+  const margin = Math.ceil((lane.trail + next.lead) * 64) / 64;
+  const padded = o.engine && margin > minimum;
   for (const u of lane.nodes)
     for (const v of next.nodes) {
       const id = `lane:${lane.id}:${u}:${next.id}:${v}`;
-      const padded = o.engine && !o.deferred.has(id);
+      const conditional = padded && !o.deferred.has(id);
       add(
         parts,
         {
@@ -61,25 +67,34 @@ function addLanePair(
           from: u,
           to: v,
           kind: "minimum",
-          gap: padded ? Math.ceil((lane.trail + next.lead) * 64) / 64 : 0,
+          gap: conditional ? margin : minimum,
           size: u,
         },
-        padded
+        conditional
           ? {
-              ...structural(o, `lanes.${next.id}`, "separation"),
+              ...structural(o, path, "separation"),
               origin: "engine",
               strength: "preferred",
               tier: "conditional",
             }
-          : structural(o, `lanes.${next.id}`, "separation"),
+          : structural(o, path, "separation"),
       );
     }
 }
 
 function addLanes(parts: Parts, o: ModelOptions): void {
   o.input.lanes.forEach((lane, l) => {
-    for (const next of o.input.lanes.slice(l + 1))
-      addLanePair(parts, o, lane, next);
+    o.input.lanes.slice(l + 1).forEach((next, k) =>
+      addLanePair(
+        parts,
+        o,
+        lane,
+        next,
+        o.input.lanes
+          .slice(l + 1, l + 1 + k)
+          .filter((band) => !band.nodes.length),
+      ),
+    );
   });
 }
 

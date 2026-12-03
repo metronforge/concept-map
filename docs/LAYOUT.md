@@ -343,6 +343,11 @@ They stay in the engine placement model but are excluded from the source
 model used to classify and independently check contradiction certificates.
 Engine lane padding is conditional too. Source lane rows require only that
 members of earlier lanes end before members of later lanes start (gap ≥ 0).
+Each empty lane between them adds a contractual minimum of **32 drawing
+units** along the rank axis (`EMPTY_LANE_EXTENT`), independent of engine
+measurements. With two empty lanes the minimum gap is 64. These required
+separation rows name the last intervening empty lane and include the total
+reserved space. Proof inputs preserve the 32-unit policy so it can be replayed.
 For example, a required gap of 24 is source-feasible even when the engine
 reserved 20 units on each side of the boundary. When that padding prevents
 placement, layout drops the padded margin while retaining member non-overlap.

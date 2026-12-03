@@ -150,7 +150,7 @@ for (const axis of ["x", "y"] as const) {
       { id: "empty", nodes: [], lead: 999, trail: 999 },
       { id: "last", nodes: ["a"], lead: 20, trail: 20 },
     ];
-    const cert = prove(source, [], { "lane:first:c:last:a": [1, 0, -1, 384] });
+    const cert = prove(source, [], { "lane:first:c:last:a": [1, 0, -1, 2432] });
     expect(cert.rows.some((r) => r.role === "separation")).toBe(true);
   });
 
@@ -161,8 +161,11 @@ for (const axis of ["x", "y"] as const) {
       { id: "empty", nodes: [], lead: 999, trail: 999 },
       { id: "last", nodes: ["c"], lead: 20, trail: 20 },
     ];
-    // The pinned gap is 18 on x and 16 on y; source lane order holds.
-    // b is unassigned. Neither its position nor the empty lane adds a bound.
+    // Gaps 34 on x and 32 on y fit the contractual empty lane,
+    // even though the engine asks for 40. b stays unassigned.
+    source.pins = source.pins.map((pin) =>
+      pin.node === "c" ? { ...pin, at: [39, 39] } : pin,
+    );
     expect(placeStated(source, []).status).toBe("placed");
   });
 

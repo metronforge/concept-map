@@ -1,3 +1,4 @@
+import { EMPTY_LANE_EXTENT } from "../lane-policy.js";
 import type { StatedRelation } from "../problem.js";
 import type {
   StatedInput,
@@ -45,6 +46,7 @@ export function proofSource(
       sameRankAnchor: "leading-edge",
       centreEncoding: "doubled",
       laneGap: 0,
+      emptyLaneExtent: EMPTY_LANE_EXTENT,
     },
   };
   return JSON.parse(JSON.stringify(source)) as StatedProofSource;

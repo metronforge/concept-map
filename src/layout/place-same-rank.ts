@@ -39,7 +39,14 @@ export async function placeSameRank(
       outcome.result,
       64,
       32,
-      createRouteInspector(source, graph, outcome.result, measurer, refinement),
+      createRouteInspector(
+        source,
+        graph,
+        outcome.result,
+        measurer,
+        refinement,
+        problem.constraints,
+      ),
     ),
   );
   return { ...outcome, result: aligned.result, dropped: aligned.unsupported };

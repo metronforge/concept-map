@@ -25,6 +25,7 @@ export type AlignmentOutcome =
   | { status: "determined"; result: LayoutResult; dropped: DroppedHint[] };
 
 /** Resolve and independently inspect a rerouted candidate against the engine
- * drawing. Return the arrow ids involved in any new hard contacts.
+ * drawing. Return arrow ids for contacts or sides, and node ids prefixed
+ * with `node:` for broken required pins.
  */
 export type InspectRoutes = (candidate: LayoutResult) => readonly string[];

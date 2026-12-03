@@ -1,4 +1,5 @@
 import type { ResolvedMap, SourceMap } from "../schema.js";
+import type { Constraint } from "./problem.js";
 import type { Measurer } from "./ports.js";
 import type { LayoutGraph, LayoutResult } from "./types.js";
 import type { Contact } from "./stages/quality.js";
@@ -8,6 +9,9 @@ import { placeAnnotations } from "./stages/placement.js";
 import { newRoutingDefects } from "./routing-defects.js";
 import { atWidth } from "./width.js";
 import { refine } from "./stages/refine.js";
+import { checkHints } from "./stages/hints.js";
+
+const unique = (ids: readonly string[]) => [...new Set(ids)];
 
 export interface RouteRefinement {
   measurer: Measurer;
@@ -16,6 +20,7 @@ export interface RouteRefinement {
 
 /** Resolve every attempt like layout, comparing it to the engine drawing,
  * never to a previous retry. The checker remeasures labels independently.
+ * Stage constraints defer hints that a later placement stage will apply.
  */
 export function createRouteInspector(
   source: SourceMap,
@@ -23,6 +28,7 @@ export function createRouteInspector(
   original: LayoutResult,
   measurer: Measurer,
   refinement?: RouteRefinement,
+  constraints?: readonly Constraint[],
 ): InspectRoutes {
   const measuredAt = (map: ResolvedMap) =>
     refinement
@@ -45,12 +51,13 @@ export function createRouteInspector(
   const refinedBefore = refinement ? refine(before, measuredAt(before)) : null;
   return (candidate) => {
     const after = resolve(candidate);
-    const rawConflicts = compare(before, after);
+    const rawConflicts = unique([
+      ...compare(before, after),
+      ...requiredGeometryConflicts(source, after, constraints),
+    ]);
     if (!refinedBefore) return rawConflicts;
     const refinedAfter = refine(after, measuredAt(after));
-    return [
-      ...new Set([...rawConflicts, ...compare(refinedBefore, refinedAfter)]),
-    ];
+    return unique([...rawConflicts, ...compare(refinedBefore, refinedAfter)]);
   };
 }
 
@@ -77,4 +84,19 @@ export function routingConflictEdges(
       ),
     ),
   ];
+}
+
+/** Required sides and pins are absolute, even if the engine missed one. */
+function requiredGeometryConflicts(
+  source: SourceMap,
+  resolved: ResolvedMap,
+  constraints?: readonly Constraint[],
+): string[] {
+  return checkHints(source, resolved).flatMap((verdict) => {
+    if (verdict.strength !== "required" || verdict.holds !== false) return [];
+    if (verdict.kind !== "side" && verdict.kind !== "pin") return [];
+    if (constraints && !constraints.some((c) => c.path === verdict.path))
+      return [];
+    return [verdict.kind === "side" ? verdict.edge : `node:${verdict.node}`];
+  });
 }

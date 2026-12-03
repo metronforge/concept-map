@@ -163,6 +163,7 @@ export async function placeFree(
     baseline.result,
     measurer,
     refinement,
+    problem.constraints,
   );
   const conflicts = routed ? inspect(routed) : [...ids];
   const accepted = !!routed && !conflicts.length;

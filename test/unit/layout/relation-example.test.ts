@@ -62,17 +62,18 @@ test("routing fallback preserves checked contradiction reasons and paths", async
     onUnsupportedHints: (hints) => dropped.push(...hints),
   });
   expect(dropped.map((h) => [h.path, h.reason])).toEqual([
-    ["layout.hints[2]", "unsupported"],
-    ["layout.hints[3]", "unsupported"],
-    ["layout.hints[4]", "unsupported"],
     ["layout.hints[5]", "contradiction"],
+    ["layout.hints[4]", "unsupported"],
   ]);
-  expect(dropped[3].conflicts).toEqual(
+  expect(dropped[0].conflicts).toEqual(
     expect.arrayContaining(["layout.hints[1]", "layout.hints[5]"]),
   );
+  const verdicts = check(labelled, resolved).constraints;
+  for (const path of ["layout.hints[2]", "layout.hints[3]"])
+    expect(verdicts.find((c) => c.path === path)?.holds).toBe(true);
   expect(
-    check(labelled, resolved)
-      .constraints.filter((c) => c.strength === "required")
+    verdicts
+      .filter((c) => c.strength === "required")
       .every((c) => c.holds === true),
   ).toBe(true);
 });

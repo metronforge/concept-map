@@ -83,7 +83,7 @@ function router(
       result,
       boxes,
       grownLanes(result, input.lanes, boxes, along),
-      problem.constraints.filter((c) => c.kind === "pin"),
+      [...problem.constraints],
       inspect,
     );
   };

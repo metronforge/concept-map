@@ -82,6 +82,42 @@ function concepts(map: MapData, check: Check) {
     }),
   );
 }
+type Hint = NonNullable<MapData["layout"]>["hints"][number];
+type StatedRelation = Extract<
+  Hint,
+  { kind: "relation" | "align" | "between" | "equalSpacing" }
+>;
+/** Nodes of one stated relation must be known and distinct; the same node in
+ * different hints is redundant or contradictory, never a reference error. */
+function relationReferences(
+  hint: StatedRelation,
+  path: string,
+  nodes: object,
+  check: Check,
+  errors: string[],
+) {
+  const fields: [string, string][] =
+    hint.kind === "align" || hint.kind === "equalSpacing"
+      ? hint.nodes.map((id, j) => [`${path}.nodes[${j}]`, id])
+      : hint.kind === "relation"
+        ? [
+            [`${path}.node`, hint.node],
+            [`${path}.of`, hint.of],
+          ]
+        : [
+            [`${path}.node`, hint.node],
+            [`${path}.of[0]`, hint.of[0]],
+            [`${path}.of[1]`, hint.of[1]],
+          ];
+  const seen = new Map<string, string>();
+  for (const [field, id] of fields) {
+    check(field, "node", id, nodes);
+    const previous = seen.get(id);
+    if (previous)
+      errors.push(`${field}: node “${id}” repeats ${previous} in one hint`);
+    else seen.set(id, field);
+  }
+}
 function hints(map: MapData, check: Check, errors: string[]) {
   const required = new Map<string, { side: string; path: string }>();
   const pins = new Map<string, string>();
@@ -92,6 +128,13 @@ function hints(map: MapData, check: Check, errors: string[]) {
       hint.nodes.forEach((id, j) =>
         check(`${path}.nodes[${j}]`, "node", id, map.nodes),
       );
+    } else if (
+      hint.kind === "relation" ||
+      hint.kind === "align" ||
+      hint.kind === "between" ||
+      hint.kind === "equalSpacing"
+    ) {
+      relationReferences(hint, path, map.nodes, check, errors);
     } else if (hint.kind === "pin") {
       check(`${path}.node`, "node", hint.node, map.nodes);
       const previous = pins.get(hint.node);

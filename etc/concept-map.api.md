@@ -164,6 +164,62 @@ export function mapSchema<T extends z.core.$ZodType, S extends z.core.$ZodType, 
                 preferred: "preferred";
                 required: "required";
             }>>;
+        }, z.core.$strict>, z.ZodMiniObject<{
+            kind: z.ZodMiniLiteral<"relation">;
+            node: z.ZodMiniString<string>;
+            side: z.ZodMiniEnum<{
+                left: "left";
+                right: "right";
+                above: "above";
+                below: "below";
+            }>;
+            of: z.ZodMiniString<string>;
+            gap: z.ZodMiniOptional<z.ZodMiniNumber<number>>;
+            exact: z.ZodMiniDefault<z.ZodMiniBoolean<boolean>>;
+            strength: z.ZodMiniDefault<z.ZodMiniEnum<{
+                preferred: "preferred";
+                required: "required";
+            }>>;
+        }, z.core.$strict>, z.ZodMiniObject<{
+            kind: z.ZodMiniLiteral<"align">;
+            nodes: z.ZodMiniArray<z.ZodMiniString<string>>;
+            same: z.ZodMiniEnum<{
+                x: "x";
+                y: "y";
+            }>;
+            anchor: z.ZodMiniDefault<z.ZodMiniEnum<{
+                end: "end";
+                centre: "centre";
+                start: "start";
+            }>>;
+            strength: z.ZodMiniDefault<z.ZodMiniEnum<{
+                preferred: "preferred";
+                required: "required";
+            }>>;
+        }, z.core.$strict>, z.ZodMiniObject<{
+            kind: z.ZodMiniLiteral<"between">;
+            node: z.ZodMiniString<string>;
+            of: z.ZodMiniTuple<readonly [z.ZodMiniString<string>, z.ZodMiniString<string>], null>;
+            at: z.ZodMiniDefault<z.ZodMiniTuple<readonly [z.ZodMiniInt, z.ZodMiniInt], null>>;
+            axes: z.ZodMiniDefault<z.ZodMiniArray<z.ZodMiniEnum<{
+                x: "x";
+                y: "y";
+            }>>>;
+            strength: z.ZodMiniDefault<z.ZodMiniEnum<{
+                preferred: "preferred";
+                required: "required";
+            }>>;
+        }, z.core.$strict>, z.ZodMiniObject<{
+            kind: z.ZodMiniLiteral<"equalSpacing">;
+            nodes: z.ZodMiniArray<z.ZodMiniString<string>>;
+            axis: z.ZodMiniEnum<{
+                x: "x";
+                y: "y";
+            }>;
+            strength: z.ZodMiniDefault<z.ZodMiniEnum<{
+                preferred: "preferred";
+                required: "required";
+            }>>;
         }, z.core.$strict>]>>;
     }, z.core.$strict>>;
     layers: z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
@@ -412,6 +468,62 @@ export const ResolvedMapSchema: z.ZodMiniObject<{
                 preferred: "preferred";
                 required: "required";
             }>>;
+        }, z.core.$strict>, z.ZodMiniObject<{
+            kind: z.ZodMiniLiteral<"relation">;
+            node: z.ZodMiniString<string>;
+            side: z.ZodMiniEnum<{
+                left: "left";
+                right: "right";
+                above: "above";
+                below: "below";
+            }>;
+            of: z.ZodMiniString<string>;
+            gap: z.ZodMiniOptional<z.ZodMiniNumber<number>>;
+            exact: z.ZodMiniDefault<z.ZodMiniBoolean<boolean>>;
+            strength: z.ZodMiniDefault<z.ZodMiniEnum<{
+                preferred: "preferred";
+                required: "required";
+            }>>;
+        }, z.core.$strict>, z.ZodMiniObject<{
+            kind: z.ZodMiniLiteral<"align">;
+            nodes: z.ZodMiniArray<z.ZodMiniString<string>>;
+            same: z.ZodMiniEnum<{
+                x: "x";
+                y: "y";
+            }>;
+            anchor: z.ZodMiniDefault<z.ZodMiniEnum<{
+                end: "end";
+                centre: "centre";
+                start: "start";
+            }>>;
+            strength: z.ZodMiniDefault<z.ZodMiniEnum<{
+                preferred: "preferred";
+                required: "required";
+            }>>;
+        }, z.core.$strict>, z.ZodMiniObject<{
+            kind: z.ZodMiniLiteral<"between">;
+            node: z.ZodMiniString<string>;
+            of: z.ZodMiniTuple<readonly [z.ZodMiniString<string>, z.ZodMiniString<string>], null>;
+            at: z.ZodMiniDefault<z.ZodMiniTuple<readonly [z.ZodMiniInt, z.ZodMiniInt], null>>;
+            axes: z.ZodMiniDefault<z.ZodMiniArray<z.ZodMiniEnum<{
+                x: "x";
+                y: "y";
+            }>>>;
+            strength: z.ZodMiniDefault<z.ZodMiniEnum<{
+                preferred: "preferred";
+                required: "required";
+            }>>;
+        }, z.core.$strict>, z.ZodMiniObject<{
+            kind: z.ZodMiniLiteral<"equalSpacing">;
+            nodes: z.ZodMiniArray<z.ZodMiniString<string>>;
+            axis: z.ZodMiniEnum<{
+                x: "x";
+                y: "y";
+            }>;
+            strength: z.ZodMiniDefault<z.ZodMiniEnum<{
+                preferred: "preferred";
+                required: "required";
+            }>>;
         }, z.core.$strict>]>>;
     }, z.core.$strict>>;
     layers: z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
@@ -612,6 +724,62 @@ export const SourceMapSchema: z.ZodMiniObject<{
                 preferred: "preferred";
                 required: "required";
             }>>;
+        }, z.core.$strict>, z.ZodMiniObject<{
+            kind: z.ZodMiniLiteral<"relation">;
+            node: z.ZodMiniString<string>;
+            side: z.ZodMiniEnum<{
+                left: "left";
+                right: "right";
+                above: "above";
+                below: "below";
+            }>;
+            of: z.ZodMiniString<string>;
+            gap: z.ZodMiniOptional<z.ZodMiniNumber<number>>;
+            exact: z.ZodMiniDefault<z.ZodMiniBoolean<boolean>>;
+            strength: z.ZodMiniDefault<z.ZodMiniEnum<{
+                preferred: "preferred";
+                required: "required";
+            }>>;
+        }, z.core.$strict>, z.ZodMiniObject<{
+            kind: z.ZodMiniLiteral<"align">;
+            nodes: z.ZodMiniArray<z.ZodMiniString<string>>;
+            same: z.ZodMiniEnum<{
+                x: "x";
+                y: "y";
+            }>;
+            anchor: z.ZodMiniDefault<z.ZodMiniEnum<{
+                end: "end";
+                centre: "centre";
+                start: "start";
+            }>>;
+            strength: z.ZodMiniDefault<z.ZodMiniEnum<{
+                preferred: "preferred";
+                required: "required";
+            }>>;
+        }, z.core.$strict>, z.ZodMiniObject<{
+            kind: z.ZodMiniLiteral<"between">;
+            node: z.ZodMiniString<string>;
+            of: z.ZodMiniTuple<readonly [z.ZodMiniString<string>, z.ZodMiniString<string>], null>;
+            at: z.ZodMiniDefault<z.ZodMiniTuple<readonly [z.ZodMiniInt, z.ZodMiniInt], null>>;
+            axes: z.ZodMiniDefault<z.ZodMiniArray<z.ZodMiniEnum<{
+                x: "x";
+                y: "y";
+            }>>>;
+            strength: z.ZodMiniDefault<z.ZodMiniEnum<{
+                preferred: "preferred";
+                required: "required";
+            }>>;
+        }, z.core.$strict>, z.ZodMiniObject<{
+            kind: z.ZodMiniLiteral<"equalSpacing">;
+            nodes: z.ZodMiniArray<z.ZodMiniString<string>>;
+            axis: z.ZodMiniEnum<{
+                x: "x";
+                y: "y";
+            }>;
+            strength: z.ZodMiniDefault<z.ZodMiniEnum<{
+                preferred: "preferred";
+                required: "required";
+            }>>;
         }, z.core.$strict>]>>;
     }, z.core.$strict>>;
     layers: z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
@@ -775,6 +943,62 @@ export function sourceMapSchema<T extends z.core.$ZodType, S extends z.core.$Zod
                 top: "top";
                 right: "right";
                 bottom: "bottom";
+            }>;
+            strength: z.ZodMiniDefault<z.ZodMiniEnum<{
+                preferred: "preferred";
+                required: "required";
+            }>>;
+        }, z.core.$strict>, z.ZodMiniObject<{
+            kind: z.ZodMiniLiteral<"relation">;
+            node: z.ZodMiniString<string>;
+            side: z.ZodMiniEnum<{
+                left: "left";
+                right: "right";
+                above: "above";
+                below: "below";
+            }>;
+            of: z.ZodMiniString<string>;
+            gap: z.ZodMiniOptional<z.ZodMiniNumber<number>>;
+            exact: z.ZodMiniDefault<z.ZodMiniBoolean<boolean>>;
+            strength: z.ZodMiniDefault<z.ZodMiniEnum<{
+                preferred: "preferred";
+                required: "required";
+            }>>;
+        }, z.core.$strict>, z.ZodMiniObject<{
+            kind: z.ZodMiniLiteral<"align">;
+            nodes: z.ZodMiniArray<z.ZodMiniString<string>>;
+            same: z.ZodMiniEnum<{
+                x: "x";
+                y: "y";
+            }>;
+            anchor: z.ZodMiniDefault<z.ZodMiniEnum<{
+                end: "end";
+                centre: "centre";
+                start: "start";
+            }>>;
+            strength: z.ZodMiniDefault<z.ZodMiniEnum<{
+                preferred: "preferred";
+                required: "required";
+            }>>;
+        }, z.core.$strict>, z.ZodMiniObject<{
+            kind: z.ZodMiniLiteral<"between">;
+            node: z.ZodMiniString<string>;
+            of: z.ZodMiniTuple<readonly [z.ZodMiniString<string>, z.ZodMiniString<string>], null>;
+            at: z.ZodMiniDefault<z.ZodMiniTuple<readonly [z.ZodMiniInt, z.ZodMiniInt], null>>;
+            axes: z.ZodMiniDefault<z.ZodMiniArray<z.ZodMiniEnum<{
+                x: "x";
+                y: "y";
+            }>>>;
+            strength: z.ZodMiniDefault<z.ZodMiniEnum<{
+                preferred: "preferred";
+                required: "required";
+            }>>;
+        }, z.core.$strict>, z.ZodMiniObject<{
+            kind: z.ZodMiniLiteral<"equalSpacing">;
+            nodes: z.ZodMiniArray<z.ZodMiniString<string>>;
+            axis: z.ZodMiniEnum<{
+                x: "x";
+                y: "y";
             }>;
             strength: z.ZodMiniDefault<z.ZodMiniEnum<{
                 preferred: "preferred";

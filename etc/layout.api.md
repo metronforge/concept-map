@@ -23,6 +23,8 @@ export interface CheckOptions {
     tolerance?: number;
 }
 
+// Warning: (ae-forgotten-export) The symbol "StatedRelation" needs to be exported by the entry point index.d.ts
+//
 // @public
 export type ConstraintVerdict = {
     message: string;
@@ -49,7 +51,7 @@ export type ConstraintVerdict = {
     kind: "side";
 }> | Extract<StatedHint, {
     kind: "pin";
-}>)));
+}> | StatedRelation)));
 
 // @public
 export interface Contact {

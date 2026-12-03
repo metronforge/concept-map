@@ -17,8 +17,8 @@ npm run test:browser
 npm run test:mutation  # report only; weekly in CI
 ```
 
-The pre-push hook runs `verify` and the Chromium browser tests. CI runs Node 24
-and all three browsers. In a sandbox with another Chromium build set
+The pre-push hook runs `verify` only. Browser tests run in CI, on Node 24, in
+all three browsers; locally run them only to reproduce a CI failure. In a sandbox with another Chromium build set
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`.
 
 ## Provenance of the code

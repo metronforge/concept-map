@@ -51,7 +51,23 @@ function positions(
   return moved;
 }
 
-/** Without engine rows, a remaining contradiction belongs to the map. */
+function branch(
+  model: AxisModel,
+  result: Contradictory,
+  axis: "x" | "y",
+): Failure {
+  const support = supportOf(model, result.proof);
+  return {
+    status: "branch",
+    axis,
+    paths: [...new Set(support.map((r) => r.path))],
+    preferenceConflict:
+      support.every((r) => r.origin !== "engine") &&
+      support.some((r) => r.strength === "preferred"),
+  };
+}
+
+/** Without conditional rows, a remaining contradiction belongs to the map. */
 function classify(
   search: AxisSearch,
   model: AxisModel,
@@ -68,12 +84,7 @@ function classify(
       axis,
       reason: "no checked source grid placement found",
     };
-  if (exact.status === "feasible")
-    return {
-      status: "branch",
-      axis,
-      paths: [...new Set(supportOf(model, result.proof).map((r) => r.path))],
-    };
+  if (exact.status === "feasible") return branch(model, result, axis);
   const support = supportOf(pure, exact.proof);
   return {
     status: "contradiction",

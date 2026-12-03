@@ -338,6 +338,15 @@ certificate) or `undecided`. Arrows of moved boxes are rerouted as for
 same-rank alignment. There is no promise that the placement is the most
 compact one; it is a checked placement close to the engine drawing.
 
+Preferred relation and same-rank rows are conditional placement choices.
+They stay in the engine placement model but are excluded from the source
+model used to classify and independently check contradiction certificates.
+A conflict involving only these preferences and otherwise feasible required
+rows is a branch conflict, not a source contradiction.
+When its checked proof uses no engine rows, a dropped preference still reports
+`reason: "contradiction"`; that diagnostic describes the preference conflict
+and does not certify a source contradiction.
+
 The certificate is a statement about the exact grid model, not about
 `check()`. A midpoint between two boxes an odd number of grid steps apart
 has no exact grid placement, yet a drawing with the midpoint half a step off

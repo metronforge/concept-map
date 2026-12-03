@@ -51,7 +51,10 @@ export function selectRelations(input: StatedInput, hints: RelationHint[]) {
       unsupported.push({
         ...hint,
         reason:
-          candidate.status === "contradiction" ? "contradiction" : "undecided",
+          candidate.status === "contradiction" ||
+          (candidate.status === "branch" && candidate.preferenceConflict)
+            ? "contradiction"
+            : "undecided",
         conflicts: candidate.status === "undecided" ? [] : candidate.paths,
       });
   }

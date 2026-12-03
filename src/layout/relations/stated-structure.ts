@@ -17,7 +17,8 @@ const structural = (
 
 /** Same-rank groups keep equal leading edges on the rank axis. */
 function addSameRank(parts: Parts, o: ModelOptions): void {
-  for (const group of o.input.sameRank)
+  for (const group of o.input.sameRank) {
+    if (!o.engine && group.strength !== "required") continue;
     group.nodes.slice(1).forEach((node, k) =>
       add(
         parts,
@@ -37,6 +38,7 @@ function addSameRank(parts: Parts, o: ModelOptions): void {
         },
       ),
     );
+  }
 }
 
 /** Lanes keep their order along the rank axis, with their padding. */

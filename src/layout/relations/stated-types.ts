@@ -54,7 +54,13 @@ export type StatedOutcome =
       certificate: StatedCertificate;
       paths: string[];
     }
-  | { status: "branch"; axis: Axis; paths: string[] }
+  | {
+      status: "branch";
+      axis: Axis;
+      paths: string[];
+      /** A checked conflict using preferences but no engine rows. */
+      preferenceConflict: boolean;
+    }
   | { status: "undecided"; axis: Axis; reason: string };
 
 export const rankAxisOf = (input: StatedInput): Axis =>

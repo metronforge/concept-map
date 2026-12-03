@@ -14,6 +14,7 @@ const floorGrid = (value: number) => Math.floor(value * 64) / 64;
 function addAuthored(parts: Parts, o: ModelOptions): void {
   for (const row of o.authored) {
     if (row.origin.axis !== o.axis) continue;
+    if (!o.engine && row.origin.strength !== "required") continue;
     if (row.kind === "difference") add(parts, row.relation, row.origin);
     else {
       parts.rows.push(row.row);

@@ -344,8 +344,11 @@ model used to classify and independently check contradiction certificates.
 Engine lane padding is conditional too. Source lane rows require only that
 members of earlier lanes end before members of later lanes start (gap ≥ 0).
 For example, a required gap of 24 is source-feasible even when the engine
-reserved 20 units on each side of the boundary. If that padding prevents
-placement, the result is a branch conflict, not a source contradiction.
+reserved 20 units on each side of the boundary. When that padding prevents
+placement, layout drops the padded margin while retaining member non-overlap.
+If the fitted lane padding then overlaps, the shared boundary is halfway
+between the trailing member of the earlier lane and the leading member of
+the next lane. Padding on the outside edges remains as drawn by the engine.
 A conflict involving only these preferences and otherwise feasible required
 rows is a branch conflict, not a source contradiction.
 When its checked proof uses no engine rows, a dropped preference still reports

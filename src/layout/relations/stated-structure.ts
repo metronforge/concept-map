@@ -44,32 +44,42 @@ function addSameRank(parts: Parts, o: ModelOptions): void {
 }
 
 /** Source lanes cannot overlap; engine padding is a conditional choice. */
+function addLanePair(
+  parts: Parts,
+  o: ModelOptions,
+  lane: ModelOptions["input"]["lanes"][number],
+  next: ModelOptions["input"]["lanes"][number],
+): void {
+  for (const u of lane.nodes)
+    for (const v of next.nodes) {
+      const id = `lane:${lane.id}:${u}:${next.id}:${v}`;
+      const padded = o.engine && !o.deferred.has(id);
+      add(
+        parts,
+        {
+          id,
+          from: u,
+          to: v,
+          kind: "minimum",
+          gap: padded ? Math.ceil((lane.trail + next.lead) * 64) / 64 : 0,
+          size: u,
+        },
+        padded
+          ? {
+              ...structural(o, `lanes.${next.id}`, "separation"),
+              origin: "engine",
+              strength: "preferred",
+              tier: "conditional",
+            }
+          : structural(o, `lanes.${next.id}`, "separation"),
+      );
+    }
+}
+
 function addLanes(parts: Parts, o: ModelOptions): void {
   o.input.lanes.forEach((lane, l) => {
     for (const next of o.input.lanes.slice(l + 1))
-      for (const u of lane.nodes)
-        for (const v of next.nodes)
-          add(
-            parts,
-            {
-              id: `lane:${lane.id}:${u}:${next.id}:${v}`,
-              from: u,
-              to: v,
-              kind: "minimum",
-              gap: o.engine ? Math.ceil((lane.trail + next.lead) * 64) / 64 : 0,
-              size: u,
-            },
-            {
-              ...structural(o, `lanes.${next.id}`, "separation"),
-              ...(o.engine
-                ? {
-                    origin: "engine",
-                    strength: "preferred",
-                    tier: "conditional",
-                  }
-                : {}),
-            },
-          );
+      addLanePair(parts, o, lane, next);
   });
 }
 

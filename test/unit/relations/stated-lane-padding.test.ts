@@ -35,14 +35,14 @@ function control(direction: "down" | "right", gap: number) {
 
 for (const direction of ["down", "right"] as const) {
   test.each([0, 24])(
-    `${direction}: gap %s conflicts only with engine lane padding`,
+    `${direction}: gap %s gives way to the required relation`,
     (gap) => {
       const { input, hints } = control(direction, gap);
-      expect(placeStated(input, hints)).toMatchObject({
-        status: "branch",
-        axis: direction === "down" ? "y" : "x",
-        preferenceConflict: false,
-      });
+      const out = placeStated(input, hints);
+      expect(out.status).toBe("placed");
+      if (out.status !== "placed") return;
+      const axis = direction === "down" ? 1 : 0;
+      expect(out.boxes.b[axis] - out.boxes.a[axis] - 20).toBe(gap);
     },
   );
 

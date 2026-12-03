@@ -49,3 +49,22 @@ export function supportOf(
   });
   return rows.filter((row) => row.id !== ORIGIN);
 }
+
+/** Drop padded lane margins before giving a separation to the other axis.
+ * The compiler replaces deferred lane rows with contractual non-overlap. */
+export function deferChoices(
+  support: readonly SupportRow[],
+  deferred: Set<string>,
+  deferrable: boolean,
+): boolean {
+  const padding = support.filter(
+    (r) => r.origin === "engine" && r.id.startsWith("lane:"),
+  );
+  const rows = padding.length
+    ? padding
+    : deferrable
+      ? support.filter((r) => r.id.startsWith("separation:"))
+      : [];
+  for (const row of rows) deferred.add(row.id);
+  return rows.length > 0;
+}

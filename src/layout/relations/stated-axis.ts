@@ -5,7 +5,7 @@ import { classifyMixed } from "./mixed-classify.js";
 import { nearbyMixedGrid } from "./mixed-grid.js";
 import { axisModel, ORIGIN } from "./stated-model.js";
 import type { AxisModel, ModelOptions } from "./stated-model.js";
-import { supportOf } from "./stated-support.js";
+import { supportOf, deferChoices } from "./stated-support.js";
 import type { StatedInput, StatedOutcome } from "./stated-types.js";
 import { sourceCertificate } from "./stated-proof-source.js";
 import type { StatedRelation } from "../problem.js";
@@ -121,10 +121,7 @@ function relax(
     released.add(anchors[0]);
     return true;
   }
-  const separations = support.filter((r) => r.id.startsWith("separation:"));
-  if (!search.deferrable || !separations.length) return false;
-  for (const r of separations) deferred.add(r.id);
-  return true;
+  return deferChoices(support, deferred, search.deferrable);
 }
 
 /** No certificate names a culprit: free the next subject, as a fraction

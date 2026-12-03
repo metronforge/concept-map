@@ -83,8 +83,48 @@ function selectRelations(input: StatedInput, hints: StatedRelation[]) {
   return { accepted, unsupported, boxes };
 }
 
+type Route = (boxes: Record<string, Box>) => {
+  result: LayoutResult;
+  conflicts: readonly string[];
+};
+
+/** Reroute the arrows of moved boxes from the drawing before this stage. */
+function router(
+  source: SourceMap,
+  problem: LayoutProblem,
+  input: StatedInput,
+  { result }: Placed,
+  measurer: Measurer,
+  refinement?: RouteRefinement,
+): Route {
+  const graph = problemGraph(problem);
+  const cross = input.direction === "right" ? 1 : 0;
+  const inspect = createRouteInspector(
+    source,
+    graph,
+    result,
+    measurer,
+    refinement,
+  );
+  return (boxes) => {
+    const moved = Object.keys(boxes).some((id) =>
+      boxes[id].some((v, i) => v !== result.nodes[id][i]),
+    );
+    if (!moved) return { result, conflicts: [] };
+    return routeAligned(
+      graph,
+      result,
+      boxes,
+      grownLanes(result, input.lanes, boxes, cross),
+      problem.constraints.filter((c) => c.kind === "pin"),
+      inspect,
+    );
+  };
+}
+
 /** Place stated relations after the engine and the other hint stages, then
- * reroute the arrows of moved boxes. */
+ * reroute the arrows of moved boxes. If arrows cannot be routed, preferred
+ * relations are dropped and the required ones are routed alone. */
 export function placeRelations(
   source: SourceMap,
   problem: LayoutProblem,
@@ -92,53 +132,32 @@ export function placeRelations(
   measurer: Measurer,
   refinement?: RouteRefinement,
 ): Placed {
-  const result = outcome.result;
   const hints = problem.constraints.filter(
     (c): c is StatedRelation =>
       isStatedRelation(c) && c.origin === "stated" && c.path !== undefined,
   );
   const input = statedInput(source, problem, outcome);
+  const route = router(source, problem, input, outcome, measurer, refinement);
   const { accepted, unsupported, boxes } = selectRelations(input, hints);
-  const moved = Object.keys(boxes).some((id) =>
-    boxes[id].some((v, i) => v !== result.nodes[id][i]),
-  );
-  if (!moved) return mergeDropped(outcome, result, unsupported);
-  const graph = problemGraph(problem);
-  const cross = input.direction === "right" ? 1 : 0;
-  const chosen = routeAligned(
-    graph,
-    result,
-    boxes,
-    grownLanes(result, input.lanes, boxes, cross),
-    problem.constraints.filter((c) => c.kind === "pin"),
-    createRouteInspector(source, graph, result, measurer, refinement),
-  );
-  return routed(outcome, chosen, accepted, hints, unsupported);
-}
-
-/** Arrows that cannot be routed fail required relations; preferred ones are
- * then all dropped and the drawing before this stage is kept. */
-function routed(
-  outcome: Placed,
-  chosen: { result: LayoutResult; conflicts: readonly string[] },
-  accepted: readonly StatedRelation[],
-  hints: readonly StatedRelation[],
-  unsupported: UnsupportedHint[],
-): Placed {
+  const chosen = route(boxes);
   if (!chosen.conflicts.length)
     return mergeDropped(outcome, chosen.result, unsupported);
-  if (accepted.some((h) => h.strength === "required"))
-    throw new StatedRelationsError({
-      status: "routing",
-      paths: accepted.map((h) => h.path),
-      message: `Cannot route arrows ${chosen.conflicts.join(", ")} after placing stated relations`,
-    });
-  const preferred = hints.filter((h) => h.strength === "preferred");
-  return mergeDropped(
-    outcome,
-    outcome.result,
-    preferred.map((h) => ({ ...h, reason: "unsupported", conflicts: [] })),
-  );
+  const required = accepted.filter((h) => h.strength === "required");
+  const preferred = hints
+    .filter((h) => h.strength === "preferred")
+    .map((h): UnsupportedHint => ({
+      ...h,
+      reason: "unsupported",
+      conflicts: [],
+    }));
+  const fallback = route(selectRelations(input, required).boxes);
+  if (!fallback.conflicts.length)
+    return mergeDropped(outcome, fallback.result, preferred);
+  throw new StatedRelationsError({
+    status: "routing",
+    paths: required.map((h) => h.path),
+    message: `Cannot route arrows ${fallback.conflicts.join(", ")} after placing stated relations`,
+  });
 }
 
 function mergeDropped(

@@ -1,5 +1,8 @@
 import type { MixedResult } from "./mixed-result.js";
-import { solveMixedGridSystem } from "./mixed-grid-system.js";
+import type { Rational } from "./rational.js";
+import { mixedInput } from "./mixed-input.js";
+import { classifyMixed } from "./mixed-classify.js";
+import { nearbyMixedGrid } from "./mixed-grid.js";
 import { axisModel, ORIGIN } from "./stated-model.js";
 import type { AxisModel, ModelOptions } from "./stated-model.js";
 import { supportOf } from "./stated-support.js";
@@ -10,6 +13,7 @@ type Failure = Exclude<StatedOutcome, { status: "placed" }>;
 type AxisOutcome =
   { status: "placed"; positions: Map<string, number> } | Failure;
 type Contradictory = Extract<MixedResult, { status: "contradictory" }>;
+type Solved = Contradictory | { status: "feasible"; point: Rational[] };
 export interface AxisSearch {
   options: ModelOptions & { released: Set<string>; deferred: Set<string> };
   subjects: readonly string[];
@@ -17,21 +21,27 @@ export interface AxisSearch {
   deferrable: boolean;
 }
 
-const solve = (input: StatedInput, model: AxisModel) =>
-  solveMixedGridSystem(
-    model.system,
-    model.rows,
-    input.maxRows ?? 20_000,
-    input.maxNodes ?? 2_000,
-  );
+/** One checked grid point is enough to place: no second point and no
+ * classification of the whole set. Contradictions keep the solver's proof. */
+const solve = (input: StatedInput, model: AxisModel): Solved | null => {
+  const { graph, rows } = mixedInput(model.system, model.rows);
+  const result = classifyMixed(graph, rows, input.maxRows ?? 20_000);
+  if (!result) return null;
+  if (result.status === "contradictory") return result;
+  const seeds = result.status === "determined" ? [result.point] : result.values;
+  for (const seed of seeds) {
+    const point = nearbyMixedGrid(graph, rows, seed, input.maxNodes ?? 2_000);
+    if (point) return { status: "feasible", point };
+  }
+  return null;
+};
 
 function positions(
   model: AxisModel,
-  result: Exclude<MixedResult, Contradictory>,
+  result: Extract<Solved, { status: "feasible" }>,
   released: ReadonlySet<string>,
 ): Map<string, number> {
-  const point =
-    result.status === "determined" ? result.point : result.values[0];
+  const point = result.point;
   const moved = new Map<string, number>();
   model.system.variables.forEach(({ id }, k) => {
     if (id === ORIGIN || !released.has(id)) return;
@@ -123,7 +133,7 @@ function settle(search: AxisSearch): Map<string, number> | null {
   const order = [...released].sort(
     (a, b) => search.subjects.indexOf(b) - search.subjects.indexOf(a),
   );
-  let last: { model: AxisModel; result: MixedResult } | null = null;
+  let last: { model: AxisModel; result: Solved } | null = null;
   for (const id of order)
     for (const d of OFFSETS) {
       offsets.set(id, d);

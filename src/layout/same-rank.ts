@@ -88,7 +88,8 @@ export function alignSameRank(
   });
 }
 
-function routeAligned(
+/** Reroute arrows of moved boxes; shared with stated-relation placement. */
+export function routeAligned(
   graph: LayoutGraph,
   original: LayoutResult,
   nodes: LayoutResult["nodes"],

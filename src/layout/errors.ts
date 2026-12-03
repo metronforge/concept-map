@@ -127,6 +127,26 @@ export class SameRankRoutingError extends LayoutError<
     this.name = "SameRankRoutingError";
   }
 }
+/** Data of a required stated relation that layout could not place. */
+export interface StatedRelationsData {
+  /** contradiction: a checked certificate in source terms; branch: only the
+   * engine's chosen order conflicts; undecided: no result, not a proof;
+   * routing: placed, but arrows could not be routed. */
+  status: "contradiction" | "branch" | "undecided" | "routing";
+  paths: readonly string[];
+  certificate?: import("./relations/stated-solve.js").StatedCertificate;
+  message: string;
+}
+/** Required relations, row, align, between or equal spacing, were not placed. */
+export class StatedRelationsError extends LayoutError<
+  "stated-relations",
+  StatedRelationsData
+> {
+  constructor(data: StatedRelationsData) {
+    super("stated-relations", data, data.message);
+    this.name = "StatedRelationsError";
+  }
+}
 const matches = (value: unknown, name: string, kind: string): boolean =>
   typeof value === "object" &&
   value !== null &&
@@ -177,3 +197,8 @@ export const isLayoutError = (value: unknown): value is LayoutError =>
     "kind" in value &&
     typeof value.kind === "string" &&
     matches(value, "LayoutError", value.kind));
+/** Recognise a stated-relation failure across package copies. */
+export const isStatedRelationsError = (
+  value: unknown,
+): value is StatedRelationsError =>
+  matches(value, "StatedRelationsError", "stated-relations");

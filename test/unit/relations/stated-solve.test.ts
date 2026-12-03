@@ -94,11 +94,39 @@ test("required pins and an authored relation contradict with a certificate", () 
   expect(out.certificate.rows.every((r) => r.origin !== "engine")).toBe(true);
 });
 
-test("a conflict with the engine's order is a branch conflict, not a contradiction", () => {
+test("an engine order that blocks one axis is resolved on the other", () => {
   const out = placeStated(input(rank), [
     hint({ kind: "relation", node: "a", side: "right", of: "c", exact: false }),
   ]);
-  expect(out).toMatchObject({ status: "branch", axis: "x" });
+  expect(out.status).toBe("placed");
+  if (out.status !== "placed") return;
+  expect(out.boxes.a[0]).toBeGreaterThanOrEqual(280 + 32);
+});
+
+test("a conflict with the engine drawing on both axes is a branch conflict", () => {
+  const out = placeStated(
+    input(
+      { a: [0, 0, 40, 20], c: [100, 0, 40, 20], d: [148, 0, 40, 20] },
+      {
+        pins: [
+          { node: "c", at: [120, 10], path: "layout.hints[1]" },
+          { node: "d", at: [168, 10], path: "layout.hints[2]" },
+        ],
+        sameRank: [{ nodes: ["a", "c"], path: "layout.hints[3]" }],
+      },
+    ),
+    [
+      hint({
+        kind: "relation",
+        node: "a",
+        side: "right",
+        of: "c",
+        gap: 0,
+        exact: true,
+      }),
+    ],
+  );
+  expect(out.status).toBe("branch");
 });
 
 test("a midpoint between pins an odd number of ticks apart is undecided", () => {

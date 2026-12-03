@@ -74,6 +74,7 @@ function axisModel(
   authored: StatedRow[],
   released: ReadonlySet<string>,
   engine = true,
+  deferred: ReadonlySet<string> = new Set(),
 ): AxisModel | string {
   const i = index(axis);
   const other = 1 - i;
@@ -154,6 +155,7 @@ function axisModel(
       const [first, second] = a[i] <= b[i] ? [u, v] : [v, u];
       const drawn = boxes[second][i] - boxes[first][i] - boxes[first][i + 2];
       const id = `separation:${first}:${second}`;
+      if (deferred.has(id)) continue;
       relations.push({
         id,
         from: first,
@@ -245,6 +247,7 @@ function solveAxis(
   axis: Axis,
   authored: StatedRow[],
   subjects: readonly string[],
+  deferrable: boolean,
 ): AxisOutcome {
   const solve = (model: AxisModel) =>
     solveMixedGridSystem(
@@ -264,8 +267,17 @@ function solveAxis(
     return k < 0 ? subjects.length : k;
   };
   const released = new Set<string>();
+  const deferred = new Set<string>();
   for (;;) {
-    const model = axisModel(input, boxes, axis, authored, released);
+    const model = axisModel(
+      input,
+      boxes,
+      axis,
+      authored,
+      released,
+      true,
+      deferred,
+    );
     if (typeof model === "string") return undecided(model);
     const result = solve(model);
     if (!result) {
@@ -298,6 +310,15 @@ function solveAxis(
       .sort((a, b) => priority(a) - priority(b));
     if (anchors.length) {
       released.add(anchors[0]);
+      continue;
+    }
+    // On the first axis, boxes the engine kept apart here may separate on
+    // the other axis instead, which is solved next from the moved boxes.
+    const separations = supportOf(model, result.proof).filter((r) =>
+      r.id.startsWith("separation:"),
+    );
+    if (deferrable && separations.length) {
+      for (const r of separations) deferred.add(r.id);
       continue;
     }
     // Without engine rows: a remaining contradiction belongs to the map.
@@ -341,20 +362,42 @@ export function placeStated(
       ? [hint.node]
       : hint.nodes.slice(1),
   );
-  let boxes: Record<string, Box> = { ...input.boxes };
-  for (const axis of [rankAxis, rankAxis === "x" ? "y" : "x"] as const) {
-    const outcome = solveAxis(input, boxes, axis, authored, subjects);
-    if (outcome.status !== "placed") return outcome;
-    const i = index(axis);
-    boxes = Object.fromEntries(
-      Object.entries(boxes).map(([id, box]) => {
-        const at = outcome.positions.get(id);
-        if (at === undefined) return [id, box];
-        const next = [...box] as [number, number, number, number];
-        next[i] = at;
-        return [id, next];
-      }),
-    );
+  const other: Axis = rankAxis === "x" ? "y" : "x";
+  let last: StatedOutcome | undefined;
+  for (const order of [
+    [rankAxis, other],
+    [other, rankAxis],
+  ] as const) {
+    let boxes: Record<string, Box> = { ...input.boxes };
+    let failed: StatedOutcome | undefined;
+    for (const [k, axis] of order.entries()) {
+      const outcome = solveAxis(
+        input,
+        boxes,
+        axis,
+        authored,
+        subjects,
+        k === 0,
+      );
+      if (outcome.status !== "placed") {
+        failed = outcome;
+        break;
+      }
+      const i = index(axis);
+      boxes = Object.fromEntries(
+        Object.entries(boxes).map(([id, box]) => {
+          const at = outcome.positions.get(id);
+          if (at === undefined) return [id, box];
+          const next = [...box] as [number, number, number, number];
+          next[i] = at;
+          return [id, next];
+        }),
+      );
+    }
+    if (!failed) return { status: "placed", boxes };
+    // A contradiction of the map does not depend on the order of the axes.
+    if (failed.status === "contradiction") return failed;
+    last ??= failed;
   }
-  return { status: "placed", boxes };
+  return last!;
 }

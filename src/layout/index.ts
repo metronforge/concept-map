@@ -7,8 +7,6 @@ export {
   LayoutDefectsError,
   SameRankContradictionError,
   SameRankRoutingError,
-  StatedRelationsError,
-  isStatedRelationsError,
   isSameRankContradictionError,
   isSameRankRoutingError,
   isLayoutError,
@@ -21,8 +19,12 @@ export type {
   SameRankHint,
   SameRankContradictionData,
   SameRankRoutingData,
-  StatedRelationsData,
 } from "./errors.js";
+export {
+  StatedRelationsError,
+  isStatedRelationsError,
+} from "./stated-errors.js";
+export type { StatedRelationsData } from "./stated-errors.js";
 export type {
   StatedCertificate,
   CertificateRow,

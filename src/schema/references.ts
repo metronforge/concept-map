@@ -118,6 +118,17 @@ function relationReferences(
     else seen.set(id, field);
   }
 }
+function pinOnce(
+  node: string,
+  path: string,
+  pins: Map<string, string>,
+  errors: string[],
+) {
+  const previous = pins.get(node);
+  if (previous)
+    errors.push(`${path}.node: duplicate pin for ${node} (${previous})`);
+  else pins.set(node, path);
+}
 function hints(map: MapData, check: Check, errors: string[]) {
   const required = new Map<string, { side: string; path: string }>();
   const pins = new Map<string, string>();
@@ -137,12 +148,7 @@ function hints(map: MapData, check: Check, errors: string[]) {
       relationReferences(hint, path, map.nodes, check, errors);
     } else if (hint.kind === "pin") {
       check(`${path}.node`, "node", hint.node, map.nodes);
-      const previous = pins.get(hint.node);
-      if (previous)
-        errors.push(
-          `${path}.node: duplicate pin for ${hint.node} (${previous})`,
-        );
-      else pins.set(hint.node, path);
+      pinOnce(hint.node, path, pins, errors);
     } else {
       check(`${path}.edge`, "edge", hint.edge, map.edges);
       if (

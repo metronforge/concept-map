@@ -7,6 +7,7 @@ import { axisModel, ORIGIN } from "./stated-model.js";
 import type { AxisModel, ModelOptions } from "./stated-model.js";
 import { supportOf } from "./stated-support.js";
 import type { StatedInput, StatedOutcome } from "./stated-types.js";
+import { measuredSizes } from "./stated-measurements.js";
 import { STATED_MODEL } from "./stated-types.js";
 
 type Failure = Exclude<StatedOutcome, { status: "placed" }>;
@@ -92,6 +93,7 @@ function classify(
     certificate: {
       model: STATED_MODEL,
       axis,
+      sizes: measuredSizes(search.options.input.boxes),
       rows: support,
     },
   };

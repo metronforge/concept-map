@@ -12,6 +12,7 @@ const structural = (
   axis: o.axis,
   role,
   origin: "structural",
+  tier: "contractual",
   strength: "required",
 });
 
@@ -35,6 +36,7 @@ function addSameRank(parts: Parts, o: ModelOptions): void {
           role: "same-rank",
           origin: "authored",
           strength: group.strength,
+          tier: group.strength === "required" ? "contractual" : "conditional",
         },
       ),
     );
@@ -59,7 +61,13 @@ function addLanes(parts: Parts, o: ModelOptions): void {
             },
             {
               ...structural(o, `lanes.${next.id}`, "separation"),
-              ...(o.engine ? { origin: "engine", strength: "preferred" } : {}),
+              ...(o.engine
+                ? {
+                    origin: "engine",
+                    strength: "preferred",
+                    tier: "conditional",
+                  }
+                : {}),
             },
           );
   });

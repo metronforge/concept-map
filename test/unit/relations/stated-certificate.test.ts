@@ -95,3 +95,69 @@ test("a certificate does not check against different hints", () => {
   const weaker = hints.map((h) => ({ ...h, gap: 0 }) as StatedRelation);
   expect(checkStatedCertificate(input, weaker, cert)).toBe(false);
 });
+
+test("source proofs retain row tiers and both measured sizes in ticks", () => {
+  const cert = certificate();
+  expect(cert.model).toBe("concept-map/stated-relations/grid-1-64/v2");
+  expect(cert.sizes).toEqual({
+    a: [2560, 1280],
+    b: [2560, 1280],
+    c: [2560, 1280],
+  });
+  expect(cert.rows.every((r) => r.strength === "required")).toBe(true);
+  expect(
+    cert.rows.filter((r) => r.role === "relation").map((r) => r.tier),
+  ).toEqual(["authored", "authored"]);
+  expect(
+    cert.rows
+      .filter((r) => r.role === "pin")
+      .every((r) => r.tier === "contractual"),
+  ).toBe(true);
+});
+
+test.each(["tier", "strength", "origin", "axis"] as const)(
+  "reject a source proof with altered row %s",
+  (field) => {
+    const cert = certificate();
+    Object.assign(cert.rows[0], {
+      [field]: {
+        tier: "conditional",
+        strength: "preferred",
+        origin: "engine",
+        axis: "y",
+      }[field],
+    });
+    expect(checkStatedCertificate(input, hints, cert)).toBe(false);
+  },
+);
+
+test.each([0, 1])("reject a proof with altered box size on axis %s", (axis) => {
+  const cert = certificate();
+  const changed = structuredClone(input);
+  const box = [...changed.boxes.b];
+  box[axis + 2] += 1 / 64;
+  changed.boxes = {
+    ...changed.boxes,
+    b: box as [number, number, number, number],
+  };
+  // The contradiction still holds: accepting it would silently substitute
+  // a different measurement model for the recorded one.
+  expect(checkStatedCertificate(changed, hints, cert)).toBe(false);
+});
+
+test("reject missing or altered recorded sizes", () => {
+  for (const sizes of [
+    undefined,
+    {},
+    { a: [2561, 1280], b: [2560, 1280], c: [2560, 1280] },
+  ]) {
+    const cert = { ...certificate(), sizes };
+    expect(
+      checkStatedCertificate(
+        input,
+        hints,
+        cert as ReturnType<typeof certificate>,
+      ),
+    ).toBe(false);
+  }
+});

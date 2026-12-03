@@ -2,7 +2,7 @@ import type { Axis, RowOrigin } from "./stated-rows.js";
 
 export type Box = readonly [number, number, number, number];
 /** Exact model the certificates speak about. */
-export const STATED_MODEL = "concept-map/stated-relations/grid-1-64/v1";
+export const STATED_MODEL = "concept-map/stated-relations/grid-1-64/v2";
 
 export interface StatedInput {
   boxes: Readonly<Record<string, Box>>;
@@ -45,6 +45,8 @@ export interface CertificateRow extends RowOrigin {
 export interface StatedCertificate {
   model: string;
   axis: Axis;
+  /** Measured width and height, rounded up to exact 1/64-unit ticks. */
+  sizes: Record<string, readonly [number, number]>;
   rows: CertificateRow[];
 }
 export type StatedOutcome =

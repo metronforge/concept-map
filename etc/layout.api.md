@@ -363,6 +363,7 @@ export interface StatedCertificate {
     model: string;
     // (undocumented)
     rows: CertificateRow[];
+    sizes: Record<string, readonly [number, number]>;
 }
 
 // @public

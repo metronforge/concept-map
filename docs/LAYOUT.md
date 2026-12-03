@@ -352,6 +352,15 @@ When its checked proof uses no engine rows, a dropped preference still reports
 `reason: "contradiction"`; that diagnostic describes the preference conflict
 and does not certify a source contradiction.
 
+Certificate model `concept-map/stated-relations/grid-1-64/v2` records each
+row's strength, origin, axis and tier: authored required relations,
+contractual pins/same-rank groups/lane structure, or conditional choices.
+Source certificates admit only the first two tiers. They also record every
+box's measured width and height in ticks, rounded up to the 1/64 grid;
+the checker rejects changed sizes or row metadata before checking the exact
+weighted sum. Engine lane margins are excluded from this proof model, so
+changing those margins cannot invalidate a source proof.
+
 The certificate is a statement about the exact grid model, not about
 `check()`. A midpoint between two boxes an odd number of grid steps apart
 has no exact grid placement, yet a drawing with the midpoint half a step off

@@ -36,6 +36,7 @@ function addPins(parts: Parts, o: ModelOptions): string | undefined {
       axis: o.axis,
       role: "pin",
       origin: "authored",
+      tier: "contractual",
       strength: "required",
     });
   }
@@ -75,6 +76,7 @@ function addSeparations(parts: Parts, o: ModelOptions): void {
           axis: o.axis,
           role: "separation",
           origin: "engine",
+          tier: "conditional",
           strength: "preferred",
         },
       );
@@ -99,6 +101,7 @@ function addEngineAnchors(parts: Parts, o: ModelOptions): void {
       axis: o.axis,
       role: "separation",
       origin: "engine",
+      tier: "conditional",
       strength: "preferred",
     });
   }

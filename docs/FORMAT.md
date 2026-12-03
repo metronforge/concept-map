@@ -195,14 +195,69 @@ Hinted loops retain the engine route so compact loop routing cannot change
 their endpoints. The [side-hints example](../examples/side-hints/README.md)
 shows a loop attached to the top of a box.
 
+### Stated relations
+
+Four hints state how boxes relate to each other instead of where they are.
+They have the same `strength` as the other hints. Every node id must exist;
+one hint may not name a node twice. The same node may appear in several hints:
+they are then redundant or contradictory, which layout reports, not a
+reference error.
+
+```json
+{
+  "layout": {
+    "hints": [
+      {
+        "kind": "relation",
+        "node": "pay",
+        "side": "right",
+        "of": "order",
+        "gap": 24
+      },
+      { "kind": "align", "nodes": ["order", "pay", "done"], "same": "y" },
+      { "kind": "between", "node": "cashier", "of": ["guest", "barista"] },
+      { "kind": "equalSpacing", "nodes": ["a", "b", "c", "d"], "axis": "x" }
+    ]
+  }
+}
+```
+
+- `relation` puts `node` to the `right`, `left`, `above` or `below` of `of`.
+  `gap` is the distance between the facing edges: at least `gap`, or exactly
+  `gap` with `"exact": true`. Without `gap`, the gap is the layout's spacing on
+  that axis: 64 along the rank direction, 32 across it.
+- `align` puts two or more boxes on one line: `same: "x"` is a vertical line,
+  `same: "y"` a horizontal one. `anchor` is `centre` (default), `start` (left
+  or top edge) or `end` (right or bottom edge).
+- `between` puts the centre of `node` `k/n` of the way from the centre of the
+  first node of `of` to the centre of the second. `at` is `[k, n]` with
+  `0 < k < n ≤ 64`, default `[1, 2]`, the midpoint. `axes` is `["x"]`, `["y"]`
+  or both (default).
+- `equalSpacing` keeps three or more boxes in the stated order along `axis`
+  with equal gaps between facing edges, each at least the layout's spacing on
+  that axis.
+
+Distances are in drawing units and must be multiples of 1/64, the layout grid.
+Layout treats these hints as exact equalities and inequalities on that grid.
+A system that has a solution in fractions but none on the grid, such as a
+midpoint between two pinned boxes an odd number of grid steps apart, is
+reported as undecided, never as a contradiction.
+
+The checker judges each relation from the drawing alone, with a tolerance of
+1/128 unit, so hand drawings off the grid can pass: `relation` measures the
+facing-edge gap; `align` the spread between the largest and smallest anchor;
+`between` the distance of the centre from its stated position on each axis;
+`equalSpacing` how far each gap is from their mean.
+
 Support through `layout()`:
 
-| Hint       | Dagre                                             | ELK                                               |
-| ---------- | ------------------------------------------------- | ------------------------------------------------- |
-| `sameRank` | preferred and required, through the shared solver | preferred and required, through the shared solver |
-| `side`     | unsupported                                       | preferred and required                            |
-| `free`     | preferred and required, through shared routing    | preferred and required, through shared routing    |
-| `pin`      | preferred and required, through the shared solver | preferred and required, through the shared solver |
+| Hint                                           | Dagre                                             | ELK                                               |
+| ---------------------------------------------- | ------------------------------------------------- | ------------------------------------------------- |
+| `sameRank`                                     | preferred and required, through the shared solver | preferred and required, through the shared solver |
+| `side`                                         | unsupported                                       | preferred and required                            |
+| `free`                                         | preferred and required, through shared routing    | preferred and required, through shared routing    |
+| `pin`                                          | preferred and required, through the shared solver | preferred and required, through the shared solver |
+| `relation`, `align`, `between`, `equalSpacing` | preferred and required, through the shared solver | preferred and required, through the shared solver |
 
 Same-rank alignment loads only when a source map states a `sameRank` hint.
 It follows engine placement, including for custom engines. Boxes move only

@@ -1,0 +1,117 @@
+{
+  "format": 3,
+  "id": "relations",
+  "title": "Place boxes by their relations",
+  "direction": "down",
+  "layers": {
+    "service": {
+      "label": "Service"
+    }
+  },
+  "nodes": {
+    "guest": {
+      "label": "Guest",
+      "layer": "service"
+    },
+    "menu": {
+      "label": "Menu board",
+      "layer": "service"
+    },
+    "cashier": {
+      "label": "Cashier",
+      "layer": "service"
+    },
+    "receipt": {
+      "label": "Receipt",
+      "layer": "service"
+    },
+    "barista": {
+      "label": "Barista",
+      "layer": "service"
+    },
+    "pickup": {
+      "label": "Pickup",
+      "layer": "service"
+    }
+  },
+  "edges": {
+    "order": {
+      "from": "guest",
+      "to": "cashier"
+    },
+    "ticket": {
+      "from": "cashier",
+      "to": "barista",
+      "label": "ticket"
+    },
+    "serve": {
+      "from": "barista",
+      "to": "pickup"
+    }
+  },
+  "layout": {
+    "hints": [
+      {
+        "kind": "equalSpacing",
+        "nodes": ["guest", "cashier", "barista", "pickup"],
+        "axis": "y",
+        "strength": "required"
+      },
+      {
+        "kind": "relation",
+        "node": "receipt",
+        "side": "right",
+        "of": "cashier",
+        "gap": 48,
+        "strength": "required"
+      },
+      {
+        "kind": "align",
+        "nodes": ["cashier", "receipt"],
+        "same": "y"
+      },
+      {
+        "kind": "between",
+        "node": "menu",
+        "of": ["guest", "cashier"],
+        "axes": ["y"]
+      },
+      {
+        "kind": "relation",
+        "node": "menu",
+        "side": "left",
+        "of": "cashier",
+        "gap": 48
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "order",
+      "label": "Order a coffee",
+      "steps": [
+        {
+          "id": "order",
+          "title": "Order",
+          "text": "The guest reads the menu board and orders at the cashier.",
+          "show": ["guest", "menu", "cashier"],
+          "edges": ["order"]
+        },
+        {
+          "id": "ticket",
+          "title": "Pass the ticket",
+          "text": "The cashier keeps the receipt and passes the ticket to the barista.",
+          "show": ["guest", "menu", "cashier", "receipt", "barista"],
+          "edges": ["order", "ticket"]
+        },
+        {
+          "id": "serve",
+          "title": "Serve",
+          "text": "The drink waits at pickup.",
+          "show": ["guest", "menu", "cashier", "receipt", "barista", "pickup"],
+          "edges": ["order", "ticket", "serve"]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+import type { RowOrigin } from "./stated-rows.js";
+import type { ModelOptions, Parts } from "./stated-parts.js";
+import { add } from "./stated-parts.js";
+import { rankAxisOf } from "./stated-types.js";
+
+const structural = (
+  o: ModelOptions,
+  path: string,
+  role: RowOrigin["role"],
+): RowOrigin => ({ path, axis: o.axis, role, origin: "structural" });
+
+/** Same-rank groups keep equal leading edges on the rank axis. */
+function addSameRank(parts: Parts, o: ModelOptions): void {
+  for (const group of o.input.sameRank)
+    group.nodes.slice(1).forEach((node, k) =>
+      add(
+        parts,
+        {
+          id: `${group.path}#${k}`,
+          from: group.nodes[0],
+          to: node,
+          kind: "equal",
+          gap: 0,
+        },
+        structural(o, group.path, "same-rank"),
+      ),
+    );
+}
+
+/** Lanes keep their order along the rank axis, with their padding. */
+function addLanes(parts: Parts, o: ModelOptions): void {
+  o.input.lanes.forEach((lane, l) => {
+    for (const next of o.input.lanes.slice(l + 1))
+      for (const u of lane.nodes)
+        for (const v of next.nodes)
+          add(
+            parts,
+            {
+              id: `lane:${lane.id}:${u}:${next.id}:${v}`,
+              from: u,
+              to: v,
+              kind: "minimum",
+              gap: Math.ceil((lane.trail + next.lead) * 64) / 64,
+              size: u,
+            },
+            structural(o, `lanes.${next.id}`, "separation"),
+          );
+  });
+}
+
+export function addStructure(parts: Parts, o: ModelOptions): void {
+  // Lanes are bands ordered along the rank axis, like same-rank groups.
+  if (o.axis !== rankAxisOf(o.input)) return;
+  addSameRank(parts, o);
+  addLanes(parts, o);
+}

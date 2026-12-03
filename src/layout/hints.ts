@@ -1,5 +1,6 @@
 import type { SourceMap, ResolvedMap } from "../schema.js";
 import type { Constraint } from "./problem.js";
+import { isStatedRelation } from "./problem.js";
 import type { LayoutOptions, StatedHint, UnsupportedHint } from "./types.js";
 
 export function statedHints(map: SourceMap | ResolvedMap) {
@@ -18,11 +19,15 @@ export function constraintName(constraint: Constraint | StatedHint): string {
       ? `${constraint.edge}, ${constraint.end}, ${constraint.side}`
       : constraint.kind === "pin"
         ? constraint.node
-        : "edge" in constraint
-          ? constraint.edge
-          : "nodes" in constraint
-            ? constraint.nodes.join(", ")
-            : "";
+        : constraint.kind === "relation"
+          ? `${constraint.node} ${constraint.side} of ${constraint.of}`
+          : constraint.kind === "between"
+            ? `${constraint.node} between ${constraint.of.join(", ")}`
+            : "edge" in constraint
+              ? constraint.edge
+              : "nodes" in constraint
+                ? constraint.nodes.join(", ")
+                : "";
   return `${constraint.path}: ${constraint.kind} (${ids})`;
 }
 
@@ -50,7 +55,9 @@ export function reportUnsupportedHints(
           ...origin,
         },
       ];
-    return c.kind === "side" || c.kind === "free" ? [{ ...c, ...origin }] : [];
+    return c.kind === "side" || c.kind === "free" || isStatedRelation(c)
+      ? [{ ...c, ...origin }]
+      : [];
   });
   if (hints.length || dropped.length) notify?.([...hints, ...dropped]);
 }

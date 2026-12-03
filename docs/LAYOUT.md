@@ -319,6 +319,31 @@ centres must differ by more than the existing measurement tolerance.
 All shares are rounded to three decimals and are `null` for an empty denominator.
 These are descriptive facts; they add no hard defects or layout requirements.
 
+### Stated relations
+
+Maps that state `relation`, `align`, `between` or `equalSpacing` hints load
+one more stage on demand, after the engine and the other hint stages. It
+works per axis on exact rows in 1/64 ticks: the hints, required pins,
+accepted same-rank groups and lane order are fixed; the engine's coordinates
+and the order of boxes that overlap across an axis are kept only as far as
+they allow. Each box a hint must move is freed and then held at the nearest
+feasible offset from where the engine put it, so a relation moves as few
+boxes as it can and the result does not depend on an arbitrary solution.
+
+Required relations are placed first and must all hold; preferred relations
+follow in source order and are each accepted whole, on every axis they name,
+or dropped. A dropped relation reaches `onUnsupportedHints` with `reason`
+`contradiction` (with `conflicts` naming the source paths in a checked
+certificate) or `undecided`. Arrows of moved boxes are rerouted as for
+same-rank alignment. There is no promise that the placement is the most
+compact one; it is a checked placement close to the engine drawing.
+
+The certificate is a statement about the exact grid model, not about
+`check()`. A midpoint between two boxes an odd number of grid steps apart
+has no exact grid placement, yet a drawing with the midpoint half a step off
+passes `check()`, whose tolerance is 1/128 unit. Layout reports such cases as
+undecided, never as contradictions.
+
 ### Layout errors and constraint reports
 
 `check(source, resolved)` returns `constraints` verdicts with `kind`,
@@ -339,6 +364,15 @@ source paths of hints and lanes, and arrow ids, in the checked conflict;
 `SameRankRoutingError` identifies the hints and arrows
 whose alignment would introduce hard contacts. Their `data` properties have
 the public types `SameRankContradictionData` and `SameRankRoutingData`.
+`StatedRelationsError` reports required stated relations (`relation`,
+`align`, `between`, `equalSpacing`) that were not placed. Its `data.status`
+says which statement layout makes: `contradiction` carries a certificate,
+checked independently, whose rows name hint paths, pins, same-rank groups and
+lanes with exact weights, and proves that no exact placement on the 1/64 grid
+exists; `branch` means only the engine's drawing order stood in the way;
+`undecided` means no grid placement was found, which proves nothing about the
+map; `routing` means the boxes were placed but arrows could not be routed.
+Its `data` has the public type `StatedRelationsData`.
 They extend `LayoutError`, which carries `kind` and `data`.
 All classes and their `is…` guards are exported by the layout entry point.
 Guards check names and kinds rather than prototypes, so duplicate bundles

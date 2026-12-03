@@ -202,6 +202,14 @@ sizes are measured before solving, so they are constants.
   equality `n * position = (n - k) * a + k * b` is solved and its rational
   result checked before rounding. The derived-position checker independently
   recomputes the rounded value and compares exactly.
+- **Stated relations** (added with the `relation`, `align`, `between` and
+  `equalSpacing` hints) are exact rows on the 1/64 grid, not derived
+  positions: the rounding rule above applies only to positions computed
+  after placement. Centres enter as doubled values `2x + s` so half-tick
+  centres stay exact. A system with a rational solution but no grid point is
+  undecided, never contradictory; a contradiction certificate is checked
+  against rows rebuilt from the source and speaks about this exact model.
+  `check()` judges the drawing separately, with a tolerance of 1/128 unit.
 - **Diagnostics**: a cycle of positive length means the relations contradict
   each other, and the error names them; a box no relation reaches is
   "not determined" unless an engine places the rest; two boxes that still

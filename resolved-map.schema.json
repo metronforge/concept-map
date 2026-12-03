@@ -167,6 +167,223 @@
                   "side"
                 ],
                 "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "relation"
+                  },
+                  "node": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                  },
+                  "side": {
+                    "type": "string",
+                    "enum": [
+                      "right",
+                      "left",
+                      "above",
+                      "below"
+                    ]
+                  },
+                  "of": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                  },
+                  "gap": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000,
+                    "multipleOf": 0.015625
+                  },
+                  "exact": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "strength": {
+                    "default": "preferred",
+                    "type": "string",
+                    "enum": [
+                      "preferred",
+                      "required"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "node",
+                  "side",
+                  "of"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "align"
+                  },
+                  "nodes": {
+                    "minItems": 2,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                    }
+                  },
+                  "same": {
+                    "type": "string",
+                    "enum": [
+                      "x",
+                      "y"
+                    ]
+                  },
+                  "anchor": {
+                    "default": "centre",
+                    "type": "string",
+                    "enum": [
+                      "centre",
+                      "start",
+                      "end"
+                    ]
+                  },
+                  "strength": {
+                    "default": "preferred",
+                    "type": "string",
+                    "enum": [
+                      "preferred",
+                      "required"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "nodes",
+                  "same"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "between"
+                  },
+                  "node": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                  },
+                  "of": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "at": {
+                    "default": [
+                      1,
+                      2
+                    ],
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 2,
+                        "maximum": 64
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "axes": {
+                    "default": [
+                      "x",
+                      "y"
+                    ],
+                    "minItems": 1,
+                    "maxItems": 2,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "x",
+                        "y"
+                      ]
+                    }
+                  },
+                  "strength": {
+                    "default": "preferred",
+                    "type": "string",
+                    "enum": [
+                      "preferred",
+                      "required"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "node",
+                  "of"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "equalSpacing"
+                  },
+                  "nodes": {
+                    "minItems": 3,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                    }
+                  },
+                  "axis": {
+                    "type": "string",
+                    "enum": [
+                      "x",
+                      "y"
+                    ]
+                  },
+                  "strength": {
+                    "default": "preferred",
+                    "type": "string",
+                    "enum": [
+                      "preferred",
+                      "required"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "nodes",
+                  "axis"
+                ],
+                "additionalProperties": false
               }
             ]
           }

@@ -22,7 +22,11 @@ export default [
       "src/render/**/*.ts",
       "src/layout/**/*.ts",
     ],
-    ignores: ["src/layout/errors.ts", "src/color/errors.ts"],
+    ignores: [
+      "src/layout/errors.ts",
+      "src/layout/stated-errors.ts",
+      "src/color/errors.ts",
+    ],
     rules: {
       "no-restricted-syntax": [
         "error",

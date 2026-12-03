@@ -3,9 +3,44 @@ import type { LayoutProblem } from "./problem.js";
 import type { Measurer, Placer } from "./ports.js";
 import type { RouteRefinement } from "./inspect-routes.js";
 import { place } from "./place.js";
+import { isStatedRelation } from "./problem.js";
 
-/** Load only the hint stage needed by this map. */
+/** Load only the hint stages needed by this map. Stated relations are placed
+ * last, from the drawing the other stages produced. */
 export async function placeWithHints(
+  map: SourceMap,
+  problem: LayoutProblem,
+  placer: Placer,
+  measurer: Measurer,
+  refinement?: RouteRefinement,
+  sizingWidthEm?: number,
+) {
+  if (!problem.constraints.some(isStatedRelation))
+    return placeOthers(
+      map,
+      problem,
+      placer,
+      measurer,
+      refinement,
+      sizingWidthEm,
+    );
+  const outcome = await placeOthers(
+    map,
+    {
+      ...problem,
+      constraints: problem.constraints.filter((c) => !isStatedRelation(c)),
+    },
+    placer,
+    measurer,
+    refinement,
+    sizingWidthEm,
+  );
+  if (outcome.kind !== "placed") return outcome;
+  const { placeRelations } = await import("./place-relations.js");
+  return placeRelations(map, problem, outcome, measurer, refinement);
+}
+
+async function placeOthers(
   map: SourceMap,
   problem: LayoutProblem,
   placer: Placer,

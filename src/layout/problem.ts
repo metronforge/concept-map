@@ -6,6 +6,22 @@ import type {
 } from "./types.js";
 
 export type Strength = "required" | "preferred";
+/** Stated relations between boxes: exact rows on the 1/64 grid. */
+export type StatedRelation = Extract<
+  StatedHint,
+  { kind: "relation" | "align" | "between" | "equalSpacing" }
+>;
+type RelationKind = StatedRelation["kind"];
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
+  ? Omit<T, K>
+  : never;
+export const isStatedRelation = <T extends { kind: string }>(
+  c: T,
+): c is Extract<T, { kind: RelationKind }> =>
+  c.kind === "relation" ||
+  c.kind === "align" ||
+  c.kind === "between" ||
+  c.kind === "equalSpacing";
 export type Direction = "down" | "right";
 type Side = "top" | "right" | "bottom" | "left";
 /** Stated constraints carry their source path; derived intent leaves it absent. */
@@ -20,13 +36,7 @@ export type Constraint = {
   | { kind: "mainPath"; edges: readonly string[] }
   | { kind: "free"; edge: string }
   | { kind: "sameRank"; nodes: readonly string[] }
-  | {
-      kind: "relation";
-      node: string;
-      target: string;
-      relation: "rightOf" | "leftOf" | "above" | "below" | "alignX" | "alignY";
-      gap?: number;
-    }
+  | DistributiveOmit<StatedRelation, "strength" | "origin" | "path">
   | { kind: "pin"; node: string; position: readonly [number, number] }
   | { kind: "side"; edge: string; end: "from" | "to"; side: Side }
 );
@@ -59,5 +69,6 @@ export type ConstraintVerdict = { message: string } & (
         }
       | Extract<StatedHint, { kind: "side" }>
       | Extract<StatedHint, { kind: "pin" }>
+      | StatedRelation
     ))
 );

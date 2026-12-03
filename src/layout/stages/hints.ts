@@ -1,6 +1,8 @@
 import type { SourceMap, ResolvedMap } from "../../schema.js";
 import { statedHints, constraintName } from "../hints.js";
 import type { ConstraintVerdict } from "../problem.js";
+import { isStatedRelation } from "../problem.js";
+import { statedRelationVerdict } from "./relation-check.js";
 import type { StatedHint } from "../types.js";
 import { polylines } from "./paths.js";
 
@@ -80,6 +82,8 @@ export function checkHints(
   );
   return hints.map((hint): ConstraintVerdict => {
     if (hint.kind === "pin") return pinVerdict(hint, pins, resolved, axis);
+    if (isStatedRelation(hint))
+      return statedRelationVerdict(hint, source, resolved);
     if (hint.kind === "free")
       return {
         ...hint,

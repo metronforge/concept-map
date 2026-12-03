@@ -20,6 +20,15 @@ export type {
   SameRankContradictionData,
   SameRankRoutingData,
 } from "./errors.js";
+export {
+  StatedRelationsError,
+  isStatedRelationsError,
+} from "./stated-errors.js";
+export type { StatedRelationsData } from "./stated-errors.js";
+export type {
+  StatedCertificate,
+  CertificateRow,
+} from "./relations/stated-solve.js";
 export type { Measurer } from "./ports.js";
 export { labelsInPanel } from "./stages/presentation.js";
 export { refine } from "./stages/refine.js";

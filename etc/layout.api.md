@@ -9,6 +9,17 @@ import * as z from 'zod/mini';
 // @public
 export type Band = "clear" | "tight" | "defect";
 
+// Warning: (ae-forgotten-export) The symbol "RowOrigin" needs to be exported by the entry point index.d.ts
+//
+// @public
+export interface CertificateRow extends RowOrigin {
+    id: string;
+    // (undocumented)
+    kind: "bound" | "equality";
+    reverse?: true;
+    weight: string;
+}
+
 // Warning: (ae-forgotten-export) The symbol "SourceMap" needs to be exported by the entry point index.d.ts
 // Warning: (ae-forgotten-export) The symbol "ResolvedMap" needs to be exported by the entry point index.d.ts
 //
@@ -23,6 +34,8 @@ export interface CheckOptions {
     tolerance?: number;
 }
 
+// Warning: (ae-forgotten-export) The symbol "StatedRelation" needs to be exported by the entry point index.d.ts
+//
 // @public
 export type ConstraintVerdict = {
     message: string;
@@ -49,7 +62,7 @@ export type ConstraintVerdict = {
     kind: "side";
 }> | Extract<StatedHint, {
     kind: "pin";
-}>)));
+}> | StatedRelation)));
 
 // @public
 export interface Contact {
@@ -101,6 +114,9 @@ export const isSameRankContradictionError: (value: unknown) => value is SameRank
 
 // @public
 export const isSameRankRoutingError: (value: unknown) => value is SameRankRoutingError;
+
+// @public
+export const isStatedRelationsError: (value: unknown) => value is StatedRelationsError;
 
 // @public
 export const isUnsupportedConstraintsError: (value: unknown) => value is UnsupportedConstraintsError;
@@ -337,11 +353,39 @@ export class SameRankRoutingError extends LayoutError<"same-rank-routing", SameR
     constructor(data: SameRankRoutingData);
 }
 
+// @public (undocumented)
+export interface StatedCertificate {
+    // Warning: (ae-forgotten-export) The symbol "Axis" needs to be exported by the entry point index.d.ts
+    //
+    // (undocumented)
+    axis: Axis;
+    // (undocumented)
+    model: string;
+    // (undocumented)
+    rows: CertificateRow[];
+}
+
 // @public
 export type StatedHint = NonNullable<SourceMap["layout"]>["hints"][number] & {
     origin: "stated";
     path: string;
 };
+
+// @public
+export interface StatedRelationsData {
+    // (undocumented)
+    certificate?: StatedCertificate;
+    // (undocumented)
+    message: string;
+    // (undocumented)
+    paths: readonly string[];
+    status: "contradiction" | "branch" | "undecided" | "routing";
+}
+
+// @public
+export class StatedRelationsError extends LayoutError<"stated-relations", StatedRelationsData> {
+    constructor(data: StatedRelationsData);
+}
 
 // @public (undocumented)
 export type Strength = "required" | "preferred";
@@ -374,7 +418,7 @@ export class UnsupportedConstraintsError extends LayoutError<"unsupported-constr
 
 // @public
 export type UnsupportedHint = StatedHint & {
-    reason?: "unsupported" | "contradiction";
+    reason?: "unsupported" | "contradiction" | "undecided";
     conflicts?: readonly string[];
 };
 

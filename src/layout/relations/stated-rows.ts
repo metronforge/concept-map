@@ -6,10 +6,16 @@ export { ticks } from "./stated-measurements.js";
 export type Axis = "x" | "y";
 /** Where a row came from, so a certificate can name source hints. */
 export interface RowOrigin {
+  /** Source path of the hint, pin, group or lane the row comes from. */
   path: string;
+  /** authored: required hints; contractual: required structure;
+   * conditional: engine choices and preferred hints, never in a proof. */
   tier: "authored" | "contractual" | "conditional";
+  /** Strength of the source hint. */
   strength: "required" | "preferred";
+  /** The axis the row constrains. */
   axis: Axis;
+  /** What the row expresses. */
   role:
     | "relation"
     | "align"
@@ -19,6 +25,7 @@ export interface RowOrigin {
     | "pin"
     | "same-rank"
     | "separation";
+  /** Who stated the row: the author, the map structure or the engine. */
   origin: "authored" | "structural" | "engine";
 }
 /** One compiled row: a difference bound or an integer equality in ticks. */

@@ -11,6 +11,7 @@ permissions:
   contents: read
 jobs:
   examples:
+    name: Framework example in ${{ matrix.framework }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

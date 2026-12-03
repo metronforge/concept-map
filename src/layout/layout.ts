@@ -68,6 +68,7 @@ async function resolveAtWidth(
       resolved,
       measurer,
       options.widthEm,
+      hints,
     );
     resolved = selected.resolved;
     hints = mergeUnsupportedHints(hints, selected.hints);

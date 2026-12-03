@@ -341,6 +341,11 @@ compact one; it is a checked placement close to the engine drawing.
 Preferred relation and same-rank rows are conditional placement choices.
 They stay in the engine placement model but are excluded from the source
 model used to classify and independently check contradiction certificates.
+Engine lane padding is conditional too. Source lane rows require only that
+members of earlier lanes end before members of later lanes start (gap ≥ 0).
+For example, a required gap of 24 is source-feasible even when the engine
+reserved 20 units on each side of the boundary. If that padding prevents
+placement, the result is a branch conflict, not a source contradiction.
 A conflict involving only these preferences and otherwise feasible required
 rows is a branch conflict, not a source contradiction.
 When its checked proof uses no engine rows, a dropped preference still reports

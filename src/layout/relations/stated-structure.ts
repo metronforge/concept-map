@@ -41,7 +41,7 @@ function addSameRank(parts: Parts, o: ModelOptions): void {
   }
 }
 
-/** Lanes keep their order along the rank axis, with their padding. */
+/** Source lanes cannot overlap; engine padding is a conditional choice. */
 function addLanes(parts: Parts, o: ModelOptions): void {
   o.input.lanes.forEach((lane, l) => {
     for (const next of o.input.lanes.slice(l + 1))
@@ -54,10 +54,13 @@ function addLanes(parts: Parts, o: ModelOptions): void {
               from: u,
               to: v,
               kind: "minimum",
-              gap: Math.ceil((lane.trail + next.lead) * 64) / 64,
+              gap: o.engine ? Math.ceil((lane.trail + next.lead) * 64) / 64 : 0,
               size: u,
             },
-            structural(o, `lanes.${next.id}`, "separation"),
+            {
+              ...structural(o, `lanes.${next.id}`, "separation"),
+              ...(o.engine ? { origin: "engine", strength: "preferred" } : {}),
+            },
           );
   });
 }

@@ -338,6 +338,15 @@ certificate) or `undecided`. Arrows of moved boxes are rerouted as for
 same-rank alignment. There is no promise that the placement is the most
 compact one; it is a checked placement close to the engine drawing.
 
+If routing fails, accepted preferences are dropped one at a time in reverse
+source order, with at most one retry per accepted preference. The first
+routable set is kept, or the required-only result if all preferences must
+be dropped. Earlier placement diagnostics are preserved. Each preference
+dropped for routing has `reason: "unsupported"`, the conflicting arrow ids,
+and a message saying "arrows could not be routed". This bounded search does
+not promise a minimal set of dropped preferences. If required-only geometry
+cannot be routed, layout reports a routing failure, not infeasibility.
+
 For automatic maps with stated relations, engine-produced node boxes are
 normalized before relation placement. Positions round to the nearest 1/64
 unit, with half-tick ties toward positive infinity (including negative

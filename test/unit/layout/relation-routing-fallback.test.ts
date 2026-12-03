@@ -1,0 +1,135 @@
+import { expect, test } from "vitest";
+import { SourceMapSchema } from "../../../src/schema.js";
+import { buildProblem } from "../../../src/layout/build-problem.js";
+import { placeRelations } from "../../../src/layout/place-relations.js";
+import { fontTableMeasurer } from "../../../src/layout/measure.js";
+import type { LayoutResult } from "../../../src/layout/types.js";
+
+function fixture(unsafeLast: boolean) {
+  const safe = {
+    kind: "relation",
+    node: "c",
+    of: "d",
+    side: "right",
+    gap: 120,
+    exact: true,
+    strength: "preferred",
+  };
+  const unsafe = {
+    kind: "align",
+    nodes: ["a", "b"],
+    same: "x",
+    anchor: "start",
+    strength: "preferred",
+  };
+  const source = SourceMapSchema.parse({
+    format: 3,
+    id: "fallback",
+    title: "Fallback",
+    layers: { l: { label: "Layer" } },
+    nodes: Object.fromEntries(
+      ["a", "b", "c", "d"].map((id) => [id, { label: id, layer: "l" }]),
+    ),
+    edges: { loop: { from: "a", to: "a" } },
+    scenarios: [
+      {
+        id: "all",
+        label: "All",
+        steps: [{ id: "show", title: "Show", text: "" }],
+      },
+    ],
+    layout: {
+      hints: [
+        {
+          kind: "side",
+          edge: "loop",
+          end: "from",
+          side: "top",
+          strength: "required",
+        },
+        {
+          kind: "side",
+          edge: "loop",
+          end: "to",
+          side: "top",
+          strength: "required",
+        },
+        ...(unsafeLast ? [safe, unsafe] : [unsafe, safe]),
+        { ...safe, gap: 121 },
+      ],
+    },
+  });
+  const original: LayoutResult = {
+    nodes: {
+      a: [0, 0, 60, 36],
+      b: [200, -40, 60, 36],
+      c: [200, 200, 60, 36],
+      d: [400, 400, 60, 36],
+    },
+    edges: {
+      loop: {
+        points: [
+          [30, 0],
+          [30, -40],
+          [0, -40],
+          [0, -20],
+          [30, -20],
+          [30, 0],
+        ],
+      },
+    },
+    lanes: {},
+  };
+  return { source, original };
+}
+
+for (const unsafeLast of [true, false])
+  test(`routing drops preferences in reverse order, unsafe last: ${unsafeLast}`, () => {
+    const { source, original } = fixture(unsafeLast);
+    const saved = structuredClone(original);
+    const placed = placeRelations(
+      source,
+      buildProblem(source, fontTableMeasurer.measure),
+      { kind: "placed", result: original, unsupported: [] },
+      fontTableMeasurer,
+    );
+    expect(placed.result.nodes.c[0]).toBe(unsafeLast ? 580 : 200);
+    expect(placed.result.nodes.b).toEqual(original.nodes.b);
+    expect(placed.dropped?.[0]).toMatchObject({
+      path: "layout.hints[4]",
+      reason: "contradiction",
+      conflicts: expect.arrayContaining([
+        "layout.hints[4]",
+        unsafeLast ? "layout.hints[2]" : "layout.hints[3]",
+      ]),
+    });
+    expect(placed.dropped?.slice(1).map((h) => h.path)).toEqual(
+      unsafeLast ? ["layout.hints[3]"] : ["layout.hints[3]", "layout.hints[2]"],
+    );
+    for (const hint of placed.dropped?.slice(1) ?? []) {
+      expect(hint.reason).toBe("unsupported");
+      expect(hint.message).toContain("arrows could not be routed");
+    }
+    expect(original).toEqual(saved);
+  });
+
+test("unroutable required geometry remains a routing failure after preferences are dropped", () => {
+  const { source, original } = fixture(true);
+  source.layout!.hints[3].strength = "required";
+  expect(() =>
+    placeRelations(
+      source,
+      buildProblem(source, fontTableMeasurer.measure),
+      { kind: "placed", result: original, unsupported: [] },
+      fontTableMeasurer,
+    ),
+  ).toThrow(
+    expect.objectContaining({
+      kind: "stated-relations",
+      data: expect.objectContaining({
+        status: "routing",
+        paths: ["layout.hints[3]"],
+      }),
+    }),
+  );
+});

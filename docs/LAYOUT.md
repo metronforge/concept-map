@@ -358,8 +358,14 @@ contractual pins/same-rank groups/lane structure, or conditional choices.
 Source certificates admit only the first two tiers. They also record every
 box's measured width and height in ticks, rounded up to the 1/64 grid;
 the checker rejects changed sizes or row metadata before checking the exact
-weighted sum. Engine lane margins are excluded from this proof model, so
-changing those margins cannot invalidate a source proof.
+weighted sum. Each certificate preserves a detached copy of its required
+hints, pins, required same-rank groups, lane order and membership, direction,
+and default axis gaps. Its policy records the grid, size rounding, exact centre
+pins, leading-edge same-rank alignment, doubled centres and zero lane gap.
+The checker compares these inputs as well as checking the weighted rows;
+it rejects changed source inputs even if the contradiction still holds.
+Engine coordinates, lane margins, preferences and search budgets are excluded
+from this proof model, so changing those choices cannot invalidate a source proof.
 
 The certificate is a statement about the exact grid model, not about
 `check()`. A midpoint between two boxes an odd number of grid steps apart

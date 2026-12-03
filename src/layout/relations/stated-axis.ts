@@ -7,8 +7,8 @@ import { axisModel, ORIGIN } from "./stated-model.js";
 import type { AxisModel, ModelOptions } from "./stated-model.js";
 import { supportOf } from "./stated-support.js";
 import type { StatedInput, StatedOutcome } from "./stated-types.js";
-import { measuredSizes } from "./stated-measurements.js";
-import { STATED_MODEL } from "./stated-types.js";
+import { sourceCertificate } from "./stated-proof-source.js";
+import type { StatedRelation } from "../problem.js";
 
 type Failure = Exclude<StatedOutcome, { status: "placed" }>;
 type AxisOutcome =
@@ -16,6 +16,7 @@ type AxisOutcome =
 type Contradictory = Extract<MixedResult, { status: "contradictory" }>;
 type Solved = Contradictory | { status: "feasible"; point: Rational[] };
 export interface AxisSearch {
+  accepted: readonly StatedRelation[];
   options: ModelOptions & { released: Set<string>; deferred: Set<string> };
   subjects: readonly string[];
   /** The first axis may leave separations to the second. */
@@ -90,12 +91,12 @@ function classify(
   return {
     status: "contradiction",
     paths: [...new Set(support.map((r) => r.path))],
-    certificate: {
-      model: STATED_MODEL,
+    certificate: sourceCertificate(
+      search.options.input,
+      search.accepted,
       axis,
-      sizes: measuredSizes(search.options.input.boxes),
-      rows: support,
-    },
+      support,
+    ),
   };
 }
 

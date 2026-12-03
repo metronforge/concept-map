@@ -27,6 +27,7 @@ export {
 export type { StatedRelationsData } from "./stated-errors.js";
 export type {
   StatedCertificate,
+  StatedProofSource,
   CertificateRow,
 } from "./relations/stated-solve.js";
 export type { Measurer } from "./ports.js";

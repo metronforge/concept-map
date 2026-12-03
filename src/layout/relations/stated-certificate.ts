@@ -15,6 +15,7 @@ import type {
   StatedInput,
 } from "./stated-types.js";
 import { STATED_MODEL, rankAxisOf } from "./stated-types.js";
+import { proofSource, sameProofSource } from "./stated-proof-source.js";
 
 function weight(text: string): Rational | null {
   const match = /^(-?\d+)\/(\d+)$/.exec(text);
@@ -103,6 +104,7 @@ export function checkStatedCertificate(
 ): boolean {
   if (
     certificate.model !== STATED_MODEL ||
+    !sameProofSource(certificate.source, proofSource(input, accepted)) ||
     !checkMeasurements(input.boxes, certificate.sizes)
   )
     return false;

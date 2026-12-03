@@ -1,10 +1,13 @@
 import type { StatedRelation } from "../problem.js";
 import type { DifferenceRelation } from "./types.js";
 import type { LinearRelation } from "./linear.js";
+import { ticks } from "./stated-measurements.js";
+export { ticks } from "./stated-measurements.js";
 export type Axis = "x" | "y";
 /** Where a row came from, so a certificate can name source hints. */
 export interface RowOrigin {
   path: string;
+  tier: "authored" | "contractual" | "conditional";
   strength: "required" | "preferred";
   axis: Axis;
   role:
@@ -23,14 +26,6 @@ export type StatedRow = { origin: RowOrigin } & (
   | { kind: "difference"; relation: DifferenceRelation }
   | { kind: "linear"; id: string; row: LinearRelation }
 );
-
-/** Measurements are rounded up to the grid, as the relation solver does. */
-export const ticks = (value: number): number => {
-  const rounded = Math.ceil(value * 64);
-  if (!Number.isSafeInteger(rounded))
-    throw new RangeError("Relation measurements must fit the exact 1/64 grid");
-  return rounded;
-};
 
 const index = (axis: Axis) => (axis === "x" ? 0 : 1);
 const linear = (
@@ -178,6 +173,7 @@ export function statedRows(
     const origin: RowOrigin = {
       path: hint.path,
       strength: hint.strength,
+      tier: hint.strength === "required" ? "authored" : "conditional",
       axis,
       role,
       origin: "authored",

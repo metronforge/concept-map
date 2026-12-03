@@ -11,6 +11,7 @@ export type {
   StatedInput,
   StatedOutcome,
   StatedCertificate,
+  StatedProofSource,
   CertificateRow,
 } from "./stated-types.js";
 export { STATED_MODEL } from "./stated-types.js";
@@ -34,13 +35,15 @@ function moved(
 
 function placeInOrder(
   input: StatedInput,
-  authored: readonly StatedRow[],
+  accepted: readonly StatedRelation[],
   subjects: readonly string[],
   order: readonly [Axis, Axis],
 ): StatedOutcome {
   let boxes: Record<string, Box> = { ...input.boxes };
+  const authored = authoredRows(input, accepted);
   for (const [k, axis] of order.entries()) {
     const outcome = solveAxis({
+      accepted,
       options: {
         input,
         boxes,
@@ -60,31 +63,37 @@ function placeInOrder(
   return { status: "placed", boxes };
 }
 
+function authoredRows(
+  input: StatedInput,
+  accepted: readonly StatedRelation[],
+): StatedRow[] {
+  const sizes = new Map(
+    Object.entries(input.boxes).map(([id, b]) => [id, [b[2], b[3]] as const]),
+  );
+  const gapOf = (axis: Axis) =>
+    axis === rankAxisOf(input) ? input.rankGap : input.crossGap;
+  return accepted.flatMap((hint) => statedRows(hint, sizes, gapOf));
+}
+
 /** Place the accepted relations axis by axis, trying the rank axis first.
  * Unmoved boxes keep their exact engine coordinates. */
 export function placeStated(
   input: StatedInput,
   accepted: readonly StatedRelation[],
 ): StatedOutcome {
-  const sizes = new Map(
-    Object.entries(input.boxes).map(([id, b]) => [id, [b[2], b[3]] as const]),
-  );
   const rankAxis = rankAxisOf(input);
   const other: Axis = rankAxis === "x" ? "y" : "x";
-  const gapOf = (axis: Axis) =>
-    axis === rankAxis ? input.rankGap : input.crossGap;
-  const authored = accepted.flatMap((hint) => statedRows(hint, sizes, gapOf));
   // Nodes a hint positions relative to others move first.
   const subjects = accepted.flatMap((hint) =>
     hint.kind === "relation" || hint.kind === "between"
       ? [hint.node]
       : hint.nodes.slice(1),
   );
-  const first = placeInOrder(input, authored, subjects, [rankAxis, other]);
+  const first = placeInOrder(input, accepted, subjects, [rankAxis, other]);
   const second =
     first.status === "placed" || first.status === "contradiction"
       ? first
-      : placeInOrder(input, authored, subjects, [other, rankAxis]);
+      : placeInOrder(input, accepted, subjects, [other, rankAxis]);
   const outcome =
     second.status === "placed" || second.status === "contradiction"
       ? second

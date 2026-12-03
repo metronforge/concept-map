@@ -1,3 +1,4 @@
+import { EMPTY_LANE_EXTENT } from "../lane-policy.js";
 import type { RowOrigin } from "./stated-rows.js";
 import type { ModelOptions, Parts } from "./stated-parts.js";
 import { add } from "./stated-parts.js";
@@ -12,12 +13,14 @@ const structural = (
   axis: o.axis,
   role,
   origin: "structural",
+  tier: "contractual",
   strength: "required",
 });
 
 /** Same-rank groups keep equal leading edges on the rank axis. */
 function addSameRank(parts: Parts, o: ModelOptions): void {
-  for (const group of o.input.sameRank)
+  for (const group of o.input.sameRank) {
+    if (!o.engine && group.strength !== "required") continue;
     group.nodes.slice(1).forEach((node, k) =>
       add(
         parts,
@@ -34,29 +37,64 @@ function addSameRank(parts: Parts, o: ModelOptions): void {
           role: "same-rank",
           origin: "authored",
           strength: group.strength,
+          tier: group.strength === "required" ? "contractual" : "conditional",
         },
       ),
     );
+  }
 }
 
-/** Lanes keep their order along the rank axis, with their padding. */
+/** Source lanes cannot overlap; engine padding is a conditional choice. */
+function addLanePair(
+  parts: Parts,
+  o: ModelOptions,
+  lane: ModelOptions["input"]["lanes"][number],
+  next: ModelOptions["input"]["lanes"][number],
+  empty: ModelOptions["input"]["lanes"],
+): void {
+  const minimum = empty.length * EMPTY_LANE_EXTENT;
+  const path = `lanes.${empty.at(-1)?.id ?? next.id}`;
+  const margin = Math.ceil((lane.trail + next.lead) * 64) / 64;
+  const padded = o.engine && margin > minimum;
+  for (const u of lane.nodes)
+    for (const v of next.nodes) {
+      const id = `lane:${lane.id}:${u}:${next.id}:${v}`;
+      const conditional = padded && !o.deferred.has(id);
+      add(
+        parts,
+        {
+          id,
+          from: u,
+          to: v,
+          kind: "minimum",
+          gap: conditional ? margin : minimum,
+          size: u,
+        },
+        conditional
+          ? {
+              ...structural(o, path, "separation"),
+              origin: "engine",
+              strength: "preferred",
+              tier: "conditional",
+            }
+          : structural(o, path, "separation"),
+      );
+    }
+}
+
 function addLanes(parts: Parts, o: ModelOptions): void {
   o.input.lanes.forEach((lane, l) => {
-    for (const next of o.input.lanes.slice(l + 1))
-      for (const u of lane.nodes)
-        for (const v of next.nodes)
-          add(
-            parts,
-            {
-              id: `lane:${lane.id}:${u}:${next.id}:${v}`,
-              from: u,
-              to: v,
-              kind: "minimum",
-              gap: Math.ceil((lane.trail + next.lead) * 64) / 64,
-              size: u,
-            },
-            structural(o, `lanes.${next.id}`, "separation"),
-          );
+    o.input.lanes.slice(l + 1).forEach((next, k) =>
+      addLanePair(
+        parts,
+        o,
+        lane,
+        next,
+        o.input.lanes
+          .slice(l + 1, l + 1 + k)
+          .filter((band) => !band.nodes.length),
+      ),
+    );
   });
 }
 

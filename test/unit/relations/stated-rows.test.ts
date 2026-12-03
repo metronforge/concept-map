@@ -196,6 +196,7 @@ test("every row names its hint, axis and authored origin", () => {
       axis: "x",
       role: "between",
       origin: "authored",
+      tier: "authored",
       strength: "required",
     },
     {
@@ -203,6 +204,7 @@ test("every row names its hint, axis and authored origin", () => {
       axis: "y",
       role: "between",
       origin: "authored",
+      tier: "authored",
       strength: "required",
     },
   ]);

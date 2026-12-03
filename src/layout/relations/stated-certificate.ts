@@ -1,4 +1,6 @@
 import type { StatedRelation } from "../problem.js";
+import { checkMeasurements } from "./stated-measurements.js";
+import type { RowOrigin } from "./stated-rows.js";
 import type { LinearRelation } from "./linear.js";
 import { normalizeRelations } from "./normalize.js";
 import { checkMixedContradiction } from "./check-mixed-contradiction.js";
@@ -7,8 +9,13 @@ import type { Rational } from "./rational.js";
 import { statedRows } from "./stated-rows.js";
 import type { Axis } from "./stated-rows.js";
 import { axisModel } from "./stated-model.js";
-import type { StatedCertificate, StatedInput } from "./stated-types.js";
+import type {
+  CertificateRow,
+  StatedCertificate,
+  StatedInput,
+} from "./stated-types.js";
 import { STATED_MODEL, rankAxisOf } from "./stated-types.js";
+import { proofSource, sameProofSource } from "./stated-proof-source.js";
 
 function weight(text: string): Rational | null {
   const match = /^(-?\d+)\/(\d+)$/.exec(text);
@@ -63,6 +70,29 @@ function asLinear(
   };
 }
 
+function rowIndex(
+  graph: ReturnType<typeof normalizeRelations>,
+  rowIds: string[],
+  row: CertificateRow,
+): number {
+  return row.kind === "bound"
+    ? graph.edges.findIndex(
+        (e) =>
+          e.source.id === row.id && e.source.reverse === (row.reverse === true),
+      )
+    : rowIds.indexOf(row.id);
+}
+
+function sameOrigin(origin: RowOrigin | undefined, row: RowOrigin): boolean {
+  return (
+    origin !== undefined &&
+    origin.tier !== "conditional" &&
+    (["path", "strength", "tier", "role", "origin", "axis"] as const).every(
+      (key) => origin[key] === row[key],
+    )
+  );
+}
+
 /** Check a contradiction certificate against rows rebuilt from the source
  * hints, pins, same-rank groups and lanes, without engine rows and without
  * the solver: names must match their rows and the weighted rows must sum to
@@ -72,7 +102,12 @@ export function checkStatedCertificate(
   accepted: readonly StatedRelation[],
   certificate: StatedCertificate,
 ): boolean {
-  if (certificate.model !== STATED_MODEL) return false;
+  if (
+    certificate.model !== STATED_MODEL ||
+    !sameProofSource(certificate.source, proofSource(input, accepted)) ||
+    !checkMeasurements(input.boxes, certificate.sizes)
+  )
+    return false;
   const model = rebuild(input, accepted, certificate.axis);
   if (typeof model === "string") return false;
   const graph = normalizeRelations(model.system);
@@ -88,20 +123,10 @@ export function checkStatedCertificate(
     const origin =
       model.relationOrigins.get(row.id) ??
       model.rowOrigins[model.rowIds.indexOf(row.id)];
-    const named =
-      `${origin?.path}/${origin?.strength}` === `${row.path}/${row.strength}` &&
-      `${origin.role}/${origin.origin}/${origin.axis}` ===
-        `${row.role}/${row.origin}/${row.axis}`;
-    const k =
-      row.kind === "bound"
-        ? graph.edges.findIndex(
-            (e) =>
-              e.source.id === row.id &&
-              e.source.reverse === (row.reverse === true),
-          )
-        : rowIds.indexOf(row.id);
+    const k = rowIndex(graph, rowIds, row);
     const target = row.kind === "bound" ? bounds : equalities;
-    if (!w || !named || k < 0 || target[k] !== zero) return false;
+    if (!w || !sameOrigin(origin, row) || k < 0 || target[k] !== zero)
+      return false;
     target[k] = w;
   }
   const rows = [...source.map((e) => asLinear(graph, e)), ...model.rows];

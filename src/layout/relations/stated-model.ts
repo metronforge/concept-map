@@ -14,6 +14,7 @@ const floorGrid = (value: number) => Math.floor(value * 64) / 64;
 function addAuthored(parts: Parts, o: ModelOptions): void {
   for (const row of o.authored) {
     if (row.origin.axis !== o.axis) continue;
+    if (!o.engine && row.origin.strength !== "required") continue;
     if (row.kind === "difference") add(parts, row.relation, row.origin);
     else {
       parts.rows.push(row.row);
@@ -35,6 +36,7 @@ function addPins(parts: Parts, o: ModelOptions): string | undefined {
       axis: o.axis,
       role: "pin",
       origin: "authored",
+      tier: "contractual",
       strength: "required",
     });
   }
@@ -74,6 +76,7 @@ function addSeparations(parts: Parts, o: ModelOptions): void {
           axis: o.axis,
           role: "separation",
           origin: "engine",
+          tier: "conditional",
           strength: "preferred",
         },
       );
@@ -98,6 +101,7 @@ function addEngineAnchors(parts: Parts, o: ModelOptions): void {
       axis: o.axis,
       role: "separation",
       origin: "engine",
+      tier: "conditional",
       strength: "preferred",
     });
   }

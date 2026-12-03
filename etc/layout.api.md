@@ -363,6 +363,8 @@ export interface StatedCertificate {
     model: string;
     // (undocumented)
     rows: CertificateRow[];
+    sizes: Record<string, readonly [number, number]>;
+    source: StatedProofSource;
 }
 
 // @public
@@ -370,6 +372,45 @@ export type StatedHint = NonNullable<SourceMap["layout"]>["hints"][number] & {
     origin: "stated";
     path: string;
 };
+
+// @public
+export interface StatedProofSource {
+    // (undocumented)
+    crossGap: number;
+    // (undocumented)
+    direction: "down" | "right";
+    // (undocumented)
+    hints: readonly StatedRelation[];
+    // (undocumented)
+    lanes: {
+        id: string;
+        nodes: readonly string[];
+    }[];
+    // (undocumented)
+    pins: readonly {
+        node: string;
+        at: readonly [number, number];
+        path: string;
+    }[];
+    // (undocumented)
+    policy: {
+        ticksPerUnit: 64;
+        sizeRounding: "ceil";
+        pinAnchor: "exact-centre";
+        sameRankAnchor: "leading-edge";
+        centreEncoding: "doubled";
+        laneGap: 0;
+        emptyLaneExtent: 32;
+    };
+    // (undocumented)
+    rankGap: number;
+    // (undocumented)
+    sameRank: readonly {
+        nodes: readonly string[];
+        path: string;
+        strength: "required" | "preferred";
+    }[];
+}
 
 // @public
 export interface StatedRelationsData {

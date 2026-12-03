@@ -5,9 +5,10 @@ import { classifyMixed } from "./mixed-classify.js";
 import { nearbyMixedGrid } from "./mixed-grid.js";
 import { axisModel, ORIGIN } from "./stated-model.js";
 import type { AxisModel, ModelOptions } from "./stated-model.js";
-import { supportOf } from "./stated-support.js";
+import { supportOf, deferChoices } from "./stated-support.js";
 import type { StatedInput, StatedOutcome } from "./stated-types.js";
-import { STATED_MODEL } from "./stated-types.js";
+import { sourceCertificate } from "./stated-proof-source.js";
+import type { StatedRelation } from "../problem.js";
 
 type Failure = Exclude<StatedOutcome, { status: "placed" }>;
 type AxisOutcome =
@@ -15,6 +16,7 @@ type AxisOutcome =
 type Contradictory = Extract<MixedResult, { status: "contradictory" }>;
 type Solved = Contradictory | { status: "feasible"; point: Rational[] };
 export interface AxisSearch {
+  accepted: readonly StatedRelation[];
   options: ModelOptions & { released: Set<string>; deferred: Set<string> };
   subjects: readonly string[];
   /** The first axis may leave separations to the second. */
@@ -51,7 +53,23 @@ function positions(
   return moved;
 }
 
-/** Without engine rows, a remaining contradiction belongs to the map. */
+function branch(
+  model: AxisModel,
+  result: Contradictory,
+  axis: "x" | "y",
+): Failure {
+  const support = supportOf(model, result.proof);
+  return {
+    status: "branch",
+    axis,
+    paths: [...new Set(support.map((r) => r.path))],
+    preferenceConflict:
+      support.every((r) => r.origin !== "engine") &&
+      support.some((r) => r.strength === "preferred"),
+  };
+}
+
+/** Without conditional rows, a remaining contradiction belongs to the map. */
 function classify(
   search: AxisSearch,
   model: AxisModel,
@@ -62,21 +80,23 @@ function classify(
   if (typeof pure === "string")
     return { status: "undecided", axis, reason: pure };
   const exact = solve(search.options.input, pure);
-  if (exact?.status !== "contradictory")
+  if (!exact)
     return {
-      status: "branch",
+      status: "undecided",
       axis,
-      paths: [...new Set(supportOf(model, result.proof).map((r) => r.path))],
+      reason: "no checked source grid placement found",
     };
+  if (exact.status === "feasible") return branch(model, result, axis);
   const support = supportOf(pure, exact.proof);
   return {
     status: "contradiction",
     paths: [...new Set(support.map((r) => r.path))],
-    certificate: {
-      model: STATED_MODEL,
+    certificate: sourceCertificate(
+      search.options.input,
+      search.accepted,
       axis,
-      rows: support,
-    },
+      support,
+    ),
   };
 }
 
@@ -101,10 +121,7 @@ function relax(
     released.add(anchors[0]);
     return true;
   }
-  const separations = support.filter((r) => r.id.startsWith("separation:"));
-  if (!search.deferrable || !separations.length) return false;
-  for (const r of separations) deferred.add(r.id);
-  return true;
+  return deferChoices(support, deferred, search.deferrable);
 }
 
 /** No certificate names a culprit: free the next subject, as a fraction

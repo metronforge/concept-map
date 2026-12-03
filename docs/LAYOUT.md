@@ -338,6 +338,49 @@ certificate) or `undecided`. Arrows of moved boxes are rerouted as for
 same-rank alignment. There is no promise that the placement is the most
 compact one; it is a checked placement close to the engine drawing.
 
+Preferred relation and same-rank rows are conditional placement choices.
+They stay in the engine placement model but are excluded from the source
+model used to classify and independently check contradiction certificates.
+Engine lane padding is conditional too. Source lane rows require only that
+members of earlier lanes end before members of later lanes start (gap ≥ 0).
+Each empty lane between them adds a contractual minimum of **32 drawing
+units** along the rank axis (`EMPTY_LANE_EXTENT`), independent of engine
+measurements. With two empty lanes the minimum gap is 64. These required
+separation rows name the last intervening empty lane and include the total
+reserved space. Proof inputs preserve the 32-unit policy so it can be replayed.
+For example, a required gap of 24 is source-feasible even when the engine
+reserved 20 units on each side of the boundary. When that padding prevents
+placement, layout drops the padded margin while retaining member non-overlap.
+If the fitted lane padding then overlaps, the shared boundary is halfway
+between the trailing member of the earlier lane and the leading member of
+the next lane. Interior empty lanes form a centred block in that free space,
+with each lane exactly 32 units wide along the rank axis. Neighbouring member
+lanes trim their padding to leave that block clear. Exterior empty lanes keep
+their engine positions and extents (at least 32 units) unless a moved member
+lane requires them to move outwards. Nodes without a lane are not moved by
+boundary fitting. Padding on the outside member edges remains as drawn by the
+engine.
+A conflict involving only these preferences and otherwise feasible required
+rows is a branch conflict, not a source contradiction.
+When its checked proof uses no engine rows, a dropped preference still reports
+`reason: "contradiction"`; that diagnostic describes the preference conflict
+and does not certify a source contradiction.
+
+Certificate model `concept-map/stated-relations/grid-1-64/v2` records each
+row's strength, origin, axis and tier: authored required relations,
+contractual pins/same-rank groups/lane structure, or conditional choices.
+Source certificates admit only the first two tiers. They also record every
+box's measured width and height in ticks, rounded up to the 1/64 grid;
+the checker rejects changed sizes or row metadata before checking the exact
+weighted sum. Each certificate preserves a detached copy of its required
+hints, pins, required same-rank groups, lane order and membership, direction,
+and default axis gaps. Its policy records the grid, size rounding, exact centre
+pins, leading-edge same-rank alignment, doubled centres and zero lane gap.
+The checker compares these inputs as well as checking the weighted rows;
+it rejects changed source inputs even if the contradiction still holds.
+Engine coordinates, lane margins, preferences and search budgets are excluded
+from this proof model, so changing those choices cannot invalidate a source proof.
+
 The certificate is a statement about the exact grid model, not about
 `check()`. A midpoint between two boxes an odd number of grid steps apart
 has no exact grid placement, yet a drawing with the midpoint half a step off
@@ -369,7 +412,8 @@ the public types `SameRankContradictionData` and `SameRankRoutingData`.
 says which statement layout makes: `contradiction` carries a certificate,
 checked independently, whose rows name hint paths, pins, same-rank groups and
 lanes with exact weights, and proves that no exact placement on the 1/64 grid
-exists; `branch` means only the engine's drawing order stood in the way;
+exists; `branch` means the source-only model has a checked grid point, but
+no placement was found from the engine's choices;
 `undecided` means no grid placement was found, which proves nothing about the
 map; `routing` means the boxes were placed but arrows could not be routed.
 Its `data` has the public type `StatedRelationsData`.

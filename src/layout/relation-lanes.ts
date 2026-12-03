@@ -1,3 +1,4 @@
+import { fitEmptyLanes } from "./empty-lane-boundaries.js";
 import type { LayoutProblem } from "./problem.js";
 import type { LayoutResult } from "./types.js";
 import type { StatedInput } from "./relations/stated-solve.js";
@@ -53,6 +54,30 @@ function across(
   ];
 }
 
+/** Trim overlapping padding at the midpoint between neighbouring members. */
+function trimPadding(
+  next: LayoutResult["lanes"],
+  lanes: StatedInput["lanes"],
+  boxes: Record<string, Box>,
+  axis: 0 | 1,
+): void {
+  for (let k = 1; k < lanes.length; k++) {
+    const [a, b] = [lanes[k - 1], lanes[k]];
+    if (!a.nodes.length || !b.nodes.length) continue;
+    const first = next[a.id];
+    const second = next[b.id];
+    if (first[axis] + first[axis + 2] <= second[axis]) continue;
+    const end = Math.max(
+      ...a.nodes.map((id) => boxes[id][axis] + boxes[id][axis + 2]),
+    );
+    const start = Math.min(...b.nodes.map((id) => boxes[id][axis]));
+    const boundary = (end + start) / 2;
+    first[axis + 2] = boundary - first[axis];
+    second[axis + 2] += second[axis] - boundary;
+    second[axis] = boundary;
+  }
+}
+
 /** Lanes fit their members along the lane axis and share one extent across it. */
 export function grownLanes(
   result: LayoutResult,
@@ -67,8 +92,7 @@ export function grownLanes(
   for (const lane of lanes) {
     const box = [...result.lanes[lane.id]] as Box;
     if (lane.nodes.length) {
-      // Fit the members with the engine padding; lane rows keep neighbours
-      // apart by the same padding, so lanes stay ordered and disjoint.
+      // Prefer the engine padding, then trim it if the hard placement needs room.
       const from =
         Math.min(...lane.nodes.map((id) => boxes[id][along])) - lane.lead;
       const to =
@@ -82,5 +106,7 @@ export function grownLanes(
     box[rank + 2] = end - start;
     next[lane.id] = box;
   }
+  trimPadding(next, lanes, boxes, along);
+  fitEmptyLanes(next, lanes, boxes, along);
   return next;
 }

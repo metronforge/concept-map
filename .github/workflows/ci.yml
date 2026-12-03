@@ -1,4 +1,4 @@
-name: CI
+name: Checks
 on:
   # Branches with a pull request are checked once, by pull_request.
   push:
@@ -17,6 +17,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   verify:
+    name: Unit tests, types, lint, size and sketch scores
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -37,6 +38,7 @@ jobs:
           node scripts/sketches/score.mjs "$RUNNER_TEMP/dagre-sketches-narrow" dagre 39
   # Each browser runs in its own job, in parallel with the checks above.
   browser:
+    name: Browser tests in ${{ matrix.browser }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

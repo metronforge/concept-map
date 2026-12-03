@@ -24,7 +24,19 @@ function statedInput(
 ): StatedInput {
   const direction = source.direction ?? "down";
   return {
-    boxes: outcome.result.nodes as Record<string, Box>,
+    // The exact solver and the emitted drawing must use the same boxes.
+    // Keep authored pins exact; only engine geometry is normalized here.
+    boxes: Object.fromEntries(
+      Object.entries(outcome.result.nodes).map(([id, [x, y, w, h]]) => [
+        id,
+        [
+          Math.round(x * 64) / 64,
+          Math.round(y * 64) / 64,
+          Math.ceil(w * 64) / 64,
+          Math.ceil(h * 64) / 64,
+        ] as Box,
+      ]),
+    ),
     direction,
     lanes: lanesOf(problem, outcome.result, direction === "right" ? 0 : 1),
     pins: problem.constraints.flatMap((c) =>

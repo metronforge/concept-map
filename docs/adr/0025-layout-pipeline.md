@@ -210,6 +210,15 @@ sizes are measured before solving, so they are constants.
   undecided, never contradictory; a contradiction certificate is checked
   against rows rebuilt from the source and speaks about this exact model.
   `check()` judges the drawing separately, with a tolerance of 1/128 unit.
+  For automatic maps with stated relations, normalize engine-produced node
+  boxes before this stage: round positions to the nearest 1/64 unit (ties
+  toward positive infinity), and round widths and heights up to that grid.
+  The solver and emitted drawing use these same sizes and held coordinates.
+  Normalization moves a position by at most 1/128 unit and grows a size by
+  less than 1/64 unit, so measured text still fits. Relation solving may move
+  positions further. Required pin centres remain exact: if their implied
+  leading edges with the normalized sizes are off-grid, return `undecided`.
+  Authored resolved geometry is never normalized.
 - **Diagnostics**: a cycle of positive length means the relations contradict
   each other, and the error names them; a box no relation reaches is
   "not determined" unless an engine places the rest; two boxes that still

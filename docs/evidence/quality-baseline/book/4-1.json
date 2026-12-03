@@ -43,6 +43,7 @@
     "lines": {
       "boxes": []
     },
+    "overlaps": [],
     "crossings": {
       "count": 1,
       "pairs": [["global_setup", "ready_server"]]

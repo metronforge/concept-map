@@ -145,14 +145,17 @@ drawing or an edited file produced it. It reports separate facts, not a score:
 import { check } from "@metronforge/concept-map/layout";
 
 const report = check(map, resolvedMap);
-report.hard; // contacts that are clearly defects
+report.hard; // contacts that are clearly defects, and overlapping boxes
 report.labels.lines; // arrow labels crossed by a line
+report.overlaps; // pairs of boxes that overlap, with the shared area
 report.steps.steps; // step numbers on top of each other
 report.crossings.count;
 report.reading.share; // first scenario's arrows that point down or right
 ```
 
-Each contact is `tight` or `defect`; clear ones are not listed. Thresholds are
+Each contact is `tight` or `defect`; clear ones are not listed. Two boxes
+overlap when they share more than 1/128 unit in both directions; touching
+edges do not count, and each overlapping pair is one hard defect. Thresholds are
 fractions of the arrow-label text size, so scaling a map does not change its
 report. `layout(map, dagreEngine, { strict: true })` runs the same check and
 throws an error carrying the report when there are hard defects. Text is

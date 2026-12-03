@@ -69,8 +69,8 @@ const cases = [
     name: "stated relations (standalone on-demand entry)",
     path: "dist/layout/place-relations.js",
     gzip: true,
-    // Measured 35244 B + 100 B margin (bounded preference routing retries).
-    limit: "35344 B",
+    // Measured 35414 B + 1024 B margin (route checks count overlapping boxes).
+    limit: "36438 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",

@@ -102,9 +102,10 @@ it("detects contacts introduced only by refinement", () => {
     labels: { ab: { left: -300, width: 12, height: 12 } },
   };
   const facts = measureSketch(source, map, measurer, 39);
-  // The tall box already covers the arrow; refinement adds a label contact.
-  expect(facts.rawHard).toBe(1);
-  expect(facts.refinedHard).toBeGreaterThan(1);
+  // The tall box already covers the arrow and overlaps box b; refinement
+  // adds a label contact.
+  expect(facts.rawHard).toBe(2);
+  expect(facts.refinedHard).toBeGreaterThan(2);
 });
 
 it("checks at the drawing's own width without trusting saved label sizes", () => {

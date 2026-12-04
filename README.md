@@ -125,16 +125,32 @@ const html = renderFigure(resolvedMap);
 calling it. Include `html` in the server response and load the package stylesheet.
 Use `mount` in the browser to add interaction.
 
-Pass `onUnsupportedHints` to `layout` to receive preferred hints the engine
-cannot apply: `layout(map, dagreEngine, { onUnsupportedHints: console.warn })`.
-Each item retains the hint and its source path, with `reason: "unsupported"`
-for an engine capability refusal. The exported `UnsupportedHint` type also
-reports `reason: "contradiction"` and ordered `conflicts` paths for dropped
-same-rank groups. Both engines support same-rank alignment through an on-demand
-solver. Unsafe stretched routes report `reason: "unsupported"` with arrow ids.
-Required unsupported, contradictory or unroutable hints throw. See [hint diagnostics](docs/FORMAT.md#layout-hints).
-Layout hints also accept `pin` with a node id and box-centre coordinates;
-placement support is still in progress.
+Both built-in engines support same-rank alignment and required box-centre
+`pin` hints through a shared solver. Preferred pins guide sketch order and
+distance; they do not promise exact centres. The four stated relation hints
+(`relation`, `align`, `between`, `equalSpacing`) also use a shared placement
+stage. Placement is a settling heuristic near the engine drawing, with no
+guarantee of a globally nearest or most compact solution.
+
+Pass `onUnsupportedHints` to receive preferred hints that were not applied:
+`layout(map, dagreEngine, { onUnsupportedHints: console.warn })`.
+Each item retains the hint and its source path. The exported `UnsupportedHint`
+type includes `reason: "unsupported"` for capability or routing refusals,
+`reason: "contradiction"` for a checked conflict, and `reason: "undecided"`
+when placement found no answer. Conflict diagnostics can include ordered
+source paths and arrow ids in `conflicts`. A conflict involving a preference
+does not prove that the required source constraints are contradictory.
+
+Required hints that cannot be applied throw. For stated relations,
+`isStatedRelationsError(error)` identifies an error whose `data.status` is
+`contradiction`, `branch`, `undecided` or `routing`. A contradiction certificate
+proves infeasibility in the recorded exact 1/64-grid model, including measured
+box sizes; it is not a claim about every possible drawing. A branch failure
+means the source model has a checked grid placement but the engine's choices
+did not yield one. Undecided proves nothing about feasibility; routing means
+boxes were placed but arrows could not be routed. A feasible candidate does
+not establish uniqueness. See [hint syntax and support](docs/FORMAT.md#layout-hints)
+and [placement limits and errors](docs/LAYOUT.md#stated-relations).
 
 ### Check a drawing
 
@@ -145,7 +161,8 @@ drawing or an edited file produced it. It reports separate facts, not a score:
 import { check } from "@metronforge/concept-map/layout";
 
 const report = check(map, resolvedMap);
-report.hard; // contacts that are clearly defects, and overlapping boxes
+report.hard; // clear contact defects, overlapping boxes and broken required constraints
+report.constraints; // per-hint and lane verdicts; free hints have holds: null
 report.labels.lines; // arrow labels crossed by a line
 report.overlaps; // pairs of boxes that overlap, with the shared area
 report.steps.steps; // step numbers on top of each other
@@ -153,13 +170,28 @@ report.crossings.count;
 report.reading.share; // first scenario's arrows that point down or right
 ```
 
+<<<<<<< HEAD
 Each contact is `tight` or `defect`; clear ones are not listed. Two boxes
 overlap when they share more than 1/128 unit in both directions; touching
 edges do not count, and each overlapping pair is one hard defect. Thresholds are
 fractions of the arrow-label text size, so scaling a map does not change its
 report. `layout(map, dagreEngine, { strict: true })` runs the same check and
 throws an error carrying the report when there are hard defects. Text is
+=======
+Each contact is `tight` or `defect`; clear ones are not listed. Contact thresholds
+are fractions of the arrow-label text size rather than fixed pixel distances.
+This is a check of the specified geometric contract, not a comparison
+of all semantic content in the two maps. Its tolerant drawing verdicts differ
+from exact grid synthesis: a drawing can pass even when no exact grid solution
+was found. A zero hard-defect count does not prove visual quality; crossings
+and reading direction are separate facts.
+
+`layout(map, dagreEngine, { strict: true })` runs the same check and throws an
+error carrying the report when there are hard defects. Successful layout
+without `strict` does not promise a drawing free of hard defects. Text is
+>>>>>>> origin/main
 measured with built-in font tables; pass `measureLabel` to use your own.
+Check again with the actual fonts in the browser before accepting a drawing.
 
 ## More examples
 

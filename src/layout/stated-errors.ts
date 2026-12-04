@@ -7,8 +7,11 @@ export interface StatedRelationsData {
    * engine's chosen order conflicts; undecided: no result, not a proof;
    * routing: placed, but arrows could not be routed. */
   status: "contradiction" | "branch" | "undecided" | "routing";
+  /** Source paths of the hints and structure involved. */
   paths: readonly string[];
+  /** Present only for `contradiction`. */
   certificate?: StatedCertificate;
+  /** Plain-language summary. */
   message: string;
 }
 /** Required relations, row, align, between or equal spacing, were not placed. */

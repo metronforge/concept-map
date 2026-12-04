@@ -188,6 +188,30 @@ The resolved measurement record preserves label centres across serialization;
 the checker measures independently. Routing and general label placement
 follow in later items.
 
+### Relation candidates, proofs and drawing checks
+
+A compact candidate does not prove uniqueness. The internal difference solver
+uses `determined` for an origin-reachable compact placement; relation
+explanations reserve that word for coordinates whose finite lower and upper
+bounds coincide. [ADR 0027](adr/0027-two-sided-relation-bounds.md) records the
+caller audit and a proposed internal naming correction. Neither status is a
+public layout success guarantee.
+
+Stated `relation`, `align`, `between` and `equalSpacing` hints use exact
+1/64-grid synthesis. Required failures distinguish a checked source-model
+contradiction, an engine `branch` failure despite a checked source grid point,
+`undecided` search, and a `routing` failure. Certificates apply to the rows and
+objective checked, not to every possible drawing. Preferred diagnostics explain
+unsupported, contradictory or undecided proposals; the final drawing may still
+satisfy a preference. See [FORMAT](FORMAT.md#layout-hints).
+
+`check(source, resolved)` judges the specified geometric contract with measurement
+bands and relation tolerances; it does not compare all semantic content.
+Successful layout alone does not prove visual quality. Settling explores bounded
+candidates, without a globally nearest or most compact guarantee; supported cases
+and limits are listed in [LAYOUT](LAYOUT.md). Custom engines retain the public
+`LayoutEngine` bridge; shared hint stages and final required checks still apply.
+
 ## 7. Stage-A debt baseline
 
 D1 is resolved by format 3 (ADR 0013); see `docs/DEBT.md` for current status.

@@ -33,6 +33,10 @@ The [preference preservation audit](mcdc-preferences.md) finds one of three
 feasible filter-condition pairs in existing tests; strength and kind exclusions
 are missing, corroborating three survivors. Two path guards are fixed by the
 checker producer contract.
+The [arrow-route audit](mcdc-routes.md) records eight condition obligations
+across six decisions, all with existing witnesses. Four decisions have a single
+condition. The two compound callbacks use masking pairs with explicit skipped
+operands; exact attachment-tolerance equality is absent from the trace.
 Nothing here changes a threshold or rewrites a test.
 
 The figures and recommendations below are **historical partial results from

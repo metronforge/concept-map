@@ -26,7 +26,9 @@ mutation groups and interaction matrix remain unfinished. The first
 existing tests. The [mixed-hint dispatch audit](mcdc-composed.md) records
 four of five logical-flag independence obligations; the free-hint pair is
 missing, corroborating a surviving composition mutant. Other requested
-decisions still need analysis.
+decisions still need analysis. The [joint drawing safety audit](mcdc-safety.md)
+finds all three outer-condition independence pairs in direct tests; a surviving
+measurement-input mutant illustrates the limits of those pairs.
 Nothing here changes a threshold or rewrites a test.
 
 The figures and recommendations below are **historical partial results from

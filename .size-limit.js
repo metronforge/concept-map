@@ -34,8 +34,8 @@ const cases = [
         "{ renderSvg, renderPanelParts, renderConcepts, derive, initialState }",
     },
     gzip: true,
-    // Measured 4385 B + 131 B margin.
-    limit: "4516 B",
+    // Measured 4546 B + 136 B margin (link URL policy).
+    limit: "4682 B",
   },
   {
     name: "source and resolved validation (with Zod)",

@@ -2,6 +2,9 @@ import { renderPanelLabels } from "./panel-labels.js";
 import type { ResolvedMap } from "../schema.js";
 import type { Frame } from "../model/frame.js";
 import { escapeHtml as esc, renderInline } from "./inline.js";
+import { link } from "./url.js";
+
+const BLANK = ` target="_blank" rel="noopener"`;
 export const defaultStrings = {
   replay: "Replay the flow",
   callLog: "Call log",
@@ -39,12 +42,12 @@ function parts(map: ResolvedMap, frame: Frame, overrides: Partial<UiStrings>) {
     details += `<p class="fix"><strong>${esc(ui.fix)}</strong> ${renderInline(p.fix)}</p>`;
   if (p.code) {
     const c = p.code;
-    details += `<div class="code"><div class="ttl"><span>${esc(c.title)}</span>${c.source ? `<a href="${esc(c.source.url)}">${esc(ui.sourceLink)}</a>` : ""}</div><pre>${c.lines.map((l) => `<span class="${l.trim().startsWith("// ✗") ? "bad" : l.trim().startsWith("// ✓") ? "good" : l.trim().startsWith("//") ? "cm" : ""}">${esc(l)}</span>`).join("\n")}</pre></div>`;
+    details += `<div class="code"><div class="ttl"><span>${esc(c.title)}</span>${c.source ? link(c.source.url, esc(ui.sourceLink)) : ""}</div><pre>${c.lines.map((l) => `<span class="${l.trim().startsWith("// ✗") ? "bad" : l.trim().startsWith("// ✓") ? "good" : l.trim().startsWith("//") ? "cm" : ""}">${esc(l)}</span>`).join("\n")}</pre></div>`;
   }
   if (p.defs.length)
     details += `<div class="defs"><h3>${esc(ui.newOnMap)}</h3><dl>${p.defs.map((d) => `<div><dt>${esc(d.term)}</dt><dd>${renderInline(d.text)}</dd></div>`).join("")}</dl></div>`;
   if (p.sources.length || p.deeper.length)
-    details += `<div class="refs">${p.sources.length ? `<div class="src"><h3>${esc(ui.source)}</h3><ul>${p.sources.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a></li>`).join("")}</ul></div>` : ""}${p.deeper.length ? `<div><h3>${esc(ui.goDeeper)}</h3><ul>${p.deeper.map((d) => `<li><a href="${esc(d.href)}" target="_blank" rel="noopener">${esc(d.title)}</a></li>`).join("")}</ul></div>` : ""}</div>`;
+    details += `<div class="refs">${p.sources.length ? `<div class="src"><h3>${esc(ui.source)}</h3><ul>${p.sources.map((s) => `<li>${link(s.url, esc(s.label), BLANK)}</li>`).join("")}</ul></div>` : ""}${p.deeper.length ? `<div><h3>${esc(ui.goDeeper)}</h3><ul>${p.deeper.map((d) => `<li>${link(d.href, esc(d.title), BLANK)}</li>`).join("")}</ul></div>` : ""}</div>`;
   const steps = map.scenarios[frame.state.scenario].steps.map((t) => t.title),
     index = frame.state.step;
   return {

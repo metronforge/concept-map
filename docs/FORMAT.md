@@ -391,7 +391,17 @@ Use the same parsed resolved map for server rendering and browser playback.
 The generic `mapSchema(leaf)` kernel now also uses format 3, generic layers,
 `id`, defaults and direct root deeper leaves; book adapters must migrate in
 their own repository. Links remain structured data, never inline HTML. Hosts
-must still validate cross-references and apply their URL policy to imported maps.
+must still validate cross-references.
+
+Every link in map content (concept and step sources, code sources, step and
+map "go deeper" links) passes one URL policy when rendered, on the server and
+in the browser alike. Relative URLs, queries, fragments and `//host` links are
+kept; absolute URLs must use `http`, `https` or `mailto`. Any other scheme,
+such as `javascript:`, `data:` or `vbscript:`, is refused, also when written in
+mixed case or padded with spaces, tabs, newlines or control characters. A
+refused link renders as its text in `<span class="unsafe-link">`, without
+`href`. The policy reads the text only; it never fetches a link. Hosts cannot
+widen it; maps that used other schemes must switch to one of the three.
 
 The optional top-level `direction` is `down` or `right`. It selects the layout axis
 for both engines; omission keeps the downward layout. Resolved maps retain their

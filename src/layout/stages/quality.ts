@@ -59,11 +59,11 @@ export interface LayoutReport {
 export interface CheckOptions {
   /** Text measurement; the built-in font table by default. */
   measureLabel?: LabelMeasurer | import("../ports.js").Measurer;
-  /** Font size of arrow labels in map units, finite and > 0; every threshold
+  /** Font size of arrow labels in map units, finite and positive; every threshold
    * is relative to it. Invalid thresholds throw `RangeError`. */
   textSize?: number;
-  /** Minimum clear gap, in em, finite and >= 0. Default 0.25. */
+  /** Minimum clear gap, in em, finite and non-negative. Default 0.25. */
   margin?: number;
-  /** Largest overlap that is still `tight`, in em, finite and >= 0. Default 0.1. */
+  /** Largest overlap that is still `tight`, in em, finite and non-negative. Default 0.1. */
   tolerance?: number;
 }

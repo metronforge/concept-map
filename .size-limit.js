@@ -23,8 +23,8 @@ const cases = [
       "dist/dom/index.js": "{ MapPlayer, connectConcepts }",
     },
     gzip: true,
-    // Measured 17625 B + 528 B margin (stated relation hints).
-    limit: "18153 B",
+    // Measured 18378 B + 551 B margin (finite geometry checks).
+    limit: "18929 B",
   },
   {
     name: "server render (pre-resolved map)",
@@ -100,8 +100,8 @@ const cases = [
       "dist/layout/stages/report.js": "{ check }",
     },
     gzip: true,
-    // Measured 6691 B + 200 B margin (check threshold validation).
-    limit: "6891 B",
+    // Measured 6986 B + 209 B margin (finite geometry checks).
+    limit: "7195 B",
   },
   {
     name: "complete root API (with Zod)",

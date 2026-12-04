@@ -15,6 +15,9 @@ export function judgeContacts(
   );
   return (list, a, b, gap) => {
     const uncertainty = (errors.get(a) ?? 0) + (errors.get(b) ?? 0);
+    // +Infinity is the gap to an empty shape (a path with no segment): clear.
+    if (Number.isNaN(gap) || gap === -Infinity || !Number.isFinite(uncertainty))
+      throw new RangeError(`check: contact of ${a} and ${b} is not finite`);
     if (gap - uncertainty >= margin) return;
     list.push({
       a,

@@ -14,7 +14,7 @@ for (const [name, engine] of [
   for (const direction of ["down", "right"] as const)
     for (const widthEm of [undefined, 24])
       for (const undone of [true, false])
-        test(`${name}/${direction}/${widthEm}/${undone}: sketch selection reports only lost preferences`, async () => {
+        test(`${name}/${direction}/${widthEm}/${undone}: sketch selection keeps the preferences the drawing honours`, async () => {
           const map = SourceMapSchema.parse({
             format: 3,
             id: "sketch-relations",
@@ -86,15 +86,38 @@ for (const [name, engine] of [
           const relation = check(map, resolved).constraints.find(
             (c) => c.path === "layout.hints[2]",
           );
-          expect(relation?.holds).toBe(!undone);
-          if (!undone) expect(dropped).toEqual([]);
-          else
-            expect(dropped).toContainEqual(
-              expect.objectContaining({
-                path: "layout.hints[2]",
-                kind: "relation",
-                reason: "unsupported",
-                message: expect.stringContaining("sketch selection"),
-              }),
-            );
+          // A sketch proposal that would undo the relation is not taken.
+          expect(relation?.holds).toBe(true);
+          expect(dropped).toEqual([]);
         });
+
+test("a preferred relation on a sketched book map survives sketch selection", async () => {
+  const { bookMaps, sketchSource } =
+    await import("../../../scripts/comparison/maps.mjs");
+  const manual = bookMaps().find((b: { id: string }) => b.id === "2-4")!.manual;
+  const base = sketchSource(manual);
+  const path = `layout.hints[${base.layout.hints.length}]`;
+  const map = {
+    ...base,
+    layout: {
+      hints: [
+        ...base.layout.hints,
+        {
+          kind: "relation",
+          node: "call",
+          side: "right",
+          of: "scroll",
+          strength: "preferred",
+        },
+      ],
+    },
+  };
+  const dropped: UnsupportedHint[] = [];
+  const resolved = await layout(map, dagreEngine, {
+    onUnsupportedHints: (h) => dropped.push(...h),
+  });
+  expect(
+    check(map, resolved).constraints.find((c) => c.path === path)?.holds,
+  ).toBe(true);
+  expect(dropped.filter((h) => h.path === path)).toEqual([]);
+});

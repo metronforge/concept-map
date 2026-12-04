@@ -40,6 +40,10 @@ operands; exact attachment-tolerance equality is absent from the trace.
 The [SVG path parser audit](mcdc-path.md) records ten of eleven condition
 obligations across five compound decisions. Repeated arguments after a
 non-moveto command have no existing independence witness.
+The [contact tolerance audit](mcdc-contacts.md) records four of five condition
+obligations across three decisions. Summed uncertainty overflow lacks an existing
+independence witness; a separate probe confirms correct rejection. Neither exact
+interval-band boundary occurs in the trace.
 Nothing here changes a threshold or rewrites a test.
 
 The figures and recommendations below are **historical partial results from

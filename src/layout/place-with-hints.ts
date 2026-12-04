@@ -5,8 +5,32 @@ import type { RouteRefinement } from "./inspect-routes.js";
 import { place } from "./place.js";
 import { isStatedRelation } from "./problem.js";
 
-/** Load only the hint stages needed by this map. Stated relations are placed
- * last, from the drawing the other stages produced. */
+type Constraint = LayoutProblem["constraints"][number];
+const stated = (kind: string, strength?: string) => (c: Constraint) =>
+  c.origin === "stated" &&
+  c.kind === kind &&
+  (strength === undefined || c.strength === strength);
+const has = (problem: LayoutProblem, test: (c: Constraint) => boolean) =>
+  problem.constraints.some(test);
+
+/** One stage handles a map whose hints all belong to it; mixed maps are
+ * composed: an engine, free or sketch stage first, then the relation stage
+ * with stated relations, same-rank groups and required pins. */
+function composed(problem: LayoutProblem): boolean {
+  const requiredPin = has(problem, stated("pin", "required"));
+  const preferredPin = has(problem, stated("pin", "preferred"));
+  const free = has(problem, stated("free"));
+  const sameRank = has(problem, stated("sameRank"));
+  return (
+    has(problem, isStatedRelation) ||
+    (requiredPin && (free || preferredPin)) ||
+    (preferredPin && (sameRank || free))
+  );
+}
+
+/** Load only the hint stages needed by this map. Stated relations, same-rank
+ * groups and required pins of a mixed map are placed last, from the drawing
+ * the first stage produced. */
 export async function placeWithHints(
   map: SourceMap,
   problem: LayoutProblem,
@@ -15,7 +39,7 @@ export async function placeWithHints(
   refinement?: RouteRefinement,
   sizingWidthEm?: number,
 ) {
-  if (!problem.constraints.some(isStatedRelation))
+  if (!composed(problem))
     return placeOthers(
       map,
       problem,
@@ -24,20 +48,18 @@ export async function placeWithHints(
       refinement,
       sizingWidthEm,
     );
+  const base: LayoutProblem = {
+    ...problem,
+    constraints: problem.constraints.filter(
+      (c) =>
+        !isStatedRelation(c) &&
+        !stated("sameRank")(c) &&
+        !stated("pin", "required")(c),
+    ),
+  };
   const outcome = await placeOthers(
     map,
-    {
-      ...problem,
-      // Select conditional rank groups with stated relations in source order.
-      // Solve required pins there too, where engine bounds can be released;
-      // an earlier stage can otherwise reject feasible required geometry.
-      constraints: problem.constraints.filter(
-        (c) =>
-          !isStatedRelation(c) &&
-          !(c.kind === "sameRank" && c.strength === "preferred") &&
-          !(c.kind === "pin" && c.strength === "required"),
-      ),
-    },
+    base,
     placer,
     measurer,
     refinement,
@@ -48,6 +70,8 @@ export async function placeWithHints(
   return placeRelations(map, problem, outcome, measurer, refinement);
 }
 
+/** Choose the stage from the constraints it receives. Preferred pins keep
+ * the sketch stage; free arrows otherwise take the free stage. */
 async function placeOthers(
   map: SourceMap,
   problem: LayoutProblem,
@@ -56,20 +80,18 @@ async function placeOthers(
   refinement?: RouteRefinement,
   sizingWidthEm?: number,
 ) {
-  const hints = map.layout?.hints ?? [];
-  const sameRank = hints.some((h) => h.kind === "sameRank");
-  const requiredPin = hints.some(
-    (h) => h.kind === "pin" && h.strength === "required",
-  );
-  const free = hints.some((h) => h.kind === "free");
+  const sameRank = has(problem, stated("sameRank"));
+  const requiredPin = has(problem, stated("pin", "required"));
+  const pins = has(problem, stated("pin"));
+  const free = has(problem, stated("free"));
   const args = [map, problem, placer, measurer, refinement] as const;
   if ((sameRank || requiredPin) && !free)
     return (await import("./place-same-rank.js")).placeSameRank(...args);
-  if (free) return (await import("./place-free.js")).placeFree(...args);
-  if (hints.some((hint) => hint.kind === "pin"))
+  if (pins)
     return (await import("./place-sketch.js")).placeSketch(
       ...args,
       sizingWidthEm,
     );
+  if (free) return (await import("./place-free.js")).placeFree(...args);
   return place(problem, placer);
 }

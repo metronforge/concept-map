@@ -82,7 +82,7 @@ test("dagre follows preferred pin spacing through the shared sketch pass", async
   expect(unsupported).toEqual([]);
 });
 
-test("a preferred pin outside the sketch pass reports its source coordinates", async () => {
+test("a preferred pin next to a required pin keeps the sketch pass", async () => {
   const map = SourceMapSchema.parse({
     ...source,
     nodes: { ...source.nodes, host: { label: "Host", layer: "service" } },
@@ -94,18 +94,12 @@ test("a preferred pin outside the sketch pass reports its source coordinates", a
     },
   });
   const unsupported: unknown[] = [];
-  await layout(map, dagreEngine, {
+  const resolved = await layout(map, dagreEngine, {
     onUnsupportedHints: (hints) => unsupported.push(...hints),
   });
-  expect(unsupported).toEqual([
-    {
-      kind: "pin",
-      node: "guest",
-      at: [80, 120],
-      strength: "preferred",
-      origin: "stated",
-      path: "layout.hints[0]",
-      reason: "unsupported",
-    },
-  ]);
+  // Before stages composed, the required pin took the same-rank stage and
+  // the preferred pin was reported unsupported.
+  expect(unsupported).toEqual([]);
+  const [x, y, w, h] = resolved.nodes.host.box!;
+  expect([x + w / 2, y + h / 2]).toEqual([380, 120]);
 });

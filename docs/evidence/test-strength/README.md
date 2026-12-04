@@ -3,9 +3,16 @@
 Partial result of the research on how strong the unit tests are. Raw Stryker
 reports stay in `.cache/test-strength/` and are not committed.
 
-**Status: steps 1 and 5 are measured in part, step 2 in part. Steps 3 and 4
-(interaction matrix, MC/DC) are not done.** Nothing here changes a threshold
-or rewrites a test; that waits for the author.
+**Current rerun: one of four mutation groups measured; all 22 survivors in
+that group reviewed by hand.** See [the fresh mutation baseline](mutation.md)
+for counts, classifications, examples and reproduction commands. The checker,
+relations and composition groups still need rerunning. The full-pipeline
+invariant inventory, interaction matrix, MC/DC and survivor-based snapshot
+audit remain unfinished. Nothing here changes a threshold or rewrites a test.
+
+The figures and recommendations below are **historical partial results from
+before the 4 December validation merges**, retained for comparison. They are
+not the current baseline or a completed recommendation for the author.
 
 ## 1. Mutation baseline
 

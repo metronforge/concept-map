@@ -44,6 +44,10 @@ The [contact tolerance audit](mcdc-contacts.md) records four of five condition
 obligations across three decisions. Summed uncertainty overflow lacks an existing
 independence witness; a separate probe confirms correct rejection. Neither exact
 interval-band boundary occurs in the trace.
+The [semantic reference audit](mcdc-references.md) records twelve of thirteen
+condition obligations across five compound decisions. Agreeing repeated required
+sides lack an existing independence witness, corroborating a surviving mutant.
+Complete dispatch pairs still leave invalid-reference input partitions untested.
 Nothing here changes a threshold or rewrites a test.
 
 The figures and recommendations below are **historical partial results from

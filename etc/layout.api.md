@@ -258,6 +258,7 @@ export interface LayoutReport {
     overlaps: NodeOverlap[];
     // Warning: (ae-forgotten-export) The symbol "Reading" needs to be exported by the entry point index.d.ts
     reading: Reading;
+    routes: RouteDefect[];
     steps: {
         labels: Contact[];
         boxes: Contact[];
@@ -323,6 +324,22 @@ export class ResultRejectedError extends LayoutError<"result-rejected", {
     // (undocumented)
     readonly placer: string;
 }
+
+// @public
+export type RouteDefect = {
+    edge: string;
+    kind: "empty" | "disconnected";
+} | {
+    edge: string;
+    kind: "detached";
+    end: "from" | "to";
+    gap: number;
+} | {
+    edge: string;
+    kind: "penetrates";
+    node: string;
+    depth: number;
+};
 
 // @public
 export type SameRankContradictionData = {

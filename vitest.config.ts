@@ -1,7 +1,11 @@
 import { defineConfig } from "vitest/config";
+// The fast unit suite. `npm test` runs it and it must finish within
+// 60 seconds (see scripts/check-test-budget.mjs). Slow files are named
+// `*.slow.test.ts` and run through vitest.slow.config.ts.
 export default defineConfig({
   test: {
     include: ["test/unit/**/*.test.ts"],
+    exclude: ["test/unit/**/*.slow.test.ts", "**/node_modules/**"],
     environment: "node",
     // Property tests can exceed the 5 s default under shared CPU load.
     testTimeout: 20_000,

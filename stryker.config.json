@@ -6,5 +6,5 @@
   "thresholds": { "high": 80, "low": 60, "break": 0 },
   "concurrency": 2,
   "timeoutMS": 10000,
-  "vitest": { "configFile": "vitest.config.ts" }
+  "vitest": { "configFile": "vitest.all.config.ts" }
 }

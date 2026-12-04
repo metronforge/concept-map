@@ -128,6 +128,14 @@ player, the examples) is accepted on pictures, not only on numbers.
 - Do not relax a visual check or regenerate a snapshot to make a change
   pass; explain the difference in the description instead.
 
+## Unit test time
+
+`npm test` runs the fast unit suite and fails when it takes longer than 60
+seconds. A test file that is slow (whole-map layout runs, long property tests,
+scans of the source tree) is named `*.slow.test.ts` and runs with
+`npm run test:slow`; CI runs both. Do not raise the budget; move the slowest
+files instead.
+
 ## Evidence files
 
 Recorded evidence (`docs/evidence/`) follows the same rules as code: small

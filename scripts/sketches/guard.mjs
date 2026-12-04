@@ -1,9 +1,12 @@
 // Preserve measured gains on the 23 book sketches. These are collection guards,
 // not quality-checker tolerances or a promise for arbitrary source maps.
+// ELK levels were reset on 4 Dec 2026 when overlapping boxes became hard
+// defects: rejecting the candidate that put two boxes of book map 4-2 on top
+// of each other costs about 1% pin distance and 8 bends, and gains rank order.
 const levels = {
   elk: {
-    natural: [103, 1440, 164.625373, 0, 0, 506],
-    narrow: [99, 1432, 217.547772, 0, 0, 550],
+    natural: [103, 1442, 166.158932, 0, 0, 514],
+    narrow: [99, 1434, 219.095766, 0, 0, 558],
   },
   dagre: {
     natural: [64, 1289, 220.233943, 8, 6, 154],

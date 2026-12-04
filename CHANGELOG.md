@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.6.0](https://github.com/metronforge/concept-map/compare/v0.5.0...v0.6.0) (2026-12-04)
+
+
+### Features
+
+* add a colour palette generator and colour checks ([ceca1f7](https://github.com/metronforge/concept-map/commit/ceca1f77f66dd80b77f1af85ee8ccf1b9720e0d9))
+* add stated relations between boxes to the layout format ([811764b](https://github.com/metronforge/concept-map/commit/811764be9806bc9dd644d7653dc0bf1e9941b0b4))
+* keep shared arrow tracks ordered through bends ([a9e7d72](https://github.com/metronforge/concept-map/commit/a9e7d72f5a4298de79501fcbb8ee06c35bcb3012))
+
+
+### Bug Fixes
+
+* combine hint stages so one hint does not switch another off ([c516535](https://github.com/metronforge/concept-map/commit/c516535e097bf6de15a3be4e6bc97c65128a4305))
+* keep preferred relations when choosing the final sketch ([fe67fad](https://github.com/metronforge/concept-map/commit/fe67fad4e691bfa6f109dcb1cb1a9770bbb0ec4b))
+* make the default layer colour distinct from the accent ([ba9f3d7](https://github.com/metronforge/concept-map/commit/ba9f3d7151786de2e8ec3d511fbe99c4172becb4))
+* never choose a sketch placement that puts boxes on top of each other ([4a01738](https://github.com/metronforge/concept-map/commit/4a01738b1b52dbe8c864433a67830c5031c34ce7))
+* normalize engine boxes before placing stated relations ([b8bb4cf](https://github.com/metronforge/concept-map/commit/b8bb4cfca74beb56d947d3eba2bf4a578e8d5678))
+* place required hints before preferred hints ([1897a8a](https://github.com/metronforge/concept-map/commit/1897a8a7584267ad8f1cc92a316b55502ca53efa))
+* preserve required contracts when rerouting arrows ([a3bc3a3](https://github.com/metronforge/concept-map/commit/a3bc3a3ae97b8b85649b251d91a640a221e23979))
+* report overlapping boxes as hard defects ([4a01738](https://github.com/metronforge/concept-map/commit/4a01738b1b52dbe8c864433a67830c5031c34ce7))
+* separate source contradictions from engine placement conflicts ([e2a5116](https://github.com/metronforge/concept-map/commit/e2a5116fa40e1909c74c05d38b8c2952c6043301))
+
 ## [0.5.0](https://github.com/metronforge/concept-map/compare/v0.4.1...v0.5.0) (2026-11-30)
 
 

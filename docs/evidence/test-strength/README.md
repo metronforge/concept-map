@@ -29,6 +29,10 @@ missing, corroborating a surviving composition mutant. Other requested
 decisions still need analysis. The [joint drawing safety audit](mcdc-safety.md)
 finds all three outer-condition independence pairs in direct tests; a surviving
 measurement-input mutant illustrates the limits of those pairs.
+The [preference preservation audit](mcdc-preferences.md) finds one of three
+feasible filter-condition pairs in existing tests; strength and kind exclusions
+are missing, corroborating three survivors. Two path guards are fixed by the
+checker producer contract.
 Nothing here changes a threshold or rewrites a test.
 
 The figures and recommendations below are **historical partial results from

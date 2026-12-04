@@ -100,8 +100,8 @@ const cases = [
       "dist/layout/stages/report.js": "{ check }",
     },
     gzip: true,
-    // Measured 6397 B + 191 B margin (stated relation hints).
-    limit: "6588 B",
+    // Measured 6691 B + 200 B margin (check threshold validation).
+    limit: "6891 B",
   },
   {
     name: "complete root API (with Zod)",

@@ -83,6 +83,7 @@
     "lines": {
       "boxes": []
     },
+    "overlaps": [],
     "crossings": {
       "count": 0,
       "pairs": []

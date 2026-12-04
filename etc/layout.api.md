@@ -255,6 +255,7 @@ export interface LayoutReport {
     lines: {
         boxes: Contact[];
     };
+    overlaps: NodeOverlap[];
     // Warning: (ae-forgotten-export) The symbol "Reading" needs to be exported by the entry point index.d.ts
     reading: Reading;
     steps: {
@@ -295,6 +296,12 @@ export interface Measurer {
     measure: LabelMeasurer;
     // (undocumented)
     readonly name: string;
+}
+
+// @public
+export interface NodeOverlap {
+    box: [number, number, number, number];
+    pair: [string, string];
 }
 
 // @public

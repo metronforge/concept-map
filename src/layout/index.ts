@@ -44,3 +44,4 @@ export type {
   Contact,
   LayoutReport,
 } from "./stages/report.js";
+export type { NodeOverlap } from "./stages/node-overlaps.js";

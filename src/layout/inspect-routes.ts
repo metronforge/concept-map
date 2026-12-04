@@ -18,6 +18,16 @@ export interface RouteRefinement {
   widthEm: number;
 }
 
+/** Boxes held by required pins may overlap by the author's choice: the report
+ * shows that defect, but it is no reason to reject a route. */
+function requiredPinNodes(source: SourceMap): Set<string> {
+  return new Set(
+    (source.layout?.hints ?? []).flatMap((h) =>
+      h.kind === "pin" && h.strength === "required" ? [`node:${h.node}`] : [],
+    ),
+  );
+}
+
 /** Resolve every attempt like layout, comparing it to the engine drawing,
  * never to a previous retry. The checker remeasures labels independently.
  * Stage constraints defer hints that a later placement stage will apply.
@@ -36,6 +46,7 @@ export function createRouteInspector(
       : measurer;
   const resolve = (result: LayoutResult) =>
     placeAnnotations(resolveMeasured(source, graph, result, measurer));
+  const pinned = requiredPinNodes(source);
   const compare = (before: ResolvedMap, after: ResolvedMap) =>
     routingConflictEdges(
       newRoutingDefects(
@@ -44,7 +55,7 @@ export function createRouteInspector(
         after,
         { measureLabel: measuredAt(before) },
         { measureLabel: measuredAt(after) },
-      ),
+      ).filter(({ a, b }) => !(pinned.has(a) && pinned.has(b))),
       after,
     );
   const before = resolve(original);
@@ -80,7 +91,10 @@ export function routingConflictEdges(
   return [
     ...new Set(
       contacts.flatMap(({ a, b }) =>
-        [a, b].flatMap((id) => (arrows.has(id) ? [arrows.get(id)!] : [])),
+        // Two boxes on top of each other conflict as boxes, not as arrows.
+        a.startsWith("node:") && b.startsWith("node:")
+          ? [a, b]
+          : [a, b].flatMap((id) => (arrows.has(id) ? [arrows.get(id)!] : [])),
       ),
     ),
   ];

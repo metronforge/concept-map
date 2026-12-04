@@ -53,5 +53,9 @@ export function describeDefects(report: LayoutReport): string[] {
           .filter((c) => c.band === "defect")
           .map((c) => `${names[i]}: ${c.a} and ${c.b} (${-c.gap} em)`),
       ),
+      report.overlaps.map(
+        ({ pair, box }) =>
+          `boxes overlap: ${pair[0]} and ${pair[1]} (${box[2]} × ${box[3]})`,
+      ),
     );
 }

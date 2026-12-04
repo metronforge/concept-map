@@ -43,6 +43,7 @@
     "lines": {
       "boxes": []
     },
+    "overlaps": [],
     "crossings": {
       "count": 1,
       "pairs": [["cn", "cr"]]

@@ -29,7 +29,7 @@ export interface Contact {
 export interface LayoutReport {
   /** Independent verdicts for required map constraints. */
   constraints: ConstraintVerdict[];
-  /** Hard contacts plus broken required constraints. */
+  /** Hard contacts, overlapping boxes and broken required constraints. */
   hard: number;
   /** Places where two arrows pass through each other. */
   crossings: { count: number; pairs: [string, string][] };
@@ -39,6 +39,11 @@ export interface LayoutReport {
   steps: { labels: Contact[]; boxes: Contact[]; steps: Contact[] };
   /** Arrows, loops included, that pass over a box they do not connect. */
   lines: { boxes: Contact[] };
+  /**
+   * Pairs of boxes that overlap by more than 1/128 unit in both directions;
+   * touching edges are not overlaps. Each pair is one hard defect.
+   */
+  overlaps: import("./node-overlaps.js").NodeOverlap[];
   /**
    * Arrows of the first scenario that go in the reading direction (down or
    * right): its flow, or the arrows of its steps when it has no flow. Loops on

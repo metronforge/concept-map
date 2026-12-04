@@ -10,7 +10,8 @@ for (const candidate of ["clean", "wrapped", "line defect", "absent"] as const)
       narrow.edges.ab.label.at = [260, 200];
     }
     if (candidate === "line defect") {
-      wide.nodes.c = { ...wide.nodes.a, label: "C", box: [750, 0, 40, 40] };
+      // In the gap between a and b, so the wide drawing has no overlap.
+      wide.nodes.c = { ...wide.nodes.a, label: "C", box: [750, 90, 20, 20] };
       narrow.nodes.c = { ...wide.nodes.c, box: [20, 240, 40, 40] };
     }
     await page.goto("/integration/");

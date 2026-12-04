@@ -31,7 +31,16 @@ function routingContacts(
 ): Contact[] {
   const input = contactInputs(source, resolved, options);
   distinguishRepeats(input.shapes, resolved);
-  const contacts = contactLists(hardReport(source, resolved, input)).flat();
+  const report = hardReport(source, resolved, input);
+  const contacts = contactLists(report).flat();
+  // Overlapping boxes are hard defects too; a candidate must not add them.
+  for (const { pair, box } of report.overlaps)
+    contacts.push({
+      a: `node:${pair[0]}`,
+      b: `node:${pair[1]}`,
+      band: "defect",
+      gap: -Math.min(box[2], box[3]),
+    });
   const boxes = new Map(input.shapes.nodes.map((n) => [n.id, n.box]));
   for (const edge of input.shapes.edges)
     for (const id of new Set([edge.from, edge.to])) {

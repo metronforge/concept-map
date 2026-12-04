@@ -2,11 +2,12 @@ import type { ResolvedMap, SourceMap } from "../../schema.js";
 import { checkConstraints } from "./constraints.js";
 import { contactInputs } from "./contact-inputs.js";
 import { labelContacts, lineContacts, stepContacts } from "./contacts.js";
+import { nodeOverlaps } from "./node-overlaps.js";
 import type { CheckOptions, LayoutReport } from "./quality.js";
 
 type HardReport = Pick<
   LayoutReport,
-  "hard" | "constraints" | "labels" | "steps" | "lines"
+  "hard" | "constraints" | "labels" | "steps" | "lines" | "overlaps"
 >;
 
 /** The complete hard-defect check without descriptive crossing/reading metrics. */
@@ -29,11 +30,13 @@ export function hardReport(
     labels: labelContacts(shapes, judge),
     steps: stepContacts(shapes, judge),
     lines: lineContacts(shapes, judge),
+    overlaps: nodeOverlaps(resolved),
   };
   report.hard =
     contactLists(report)
       .flat()
       .filter((c) => c.band === "defect").length +
+    report.overlaps.length +
     report.constraints.filter(
       (c) => c.strength === "required" && c.holds === false,
     ).length;

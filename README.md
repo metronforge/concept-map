@@ -161,21 +161,24 @@ drawing or an edited file produced it. It reports separate facts, not a score:
 import { check } from "@metronforge/concept-map/layout";
 
 const report = check(map, resolvedMap);
-report.hard; // clear contact defects and broken required geometric constraints
+report.hard; // clear contact defects, overlapping boxes and broken required constraints
 report.constraints; // per-hint and lane verdicts; free hints have holds: null
 report.labels.lines; // arrow labels crossed by a line
+report.overlaps; // pairs of boxes that overlap, with the shared area
 report.steps.steps; // step numbers on top of each other
 report.crossings.count;
 report.reading.share; // first scenario's arrows that point down or right
 ```
 
-Each contact is `tight` or `defect`; clear ones are not listed. Contact thresholds
-are fractions of the arrow-label text size rather than fixed pixel distances.
-This is a check of the specified geometric contract, not a comparison
-of all semantic content in the two maps. Its tolerant drawing verdicts differ
-from exact grid synthesis: a drawing can pass even when no exact grid solution
-was found. A zero hard-defect count does not prove visual quality; crossings
-and reading direction are separate facts.
+Each contact is `tight` or `defect`; clear ones are not listed. Two boxes
+overlap when they share more than 1/128 unit in both directions; touching
+edges do not count, and each overlapping pair is one hard defect. Contact
+thresholds are fractions of the arrow-label text size rather than fixed pixel
+distances. This is a check of the specified geometric contract, not a
+comparison of all semantic content in the two maps. Its tolerant drawing
+verdicts differ from exact grid synthesis: a drawing can pass even when no exact
+grid solution was found. A zero hard-defect count does not prove visual
+quality; crossings and reading direction are separate facts.
 
 `layout(map, dagreEngine, { strict: true })` runs the same check and throws an
 error carrying the report when there are hard defects. Successful layout

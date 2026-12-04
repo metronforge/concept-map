@@ -4,6 +4,7 @@ import type { LayoutResult } from "./types.js";
 import type { Measurer } from "./ports.js";
 import type { RecordSketchConflict } from "./relations/sketch-order.js";
 import { proposeJointSketch } from "./propose-joint-sketch.js";
+import { losesPreferences } from "./sketch-preferences.js";
 import { measureSketch } from "./sketch-measures.js";
 import { compareSketches, type SketchMeasures } from "./sketch-choice.js";
 
@@ -39,12 +40,13 @@ export function selectSketch(
     measurer,
     options.widthEm,
   );
-  const decision = decideSketch(
+  const chosen = decideSketch(
     before,
     after,
     proposal.placement !== null,
     options.maxBends,
   );
+  const decision = keepPreferences(chosen, source, existing, proposal.resolved);
   return {
     resolved: decision.variant === "joint" ? proposal.resolved : existing,
     choice: {
@@ -54,6 +56,23 @@ export function selectSketch(
       counts: proposal.placement?.counts ?? null,
     },
   };
+}
+
+/** A joint win that undoes an honoured preference keeps the existing drawing. */
+function keepPreferences(
+  chosen: ReturnType<typeof decideSketch>,
+  source: SourceMap,
+  existing: ResolvedMap,
+  proposal: ResolvedMap,
+) {
+  return chosen.variant === "joint" &&
+    losesPreferences(source, existing, proposal)
+    ? {
+        ...chosen,
+        variant: "existing" as const,
+        reason: "loses-preferences" as const,
+      }
+    : chosen;
 }
 
 function decideSketch(

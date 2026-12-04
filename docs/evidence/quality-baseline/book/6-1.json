@@ -55,6 +55,7 @@
       "boxes": []
     },
     "overlaps": [],
+    "routes": [],
     "crossings": {
       "count": 1,
       "pairs": [["start", "save"]]

@@ -17,12 +17,14 @@ test.each([
   ["target", "M35,40 V120 H80 V100 H35", "b"],
   ["duplicate points", "M35,40 L35,40 V20 H80 V100 H35", "a"],
 ] as const)(
-  "detects %s penetration omitted by the general checker",
+  "detects %s penetration in check and in route candidates",
   (_, path, node) => {
     const before = clean();
     const after = structuredClone(before);
     after.edges.ab.path = path;
-    expect(check(before, after).hard).toBe(0);
+    expect(check(before, after).routes).toEqual([
+      expect.objectContaining({ edge: "ab", kind: "penetrates", node }),
+    ]);
     expect(newRoutingDefects(before, before, after)).toEqual([
       expect.objectContaining({
         a: `node:${node}`,

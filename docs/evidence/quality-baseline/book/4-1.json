@@ -44,6 +44,7 @@
       "boxes": []
     },
     "overlaps": [],
+    "routes": [],
     "crossings": {
       "count": 1,
       "pairs": [["global_setup", "ready_server"]]

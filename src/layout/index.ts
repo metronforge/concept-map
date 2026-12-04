@@ -45,3 +45,4 @@ export type {
   LayoutReport,
 } from "./stages/report.js";
 export type { NodeOverlap } from "./stages/node-overlaps.js";
+export type { RouteDefect } from "./stages/edge-routes.js";

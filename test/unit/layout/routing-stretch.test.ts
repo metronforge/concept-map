@@ -60,7 +60,9 @@ test("stretching past the first bend identifies the arrow through its source", (
   // Isolate route safety from the independently placed step number.
   delete before.edges.ab.badge;
   delete after.edges.ab.badge;
-  expect(check(source, after).hard).toBe(0);
+  expect(check(source, after).routes).toEqual([
+    expect.objectContaining({ edge: "ab", kind: "penetrates", node: "a" }),
+  ]);
   expect(newRoutingDefects(source, before, after)).toEqual([
     expect.objectContaining({ a: "node:a", b: "line:ab", band: "defect" }),
   ]);

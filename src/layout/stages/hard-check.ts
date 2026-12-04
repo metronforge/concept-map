@@ -3,11 +3,12 @@ import { checkConstraints } from "./constraints.js";
 import { contactInputs } from "./contact-inputs.js";
 import { labelContacts, lineContacts, stepContacts } from "./contacts.js";
 import { nodeOverlaps } from "./node-overlaps.js";
+import { routeDefects } from "./edge-routes.js";
 import type { CheckOptions, LayoutReport } from "./quality.js";
 
 type HardReport = Pick<
   LayoutReport,
-  "hard" | "constraints" | "labels" | "steps" | "lines" | "overlaps"
+  "hard" | "constraints" | "labels" | "steps" | "lines" | "overlaps" | "routes"
 >;
 
 /** The complete hard-defect check without descriptive crossing/reading metrics. */
@@ -22,7 +23,15 @@ export function checkHard(
 export function hardReport(
   source: SourceMap | ResolvedMap,
   resolved: ResolvedMap,
-  { shapes, judge }: Pick<ReturnType<typeof contactInputs>, "shapes" | "judge">,
+  {
+    shapes,
+    judge,
+    size,
+    tolerance,
+  }: Pick<
+    ReturnType<typeof contactInputs>,
+    "shapes" | "judge" | "size" | "tolerance"
+  >,
 ): HardReport {
   const report: HardReport = {
     hard: 0,
@@ -31,12 +40,19 @@ export function hardReport(
     steps: stepContacts(shapes, judge),
     lines: lineContacts(shapes, judge),
     overlaps: nodeOverlaps(resolved),
+    routes: routeDefects(
+      shapes.edges,
+      new Map(shapes.nodes.map((n) => [n.id, n.box])),
+      size,
+      tolerance,
+    ),
   };
   report.hard =
     contactLists(report)
       .flat()
       .filter((c) => c.band === "defect").length +
     report.overlaps.length +
+    report.routes.length +
     report.constraints.filter(
       (c) => c.strength === "required" && c.holds === false,
     ).length;

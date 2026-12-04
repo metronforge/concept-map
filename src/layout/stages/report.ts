@@ -23,7 +23,7 @@ export function check(
     options,
   );
   return {
-    ...hardReport(source, resolved, { shapes, judge }),
+    ...hardReport(source, resolved, { shapes, judge, size, tolerance }),
     crossings: crossingPairs(shapes),
     reading: reading(source, resolved, tolerance),
     text: {
@@ -57,5 +57,16 @@ export function describeDefects(report: LayoutReport): string[] {
         ({ pair, box }) =>
           `boxes overlap: ${pair[0]} and ${pair[1]} (${box[2]} × ${box[3]})`,
       ),
+      report.routes.map(describeRoute),
     );
+}
+
+function describeRoute(d: LayoutReport["routes"][number]): string {
+  if (d.kind === "detached")
+    return `arrow ${d.edge} ends ${d.gap} em from its ${d.end} box`;
+  if (d.kind === "penetrates")
+    return `arrow ${d.edge} runs ${d.depth} em inside box ${d.node}`;
+  return d.kind === "empty"
+    ? `arrow ${d.edge} draws no line`
+    : `arrow ${d.edge} is drawn in pieces`;
 }

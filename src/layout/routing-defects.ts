@@ -2,12 +2,11 @@ import type { ResolvedMap, SourceMap } from "../schema.js";
 import type { Drawn } from "./stages/drawn.js";
 import { contactInputs } from "./stages/contact-inputs.js";
 import { contactLists, hardReport } from "./stages/hard-check.js";
-import { segmentRectGap } from "./stages/plane.js";
 import type { CheckOptions, Contact } from "./stages/quality.js";
 
 /** New hard contacts after routing, identified individually rather than by
  * total count. Required constraints are checked separately by the caller.
- * Endpoint boxes use the same contact bands as the rest of the drawing.
+ * Endpoint boxes use the public route verdicts (attachment and penetration).
  */
 export function newRoutingDefects(
   source: SourceMap | ResolvedMap,
@@ -41,16 +40,17 @@ function routingContacts(
       band: "defect",
       gap: -Math.min(box[2], box[3]),
     });
-  const boxes = new Map(input.shapes.nodes.map((n) => [n.id, n.box]));
-  for (const edge of input.shapes.edges)
-    for (const id of new Set([edge.from, edge.to])) {
-      const box = boxes.get(id)!;
-      let gap = Infinity;
-      for (const line of edge.lines)
-        for (let i = 1; i < line.length; i++)
-          gap = Math.min(gap, segmentRectGap(line[i - 1], line[i], box));
-      input.judge(contacts, `node:${id}`, `line:${edge.id}`, gap);
-    }
+  // Endpoint attachment and penetration use the public route verdicts.
+  for (const route of report.routes)
+    contacts.push({
+      a:
+        route.kind === "penetrates"
+          ? `node:${route.node}`
+          : `route:${route.kind}${route.kind === "detached" ? `:${route.end}` : ""}`,
+      b: `line:${route.edge}`,
+      band: "defect",
+      gap: route.kind === "penetrates" ? -route.depth : 0,
+    });
   return contacts.filter((contact) => contact.band === "defect");
 }
 

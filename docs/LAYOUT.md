@@ -439,6 +439,12 @@ throws on such input.
 Engine coordinates, lane margins, preferences and search budgets are excluded
 from this proof model, so changing those choices cannot invalidate a source proof.
 
+`check()` supports drawn coordinates and extents (box `x + w`, path points
+after relative moves, curves and arcs, label boxes, step numbers, `viewBox`)
+within ±10⁹ map units. Outside that domain, or when a derived value is not
+finite, it throws a `RangeError` naming the edge, box or step instead of
+returning a verdict; a non-finite contact gap is never reported as clear.
+
 The certificate is a statement about the exact grid model, not about
 `check()`. A midpoint between two boxes an odd number of grid steps apart
 has no exact grid placement, yet a drawing with the midpoint half a step off

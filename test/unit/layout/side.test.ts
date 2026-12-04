@@ -254,7 +254,14 @@ test.each([
 
 test("a large x coordinate does not hide an incorrect y boundary", () => {
   const map = source([{ ...hint, side: "top" }]);
+  const resolved = drawing("M100000020 15 V0");
+  resolved.nodes.a.box = [1e8, 10, 50, 30];
+  expect(check(map, resolved).constraints[0].holds).toBe(false);
+});
+
+test("coordinates beyond the supported domain fail instead of a verdict", () => {
+  const map = source([{ ...hint, side: "top" }]);
   const resolved = drawing("M10000000000000020 15 V0");
   resolved.nodes.a.box = [1e16, 10, 50, 30];
-  expect(check(map, resolved).constraints[0].holds).toBe(false);
+  expect(() => check(map, resolved)).toThrow(/outside/);
 });

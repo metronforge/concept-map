@@ -161,6 +161,8 @@ export function polylines(path: string, exact = false): Vec[][] {
     else draw(pen, lower, v, rel);
   }
   if (pen.line.length > 1) pen.lines.push(pen.line);
+  if (pen.lines.some((line) => line.some((p) => !p.every(Number.isFinite))))
+    throw fail("SVG path coordinates are not finite");
   return pen.lines;
 }
 

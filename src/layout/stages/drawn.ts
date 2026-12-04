@@ -2,6 +2,7 @@ import type { ResolvedMap, SourceMap } from "../../schema.js";
 import type { LabelMeasurer } from "../types.js";
 import { measured } from "../measured.js";
 import { polylines } from "./paths.js";
+import { requireFiniteDrawing } from "./finite-domain.js";
 import type { Rect, Vec } from "./plane.js";
 
 /** Arrow-label size used by layout and rendering. */
@@ -28,22 +29,33 @@ export function drawn(
 ): Drawn {
   sameStructure(source, resolved);
   const edges = Object.entries(resolved.edges);
-  return {
-    nodes: Object.entries(resolved.nodes).map(([id, n]) => ({
-      id,
-      box: n.box,
-    })),
-    edges: edges.map(([id, e]) => ({
-      id,
-      from: source.edges[id].from,
-      to: source.edges[id].to,
-      lines: polylines(e.path),
-    })),
-    labels: labels(resolved, size, measure),
-    steps: steps(resolved),
-    nodeSteps: nodeSteps(resolved, size),
-    radius: (STEP_RADIUS / TEXT) * size,
-  };
+  return requireFiniteDrawing(
+    {
+      nodes: Object.entries(resolved.nodes).map(([id, n]) => ({
+        id,
+        box: n.box,
+      })),
+      edges: edges.map(([id, e]) => ({
+        id,
+        from: source.edges[id].from,
+        to: source.edges[id].to,
+        lines: edgeLines(id, e.path),
+      })),
+      labels: labels(resolved, size, measure),
+      steps: steps(resolved),
+      nodeSteps: nodeSteps(resolved, size),
+      radius: (STEP_RADIUS / TEXT) * size,
+    },
+    resolved.viewBox,
+  );
+}
+
+function edgeLines(id: string, path: string) {
+  try {
+    return polylines(path);
+  } catch (error) {
+    throw new RangeError(`check: edge “${id}”: ${(error as Error).message}`);
+  }
 }
 
 function labels(

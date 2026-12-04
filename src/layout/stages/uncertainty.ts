@@ -15,6 +15,8 @@ export function judgeContacts(
   );
   return (list, a, b, gap) => {
     const uncertainty = (errors.get(a) ?? 0) + (errors.get(b) ?? 0);
+    if (!Number.isFinite(gap) || !Number.isFinite(uncertainty))
+      throw new RangeError(`check: contact of ${a} and ${b} is not finite`);
     if (gap - uncertainty >= margin) return;
     list.push({
       a,

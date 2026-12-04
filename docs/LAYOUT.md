@@ -430,6 +430,12 @@ and default axis gaps. Its policy records the grid, size rounding, exact centre
 pins, leading-edge same-rank alignment, doubled centres and zero lane gap.
 The checker compares these inputs as well as checking the weighted rows;
 it rejects changed source inputs even if the contradiction still holds.
+Certificates are untrusted data: a malformed shape (missing or non-list rows,
+an axis other than `x`/`y`, a row on another axis, an unknown row kind,
+duplicate rows) or a weight outside the canonical `numerator/denominator`
+form (integer numerator, positive denominator, no leading zeros, so `1/00`,
+`01/1` and `-0/1` are rejected) makes the checker return `false`; it never
+throws on such input.
 Engine coordinates, lane margins, preferences and search budgets are excluded
 from this proof model, so changing those choices cannot invalidate a source proof.
 

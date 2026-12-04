@@ -17,11 +17,42 @@ import type {
 import { STATED_MODEL, rankAxisOf } from "./stated-types.js";
 import { proofSource, sameProofSource } from "./stated-proof-source.js";
 
+/** Canonical exact weights: an integer numerator and a positive denominator,
+ * both without leading zeros, for example "-3/2" or "0/1". */
+const WEIGHT = /^(-?(?:0|[1-9]\d*))\/([1-9]\d*)$/;
 function weight(text: string): Rational | null {
-  const match = /^(-?\d+)\/(\d+)$/.exec(text);
-  return match && match[2] !== "0"
-    ? ratio(BigInt(match[1]), BigInt(match[2]))
-    : null;
+  const match = WEIGHT.exec(text);
+  return match ? ratio(BigInt(match[1]), BigInt(match[2])) : null;
+}
+
+const isText = (value: unknown): value is string => typeof value === "string";
+/** Untrusted certificate data: check its shape before any arithmetic, so a
+ * malformed or tampered claim is rejected rather than thrown. */
+function wellFormed(certificate: unknown): certificate is StatedCertificate {
+  if (typeof certificate !== "object" || certificate === null) return false;
+  const c = certificate as Record<string, unknown>;
+  if (!isText(c.model) || (c.axis !== "x" && c.axis !== "y")) return false;
+  if (typeof c.source !== "object" || c.source === null) return false;
+  if (typeof c.sizes !== "object" || c.sizes === null) return false;
+  if (!Array.isArray(c.rows) || !c.rows.length) return false;
+  const ids = new Set<string>();
+  return c.rows.every((row: unknown) => {
+    if (typeof row !== "object" || row === null) return false;
+    const r = row as Record<string, unknown>;
+    const fields = [r.id, r.path, r.role, r.origin, r.tier, r.strength];
+    const key = `${String(r.kind)}:${String(r.id)}:${String(r.reverse)}`;
+    const fresh = !ids.has(key);
+    ids.add(key);
+    return (
+      fresh &&
+      fields.every(isText) &&
+      (r.kind === "bound" || r.kind === "equality") &&
+      (r.reverse === undefined || r.reverse === true) &&
+      r.axis === c.axis &&
+      isText(r.weight) &&
+      WEIGHT.test(r.weight)
+    );
+  });
 }
 
 function rebuild(
@@ -102,6 +133,7 @@ export function checkStatedCertificate(
   accepted: readonly StatedRelation[],
   certificate: StatedCertificate,
 ): boolean {
+  if (!wellFormed(certificate)) return false;
   if (
     certificate.model !== STATED_MODEL ||
     !sameProofSource(certificate.source, proofSource(input, accepted)) ||

@@ -82,7 +82,8 @@ export interface CertificateRow extends RowOrigin {
   kind: "bound" | "equality";
   /** A bound read in the opposite direction of an equality's row. */
   reverse?: true;
-  /** Exact weight as "numerator/denominator". */
+  /** Exact weight "numerator/denominator": integer numerator and positive
+   * denominator, no leading zeros ("-3/2"); anything else fails the check. */
   weight: string;
 }
 /** A checked proof that the required relations cannot all hold on one axis. */

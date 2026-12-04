@@ -79,4 +79,7 @@ test("the contact judge never turns a NaN gap into a clean verdict", () => {
     /label:a and node:b/,
   );
   expect(() => judge([], "a", "b", -Infinity)).toThrow(RangeError);
+  const list: unknown[] = [];
+  judge(list, "label:a", "line:a", Infinity);
+  expect(list).toEqual([]);
 });

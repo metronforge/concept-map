@@ -3,8 +3,8 @@
 Partial result of the research on how strong the unit tests are. Raw Stryker
 reports stay in `.cache/test-strength/` and are not committed.
 
-**Current rerun: two of four mutation groups measured; all 86 undetected
-mutants reviewed by hand (78 survivors and eight without coverage).** See
+**Current rerun: two of four mutation groups measured; all 96 undetected
+mutants reviewed by hand (87 survivors and nine without coverage).** See
 [the schema, colour and URL baseline](mutation.md) and
 [the composition and selection baseline](composition.md) for counts,
 classifications, examples and reproduction commands. The latter identifies
@@ -17,7 +17,11 @@ exception after threshold validation is removed. The [node-overlap baseline](che
 adds 32 mutants: 30 killed, one vertical-boundary survivor and one equivalent
 uncovered replacement, both manually reviewed. The [hard-defect and contact baseline](checker-contacts.md) adds 84 mutants:
 all 57 contact mutants and all 27 hard-check mutants were killed. No survivors
-need classification in this slice. Five checker modules are now freshly measured.
+need classification in this slice. The [full-report and description baseline](checker-report.md)
+adds 60 mutants: 50 killed, nine survived and one uncovered. All ten undetected
+mutants are reviewed: six unread messages, two missing contact-filter oracles
+and two untested disconnected-route description cases. Six checker modules
+are now freshly measured.
 The other checker modules
 and the relation group still need rerunning. The
 [full-pipeline corpus survey](pipeline.md) now records 140 attempts,

@@ -38,7 +38,8 @@ function routingContacts(
       a: `node:${pair[0]}`,
       b: `node:${pair[1]}`,
       band: "defect",
-      gap: -Math.min(box[2], box[3]),
+      // Contact gaps are in em, like every other contact.
+      gap: -Math.min(box[2], box[3]) / input.size,
     });
   // Endpoint attachment and penetration use the public route verdicts.
   for (const route of report.routes)

@@ -11,8 +11,10 @@ relations and composition groups still need rerunning. The
 136 checked drawings and four explicit rejections, with 29 drawings retaining
 hard defects. The [public-input check inventory](inputs.md) now documents
 eight input paths against six check categories, with 20 focused observations.
-The promised-invariant inventory, remaining mutation groups, interaction
-matrix, MC/DC and survivor-based snapshot audit remain unfinished.
+The [assertion audit](snapshots.md) now counts 220 unit-test files and samples
+eight assertion sites against all 22 fresh survivors. Extending that sample
+awaits the remaining mutation groups. The promised-invariant inventory,
+remaining mutation groups, interaction matrix and MC/DC remain unfinished.
 Nothing here changes a threshold or rewrites a test.
 
 The figures and recommendations below are **historical partial results from

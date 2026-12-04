@@ -1,10 +1,11 @@
 export type Point = [number, number];
-/** Only endpoints are needed here; curve length and intermediate points use Geometry. */
+const token = /[a-df-zA-DF-Z]|[-+]?(?:\d*\.\d+|\d+\.?\d*)(?:[eE][-+]?\d+)?/g;
+/** Only endpoints are needed here; curve length and intermediate points use
+ * Geometry. Every character must be a token, whitespace or a comma. */
 export function pathEnds(path: string): [Point, Point] {
-  const tokens =
-    path.match(
-      /[a-df-zA-DF-Z]|[-+]?(?:\d*\.\d+|\d+\.?\d*)(?:[eE][-+]?\d+)?/g,
-    ) ?? [];
+  if (/[^\s,]/.test(path.replace(token, "")))
+    throw new Error(`Invalid SVG path: ${path}`);
+  const tokens = path.match(token) ?? [];
   const arity: Record<string, number> = {
     m: 2,
     l: 2,

@@ -346,6 +346,13 @@ field; maps using hints need a package version that includes it.
 | edge `label`              | Optional text string | Optional `{ text, at: [x, y] }`           |
 | scenario `repeatBadges[]` | `{ edge, step }`     | `{ edge, step, at: [x, y] }`              |
 
+An edge `path` must be complete SVG 2 path data that starts with a moveto:
+`check()` parses every character and throws, naming the edge and the
+position, on stray punctuation, a trailing or doubled comma, numbers after
+`z`, or arc flags other than a single `0` or `1` (compact flags such as
+`A10 10 0 0110 20` are valid). Browsers silently draw only the part before
+such an error, so a malformed path is never repaired or checked as clean.
+
 Source schemas reject geometry. The two exported JSON Schemas describe author
 input, including optional fields with defaults. Zod parsing supplies those
 defaults and validates layer references. Other cross-reference checks remain the

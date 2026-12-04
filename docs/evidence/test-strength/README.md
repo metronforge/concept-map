@@ -9,8 +9,10 @@ for counts, classifications, examples and reproduction commands. The checker,
 relations and composition groups still need rerunning. The
 [full-pipeline corpus survey](pipeline.md) now records 140 attempts,
 136 checked drawings and four explicit rejections, with 29 drawings retaining
-hard defects. The promised-invariant and input-integrity inventories,
-interaction matrix, MC/DC and survivor-based snapshot audit remain unfinished.
+hard defects. The [public-input check inventory](inputs.md) now documents
+eight input paths against six check categories, with 20 focused observations.
+The promised-invariant inventory, remaining mutation groups, interaction
+matrix, MC/DC and survivor-based snapshot audit remain unfinished.
 Nothing here changes a threshold or rewrites a test.
 
 The figures and recommendations below are **historical partial results from

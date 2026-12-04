@@ -14,7 +14,6 @@ export type Band = "clear" | "tight" | "defect";
 // @public
 export interface CertificateRow extends RowOrigin {
     id: string;
-    // (undocumented)
     kind: "bound" | "equality";
     reverse?: true;
     weight: string;
@@ -353,15 +352,11 @@ export class SameRankRoutingError extends LayoutError<"same-rank-routing", SameR
     constructor(data: SameRankRoutingData);
 }
 
-// @public (undocumented)
+// @public
 export interface StatedCertificate {
     // Warning: (ae-forgotten-export) The symbol "Axis" needs to be exported by the entry point index.d.ts
-    //
-    // (undocumented)
     axis: Axis;
-    // (undocumented)
     model: string;
-    // (undocumented)
     rows: CertificateRow[];
     sizes: Record<string, readonly [number, number]>;
     source: StatedProofSource;
@@ -375,24 +370,18 @@ export type StatedHint = NonNullable<SourceMap["layout"]>["hints"][number] & {
 
 // @public
 export interface StatedProofSource {
-    // (undocumented)
     crossGap: number;
-    // (undocumented)
     direction: "down" | "right";
-    // (undocumented)
     hints: readonly StatedRelation[];
-    // (undocumented)
     lanes: {
         id: string;
         nodes: readonly string[];
     }[];
-    // (undocumented)
     pins: readonly {
         node: string;
         at: readonly [number, number];
         path: string;
     }[];
-    // (undocumented)
     policy: {
         ticksPerUnit: 64;
         sizeRounding: "ceil";
@@ -402,9 +391,7 @@ export interface StatedProofSource {
         laneGap: 0;
         emptyLaneExtent: 32;
     };
-    // (undocumented)
     rankGap: number;
-    // (undocumented)
     sameRank: readonly {
         nodes: readonly string[];
         path: string;
@@ -414,11 +401,8 @@ export interface StatedProofSource {
 
 // @public
 export interface StatedRelationsData {
-    // (undocumented)
     certificate?: StatedCertificate;
-    // (undocumented)
     message: string;
-    // (undocumented)
     paths: readonly string[];
     status: "contradiction" | "branch" | "undecided" | "routing";
 }

@@ -7,28 +7,49 @@ export const STATED_MODEL = "concept-map/stated-relations/grid-1-64/v2";
 
 /** Source-hard inputs only; engine coordinates and search limits are not facts. */
 export interface StatedProofSource {
+  /** Map direction; it decides which axis is the rank axis. */
   direction: "down" | "right";
+  /** Default gap along the rank axis, in drawing units. */
   rankGap: number;
+  /** Default gap across the rank axis, in drawing units. */
   crossGap: number;
+  /** Lanes in source order, each with its member node ids. */
   lanes: { id: string; nodes: readonly string[] }[];
+  /** Required pins: exact box centres, with the path of each pin hint. */
   pins: readonly {
+    /** Pinned node id. */
     node: string;
+    /** Box centre in drawing units. */
     at: readonly [number, number];
+    /** Source path of the pin hint. */
     path: string;
   }[];
+  /** Same-rank groups that took part, with their strength. */
   sameRank: readonly {
+    /** Node ids whose leading edges share the rank coordinate. */
     nodes: readonly string[];
+    /** Source path of the hint. */
     path: string;
+    /** Only required groups may appear in a contradiction. */
     strength: "required" | "preferred";
   }[];
+  /** The stated relation hints the model was built from. */
   hints: readonly StatedRelation[];
+  /** Fixed rules of the exact model, recorded so a proof can be rebuilt. */
   policy: {
+    /** Grid ticks per drawing unit. */
     ticksPerUnit: 64;
+    /** Box sizes are rounded up to the grid. */
     sizeRounding: "ceil";
+    /** Pins fix the exact box centre. */
     pinAnchor: "exact-centre";
+    /** Same-rank groups align leading edges. */
     sameRankAnchor: "leading-edge";
+    /** Centres enter as doubled values, 2x + size, to stay exact. */
     centreEncoding: "doubled";
+    /** Members of neighbouring lanes may touch. */
     laneGap: 0;
+    /** Space each empty lane keeps along the rank axis, in drawing units. */
     emptyLaneExtent: 32;
   };
 }
@@ -57,19 +78,24 @@ export interface StatedInput {
 export interface CertificateRow extends RowOrigin {
   /** Stable row id: the hint path and row number, or a structural name. */
   id: string;
+  /** A bound is an inequality row; an equality may carry either sign. */
   kind: "bound" | "equality";
   /** A bound read in the opposite direction of an equality's row. */
   reverse?: true;
   /** Exact weight as "numerator/denominator". */
   weight: string;
 }
+/** A checked proof that the required relations cannot all hold on one axis. */
 export interface StatedCertificate {
+  /** Version of the exact model the proof speaks about. */
   model: string;
+  /** The axis on which the rows contradict each other. */
   axis: Axis;
   /** Hard source inputs and the exact normalization policy used by the proof. */
   source: StatedProofSource;
   /** Measured width and height, rounded up to exact 1/64-unit ticks. */
   sizes: Record<string, readonly [number, number]>;
+  /** Weighted rows whose sum is impossible. */
   rows: CertificateRow[];
 }
 export type StatedOutcome =

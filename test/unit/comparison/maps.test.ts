@@ -20,6 +20,7 @@ test("standalone comparison sources include defaults before reference validation
     "door",
     "gcd",
     "side-hints",
+    "relations",
     "free",
     "free-plain",
     "same-rank",

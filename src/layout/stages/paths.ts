@@ -1,18 +1,8 @@
 import { arcPoints } from "./arcs.js";
+import { parsePath } from "./path-syntax.js";
 import type { Vec } from "./plane.js";
 
 const CURVE_STEPS = 16;
-const arity: Record<string, number> = {
-  m: 2,
-  l: 2,
-  h: 1,
-  v: 1,
-  c: 6,
-  s: 4,
-  q: 4,
-  t: 2,
-  a: 7,
-};
 const same = (a: Vec, b: Vec) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-7;
 const mirror = (control: Vec, about: Vec): Vec => [
   2 * about[0] - control[0],
@@ -122,56 +112,25 @@ const newPen = (exact: boolean): Pen => ({
   start: [0, 0],
   previous: "",
 });
-const tokenize = (path: string) =>
-  path.match(/[a-df-zA-DF-Z]|[-+]?(?:\d*\.\d+|\d+\.?\d*)(?:[eE][-+]?\d+)?/g) ??
-  [];
-
 /**
  * An SVG path as polylines, one per subpath. Curves and arcs use 16 chords each.
  * Exact vertices retain tiny segments when judging attachment to a box.
  */
 export function polylines(path: string, exact = false): Vec[][] {
-  const tokens = tokenize(path);
-  const fail = (why: string) => new Error(`${why}: ${path}`);
   const pen = newPen(exact);
-  let i = 0,
-    command = "";
-  while (i < tokens.length) {
-    if (/^[a-z]$/i.test(tokens[i])) command = tokens[i++];
+  for (const { command, values: v } of parsePath(path)) {
     const lower = command.toLowerCase();
-    if (lower === "z") {
-      close(pen);
-      command = "";
-      continue;
-    }
-    if (lower === "a") splitArcFlags(tokens, i);
-    const count = arity[lower];
-    if (!count || i + count > tokens.length || /^[a-z]$/i.test(tokens[i]))
-      throw fail("Invalid SVG path");
-    const v = tokens.slice(i, (i += count)).map(Number);
-    if (v.some((n) => !Number.isFinite(n))) throw fail("Invalid SVG path");
     const rel = command === lower;
-    if (lower === "m") {
+    if (lower === "z") close(pen);
+    else if (lower === "m")
       move(
         pen,
         rel ? [pen.point[0] + v[0], pen.point[1] + v[1]] : [v[0], v[1]],
       );
-      command = rel ? "l" : "L";
-    } else if (!pen.line.length) throw fail("SVG path needs a moveto");
     else draw(pen, lower, v, rel);
   }
   if (pen.line.length > 1) pen.lines.push(pen.line);
   if (pen.lines.some((line) => line.some((p) => !p.every(Number.isFinite))))
-    throw fail("SVG path coordinates are not finite");
+    throw new Error(`SVG path coordinates are not finite: ${path}`);
   return pen.lines;
-}
-
-/** SVG permits adjacent one-character flags, followed immediately by x. */
-function splitArcFlags(tokens: string[], start: number) {
-  for (const offset of [3, 4]) {
-    const index = start + offset,
-      token = tokens[index];
-    if (token?.length > 1 && /^[01]/.test(token))
-      tokens.splice(index, 1, token[0], token.slice(1));
-  }
 }

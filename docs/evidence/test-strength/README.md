@@ -37,6 +37,9 @@ The [arrow-route audit](mcdc-routes.md) records eight condition obligations
 across six decisions, all with existing witnesses. Four decisions have a single
 condition. The two compound callbacks use masking pairs with explicit skipped
 operands; exact attachment-tolerance equality is absent from the trace.
+The [SVG path parser audit](mcdc-path.md) records ten of eleven condition
+obligations across five compound decisions. Repeated arguments after a
+non-moveto command have no existing independence witness.
 Nothing here changes a threshold or rewrites a test.
 
 The figures and recommendations below are **historical partial results from

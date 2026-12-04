@@ -8,14 +8,10 @@ export type Axis = "x" | "y";
 export interface RowOrigin {
   /** Source path of the hint, pin, group or lane the row comes from. */
   path: string;
-  /** authored: required hints; contractual: required structure;
-   * conditional: engine choices and preferred hints, never in a proof. */
+  /** Proofs use only authored (required hints) and contractual rows. */
   tier: "authored" | "contractual" | "conditional";
-  /** Strength of the source hint. */
   strength: "required" | "preferred";
-  /** The axis the row constrains. */
   axis: Axis;
-  /** What the row expresses. */
   role:
     | "relation"
     | "align"

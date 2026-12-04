@@ -2,8 +2,9 @@
 
 Measured on 4 December 2026 at source commit
 `6c92d4413b82b7a26cf99eca7e18e3558ee9469d`. This is one of four requested
-groups: schema references, colour checks and URL policy. Checker, relation
-and composition groups remain unmeasured on this revision.
+groups: schema references, colour checks and URL policy. Checker and relation
+groups still need fresh runs; [composition and selection](composition.md)
+have since been measured separately.
 
 ## Run and results
 

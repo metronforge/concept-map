@@ -3,10 +3,14 @@
 Partial result of the research on how strong the unit tests are. Raw Stryker
 reports stay in `.cache/test-strength/` and are not committed.
 
-**Current rerun: one of four mutation groups measured; all 22 survivors in
-that group reviewed by hand.** See [the fresh mutation baseline](mutation.md)
-for counts, classifications, examples and reproduction commands. The checker,
-relations and composition groups still need rerunning. The
+**Current rerun: two of four mutation groups measured; all 73 undetected
+mutants reviewed by hand (66 survivors and seven without coverage).** See
+[the schema, colour and URL baseline](mutation.md) and
+[the composition and selection baseline](composition.md) for counts,
+classifications, examples and reproduction commands. The latter identifies
+an original-code unit mismatch in internal overlap-contact gaps; research is
+stopped for the author as the task requires. The checker and relation groups
+still need rerunning. The
 [full-pipeline corpus survey](pipeline.md) now records 140 attempts,
 136 checked drawings and four explicit rejections, with 29 drawings retaining
 hard defects. The [public-input check inventory](inputs.md) now documents

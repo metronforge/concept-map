@@ -1,0 +1,104 @@
+# Test strength
+
+Partial result of the research on how strong the unit tests are. Raw Stryker
+reports stay in `.cache/test-strength/` and are not committed.
+
+**Status: steps 1 and 5 are measured in part, step 2 in part. Steps 3 and 4
+(interaction matrix, MC/DC) are not done.** Nothing here changes a threshold
+or rewrites a test; that waits for the author.
+
+## 1. Mutation baseline
+
+Totals over 27 files: 2130 mutants, 1762 killed, 37 timed out, 307 survived,
+24 without coverage. Score (killed + timed out) / all: **84.5%**.
+
+Commands (run after `npm run build`; the sandbox needs `dist/`):
+
+```sh
+npx stryker run --mutate "src/layout/stages/{report,hard-check,contacts,node-overlaps,relation-check,hints}.ts" --reporters clear-text,json --coverageAnalysis perTest --ignoreStatic --concurrency 4 --timeoutMS 20000
+npx stryker run --mutate "src/layout/relations/stated-*.ts,src/layout/place-relations.ts,src/layout/relation-selection.ts" ...
+npx stryker run --mutate "src/layout/{place-with-hints,select-sketch,sketch-preferences,joint-safety,inspect-routes,routing-defects}.ts" ...
+npx stryker run --mutate "src/schema/references.ts,src/color/check.ts" ...
+```
+
+Run time on a 4-core container, whole suite as the test set: schema and
+colour 19 min, stage composition 29 min, checker 24 min, relation stage 46 min.
+Each run starts with a 2 minute dry run. The relation stage is the slowest
+because it has 1102 mutants. A run only survives if the session stays active.
+
+| Module                                    | Mutants | Killed | Timed out | Survived | No coverage |  Score |
+| ----------------------------------------- | ------: | -----: | --------: | -------: | ----------: | -----: |
+| `layout/stages/hints.ts`                  |     162 |    143 |         0 |       18 |           1 |  88.3% |
+| `layout/stages/node-overlaps.ts`          |      32 |     29 |         0 |        2 |           1 |  90.6% |
+| `layout/stages/relation-check.ts`         |     157 |    124 |         0 |       29 |           4 |  79.0% |
+| `layout/stages/contacts.ts`               |      57 |     57 |         0 |        0 |           0 | 100.0% |
+| `layout/stages/hard-check.ts`             |      24 |     24 |         0 |        0 |           0 | 100.0% |
+| `layout/stages/report.ts`                 |      43 |     35 |         0 |        8 |           0 |  81.4% |
+| `layout/place-relations.ts`               |     102 |     80 |         2 |       19 |           1 |  80.4% |
+| `layout/relation-selection.ts`            |      77 |     54 |         0 |       19 |           4 |  70.1% |
+| `layout/relations/stated-axis.ts`         |     178 |    126 |        16 |       31 |           5 |  79.8% |
+| `layout/relations/stated-certificate.ts`  |     130 |     89 |         0 |       40 |           1 |  68.5% |
+| `layout/relations/stated-measurements.ts` |      33 |     27 |         0 |        5 |           1 |  81.8% |
+| `layout/relations/stated-proof-source.ts` |      58 |     51 |         0 |        6 |           1 |  87.9% |
+| `layout/relations/stated-rows.ts`         |     143 |    134 |         0 |        8 |           1 |  93.7% |
+| `layout/relations/stated-solve.ts`        |      80 |     64 |         0 |       13 |           3 |  80.0% |
+| `layout/relations/stated-support.ts`      |      67 |     50 |        11 |        5 |           1 |  91.0% |
+| `layout/relations/stated-model.ts`        |     143 |    111 |         5 |       27 |           0 |  81.1% |
+| `layout/relations/stated-parts.ts`        |       3 |      3 |         0 |        0 |           0 | 100.0% |
+| `layout/relations/stated-structure.ts`    |      75 |     55 |         2 |       18 |           0 |  76.0% |
+| `layout/relations/stated-types.ts`        |      13 |     12 |         0 |        1 |           0 |  92.3% |
+| `layout/inspect-routes.ts`                |      99 |     84 |         0 |       15 |           0 |  84.8% |
+| `layout/joint-safety.ts`                  |      31 |     30 |         0 |        1 |           0 |  96.8% |
+| `layout/place-with-hints.ts`              |      78 |     77 |         0 |        1 |           0 |  98.7% |
+| `layout/routing-defects.ts`               |      44 |     34 |         0 |       10 |           0 |  77.3% |
+| `layout/select-sketch.ts`                 |      44 |     41 |         0 |        3 |           0 |  93.2% |
+| `layout/sketch-preferences.ts`            |      33 |     24 |         0 |        9 |           0 |  72.7% |
+| `color/check.ts`                          |      20 |     17 |         0 |        3 |           0 |  85.0% |
+| `schema/references.ts`                    |     204 |    187 |         1 |       16 |           0 |  92.2% |
+
+Survivors by kind of change (all 307): string literal 98, conditional
+expression 81, method expression 21, arrow function 20, array declaration 17,
+arithmetic operator 16, equality operator 16, logical operator 14, other 24.
+
+**Classification is by kind of mutation, not a manual review of each
+survivor.** Reading it: about a third (string literals) are most likely
+messages or labels no test reads. About a quarter (conditional expressions)
+are untested branches or equivalent mutants. Sorting the 307 into equivalent /
+untested branch / snapshot / missing oracle by hand is still to do.
+
+Weakest files: `stated-certificate.ts` 68.5%, `relation-selection.ts` 70.1%,
+`sketch-preferences.ts` 72.7%, `stated-structure.ts` 76.0%,
+`routing-defects.ts` 77.3%, `relation-check.ts` 79.0%. The strongest checker
+parts (`contacts.ts`, `hard-check.ts`) are at 100%.
+
+## 2. Oracle on every example (partial)
+
+`check(source, layout(source))` on the 11 examples and 23 book maps, two
+engines, natural width and 24 em: 124 runs, 22 with hard defects (dagre 20 of
+62, elk 2 of 62: `coffee` and `door` at 24 em). This runs `layout` alone,
+without `refine`, so label and number defects may be removed later in the
+pipeline; the figures are raw. The invariant inventory (promised / with oracle)
+is not written yet.
+
+## 5. Snapshot audit (counts only)
+
+887 test blocks in 214 files (1827 cases with parameterised tests). Exact
+number assertions `toBe(<number>)`: 148. `toEqual({…})` on objects: 106.
+`toBeCloseTo`: 25. Property tests (`fc.property`): 55. No snapshot files. Not
+yet sampled against the survivors.
+
+## Unit test budget
+
+The fast unit suite must finish within 60 seconds (`npm test` fails
+otherwise). Nine slow files are named `*.slow.test.ts` and run with
+`npm run test:slow`; CI runs both. Measured on a free 4-core container: fast
+suite 37 s (1631 tests), slow suite 48 s (196 tests). Before the split the
+whole suite took 78 s. Mutation testing uses both (`vitest.all.config.ts`).
+
+## Recommendation (for the author to decide)
+
+1. A mutation score floor for the checker modules: 80% would pass everything
+   but `relation-check.ts` (79.0%) today; raise it after the first fixes.
+2. Add tests for the weakest files above before adding a floor for them.
+3. Do not rewrite tests yet: the manual classification of survivors is needed
+   first, so the rewrite targets are chosen from evidence.

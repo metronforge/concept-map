@@ -15,8 +15,10 @@ coordinate-domain and checker-option modules: 63 killed and eleven survivors,
 all reviewed. Two survivors expose a negative test accepting a later geometry
 exception after threshold validation is removed. The [node-overlap baseline](checker-overlaps.md)
 adds 32 mutants: 30 killed, one vertical-boundary survivor and one equivalent
-uncovered replacement, both manually reviewed. Three checker modules are now
-freshly measured. The other checker modules
+uncovered replacement, both manually reviewed. The [hard-defect and contact baseline](checker-contacts.md) adds 84 mutants:
+all 57 contact mutants and all 27 hard-check mutants were killed. No survivors
+need classification in this slice. Five checker modules are now freshly measured.
+The other checker modules
 and the relation group still need rerunning. The
 [full-pipeline corpus survey](pipeline.md) now records 140 attempts,
 136 checked drawings and four explicit rejections, with 29 drawings retaining

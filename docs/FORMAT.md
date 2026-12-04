@@ -272,6 +272,16 @@ Support through `layout()`:
 | `pin`                                          | preferred and required, through the shared solver | preferred and required, through the shared solver |
 | `relation`, `align`, `between`, `equalSpacing` | preferred and required, through the shared solver | preferred and required, through the shared solver |
 
+Hints of different kinds combine. A map whose hints all belong to one stage
+uses that stage alone. A mixed map is placed in two steps: first preferred pins
+(the sketch stage), or else free arrows, or else the plain engine; then stated
+relations, same-rank groups and required pins together, from that drawing. A
+required hint that is supported alone stays supported next to preferred hints
+of other kinds, and a preferred hint that layout drops does not change how the
+others are treated. One exception: on a map with preferred pins, a `free` hint
+goes to the engine, and an engine that cannot exclude an arrow from ranking
+reports it as unsupported.
+
 Same-rank alignment loads only when a source map states a `sameRank` hint.
 It follows engine placement, including for custom engines. Boxes move only
 forward along the rank axis, preserving forward-arrow gaps and lane order and

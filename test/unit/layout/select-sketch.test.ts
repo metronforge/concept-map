@@ -133,9 +133,10 @@ it("rejects an uncertified fallback even when its pin distance is better", async
       rank: 32,
       bends: 32,
     },
+    // The fallback keeps the interior terminal, now a route defect.
     joint: {
-      rawHard: 0,
-      refinedHard: 0,
+      rawHard: 1,
+      refinedHard: 1,
       rawCrossings: 0,
       refinedCrossings: 0,
       withinRank: 3,

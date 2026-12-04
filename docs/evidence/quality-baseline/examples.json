@@ -23,6 +23,7 @@
       "boxes": []
     },
     "overlaps": [],
+    "routes": [],
     "crossings": {
       "count": 1,
       "pairs": [["ready", "offer"]]
@@ -65,6 +66,7 @@
       "boxes": []
     },
     "overlaps": [],
+    "routes": [],
     "crossings": {
       "count": 0,
       "pairs": []
@@ -127,6 +129,7 @@
       "boxes": []
     },
     "overlaps": [],
+    "routes": [],
     "crossings": {
       "count": 0,
       "pairs": []
@@ -169,6 +172,7 @@
       "boxes": []
     },
     "overlaps": [],
+    "routes": [],
     "crossings": {
       "count": 0,
       "pairs": []
@@ -211,6 +215,7 @@
       "boxes": []
     },
     "overlaps": [],
+    "routes": [],
     "crossings": {
       "count": 0,
       "pairs": []
@@ -278,6 +283,7 @@
       "boxes": []
     },
     "overlaps": [],
+    "routes": [],
     "crossings": {
       "count": 0,
       "pairs": []

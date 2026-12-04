@@ -67,6 +67,7 @@
       "boxes": []
     },
     "overlaps": [],
+    "routes": [],
     "crossings": {
       "count": 1,
       "pairs": [["default_config", "reset_config"]]

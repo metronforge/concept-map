@@ -161,10 +161,11 @@ drawing or an edited file produced it. It reports separate facts, not a score:
 import { check } from "@metronforge/concept-map/layout";
 
 const report = check(map, resolvedMap);
-report.hard; // clear contact defects, overlapping boxes and broken required constraints
+report.hard; // clear contact defects, overlapping boxes, broken routes and broken required constraints
 report.constraints; // per-hint and lane verdicts; free hints have holds: null
 report.labels.lines; // arrow labels crossed by a line
 report.overlaps; // pairs of boxes that overlap, with the shared area
+report.routes; // arrows that are empty, in pieces, detached or inside their own box
 report.steps.steps; // step numbers on top of each other
 report.crossings.count;
 report.reading.share; // first scenario's arrows that point down or right
@@ -172,7 +173,16 @@ report.reading.share; // first scenario's arrows that point down or right
 
 Each contact is `tight` or `defect`; clear ones are not listed. Two boxes
 overlap when they share more than 1/128 unit in both directions; touching
-edges do not count, and each overlapping pair is one hard defect. Contact
+edges do not count, and each overlapping pair is one hard defect. Every arrow
+must draw one continuous line from the boundary of its source box to the
+boundary of its target box; there is no invisible-arrow exception. A route is
+`empty` with no segment of positive length (a lone moveto, identical
+endpoints), `disconnected` when a subpath starts away from the previous end,
+`detached` when an end stops more than 0.4 em outside its box (room for the
+arrow marker), and `penetrates` when it runs inside its own source or target
+box by more than the contact tolerance; touching or travelling along a
+boundary is fine, and a self-loop is judged once against its box. Each such
+route is one hard defect. Empty routes still render. Contact
 thresholds are fractions of the arrow-label text size rather than fixed pixel
 distances. This is a check of the specified geometric contract, not a
 comparison of all semantic content in the two maps. Its tolerant drawing

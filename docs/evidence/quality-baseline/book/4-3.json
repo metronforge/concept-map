@@ -48,6 +48,7 @@
       "boxes": []
     },
     "overlaps": [],
+    "routes": [],
     "crossings": {
       "count": 0,
       "pairs": []

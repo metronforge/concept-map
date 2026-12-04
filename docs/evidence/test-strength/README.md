@@ -6,9 +6,12 @@ reports stay in `.cache/test-strength/` and are not committed.
 **Current rerun: one of four mutation groups measured; all 22 survivors in
 that group reviewed by hand.** See [the fresh mutation baseline](mutation.md)
 for counts, classifications, examples and reproduction commands. The checker,
-relations and composition groups still need rerunning. The full-pipeline
-invariant inventory, interaction matrix, MC/DC and survivor-based snapshot
-audit remain unfinished. Nothing here changes a threshold or rewrites a test.
+relations and composition groups still need rerunning. The
+[full-pipeline corpus survey](pipeline.md) now records 140 attempts,
+136 checked drawings and four explicit rejections, with 29 drawings retaining
+hard defects. The promised-invariant and input-integrity inventories,
+interaction matrix, MC/DC and survivor-based snapshot audit remain unfinished.
+Nothing here changes a threshold or rewrites a test.
 
 The figures and recommendations below are **historical partial results from
 before the 4 December validation merges**, retained for comparison. They are

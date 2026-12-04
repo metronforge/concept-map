@@ -23,7 +23,10 @@ ten drawing/input checks, six comparisons, three witness checks and two gaps.
 Player/model and colour promises are outside that inventory. The remaining
 mutation groups and interaction matrix remain unfinished. The first
 [MC/DC decision audit](mcdc.md) records both URL-policy condition pairs in
-existing tests; the other requested decisions still need analysis.
+existing tests. The [mixed-hint dispatch audit](mcdc-composed.md) records
+four of five logical-flag independence obligations; the free-hint pair is
+missing, corroborating a surviving composition mutant. Other requested
+decisions still need analysis.
 Nothing here changes a threshold or rewrites a test.
 
 The figures and recommendations below are **historical partial results from

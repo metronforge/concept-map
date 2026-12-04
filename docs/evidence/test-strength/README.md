@@ -8,8 +8,9 @@ mutants reviewed by hand (66 survivors and seven without coverage).** See
 [the schema, colour and URL baseline](mutation.md) and
 [the composition and selection baseline](composition.md) for counts,
 classifications, examples and reproduction commands. The latter identifies
-an original-code unit mismatch in internal overlap-contact gaps; research is
-stopped for the author as the task requires. The checker and relation groups
+an original-code unit mismatch in internal overlap-contact gaps, found by
+survivor classification and fixed in #218. Its numbers were measured before
+that fix; the author has authorized continued research. The checker and relation groups
 still need rerunning. The
 [full-pipeline corpus survey](pipeline.md) now records 140 attempts,
 136 checked drawings and four explicit rejections, with 29 drawings retaining
@@ -20,7 +21,9 @@ eight assertion sites against all 22 fresh survivors. Extending that sample
 awaits the remaining mutation groups. The [layout invariant inventory](invariants.md) now distinguishes 21 properties:
 ten drawing/input checks, six comparisons, three witness checks and two gaps.
 Player/model and colour promises are outside that inventory. The remaining
-mutation groups, interaction matrix and MC/DC remain unfinished.
+mutation groups and interaction matrix remain unfinished. The first
+[MC/DC decision audit](mcdc.md) records both URL-policy condition pairs in
+existing tests; the other requested decisions still need analysis.
 Nothing here changes a threshold or rewrites a test.
 
 The figures and recommendations below are **historical partial results from

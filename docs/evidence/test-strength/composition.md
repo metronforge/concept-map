@@ -160,12 +160,12 @@ JS
 
 The equivalent cached script `overlap-gap.mjs` also checks both original
 results and writes `overlap-gap.json`.
-The task requires stopping for the author when classification reveals a
-production bug. No fix or test rewrite is made here. A separate follow-up
-would need to settle the internal gap contract and exercise scale and text-size
-changes with fast-check properties, plus MC/DC for any compound guards it
-changes. The remaining research and final
-recommendation await the author's response.
+Found by survivor classification, fixed in #218. The author confirmed the
+contract and authorized continued research without waiting for that separate
+fix. It uses a fast-check property over depth, scale and text size; no compound
+guard changed. The mutation numbers above were measured before the fix.
+This research does not change `routing-defects.ts` or rewrite its tests.
+The remaining research and final recommendation are still unfinished.
 
 ## Probe scope and validation
 

@@ -55,15 +55,15 @@ const cases = [
       "dist/layout/index.js": "{ layout, measureLabel }",
     },
     gzip: true,
-    // Measured 26283 B + 788 B margin (stated relation hints).
-    limit: "27071 B",
+    // Measured 27108 B + 813 B margin (strict SVG path parser).
+    limit: "27921 B",
   },
   {
     name: "same-rank alignment (standalone on-demand entry; includes shared Zod)",
     path: "dist/layout/place-same-rank.js",
     gzip: true,
-    // Measured 31248 B + 937 B margin (stated relation hints).
-    limit: "32185 B",
+    // Measured 32289 B + 968 B margin (strict SVG path parser).
+    limit: "33257 B",
   },
   {
     name: "stated relations (standalone on-demand entry)",
@@ -76,15 +76,15 @@ const cases = [
     name: "preferred sketch placement (standalone on-demand entry)",
     path: "dist/layout/place-sketch.js",
     gzip: true,
-    // Measured 31951 B + 958 B margin (stated relation hints).
-    limit: "32909 B",
+    // Measured 32951 B + 988 B margin (strict SVG path parser).
+    limit: "33939 B",
   },
   {
     name: "joint sketch selection (standalone on-demand entry)",
     path: "dist/layout/finish-sketch.js",
     gzip: true,
-    // Measured 33852 B + 1015 B margin (stated relation hints).
-    limit: "34867 B",
+    // Measured 35030 B + 1000 B margin (strict SVG path parser).
+    limit: "36030 B",
   },
   {
     name: "channel routing (standalone on-demand entry)",
@@ -100,8 +100,8 @@ const cases = [
       "dist/layout/stages/report.js": "{ check }",
     },
     gzip: true,
-    // Measured 6986 B + 209 B margin (finite geometry checks).
-    limit: "7195 B",
+    // Measured 7208 B + 216 B margin (strict SVG path parser).
+    limit: "7424 B",
   },
   {
     name: "complete root API (with Zod)",

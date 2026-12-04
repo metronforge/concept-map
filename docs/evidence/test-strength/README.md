@@ -48,6 +48,9 @@ The [semantic reference audit](mcdc-references.md) records twelve of thirteen
 condition obligations across five compound decisions. Agreeing repeated required
 sides lack an existing independence witness, corroborating a surviving mutant.
 Complete dispatch pairs still leave invalid-reference input partitions untested.
+The [schema refinement audit](mcdc-schema.md) finds three custom single-condition
+decisions, all with existing true/false witnesses. No compound callback is present;
+complete Boolean pairs still leave fraction and axes boundaries unobserved.
 Nothing here changes a threshold or rewrites a test.
 
 The figures and recommendations below are **historical partial results from

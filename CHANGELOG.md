@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.6.1](https://github.com/metronforge/concept-map/compare/v0.6.0...v0.6.1) (2026-12-04)
+
+
+### Features
+
+* **check:** report arrows that are empty, broken, detached or inside their own box ([7abdb22](https://github.com/metronforge/concept-map/commit/7abdb226faefe080a99eb20bd3c1be9bc1f03562))
+
+
+### Bug Fixes
+
+* **check:** reject malformed SVG paths instead of skipping characters ([b8e52fe](https://github.com/metronforge/concept-map/commit/b8e52feb6760b78af57874530d4b4b09ac196acc))
+* **check:** reject non-finite and out-of-range geometry ([84b664e](https://github.com/metronforge/concept-map/commit/84b664ed8136fcfac5e600811d21e131597eb4d9))
+* **check:** reject non-finite or negative check thresholds ([a2e09bf](https://github.com/metronforge/concept-map/commit/a2e09bf0a3297f94403217b85e576488d2d0be48))
+* **relations:** reject malformed stated certificates without throwing ([a22ac16](https://github.com/metronforge/concept-map/commit/a22ac1699eb18db86494dbbe2230ea0e00e2ad40))
+* **render:** refuse links with unsafe URL schemes ([593700c](https://github.com/metronforge/concept-map/commit/593700cb131f09d9a44dfa1e57e345a0a6885557))
+
 ## [0.6.0](https://github.com/metronforge/concept-map/compare/v0.5.0...v0.6.0) (2026-12-04)
 
 

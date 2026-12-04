@@ -6,7 +6,6 @@
   "include-component-in-tag": false,
   "packages": {
     ".": {
-      "release-as": "0.6.1",
       "extra-files": [
         "README.md",
         "examples/coffee/README.md",

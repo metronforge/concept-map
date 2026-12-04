@@ -1,5 +1,13 @@
-import type { Drawn } from "./drawn.js";
-import type { Vec } from "./plane.js";
+import type { Rect, Vec } from "./plane.js";
+
+/** The drawn shapes this check reads (a structural subset of `Drawn`). */
+interface Shapes {
+  nodes: { id: string; box: Rect }[];
+  labels: { id: string; box: Rect }[];
+  edges: { id: string; lines: Vec[][] }[];
+  steps: { id: string; at: Vec }[];
+  nodeSteps: { id: string; at: Vec }[];
+}
 
 /**
  * Supported magnitude of every drawn coordinate and derived extent, in map
@@ -21,7 +29,10 @@ function inside(what: string, values: readonly number[]) {
 const point = (what: string, p: Vec) => inside(what, p);
 
 /** Reject drawn shapes whose coordinates or extents leave the supported domain. */
-export function requireFiniteDrawing(shapes: Drawn, viewBox: Vec): Drawn {
+export function requireFiniteDrawing<T extends Shapes>(
+  shapes: T,
+  viewBox: Vec,
+): T {
   inside("viewBox", viewBox);
   for (const { id, box } of [...shapes.nodes, ...shapes.labels]) {
     const [x, y, w, h] = box;

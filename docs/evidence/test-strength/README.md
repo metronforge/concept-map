@@ -54,6 +54,11 @@ Complete dispatch pairs still leave invalid-reference input partitions untested.
 The [schema refinement audit](mcdc-schema.md) finds three custom single-condition
 decisions, all with existing true/false witnesses. No compound callback is present;
 complete Boolean pairs still leave fraction and axes boundaries unobserved.
+The [existing hint-pair inventory](interactions.md) records 110 of 448 nominal
+kind/strength/engine/direction cells exercised at the placement boundary.
+Seven kind pairs are entirely absent. Execution alone does not establish
+preservation; controlled interaction experiments and their failure counts
+remain pending.
 Nothing here changes a threshold or rewrites a test.
 
 The figures and recommendations below are **historical partial results from

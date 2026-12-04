@@ -13,8 +13,8 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Measured 34709 B + 1024 B margin (stated relation hints).
-    limit: "35733 B",
+    // Measured 36209 B + 1000 B margin (arrow route verdicts).
+    limit: "37209 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -23,8 +23,8 @@ const cases = [
       "dist/dom/index.js": "{ MapPlayer, connectConcepts }",
     },
     gzip: true,
-    // Measured 18378 B + 551 B margin (finite geometry checks).
-    limit: "18929 B",
+    // Measured 19165 B + 574 B margin (arrow route verdicts).
+    limit: "19739 B",
   },
   {
     name: "server render (pre-resolved map)",
@@ -69,8 +69,8 @@ const cases = [
     name: "stated relations (standalone on-demand entry)",
     path: "dist/layout/place-relations.js",
     gzip: true,
-    // Measured 35414 B + 1024 B margin (route checks count overlapping boxes).
-    limit: "36438 B",
+    // Measured 36789 B + 1000 B margin (arrow route verdicts).
+    limit: "37789 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",
@@ -100,8 +100,8 @@ const cases = [
       "dist/layout/stages/report.js": "{ check }",
     },
     gzip: true,
-    // Measured 7208 B + 216 B margin (strict SVG path parser).
-    limit: "7424 B",
+    // Measured 7699 B + 230 B margin (arrow route verdicts).
+    limit: "7929 B",
   },
   {
     name: "complete root API (with Zod)",

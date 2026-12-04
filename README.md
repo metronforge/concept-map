@@ -170,26 +170,19 @@ report.crossings.count;
 report.reading.share; // first scenario's arrows that point down or right
 ```
 
-<<<<<<< HEAD
 Each contact is `tight` or `defect`; clear ones are not listed. Two boxes
 overlap when they share more than 1/128 unit in both directions; touching
-edges do not count, and each overlapping pair is one hard defect. Thresholds are
-fractions of the arrow-label text size, so scaling a map does not change its
-report. `layout(map, dagreEngine, { strict: true })` runs the same check and
-throws an error carrying the report when there are hard defects. Text is
-=======
-Each contact is `tight` or `defect`; clear ones are not listed. Contact thresholds
-are fractions of the arrow-label text size rather than fixed pixel distances.
-This is a check of the specified geometric contract, not a comparison
-of all semantic content in the two maps. Its tolerant drawing verdicts differ
-from exact grid synthesis: a drawing can pass even when no exact grid solution
-was found. A zero hard-defect count does not prove visual quality; crossings
-and reading direction are separate facts.
+edges do not count, and each overlapping pair is one hard defect. Contact
+thresholds are fractions of the arrow-label text size rather than fixed pixel
+distances. This is a check of the specified geometric contract, not a
+comparison of all semantic content in the two maps. Its tolerant drawing
+verdicts differ from exact grid synthesis: a drawing can pass even when no exact
+grid solution was found. A zero hard-defect count does not prove visual
+quality; crossings and reading direction are separate facts.
 
 `layout(map, dagreEngine, { strict: true })` runs the same check and throws an
 error carrying the report when there are hard defects. Successful layout
 without `strict` does not promise a drawing free of hard defects. Text is
->>>>>>> origin/main
 measured with built-in font tables; pass `measureLabel` to use your own.
 Check again with the actual fonts in the browser before accepting a drawing.
 

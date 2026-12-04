@@ -13,8 +13,10 @@ hard defects. The [public-input check inventory](inputs.md) now documents
 eight input paths against six check categories, with 20 focused observations.
 The [assertion audit](snapshots.md) now counts 220 unit-test files and samples
 eight assertion sites against all 22 fresh survivors. Extending that sample
-awaits the remaining mutation groups. The promised-invariant inventory,
-remaining mutation groups, interaction matrix and MC/DC remain unfinished.
+awaits the remaining mutation groups. The [layout invariant inventory](invariants.md) now distinguishes 21 properties:
+ten drawing/input checks, six comparisons, three witness checks and two gaps.
+Player/model and colour promises are outside that inventory. The remaining
+mutation groups, interaction matrix and MC/DC remain unfinished.
 Nothing here changes a threshold or rewrites a test.
 
 The figures and recommendations below are **historical partial results from

@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { test as property, fc } from "@fast-check/vitest";
+import { reducedFlow } from "../../src/model/flow";
 import { derive } from "../../src/model/frame";
 import { renderSvg } from "../../src/render/svg";
 import { nodeSteps } from "../../src/layout/stages/drawn";
@@ -91,3 +92,31 @@ test("each node and scenario starts its own row; excluded steps take no slot", (
     [],
   );
 });
+
+for (const count of [2, 3])
+  test(`${count} reduced-motion visits preserve every badge in frames and SSR`, () => {
+    const map = visits(count);
+    const scenario = map.scenarios[0];
+    scenario.flow = scenario.steps.map((step) => ({
+      node: step.current[0],
+      step: step.id,
+      log: [],
+    }));
+    const result = reducedFlow(map, 0);
+    expect(result).toMatchObject({
+      visited: ["a"],
+      trail: [],
+      failed: [],
+      lastStep: count - 1,
+    });
+    for (const mode of ["step", "all"] as const) {
+      const frame = derive(map, { scenario: 0, step: result.lastStep, mode });
+      expect(frame.badges.map((badge) => badge.n)).toEqual(
+        Array.from({ length: count }, (_, i) => i + 1),
+      );
+      expect(new Set(frame.badges.map((badge) => badge.x)).size).toBe(count);
+      expect(
+        renderSvg(map, { frame }).match(/class="badge(?: cur)?"/g),
+      ).toHaveLength(count);
+    }
+  });

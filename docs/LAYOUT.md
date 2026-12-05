@@ -485,8 +485,13 @@ carries `placer` and `constraint` for a rejected proposed drawing, and
 `LayoutDefectsError` retains its name and full `report` for strict quality
 failures. `SameRankContradictionError` names the required hints and ordered
 source paths of hints and lanes, and arrow ids, in the checked conflict;
-`SameRankRoutingError` identifies the hints and arrows
-whose alignment would introduce hard contacts. Their `data` properties have
+`SameRankRoutingError` names required pins and same-rank groups whose boxes
+moved from the engine drawing, including pins blocking unrelated arrows,
+and lists the routing conflicts. These hints are contributors to the attempted
+placement, not a minimal cause of failure. If no moved hint can be attributed,
+the message omits the hint list. Every routing failure explains that no
+routable placement was found from the engine drawing; another starting drawing
+may succeed. Their `data` properties have
 the public types `SameRankContradictionData` and `SameRankRoutingData`.
 `StatedRelationsError` reports required stated relations (`relation`,
 `align`, `between`, `equalSpacing`) that were not placed. Its `data.status`

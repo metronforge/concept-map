@@ -64,3 +64,24 @@ library.
 ## Releases
 
 See [RELEASING.md](RELEASING.md).
+
+## Changed critical-file mutation reports
+
+`Changed critical file mutation report` runs on pull requests and on `main`
+pushes. It selects changed, still tracked files from the same critical paths
+as the laptop run above. When none changed, it skips installation and Stryker.
+The job is report-only and must never be a required merge check. It uses both
+unit suites, keeps string mutants, and adds per-file counts to the job summary.
+JSON and HTML reports are available as an artifact for seven days.
+
+The incremental JSON file is restored and saved with Actions cache. The key
+includes dependency and test configuration hashes plus the run ID; restore
+uses the configuration prefix to find the latest reusable result. GitHub's
+cache scope lets pull requests read the latest `main` cache while keeping
+pull request results scoped to their merge ref. The new job also runs on
+`main` to supply that shared cache; the weekly baseline job is unchanged.
+
+To exercise the workflow manually, use `workflow_dispatch` on the branch to
+check, with `files` set to one or more comma-separated tracked critical paths
+(for example `src/render/url.ts`). Globs and noncritical paths are rejected.
+Review the summary and HTML report even when the non-blocking job is green.

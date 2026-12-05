@@ -486,6 +486,12 @@ metrics with `textSize` and uses the supplied text measurer, including its
 baseline offsets and uncertainty. The default font table is an estimate;
 this verdict alone does not verify host font overrides in a browser.
 
+After `document.fonts.ready`, `domMeasurer(host)` finds each rendered heading
+by its lane or frame identity and reads its computed font and letter spacing.
+It shares the arrow-label measurement helper, including baseline measurement
+and the 1/64 em uncertainty allowance. Equal text in different headings is
+measured separately. Headings absent from the host use the host-font fallback.
+
 A heading must leave the usual contact margin around nodes (including its
 members), other headings, arrow labels, arrow paths and step numbers.
 Clipping lists only text extending outside its own box, using the same

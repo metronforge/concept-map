@@ -73,6 +73,7 @@ function heading(
     fontSize,
     mono: true,
     letterSpacing: fontSize * 0.06,
+    heading: owner,
   });
   return {
     id: `heading:${owner}`,

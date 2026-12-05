@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 import { check } from "../../../src/layout/index";
 import { ResolvedMapSchema } from "../../../src/schema";
 import fixture from "../../fixtures/map.json";
+import type { LabelMeasurer } from "../../../src/layout/types";
 
 const measureLabel = () => ({ width: 40, height: 12, ascent: 10 });
 
@@ -84,6 +85,21 @@ it("carries measurement uncertainty into the soft verdict", () => {
   expect(at(1)).toMatchObject({ band: "tight", uncertainty: 0.095 });
 });
 
+it("uses heading identity when equal text has different rendered widths", () => {
+  const map = ResolvedMapSchema.parse(fixture);
+  map.lanes.client.label = map.frames.outer.label = "same text";
+  map.lanes.client.w = 60;
+  const measureLabel: LabelMeasurer = (_text, style) => ({
+    width: style.heading === "lane:client" ? 100 : 20,
+    height: 12,
+    ascent: 10,
+  });
+  const { headings } = check(map, map, { measureLabel });
+  expect(headings.clipping).toEqual([
+    { a: "heading:lane:client", b: "lane:client", gap: -4.762, band: "defect" },
+  ]);
+});
+
 it("measures heading styles and baseline offsets independently of saved metadata", () => {
   const map = ResolvedMapSchema.parse(fixture);
   map.measurement = { name: "untrusted", labels: {} };
@@ -96,8 +112,8 @@ it("measures heading styles and baseline offsets independently of saved metadata
     },
   });
   expect(styles).toEqual([
-    { fontSize: 10.5, mono: true, letterSpacing: 0.63 },
-    { fontSize: 10, mono: true, letterSpacing: 0.6 },
+    { fontSize: 10.5, mono: true, letterSpacing: 0.63, heading: "lane:client" },
+    { fontSize: 10, mono: true, letterSpacing: 0.6, heading: "frame:outer" },
   ]);
   expect(headings.clipping).toEqual([
     { a: "heading:lane:client", b: "lane:client", gap: -0.952, band: "defect" },

@@ -35,6 +35,7 @@ export interface LabelStyle {
     edge?: string;
     // (undocumented)
     fontSize: number;
+    heading?: string;
     // (undocumented)
     letterSpacing?: number;
     // (undocumented)

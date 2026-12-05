@@ -17,6 +17,8 @@ export interface LabelStyle {
   letterSpacing?: number;
   /** Arrow identity when measuring text already present in a drawing. */
   edge?: string;
+  /** Rendered heading identity: lane:<id> or frame:<id>. */
+  heading?: string;
 }
 export type LabelMeasurer = (text: string, style: LabelStyle) => LabelSize;
 

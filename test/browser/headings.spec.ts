@@ -1,0 +1,74 @@
+import { test, expect } from "@playwright/test";
+import { ResolvedMapSchema } from "../../src/schema";
+import fixture from "../fixtures/map.json";
+
+type BrowserApi = Pick<typeof import("../../src/index"), "renderFigure"> &
+  Pick<typeof import("../../src/layout/index"), "check"> &
+  Pick<typeof import("../../src/dom/measureLabel"), "domMeasurer">;
+
+for (const direction of ["down", "right"] as const)
+  test(`${direction} heading contacts use each heading's overridden font`, async ({
+    page,
+  }) => {
+    const map = ResolvedMapSchema.parse(fixture);
+    map.direction = direction;
+    map.lanes.client.label = map.frames.outer.label = "same heading";
+    map.lanes.client.x = 6;
+    map.lanes.client.w = 80;
+    map.frames.outer.box = [0, 0, 200, 180];
+    await page.goto("/integration/");
+    const result = await page.evaluate(async (map) => {
+      const { renderFigure, check, domMeasurer } = (await import(
+        new URL("/assets/integration.js", location.href).href
+      )) as BrowserApi;
+      const host = document.createElement("div");
+      host.innerHTML = renderFigure(map);
+      document.body.append(host);
+      const lane = host.querySelector<SVGTextElement>(".lane > text")!;
+      const frame = host.querySelector<SVGTextElement>(".frame > text")!;
+      lane.style.cssText = "font:700 24px monospace;letter-spacing:2px";
+      frame.style.cssText = "font:400 8px serif;letter-spacing:0.2px";
+      await document.fonts.ready;
+      const measure = domMeasurer(host);
+      const children = host.querySelectorAll("*").length;
+      const laneSize = measure.measure("same heading", {
+        fontSize: 10.5,
+        mono: true,
+        heading: "lane:client",
+      });
+      const frameSize = measure.measure("same heading", {
+        fontSize: 10,
+        mono: true,
+        heading: "frame:outer",
+      });
+      const report = check(map, map, { measureLabel: measure });
+      // SVG advance lengths are independent of the HTML-span measurer.
+      const laneWidth = lane.getComputedTextLength();
+      const frameWidth = frame.getComputedTextLength();
+      const laneEnd = lane.x.baseVal[0].value + laneWidth;
+      const frameStart = frame.x.baseVal[0].value - frameWidth;
+      const remaining = host.querySelectorAll("*").length;
+      host.remove();
+      return {
+        laneSize,
+        frameSize,
+        laneWidth,
+        frameWidth,
+        laneEnd,
+        frameStart,
+        clipped: report.headings.clipping.map((c) => c.a),
+        children,
+        remaining,
+      };
+    }, map);
+    expect(result.laneSize.width).toBeCloseTo(result.laneWidth, 0);
+    expect(result.frameSize.width).toBeCloseTo(result.frameWidth, 0);
+    expect(result.laneSize.width).toBeGreaterThan(result.frameSize.width * 2);
+    expect(result.laneSize.uncertainty).toBeCloseTo(24 / 64, 5);
+    expect(result.frameSize.uncertainty).toBeCloseTo(8 / 64, 5);
+    expect(result.laneEnd).toBeGreaterThan(86);
+    expect(result.frameStart).toBeGreaterThan(0);
+    expect(result.clipped).toContain("heading:lane:client");
+    expect(result.clipped).not.toContain("heading:frame:outer");
+    expect(result.remaining).toBe(result.children);
+  });

@@ -93,7 +93,13 @@ function stepBoxContacts(d: Drawn, judge: Judge): Contact[] {
   const out: Contact[] = [];
   for (const step of [...d.steps, ...d.nodeSteps])
     for (const n of d.nodes) {
-      if ("node" in step && step.node === n.id) continue;
+      if ("node" in step && step.node === n.id) {
+        // Top-edge attachment is intentional; extending past the opposite
+        // corner is not. A circle ending exactly at that corner still fits.
+        const gap = step.at[0] - d.radius - n.box[0];
+        if (gap < 0) judge(out, `node-row-end:${n.id}`, step.id, gap);
+        continue;
+      }
       judge(
         out,
         `node:${n.id}`,

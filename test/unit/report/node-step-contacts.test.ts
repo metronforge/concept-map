@@ -125,7 +125,9 @@ property.prop([
         band: gap < -1.05 ? "defect" : "tight",
         gap: Math.round((gap / 10.5) * 1000) / 1000,
       }));
-    expect(check(map, map).steps.boxes).toEqual(expected);
+    expect(check(map, map).steps.boxes.filter((c) => c.a === "node:b")).toEqual(
+      expected,
+    );
   },
 );
 

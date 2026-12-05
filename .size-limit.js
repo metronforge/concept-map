@@ -13,8 +13,8 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Measured 36209 B + 1000 B margin (arrow route verdicts).
-    limit: "37209 B",
+    // Measured 37497 B + 1000 B margin (viewport origin).
+    limit: "38497 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -23,8 +23,8 @@ const cases = [
       "dist/dom/index.js": "{ MapPlayer, connectConcepts }",
     },
     gzip: true,
-    // Measured 19165 B + 574 B margin (arrow route verdicts).
-    limit: "19739 B",
+    // Measured 20300 B + 609 B margin (viewport origin).
+    limit: "20909 B",
   },
   {
     name: "server render (pre-resolved map)",
@@ -62,8 +62,8 @@ const cases = [
     name: "same-rank alignment (standalone on-demand entry; includes shared Zod)",
     path: "dist/layout/place-same-rank.js",
     gzip: true,
-    // Measured 32289 B + 968 B margin (strict SVG path parser).
-    limit: "33257 B",
+    // Measured 33494 B + 1000 B margin (viewport origin).
+    limit: "34494 B",
   },
   {
     name: "stated relations (standalone on-demand entry)",
@@ -76,15 +76,15 @@ const cases = [
     name: "preferred sketch placement (standalone on-demand entry)",
     path: "dist/layout/place-sketch.js",
     gzip: true,
-    // Measured 32951 B + 988 B margin (strict SVG path parser).
-    limit: "33939 B",
+    // Measured 34154 B + 1000 B margin (viewport origin).
+    limit: "35154 B",
   },
   {
     name: "joint sketch selection (standalone on-demand entry)",
     path: "dist/layout/finish-sketch.js",
     gzip: true,
-    // Measured 35030 B + 1000 B margin (strict SVG path parser).
-    limit: "36030 B",
+    // Measured 36249 B + 1000 B margin (viewport origin).
+    limit: "37249 B",
   },
   {
     name: "channel routing (standalone on-demand entry)",
@@ -100,8 +100,8 @@ const cases = [
       "dist/layout/stages/report.js": "{ check }",
     },
     gzip: true,
-    // Measured 7699 B + 230 B margin (arrow route verdicts).
-    limit: "7929 B",
+    // Measured 8393 B + 251 B margin (viewport origin).
+    limit: "8644 B",
   },
   {
     name: "complete root API (with Zod)",

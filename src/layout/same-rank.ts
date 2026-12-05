@@ -59,7 +59,9 @@ export function alignSameRank(
   inspectRoutes: InspectRoutes,
 ): AlignmentOutcome {
   const constraints = problem.constraints.map((c, i) =>
-    c.kind === "sameRank" ? { ...c, path: c.path ?? `constraints[${i}]` } : c,
+    c.kind === "sameRank" || c.kind === "pin"
+      ? { ...c, path: c.path ?? `constraints[${i}]` }
+      : c,
   );
   return selectHints(constraints, (accepted) => {
     const aligned = alignLayout(
@@ -76,7 +78,7 @@ export function alignSameRank(
         message: `Conflicting same-rank relations: ${ids.join(", ")}`,
       };
     }
-    const chosen = routeAligned(
+    const { result, conflicts } = routeAligned(
       graph,
       original,
       aligned.nodes,
@@ -84,7 +86,7 @@ export function alignSameRank(
       accepted,
       inspectRoutes,
     );
-    return inspectCandidate(chosen.result, accepted, chosen.conflicts, graph);
+    return inspectCandidate(result, accepted, conflicts, original);
   });
 }
 
@@ -132,27 +134,42 @@ function withLanes(result: LayoutResult, lanes: LayoutResult["lanes"]) {
   return changed ? { ...result, lanes } : result;
 }
 
+/** Attribute the attempted moves, including boxes blocking unrelated arrows.
+ * This identifies contributing hints, not a minimal cause of route failure.
+ */
+function movedHintPaths(
+  constraints: Constraint[],
+  original: LayoutResult,
+  result: LayoutResult,
+): string[] {
+  const moved = (id: string) =>
+    result.nodes[id][0] !== original.nodes[id][0] ||
+    result.nodes[id][1] !== original.nodes[id][1];
+  return constraints
+    .filter((c) =>
+      c.kind === "sameRank"
+        ? c.nodes.some(moved)
+        : c.kind === "pin" && c.strength === "required" && moved(c.node),
+    )
+    .map((c) => c.path!);
+}
+
 function inspectCandidate(
   result: LayoutResult,
   constraints: Constraint[],
   conflicts: readonly string[],
-  graph: LayoutGraph,
+  original: LayoutResult,
 ): AlignmentCandidate {
   if (!conflicts.length) return { status: "determined", result };
   const hints = constraints.filter((c) => c.kind === "sameRank");
-  const ends = new Set(
-    graph.edges
-      .filter((edge) => conflicts.includes(edge.id))
-      .flatMap((edge) => [edge.from, edge.to]),
-  );
-  const pins = constraints.filter(
-    (c) => c.kind === "pin" && c.strength === "required" && ends.has(c.node),
-  );
-  const paths = [...hints, ...pins].map((hint) => hint.path).join(", ");
+  const paths = movedHintPaths(constraints, original, result);
+  const context = paths.length
+    ? `Cannot route hints ${paths.join(", ")}; `
+    : "";
   return {
     status: "routing-failed",
     hints,
     conflicts,
-    message: `Cannot route hints ${paths}: arrows ${conflicts.join(", ")}`,
+    message: `${context}no routable placement found from the engine drawing: arrows ${conflicts.join(", ")}`,
   };
 }

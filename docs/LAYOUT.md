@@ -231,6 +231,13 @@ their engine routes is checked as a fallback. Custom engines use the same
 shared gap policy. See [hint support and refusals](FORMAT.md#layout-hints).
 Maps without same-rank hints do not load this stage.
 
+For drawn rank equality, `check()` uses the same 1/128-unit tolerance as
+stated relations: `sameRank` leading edges and preferred-pin rank groups
+accept differences up to and including 1/128 unit. Larger differences fail.
+This permits small off-grid offsets in hand drawings. Synthesis stays exact
+on the 1/64 grid; preferred-pin group membership still uses rounded sketch
+ticks, and within-rank order still follows the sketch's cross-axis order.
+
 The first scenario supplies preferred node order, main-path arrows, and
 return arrows that should not influence ranks. Dagre uses the node order
 when inserting nodes into its graph, guiding where it breaks cycles. This
@@ -478,8 +485,13 @@ carries `placer` and `constraint` for a rejected proposed drawing, and
 `LayoutDefectsError` retains its name and full `report` for strict quality
 failures. `SameRankContradictionError` names the required hints and ordered
 source paths of hints and lanes, and arrow ids, in the checked conflict;
-`SameRankRoutingError` identifies the hints and arrows
-whose alignment would introduce hard contacts. Their `data` properties have
+`SameRankRoutingError` names required pins and same-rank groups whose boxes
+moved from the engine drawing, including pins blocking unrelated arrows,
+and lists the routing conflicts. These hints are contributors to the attempted
+placement, not a minimal cause of failure. If no moved hint can be attributed,
+the message omits the hint list. Every routing failure explains that no
+routable placement was found from the engine drawing; another starting drawing
+may succeed. Their `data` properties have
 the public types `SameRankContradictionData` and `SameRankRoutingData`.
 `StatedRelationsError` reports required stated relations (`relation`,
 `align`, `between`, `equalSpacing`) that were not placed. Its `data.status`

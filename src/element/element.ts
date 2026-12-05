@@ -110,13 +110,14 @@ export class ConceptMapElement extends HTMLElement {
       if (signal.aborted || !this.isConnected) return;
       this.observer.disconnect();
       this.active = mount(this, resolved.map, resolved);
-      this.observe();
+      if (!signal.aborted && this.isConnected) this.observe();
       this.dispatchEvent(
         new CustomEvent("mapready", { detail: this.active, bubbles: true }),
       );
       return this.active;
     } catch (error) {
       if (signal.aborted) return;
+      if (this.isConnected) this.observe();
       this.dispatchEvent(
         new CustomEvent("maperror", { detail: error, bubbles: true }),
       );

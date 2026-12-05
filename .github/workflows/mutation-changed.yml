@@ -1,8 +1,6 @@
 name: Changed critical file mutation report
+# Manual only: mutation testing runs at most once a month (see CONTRIBUTING.md).
 on:
-  pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       files:

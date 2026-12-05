@@ -3,8 +3,9 @@
 Partial result of the research on how strong the unit tests are. Raw Stryker
 reports stay in `.cache/test-strength/` and are not committed.
 
-**Current rerun: two of four mutation groups measured; all 153 undetected
-mutants reviewed by hand (139 survivors and fourteen without coverage).** See
+**Current rerun: three of four mutation groups measured; all 161 undetected
+mutants reviewed by hand (147 survivors and fourteen without coverage).**
+**Six parser mutants have inconclusive runner errors.** See
 [the schema, colour and URL baseline](mutation.md) and
 [the composition and selection baseline](composition.md) for counts,
 classifications, examples and reproduction commands. The latter identifies
@@ -27,10 +28,10 @@ adds 162 mutants: 143 killed, eighteen survived and one uncovered, all reviewed.
 Seventeen expose missing input partitions and two change unread message suffixes.
 The [stated-relation checker baseline](checker-relations.md) adds 157 mutants:
 128 killed, 25 survived and four uncovered. All 29 are reviewed: three equivalent,
-seventeen untested input partitions and nine unread messages. Nine checker
-modules are now freshly measured; the path-grammar module is still pending.
-The other checker modules
-and the relation group still need rerunning. The
+seventeen untested input partitions and nine unread messages. The [path-grammar baseline](checker-path.md) adds 125 mutants: 108 killed, three
+timed out, eight survived and six runner errors. All eight survivors expose
+missing input partitions; all ten requested checker modules now have fresh runs.
+The relation group still needs rerunning. The
 [full-pipeline corpus survey](pipeline.md) now records 140 attempts,
 136 checked drawings and four explicit rejections, with 29 drawings retaining
 hard defects. The [public-input check inventory](inputs.md) now documents

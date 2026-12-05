@@ -20,6 +20,8 @@ type Direction = "down" | "right";
 // Same-rank b/c in the fork is compatible with freeing ab or placing c after a.
 // For sameRank+align, align those siblings on the reading axis instead of
 // aligning the whole chain across it, which would put b and c on top of each other.
+// For sameRank+between/equalSpacing, put a midway between b/c on the cross axis.
+// Their reading-axis rank then remains independent of the midpoint/spacing.
 const pairs = [
   ["sameRank", "side"],
   ["free", "align"],
@@ -47,6 +49,8 @@ const pairs = [
   ["sameRank", "free"],
   ["sameRank", "relation"],
   ["sameRank", "align"],
+  ["sameRank", "between"],
+  ["sameRank", "equalSpacing"],
 ] as const;
 
 function hint(
@@ -177,6 +181,18 @@ for (const pair of pairs)
                 }
               : hint(pair[1], second, direction),
           ];
+          if (pair[0] === "sameRank") {
+            const axis = direction === "down" ? "x" : "y";
+            if (hints[1].kind === "between")
+              hints[1] = {
+                ...hints[1],
+                node: "a",
+                of: ["b", "c"],
+                axes: [axis],
+              };
+            if (hints[1].kind === "equalSpacing")
+              hints[1] = { ...hints[1], nodes: ["b", "a", "c"], axis };
+          }
           // Required side hints are unsupported by dagre, even in isolation.
           if (
             engine === dagreEngine &&

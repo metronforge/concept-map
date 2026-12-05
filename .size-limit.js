@@ -104,6 +104,16 @@ const cases = [
     limit: "8644 B",
   },
   {
+    name: "node text containment (standalone; without DOM or Zod)",
+    path: "dist/layout/index.js",
+    import: {
+      "dist/layout/index.js": "{ checkNodeText }",
+    },
+    gzip: true,
+    // Measured 2630 B + 78 B margin.
+    limit: "2708 B",
+  },
+  {
     name: "complete root API (with Zod)",
     path: "dist/index.js",
     gzip: true,

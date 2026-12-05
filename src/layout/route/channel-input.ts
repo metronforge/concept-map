@@ -18,7 +18,7 @@ export function channelInput(
   const edges = [];
   for (const { id, from, to } of graph.edges) {
     if (!nodes[from] || !nodes[to]) return null;
-    const selected = sides[id];
+    const selected = Object.hasOwn(sides, id) ? sides[id] : undefined;
     if (selected) {
       edges.push({
         id,

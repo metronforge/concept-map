@@ -13,6 +13,8 @@ type Direction = "down" | "right";
 // Missing preservation partitions in interactions/coverage.json. The first
 // seven pairs have compatible witnesses in controlled-interactions/replay/summary.json.
 // Pin pairs extend the sparse strength/engine/direction cells in that table.
+// Relation/equality pairs target the same cells: a straight equal-size chain
+// satisfies order, cross-axis alignment, midpoint and equal spacing together.
 const pairs = [
   ["sameRank", "side"],
   ["free", "align"],
@@ -28,6 +30,12 @@ const pairs = [
   ["pin", "align"],
   ["pin", "between"],
   ["pin", "equalSpacing"],
+  ["relation", "align"],
+  ["relation", "between"],
+  ["relation", "equalSpacing"],
+  ["align", "between"],
+  ["align", "equalSpacing"],
+  ["between", "equalSpacing"],
 ] as const;
 
 function hint(

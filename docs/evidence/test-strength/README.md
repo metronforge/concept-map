@@ -50,7 +50,11 @@ and one unread diagnostic. Seven relation modules had fresh runs. The [same-rank
 adds 75 mutants: 56 killed, two timed out and seventeen survived, all reviewed.
 Fifteen lack independent candidate-padding or row-metadata oracles; two expose
 untested equality or exterior-empty-band partitions. Eight relation modules now
-have fresh runs; the rest still needs rerunning. The
+had fresh runs. The [relation solver wrapper baseline](relation-solve.md) adds
+80 mutants: 62 killed, two timed out, thirteen survived and three uncovered.
+All sixteen are reviewed: ten untested input/outcome partitions and six missing
+first-result preservation oracles. Nine relation modules now have fresh runs;
+the rest still needs rerunning. The
 [full-pipeline corpus survey](pipeline.md) now records 140 attempts,
 136 checked drawings and four explicit rejections, with 29 drawings retaining
 hard defects. The [public-input check inventory](inputs.md) now documents

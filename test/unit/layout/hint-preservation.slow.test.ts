@@ -15,6 +15,8 @@ type Direction = "down" | "right";
 // Pin pairs extend the sparse strength/engine/direction cells in that table.
 // Relation/equality pairs target the same cells: a straight equal-size chain
 // satisfies order, cross-axis alignment, midpoint and equal spacing together.
+// Free/side/relation pairs use that chain too: freeing ab leaves c after a
+// feasible, with ab leaving a on the forward side.
 const pairs = [
   ["sameRank", "side"],
   ["free", "align"],
@@ -36,6 +38,9 @@ const pairs = [
   ["align", "between"],
   ["align", "equalSpacing"],
   ["between", "equalSpacing"],
+  ["free", "side"],
+  ["free", "relation"],
+  ["side", "relation"],
 ] as const;
 
 function hint(

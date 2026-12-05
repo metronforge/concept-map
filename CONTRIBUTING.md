@@ -14,7 +14,7 @@ npm ci                 # also installs the pre-push hook
 npm run verify         # format, lint, types, dependency rule, unit tests, API report, budgets, package
 npx playwright install --with-deps chromium firefox webkit
 npm run test:browser
-npm run test:mutation  # report only; weekly in CI
+npm run test:mutation  # report only; monthly in CI
 ```
 
 The pre-push hook runs `verify` only. Browser tests run in CI, on Node 24, in
@@ -23,8 +23,10 @@ all three browsers; locally run them only to reproduce a CI failure. In a sandbo
 
 ## Full critical-module mutation run
 
-The weekly CI baseline above stays unchanged. On the author's laptop, run
-this once a week and before a release, after `npm ci`:
+Mutation testing is expensive, so it runs **at most once a month**: the CI
+baseline on the first day of the month, and this full run on the author's
+laptop once a month (before a release only if the last run is older than a
+month), after `npm ci`:
 
 ```sh
 bash scripts/mutation-full.sh
@@ -94,19 +96,13 @@ See [RELEASING.md](RELEASING.md).
 
 ## Changed critical-file mutation reports
 
-`Changed critical file mutation report` runs on pull requests and on `main`
-pushes. It selects changed, still tracked files from the same critical paths
-as the laptop run above. When none changed, it skips installation and Stryker.
-The job is report-only and must never be a required merge check. It uses both
-unit suites, keeps string mutants, and adds per-file counts to the job summary.
-JSON and HTML reports are available as an artifact for seven days.
-
-The incremental JSON file is restored and saved with Actions cache. The key
-includes dependency and test configuration hashes plus the run ID; restore
-uses the configuration prefix to find the latest reusable result. GitHub's
-cache scope lets pull requests read the latest `main` cache while keeping
-pull request results scoped to their merge ref. The new job also runs on
-`main` to supply that shared cache; the weekly baseline job is unchanged.
+`Changed critical file mutation report` runs **only when started by hand**
+(`workflow_dispatch`), within the monthly mutation budget; it never runs on
+pull requests or pushes. It mutates the listed files from the same critical
+paths as the laptop run above, is report-only, uses both unit suites, keeps
+string mutants and adds per-file counts to the job summary. JSON and HTML
+reports are available as an artifact for seven days. The incremental file is
+kept in the Actions cache between manual runs.
 
 To exercise the workflow manually, use `workflow_dispatch` on the branch to
 check, with `files` set to one or more comma-separated tracked critical paths

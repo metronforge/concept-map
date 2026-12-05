@@ -94,6 +94,11 @@ a pull request is ready to merge. Locally — in agent-loop iterations, before
 Run a browser spec locally only to reproduce a failure CI reported, and then
 only that spec in the failing browser.
 
+Mutation testing (Stryker) runs at most once a month, outside the loops (see
+CONTRIBUTING.md). Agent loops never run Stryker. A task that strengthens tests
+names, for each new test, the classified survivor or missing partition from the
+recorded research it targets; the next monthly run confirms the effect.
+
 A second loop may run beside a heavy one (a long mutation run, for example)
 with `LOOP_LIGHT=1`: it runs at the lowest CPU and disk priority, checks only
 types, lint, format, budgets and related unit tests on one worker, and pushes

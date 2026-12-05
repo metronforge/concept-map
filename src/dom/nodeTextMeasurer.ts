@@ -7,7 +7,7 @@ import { fitNodeText, geometry } from "./geometry.js";
 
 /**
  * Wait for fonts, then measure variants in a connected player's current styles.
- * Call check() immediately with the result; recreate after fonts or width change.
+ * Call checkNodeText() immediately with the result; recreate after fonts or width change.
  */
 export async function createNodeTextMeasurer(
   root: HTMLElement,

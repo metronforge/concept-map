@@ -25,11 +25,13 @@ export interface CertificateRow extends RowOrigin {
 // @public
 export function check(source: SourceMap | ResolvedMap, resolved: ResolvedMap, options?: CheckOptions): LayoutReport;
 
+// @public
+export function checkNodeText(source: SourceMap | ResolvedMap, resolved: ResolvedMap, measure?: (variant: NodeTextVariant) => NodeTextMeasurement): NodeTextOverflow[];
+
 // @public (undocumented)
 export interface CheckOptions {
     margin?: number;
     measureLabel?: LabelMeasurer | Measurer;
-    measureNodeText?: (variant: NodeTextVariant) => NodeTextMeasurement;
     textSize?: number;
     tolerance?: number;
 }
@@ -269,8 +271,6 @@ export interface LayoutReport {
         width: number;
         height: number;
     };
-    viewport: string[];
-    textFit: NodeTextOverflow[];
 }
 
 // @public

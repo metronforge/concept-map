@@ -158,7 +158,7 @@ and [placement limits and errors](docs/LAYOUT.md#stated-relations).
 drawing or an edited file produced it. It reports separate facts, not a score:
 
 ```js
-import { check } from "@metronforge/concept-map/layout";
+import { check, checkNodeText } from "@metronforge/concept-map/layout";
 
 const report = check(map, resolvedMap);
 report.hard; // clear contact defects, overlapping boxes, broken routes and broken required constraints
@@ -167,9 +167,9 @@ report.labels.lines; // arrow labels crossed by a line
 report.overlaps; // pairs of boxes that overlap, with the shared area
 report.routes; // arrows that are empty, in pieces, detached or inside their own box
 report.steps.steps; // step numbers on top of each other
-report.textFit; // soft node-label and tag overflow for base text and every scenario
 report.crossings.count;
 report.reading.share; // first scenario's arrows that point down or right
+const textFit = checkNodeText(map, resolvedMap); // optional node-label and tag check
 ```
 
 Each contact is `tight` or `defect`; clear ones are not listed. Two boxes
@@ -195,13 +195,14 @@ quality; crossings and reading direction are separate facts.
 error carrying the report when there are hard defects. Successful layout
 without `strict` does not promise a drawing free of hard defects. Text is
 measured with built-in font tables; pass `measureLabel` to use your own.
-`textFit` is advisory and never adds to `hard` or makes `strict` reject. Each
+`checkNodeText(source, resolved, measure?)` returns an advisory list and never
+adds to `hard` or makes `strict` reject. `check()` does not measure node text. Each
 finding identifies the node, scenario (`null` for base text), label or tag,
 and overflow on each side in that text's em. Default measurements are marked
 `estimated`: they describe server markup with default fonts before browser
 fitting. They cannot establish readability with host fonts or at narrow widths.
-Pass `measureNodeText` for independently positioned bounds marked `measured`
-when obtained with real browser fonts after `document.fonts.ready`.
+Pass a measurement callback as its third argument for independently positioned
+bounds marked `measured` when obtained with real browser fonts after `document.fonts.ready`.
 `await createNodeTextMeasurer(player.root, player.map)` from
 `@metronforge/concept-map/layout/browser` supplies that callback, waits for fonts,
 and measures every requested variant with the player's current styles and fitting.

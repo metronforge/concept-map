@@ -16,3 +16,7 @@ file, under the original map key. The files cover:
 Reproduce them with `npm run build && node scripts/quality-baseline.mjs` from
 the repository root. See the [parent README](../README.md) for the summary
 table and the meaning of each measure.
+
+Node visit badges are checked against other nodes; their attachment to their
+own node is permitted. This adds one tight contact in 6-1: `node:api` with
+`node-step:2:network-resources-reset`, gap 0 em. No hard count changes.

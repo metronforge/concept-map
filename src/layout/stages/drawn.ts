@@ -16,7 +16,7 @@ export interface Drawn {
   edges: { id: string; from: string; to: string; lines: Vec[][] }[];
   labels: { id: string; box: Rect; uncertainty: number }[];
   steps: { id: string; at: Vec }[];
-  nodeSteps: { id: string; at: Vec; scenario: number }[];
+  nodeSteps: { id: string; at: Vec; scenario: number; node: string }[];
   radius: number;
 }
 
@@ -138,6 +138,7 @@ export function nodeSteps(map: ResolvedMap, size: number): Drawn["nodeSteps"] {
             {
               id: `node-step:${i}:${step.id}`,
               scenario: i,
+              node,
               at: [
                 x + w - inset - visit * ((20 * size) / TEXT),
                 y + inset,

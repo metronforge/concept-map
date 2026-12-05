@@ -47,6 +47,12 @@
           "b": "step:save",
           "band": "tight",
           "gap": 0
+        },
+        {
+          "a": "node:api",
+          "b": "node-step:2:network-resources-reset",
+          "band": "tight",
+          "gap": 0
         }
       ],
       "steps": []

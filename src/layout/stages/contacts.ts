@@ -59,14 +59,8 @@ export function stepContacts(d: Drawn, judge: Judge): LayoutReport["steps"] {
         circleRectGap(step.at, r, label.box),
       );
   });
+  out.boxes = stepBoxContacts(d, judge);
   d.steps.forEach((step, i) => {
-    for (const n of d.nodes)
-      judge(
-        out.boxes,
-        `node:${n.id}`,
-        step.id,
-        circleRectGap(step.at, r, n.box),
-      );
     for (const other of d.steps.slice(i + 1))
       judge(out.steps, step.id, other.id, circleGap(step.at, r, other.at, r));
   });
@@ -75,6 +69,21 @@ export function stepContacts(d: Drawn, judge: Judge): LayoutReport["steps"] {
       if (step.scenario === other.scenario)
         judge(out.steps, step.id, other.id, circleGap(step.at, r, other.at, r));
   });
+  return out;
+}
+
+function stepBoxContacts(d: Drawn, judge: Judge): Contact[] {
+  const out: Contact[] = [];
+  for (const step of [...d.steps, ...d.nodeSteps])
+    for (const n of d.nodes) {
+      if ("node" in step && step.node === n.id) continue;
+      judge(
+        out,
+        `node:${n.id}`,
+        step.id,
+        circleRectGap(step.at, d.radius, n.box),
+      );
+    }
   return out;
 }
 

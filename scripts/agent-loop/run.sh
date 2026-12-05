@@ -16,6 +16,18 @@ root=$(git rev-parse --show-toplevel)
 state="$root/.loop/$issue"
 branch="loop/issue-$issue"
 agent=${AGENT_CMD:-codex exec --sandbox workspace-write -}
+# LOOP_LIGHT=1: a second loop beside a heavy one. Lowest CPU and disk
+# priority for this script and everything it starts, light checks in the
+# prompt (scripts/agent-loop/light.md), pushes without the pre-push hook; CI
+# on the draft pull request is the full check.
+light=${LOOP_LIGHT:-}
+push_flags=()
+if [[ -n $light ]]; then
+  renice -n 19 -p $$ >/dev/null 2>&1 || true
+  ionice -c 3 -p $$ >/dev/null 2>&1 || true
+  push_flags=(--no-verify)
+  echo "Light mode: nice 19, light checks, push without the pre-push hook"
+fi
 export npm_config_ignore_scripts=true
 export npm_config_cache=/tmp/concept-map-npm-cache
 
@@ -90,8 +102,10 @@ for i in $(seq 1 "$max"); do
   if [[ -f $state/DONE || -f $state/STOP ]]; then break; fi
   echo "== iteration $i/$max ($(date '+%H:%M'))"
   started=$SECONDS
-  if sed -e "s|{{STATE}}|.loop/$issue|g" -e "s|{{ITERATION}}|$i|g" \
-    "$root/scripts/agent-loop/prompt.md" |
+  prompt=("$root/scripts/agent-loop/prompt.md")
+  [[ -n $light ]] && prompt+=("$root/scripts/agent-loop/light.md")
+  if cat "${prompt[@]}" |
+    sed -e "s|{{STATE}}|.loop/$issue|g" -e "s|{{ITERATION}}|$i|g" |
     bash -c "$agent" >>"$state/agent.log" 2>&1; then
     agent_status=0
   else
@@ -113,7 +127,7 @@ for i in $(seq 1 "$max"); do
       committed_since_push=$((committed_since_push + 1))
       if ((committed_since_push == 3)); then
         stop_test_server
-        if git push -u origin HEAD >>"$state/agent.log" 2>&1; then
+        if git push "${push_flags[@]}" -u origin HEAD >>"$state/agent.log" 2>&1; then
           echo "   pushed after 3 commits"
         else
           echo "   push failed after 3 commits; continuing (see $state/agent.log)"
@@ -141,7 +155,7 @@ if [[ ! -f $state/DONE ]]; then
 fi
 
 stop_test_server
-git push -u origin "$branch"
+git push "${push_flags[@]}" -u origin "$branch"
 if [[ -n $(gh pr list --head "$branch" --state open --json number \
   --jq '.[0].number // empty') ]]; then
   gh pr edit "$branch" --body-file "$state/pr.md"

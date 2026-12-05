@@ -94,6 +94,11 @@ a pull request is ready to merge. Locally — in agent-loop iterations, before
 Run a browser spec locally only to reproduce a failure CI reported, and then
 only that spec in the failing browser.
 
+A second loop may run beside a heavy one (a long mutation run, for example)
+with `LOOP_LIGHT=1`: it runs at the lowest CPU and disk priority, checks only
+types, lint, format, budgets and related unit tests on one worker, and pushes
+without the pre-push hook; CI on its draft pull request is the full check.
+
 Keep agent-loop iterations light. Each iteration runs the type check, lint
 and the unit tests related to the changed files, and only the sketch scorers
 the change can affect. The full `npm run verify` runs every third iteration,

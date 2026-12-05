@@ -10,6 +10,15 @@ Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and the ADRs in
 [docs/adr/](docs/adr/) before changing code. The current task is under
 [docs/tasks/](docs/tasks/).
 
+## Design: no god objects or functions
+
+Add a new capability as its own function, module or entry point, not as one
+more branch or field inside an existing central function or object (`check()`,
+`layout()`, `MapPlayer`, `LayoutReport`). A caller must not pay, in bundle size
+or work, for a feature it does not use. When two features need the same helper
+(text measurement, say), build it once and share it. If a change seems to need
+a central function to grow, say so in the pull request and ask first.
+
 ## Pull requests
 
 `main` accepts only squash-merged pull requests. **The pull request title

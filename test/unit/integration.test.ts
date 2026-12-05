@@ -17,11 +17,15 @@ test("the core renders a complete figure without browser exports", () => {
 test("figure text, identifiers and embedded JSON cannot inject markup", () => {
   const map = resolvedFixture();
   map.title = '</script><img src=x onerror="alert(1)">';
-  const html = core.renderFigure(map, { id: 'x" onmouseover="bad' });
+  const html = core.renderFigure(map, {
+    id: 'x" onmouseover="bad',
+    strings: { nextStep: '</script><img src=x onerror="alert(1)">' },
+  });
   expect(html).not.toContain("<img");
   expect(html).toContain("&lt;/script&gt;");
   expect(html).toContain('id="x&quot; onmouseover=&quot;bad"');
   const json = html.match(/data-map-data>(.*?)<\/script>/s)![1];
   expect(JSON.parse(json)).toEqual(map);
+  expect(html).toContain('data-map-strings="{&quot;nextStep&quot;:');
   expect(html.match(/<\/script>/g)).toHaveLength(1);
 });

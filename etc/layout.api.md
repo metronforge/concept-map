@@ -128,6 +128,7 @@ export function labelsInPanel(map: ResolvedMap, report: Pick<LayoutReport, "labe
 
 // @public (undocumented)
 export interface LabelSize {
+    advance?: number;
     // (undocumented)
     ascent?: number;
     // (undocumented)

@@ -1,5 +1,5 @@
 import type { Measurer } from "../layout/ports.js";
-import { paintPadding } from "./textBounds.js";
+import { headingInk, paintPadding } from "./textBounds.js";
 import type { LabelMeasurer } from "../layout/types.js";
 export type {
   Measurer,
@@ -43,11 +43,8 @@ export function domMeasurer(host: HTMLElement): Measurer {
     measure(text, style) {
       if (style.heading) {
         const heading = findHeading(host, style.heading);
-        if (heading)
-          return {
-            ...measureStyledText(host, heading),
-            provenance: "measured",
-          };
+        const ink = heading && headingInk(heading);
+        if (ink) return ink;
         return {
           ...fallback(text, style),
           provenance: "estimated",

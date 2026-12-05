@@ -1,5 +1,7 @@
 export interface LabelSize {
   width: number;
+  /** Text advance when glyph-ink width differs; used to anchor headings. */
+  advance?: number;
   height: number;
   /** Rendered-font measurement or estimate; unmarked results are estimates. */
   provenance?: "measured" | "estimated";

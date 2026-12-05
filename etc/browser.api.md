@@ -15,6 +15,7 @@ export type LabelMeasurer = (text: string, style: LabelStyle) => LabelSize;
 
 // @public (undocumented)
 export interface LabelSize {
+    advance?: number;
     // (undocumented)
     ascent?: number;
     // (undocumented)

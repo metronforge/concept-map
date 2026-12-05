@@ -76,16 +76,17 @@ function heading(
     letterSpacing: fontSize * 0.06,
     heading: owner,
   });
+  const padding = m.padding ?? 0;
   return {
     id: `heading:${owner}`,
     owner,
     provenance: m.provenance === "measured" ? "measured" : "estimated",
     bounds,
     box: [
-      x - (end ? m.width : 0) + (m.left ?? 0),
-      y - (m.ascent ?? (m.height * 5) / 6),
-      m.width,
-      m.height,
+      x - (end ? (m.advance ?? m.width) : 0) + (m.left ?? 0) - padding,
+      y - (m.ascent ?? (m.height * 5) / 6) - padding,
+      m.width + 2 * padding,
+      m.height + 2 * padding,
     ],
     uncertainty: m.uncertainty ?? 0,
   };

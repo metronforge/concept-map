@@ -8,6 +8,22 @@ export type MountOptions = FigureOptions &
   ConstructorParameters<typeof MapPlayer>[2];
 const mounted = new WeakMap<HTMLElement, MapPlayer>();
 
+function matchesFigure(
+  root: HTMLElement,
+  map: ResolvedMap,
+  options: FigureOptions,
+) {
+  const data = root.querySelector(":scope > script[data-map-data]");
+  return canHydrate(
+    data?.textContent ?? undefined,
+    map,
+    root.id,
+    options.id,
+    data?.getAttribute("data-map-strings") ?? undefined,
+    options.strings,
+  );
+}
+
 /** Populate a host or hydrate its existing figure. Repeated mounts replace bindings. */
 export function mount(
   element: HTMLElement,
@@ -21,11 +37,7 @@ export function mount(
   if (existing) mounted.get(existing)?.destroy();
   const markup = renderFigure(map, options);
   let root = existing;
-  const data = root?.querySelector(":scope > script[data-map-data]");
-  if (
-    !root ||
-    !canHydrate(data?.textContent ?? undefined, map, root.id, options.id)
-  ) {
+  if (!root || !matchesFigure(root, map, options)) {
     if (existing === element) {
       const template = element.ownerDocument.createElement("template");
       template.innerHTML = markup;

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { layoutLevel } from "../../src/schema/level.js";
 import { selectMapInput } from "../../src/model/input.js";
+import { defaultStrings } from "../../src/render/panel.js";
 import { canHydrate } from "../../src/render/hydration.js";
 
 describe("map layout level", () => {
@@ -100,6 +101,42 @@ describe("figure hydration decision", () => {
       );
     },
   );
+  it.each(Object.keys(defaultStrings) as (keyof typeof defaultStrings)[])(
+    "rebuilds when the effective %s string changes",
+    (key) => {
+      expect(
+        canHydrate(JSON.stringify(map), map, "", "", undefined, {
+          [key]: "Changed",
+        }),
+      ).toBe(false);
+      expect(
+        canHydrate(
+          JSON.stringify(map),
+          map,
+          "",
+          "",
+          JSON.stringify({ [key]: "Changed" }),
+        ),
+      ).toBe(false);
+    },
+  );
+  it.each([
+    [undefined, undefined],
+    ["{}", {}],
+    [JSON.stringify({ nextStep: "Next step" }), undefined],
+    [undefined, { nextStep: "Next step" }],
+    [
+      '{"hint":"Help","nextStep":"Continue"}',
+      { nextStep: "Continue", hint: "Help" },
+    ],
+  ])("reuses equivalent effective strings %s", (existing, requested) => {
+    expect(
+      canHydrate(JSON.stringify(map), map, "", "", existing, requested),
+    ).toBe(true);
+  });
+  it("rebuilds for corrupt string metadata", () => {
+    expect(canHydrate(JSON.stringify(map), map, "", "", "broken")).toBe(false);
+  });
   it("reuses equal data independent of object key order and JSON escapes", () => {
     expect(
       canHydrate(

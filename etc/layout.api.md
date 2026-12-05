@@ -29,6 +29,7 @@ export function check(source: SourceMap | ResolvedMap, resolved: ResolvedMap, op
 export interface CheckOptions {
     margin?: number;
     measureLabel?: LabelMeasurer | Measurer;
+    measureNodeText?: (variant: NodeTextVariant) => NodeTextMeasurement;
     textSize?: number;
     tolerance?: number;
 }
@@ -269,6 +270,7 @@ export interface LayoutReport {
         height: number;
     };
     viewport: string[];
+    textFit: NodeTextOverflow[];
 }
 
 // @public
@@ -304,6 +306,43 @@ export interface Measurer {
 export interface NodeOverlap {
     box: [number, number, number, number];
     pair: [string, string];
+}
+
+// @public
+export interface NodeTextMeasurement {
+    // (undocumented)
+    box: [number, number, number, number];
+    // (undocumented)
+    fontSize: number;
+    // (undocumented)
+    measurement: "measured" | "estimated";
+    uncertainty: number;
+}
+
+// @public
+export interface NodeTextOverflow extends NodeTextVariant {
+    // (undocumented)
+    measurement: NodeTextMeasurement["measurement"];
+    // (undocumented)
+    overflow: {
+        left: number;
+        top: number;
+        right: number;
+        bottom: number;
+    };
+    // (undocumented)
+    uncertainty: number;
+}
+
+// @public
+export interface NodeTextVariant {
+    // (undocumented)
+    kind: "label" | "tag";
+    // (undocumented)
+    node: string;
+    scenario: string | null;
+    // (undocumented)
+    text: string;
 }
 
 // @public

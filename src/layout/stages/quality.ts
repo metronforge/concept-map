@@ -60,11 +60,19 @@ export interface LayoutReport {
    * Each share is null when there is no non-self arrow in its denominator.
    */
   reading: Reading;
+  /** Soft node-label and tag overflow, for base text and every scenario.
+   * Never contributes to hard or strict rejection. */
+  textFit: import("./node-text-fit.js").NodeTextOverflow[];
   /** Size of the drawing in em of arrow-label text, at the text's own size. */
   text: { width: number; height: number };
 }
 
 export interface CheckOptions {
+  /** Independently measure each node text variant in its rendered position.
+   * Defaults to estimated SSR bounds with the default CSS fonts. */
+  measureNodeText?: (
+    variant: import("./node-text-fit.js").NodeTextVariant,
+  ) => import("./node-text-fit.js").NodeTextMeasurement;
   /** Text measurement; the built-in font table by default. */
   measureLabel?: LabelMeasurer | import("../ports.js").Measurer;
   /** Font size of arrow labels in map units, finite and positive; every threshold

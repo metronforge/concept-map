@@ -15,6 +15,11 @@ import { measureLabel } from "../../../src/layout/measure";
 import fixture from "../../fixtures/map.json" with { type: "json" };
 import { resolvedMaps } from "../fixtures/maps";
 
+// Preserve the exact recorded geometric baseline; textFit is a new soft verdict.
+function geometricReport({ textFit, ...geometry }: LayoutReport) {
+  return geometry;
+}
+
 const fixed = () => ({ width: 20, height: 12 });
 /** Nodes a [10,10,50,30] and b [10,100,50,30]; arrow ab straight down x = 35. */
 function map(change: (m: typeof fixture) => void = () => {}): ResolvedMap {
@@ -152,7 +157,12 @@ const book = resolvedMaps();
 property.prop([fc.constantFrom(...book), fc.constantFrom(0.5, 2, 4)])(
   "scaling a drawing with its text leaves the report unchanged",
   ({ map: m }, k) => {
-    expect(check(m, scaled(m, k), { textSize: 10.5 * k })).toEqual(check(m, m));
+    // Node text uses fixed SSR insets and CSS font floors, unlike contacts.
+    const { textFit: scaledText, ...scaledGeometry } = check(m, scaled(m, k), {
+      textSize: 10.5 * k,
+    });
+    const { textFit: baseText, ...baseGeometry } = check(m, m);
+    expect(scaledGeometry).toEqual(baseGeometry);
   },
 );
 
@@ -181,7 +191,9 @@ const example = (name: string) =>
 describe("recorded baseline", () => {
   it("matches the hand-drawn book maps", () => {
     for (const { id, map: m } of book)
-      expect({ [id]: check(m, m) }).toEqual(recorded(`book/${id}.json`));
+      expect({ [id]: geometricReport(check(m, m)) }).toEqual(
+        recorded(`book/${id}.json`),
+      );
   });
   it("matches the examples laid out by each engine", async () => {
     const reports: Record<string, LayoutReport> = {};
@@ -194,7 +206,14 @@ describe("recorded baseline", () => {
           example(name),
           await layout(example(name), engine),
         );
-    expect(reports).toEqual(recorded("examples.json"));
+    expect(
+      Object.fromEntries(
+        Object.entries(reports).map(([id, report]) => [
+          id,
+          geometricReport(report),
+        ]),
+      ),
+    ).toEqual(recorded("examples.json"));
   });
   it("keeps automatic examples clear with and without scenario intent", async () => {
     for (const name of ["coffee", "door", "gcd"])

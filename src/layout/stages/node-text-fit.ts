@@ -12,7 +12,7 @@ export interface NodeTextVariant {
 
 /** Supplied by a font-table or browser adapter, never by a layout engine. */
 export interface NodeTextMeasurement {
-  box: Rect;
+  box: [number, number, number, number];
   fontSize: number;
   measurement: "measured" | "estimated";
   /** Boundary displacement allowance in map units. */

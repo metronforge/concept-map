@@ -1,5 +1,11 @@
 import { test, expect } from "@playwright/test";
-import { resolvedFixture } from "../unit/fixtures/map";
+import { readFileSync } from "node:fs";
+import { ResolvedMapSchema } from "../../src/schema";
+
+const resolvedFixture = () =>
+  ResolvedMapSchema.parse(
+    JSON.parse(readFileSync("test/fixtures/map.json", "utf8")),
+  );
 
 // Real fonts, painted circle bounds and reduced-motion playback need a browser.
 for (const count of [2, 3])

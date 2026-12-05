@@ -1,8 +1,15 @@
-import type { MapPlayer } from "./player.js";
+import type { Action, PlayerState } from "../model/state.js";
+
+/** The part of the player a badge needs (structural, to avoid an import cycle). */
+interface BadgeHost {
+  readonly state: PlayerState;
+  readonly root: HTMLElement;
+  dispatch(action: Action): void;
+}
 
 /** Activate a mounted SVG step badge without scrolling on Space. */
 export function activateBadge(
-  player: MapPlayer,
+  player: BadgeHost,
   event: KeyboardEvent,
 ): boolean {
   const badge =

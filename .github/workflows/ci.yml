@@ -29,6 +29,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run verify
+      - name: Slow unit tests
+        run: npm run test:slow
       - name: Check original-size ELK sketches
         run: node scripts/sketches/score.mjs "$RUNNER_TEMP/elk-sketches" elk
       - name: Check narrow ELK and dagre sketches

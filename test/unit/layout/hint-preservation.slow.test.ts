@@ -10,8 +10,9 @@ import type { UnsupportedHint } from "../../../src/layout/types.js";
 type Hint = NonNullable<SourceMap["layout"]>["hints"][number];
 type Direction = "down" | "right";
 
-// Missing partitions in .cache/test-strength/interactions/coverage.json;
-// compatible witnesses in controlled-interactions/replay/summary.json.
+// Missing preservation partitions in interactions/coverage.json. The first
+// seven pairs have compatible witnesses in controlled-interactions/replay/summary.json.
+// Pin pairs extend the sparse strength/engine/direction cells in that table.
 const pairs = [
   ["sameRank", "side"],
   ["free", "align"],
@@ -20,6 +21,13 @@ const pairs = [
   ["side", "align"],
   ["side", "between"],
   ["side", "equalSpacing"],
+  ["pin", "sameRank"],
+  ["pin", "free"],
+  ["pin", "side"],
+  ["pin", "relation"],
+  ["pin", "align"],
+  ["pin", "between"],
+  ["pin", "equalSpacing"],
 ] as const;
 
 function hint(
@@ -29,6 +37,17 @@ function hint(
 ): Hint {
   const axis = direction === "down" ? "y" : "x";
   switch (kind) {
+    case "pin":
+      // One anchor leaves the relative constraints feasible by translation.
+      return { kind, node: "a", at: [500, 500], strength };
+    case "relation":
+      return {
+        kind,
+        node: "c",
+        of: "a",
+        side: direction === "down" ? "below" : "right",
+        strength,
+      };
     case "sameRank":
       return { kind, nodes: ["b", "c"], strength };
     case "free":
@@ -102,6 +121,12 @@ async function outcomes(map: SourceMap, engine: typeof dagreEngine) {
     onUnsupportedHints: (hints) => diagnostics.push(...hints),
   });
   const report = check(map, drawing);
+  for (const h of map.layout!.hints) {
+    if (h.kind !== "pin" || h.strength !== "required") continue;
+    const [x, y, width, height] = drawing.nodes[h.node].box;
+    // Independent coordinate oracle: do not trust the checker's pin verdict.
+    expect([x + width / 2, y + height / 2]).toEqual([500, 500]);
+  }
   return map.layout!.hints.map((_, index) => {
     const path = `layout.hints[${index}]`;
     const verdict = report.constraints.find((c) => c.path === path);
@@ -131,6 +156,10 @@ for (const pair of pairs)
             hints.some((h) => h.kind === "side" && h.strength === "required")
           )
             continue;
+          // FORMAT's composition exception: with preferred pins, free hints
+          // go to the engine; neither engine supports rank exclusion there.
+          if (pair[0] === "pin" && first === "preferred" && pair[1] === "free")
+            continue;
           // Catches a composition pass that loses an accepted hint or changes
           // its diagnostic. Compare each hint in both insertion orders.
           test(`${pair.join("+")}/${engine.name}/${direction}/${first}+${second}: compatible hints preserve verdicts and reasons`, async () => {
@@ -138,7 +167,11 @@ for (const pair of pairs)
               fc.asyncProperty(
                 fc.stringMatching(/^[A-Z]{1,8}$/),
                 async (label) => {
-                  const base = source(direction, pair[0] === "sameRank", label);
+                  const base = source(
+                    direction,
+                    hints.some((h) => h.kind === "sameRank"),
+                    label,
+                  );
                   const run = (hs: Hint[]) =>
                     outcomes({ ...base, layout: { hints: hs } }, engine);
                   const [a] = await run([hints[0]]);
@@ -151,7 +184,11 @@ for (const pair of pairs)
                       expect(typeof result.holds).toBe("boolean");
                     else
                       expect(result.holds).toBe(
-                        pair[index] === "free" ? null : true,
+                        pair[index] === "free" ||
+                          (pair[index] === "pin" &&
+                            hints[index].strength === "preferred")
+                          ? null
+                          : true,
                       );
                   }
                   expect(a.reasons).toEqual(

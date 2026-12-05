@@ -43,6 +43,33 @@ per-file counts, including timeouts and errors. A failed run exits nonzero
 without printing a summary; existing reports may then be from an older run.
 Delete `incremental.json` to force a fresh run.
 
+## Contributions from outside the project
+
+Pull requests from anyone are welcome. Open an issue first for anything larger
+than a small fix, so the approach can be agreed before you write code.
+
+**Licence.** The project is released under the MIT License (see
+[LICENSE](LICENSE)). By opening a pull request you confirm that you have the
+right to submit the change and that it is licensed under the same terms.
+
+**How external pull requests are reviewed.**
+
+- GitHub runs CI for a first-time contributor only after a maintainer approves
+  the run. The maintainer reads the whole diff before approving.
+- CI for pull requests from forks has a read-only token and no repository
+  secrets; publishing to npm happens only from `main`.
+- Changes to the supply chain need an explicit maintainer review and, from a
+  first-time contributor, an agreed issue beforehand: `.github/`,
+  `package.json`, `package-lock.json`, `scripts/`, `.githooks/`, build and
+  test configuration (`tsconfig*.json`, `vite*`, `vitest*`, `playwright*`,
+  `stryker*`, `.size-limit.js`) and release configuration
+  (`release-please-*`). A pull request that touches them without that is
+  closed with an explanation.
+- Changes written with coding agents are welcome on the same terms. Say so in
+  the description, and describe what you ran and what you checked yourself.
+- The rules for titles, commits, the description and the changelog block in
+  [AGENTS.md](AGENTS.md) apply to every pull request.
+
 ## Provenance of the code
 
 The player was extracted with its history from the book _The Illustrated

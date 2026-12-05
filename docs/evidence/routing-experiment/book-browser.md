@@ -94,6 +94,13 @@ Measurements serve an in-memory bundle through Playwright, without a demo
 server. Drawing defects are recorded data, while missing fonts, changed
 geometry, missing state coverage or browser errors fail the command.
 
+> **Moved out of the repository (5 December 2026).** The per-run folders under
+> `browser/<browser>/` (4,132 files) were removed from `main` to keep the
+> repository small; they are kept, with checksums, in the author's research
+> archive and in the git history before that date. The totals in
+> `browser/summary.json`, `browser/book-summary.json` and
+> `browser/same-rank-summary.json` remain here.
+
 `browser/<browser>/<candidate>/book/hand/<map>/<width>/` contains:
 
 - `summary.json`: input and refined-map hashes, browser version, state count,

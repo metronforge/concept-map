@@ -17,6 +17,7 @@ type Direction = "down" | "right";
 // satisfies order, cross-axis alignment, midpoint and equal spacing together.
 // Free/side/relation pairs use that chain too: freeing ab leaves c after a
 // feasible, with ab leaving a on the forward side.
+// Same-rank b/c in the fork is compatible with freeing ab or placing c after a.
 const pairs = [
   ["sameRank", "side"],
   ["free", "align"],
@@ -41,6 +42,8 @@ const pairs = [
   ["free", "side"],
   ["free", "relation"],
   ["side", "relation"],
+  ["sameRank", "free"],
+  ["sameRank", "relation"],
 ] as const;
 
 function hint(

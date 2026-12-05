@@ -51,28 +51,28 @@ export function sizeLabels(
       "--cmap-label-min",
       `${labelMinimum(viewport(map.viewBox)[2], width)}px`,
     );
-  svg.querySelectorAll<SVGTextElement>(".node .tag").forEach((tag) => {
-    tag.removeAttribute("textLength");
-    const node =
-      map.nodes[(tag.parentElement as unknown as SVGGElement).dataset.node!];
-    if (!node) return;
-    if (tag.getComputedTextLength() > node.box[2] - 16) {
-      tag.setAttribute("textLength", String(node.box[2] - 16));
-      tag.setAttribute("lengthAdjust", "spacing");
-    }
-    const label =
-      tag.parentElement!.querySelector<SVGTextElement>("text:not(.tag)")!;
-    label.setAttribute("y", String(node.box[1] + 17));
-    tag.setAttribute("y", String(node.box[1] + 32));
-    const fitted = fitNodeLabels(
-      node.box,
-      geo.textBox(label),
-      geo.textBox(tag),
-    );
-    label.setAttribute("y", String(fitted.main));
-    tag.setAttribute("y", String(fitted.tag));
+  svg.querySelectorAll<SVGGElement>(".node").forEach((group) => {
+    const node = map.nodes[group.dataset.node!];
+    if (node) fitNodeText(group, node.box, geo);
   });
   fitEdgeLabels(root, map, svg, rewrap);
+}
+
+/** Fit one node exactly as the player does, including tag spacing. */
+export function fitNodeText(group: SVGGElement, box: number[], geo: Geometry) {
+  const tag = group.querySelector<SVGTextElement>(".tag");
+  if (!tag) return;
+  tag.removeAttribute("textLength");
+  if (tag.getComputedTextLength() > box[2] - 16) {
+    tag.setAttribute("textLength", String(box[2] - 16));
+    tag.setAttribute("lengthAdjust", "spacing");
+  }
+  const label = group.querySelector<SVGTextElement>("text:not(.tag)")!;
+  label.setAttribute("y", String(box[1] + 17));
+  tag.setAttribute("y", String(box[1] + 32));
+  const fitted = fitNodeLabels(box, geo.textBox(label), geo.textBox(tag));
+  label.setAttribute("y", String(fitted.main));
+  tag.setAttribute("y", String(fitted.tag));
 }
 
 function fitEdgeLabels(

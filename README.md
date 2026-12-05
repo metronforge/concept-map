@@ -202,6 +202,10 @@ and overflow on each side in that text's em. Default measurements are marked
 fitting. They cannot establish readability with host fonts or at narrow widths.
 Pass `measureNodeText` for independently positioned bounds marked `measured`
 when obtained with real browser fonts after `document.fonts.ready`.
+`await createNodeTextMeasurer(player.root, player.map)` from
+`@metronforge/concept-map/layout/browser` supplies that callback, waits for fonts,
+and measures every requested variant with the player's current styles and fitting.
+Use it immediately; recreate it after font, width, style or map changes.
 Check again with the actual fonts in the browser before accepting a drawing.
 
 ## More examples

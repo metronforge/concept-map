@@ -1,3 +1,4 @@
+import { viewport } from "../schema/viewport.js";
 import type { ResolvedMap, SourceMap } from "../schema.js";
 import type { Measurer } from "./ports.js";
 import type { LayoutGraph, LayoutResult } from "./types.js";
@@ -28,7 +29,9 @@ export function resolveJointSketch(
   // Enlarged labels or frame headings can widen the viewport itself. Correct
   // that estimate once, without moving boxes, routing again or iterating to fit.
   const final =
-    reserved.viewBox[0] > resolved.viewBox[0] ? reserve(reserved) : reserved;
+    viewport(reserved.viewBox)[2] > viewport(resolved.viewBox)[2]
+      ? reserve(reserved)
+      : reserved;
   return refine(final, atWidth(measurer, final, widthEm));
 }
 

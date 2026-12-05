@@ -1,3 +1,4 @@
+import { viewport } from "../../dist/schema/viewport.js";
 import { check } from "../../dist/layout/index.js";
 import { polylines } from "../../dist/layout/stages/paths.js";
 
@@ -31,8 +32,8 @@ export function geometryMetrics(source, map) {
     hard: quality.hard,
     reading: quality.reading.share,
     bends: bends(Object.values(map.edges).map((e) => e.path)),
-    area: map.viewBox[0] * map.viewBox[1],
-    width: map.viewBox[0],
-    height: map.viewBox[1],
+    area: viewport(map.viewBox)[2] * viewport(map.viewBox)[3],
+    width: viewport(map.viewBox)[2],
+    height: viewport(map.viewBox)[3],
   };
 }

@@ -1,3 +1,4 @@
+import { viewport } from "../../schema/viewport.js";
 import type { ResolvedMap } from "../../schema.js";
 import type { LayoutPoint, LayoutBox, LabelSize } from "../types.js";
 import { polylines } from "./paths.js";
@@ -55,7 +56,7 @@ function placeLabelPass(
       continue;
     const at = position(
       edge.label!.at,
-      map.viewBox,
+      viewport(map.viewBox),
       contacts ?? (() => 0),
       steps,
       size,
@@ -118,7 +119,7 @@ function obstacles(map: ResolvedMap) {
 
 function position(
   at: LayoutPoint,
-  viewBox: LayoutPoint,
+  viewBox: LayoutBox,
   contacts: (box: LayoutBox) => number,
   steps: LayoutPoint[],
   size: LabelSize,
@@ -129,15 +130,14 @@ function position(
   const box = labelBox(at, size, 0);
   let best = at;
   let cost = Infinity;
-  const limit = Math.hypot(...viewBox);
+  const limit = Math.hypot(viewBox[2], viewBox[3]);
   for (const point of labelCandidates(box, own, limit, obstacles)) {
     const baseline = candidateBaseline(point, box, at, size, viewBox);
     // Judge the geometry reconstructed from the baseline we will store.
     const candidate = labelBox(baseline, size, 0);
-    const [x, y] = candidate;
-    if (Math.hypot(x - box[0], y - box[1]) >= cost) continue;
-    if (x < 0 || y < 0 || x + box[2] > viewBox[0] || y + box[3] > viewBox[1])
+    if (Math.hypot(candidate[0] - box[0], candidate[1] - box[1]) >= cost)
       continue;
+    if (!insideViewport(candidate, viewBox)) continue;
     const paint = labelBox(baseline, size, size.padding ?? 0);
     const remaining = contacts(candidate);
     if (
@@ -160,11 +160,17 @@ function candidateBaseline(
   box: LayoutBox,
   at: LayoutPoint,
   size: LabelSize,
-  viewBox: LayoutPoint,
+  viewBox: LayoutBox,
 ): LayoutPoint {
   const padding = size.padding ?? 0;
-  const x = Math.max(padding, Math.min(viewBox[0] - box[2] - padding, cx));
-  const y = Math.max(padding, Math.min(viewBox[1] - box[3] - padding, cy));
+  const x = Math.max(
+    viewBox[0] + padding,
+    Math.min(viewBox[0] + viewBox[2] - box[2] - padding, cx),
+  );
+  const y = Math.max(
+    viewBox[1] + padding,
+    Math.min(viewBox[1] + viewBox[3] - box[3] - padding, cy),
+  );
   return [at[0] + x - box[0], at[1] + y - box[1]];
 }
 
@@ -172,4 +178,13 @@ function otherValues<T>(values: Record<string, T>, id: string): T[] {
   return Object.entries(values)
     .filter(([key]) => key !== id)
     .map(([, value]) => value);
+}
+
+function insideViewport(
+  [x, y, w, h]: LayoutBox,
+  [left, top, width, height]: LayoutBox,
+) {
+  return (
+    x >= left && y >= top && x + w <= left + width && y + h <= top + height
+  );
 }

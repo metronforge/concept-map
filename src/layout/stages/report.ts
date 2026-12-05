@@ -1,3 +1,4 @@
+import { viewport } from "../../schema/viewport.js";
 import type { ResolvedMap, SourceMap } from "../../schema.js";
 import { contactInputs } from "./contact-inputs.js";
 import { crossingPairs } from "./contacts.js";
@@ -27,8 +28,8 @@ export function check(
     crossings: crossingPairs(shapes),
     reading: reading(source, resolved, tolerance),
     text: {
-      width: Math.round((resolved.viewBox[0] / size) * 100) / 100,
-      height: Math.round((resolved.viewBox[1] / size) * 100) / 100,
+      width: Math.round((viewport(resolved.viewBox)[2] / size) * 100) / 100,
+      height: Math.round((viewport(resolved.viewBox)[3] / size) * 100) / 100,
     },
   };
 }

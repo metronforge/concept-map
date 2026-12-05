@@ -1,3 +1,4 @@
+import { viewport } from "../schema/viewport.js";
 import type { RecordSketchConflict } from "./relations/sketch-order.js";
 import { needsWidthPass } from "./width.js";
 import { sketchOrder, meritsSketchCheck } from "./sketch-agreement.js";
@@ -63,7 +64,7 @@ function chooseDetour(
   for (const candidate of routes) {
     const after = draw(candidate);
     // A wider first pass enlarges boxes when layout remeasures at a given width.
-    if (after.viewBox[0] > before.viewBox[0]) continue;
+    if (viewport(after.viewBox)[2] > viewport(before.viewBox)[2]) continue;
     const defects = checkHard(source, after, options).hard;
     if (
       defects < hard &&

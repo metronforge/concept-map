@@ -15,6 +15,7 @@ const scene = fc.record({
   numerator: fc.integer({ min: 10, max: 99 }),
   denominator: fc.integer({ min: 10, max: 99 }),
 });
+
 type Facts = typeof scene extends fc.Arbitrary<infer T> ? T : never;
 
 function fixture(f: Facts, axis: "x" | "y") {
@@ -168,5 +169,35 @@ test("untrusted certificate shapes are rejected beside independently valid proof
       }
     }),
     { numRuns: 30, seed: 22807 },
+  );
+});
+
+// Removing the reconstruction-refusal guard must not turn an off-grid pin
+// into an exception. Coordinated source edits bypass stale-source rejection.
+test("certificate reconstruction rejects half-tick pins only on its own axis", () => {
+  fc.assert(
+    fc.property(scene, (facts) => {
+      for (const axis of ["x", "y"] as const)
+        for (const movedAxis of ["x", "y"] as const)
+          for (const shift of [-1, -0.5, 0, 0.5, 1]) {
+            const { input, certificate } = fixture(facts, axis);
+            const pins = input.pins.map((pin) => ({
+              ...pin,
+              at: [
+                pin.at[0] + (movedAxis === "x" ? shift / 64 : 0),
+                pin.at[1] + (movedAxis === "y" ? shift / 64 : 0),
+              ] as const,
+            }));
+            // Both pins move equally, so their positive weighted residual
+            // p*delta/q is unchanged. Only checked-axis grid validity varies.
+            expect(
+              checkStatedCertificate({ ...input, pins }, [], {
+                ...certificate,
+                source: { ...certificate.source, pins },
+              }),
+            ).toBe(movedAxis !== axis || Number.isInteger(shift));
+          }
+    }),
+    { numRuns: 30, seed: 22808 },
   );
 });

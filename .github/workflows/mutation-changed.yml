@@ -1,0 +1,85 @@
+name: Changed critical file mutation report
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      files:
+        description: Comma-separated critical TypeScript file paths (no globs)
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  mutation-changed:
+    name: Mutation report for changed critical files
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - name: Select critical files
+        id: select
+        env:
+          EVENT: ${{ github.event_name }}
+          FILES: ${{ inputs.files }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BASE: ${{ github.event.before }}
+          PUSH_HEAD: ${{ github.sha }}
+        run: |
+          if [ "$EVENT" = workflow_dispatch ]; then
+            files=$(node scripts/mutation-changed.mjs files "$FILES")
+          elif [ "$EVENT" = pull_request ]; then
+            files=$(node scripts/mutation-changed.mjs diff "$BASE...$HEAD")
+          else
+            files=$(node scripts/mutation-changed.mjs diff "$PUSH_BASE...$PUSH_HEAD")
+          fi
+          echo "files=$files" >> "$GITHUB_OUTPUT"
+          if [ "$files" = '[]' ]; then
+            echo 'No changed critical files; mutation report skipped.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/cache/restore@v4
+        if: steps.select.outputs.files != '[]'
+        with:
+          path: .cache/mutation/incremental.json
+          key: mutation-critical-${{ runner.os }}-${{ hashFiles('package-lock.json', 'stryker.config.json', 'scripts/mutation-changed.config.mjs', 'vitest*.config.ts') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            mutation-critical-${{ runner.os }}-${{ hashFiles('package-lock.json', 'stryker.config.json', 'scripts/mutation-changed.config.mjs', 'vitest*.config.ts') }}-
+      - if: steps.select.outputs.files != '[]'
+        run: npm ci
+      - if: steps.select.outputs.files != '[]'
+        run: npm run build
+      - name: Run mutation report
+        id: mutation
+        if: steps.select.outputs.files != '[]'
+        env:
+          MUTATION_FILES: ${{ steps.select.outputs.files }}
+        run: npx --no-install stryker run scripts/mutation-changed.config.mjs
+      - name: Summarize counts
+        if: always()
+        run: |
+          if [ -f reports/mutation/mutation.json ]; then
+            node scripts/mutation-summary.mjs reports/mutation/mutation.json >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'No mutation JSON report (run skipped or failed); inspect selection and job logs.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/cache/save@v4
+        if: steps.mutation.outcome == 'success'
+        with:
+          path: .cache/mutation/incremental.json
+          key: mutation-critical-${{ runner.os }}-${{ hashFiles('package-lock.json', 'stryker.config.json', 'scripts/mutation-changed.config.mjs', 'vitest*.config.ts') }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: changed-critical-mutation-report
+          path: reports/mutation/
+          retention-days: 7
+          if-no-files-found: ignore

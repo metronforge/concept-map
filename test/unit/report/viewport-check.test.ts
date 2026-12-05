@@ -45,6 +45,7 @@ test("accepts exact boundaries and uses the explicit origin on every edge", () =
   const map = ResolvedMapSchema.parse(fixture);
   map.lanes = {};
   map.frames = {};
+  map.callouts = {};
   map.scenarios[0].repeatBadges = [];
   delete map.edges.ab.badge;
   map.viewBox = [-100, -200, 400, 500];
@@ -57,6 +58,38 @@ test("accepts exact boundaries and uses the explicit origin on every edge", () =
     map.nodes.a.box = box as [number, number, number, number];
     expect(check(map, map).viewport).toEqual([]);
   }
+});
+
+test.each([
+  [0, 90, true],
+  [90, 0, true],
+  [189, 90, true],
+  [90, 189, true],
+  [4, 90, false],
+  [90, 4, false],
+  [188, 90, false],
+  [90, 188, false],
+] as const)("checks callout circles at (%s, %s)", (x, y, clipped) => {
+  for (const [ox, oy] of [
+    [0, 0],
+    [-100, -200],
+  ]) {
+    const map = ResolvedMapSchema.parse(fixture);
+    map.viewBox = [ox, oy, 200, 200];
+    // The 1x1 node fits. Its callout has centre (x+4,y+4), radius 8.
+    map.nodes.a.box = [ox + x, oy + y, 1, 1];
+    expect(check(map, map).viewport.includes("callout:1")).toBe(clipped);
+    expect(checkHard(map, map).viewport.includes("callout:1")).toBe(clipped);
+  }
+});
+
+test("checks only the first node of a callout, as rendered", () => {
+  const map = ResolvedMapSchema.parse(fixture);
+  map.nodes.b.box = [0, 0, 1, 1];
+  map.callouts = { "1": ["a", "b"], "2": [] };
+  expect(check(map, map).viewport).toEqual([]);
+  map.callouts["1"].reverse();
+  expect(check(map, map).viewport).toEqual(["callout:1"]);
 });
 
 test("checks the full badge radius including node-only steps", () => {

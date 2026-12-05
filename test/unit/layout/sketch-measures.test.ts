@@ -105,8 +105,9 @@ it("counts raw clipping and contacts introduced only by refinement", () => {
   // The tall box already covers the arrow, which then runs inside its own
   // source box, and overlaps box b. The label is outside the viewport;
   // refinement brings the label inside but adds a label contact.
-  expect(facts.rawHard).toBe(4);
-  expect(facts.refinedHard).toBe(4);
+  // The callout at (10,4) also extends four units above the viewport in both.
+  expect(facts.rawHard).toBe(5);
+  expect(facts.refinedHard).toBe(5);
 });
 
 it("checks at the drawing's own width without trusting saved label sizes", () => {

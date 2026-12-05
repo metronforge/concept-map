@@ -22,6 +22,13 @@ export function viewportDefects(map: ResolvedMap, shapes: Drawn): string[] {
       r = shapes.radius;
     box(step.id, [sx - r, sy - r, 2 * r, 2 * r]);
   }
+  // Rendering anchors one fixed-radius circle to the first referenced node.
+  for (const [number, ids] of Object.entries(map.callouts)) {
+    const node = map.nodes[ids[0]];
+    if (!node) continue;
+    const [cx, cy] = node.box;
+    box(`callout:${number}`, [cx - 4, cy - 4, 16, 16]);
+  }
   for (const [id, frame] of Object.entries(map.frames))
     box(`frame:${id}`, frame.box);
   for (const [id, lane] of Object.entries(map.lanes))

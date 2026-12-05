@@ -62,12 +62,22 @@ can use these palettes without their own text contrast check. Today's fallback
 layer and accent retain their recorded hard separation defect. Generating CSS
 does not replace the defaults automatically.
 
+## Internal properties
+
+These properties are set by the library; hosts must not set them:
+
+- `--cmap-local-color` — the selected layer colour on a node, lane or concept group.
+- `--cmap-label-min` — the minimum label size calculated for the rendered SVG width.
+
 ## Existing host integration
 
 The old named properties (for example `--cmap-<old-layer>`) and internal aliases
 (for example `--client`), and concept references to `--pw-*`, are removed.
-Hosts can map existing colours to `--cmap-layer-<id>` themselves. `--c` and
-`--map-label-min` remain internal. DOM classes and functional layout are unchanged.
+Hosts can map existing colours to `--cmap-layer-<id>` themselves.
+Arrowheads use `--cmap-muted-fg`, matching arrow lines. Hosts that previously
+styled arrowheads through `--muted-fg` must use `--cmap-muted-fg` instead.
+The library no longer declares or reads `--muted-fg`.
+DOM classes and functional layout are unchanged.
 Book spacing remains the host's responsibility.
 
 The old frame colour input becomes `--cmap-frame`, and the successful code-line

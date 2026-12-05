@@ -26,7 +26,7 @@ export function renderSvg(
     marker = esc(
       options.markerId ?? `map-arrow-${map.id.replaceAll(".", "-")}`,
     );
-  let html = `<svg width="${naturalMapWidth(map.viewBox[0])}" viewBox="0 0 ${map.viewBox.join(" ")}" role="img" aria-label="${esc(map.title)}"><defs><marker id="${marker}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="var(--muted-fg)"></path></marker></defs><g data-map-layers>`;
+  let html = `<svg width="${naturalMapWidth(map.viewBox[0])}" viewBox="0 0 ${map.viewBox.join(" ")}" role="img" aria-label="${esc(map.title)}"><defs><marker id="${marker}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="var(--cmap-muted-fg)"></path></marker></defs><g data-map-layers>`;
   html += renderLayers(map, frame);
   html += `</g><g data-map-edges>`;
   for (const [id, e] of Object.entries(map.edges))
@@ -39,7 +39,7 @@ export function renderSvg(
     const numbers = Object.entries(map.callouts)
       .filter(([, ids]) => ids.includes(id))
       .map(([number]) => number);
-    html += `<g class="node${n.custom ? " custom" : ""}${n.fail ? " fail" : ""}${f.revealed ? "" : " ghost"}${f.current ? " cur" : ""}" style="--c:var(--cmap-layer-${esc(n.layer)},var(--cmap-layer))" data-node="${esc(id)}"${numbers.length ? ` data-callout="${esc(numbers.join(" "))}"` : ""}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5"></rect><text x="${text.main[0]}" y="${text.main[1]}" class="${n.mono ? "mono" : ""}">${esc(f.label)}</text>${n.tag ? `<text x="${text.tag[0]}" y="${text.tag[1]}" class="tag">${esc(n.tag)}</text>` : ""}</g>`;
+    html += `<g class="node${n.custom ? " custom" : ""}${n.fail ? " fail" : ""}${f.revealed ? "" : " ghost"}${f.current ? " cur" : ""}" style="--cmap-local-color:var(--cmap-layer-${esc(n.layer)},var(--cmap-layer))" data-node="${esc(id)}"${numbers.length ? ` data-callout="${esc(numbers.join(" "))}"` : ""}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5"></rect><text x="${text.main[0]}" y="${text.main[1]}" class="${n.mono ? "mono" : ""}">${esc(f.label)}</text>${n.tag ? `<text x="${text.tag[0]}" y="${text.tag[1]}" class="tag">${esc(n.tag)}</text>` : ""}</g>`;
   }
   html += `</g><g data-map-edge-labels${frame.panel.arrowLabels ? ' visibility="hidden" aria-hidden="true"' : ""}>`;
   for (const [id, e] of Object.entries(map.edges))
@@ -62,7 +62,7 @@ function renderLayers(map: ResolvedMap, frame: Frame): string {
       box: [x, y, w, h],
       text: [tx, ty],
     } = laneGeometry(l, map);
-    html += `<g class="lane${frame.lanes[id].revealed ? "" : " ghost"}" data-lane="${esc(id)}" style="--c:var(--cmap-layer-${esc(l.layer)},var(--cmap-layer))"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6"></rect><text x="${tx}" y="${ty}">${esc(l.label)}</text></g>`;
+    html += `<g class="lane${frame.lanes[id].revealed ? "" : " ghost"}" data-lane="${esc(id)}" style="--cmap-local-color:var(--cmap-layer-${esc(l.layer)},var(--cmap-layer))"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6"></rect><text x="${tx}" y="${ty}">${esc(l.label)}</text></g>`;
   }
   for (const [id, f] of Object.entries(map.frames)) {
     const [x, y, w, h] = f.box,

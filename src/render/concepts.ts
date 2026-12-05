@@ -5,7 +5,7 @@ export function renderConcepts(map: ResolvedMap): string {
   return `<div class="concepts">${map.concepts
     .map(
       (g) =>
-        `<section class="cgroup" style="--c:var(--cmap-layer-${esc(g.layer)},var(--cmap-layer))"><h3><span class="dot" aria-hidden="true"></span>${esc(g.label)}</h3><ul>${g.items
+        `<section class="cgroup" style="--cmap-local-color:var(--cmap-layer-${esc(g.layer)},var(--cmap-layer))"><h3><span class="dot" aria-hidden="true"></span>${esc(g.label)}</h3><ul>${g.items
           .map((c) => {
             const scenario = map.scenarios.find(
               (s) =>

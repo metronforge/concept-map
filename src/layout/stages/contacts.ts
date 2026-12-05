@@ -70,6 +70,11 @@ export function stepContacts(d: Drawn, judge: Judge): LayoutReport["steps"] {
     for (const other of d.steps.slice(i + 1))
       judge(out.steps, step.id, other.id, circleGap(step.at, r, other.at, r));
   });
+  d.nodeSteps.forEach((step, i) => {
+    for (const other of d.nodeSteps.slice(i + 1))
+      if (step.scenario === other.scenario)
+        judge(out.steps, step.id, other.id, circleGap(step.at, r, other.at, r));
+  });
   return out;
 }
 

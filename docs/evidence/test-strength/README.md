@@ -70,8 +70,10 @@ The [assertion audit](snapshots.md) now counts 220 unit-test files and samples
 eight assertion sites against the first 22 fresh survivors. The
 [composition assertion sample](snapshots-composition.md) adds ten sites against
 the next 51 undetected mutants; 36 replay comparisons demonstrate unchecked
-penetration gaps despite passing selected-field assertions. The checker and
-relation groups still await sampling. The [layout invariant inventory](invariants.md) now distinguishes 21 properties:
+penetration gaps despite passing selected-field assertions. The [checker and relation assertion sample](snapshots-checker-relations.md) adds
+eight sites, bringing the total to 26 across all four groups. Three reviewed
+survivors illustrate missing boundary inputs and nonempty lane-preservation
+oracles; no sampled assertion needs deletion. The [layout invariant inventory](invariants.md) now distinguishes 21 properties:
 ten drawing/input checks, six comparisons, three witness checks and two gaps.
 Player/model and colour promises are outside that inventory. The [mutation-cost comparison](mutation-cost.md) measures all three cheaper
 modes: changed files 23.23 s, incremental reuse 122.73 s and string exclusion

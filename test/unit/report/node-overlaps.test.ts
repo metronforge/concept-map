@@ -3,7 +3,7 @@ import fc from "fast-check";
 import { nodeOverlaps } from "../../../src/layout/stages/node-overlaps.js";
 import { check, describeDefects, layout } from "../../../src/layout/index";
 import { dagreEngine } from "../../../src/layout/dagre";
-import { SourceMapSchema } from "../../../src/schema";
+import { ResolvedMapSchema, SourceMapSchema } from "../../../src/schema";
 import type { ResolvedMap } from "../../../src/schema.js";
 
 type Box = [number, number, number, number];
@@ -75,6 +75,75 @@ const pinned = (at: [number, number][]) =>
       })),
     },
   });
+
+const coordinate = fc.integer({ min: -51200, max: 51200 }).map((n) => n / 256);
+const extent = fc.integer({ min: 256, max: 30720 }).map((n) => n / 256);
+const generatedBox = fc.tuple(coordinate, coordinate, extent, extent);
+
+// Independent interval predicate: test opposing endpoints, without the
+// checker's intersection rectangle or its tolerance constant. Extents >= 1.
+function sharesArea(p: Box, q: Box): boolean {
+  return [0, 1].every(
+    (axis) =>
+      p[axis] + p[axis + 2] > q[axis] + 1 / 128 &&
+      q[axis] + q[axis + 2] > p[axis] + 1 / 128,
+  );
+}
+
+function overlapReport(p: Box, q: Box) {
+  const source = pinned([]);
+  const resolved = ResolvedMapSchema.parse({
+    ...source,
+    viewBox: [1000, 1000],
+    nodes: {
+      a: { ...source.nodes.a, box: p },
+      b: { ...source.nodes.b, box: q },
+    },
+  });
+  return check(source, resolved);
+}
+
+test("check agrees with independent endpoint inequalities on generated boxes", () => {
+  fc.assert(
+    fc.property(generatedBox, generatedBox, (p, q) => {
+      const report = overlapReport(p, q);
+      const expected = sharesArea(p, q) ? [["a", "b"]] : [];
+      expect(report.overlaps.map((overlap) => overlap.pair)).toEqual(expected);
+      expect(report.hard).toBe(expected.length);
+    }),
+    { seed: 227, numRuns: 200 },
+  );
+});
+
+test("each overlap axis independently excludes equality and smaller depths", () => {
+  fc.assert(
+    fc.property(generatedBox, ([x, y, width, height]) => {
+      // MC/DC for width > tolerance && height > tolerance:
+      // (3,3) vs (2,3) ticks, and (3,3) vs (3,2) ticks.
+      // All nine partitions run for every generated origin and size.
+      for (const dx of [1, 2, 3])
+        for (const dy of [1, 2, 3]) {
+          const p: Box = [x, y, width, height];
+          const q: Box = [
+            x + width - dx / 256,
+            y + height - dy / 256,
+            width,
+            height,
+          ];
+          const report = overlapReport(p, q);
+          const expected = dx === 3 && dy === 3;
+          expect(sharesArea(p, q)).toBe(expected);
+          expect(report.overlaps).toEqual(
+            expected
+              ? [{ pair: ["a", "b"], box: [q[0], q[1], 3 / 256, 3 / 256] }]
+              : [],
+          );
+          expect(report.hard).toBe(Number(expected));
+        }
+    }),
+    { seed: 228, numRuns: 100 },
+  );
+});
 
 test("overlapping required pins are kept and reported as a visual defect", async () => {
   const map = pinned([

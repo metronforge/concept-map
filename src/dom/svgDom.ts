@@ -66,6 +66,7 @@ export class SvgDom {
       this.labels[id].classList.toggle("ghost", !l.revealed);
     this.svg.querySelector("[data-map-badges]")!.innerHTML = renderBadges(
       frame.badges,
+      true,
     );
   }
   clearFlow() {

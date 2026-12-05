@@ -155,3 +155,9 @@ Each badge has radius 8; adjacent centres are 20 SVG units apart. Badges keep
 their size and remain visible even when the row runs beyond the node's other
 corner. Step mode reveals the row progressively; whole-map mode shows all
 visits. Motion preferences do not change these positions.
+
+When mounted, each step badge exposes its zero-based step index as `data-go`, with
+`role="button"` and `tabindex="0"`. Clicking the circle or number, or pressing
+Enter or Space while focused, selects that step in step mode, including when
+starting from whole-map mode. Edge and repeated-edge badges use the same
+interaction as node visit badges.

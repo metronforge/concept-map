@@ -12,6 +12,7 @@ import { SvgDom } from "./svgDom.js";
 import { PanelDom } from "./panelDom.js";
 import { geometry, sizeLabels, type Geometry } from "./geometry.js";
 import { play, WebAnimator, type Animator, type Playback } from "./animator.js";
+import { activateBadge } from "./badges.js";
 import { bindings } from "./bindings.js";
 import { refineDrawing } from "./refine.js";
 import { NarrowLayout } from "./narrowLayout.js";
@@ -199,6 +200,7 @@ export class MapPlayer {
     }
   };
   private readonly key = (event: KeyboardEvent) => {
+    if (activateBadge(this, event)) return;
     if (
       this.current.mode !== "step" ||
       (event.target instanceof Element &&

@@ -77,7 +77,6 @@ for (const count of [2, 3])
                   .getAnimations({ subtree: true }).length,
               });
             }
-            player.destroy();
             return observations;
           },
           { map, mode },
@@ -106,5 +105,36 @@ for (const count of [2, 3])
             expect(observation.animations).toBe(0);
             expect(observation.visited).toBe(mode === "all");
           }
+        }
+        // Keep the mounted player alive to exercise real pointer and keyboard
+        // events through SVG text and circle descendants, not dispatch calls.
+        for (let step = count - 1; step >= 0; step--) {
+          const badge = page.locator(`.badge[data-go="${step}"]`);
+          if (step % 2) await badge.locator("text").click();
+          else
+            await badge.locator("circle").click({ position: { x: 3, y: 8 } });
+          await expect(page.locator(`[data-seg="${step}"]`)).toHaveAttribute(
+            "aria-current",
+            "step",
+          );
+          await expect(page.locator('[data-mode="step"]')).toHaveAttribute(
+            "aria-pressed",
+            "true",
+          );
+        }
+        for (const key of ["Enter", "Space"]) {
+          await page.locator('[data-mode="all"]').click();
+          const badge = page.locator('.badge[data-go="1"]');
+          await badge.focus();
+          await badge.press(key);
+          await expect(page.locator('[data-seg="1"]')).toBeFocused();
+          await expect(page.locator('[data-seg="1"]')).toHaveAttribute(
+            "aria-current",
+            "step",
+          );
+          await expect(page.locator('[data-mode="step"]')).toHaveAttribute(
+            "aria-pressed",
+            "true",
+          );
         }
       });

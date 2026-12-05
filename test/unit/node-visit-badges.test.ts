@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { test as property, fc } from "@fast-check/vitest";
 import { reducedFlow } from "../../src/model/flow";
 import { derive } from "../../src/model/frame";
-import { renderSvg } from "../../src/render/svg";
+import { renderSvg, renderBadges } from "../../src/render/svg";
 import { nodeSteps } from "../../src/layout/stages/drawn";
 import { resolvedFixture } from "./fixtures/map";
 
@@ -39,8 +39,12 @@ for (const count of [2, 3])
         ),
       );
       const svg = renderSvg(map, { frame });
-      for (const badge of frame.badges)
+      for (const badge of frame.badges) {
         expect(svg).toContain(`<circle cx="${badge.x}" cy="${badge.y}" r="8">`);
+        expect(renderBadges(frame.badges, true)).toContain(
+          `<g class="badge${badge.current ? " cur" : ""}" data-go="${badge.n - 1}" role="button" tabindex="0"><circle cx="${badge.x}" cy="${badge.y}"`,
+        );
+      }
       expect(nodeSteps(map, 10.5).map((b) => b.at)).toEqual(
         frame.badges.map((b) => [b.x, b.y]),
       );

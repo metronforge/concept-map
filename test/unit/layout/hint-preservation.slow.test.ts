@@ -18,6 +18,8 @@ type Direction = "down" | "right";
 // Free/side/relation pairs use that chain too: freeing ab leaves c after a
 // feasible, with ab leaving a on the forward side.
 // Same-rank b/c in the fork is compatible with freeing ab or placing c after a.
+// For sameRank+align, align those siblings on the reading axis instead of
+// aligning the whole chain across it, which would put b and c on top of each other.
 const pairs = [
   ["sameRank", "side"],
   ["free", "align"],
@@ -44,6 +46,7 @@ const pairs = [
   ["side", "relation"],
   ["sameRank", "free"],
   ["sameRank", "relation"],
+  ["sameRank", "align"],
 ] as const;
 
 function hint(
@@ -162,9 +165,17 @@ for (const pair of pairs)
     for (const direction of ["down", "right"] as const)
       for (const first of ["preferred", "required"] as const)
         for (const second of ["preferred", "required"] as const) {
-          const hints = [
+          const hints: Hint[] = [
             hint(pair[0], first, direction),
-            hint(pair[1], second, direction),
+            pair[0] === "sameRank" && pair[1] === "align"
+              ? {
+                  kind: "align",
+                  nodes: ["b", "c"],
+                  same: direction === "down" ? "y" : "x",
+                  anchor: "centre",
+                  strength: second,
+                }
+              : hint(pair[1], second, direction),
           ];
           // Required side hints are unsupported by dagre, even in isolation.
           if (

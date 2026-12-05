@@ -101,6 +101,13 @@ output directory; `--check` compares without writing. Browser launch, runtime,
 coverage, font-load and geometry failures fail the command. Measured drawing
 defects are data, not suppressed assertions or claims of acceptance.
 
+> **Moved out of the repository (5 December 2026).** The per-run folders under
+> `browser/<browser>/` (4,132 files) were removed from `main` to keep the
+> repository small; they are kept, with checksums, in the author's research
+> archive and in the git history before that date. The totals in
+> `browser/summary.json`, `browser/book-summary.json` and
+> `browser/same-rank-summary.json` remain here.
+
 `browser/<browser>/<candidate>/examples/<engine>/<example>/<width>/` contains:
 
 - `states.json`: input and refined-map hashes, browser version, every visited

@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import fc from "fast-check";
 import { check } from "../../../src/layout/index";
 import { ResolvedMapSchema } from "../../../src/schema";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 const geometry = fc.record({
   x: fc.integer({ min: -256, max: 256 }),

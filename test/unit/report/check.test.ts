@@ -12,7 +12,7 @@ import {
 import { dagreEngine } from "../../../src/layout/dagre";
 import { elkEngine } from "../../../src/layout/elk";
 import { measureLabel } from "../../../src/layout/measure";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 import { resolvedMaps } from "../fixtures/maps";
 
 const fixed = () => ({ width: 20, height: 12 });

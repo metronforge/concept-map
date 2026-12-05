@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { createHash } from "node:crypto";
-import golden from "../fixtures/render-golden.json";
+import golden from "../fixtures/render-golden.json" with { type: "json" };
 import { resolvedMaps } from "./fixtures/maps";
 import {
   derive,

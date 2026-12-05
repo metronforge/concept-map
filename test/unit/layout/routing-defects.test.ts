@@ -3,7 +3,7 @@ import { ResolvedMapSchema } from "../../../src/schema.js";
 import type { ResolvedMap } from "../../../src/schema.js";
 import { newRoutingDefects } from "../../../src/layout/routing-defects.js";
 import { check } from "../../../src/layout/stages/report.js";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 const options = { measureLabel: () => ({ width: 20, height: 12 }) };
 function clean() {

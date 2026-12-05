@@ -9,7 +9,7 @@ import {
 import { dagreEngine } from "../../../src/layout/dagre";
 import { ResolvedMapSchema } from "../../../src/schema";
 import { labelCost } from "../../../src/layout/stages/label-candidates";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 test.each(["coffee", "door"])(
   "%s labels clear lines without changing routes or fixed geometry",

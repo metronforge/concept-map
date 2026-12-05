@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { check } from "../../../src/layout/index";
 import { ResolvedMapSchema } from "../../../src/schema";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 function report(gap: number, uncertainty?: number, scale = 1) {
   const map = ResolvedMapSchema.parse(fixture);

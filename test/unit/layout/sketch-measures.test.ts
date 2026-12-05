@@ -3,7 +3,7 @@ import { ResolvedMapSchema } from "../../../src/schema.js";
 import { stripGeometry } from "../../../scripts/comparison/maps.mjs";
 import { fontTableMeasurer as measurer } from "../../../src/layout/measure.js";
 import { measureSketch } from "../../../src/layout/sketch-measures.js";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 function clean() {
   const map = ResolvedMapSchema.parse(fixture);

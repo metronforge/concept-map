@@ -1,5 +1,5 @@
 import { SourceMapSchema } from "../../../src/schema";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 export function sourceFixture() {
   const { viewBox: _viewBox, ...map } = structuredClone(fixture);

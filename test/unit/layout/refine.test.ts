@@ -14,7 +14,7 @@ import {
 } from "../../../src/layout/index";
 import { dagreEngine } from "../../../src/layout/dagre";
 import { resolvedMaps } from "../fixtures/maps";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 const wide = { name: "wide", measure: () => ({ width: 40, height: 24 }) };
 const fixed = { name: "fixed", measure: () => ({ width: 20, height: 12 }) };

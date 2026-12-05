@@ -3,7 +3,7 @@ import { ResolvedMapSchema } from "../../../src/schema.js";
 import { check } from "../../../src/layout/stages/report.js";
 import { checkHard } from "../../../src/layout/stages/hard-check.js";
 import { describeDefects } from "../../../src/layout/stages/report.js";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 // a = [10, 10, 50, 30], b = [10, 100, 50, 30]; ab goes down from a to b.
 function drawn(path: string, to: "a" | "b" = "b") {

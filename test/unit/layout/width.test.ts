@@ -9,7 +9,7 @@ import { dagreEngine } from "../../../src/layout/dagre";
 import { elkEngine } from "../../../src/layout/elk";
 import { ResolvedMapSchema } from "../../../src/schema";
 import { sourceFixture } from "./fixture";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 for (const [name, engine] of [
   ["dagre", dagreEngine],

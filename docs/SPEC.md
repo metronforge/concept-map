@@ -243,8 +243,13 @@ function reduce(map: ResolvedMap, s: PlayerState, a: Action): PlayerState;
 function derive(map: ResolvedMap, s: PlayerState): Frame;
 ```
 
-The initial state is `{ scenario: 0, step: 0, mode: "step" }`. Out-of-range
-`go` and `scenario` values are clamped, as `go(d)` clamps today.
+The initial state is `{ scenario: 0, step: 0, mode: "step" }`. All indices in
+`go`, `scenario` and `concept` must be finite integers. Out-of-range integers
+are clamped to the available scenarios or steps. Fractions, `NaN`, infinities
+and non-numbers throw `RangeError` naming the action and field. Unknown action
+types or modes throw `TypeError`. Validation happens in `reduce`, shared by
+`MapPlayer.dispatch`, before changing state or updating the DOM. After a
+rejected action, callers can dispatch a valid action to continue.
 
 `Frame` holds everything the DOM shows for one state:
 

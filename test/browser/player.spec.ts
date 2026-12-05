@@ -216,3 +216,78 @@ test("@player mapchange listeners can destroy or supersede dispatch without star
     state: { scenario: 1, step: 0, mode: "all" },
   });
 });
+
+test("@player invalid navigation preserves DOM and state and allows recovery", async ({
+  page,
+}) => {
+  await page.goto("/2-actions/2-1-two-loops/");
+  const result = await page.evaluate(async () => {
+    const { MapPlayer } = await import(
+      new URL("/assets/player.js", location.href).href
+    );
+    const original = document.querySelector<HTMLElement>(
+      '[data-figure="map"]',
+    )!;
+    const root = original.cloneNode(true) as HTMLElement;
+    original.after(root);
+    const map = JSON.parse(root.querySelector("[data-map-data]")!.textContent!);
+    const player = new MapPlayer(root, map, { reducedMotion: true });
+    player.dispatch({ type: "next" });
+    const before = root.innerHTML;
+    const state = JSON.stringify(player.state);
+    let changes = 0;
+    root.addEventListener("mapchange", () => changes++);
+    const rejected = [];
+    for (const action of [
+      { type: "go", step: NaN },
+      { type: "go", step: Infinity },
+      { type: "go", step: 0.5 },
+      { type: "scenario", index: 0.5 },
+      { type: "concept", scenario: 0, step: 0.5 },
+      { type: "concept", scenario: NaN, step: 0 },
+      { type: "mode", mode: "unknown" },
+      { type: "unknown" },
+    ]) {
+      let error = "";
+      try {
+        player.dispatch(action);
+      } catch (cause) {
+        error = (cause as Error).name;
+      }
+      rejected.push({
+        error,
+        sameDOM: root.innerHTML === before,
+        sameState: JSON.stringify(player.state) === state,
+        changes,
+      });
+    }
+    player.dispatch({ type: "back" });
+    const recovered = {
+      state: player.state,
+      changedDOM: root.innerHTML !== before,
+      changes,
+    };
+    player.destroy();
+    root.remove();
+    return { rejected, recovered };
+  });
+  expect(result.rejected).toEqual([
+    ...Array.from({ length: 6 }, () => ({
+      error: "RangeError",
+      sameDOM: true,
+      sameState: true,
+      changes: 0,
+    })),
+    ...Array.from({ length: 2 }, () => ({
+      error: "TypeError",
+      sameDOM: true,
+      sameState: true,
+      changes: 0,
+    })),
+  ]);
+  expect(result.recovered).toEqual({
+    state: { scenario: 0, step: 0, mode: "step" },
+    changedDOM: true,
+    changes: 1,
+  });
+});

@@ -17,13 +17,11 @@ property.prop([fc.constantFrom(...maps), fc.integer()])(
     expect(state.step).toBeLessThan(map.scenarios[0].steps.length);
   },
 );
-test("I1 counterexample: a number action can produce NaN or a fractional index", () => {
+test("I1 rejects NaN and fractional indices before deriving a frame", () => {
   for (const step of [NaN, 0.5])
-    expect(
-      Number.isInteger(
-        reduce(resolvedFixture(), initialState, { type: "go", step }).step,
-      ),
-    ).toBe(false);
+    expect(() =>
+      reduce(resolvedFixture(), initialState, { type: "go", step }),
+    ).toThrow(RangeError);
 });
 property.prop([fc.constantFrom(...maps)])(
   "I3 derive is deterministic on adapter-validated maps",

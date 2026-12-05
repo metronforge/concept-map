@@ -73,8 +73,12 @@ the next 51 undetected mutants; 36 replay comparisons demonstrate unchecked
 penetration gaps despite passing selected-field assertions. The checker and
 relation groups still await sampling. The [layout invariant inventory](invariants.md) now distinguishes 21 properties:
 ten drawing/input checks, six comparisons, three witness checks and two gaps.
-Player/model and colour promises are outside that inventory. The mutation-cost comparison and controlled
-interaction experiment remain unfinished. The first
+Player/model and colour promises are outside that inventory. The [mutation-cost comparison](mutation-cost.md) measures all three cheaper
+modes: changed files 23.23 s, incremental reuse 122.73 s and string exclusion
+835.19 s, against a 1049.43 s full group run. String exclusion hides four
+validation gaps as well as six unread messages; all 31 additionally enabled
+call deletions are killed. The controlled interaction experiment remains
+unfinished. The first
 [MC/DC decision audit](mcdc.md) records both URL-policy condition pairs in
 existing tests. The [mixed-hint dispatch audit](mcdc-composed.md) records
 four of five logical-flag independence obligations; the free-hint pair is

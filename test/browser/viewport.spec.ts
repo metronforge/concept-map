@@ -8,7 +8,7 @@ import { renderFigure } from "../../src/render/figure";
 import { layout } from "../../src/layout/index";
 import { dagreEngine } from "../../src/layout/dagre";
 import { elkEngine } from "../../src/layout/elk";
-import fixture from "../fixtures/map.json";
+import fixture from "../fixtures/map.json" with { type: "json" };
 
 // Catch a lost origin in SSR, applyGeometry, fitting or narrow refinement.
 // Compare real rendered boxes with the SVG viewport, independently of check().

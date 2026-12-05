@@ -110,8 +110,23 @@ fontSize, measurement, uncertainty }` in map units. Use `measured` only for real
 font measurements, after `document.fonts.ready`, in the variant's fitted position.
 The callback owns font access and fitting; `measureLabel` continues to control
 arrow-label contacts, independently of node text. The checker does not read
-saved text measurements or trust a layout engine's fit claim. A browser adapter
-and automatic player reporting are not provided yet.
+saved text measurements or trust a layout engine's fit claim. Automatic player reporting is not provided; request a report explicitly:
+
+```ts
+import { check } from "@metronforge/concept-map/layout";
+import { createNodeTextMeasurer } from "@metronforge/concept-map/layout/browser";
+
+const measureNodeText = await createNodeTextMeasurer(player.root, player.map);
+const report = check(player.map, player.map, { measureNodeText });
+```
+
+The adapter waits for `document.fonts.ready`, then measures each variant in an
+invisible SVG node clone with the player's styles and tag fitting. It removes
+each clone even if measurement fails, without navigating the player. Bounds and
+font sizes use SVG map units, so narrow drawings retain the same em convention.
+The allowance is 1/64 em; it is not a guarantee of font accuracy. The player must
+be connected and visible. Run the check immediately after awaiting the adapter;
+request it again after changing fonts, width, styles or the map.
 
 ### Refinement after fonts load
 

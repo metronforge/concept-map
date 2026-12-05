@@ -1,10 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { ResolvedMapSchema } from "../../src/schema";
 import fixture from "../fixtures/map.json";
-import type {
-  NodeTextMeasurement,
-  NodeTextVariant,
-} from "../../src/layout/index";
+import type { NodeTextVariant } from "../../src/layout/index";
 
 for (const width of [1280, 390])
   test(`node text report agrees with real font geometry after scenario switches at ${width}px`, async ({
@@ -35,7 +32,8 @@ for (const width of [1280, 390])
       { ...structuredClone(base), id: "empty", nodeLabels: { a: "", b: "" } },
     ];
     const result = await page.evaluate(async (map) => {
-      const { mount, check } = await import("/assets/integration.js");
+      const { mount, check, createNodeTextMeasurer } =
+        await import("/assets/integration.js");
       const face = new FontFace("NodeFitTest", "url(/node-font.ttf)");
       document.fonts.add(await face.load());
       document.body.replaceChildren();
@@ -50,7 +48,6 @@ for (const width of [1280, 390])
       await document.fonts.ready;
       const key = (v: NodeTextVariant) =>
         JSON.stringify([v.node, v.scenario, v.kind]);
-      const measured = new Map<string, NodeTextMeasurement>();
       const expected = new Map<
         string,
         { variant: NodeTextVariant; sides: number[] }
@@ -82,18 +79,11 @@ for (const width of [1280, 390])
                   kind: text.classList.contains("tag") ? "tag" : "label",
                   text: text.textContent,
                 };
-                const bbox = text.getBBox();
                 const css = getComputedStyle(text);
                 families.add(css.fontFamily);
                 const fontSize = parseFloat(css.fontSize);
-                measured.set(key(variant), {
-                  box: [bbox.x, bbox.y, bbox.width, bbox.height],
-                  fontSize,
-                  measurement: "measured",
-                  uncertainty: fontSize / 64,
-                });
                 // Independent oracle: viewport rectangles, rather than the
-                // map-unit bounds supplied to check(), normalized by screen em.
+                // adapter's SVG-local bounds, normalized by screen em.
                 const screen = text.getBoundingClientRect();
                 const transform = text.getScreenCTM()!;
                 const em = fontSize * Math.hypot(transform.a, transform.b);
@@ -123,16 +113,10 @@ for (const width of [1280, 390])
       for (const { variant, sides } of [...expected.values()])
         if (variant.scenario === "base") {
           const baseVariant = { ...variant, scenario: null };
-          measured.set(key(baseVariant), measured.get(key(variant))!);
           expected.set(key(baseVariant), { variant: baseVariant, sides });
         }
       const report = check(map, player.map, {
-        measureNodeText(variant: NodeTextVariant) {
-          const measurement = measured.get(key(variant));
-          if (!measurement)
-            throw new Error(`Missing measurement: ${key(variant)}`);
-          return measurement;
-        },
+        measureNodeText: await createNodeTextMeasurer(player.root, player.map),
       });
       player.destroy();
       return {

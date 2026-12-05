@@ -70,6 +70,18 @@ function pinVerdict(
   };
 }
 
+function sameRankHolds(
+  nodes: string[],
+  resolved: ResolvedMap,
+  axis: number,
+): boolean {
+  const positions = nodes.flatMap((id) => resolved.nodes[id]?.box[axis] ?? []);
+  return (
+    positions.length === nodes.length &&
+    Math.max(...positions) - Math.min(...positions) <= RELATION_TOLERANCE
+  );
+}
+
 /** Geometry is authoritative; rank exclusion cannot be inferred from it. */
 export function checkHints(
   source: SourceMap | ResolvedMap,
@@ -94,13 +106,7 @@ export function checkHints(
     const holds =
       hint.kind === "side"
         ? sideHolds(hint, source, resolved)
-        : hint.nodes
-            .map((id) => resolved.nodes[id]?.box[axis])
-            .every(
-              (position, _index, positions) =>
-                position !== undefined &&
-                Math.abs(position - positions[0]!) <= RELATION_TOLERANCE,
-            );
+        : sameRankHolds(hint.nodes, resolved, axis);
     return {
       ...hint,
       holds,

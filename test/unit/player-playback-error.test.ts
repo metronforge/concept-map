@@ -109,3 +109,43 @@ test.each(["cancel", "replay", "destroy"] as const)(
     player.destroy();
   },
 );
+
+test("invalid dispatch leaves state, rendering and active playback unchanged, then recovers", () => {
+  const { player, plays } = playerWithRejectingAnimator();
+  const state = player.state;
+  const clears = drawing.clearFlow.mock.calls.length;
+  const changes = vi.fn();
+  player.root.addEventListener("mapchange", changes);
+  const actions = [
+    ...[NaN, Infinity, -Infinity, 0.5, "1", null, undefined].flatMap(
+      (value) => [
+        { type: "go", step: value },
+        { type: "scenario", index: value },
+        { type: "concept", scenario: value, step: 0 },
+        { type: "concept", scenario: 0, step: value },
+      ],
+    ),
+    { type: "unknown" },
+    { type: "mode", mode: "unknown" },
+  ];
+  for (const action of actions) {
+    expect(() =>
+      player.dispatch(action as Parameters<MapPlayer["dispatch"]>[0]),
+    ).toThrow(
+      action.type === "unknown" || action.type === "mode"
+        ? TypeError
+        : RangeError,
+    );
+    expect(player.state).toEqual(state);
+    expect(drawing.clearFlow).toHaveBeenCalledTimes(clears);
+    expect(plays[0].stop).not.toHaveBeenCalled();
+    expect(plays).toHaveLength(1);
+    expect(changes).not.toHaveBeenCalled();
+  }
+  player.dispatch({ type: "go", step: 1 });
+  expect(player.state).toEqual({ scenario: 0, step: 1, mode: "all" });
+  expect(changes).toHaveBeenCalledTimes(1);
+  player.dispatch({ type: "reset" });
+  expect(player.state).toEqual({ scenario: 0, step: 0, mode: "step" });
+  player.destroy();
+});

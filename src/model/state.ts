@@ -24,6 +24,7 @@ export function reduce(
   s: PlayerState,
   a: Action,
 ): PlayerState {
+  validateAction(a);
   switch (a.type) {
     case "reset":
       return { ...initialState };
@@ -39,7 +40,9 @@ export function reduce(
         mode: "step",
       };
     }
-    default:
+    case "go":
+    case "next":
+    case "back":
       return {
         ...s,
         step: clamp(
@@ -47,5 +50,31 @@ export function reduce(
           map.scenarios[s.scenario].steps.length,
         ),
       };
+  }
+}
+
+function validateIndex(value: unknown, field: string) {
+  if (typeof value !== "number" || !Number.isInteger(value))
+    throw new RangeError(`${field} must be a finite integer`);
+}
+function validateAction(a: Action) {
+  switch (a?.type) {
+    case "go":
+      return validateIndex(a.step, "go.step");
+    case "scenario":
+      return validateIndex(a.index, "scenario.index");
+    case "concept":
+      validateIndex(a.scenario, "concept.scenario");
+      return validateIndex(a.step, "concept.step");
+    case "mode":
+      if (a.mode !== "step" && a.mode !== "all")
+        throw new TypeError("mode.mode must be step or all");
+      return;
+    case "next":
+    case "back":
+    case "reset":
+      return;
+    default:
+      throw new TypeError("Unknown action type");
   }
 }

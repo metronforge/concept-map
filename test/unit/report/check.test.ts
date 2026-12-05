@@ -178,19 +178,30 @@ const example = (name: string) =>
     JSON.parse(readFileSync(`examples/${name}/map.json`, "utf8")),
   );
 
+// Keep the historical fields exact; heading verdicts have their own regressions.
+function historicalReport(
+  source: import("../../../src/schema").SourceMap | ResolvedMap,
+  map: ResolvedMap,
+) {
+  const { headings, ...report } = check(source, map);
+  return report;
+}
+
 describe("recorded baseline", () => {
   it("matches the hand-drawn book maps", () => {
     for (const { id, map: m } of book)
-      expect({ [id]: check(m, m) }).toEqual(recorded(`book/${id}.json`));
+      expect({ [id]: historicalReport(m, m) }).toEqual(
+        recorded(`book/${id}.json`),
+      );
   });
   it("matches the examples laid out by each engine", async () => {
-    const reports: Record<string, LayoutReport> = {};
+    const reports: Record<string, Omit<LayoutReport, "headings">> = {};
     for (const name of ["coffee", "door", "gcd"])
       for (const [id, engine] of [
         ["dagre", dagreEngine],
         ["elk", elkEngine],
       ] as const)
-        reports[`${name} ${id}`] = check(
+        reports[`${name} ${id}`] = historicalReport(
           example(name),
           await layout(example(name), engine),
         );

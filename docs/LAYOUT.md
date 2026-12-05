@@ -470,6 +470,29 @@ additional exact alignment to a pinned box can instead yield a checked
 outcome is a verdict about the drawing. Certificates depend on the recorded
 measurements and exact source model; changed measurements require a new check.
 
+### Lane and frame headings
+
+`check()` returns advisory contacts in `headings`: `headings`, `boxes`,
+`labels`, `lines`, `steps`, and `clipping`. Heading identities are
+`heading:lane:<id>` and `heading:frame:<id>`. These contacts never increase
+`hard` and do not cause strict layout to reject a drawing.
+
+Headings belong inside their own lane or frame box. Lane text starts 16 units
+from the map's left in downward maps, or 10 units inside its lane in rightward
+maps. Frame text ends 8 units before its right edge. Both baselines sit 16
+units below the box top. Default lane/frame fonts are respectively 10.5/10
+units, monospace, with 0.06 em letter spacing. The checker scales these
+metrics with `textSize` and uses the supplied text measurer, including its
+baseline offsets and uncertainty. The default font table is an estimate;
+this verdict alone does not verify host font overrides in a browser.
+
+A heading must leave the usual contact margin around nodes (including its
+members), other headings, arrow labels, arrow paths and step numbers.
+Clipping lists only text extending outside its own box, using the same
+`tight`/`defect` bands as contacts. Lane and frame backgrounds are never
+obstacles: containing members or another heading is intentional. Structural
+lane containment and order remain separate constraint verdicts.
+
 ### Layout errors and constraint reports
 
 `check(source, resolved)` verifies the specified geometric contract and

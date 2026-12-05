@@ -247,6 +247,14 @@ export interface LayoutReport {
         pairs: [string, string][];
     };
     hard: number;
+    headings: {
+        headings: Contact[];
+        boxes: Contact[];
+        labels: Contact[];
+        lines: Contact[];
+        steps: Contact[];
+        clipping: Contact[];
+    };
     labels: {
         labels: Contact[];
         lines: Contact[];

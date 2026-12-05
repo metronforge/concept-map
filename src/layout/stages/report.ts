@@ -1,4 +1,5 @@
 import { viewport } from "../../schema/viewport.js";
+import { headingContacts } from "./heading-contacts.js";
 import type { ResolvedMap, SourceMap } from "../../schema.js";
 import { contactInputs } from "./contact-inputs.js";
 import { crossingPairs } from "./contacts.js";
@@ -18,13 +19,11 @@ export function check(
   resolved: ResolvedMap,
   options: CheckOptions = {},
 ): LayoutReport {
-  const { size, tolerance, shapes, judge } = contactInputs(
-    source,
-    resolved,
-    options,
-  );
+  const inputs = contactInputs(source, resolved, options);
+  const { size, tolerance, shapes, judge } = inputs;
   return {
     ...hardReport(source, resolved, { shapes, judge, size, tolerance }),
+    headings: headingContacts(resolved, shapes, inputs),
     crossings: crossingPairs(shapes),
     reading: reading(source, resolved, tolerance),
     text: {

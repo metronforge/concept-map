@@ -87,7 +87,7 @@ export function lineContacts(d: Drawn, judge: Judge): LayoutReport["lines"] {
   return out;
 }
 
-function lineGap(lines: Vec[][], box: Rect): number {
+export function lineGap(lines: Vec[][], box: Rect): number {
   let gap = Infinity;
   for (const line of lines)
     for (let k = 1; k < line.length; k++)

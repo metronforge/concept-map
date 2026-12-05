@@ -106,3 +106,39 @@ export class WebAnimator implements Animator {
     });
   }
 }
+
+export function play(
+  animator: Animator,
+  plan: FlowPlan,
+  hooks: FlowHooks & { root: EventTarget; active(): boolean; stop(): void },
+): Playback {
+  let hop = 0;
+  let completed = false;
+  const playback = animator.play(plan, {
+    onHopStart(i) {
+      hop = i;
+      hooks.onHopStart?.(i);
+    },
+    onHop(i) {
+      hop = i;
+      hooks.onHop(i);
+    },
+    onSegment: hooks.onSegment,
+    onHopEnd: hooks.onHopEnd,
+    onDone() {
+      completed = true;
+      hooks.onDone();
+    },
+  });
+  void playback.finished.catch((cause: unknown) => {
+    if (completed || !hooks.active()) return;
+    hooks.stop();
+    hooks.root.dispatchEvent(
+      new CustomEvent("maperror", {
+        detail: new Error(`animation failed for hop ${hop + 1}`, { cause }),
+        bubbles: true,
+      }),
+    );
+  });
+  return playback;
+}

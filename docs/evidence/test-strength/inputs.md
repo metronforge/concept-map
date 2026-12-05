@@ -74,6 +74,23 @@ they are not general input resource caps. Fixed tuple sizes, required fields
 and minimum array sizes are structural checks, not maximum-size policies.
 The coordinate limit bounds numerical magnitude, not memory or execution time.
 
+## Frame endpoints in book map 2.1
+
+The four original-input corpus attempts reject `edges.timeout_outer.to` because
+`outer` is a frame, not a node. This is a boundary-contract mismatch, not a
+fixture typo: [the accepted frame-endpoint decision](../../adr/0016-frame-edge-endpoints.md)
+explicitly preserves this authored distinction and defers implementation.
+The structural schema permits endpoint strings without resolving their target.
+[FORMAT.md](../../FORMAT.md#shared-fields) lists `from` and `to` without a
+node-only restriction; the resolved SVG renderer draws the stored path without
+looking up its endpoint. In contrast, `validateReferences` checks both ends
+against `map.nodes` only, so `layout` rejects this otherwise renderable map.
+Frames are therefore allowed structurally and in resolved rendering, and are
+part of the accepted intended semantics; source layout does not implement that
+contract yet. No fixture translation, invisible node, validator change or new
+policy decision is introduced here. The [pipeline survey](pipeline.md) keeps
+these four rejections distinct from four successful comparison-copy cases.
+
 ## Focused observations
 
 These 20 observations use the framework React example as a valid base,

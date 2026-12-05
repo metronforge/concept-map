@@ -1,0 +1,174 @@
+import { expect, test } from "vitest";
+import fc from "fast-check";
+import { SourceMapSchema } from "../../../src/schema.js";
+import type { SourceMap } from "../../../src/schema.js";
+import { layout, check } from "../../../src/layout/index.js";
+import { dagreEngine } from "../../../src/layout/dagre.js";
+import { elkEngine } from "../../../src/layout/elk.js";
+import type { UnsupportedHint } from "../../../src/layout/types.js";
+
+type Hint = NonNullable<SourceMap["layout"]>["hints"][number];
+type Direction = "down" | "right";
+
+// Missing partitions in .cache/test-strength/interactions/coverage.json;
+// compatible witnesses in controlled-interactions/replay/summary.json.
+const pairs = [
+  ["sameRank", "side"],
+  ["free", "align"],
+  ["free", "between"],
+  ["free", "equalSpacing"],
+  ["side", "align"],
+  ["side", "between"],
+  ["side", "equalSpacing"],
+] as const;
+
+function hint(
+  kind: (typeof pairs)[number][number],
+  strength: "preferred" | "required",
+  direction: Direction,
+): Hint {
+  const axis = direction === "down" ? "y" : "x";
+  switch (kind) {
+    case "sameRank":
+      return { kind, nodes: ["b", "c"], strength };
+    case "free":
+      return { kind, edge: "ab", strength };
+    case "side":
+      return {
+        kind,
+        edge: "ab",
+        end: "from",
+        side: direction === "down" ? "bottom" : "right",
+        strength,
+      };
+    case "align":
+      return {
+        kind,
+        nodes: ["a", "b", "c"],
+        same: direction === "down" ? "x" : "y",
+        anchor: "centre",
+        strength,
+      };
+    case "between":
+      return {
+        kind,
+        node: "b",
+        of: ["a", "c"],
+        axes: [axis],
+        at: [1, 2],
+        strength,
+      };
+    case "equalSpacing":
+      return { kind, nodes: ["a", "b", "c"], axis, strength };
+  }
+}
+
+function source(direction: Direction, fork: boolean, label: string): SourceMap {
+  const edges = fork
+    ? { ab: { from: "a", to: "b" }, ac: { from: "a", to: "c" } }
+    : { ab: { from: "a", to: "b" }, bc: { from: "b", to: "c" } };
+  return SourceMapSchema.parse({
+    format: 3,
+    id: "preservation",
+    title: "Compatible hints",
+    direction,
+    layers: { work: { label: "Work" } },
+    // Equal sizes make the midpoint and equal-spacing constraints compatible.
+    nodes: Object.fromEntries(
+      ["a", "b", "c"].map((id) => [id, { label, layer: "work" }]),
+    ),
+    edges,
+    scenarios: [
+      {
+        id: "all",
+        label: "All",
+        steps: [
+          {
+            id: "show",
+            title: "Show",
+            text: "",
+            show: ["a", "b", "c"],
+            edges: Object.keys(edges),
+          },
+        ],
+      },
+    ],
+  });
+}
+
+async function outcomes(map: SourceMap, engine: typeof dagreEngine) {
+  const diagnostics: UnsupportedHint[] = [];
+  const drawing = await layout(map, engine, {
+    onUnsupportedHints: (hints) => diagnostics.push(...hints),
+  });
+  const report = check(map, drawing);
+  return map.layout!.hints.map((_, index) => {
+    const path = `layout.hints[${index}]`;
+    const verdict = report.constraints.find((c) => c.path === path);
+    expect(verdict, path).toBeDefined();
+    return {
+      holds: verdict!.holds,
+      reasons: diagnostics
+        .filter((h) => h.path === path)
+        .map((h) => h.reason ?? "unsupported")
+        .sort(),
+    };
+  });
+}
+
+for (const pair of pairs)
+  for (const engine of [dagreEngine, elkEngine])
+    for (const direction of ["down", "right"] as const)
+      for (const first of ["preferred", "required"] as const)
+        for (const second of ["preferred", "required"] as const) {
+          const hints = [
+            hint(pair[0], first, direction),
+            hint(pair[1], second, direction),
+          ];
+          // Required side hints are unsupported by dagre, even in isolation.
+          if (
+            engine === dagreEngine &&
+            hints.some((h) => h.kind === "side" && h.strength === "required")
+          )
+            continue;
+          // Catches a composition pass that loses an accepted hint or changes
+          // its diagnostic. Compare each hint in both insertion orders.
+          test(`${pair.join("+")}/${engine.name}/${direction}/${first}+${second}: compatible hints preserve verdicts and reasons`, async () => {
+            await fc.assert(
+              fc.asyncProperty(
+                fc.stringMatching(/^[A-Z]{1,8}$/),
+                async (label) => {
+                  const base = source(direction, pair[0] === "sameRank", label);
+                  const run = (hs: Hint[]) =>
+                    outcomes({ ...base, layout: { hints: hs } }, engine);
+                  const [a] = await run([hints[0]]);
+                  const [b] = await run([hints[1]]);
+                  // Unsupported side preferences can miss in isolation.
+                  // Supported hints have literal verdicts, preventing two
+                  // equally broken runs from passing by comparison alone.
+                  for (const [index, result] of [a, b].entries()) {
+                    if (pair[index] === "side" && engine === dagreEngine)
+                      expect(typeof result.holds).toBe("boolean");
+                    else
+                      expect(result.holds).toBe(
+                        pair[index] === "free" ? null : true,
+                      );
+                  }
+                  expect(a.reasons).toEqual(
+                    pair[0] === "side" && engine === dagreEngine
+                      ? ["unsupported"]
+                      : [],
+                  );
+                  expect(b.reasons).toEqual(
+                    pair[1] === "side" && engine === dagreEngine
+                      ? ["unsupported"]
+                      : [],
+                  );
+                  expect(await run(hints)).toEqual([a, b]);
+                  expect(await run([hints[1], hints[0]])).toEqual([b, a]);
+                },
+              ),
+              { numRuns: 5, seed: 229 },
+            );
+          });
+        }

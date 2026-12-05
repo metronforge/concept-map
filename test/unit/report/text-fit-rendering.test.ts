@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { check } from "../../../src/layout/index";
+import { checkNodeText } from "../../../src/layout/index";
 import { derive } from "../../../src/model/frame";
 import { renderSvg } from "../../../src/render/svg";
 import { ResolvedMapSchema } from "../../../src/schema";
@@ -31,7 +31,7 @@ test.each([
   "report covers rendered variants with tagged=%s and mono=%s",
   (tagged, mono) => {
     const m = map(tagged, mono);
-    const findings = check(m, m).textFit;
+    const findings = checkNodeText(m, m);
     const primary = findings.filter((f) => f.kind === "label");
     expect(primary.map((f) => [f.node, f.scenario, f.text])).toEqual([
       ["a", null, "A"],
@@ -72,8 +72,8 @@ test.each([false, true])(
     const source = map(tagged, false);
     const resolved = structuredClone(source);
     resolved.nodes.a.box = [10, 20, 400, 100];
-    expect(check(source, source).textFit.length).toBeGreaterThan(0);
-    expect(check(source, resolved).textFit).toEqual([]);
+    expect(checkNodeText(source, source).length).toBeGreaterThan(0);
+    expect(checkNodeText(source, resolved)).toEqual([]);
     const frame = derive(resolved, { scenario: 1, step: 0, mode: "step" });
     const node = renderSvg(resolved, { frame }).match(
       /data-node="a"[^>]*>(.*?)<\/g>/,

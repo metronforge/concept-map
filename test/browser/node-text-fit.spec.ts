@@ -32,7 +32,7 @@ for (const width of [1280, 390])
       { ...structuredClone(base), id: "empty", nodeLabels: { a: "", b: "" } },
     ];
     const result = await page.evaluate(async (map) => {
-      const { mount, check, createNodeTextMeasurer } =
+      const { mount, checkNodeText, createNodeTextMeasurer } =
         await import("/assets/integration.js");
       const face = new FontFace("NodeFitTest", "url(/node-font.ttf)");
       document.fonts.add(await face.load());
@@ -115,12 +115,14 @@ for (const width of [1280, 390])
           const baseVariant = { ...variant, scenario: null };
           expected.set(key(baseVariant), { variant: baseVariant, sides });
         }
-      const report = check(map, player.map, {
-        measureNodeText: await createNodeTextMeasurer(player.root, player.map),
-      });
+      const findings = checkNodeText(
+        map,
+        player.map,
+        await createNodeTextMeasurer(player.root, player.map),
+      );
       player.destroy();
       return {
-        actual: report.textFit,
+        actual: findings,
         expected: [...expected.values()].filter(({ sides }) =>
           sides.some((n) => n > 0.001),
         ),

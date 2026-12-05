@@ -89,23 +89,24 @@ supply that callback automatically. See [integration](INTEGRATION.md).
 
 ### Node text containment
 
-`check(source, resolved).textFit` lists node labels and tags that extend beyond
-actual resolved node boxes, including the base text and every scenario override.
+`checkNodeText(source, resolved, measure?)` lists node labels and tags that extend
+beyond actual resolved node boxes, including the base text and every scenario override.
 An empty override produces no label finding. It is a separate soft verdict:
-`hard`, contact bands and `strict` rejection are unchanged.
+`hard`, contact bands and `strict` rejection are unchanged. `check()` and
+`LayoutReport` do not include it; callers request this check separately.
 
 Each finding contains `node`, `scenario` (`null` for base text), `kind`, `text`,
 `overflow` (`left`, `top`, `right`, `bottom`), `measurement` and `uncertainty`.
 Overflow and uncertainty use the measured text's own em. Nominal overflow is
 listed even within the allowance. The default `estimated` bounds use font tables,
-SSR text anchors and the default CSS font floors, taking `textSize` as the
-minimum font size. They collapse SVG whitespace and include tag letter spacing.
+SSR text anchors and the default CSS font floors. They collapse SVG whitespace
+and include tag letter spacing.
 They describe markup before the browser fits tags; host CSS, custom fonts and
 narrow-screen scaling can change the result. Zero uncertainty means that the
 adapter supplied no allowance, not that the estimate is exact.
 
-`CheckOptions.measureNodeText(variant)` can supply independent positioned bounds
-for each requested node/scenario/kind/text variant. Return `{ box: [x, y, w, h],
+The optional third argument, `measure(variant)`, supplies independent positioned
+bounds for each requested node/scenario/kind/text variant. Return `{ box: [x, y, w, h],
 fontSize, measurement, uncertainty }` in map units. Use `measured` only for real
 font measurements, after `document.fonts.ready`, in the variant's fitted position.
 The callback owns font access and fitting; `measureLabel` continues to control
@@ -113,11 +114,11 @@ arrow-label contacts, independently of node text. The checker does not read
 saved text measurements or trust a layout engine's fit claim. Automatic player reporting is not provided; request a report explicitly:
 
 ```ts
-import { check } from "@metronforge/concept-map/layout";
+import { checkNodeText } from "@metronforge/concept-map/layout";
 import { createNodeTextMeasurer } from "@metronforge/concept-map/layout/browser";
 
 const measureNodeText = await createNodeTextMeasurer(player.root, player.map);
-const report = check(player.map, player.map, { measureNodeText });
+const textFit = checkNodeText(player.map, player.map, measureNodeText);
 ```
 
 The adapter waits for `document.fonts.ready`, then measures each variant in an

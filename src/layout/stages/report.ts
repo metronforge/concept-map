@@ -3,8 +3,6 @@ import type { ResolvedMap, SourceMap } from "../../schema.js";
 import { contactInputs } from "./contact-inputs.js";
 import { crossingPairs } from "./contacts.js";
 import { hardReport, contactLists } from "./hard-check.js";
-import { nodeTextFit } from "./node-text-fit.js";
-import { estimateNodeText } from "./estimate-node-text.js";
 import { reading } from "./reading.js";
 import type { CheckOptions, LayoutReport } from "./quality.js";
 export type { Band, CheckOptions, Contact, LayoutReport } from "./quality.js";
@@ -28,12 +26,6 @@ export function check(
   return {
     ...hardReport(source, resolved, { shapes, judge, size, tolerance }),
     crossings: crossingPairs(shapes),
-    textFit: nodeTextFit(
-      source,
-      resolved,
-      options.measureNodeText ??
-        ((variant) => estimateNodeText(resolved, variant, size)),
-    ),
     reading: reading(source, resolved, tolerance),
     text: {
       width: Math.round((viewport(resolved.viewBox)[2] / size) * 100) / 100,

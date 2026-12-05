@@ -2,7 +2,12 @@ export { mount, MapPlayer } from "../dist/dom/index.js";
 export { renderFigure } from "../dist/index.js";
 export { ConceptMapElement } from "../dist/element.js";
 import "../css/concept-map.css";
-export { check, describeDefects, refine } from "../dist/layout/index.js";
+export {
+  check,
+  checkNodeText,
+  describeDefects,
+  refine,
+} from "../dist/layout/index.js";
 export {
   domMeasurer,
   createNodeTextMeasurer,

@@ -47,6 +47,7 @@ export type {
 export type { NodeOverlap } from "./stages/node-overlaps.js";
 export type { RouteDefect } from "./stages/edge-routes.js";
 
+export { checkNodeText } from "./check-node-text.js";
 export type {
   NodeTextVariant,
   NodeTextMeasurement,

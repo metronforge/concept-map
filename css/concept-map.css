@@ -14,7 +14,6 @@
   --cmap-muted-fg: #666666;
   --cmap-node: #ffffff;
   --cmap-text-accent: #285bb5;
-  --muted-fg: var(--cmap-muted-fg);
   min-width: 0;
 }
 .map-figure {
@@ -80,14 +79,14 @@
   height: auto;
 }
 .map-ui .lane rect {
-  fill: color-mix(in srgb, var(--c) 6%, var(--cmap-bg));
-  stroke: color-mix(in srgb, var(--c) 45%, var(--cmap-bg));
+  fill: color-mix(in srgb, var(--cmap-local-color) 6%, var(--cmap-bg));
+  stroke: color-mix(in srgb, var(--cmap-local-color) 45%, var(--cmap-bg));
   stroke-width: 1;
 }
 .map-ui .lane text {
   font: 600 10.5px var(--cmap-font-mono);
   letter-spacing: 0.06em;
-  fill: var(--c);
+  fill: var(--cmap-local-color);
 }
 .map-ui .lane.ghost rect {
   fill: none;
@@ -113,7 +112,7 @@
 }
 .map-ui .node rect {
   fill: var(--cmap-node);
-  stroke: var(--c);
+  stroke: var(--cmap-local-color);
   stroke-width: 1.4;
 }
 .map-ui .node.custom rect {
@@ -602,13 +601,13 @@
   font: 600 12px var(--cmap-font-mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--c);
+  color: var(--cmap-local-color);
 }
 .map-ui .cgroup .dot {
   width: 10px;
   height: 10px;
   border-radius: 3px;
-  background: var(--c);
+  background: var(--cmap-local-color);
 }
 .map-ui .cgroup ul {
   margin: 0;
@@ -628,7 +627,7 @@
 }
 .map-ui .cgroup li:hover,
 .map-ui .cgroup li:focus-within {
-  background: color-mix(in srgb, var(--c) 7%, var(--cmap-bg));
+  background: color-mix(in srgb, var(--cmap-local-color) 7%, var(--cmap-bg));
   outline: none;
 }
 .map-ui .cgroup .term {
@@ -857,21 +856,21 @@
 }
 /* SVG units scale down on phones; the player derives this floor from actual width. */
 .map-ui svg text {
-  font-size: max(1em, var(--map-label-min, 10.5px));
+  font-size: max(1em, var(--cmap-label-min, 10.5px));
 }
 .map-ui .lane text,
 .map-ui .frame text,
 .map-ui .badge text,
 .map-ui .callout text,
 .map-ui .etext {
-  font-size: max(10.5px, var(--map-label-min, 10.5px));
+  font-size: max(10.5px, var(--cmap-label-min, 10.5px));
 }
 .map-ui .node text,
 .map-ui .node text.mono {
-  font-size: max(12.5px, var(--map-label-min, 10.5px));
+  font-size: max(12.5px, var(--cmap-label-min, 10.5px));
 }
 .map-ui .node text.tag {
-  font-size: max(9.5px, var(--map-label-min, 10.5px));
+  font-size: max(9.5px, var(--cmap-label-min, 10.5px));
 }
 @container (max-width: 560px) {
   .map-ui .node text.tag {

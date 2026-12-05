@@ -187,8 +187,12 @@ test("format 3 host layer colours reach nodes, lanes and concept dots", async ({
       "#123456",
     );
     return {
-      node: getComputedStyle(node).getPropertyValue("--c").trim(),
-      lane: getComputedStyle(lane).getPropertyValue("--c").trim(),
+      node: getComputedStyle(node)
+        .getPropertyValue("--cmap-local-color")
+        .trim(),
+      lane: getComputedStyle(lane)
+        .getPropertyValue("--cmap-local-color")
+        .trim(),
       dot: getComputedStyle(concepts.querySelector(".dot")!).backgroundColor,
     };
   });

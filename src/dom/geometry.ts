@@ -47,7 +47,7 @@ export function sizeLabels(
   const width = sizeMap(root, svg, map.viewBox[0]);
   if (width)
     root.style.setProperty(
-      "--map-label-min",
+      "--cmap-label-min",
       `${labelMinimum(map.viewBox[0], width)}px`,
     );
   svg.querySelectorAll<SVGTextElement>(".node .tag").forEach((tag) => {

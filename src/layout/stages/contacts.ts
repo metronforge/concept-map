@@ -69,6 +69,23 @@ export function stepContacts(d: Drawn, judge: Judge): LayoutReport["steps"] {
       if (step.scenario === other.scenario)
         judge(out.steps, step.id, other.id, circleGap(step.at, r, other.at, r));
   });
+  out.steps.push(...nodeEdgeContacts(d, judge));
+  return out;
+}
+
+function nodeEdgeContacts(d: Drawn, judge: Judge): Contact[] {
+  const out: Contact[] = [];
+  // Whole-map mode accumulates every node visit and every valid repeat, and
+  // shows normal badges on visited edges even when step mode hides them.
+  for (const node of d.nodeSteps)
+    for (const edge of d.steps)
+      if (edge.scenarios.includes(node.scenario))
+        judge(
+          out,
+          node.id,
+          edge.id,
+          circleGap(node.at, d.radius, edge.at, d.radius),
+        );
   return out;
 }
 

@@ -15,7 +15,7 @@ export interface Drawn {
   nodes: { id: string; box: Rect }[];
   edges: { id: string; from: string; to: string; lines: Vec[][] }[];
   labels: { id: string; box: Rect; uncertainty: number }[];
-  steps: { id: string; at: Vec }[];
+  steps: { id: string; at: Vec; scenarios: number[] }[];
   nodeSteps: { id: string; at: Vec; scenario: number; node: string }[];
   radius: number;
 }
@@ -92,12 +92,31 @@ function labels(
 function steps(resolved: ResolvedMap): Drawn["steps"] {
   return [
     ...Object.entries(resolved.edges).flatMap(([id, e]) =>
-      e.badge ? [{ id: `step:${id}`, at: e.badge }] : [],
+      e.badge
+        ? [
+            {
+              id: `step:${id}`,
+              at: e.badge,
+              scenarios: resolved.scenarios.flatMap((s, i) =>
+                s.steps.some((step) =>
+                  step.edges.includes(id as keyof typeof resolved.edges),
+                )
+                  ? [i]
+                  : [],
+              ),
+            },
+          ]
+        : [],
     ),
     ...resolved.scenarios.flatMap((s, i) =>
       (s.repeatBadges ?? []).map((b) => ({
         id: `repeat:${i}:${b.step}`,
         at: b.at,
+        scenarios: s.steps.some(
+          (step) => step.id === b.step && step.edges.includes(b.edge),
+        )
+          ? [i]
+          : [],
       })),
     ),
   ];

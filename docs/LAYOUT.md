@@ -87,6 +87,32 @@ player requests and checks a narrow candidate when the wide drawing cannot
 be selected. Custom elements with a source map and an explicit engine attribute
 supply that callback automatically. See [integration](INTEGRATION.md).
 
+### Node text containment
+
+`check(source, resolved).textFit` lists node labels and tags that extend beyond
+actual resolved node boxes, including the base text and every scenario override.
+An empty override produces no label finding. It is a separate soft verdict:
+`hard`, contact bands and `strict` rejection are unchanged.
+
+Each finding contains `node`, `scenario` (`null` for base text), `kind`, `text`,
+`overflow` (`left`, `top`, `right`, `bottom`), `measurement` and `uncertainty`.
+Overflow and uncertainty use the measured text's own em. Nominal overflow is
+listed even within the allowance. The default `estimated` bounds use font tables,
+SSR text anchors and the default CSS font floors, taking `textSize` as the
+minimum font size. They collapse SVG whitespace and include tag letter spacing.
+They describe markup before the browser fits tags; host CSS, custom fonts and
+narrow-screen scaling can change the result. Zero uncertainty means that the
+adapter supplied no allowance, not that the estimate is exact.
+
+`CheckOptions.measureNodeText(variant)` can supply independent positioned bounds
+for each requested node/scenario/kind/text variant. Return `{ box: [x, y, w, h],
+fontSize, measurement, uncertainty }` in map units. Use `measured` only for real
+font measurements, after `document.fonts.ready`, in the variant's fitted position.
+The callback owns font access and fitting; `measureLabel` continues to control
+arrow-label contacts, independently of node text. The checker does not read
+saved text measurements or trust a layout engine's fit claim. A browser adapter
+and automatic player reporting are not provided yet.
+
 ### Refinement after fonts load
 
 `Measurer` is an object with a `name` and `measure(text, style)` method.

@@ -67,7 +67,10 @@ test("a large but supported translation gives the same verdict", () => {
   );
   moved.viewBox = [moved.viewBox[0] + shift, moved.viewBox[1]];
   const report = check(moved, moved);
-  expect(JSON.stringify(report)).not.toMatch(/NaN|Infinity|null/);
+  JSON.stringify(report, (_key, value) => {
+    if (typeof value === "number") expect(Number.isFinite(value)).toBe(true);
+    return value;
+  });
 });
 
 test("the contact judge never turns a NaN gap into a clean verdict", () => {

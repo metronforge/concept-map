@@ -167,6 +167,7 @@ report.labels.lines; // arrow labels crossed by a line
 report.overlaps; // pairs of boxes that overlap, with the shared area
 report.routes; // arrows that are empty, in pieces, detached or inside their own box
 report.steps.steps; // step numbers on top of each other
+report.textFit; // soft node-label and tag overflow for base text and every scenario
 report.crossings.count;
 report.reading.share; // first scenario's arrows that point down or right
 ```
@@ -194,6 +195,13 @@ quality; crossings and reading direction are separate facts.
 error carrying the report when there are hard defects. Successful layout
 without `strict` does not promise a drawing free of hard defects. Text is
 measured with built-in font tables; pass `measureLabel` to use your own.
+`textFit` is advisory and never adds to `hard` or makes `strict` reject. Each
+finding identifies the node, scenario (`null` for base text), label or tag,
+and overflow on each side in that text's em. Default measurements are marked
+`estimated`: they describe server markup with default fonts before browser
+fitting. They cannot establish readability with host fonts or at narrow widths.
+Pass `measureNodeText` for independently positioned bounds marked `measured`
+when obtained with real browser fonts after `document.fonts.ready`.
 Check again with the actual fonts in the browser before accepting a drawing.
 
 ## More examples

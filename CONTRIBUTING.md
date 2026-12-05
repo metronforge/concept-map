@@ -21,6 +21,28 @@ The pre-push hook runs `verify` only. Browser tests run in CI, on Node 24, in
 all three browsers; locally run them only to reproduce a CI failure. In a sandbox with another Chromium build set
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`.
 
+## Full critical-module mutation run
+
+The weekly CI baseline above stays unchanged. On the author's laptop, run
+this once a week and before a release, after `npm ci`:
+
+```sh
+bash scripts/mutation-full.sh
+```
+
+The script builds the package, then tests all critical checker, relation,
+reference and URL-policy files in one incremental Stryker run, using both
+fast and slow unit suites. String mutants remain enabled; there is no
+blocking score floor. This can take tens of minutes on the first run.
+Later runs reuse unchanged results.
+
+The incremental file (`incremental.json`), JSON report (`mutation.json`) and
+HTML report (`mutation.html`) stay under `~/.cache/concept-map-mutation/`,
+outside the repository. Each completed run replaces the reports and prints
+per-file counts, including timeouts and errors. A failed run exits nonzero
+without printing a summary; existing reports may then be from an older run.
+Delete `incremental.json` to force a fresh run.
+
 ## Provenance of the code
 
 The player was extracted with its history from the book _The Illustrated

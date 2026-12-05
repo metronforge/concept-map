@@ -1,5 +1,6 @@
 import type { ResolvedMap, SourceMap } from "../../schema.js";
 import type { Rect } from "./plane.js";
+import type { TextMeasurement } from "../text-measurement.js";
 
 /** One text variant to measure in its rendered position, in map units. */
 export interface NodeTextVariant {
@@ -11,13 +12,7 @@ export interface NodeTextVariant {
 }
 
 /** Supplied by a font-table or browser adapter, never by a layout engine. */
-export interface NodeTextMeasurement {
-  box: [number, number, number, number];
-  fontSize: number;
-  measurement: "measured" | "estimated";
-  /** Boundary displacement allowance in map units. */
-  uncertainty: number;
-}
+export type NodeTextMeasurement = TextMeasurement;
 
 /** Soft containment finding; distances use this text's own em. */
 export interface NodeTextOverflow extends NodeTextVariant {

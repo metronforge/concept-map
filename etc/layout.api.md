@@ -309,15 +309,7 @@ export interface NodeOverlap {
 }
 
 // @public
-export interface NodeTextMeasurement {
-    // (undocumented)
-    box: [number, number, number, number];
-    // (undocumented)
-    fontSize: number;
-    // (undocumented)
-    measurement: "measured" | "estimated";
-    uncertainty: number;
-}
+export type NodeTextMeasurement = TextMeasurement;
 
 // @public
 export interface NodeTextOverflow extends NodeTextVariant {
@@ -478,6 +470,17 @@ export class StatedRelationsError extends LayoutError<"stated-relations", Stated
 
 // @public (undocumented)
 export type Strength = "required" | "preferred";
+
+// @public
+export interface TextMeasurement {
+    // (undocumented)
+    box: [number, number, number, number];
+    // (undocumented)
+    fontSize: number;
+    // (undocumented)
+    measurement: "measured" | "estimated";
+    uncertainty: number;
+}
 
 // @public
 export class UnsupportedConstraintsError extends LayoutError<"unsupported-constraints", {

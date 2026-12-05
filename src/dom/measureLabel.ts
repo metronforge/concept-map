@@ -129,3 +129,5 @@ export type {
   NodeTextMeasurement,
   NodeTextVariant,
 } from "../layout/stages/node-text-fit.js";
+
+export type { TextMeasurement } from "../layout/text-measurement.js";

@@ -3,6 +3,7 @@ import type {
   NodeTextMeasurement,
   NodeTextVariant,
 } from "../layout/stages/node-text-fit.js";
+import { measureSvgText } from "./textBounds.js";
 import { fitNodeText, geometry } from "./geometry.js";
 
 /**
@@ -23,7 +24,7 @@ export async function createNodeTextMeasurer(
     Object.assign(clone.style, { visibility: "hidden", pointerEvents: "none" });
     original.parentElement!.append(clone);
     try {
-      return measureVariant(root, clone, map, variant);
+      return measureVariant(clone, map, variant);
     } finally {
       clone.remove();
     }
@@ -31,7 +32,6 @@ export async function createNodeTextMeasurer(
 }
 
 function measureVariant(
-  root: HTMLElement,
   group: SVGGElement,
   map: ResolvedMap,
   variant: NodeTextVariant,
@@ -49,15 +49,5 @@ function measureVariant(
   if (tag) tag.textContent = variant.kind === "tag" ? variant.text : node.tag!;
   // geometry.textBox reads SVG-local bounds, independent of viewport scaling.
   fitNodeText(group, node.box, geometry(group.ownerSVGElement!));
-  const text = variant.kind === "tag" ? tag! : label;
-  const { x, y, width, height } = text.getBBox();
-  const fontSize = parseFloat(
-    root.ownerDocument.defaultView!.getComputedStyle(text).fontSize,
-  );
-  return {
-    box: [x, y, width, height],
-    fontSize,
-    measurement: "measured",
-    uncertainty: fontSize / 64,
-  };
+  return measureSvgText(variant.kind === "tag" ? tag! : label);
 }

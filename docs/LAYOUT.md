@@ -107,7 +107,9 @@ adapter supplied no allowance, not that the estimate is exact.
 
 The optional third argument, `measure(variant)`, supplies independent positioned
 bounds for each requested node/scenario/kind/text variant. Return `{ box: [x, y, w, h],
-fontSize, measurement, uncertainty }` in map units. Use `measured` only for real
+fontSize, measurement, uncertainty }` in map units (`TextMeasurement`, also named
+`NodeTextMeasurement` for node callbacks). The estimating and browser adapters
+share this data contract. Use `measured` only for real
 font measurements, after `document.fonts.ready`, in the variant's fitted position.
 The callback owns font access and fitting; `measureLabel` continues to control
 arrow-label contacts, independently of node text. The checker does not read

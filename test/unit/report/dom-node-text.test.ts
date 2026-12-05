@@ -55,6 +55,8 @@ function setup(tagged = false) {
     },
     querySelectorAll: () => [original],
   } as unknown as HTMLElement;
+  Object.assign(main, { ownerDocument: root.ownerDocument });
+  Object.assign(tag, { ownerDocument: root.ownerDocument });
   return { root, map, original, clone, main, removed, appended, ready, fail };
 }
 

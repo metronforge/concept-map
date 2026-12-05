@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { ResolvedMapSchema } from "../../src/schema";
-import fixture from "../fixtures/map.json";
+import fixture from "../fixtures/map.json" with { type: "json" };
 import type { NodeTextVariant } from "../../src/layout/index";
 
 for (const width of [1280, 390])

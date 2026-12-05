@@ -42,10 +42,8 @@ test("defaults and a valid non-default tolerance report finite numbers", () => {
     { tolerance: 2, textSize: 20 },
   ]) {
     const full = check(map, map, options);
-    JSON.stringify(full, (_key, value) => {
-      if (typeof value === "number") expect(Number.isFinite(value)).toBe(true);
-      return value;
-    });
+    const json = JSON.stringify(full);
+    expect(json).not.toMatch(/null|NaN|Infinity/);
     expect(checkLabels(map, map, options)).toEqual({
       labels: full.labels,
       steps: full.steps,

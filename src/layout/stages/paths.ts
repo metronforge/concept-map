@@ -74,7 +74,9 @@ function draw(pen: Pen, lower: string, v: number[], rel: boolean) {
       : pen.point;
   if (lower === "a") {
     const end = at(v[5], v[6]);
-    arcPoints(pen.point, end, v).forEach((point) => push(pen, point));
+    arcPoints(pen.point, end, v, pen.extrema).forEach((point) =>
+      push(pen, point),
+    );
     pen.point = end;
     pen.control = undefined;
   } else if (lower === "c")
@@ -122,7 +124,7 @@ const newPen = (exact: boolean, extrema: boolean): Pen => ({
 /**
  * An SVG path as polylines, one per subpath. Curves and arcs use 16 chords each.
  * Exact vertices retain tiny segments when judging attachment to a box.
- * Include Bezier extrema only for viewport bounds; collision sampling stays fixed.
+ * Include curve and arc extrema only for viewport bounds; collision sampling stays fixed.
  */
 export function polylines(
   path: string,

@@ -317,6 +317,13 @@ rejected result are separate tagged outcomes. After placement, the
 checker verifies lanes from the original source and resolved geometry, even
 without `strict`; `check(source, resolved)` uses the same rule. It uses the
 renderer's viewport defaults for hand-drawn lanes without explicit widths.
+`check()` also lists objects crossing the display viewport in `viewport`, with
+one hard defect per object. It compares node and frame boxes, lane boxes,
+measured arrow labels, route polylines and the full radius of step and repeat
+numbers against all four boundaries. Exact boundary contact is allowed.
+Four-number viewports use their stated origin; geometry and required pins
+are never translated by the checker.
+
 Direction remains descriptive in the `reading` report. Its existing `edges`,
 `forward` and `share` fields count non-self arrows of the first scenario in
 travel direction, including returns. Each edge/direction pair counts once.

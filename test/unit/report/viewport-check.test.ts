@@ -1,0 +1,111 @@
+import { expect, test } from "vitest";
+import fc from "fast-check";
+import { ResolvedMapSchema } from "../../../src/schema";
+import { check, describeDefects } from "../../../src/layout/stages/report";
+import { checkHard } from "../../../src/layout/stages/hard-check";
+import fixture from "../../fixtures/map.json";
+
+const kinds = [
+  "node:a",
+  "line:ab",
+  "label:ab",
+  "step:ab",
+  "repeat:0:end",
+  "frame:outer",
+  "lane:client",
+];
+const points = [
+  [-1, 90],
+  [90, -1],
+  [201, 90],
+  [90, 201],
+];
+
+test.each(kinds)("checks all four viewport edges for %s", (kind) => {
+  for (const [x, y] of points) {
+    const map = ResolvedMapSchema.parse(fixture);
+    if (kind === "node:a") map.nodes.a.box = [x, y, 1, 1];
+    if (kind === "line:ab") map.edges.ab.path = `M35 40 L${x} ${y} L35 100`;
+    if (kind === "label:ab")
+      map.edges.ab.label = { text: "outside", at: [x, y] };
+    if (kind === "step:ab") map.edges.ab.badge = [x, y];
+    if (kind === "repeat:0:end") map.scenarios[0].repeatBadges![0].at = [x, y];
+    if (kind === "frame:outer") map.frames.outer.box = [x, y, 1, 1];
+    if (kind === "lane:client")
+      Object.assign(map.lanes.client, { x, y, w: 1, h: 1 });
+    const report = check(map, map);
+    expect(report.viewport).toContain(kind);
+    expect(checkHard(map, map).viewport).toEqual(report.viewport);
+    expect(describeDefects(report)).toContain(`outside viewport: ${kind}`);
+    expect(report.hard).toBeGreaterThanOrEqual(report.viewport.length);
+  }
+});
+
+test("accepts exact boundaries and uses the explicit origin on every edge", () => {
+  const map = ResolvedMapSchema.parse(fixture);
+  map.lanes = {};
+  map.frames = {};
+  map.scenarios[0].repeatBadges = [];
+  delete map.edges.ab.badge;
+  map.viewBox = [-100, -200, 400, 500];
+  for (const box of [
+    [-100, 0, 10, 10],
+    [0, -200, 10, 10],
+    [290, 0, 10, 10],
+    [0, 290, 10, 10],
+  ]) {
+    map.nodes.a.box = box as [number, number, number, number];
+    expect(check(map, map).viewport).toEqual([]);
+  }
+});
+
+test("checks the full badge radius including node-only steps", () => {
+  const map = ResolvedMapSchema.parse(fixture);
+  map.scenarios[0].display.nodeBadges = true;
+  map.nodes.a.box = [150, 0, 50, 30];
+  map.edges.ab.badge = [7, 70];
+  const result = check(map, map);
+  expect(result.viewport).toContain("step:ab");
+  expect(result.viewport).toContain("node-step:0:start");
+});
+
+test("independently judges generated boxes against translated viewports", () => {
+  fc.assert(
+    fc.property(
+      fc.integer({ min: -500, max: 500 }),
+      fc.integer({ min: -500, max: 500 }),
+      fc.integer({ min: 1, max: 200 }),
+      fc.integer({ min: 1, max: 200 }),
+      (x, y, w, h) => {
+        const map = ResolvedMapSchema.parse(fixture);
+        map.viewBox = [-50, -60, 200, 220];
+        map.nodes.a.box = [x, y, w, h];
+        const inside = x >= -50 && y >= -60 && x + w <= 150 && y + h <= 160;
+        expect(check(map, map).viewport.includes("node:a")).toBe(!inside);
+      },
+    ),
+    { numRuns: 100 },
+  );
+});
+
+test("remeasures label extents and counts each clipped frame once", () => {
+  const map = ResolvedMapSchema.parse(fixture);
+  const before = check(map, map);
+  map.frames.outer.box = [-1, -1, 202, 202];
+  const after = check(map, map);
+  expect(after.viewport).toEqual(["frame:outer"]);
+  expect(after.hard).toBe(before.hard + 1);
+  map.edges.ab.label = { text: "go", at: [190, 170] };
+  map.measurement = {
+    name: "untrusted",
+    labels: { ab: { width: 0, height: 0 } },
+  };
+  expect(
+    check(map, map, { measureLabel: () => ({ width: 10, height: 12 }) })
+      .viewport,
+  ).not.toContain("label:ab");
+  expect(
+    check(map, map, { measureLabel: () => ({ width: 11, height: 12 }) })
+      .viewport,
+  ).toContain("label:ab");
+});

@@ -134,6 +134,8 @@ function scaled(m: ResolvedMap, k: number): ResolvedMap {
     lane.y *= k;
     lane.h *= k;
   }
+  for (const frame of Object.values(c.frames))
+    frame.box = frame.box.map((v) => v * k) as typeof frame.box;
   for (const n of Object.values(c.nodes))
     n.box = n.box.map((v) => v * k) as typeof n.box;
   for (const e of Object.values(c.edges)) {
@@ -158,10 +160,19 @@ it("gives equal reports for equal input", () => {
   for (const { map: m } of book) expect(check(m, m)).toEqual(check(m, m));
 });
 
-const recorded = (file: string) =>
-  JSON.parse(
+const recorded = (file: string): Record<string, LayoutReport> => {
+  const reports = JSON.parse(
     readFileSync(`docs/evidence/quality-baseline/${file}`, "utf8"),
-  ) as Record<string, LayoutReport>;
+  ) as Record<string, Omit<LayoutReport, "viewport">>;
+  // Keep the recorded contact evidence; add independently checked viewport facts.
+  return Object.fromEntries(
+    Object.entries(reports).map(([id, report]) => {
+      // This hand drawing puts an 8-unit-radius badge at x=420 in width 424.
+      const viewport = id === "4-6" ? ["step:body_action"] : [];
+      return [id, { ...report, hard: report.hard + viewport.length, viewport }];
+    }),
+  );
+};
 const example = (name: string) =>
   SourceMapSchema.parse(
     JSON.parse(readFileSync(`examples/${name}/map.json`, "utf8")),

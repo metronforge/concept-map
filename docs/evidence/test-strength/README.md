@@ -3,8 +3,8 @@
 Partial result of the research on how strong the unit tests are. Raw Stryker
 reports stay in `.cache/test-strength/` and are not committed.
 
-**Current rerun: three of four mutation groups measured; all 337 undetected
-mutants reviewed by hand (310 survivors and 27 without coverage).**
+**Current rerun: four of four mutation groups measured; all 396 undetected
+mutants reviewed by hand (364 survivors and 32 without coverage).**
 **Six parser mutants have inconclusive runner errors.** See
 [the schema, colour and URL baseline](mutation.md) and
 [the composition and selection baseline](composition.md) for counts,
@@ -56,9 +56,12 @@ All sixteen are reviewed: ten untested input/outcome partitions and six missing
 first-result preservation oracles. Nine relation modules had fresh runs. The [certificate and placement baseline](relation-certificate-placement.md)
 adds 330 mutants: 236 killed, two timed out, 90 survived and two uncovered.
 All 92 are reviewed: 21 equivalent, 65 untested input partitions, five missing
-oracles and one unread message. Eleven relation modules now have fresh runs;
-axis and model construction remain for the second and final relation batch
-under the author's eight-iteration wrap-up limit. The
+oracles and one unread message. Eleven relation modules had fresh runs. The [axis solving and model construction baseline](relation-axis-model.md) adds
+321 mutants: 240 killed, 22 timed out, 54 survived and five uncovered. All 59
+are reviewed: eleven equivalent, fourteen untested input partitions, 32 missing
+oracles and two unread messages. All thirteen requested relation modules now
+have fresh runs, completing the fourth mutation group under the author's
+eight-iteration wrap-up limit. The
 [full-pipeline corpus survey](pipeline.md) now records 140 attempts,
 136 checked drawings and four explicit rejections, with 29 drawings retaining
 hard defects. The [public-input check inventory](inputs.md) now documents
@@ -70,8 +73,8 @@ the next 51 undetected mutants; 36 replay comparisons demonstrate unchecked
 penetration gaps despite passing selected-field assertions. The checker and
 relation groups still await sampling. The [layout invariant inventory](invariants.md) now distinguishes 21 properties:
 ten drawing/input checks, six comparisons, three witness checks and two gaps.
-Player/model and colour promises are outside that inventory. The remaining
-mutation groups and interaction matrix remain unfinished. The first
+Player/model and colour promises are outside that inventory. The mutation-cost comparison and controlled
+interaction experiment remain unfinished. The first
 [MC/DC decision audit](mcdc.md) records both URL-policy condition pairs in
 existing tests. The [mixed-hint dispatch audit](mcdc-composed.md) records
 four of five logical-flag independence obligations; the free-hint pair is

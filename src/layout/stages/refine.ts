@@ -15,7 +15,10 @@ function labels(map: ResolvedMap, measurer: Measurer) {
         ...style,
         edge: id,
       });
-      const previous = map.measurement?.labels[id] ?? size;
+      const previous =
+        map.measurement && Object.hasOwn(map.measurement.labels, id)
+          ? map.measurement.labels[id]
+          : size;
       const [x, y] = edge.label.at;
       const at: LayoutPoint = [
         x +

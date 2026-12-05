@@ -81,10 +81,12 @@ function fitEdgeLabels(
   rewrap: boolean,
 ) {
   svg.querySelectorAll<SVGTextElement>(".etext").forEach((label) => {
-    const edge = map.edges[label.dataset.edge!];
+    const id = label.dataset.edge!;
+    const edge = map.edges[id];
     if (!edge.label) return;
     label.textContent = edge.label.text;
-    const size = map.measurement?.labels[label.dataset.edge!];
+    const sizes = map.measurement?.labels ?? {};
+    const size = Object.hasOwn(sizes, id) ? sizes[id] : undefined;
     const lines =
       size && !rewrap
         ? size.wrap

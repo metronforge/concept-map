@@ -44,7 +44,10 @@ export function derive(
       {
         revealed: shown.has(id),
         current: current.has(id),
-        label: s.nodeLabels?.[id] ?? node.label,
+        label:
+          (s.nodeLabels && Object.hasOwn(s.nodeLabels, id)
+            ? s.nodeLabels[id]
+            : undefined) ?? node.label,
       },
     ]),
   );

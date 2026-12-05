@@ -16,7 +16,7 @@ function nodeSize(
   const labels = [
     n.label,
     ...map.scenarios.flatMap((s) =>
-      s.nodeLabels?.[id] === undefined ? [] : [s.nodeLabels[id]],
+      s.nodeLabels && Object.hasOwn(s.nodeLabels, id) ? [s.nodeLabels[id]] : [],
     ),
   ];
   const sizes = labels.map((text) =>

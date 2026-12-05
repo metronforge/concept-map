@@ -1,5 +1,6 @@
 import type { ResolvedMap } from "../../schema.js";
 import { viewport } from "../../schema/viewport.js";
+import { polylines } from "./paths.js";
 import type { Drawn } from "./drawn.js";
 import type { Rect, Vec } from "./plane.js";
 
@@ -15,7 +16,11 @@ export function viewportDefects(map: ResolvedMap, shapes: Drawn): string[] {
   for (const node of shapes.nodes) box(`node:${node.id}`, node.box);
   for (const label of shapes.labels) box(`label:${label.id}`, label.box);
   for (const edge of shapes.edges)
-    if (edge.lines.some((line) => line.some((p) => !inside(p))))
+    if (
+      polylines(map.edges[edge.id].path, true, true).some((line) =>
+        line.some((p) => !inside(p)),
+      )
+    )
       defects.push(`line:${edge.id}`);
   for (const step of [...shapes.steps, ...shapes.nodeSteps]) {
     const [sx, sy] = step.at,

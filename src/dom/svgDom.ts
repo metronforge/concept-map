@@ -73,6 +73,7 @@ export class SvgDom {
       e.classList.remove("visit", "failnow", "oknow"),
     );
     Object.values(this.edges).forEach((e) => e.classList.remove("trail"));
+    this.tokenFailure(false);
     this.hideToken();
   }
   hideToken() {

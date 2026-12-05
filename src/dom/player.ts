@@ -11,7 +11,7 @@ import type { UiStrings } from "../render/panel.js";
 import { SvgDom } from "./svgDom.js";
 import { PanelDom } from "./panelDom.js";
 import { geometry, sizeLabels, type Geometry } from "./geometry.js";
-import { WebAnimator, type Animator, type Playback } from "./animator.js";
+import { play, WebAnimator, type Animator, type Playback } from "./animator.js";
 import { bindings } from "./bindings.js";
 import { refineDrawing } from "./refine.js";
 import { NarrowLayout } from "./narrowLayout.js";
@@ -272,7 +272,10 @@ export class MapPlayer {
       this.svg.tokenFailure(false);
       if (pendingHop === index) pendingHop = undefined;
     };
-    this.playback = this.animator.play(plan, {
+    this.playback = play(this.animator, plan, {
+      root: this.root,
+      active,
+      stop: () => this.stopFlow(),
       onHopStart: (i) => {
         if (active()) this.panel.markStep(plan.hops[i].step);
       },
@@ -306,9 +309,6 @@ export class MapPlayer {
           this.playback = undefined;
         }
       },
-    });
-    void this.playback.finished.catch((error) => {
-      if (active()) throw error;
     });
   }
 }

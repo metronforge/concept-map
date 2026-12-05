@@ -65,6 +65,12 @@ Destroying the player ignores pending results. Hosts own engine imports; the
 player does not load an engine. A custom element with a source map and an
 explicit engine attribute supplies this callback automatically.
 
+If the active animation fails, the player stops it, clears its tokens and trail,
+and emits one bubbling `maperror`. The detail is an `Error` that names the
+failing hop (counted from 1) and keeps the original error as its `cause`.
+Replaying or resetting still works. Failures from cancelled, superseded or
+destroyed playbacks emit no event.
+
 ## Use the custom element
 
 ```js

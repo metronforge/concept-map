@@ -231,6 +231,13 @@ their engine routes is checked as a fallback. Custom engines use the same
 shared gap policy. See [hint support and refusals](FORMAT.md#layout-hints).
 Maps without same-rank hints do not load this stage.
 
+For drawn rank equality, `check()` uses the same 1/128-unit tolerance as
+stated relations: `sameRank` leading edges and preferred-pin rank groups
+accept differences up to and including 1/128 unit. Larger differences fail.
+This permits small off-grid offsets in hand drawings. Synthesis stays exact
+on the 1/64 grid; preferred-pin group membership still uses rounded sketch
+ticks, and within-rank order still follows the sketch's cross-axis order.
+
 The first scenario supplies preferred node order, main-path arrows, and
 return arrows that should not influence ranks. Dagre uses the node order
 when inserting nodes into its graph, guiding where it breaks cycles. This

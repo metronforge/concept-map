@@ -2,7 +2,7 @@ import type { SourceMap, ResolvedMap } from "../../schema.js";
 import { statedHints, constraintName } from "../hints.js";
 import type { ConstraintVerdict } from "../problem.js";
 import { isStatedRelation } from "../problem.js";
-import { statedRelationVerdict } from "./relation-check.js";
+import { RELATION_TOLERANCE, statedRelationVerdict } from "./relation-check.js";
 import type { StatedHint } from "../types.js";
 import { polylines } from "./paths.js";
 
@@ -55,9 +55,10 @@ function pinVerdict(
             return (
               Math.round(other.at[axis] * 64) ===
                 Math.round(hint.at[axis] * 64) &&
-              (box[axis] !== target?.[axis] ||
+              (!target ||
+                Math.abs(box[axis] - target[axis]) > RELATION_TOLERANCE ||
                 (order &&
-                  Math.sign(box[1 - axis] - target![1 - axis]) !== order))
+                  Math.sign(box[1 - axis] - target[1 - axis]) !== order))
             );
           })
         ? false
@@ -97,7 +98,8 @@ export function checkHints(
             .map((id) => resolved.nodes[id]?.box[axis])
             .every(
               (position, _index, positions) =>
-                position !== undefined && position === positions[0],
+                position !== undefined &&
+                Math.abs(position - positions[0]!) <= RELATION_TOLERANCE,
             );
     return {
       ...hint,

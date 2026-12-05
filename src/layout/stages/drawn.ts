@@ -124,18 +124,25 @@ function sameStructure(source: SourceMap | ResolvedMap, resolved: ResolvedMap) {
 /** Node step numbers intentionally sit on their box, but must not cover labels. */
 export function nodeSteps(map: ResolvedMap, size: number): Drawn["nodeSteps"] {
   const inset = (2 * size) / TEXT;
-  return map.scenarios.flatMap((scenario, i) =>
-    !scenario.display.nodeBadges
+  return map.scenarios.flatMap((scenario, i) => {
+    const visits = new Map<string, number>();
+    return !scenario.display.nodeBadges
       ? []
       : scenario.steps.flatMap((step) => {
           if (step.edges.length || !step.current.length) return [];
-          const [x, y, w] = map.nodes[step.current[0]].box;
+          const node = step.current[0],
+            visit = visits.get(node) ?? 0;
+          const [x, y, w] = map.nodes[node].box;
+          visits.set(node, visit + 1);
           return [
             {
               id: `node-step:${i}:${step.id}`,
-              at: [x + w - inset, y + inset] as Vec,
+              at: [
+                x + w - inset - visit * ((20 * size) / TEXT),
+                y + inset,
+              ] as Vec,
             },
           ];
-        }),
-  );
+        });
+  });
 }

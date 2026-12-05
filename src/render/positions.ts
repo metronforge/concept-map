@@ -1,5 +1,6 @@
 import { viewport } from "../schema/viewport.js";
 import type { ResolvedMap } from "../schema.js";
+import { badgeRowPoint } from "../model/badge-row.js";
 type Box = ResolvedMap["nodes"][string]["box"];
 
 /** Text anchors shared by initial rendering and in-place geometry updates. */
@@ -29,6 +30,6 @@ export function frameText([x, y, w]: Box) {
   return [x + w - 8, y + 16];
 }
 
-export function calloutPoint([x, y]: Box) {
-  return [x + 4, y + 4];
+export function calloutPoint(box: Box) {
+  return badgeRowPoint(box, 0, "left");
 }

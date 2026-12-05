@@ -145,3 +145,13 @@ controls. Each row has `.n` for its step number and `.label` for inline text.
 In whole-map mode the list is inside the corresponding `[data-li]`, after its
 step-selection button. Steps without labelled arrows have no list. Resizing
 updates these rows without replacing buttons, links, or the flow log.
+
+## Node visit numbers
+
+When node badges are enabled, each step without edges attaches its number to
+its first current node. Repeated visits accumulate separate badges in step
+order along the top edge, starting at the top-right corner and moving left.
+Each badge has radius 8; adjacent centres are 20 SVG units apart. Badges keep
+their size and remain visible even when the row runs beyond the node's other
+corner. Step mode reveals the row progressively; whole-map mode shows all
+visits. Motion preferences do not change these positions.

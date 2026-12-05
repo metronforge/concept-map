@@ -3,9 +3,10 @@
 Partial execution inventory measured on 5 December 2026. Before this audit,
 no current hint-pair matrix was documented. Existing tests reach **110 of 448
 nominal distinct-kind pair cells** (24.55%); 338 are unobserved. This is an
-execution count, not a count of assertions proving preservation. The planned
-small-map and book-sketch experiments, failing-combination count and
-changes-another-hint count remain unfinished.
+execution count, not a count of assertions proving preservation. The [controlled seven-pair experiment](controlled-interactions.md) separately
+measures small-map outcomes: 112 cells, 96 comparable returned drawings,
+16 existing capability refusals and no changed verdicts or diagnostic reasons.
+Controlled book-sketch cases remain outside that bounded experiment.
 
 ## Counting method
 

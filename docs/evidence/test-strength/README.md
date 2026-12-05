@@ -110,9 +110,11 @@ decisions, all with existing true/false witnesses. No compound callback is prese
 complete Boolean pairs still leave fraction and axes boundaries unobserved.
 The [existing hint-pair inventory](interactions.md) records 110 of 448 nominal
 kind/strength/engine/direction cells exercised at the placement boundary.
-Seven kind pairs are entirely absent. Execution alone does not establish
-preservation; controlled interaction experiments and their failure counts
-remain pending.
+Seven kind pairs are entirely absent. The [controlled seven-pair experiment](controlled-interactions.md)
+adds 112 research cells: 96 comparable returned drawings, 16 existing required-side
+capability refusals and no changed verdicts or diagnostic reasons. No hard defects
+or new refusals occur. Free verdicts stay unknown; this does not prove their
+rank-exclusion behavior. Existing regression-test coverage remains 110/448.
 Nothing here changes a threshold or rewrites a test.
 
 The figures and recommendations below are **historical partial results from

@@ -53,3 +53,5 @@ export type {
   NodeTextMeasurement,
   NodeTextOverflow,
 } from "./stages/node-text-fit.js";
+
+export type { TextMeasurement } from "./text-measurement.js";

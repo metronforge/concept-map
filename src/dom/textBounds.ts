@@ -1,3 +1,4 @@
+import type { TextMeasurement } from "../layout/text-measurement.js";
 import type { LabelSize } from "../layout/types.js";
 
 /** Measure glyph ink, not browser-specific SVG glyph-cell bounding boxes. */
@@ -37,4 +38,18 @@ export function paintPadding(
       }),
     )
   );
+}
+
+/** Read fitted text in SVG map units. Call only after document.fonts.ready. */
+export function measureSvgText(text: SVGTextElement): TextMeasurement {
+  const { x, y, width, height } = text.getBBox();
+  const fontSize = parseFloat(
+    text.ownerDocument.defaultView!.getComputedStyle(text).fontSize,
+  );
+  return {
+    box: [x, y, width, height],
+    fontSize,
+    measurement: "measured",
+    uncertainty: fontSize / 64,
+  };
 }

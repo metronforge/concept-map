@@ -57,15 +57,7 @@ export interface Measurer {
 }
 
 // @public
-export interface NodeTextMeasurement {
-    // (undocumented)
-    box: [number, number, number, number];
-    // (undocumented)
-    fontSize: number;
-    // (undocumented)
-    measurement: "measured" | "estimated";
-    uncertainty: number;
-}
+export type NodeTextMeasurement = TextMeasurement;
 
 // @public
 export interface NodeTextVariant {
@@ -76,6 +68,17 @@ export interface NodeTextVariant {
     scenario: string | null;
     // (undocumented)
     text: string;
+}
+
+// @public
+export interface TextMeasurement {
+    // (undocumented)
+    box: [number, number, number, number];
+    // (undocumented)
+    fontSize: number;
+    // (undocumented)
+    measurement: "measured" | "estimated";
+    uncertainty: number;
 }
 
 // (No @packageDocumentation comment for this package)

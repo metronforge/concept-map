@@ -492,6 +492,14 @@ It shares the arrow-label measurement helper, including baseline measurement
 and the 1/64 em uncertainty allowance. Equal text in different headings is
 measured separately. Headings absent from the host use the host-font fallback.
 
+`headings.measurements` lists each heading's `id` and `provenance`, even when
+it has no contacts. `measured` means the measurer used the rendered heading's
+font; `estimated` means a font table or fallback. The DOM adapter marks found
+headings as measured and missing headings as estimated. Custom measurers can
+set `LabelSize.provenance`; omitted provenance is conservatively estimated,
+regardless of the adapter's name. Provenance does not change contact bands or
+`hard`, and measured text can still have nonzero uncertainty.
+
 A heading must leave the usual contact margin around nodes (including its
 members), other headings, arrow labels, arrow paths and step numbers.
 Clipping lists only text extending outside its own box, using the same

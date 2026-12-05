@@ -7,6 +7,7 @@ import type { Rect } from "./plane.js";
 export interface Heading {
   id: string;
   owner: string;
+  provenance: "measured" | "estimated";
   box: Rect;
   bounds: Rect;
   uncertainty: number;
@@ -78,6 +79,7 @@ function heading(
   return {
     id: `heading:${owner}`,
     owner,
+    provenance: m.provenance === "measured" ? "measured" : "estimated",
     bounds,
     box: [
       x - (end ? m.width : 0) + (m.left ?? 0),

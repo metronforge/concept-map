@@ -35,6 +35,8 @@ export interface LayoutReport {
   viewport: string[];
   /** Advisory heading contacts and own-box clipping; never counted in hard. */
   headings: {
+    /** Per-heading measurement source, independent of contact bands. */
+    measurements: { id: string; provenance: "measured" | "estimated" }[];
     headings: Contact[];
     boxes: Contact[];
     labels: Contact[];

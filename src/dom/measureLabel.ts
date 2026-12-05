@@ -43,8 +43,16 @@ export function domMeasurer(host: HTMLElement): Measurer {
     measure(text, style) {
       if (style.heading) {
         const heading = findHeading(host, style.heading);
-        if (heading) return measureStyledText(host, heading);
-        return { ...fallback(text, style), uncertainty: style.fontSize / 64 };
+        if (heading)
+          return {
+            ...measureStyledText(host, heading),
+            provenance: "measured",
+          };
+        return {
+          ...fallback(text, style),
+          provenance: "estimated",
+          uncertainty: style.fontSize / 64,
+        };
       }
       const label = [...host.querySelectorAll<SVGTextElement>(".etext")].find(
         (el) =>

@@ -134,6 +134,7 @@ export interface LabelSize {
     height: number;
     left?: number;
     padding?: number;
+    provenance?: "measured" | "estimated";
     uncertainty?: number;
     // (undocumented)
     width: number;
@@ -249,6 +250,10 @@ export interface LayoutReport {
     };
     hard: number;
     headings: {
+        measurements: {
+            id: string;
+            provenance: "measured" | "estimated";
+        }[];
         headings: Contact[];
         boxes: Contact[];
         labels: Contact[];

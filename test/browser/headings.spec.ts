@@ -47,10 +47,20 @@ for (const direction of ["down", "right"] as const)
       const frameWidth = frame.getComputedTextLength();
       const laneEnd = lane.x.baseVal[0].value + laneWidth;
       const frameStart = frame.x.baseVal[0].value - frameWidth;
+      const frameGroup = frame.parentElement!;
+      frame.remove();
+      const fallbackSize = measure.measure("same heading", {
+        fontSize: 10,
+        mono: true,
+        heading: "frame:outer",
+      });
+      frameGroup.append(frame);
       const remaining = host.querySelectorAll("*").length;
       host.remove();
       return {
         laneSize,
+        fallbackSize,
+        measurements: report.headings.measurements,
         frameSize,
         laneWidth,
         frameWidth,
@@ -61,6 +71,13 @@ for (const direction of ["down", "right"] as const)
         remaining,
       };
     }, map);
+    expect(result.measurements).toEqual([
+      { id: "heading:lane:client", provenance: "measured" },
+      { id: "heading:frame:outer", provenance: "measured" },
+    ]);
+    expect(result.laneSize.provenance).toBe("measured");
+    expect(result.frameSize.provenance).toBe("measured");
+    expect(result.fallbackSize.provenance).toBe("estimated");
     expect(result.laneSize.width).toBeCloseTo(result.laneWidth, 0);
     expect(result.frameSize.width).toBeCloseTo(result.frameWidth, 0);
     expect(result.laneSize.width).toBeGreaterThan(result.frameSize.width * 2);

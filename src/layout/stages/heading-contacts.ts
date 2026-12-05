@@ -32,6 +32,7 @@ export function headingContacts(
   );
   const judge = judgeContacts(d, size, margin, tolerance, headings);
   const out: LayoutReport["headings"] = {
+    measurements: headings.map(({ id, provenance }) => ({ id, provenance })),
     headings: [],
     boxes: [],
     labels: [],

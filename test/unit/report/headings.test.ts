@@ -119,3 +119,34 @@ it("measures heading styles and baseline offsets independently of saved metadata
     { a: "heading:lane:client", b: "lane:client", gap: -0.952, band: "defect" },
   ]);
 });
+
+it("keeps unmarked heading measurements estimated even with a named adapter", () => {
+  const map = ResolvedMapSchema.parse(fixture);
+  for (const adapter of [undefined, { name: "dom", measure: measureLabel }]) {
+    const report = check(map, map, { measureLabel: adapter });
+    expect(report.headings.measurements).toEqual([
+      { id: "heading:lane:client", provenance: "estimated" },
+      { id: "heading:frame:outer", provenance: "estimated" },
+    ]);
+  }
+});
+
+it("reports each heading's provenance without changing its contacts", () => {
+  const map = ResolvedMapSchema.parse(fixture);
+  const estimated = check(map, map, { measureLabel });
+  const report = check(map, map, {
+    measureLabel: (_text, style) => ({
+      ...measureLabel(),
+      provenance: style.heading === "lane:client" ? "measured" : "estimated",
+    }),
+  });
+  expect(report.headings.measurements).toEqual([
+    { id: "heading:lane:client", provenance: "measured" },
+    { id: "heading:frame:outer", provenance: "estimated" },
+  ]);
+  expect({ ...report.headings, measurements: undefined }).toEqual({
+    ...estimated.headings,
+    measurements: undefined,
+  });
+  expect(report.hard).toBe(estimated.hard);
+});

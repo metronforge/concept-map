@@ -1,6 +1,8 @@
 export interface LabelSize {
   width: number;
   height: number;
+  /** Rendered-font measurement or estimate; unmarked results are estimates. */
+  provenance?: "measured" | "estimated";
   /** Text-box offsets relative to the baseline; omitted by font tables. */
   left?: number;
   ascent?: number;

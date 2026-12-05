@@ -232,8 +232,9 @@ shared gap policy. See [hint support and refusals](FORMAT.md#layout-hints).
 Maps without same-rank hints do not load this stage.
 
 For drawn rank equality, `check()` uses the same 1/128-unit tolerance as
-stated relations: `sameRank` leading edges and preferred-pin rank groups
-accept differences up to and including 1/128 unit. Larger differences fail.
+stated relations: the spread (maximum minus minimum leading edge) of a
+`sameRank` group must be at most 1/128 unit. Preferred-pin rank groups already
+compare every pair with this tolerance. Larger spreads fail.
 This permits small off-grid offsets in hand drawings. Synthesis stays exact
 on the 1/64 grid; preferred-pin group membership still uses rounded sketch
 ticks, and within-rank order still follows the sketch's cross-axis order.

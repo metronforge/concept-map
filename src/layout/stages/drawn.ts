@@ -17,6 +17,7 @@ export interface Drawn {
   labels: { id: string; box: Rect; uncertainty: number }[];
   steps: { id: string; at: Vec; scenarios: number[] }[];
   nodeSteps: { id: string; at: Vec; scenario: number; node: string }[];
+  callouts: { id: string; at: Vec }[];
   radius: number;
 }
 
@@ -44,10 +45,22 @@ export function drawn(
       labels: labels(resolved, size, measure),
       steps: steps(resolved),
       nodeSteps: nodeSteps(resolved, size),
+      callouts: callouts(resolved, size),
       radius: (STEP_RADIUS / TEXT) * size,
     },
     resolved.viewBox,
   );
+}
+
+/** Callouts are always drawn, at the first target's top-left corner. */
+function callouts(map: ResolvedMap, size: number): Drawn["callouts"] {
+  const inset = (2 * size) / TEXT;
+  return Object.entries(map.callouts).flatMap(([number, ids]) => {
+    const node = map.nodes[ids[0]];
+    if (!node) return [];
+    const [x, y] = node.box;
+    return [{ id: `callout:${number}`, at: [x + inset, y + inset] as Vec }];
+  });
 }
 
 function edgeLines(id: string, path: string) {

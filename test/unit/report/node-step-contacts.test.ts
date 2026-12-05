@@ -5,6 +5,8 @@ import { resolvedFixture } from "../fixtures/map";
 
 function visits(count = 2) {
   const map = resolvedFixture();
+  // This fixture isolates node/node and node/box contacts.
+  map.callouts = {};
   const scenario = map.scenarios[0];
   scenario.display.nodeBadges = true;
   scenario.repeatBadges = [];

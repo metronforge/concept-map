@@ -70,6 +70,14 @@ export function stepContacts(d: Drawn, judge: Judge): LayoutReport["steps"] {
         judge(out.steps, step.id, other.id, circleGap(step.at, r, other.at, r));
   });
   out.steps.push(...nodeEdgeContacts(d, judge));
+  for (const callout of d.callouts)
+    for (const step of d.nodeSteps)
+      judge(
+        out.steps,
+        callout.id,
+        step.id,
+        circleGap(callout.at, r, step.at, r),
+      );
   return out;
 }
 

@@ -22,11 +22,15 @@ export function mount(
   const markup = renderFigure(map, options);
   let root = existing;
   const data = root?.querySelector(":scope > script[data-map-data]");
-  if (!root || !canHydrate(data ? (data.textContent ?? "") : undefined, map)) {
+  if (
+    !root ||
+    !canHydrate(data?.textContent ?? undefined, map, root.id, options.id)
+  ) {
     if (existing === element) {
       const template = element.ownerDocument.createElement("template");
       template.innerHTML = markup;
       const figure = template.content.firstElementChild!;
+      element.removeAttribute("id");
       for (const attr of [...figure.attributes])
         element.setAttribute(attr.name, attr.value);
       element.innerHTML = figure.innerHTML;

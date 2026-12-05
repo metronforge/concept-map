@@ -85,6 +85,21 @@ describe("figure hydration decision", () => {
     id: "map",
     nodes: { a: { label: "<A>", box: [0, 0, 10, 20] } },
   };
+  it.each([
+    ["first", "second", false],
+    ["first", undefined, false],
+    [undefined, "second", false],
+    ["same", "same", true],
+    [undefined, undefined, true],
+    [undefined, "", true],
+  ])(
+    "checks figure ids %s and %s before reuse",
+    (existing, requested, reuse) => {
+      expect(canHydrate(JSON.stringify(map), map, existing, requested)).toBe(
+        reuse,
+      );
+    },
+  );
   it("reuses equal data independent of object key order and JSON escapes", () => {
     expect(
       canHydrate(

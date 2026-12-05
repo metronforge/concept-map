@@ -54,7 +54,7 @@ export function drawn(
 
 /** Callouts are always drawn, at the first target's top-left corner. */
 function callouts(map: ResolvedMap, size: number): Drawn["callouts"] {
-  const inset = (2 * size) / TEXT;
+  const inset = (4 * size) / TEXT;
   return Object.entries(map.callouts).flatMap(([number, ids]) => {
     const node = map.nodes[ids[0]];
     if (!node) return [];

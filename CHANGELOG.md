@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.3](https://github.com/metronforge/concept-map/compare/v0.6.2...v0.6.3) (2026-12-06)
+
+
+### Features
+
+* support viewport origins while preserving exact pins ([add5866](https://github.com/metronforge/concept-map/commit/add5866bfb7df54743fff2d59f24f244ecc24d25))
+
 ## [0.6.2](https://github.com/metronforge/concept-map/compare/v0.6.1...v0.6.2) (2026-12-06)
 
 

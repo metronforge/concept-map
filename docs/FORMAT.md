@@ -280,7 +280,8 @@ required hint that is supported alone stays supported next to preferred hints
 of other kinds, and a preferred hint that layout drops does not change how the
 others are treated. One exception: on a map with preferred pins, a `free` hint
 goes to the engine, and an engine that cannot exclude an arrow from ranking
-reports it as unsupported.
+reports it as unsupported. Such a dropped `free` hint has no effect on the
+drawing: the map is laid out as if the hint were absent.
 
 Same-rank alignment loads only when a source map states a `sameRank` hint.
 It follows engine placement, including for custom engines. Boxes move only

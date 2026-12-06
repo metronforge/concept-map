@@ -5,19 +5,26 @@ import { checkedResult } from "./check.js";
 import { problemGraph } from "./build-problem.js";
 import { constraintName } from "./hints.js";
 
+type Constraint = LayoutProblem["constraints"][number];
+
+/** Whether the placer accepts a constraint at its strength and origin. */
+export function supportedBy(placer: Placer, c: Constraint): boolean {
+  const capability = placer.capabilities[c.kind];
+  const strength =
+    typeof capability === "object"
+      ? capability[c.origin ?? "derived"]
+      : capability;
+  return strength === "required" || strength === c.strength;
+}
+
 /** Negotiate before calling untrusted code; an exception is never a proof. */
 export async function place(
   problem: LayoutProblem,
   placer: Placer,
 ): Promise<PlacementOutcome> {
-  const unsupported = problem.constraints.filter((c) => {
-    const capability = placer.capabilities[c.kind];
-    const strength =
-      typeof capability === "object"
-        ? capability[c.origin ?? "derived"]
-        : capability;
-    return !(strength === "required" || strength === c.strength);
-  });
+  const unsupported = problem.constraints.filter(
+    (c) => !supportedBy(placer, c),
+  );
   const required = unsupported.filter((c) => c.strength === "required");
   if (required.length)
     return {

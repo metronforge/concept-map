@@ -6,6 +6,7 @@ import { rectGap } from "./plane.js";
 import { contactReduction, lineGaps } from "./contact-reduction.js";
 import { clearOf } from "./badge-placement.js";
 import { nodeSteps, TEXT } from "./drawn.js";
+import { occupiedExtents } from "../occupied-extent.js";
 import {
   labelCandidates,
   labelCost,
@@ -98,7 +99,9 @@ function obstacles(map: ResolvedMap) {
         : [],
     ),
   );
-  const nodes = Object.values(map.nodes).map((node) => node.box);
+  const nodes = Object.values(occupiedExtents(map, TEXT)).map(
+    (node) => node.box,
+  );
   const lines = Object.fromEntries(
     entries.map(([id, edge]) => [
       id,

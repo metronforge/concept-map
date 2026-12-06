@@ -30,13 +30,23 @@ measurements: `docs/evidence/solver-state/README.md`.
 3. **Work in the parameters.** Feasibility, fixedness and contradiction
    project inequalities into `t` (or the integer parameters `z`); certificates
    are mapped back to original rows and checked by the existing checkers.
-4. **Integer feasibility is decided exactly where it can be.** No integer
-   solution of the equalities is a grid contradiction with an integer
-   certificate; otherwise rounding happens in lattice coordinates.
-5. **Engine choices are branches and objectives.** Separation order comes
-   from a feasible point of the source model; the engine drawing is an
-   objective and a first branch, never a source fact.
-6. **Specialised paths stay.** Difference-only components keep the graph
+4. **Solve exactly, round once.** The solver works over the rationals; the
+   1/64 grid is the library's output contract, not the search space. One
+   operation, `quantize`, rounds a rational point to the grid with a proved
+   error bound against the drawing tolerance, choosing the rounding in
+   lattice coordinates; placement fails on the grid only when no rounding
+   stays within tolerance.
+5. **Engine choices are branches and objectives.** The representative
+   minimises the L1 distance in ticks to the engine drawing over the
+   rationals, in `x` (not in kernel coordinates). Per axis, at most two
+   separation orders are tried: the engine's, then one read from a feasible
+   point of the source model; the engine drawing is never a source fact.
+6. **Spaces are types.** Branded types for drawing units, ticks, half-ticks
+   and rationals; explicit types with pure functions for the affine state,
+   the lattice and certificates. Every change of space goes through one
+   small module, which with `rational.ts` forms the trusted kernel shared by
+   solver and checkers. No runtime number class.
+7. **Specialised paths stay.** Difference-only components keep the graph
    solver and min-cost-flow objectives; their outputs are checked against
    the original rows as today.
 
@@ -47,5 +57,5 @@ measurements: `docs/evidence/solver-state/README.md`.
   monotonicity property joins the test suite.
 - The joint sketch model and unused modules are aligned or retired in later,
   separate changes.
-- A new outcome, or a flag, for certified grid contradictions needs the
-  author's decision (see the report's questions).
+- The public form of a grid refusal is fixed after measuring how often a
+  rational solution has no grid point within tolerance.

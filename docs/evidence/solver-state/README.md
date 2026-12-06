@@ -77,9 +77,10 @@ No false status was found. The problems are completeness and wasted work.
    satisfies the original map (`check()`: 2/2 required, 0 hard defects).
    Causes: the engine's order is kept as a hard row, and the grid window
    misses the solution lattice, whose period is `n` half-ticks.
-4. **Integer infeasibility is never certified.** A pinned `between` at 3/7
-   has no tick solution at all; the outcome is "not placed", not a grid
-   contradiction.
+4. **The grid is searched instead of reached by rounding.** A pinned
+   `between` at 3/7 has no tick solution, so it is "not placed", although
+   the nearest grid drawing deviates by at most 1/256 unit and passes
+   `check()` (tolerance 1/128).
 
 The insertion calculus itself is sound: `p' = p + (ρ/q_j) N_j`,
 `N_i' = N_i − (q_i/q_j) N_j` was checked exactly on 2 969 random systems,
@@ -108,18 +109,18 @@ into `t` (or `z`) when an operation needs them.
 
 ### Operations on the state
 
-| Operation                      | Method                                                                                                     | Certificate checked on original rows                |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| insert / withdraw a hint group | The update above, transactional per group; withdrawal restores a snapshot                                  | —                                                   |
-| equality contradiction         | `q = 0`, `ρ ≠ 0`                                                                                           | combination of original equalities (origin weights) |
-| feasible rational point        | Fourier–Motzkin in `t` (dimension = nullity)                                                               | substitution                                        |
-| feasible grid point            | round in `z` near the rational point, check; small search in `z` only                                      | substitution and integrality                        |
-| grid contradiction             | no integer solution of `E x = e`                                                                           | `y` with `yᵀE` integral and `yᵀe` not               |
-| fixed coordinate               | row `c` of `N` zero → fixed by equalities; otherwise the signed tight cone in `t`                          | as today (Farkas vectors on original rows)          |
-| variation                      | as today (already in `t`)                                                                                  | two points                                          |
-| representative                 | objective near engine coordinates (min-cost flow on difference components, otherwise lexicographic in `t`) | objective checker for the declared model only       |
+| Operation                      | Method                                                                                                                                                                                                      | Certificate checked on original rows                                                |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| insert / withdraw a hint group | The update above, transactional per group; withdrawal restores a snapshot                                                                                                                                   | —                                                                                   |
+| equality contradiction         | `q = 0`, `ρ ≠ 0`                                                                                                                                                                                            | combination of original equalities (origin weights)                                 |
+| feasible rational point        | Fourier–Motzkin in `t` (dimension = nullity)                                                                                                                                                                | substitution                                                                        |
+| quantize                       | the only rounding step: rational point to grid, with a proved error bound; lattice coordinates `z` choose a rounding that keeps every row within the check tolerance                                        | the drawing checker on the grid point; the bound is part of the result              |
+| grid refusal                   | no rounding keeps the rows within tolerance                                                                                                                                                                 | the bound computation and, for integral rows, `y` with `yᵀE` integral and `yᵀe` not |
+| fixed coordinate               | row `c` of `N` zero → fixed by equalities; otherwise the signed tight cone in `t`                                                                                                                           | as today (Farkas vectors on original rows)                                          |
+| variation                      | as today (already in `t`)                                                                                                                                                                                   | two points                                                                          |
+| representative                 | over the rationals, in `x`: minimum L1 distance in ticks to the engine drawing (min-cost flow on difference components, a linear objective otherwise); ties broken lexicographically in `x` in source order | objective checker for the declared model only                                       |
 
-Placement uses only _feasible grid point_ and _representative_; full
+Placement uses only _representative_ and _quantize_; full
 classification is a separate request (diagnostics, certificates for the
 author). Budgets apply per operation and to the whole placement call
 (#162); rows are counted after compaction.
@@ -163,27 +164,54 @@ Already measured: the #199 system (22 897 → 2 rows), the ten #275 maps,
 
 ## 5. Implementation order (after approval)
 
+0. **Types and the trusted kernel.** Branded types `Units`, `Ticks`,
+   `HalfTicks` and `Rational`; one module for every change of space
+   (measurement to ticks with an explicit rounding direction, ticks to
+   units, and `quantize`). No behaviour change; the compiler then rejects
+   mixed spaces.
 1. Fixedness and contradiction in `t`, with origin-weight certificates; the
    #199 system becomes `determined` within the default budget.
-2. Feasibility-only operation for placement; `stated-axis` stops calling the
-   classifier.
-3. Lattice rounding and grid contradictions; the pinned 3/7 case gets a
-   certificate, the free cases of #275 find their grid points.
-4. Order from a feasible point; all ten #275 maps are placed. Add the public
-   monotonicity property: if `layout(M + C)` succeeds, `layout(M)` succeeds.
+2. A feasible rational point and the representative for placement;
+   `stated-axis` stops calling the classifier.
+3. `quantize` with a proved bound and lattice rounding; the pinned 3/7 case
+   and the free cases of #275 are placed, and a grid refusal carries its
+   reason. First measure how often a rational solution has no exact grid
+   point on the book maps, the examples and generated maps.
+4. Two separation branches per axis; all ten #275 maps are placed. Add the
+   public monotonicity property: if `layout(M + C)` succeeds, `layout(M)`
+   succeeds.
 5. Transactional preference insertion and rollback (#152 E3), then components
    (E4), each with its measured effect.
 
 Each step keeps the checkers unchanged, both engines, narrow layouts and the
 sketch guards; a guard change needs the author.
 
-## 6. Questions for the author
+## 6. Author's decisions (6 Dec 2026)
 
-1. Should a certified grid contradiction be a new public outcome (alongside
-   contradiction, branch conflict and undecided), or reported as a
-   contradiction with a grid flag?
-2. Is lexicographic order in `t` an acceptable default representative where
-   no engine objective applies, or should it be the point nearest the engine
-   drawing in every case?
-3. May placement try more than one separation branch per axis (bounded,
-   deterministic), or should a branch conflict stop at the first?
+1. **Solve exactly, round once.** SVG accepts real coordinates; the 1/64
+   grid is the library's own contract, for exact checking, reproducible
+   output and finite decimals in files (as TeX uses integer scaled points).
+   An exact rational solution such as 1800/7 cannot be written as a finite
+   decimal anyway. So the solver works over the rationals, and quantization
+   to the grid is the last step, with a proved error bound checked against
+   the drawing tolerance. A failure to place on the grid is reported only
+   when no rounding keeps every row within that tolerance; how often this
+   happens is measured before its public form is fixed.
+2. **The representative lives in `x`, not in `t`.** `t` are coordinates in
+   an arbitrary kernel basis, so an order in `t` depends on elimination
+   choices. The representative minimises the L1 distance in ticks to the
+   engine drawing, over the rationals; ties are broken lexicographically in
+   `x` in source order. The engine drawing always exists in the pipeline.
+3. **Bounded, deterministic branches.** Per axis: the engine's separation
+   order first, then the order read from a feasible point of the source
+   model; stop at the first success. Both attempts count against the
+   call's budget (#162); a failure lists every branch tried.
+4. **Explicit types for spaces and structures, not a number class.** Branded
+   types (zero runtime cost) for units, ticks, half-ticks and rationals;
+   explicit types with pure functions for the affine state `{p, N, origin}`,
+   the lattice `{x₀, U}` and certificates. Changes of space happen only in
+   one small module, together with `rational.ts` the trusted kernel shared
+   by solver and checkers; it is kept minimal and tested exhaustively on
+   small inputs. A runtime class wrapping arithmetic was rejected: it adds
+   allocations and bundle bytes and tree-shakes worse, while the clarity
+   comes from the types, not from method syntax.

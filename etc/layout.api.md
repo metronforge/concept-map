@@ -128,12 +128,14 @@ export function labelsInPanel(map: ResolvedMap, report: Pick<LayoutReport, "labe
 
 // @public (undocumented)
 export interface LabelSize {
+    advance?: number;
     // (undocumented)
     ascent?: number;
     // (undocumented)
     height: number;
     left?: number;
     padding?: number;
+    provenance?: "measured" | "estimated";
     uncertainty?: number;
     // (undocumented)
     width: number;
@@ -148,6 +150,7 @@ export interface LabelStyle {
     edge?: string;
     // (undocumented)
     fontSize: number;
+    heading?: string;
     // (undocumented)
     letterSpacing?: number;
     // (undocumented)
@@ -247,6 +250,18 @@ export interface LayoutReport {
         pairs: [string, string][];
     };
     hard: number;
+    headings: {
+        measurements: {
+            id: string;
+            provenance: "measured" | "estimated";
+        }[];
+        headings: Contact[];
+        boxes: Contact[];
+        labels: Contact[];
+        lines: Contact[];
+        steps: Contact[];
+        clipping: Contact[];
+    };
     labels: {
         labels: Contact[];
         lines: Contact[];

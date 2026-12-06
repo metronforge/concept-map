@@ -1,6 +1,10 @@
 export interface LabelSize {
   width: number;
+  /** Text advance when glyph-ink width differs; used to anchor headings. */
+  advance?: number;
   height: number;
+  /** Rendered-font measurement or estimate; unmarked results are estimates. */
+  provenance?: "measured" | "estimated";
   /** Text-box offsets relative to the baseline; omitted by font tables. */
   left?: number;
   ascent?: number;
@@ -17,6 +21,8 @@ export interface LabelStyle {
   letterSpacing?: number;
   /** Arrow identity when measuring text already present in a drawing. */
   edge?: string;
+  /** Rendered heading identity: lane:<id> or frame:<id>. */
+  heading?: string;
 }
 export type LabelMeasurer = (text: string, style: LabelStyle) => LabelSize;
 

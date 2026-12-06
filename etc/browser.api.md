@@ -15,12 +15,14 @@ export type LabelMeasurer = (text: string, style: LabelStyle) => LabelSize;
 
 // @public (undocumented)
 export interface LabelSize {
+    advance?: number;
     // (undocumented)
     ascent?: number;
     // (undocumented)
     height: number;
     left?: number;
     padding?: number;
+    provenance?: "measured" | "estimated";
     uncertainty?: number;
     // (undocumented)
     width: number;
@@ -35,6 +37,7 @@ export interface LabelStyle {
     edge?: string;
     // (undocumented)
     fontSize: number;
+    heading?: string;
     // (undocumented)
     letterSpacing?: number;
     // (undocumented)

@@ -196,6 +196,14 @@ without `strict` does not promise a drawing free of hard defects. Text is
 measured with built-in font tables; pass `measureLabel` to use your own.
 Check again with the actual fonts in the browser before accepting a drawing.
 
+Lane and frame heading contacts and clipping appear separately in
+`report.headings`; they do not increase `hard`. Backgrounds containing their
+members are intentional. `headings.measurements` identifies each heading as
+`measured` with its rendered font or `estimated` from tables or fallback
+metrics. In the browser, pass `domMeasurer(host)` after `document.fonts.ready`;
+custom measurements without provenance remain estimates.
+See the [heading contact policy](docs/LAYOUT.md#lane-and-frame-headings).
+
 ## More examples
 
 - [Door: a finite state machine](https://metronforge.github.io/concept-map/examples/door/) —

@@ -1,5 +1,5 @@
 import type { Measurer } from "../layout/ports.js";
-import { paintPadding } from "./textBounds.js";
+import { headingInk, paintPadding } from "./textBounds.js";
 import type { LabelMeasurer } from "../layout/types.js";
 export type {
   Measurer,
@@ -41,18 +41,40 @@ export function domMeasurer(host: HTMLElement): Measurer {
   return {
     name: "dom",
     measure(text, style) {
+      if (style.heading) {
+        const heading = findHeading(host, style.heading);
+        const ink = heading && headingInk(heading);
+        if (ink) return ink;
+        return {
+          ...fallback(text, style),
+          provenance: "estimated",
+          uncertainty: style.fontSize / 64,
+        };
+      }
       const label = [...host.querySelectorAll<SVGTextElement>(".etext")].find(
         (el) =>
           style.edge ? el.dataset.edge === style.edge : el.textContent === text,
       );
       if (!text || !label || !style.mono || style.fontSize !== 10.5)
         return { ...fallback(text, style), uncertainty: style.fontSize / 64 };
-      return measureArrow(host, label);
+      return measureStyledText(host, label);
     },
   };
 }
 
-function measureArrow(host: HTMLElement, label: SVGTextElement) {
+function findHeading(host: HTMLElement, identity: string) {
+  return [
+    ...host.querySelectorAll<SVGTextElement>(".lane > text, .frame > text"),
+  ].find((label) => {
+    const group = label.parentElement!;
+    return ["lane", "frame"].some((kind) => {
+      const id = group.getAttribute(`data-${kind}`);
+      return id !== null && identity === `${kind}:${id}`;
+    });
+  });
+}
+
+function measureStyledText(host: HTMLElement, label: SVGTextElement) {
   const css = host.ownerDocument.defaultView!.getComputedStyle(label);
   const lines = [...label.querySelectorAll("tspan")].map(
     (line) => line.textContent ?? "",

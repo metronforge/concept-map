@@ -19,11 +19,12 @@ export function measured(
 }
 function validMetrics(size: LabelSize): boolean {
   if (
-    [size.left, size.ascent, size.padding, size.uncertainty].some(
+    [size.left, size.ascent, size.padding, size.uncertainty, size.advance].some(
       (n) => n !== undefined && !Number.isFinite(n),
     )
   )
     return false;
+  if (size.advance !== undefined && size.advance < 0) return false;
   if (size.padding !== undefined && size.padding < 0) return false;
   if (size.uncertainty !== undefined && size.uncertainty < 0) return false;
   const wrap = size.wrap;

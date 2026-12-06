@@ -33,6 +33,17 @@ export interface LayoutReport {
   hard: number;
   /** IDs of objects crossing any viewport edge, one hard defect per object. */
   viewport: string[];
+  /** Advisory heading contacts and own-box clipping; never counted in hard. */
+  headings: {
+    /** Per-heading measurement source, independent of contact bands. */
+    measurements: { id: string; provenance: "measured" | "estimated" }[];
+    headings: Contact[];
+    boxes: Contact[];
+    labels: Contact[];
+    lines: Contact[];
+    steps: Contact[];
+    clipping: Contact[];
+  };
   /** Places where two arrows pass through each other. */
   crossings: { count: number; pairs: [string, string][] };
   /** Arrow labels covered by other labels, lines or boxes. */

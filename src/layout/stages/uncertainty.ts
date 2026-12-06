@@ -9,10 +9,14 @@ export function judgeContacts(
   size: number,
   margin: number,
   tolerance: number,
+  extraText: { id: string; uncertainty: number }[] = [],
 ): Judge {
-  const errors = new Map(
-    shapes.labels.map((label) => [`label:${label.id}`, label.uncertainty]),
-  );
+  const errors = new Map([
+    ...shapes.labels.map(
+      (label) => [`label:${label.id}`, label.uncertainty] as const,
+    ),
+    ...extraText.map((text) => [text.id, text.uncertainty] as const),
+  ]);
   return (list, a, b, gap) => {
     const uncertainty = (errors.get(a) ?? 0) + (errors.get(b) ?? 0);
     // +Infinity is the gap to an empty shape (a path with no segment): clear.

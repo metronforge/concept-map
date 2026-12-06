@@ -38,6 +38,8 @@ export function contactInputs(
   const shapes = drawn(source, resolved, size, measure);
   return {
     size,
+    margin,
+    measure,
     tolerance,
     shapes,
     judge: judgeContacts(shapes, size, margin, tolerance),

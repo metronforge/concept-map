@@ -33,10 +33,11 @@ measurements: `docs/evidence/solver-state/README.md`.
    are mapped back to original rows and checked by the existing checkers.
 4. **Solve exactly, round once.** The solver works over the rationals; the
    1/64 grid is the library's output contract, not the search space. One
-   operation, `quantize`, rounds a rational point to the grid with a proved
-   error bound against the drawing tolerance, choosing the rounding in
-   lattice coordinates; placement fails on the grid only when no rounding
-   stays within tolerance.
+   operation, `quantize`, rounds a rational point to the grid; the existing
+   independent checker then checks the grid point against the drawing
+   tolerance. No error bound is proved in advance: each result is checked.
+   A failed check refuses the placement with its reason; a search over the
+   integer lattice is added only if measurements show it is needed.
 5. **Engine choices are branches and objectives.** The representative
    minimises the L1 distance in ticks to the engine drawing over the
    rationals, in `x` (not in kernel coordinates). Per axis, at most two

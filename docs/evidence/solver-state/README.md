@@ -109,16 +109,16 @@ into `t` (or `z`) when an operation needs them.
 
 ### Operations on the state
 
-| Operation                      | Method                                                                                                                                                                                                      | Certificate checked on original rows                                                |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| insert / withdraw a hint group | The update above, transactional per group; withdrawal restores a snapshot                                                                                                                                   | —                                                                                   |
-| equality contradiction         | `q = 0`, `ρ ≠ 0`                                                                                                                                                                                            | combination of original equalities (origin weights)                                 |
-| feasible rational point        | Fourier–Motzkin in `t` (dimension = nullity)                                                                                                                                                                | substitution                                                                        |
-| quantize                       | the only rounding step: rational point to grid, with a proved error bound; lattice coordinates `z` choose a rounding that keeps every row within the check tolerance                                        | the drawing checker on the grid point; the bound is part of the result              |
-| grid refusal                   | no rounding keeps the rows within tolerance                                                                                                                                                                 | the bound computation and, for integral rows, `y` with `yᵀE` integral and `yᵀe` not |
-| fixed coordinate               | row `c` of `N` zero → fixed by equalities; otherwise the signed tight cone in `t`                                                                                                                           | as today (Farkas vectors on original rows)                                          |
-| variation                      | as today (already in `t`)                                                                                                                                                                                   | two points                                                                          |
-| representative                 | over the rationals, in `x`: minimum L1 distance in ticks to the engine drawing (min-cost flow on difference components, a linear objective otherwise); ties broken lexicographically in `x` in source order | objective checker for the declared model only                                       |
+| Operation                      | Method                                                                                                                                                                                                      | Certificate checked on original rows                |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| insert / withdraw a hint group | The update above, transactional per group; withdrawal restores a snapshot                                                                                                                                   | —                                                   |
+| equality contradiction         | `q = 0`, `ρ ≠ 0`                                                                                                                                                                                            | combination of original equalities (origin weights) |
+| feasible rational point        | Fourier–Motzkin in `t` (dimension = nullity)                                                                                                                                                                | substitution                                        |
+| quantize                       | the only rounding step: rational point to the nearest grid point                                                                                                                                            | the existing drawing checker on the grid point      |
+| grid refusal                   | the rounded point fails the check                                                                                                                                                                           | the failing row reported by the checker             |
+| fixed coordinate               | row `c` of `N` zero → fixed by equalities; otherwise the signed tight cone in `t`                                                                                                                           | as today (Farkas vectors on original rows)          |
+| variation                      | as today (already in `t`)                                                                                                                                                                                   | two points                                          |
+| representative                 | over the rationals, in `x`: minimum L1 distance in ticks to the engine drawing (min-cost flow on difference components, a linear objective otherwise); ties broken lexicographically in `x` in source order | objective checker for the declared model only       |
 
 Placement uses only _representative_ and _quantize_; full
 classification is a separate request (diagnostics, certificates for the
@@ -173,10 +173,11 @@ Already measured: the #199 system (22 897 → 2 rows), the ten #275 maps,
    #199 system becomes `determined` within the default budget.
 2. A feasible rational point and the representative for placement;
    `stated-axis` stops calling the classifier.
-3. `quantize` with a proved bound and lattice rounding; the pinned 3/7 case
-   and the free cases of #275 are placed, and a grid refusal carries its
-   reason. First measure how often a rational solution has no exact grid
-   point on the book maps, the examples and generated maps.
+3. `quantize`, then the existing checker on the grid point; a failed check
+   refuses the layout with its reason. The target is that the pinned 3/7
+   case and the free cases of #275 are placed. First measure how often the
+   rounded point fails the check on the book maps, the examples and
+   generated maps; a lattice search (#286) follows only if that is needed.
 4. Two separation branches per axis; all ten #275 maps are placed. Add the
    public monotonicity property: if `layout(M + C)` succeeds, `layout(M)`
    succeeds.
@@ -192,11 +193,14 @@ sketch guards; a guard change needs the author.
    grid is the library's own contract, for exact checking, reproducible
    output and finite decimals in files (as TeX uses integer scaled points).
    An exact rational solution such as 1800/7 cannot be written as a finite
-   decimal anyway. So the solver works over the rationals, and quantization
-   to the grid is the last step, with a proved error bound checked against
-   the drawing tolerance. A failure to place on the grid is reported only
-   when no rounding keeps every row within that tolerance; how often this
-   happens is measured before its public form is fixed.
+   decimal anyway. So the solver works over the rationals, and rounding to
+   the grid is the last step. No error bound is proved in advance: the
+   existing checker checks the rounded point against the drawing tolerance,
+   and a failed check is reported with its reason. How often this happens
+   is measured before its public form is fixed, and only then is a lattice
+   search considered (#286). Amended on 7 Dec 2026: the library applies
+   established methods and checks each result instead of proving new
+   bounds.
 2. **The representative lives in `x`, not in `t`.** `t` are coordinates in
    an arbitrary kernel basis, so an order in `t` depends on elimination
    choices. The representative minimises the L1 distance in ticks to the

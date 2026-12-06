@@ -37,8 +37,8 @@ it("certifies all three mixed statuses in either input order", () => {
 it("does not infer uniqueness or contradiction from exhausted searches", () => {
   for (const constant of [-1, 0, 1])
     expect(classifyMixed(graph, [sum(constant)], 0)).toBeNull();
-  // Feasibility succeeds with four rows; signed fixedness searches need five.
-  expect(classifyMixed(graph, [sum(0)], 4)).toBeNull();
+  // Feasibility succeeds with five rows; signed fixedness searches need ten.
+  expect(classifyMixed(graph, [sum(0)], 5)).toBeNull();
   for (const budget of [-1, 0.5, Infinity, NaN])
     expect(() => classifyMixed(graph, [], budget)).toThrow(RangeError);
 });

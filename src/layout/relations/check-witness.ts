@@ -1,12 +1,8 @@
 import type { RelationEdge, RelationGraph, RelationSource } from "./types.js";
 import type { RelationBound } from "./bounds.js";
+import { exactTicks } from "./space.js";
 
-/** Claims can contain extreme values: use integers even for their differences. */
-export function exactTicks(value: number): bigint | undefined {
-  if (typeof value !== "number") return undefined;
-  const ticks = value * 64;
-  return Number.isSafeInteger(ticks) ? BigInt(ticks) : undefined;
-}
+export { exactTicks };
 
 function sourceEdge(graph: RelationGraph, source: RelationSource) {
   return graph.edges.find(

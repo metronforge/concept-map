@@ -3,13 +3,14 @@ import type { AxisModel, ModelOptions, Parts } from "./stated-parts.js";
 import { add } from "./stated-parts.js";
 import { addStructure } from "./stated-structure.js";
 import { axisIndex, rankAxisOf } from "./stated-types.js";
+import { exactTicks, ticksDown, ticksNearest, units } from "./space.js";
 
 export type { AxisModel, ModelOptions } from "./stated-parts.js";
 
 export const ORIGIN = "@origin";
-const onGrid = (value: number) => Number.isSafeInteger(value * 64);
-const toGrid = (value: number) => Math.round(value * 64) / 64;
-const floorGrid = (value: number) => Math.floor(value * 64) / 64;
+const onGrid = (value: number) => exactTicks(value) !== undefined;
+const toGrid = (value: number) => units(ticksNearest(value));
+const floorGrid = (value: number) => units(ticksDown(value));
 
 function addAuthored(parts: Parts, o: ModelOptions): void {
   for (const row of o.authored) {
@@ -94,7 +95,7 @@ function addEngineAnchors(parts: Parts, o: ModelOptions): void {
     parts.anchors.push({
       id: anchor,
       variable: id,
-      position: toGrid(o.boxes[id][i]) + (offset ?? 0) / 64,
+      position: toGrid(o.boxes[id][i]) + units(offset ?? 0),
     });
     parts.relationOrigins.set(anchor, {
       path: `nodes.${id}`,

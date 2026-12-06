@@ -5,6 +5,7 @@ import {
 import type { ArrowTerm } from "./objective.js";
 import { arrowObjective } from "./objective.js";
 import { normalizeRelations } from "./normalize.js";
+import { units } from "./space.js";
 import { minimumCostFlow } from "./min-cost-flow.js";
 import { reduceArrowObjective } from "./reduce-objective.js";
 import type { LayoutProblem } from "../problem.js";
@@ -56,7 +57,7 @@ function placedNodes(
           [
             id,
             nodes[id].map((value, j) =>
-              j === axis ? after[i + 1] / 64 : value,
+              j === axis ? units(after[i + 1]) : value,
             ) as (typeof nodes)[string],
           ] as const,
         ],

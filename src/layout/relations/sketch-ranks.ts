@@ -1,8 +1,7 @@
 import type { Constraint, LayoutProblem } from "../problem.js";
+import { ticksNearest } from "./space.js";
 
-export function rankTick(coordinate: number): number {
-  return Math.round(coordinate * 64);
-}
+export const rankTick = ticksNearest;
 
 /** Pin centres on the same solver tick describe a preferred rank. */
 export function sketchRanks(problem: LayoutProblem, rank: 0 | 1): Constraint[] {

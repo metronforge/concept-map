@@ -1,6 +1,6 @@
 import { checkRelations } from "./check.js";
-import { exactTicks } from "./check-witness.js";
-import { prepareDerivations, roundRatio } from "./derived-input.js";
+import { exactTicks, roundRatio } from "./space.js";
+import { prepareDerivations } from "./derived-input.js";
 import type { DerivedPosition } from "./derived-input.js";
 import type { RelationPlacement, RelationSolution } from "./result.js";
 import type { RelationSystem } from "./types.js";

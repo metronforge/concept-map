@@ -1,4 +1,4 @@
-import { exactTicks } from "./check-witness.js";
+import { exactTicks } from "./space.js";
 import type { RelationPlacement } from "./result.js";
 import type { LinearRelation } from "./linear.js";
 
@@ -63,11 +63,4 @@ export function derivedEquation(
     terms: [{ variable: id, coefficient: n }],
     constant: (n - k) * a + k * b,
   };
-}
-
-/** Exact nearest integer, with ties toward minus infinity, even below zero. */
-export function roundRatio(numerator: bigint, denominator: bigint): bigint {
-  const remainder = ((numerator % denominator) + denominator) % denominator;
-  const floor = (numerator - remainder) / denominator;
-  return floor + (2n * remainder > denominator ? 1n : 0n);
 }

@@ -2,11 +2,8 @@
  * rational solution to the 1/64 grid. Ties go toward minus infinity and the
  * error is at most half a tick. Derivations add no box constraints.
  */
-import {
-  derivedEquation,
-  prepareDerivations,
-  roundRatio,
-} from "./derived-input.js";
+import { derivedEquation, prepareDerivations } from "./derived-input.js";
+import { quantize, units } from "./space.js";
 import { solveLinearEqualities } from "./linear.js";
 import { checkLinearEqualities } from "./check-linear.js";
 import type { DerivedPosition } from "./derived-input.js";
@@ -27,7 +24,7 @@ export function derivePositions(
     const value = result.values[0];
     return {
       variable: input.id,
-      position: Number(roundRatio(value.numerator, value.denominator)) / 64,
+      position: units(quantize(value)),
     };
   });
 }

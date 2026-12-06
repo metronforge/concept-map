@@ -4,10 +4,11 @@ import type {
   RelationGraph,
   RelationSystem,
 } from "./types.js";
+import { ticksUp } from "./space.js";
 
 /** Round each measurement upwards before composing a constraint. */
 function ticks(value: number): number {
-  const rounded = Math.ceil(value * 64);
+  const rounded = ticksUp(value);
   if (!Number.isSafeInteger(rounded))
     throw new RangeError("Relation measurements must fit the exact 1/64 grid");
   return rounded === 0 ? 0 : rounded;

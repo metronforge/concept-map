@@ -7,7 +7,7 @@ import { fixedAnnotations } from "../../../src/layout/stages/fixed-annotations";
 import { placeAnnotations } from "../../../src/layout/stages/placement";
 import { atWidth } from "../../../src/layout/width";
 import { ResolvedMapSchema } from "../../../src/schema";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 // Placement decided whether to move an annotation by contacts only, so a label
 // or number that touched nothing but stuck out of the drawing space stayed put

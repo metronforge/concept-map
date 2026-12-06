@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import fc from "fast-check";
 import { ResolvedMapSchema } from "../../../src/schema";
 import { check } from "../../../src/layout/stages/report";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 // Each curve reaches -0.01 at t=1/3, between the checker's chord samples.
 // The cubic has a nonzero cubic coefficient; the other is quadratic.

@@ -32,9 +32,29 @@ async function sample(page: Page) {
         ".node rect, .node text, .edge path, .etext, .badge circle, .badge text, .callout circle, .callout text, .frame rect, .frame text, .lane rect, .lane text",
       ),
     ].filter((shape) => shape.getClientRects().length > 0);
+    // Geometry without the stroke, as check() judges it: browsers disagree on
+    // whether an element's client rectangle includes its stroke.
+    const screenBox = (shape: SVGGraphicsElement) => {
+      const { x, y, width, height } = shape.getBBox();
+      const matrix = shape.getScreenCTM()!;
+      const points = [
+        [x, y],
+        [x + width, y],
+        [x, y + height],
+        [x + width, y + height],
+      ].map(([px, py]) => new DOMPoint(px, py).matrixTransform(matrix));
+      const xs = points.map((p) => p.x),
+        ys = points.map((p) => p.y);
+      return {
+        left: Math.min(...xs),
+        top: Math.min(...ys),
+        right: Math.max(...xs),
+        bottom: Math.max(...ys),
+      };
+    };
     const result = {
       clipped: shapes.flatMap((shape) => {
-        const box = shape.getBoundingClientRect();
+        const box = screenBox(shape);
         return box.left < bounds.left - 0.5 ||
           box.top < bounds.top - 0.5 ||
           box.right > bounds.right + 0.5 ||

@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import fc from "fast-check";
 import { ResolvedMapSchema } from "../../../src/schema";
 import { check } from "../../../src/layout/stages/report";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 // The circle's farthest point is between chord samples, 0.001 outside.
 test.each([0, 1, 2, 3])(

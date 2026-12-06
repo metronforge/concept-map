@@ -4,7 +4,7 @@ import { ResolvedMapSchema } from "../../../src/schema.js";
 import { check } from "../../../src/layout/stages/report.js";
 import { derive } from "../../../src/model/frame.js";
 import { renderSvg } from "../../../src/render/svg.js";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 const point = fc.tuple(
   fc.integer({ min: -12, max: 212 }),

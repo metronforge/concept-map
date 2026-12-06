@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { ResolvedMapSchema } from "../../../src/schema";
 import { refine } from "../../../src/layout/index";
 import { placeBadge } from "../../../src/layout/stages/badge-placement";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 // A zero-based clamp leaves negative drawings trapped or moves text off screen.
 test.each([

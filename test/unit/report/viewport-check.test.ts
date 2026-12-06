@@ -3,7 +3,7 @@ import fc from "fast-check";
 import { ResolvedMapSchema } from "../../../src/schema";
 import { check, describeDefects } from "../../../src/layout/stages/report";
 import { checkHard } from "../../../src/layout/stages/hard-check";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 const kinds = [
   "node:a",

@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { ResolvedMapSchema } from "../../../src/schema.js";
 import { routingConflictEdges } from "../../../src/layout/inspect-routes.js";
 import type { Contact } from "../../../src/layout/stages/quality.js";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 const contact = (a: string, b: string): Contact => ({
   a,

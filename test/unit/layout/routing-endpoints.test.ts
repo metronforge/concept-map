@@ -3,7 +3,7 @@ import { test as property, fc } from "@fast-check/vitest";
 import { ResolvedMapSchema } from "../../../src/schema.js";
 import { newRoutingDefects } from "../../../src/layout/routing-defects.js";
 import { check } from "../../../src/layout/stages/report.js";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 function clean() {
   const map = ResolvedMapSchema.parse(fixture);

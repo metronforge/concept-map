@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { layout } from "../../../src/layout/index";
 import { dagreEngine } from "../../../src/layout/dagre";
 import { elkEngine } from "../../../src/layout/elk";
-import hashes from "./example-hashes.json";
+import hashes from "./example-hashes.json" with { type: "json" };
 
 // Fixed geometry captured before shared number placement, without scenario
 // preferences. Intent may move automatic layouts; the opt-out keeps this baseline.

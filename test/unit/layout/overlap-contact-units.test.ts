@@ -2,7 +2,7 @@ import { expect } from "vitest";
 import { fc, test as property } from "@fast-check/vitest";
 import { ResolvedMapSchema } from "../../../src/schema.js";
 import { newRoutingDefects } from "../../../src/layout/routing-defects.js";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 // a = [10, 10, 50, 30]; b moves up so that it overlaps a by `depth` units.
 function drawing(depth: number, k: number) {

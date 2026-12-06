@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { ResolvedMapSchema } from "../../../src/schema";
 import { refine } from "../../../src/layout/index";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 const ink = {
   name: "ink",

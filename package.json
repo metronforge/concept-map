@@ -70,7 +70,7 @@
     "test:slow": "vitest run --config vitest.slow.config.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "eslint src",
+    "lint": "eslint src test scripts demo",
     "dependencies:check": "depcruise src --config .dependency-cruiser.cjs",
     "contracts:check": "node scripts/guards.mjs && node scripts/budgets.mjs",
     "schema": "node scripts/schema.mjs",

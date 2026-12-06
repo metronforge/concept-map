@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import fc from "fast-check";
 import { ResolvedMapSchema } from "../../../src/schema.js";
 import { check } from "../../../src/layout/stages/report.js";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 type Point = [number, number];
 const geometry = fc.record({

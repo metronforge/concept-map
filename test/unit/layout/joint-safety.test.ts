@@ -20,7 +20,7 @@ import { safeJointSketch } from "../../../src/layout/joint-safety.js";
 import { check } from "../../../src/layout/stages/report.js";
 import { refine } from "../../../src/layout/stages/refine.js";
 import { atWidth } from "../../../src/layout/width.js";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 function clean() {
   const map = ResolvedMapSchema.parse(fixture);

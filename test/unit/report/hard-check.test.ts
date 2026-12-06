@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { ResolvedMapSchema } from "../../../src/schema";
 import { check } from "../../../src/layout/stages/report";
 import { checkHard } from "../../../src/layout/stages/hard-check";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 import { resolvedMaps } from "../fixtures/maps";
 
 test.each(resolvedMaps())(

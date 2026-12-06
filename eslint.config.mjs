@@ -37,4 +37,21 @@ export default [
       ],
     },
   },
+  {
+    // Playwright loads test files as native ES modules, which reject a JSON
+    // import without an attribute; Vitest accepts both, so the bug shows up
+    // only in CI browser jobs. Require the attribute everywhere outside src.
+    files: ["test/**/*.ts", "scripts/**/*.mjs", "demo/**/*.{js,ts}"],
+    languageOptions: { parser: tseslint.parser },
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "ImportDeclaration[source.value=/\\.json$/]:not(:has(ImportAttribute))",
+          message: 'Import JSON with { type: "json" }',
+        },
+      ],
+    },
+  },
 ];

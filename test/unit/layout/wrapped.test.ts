@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { renderSvg } from "../../../src/render/svg";
 import { ResolvedMapSchema } from "../../../src/schema";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 test("serialized refined label wrapping replays in server markup, escaping text", () => {
   const map = ResolvedMapSchema.parse(fixture);

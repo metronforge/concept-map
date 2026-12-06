@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { layout } from "../../../src/layout/index";
 import { dagreEngine } from "../../../src/layout/dagre";
 import { SourceMapSchema, ResolvedMapSchema } from "../../../src/schema";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 const source = SourceMapSchema.parse({
   format: 3,

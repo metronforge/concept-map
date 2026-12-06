@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { ResolvedMapSchema } from "../../../src/schema";
 import { fixedAnnotations } from "../../../src/layout/stages/fixed-annotations";
 import { checkLabels } from "../../../src/layout/stages/label-check";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 function drawing() {
   const map = ResolvedMapSchema.parse(fixture);

@@ -3,7 +3,7 @@ import fc from "fast-check";
 import { check, describeDefects } from "../../../src/layout/stages/report";
 import type { Contact } from "../../../src/layout/stages/quality";
 import { ResolvedMapSchema } from "../../../src/schema";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 // Removing the band filter must not turn advisory contacts into hard messages.
 // Exercise every category independently, including an empty list and mixed bands.

@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { ResolvedMapSchema } from "../../src/schema";
-import fixture from "../fixtures/map.json";
+import fixture from "../fixtures/map.json" with { type: "json" };
 
 type BrowserApi = Pick<typeof import("../../src/index"), "renderFigure"> &
   Pick<typeof import("../../src/layout/index"), "check"> &

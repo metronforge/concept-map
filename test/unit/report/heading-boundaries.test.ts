@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { check } from "../../../src/layout/index";
 import type { LabelSize } from "../../../src/layout/types";
 import { ResolvedMapSchema } from "../../../src/schema";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 // Each pair changes only one ink boundary. Dropping any side of containment,
 // or treating a heading touching its background as clipped, breaks a pair.

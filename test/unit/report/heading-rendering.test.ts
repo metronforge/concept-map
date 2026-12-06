@@ -4,7 +4,7 @@ import { headingShapes } from "../../../src/layout/stages/headings";
 import { derive } from "../../../src/model/frame";
 import { renderSvg } from "../../../src/render/svg";
 import { ResolvedMapSchema } from "../../../src/schema";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 function adjacentLanes(direction: "down" | "right", long: boolean) {
   const right = direction === "right";

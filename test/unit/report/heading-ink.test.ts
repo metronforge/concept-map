@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { headingShapes } from "../../../src/layout/stages/headings";
 import { ResolvedMapSchema } from "../../../src/schema";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 it.each([
   [undefined, 66],

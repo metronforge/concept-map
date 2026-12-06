@@ -55,8 +55,8 @@ const cases = [
       "dist/layout/index.js": "{ layout, measureLabel }",
     },
     gzip: true,
-    // Measured 27108 B + 813 B margin (strict SVG path parser).
-    limit: "27921 B",
+    // Measured 27956 B + 838 B margin (lane and frame heading contacts).
+    limit: "28794 B",
   },
   {
     name: "same-rank alignment (standalone on-demand entry; includes shared Zod)",
@@ -100,8 +100,8 @@ const cases = [
       "dist/layout/stages/report.js": "{ check }",
     },
     gzip: true,
-    // Measured 8393 B + 251 B margin (viewport origin).
-    limit: "8644 B",
+    // Measured 8978 B + 269 B margin (lane and frame heading contacts).
+    limit: "9247 B",
   },
   {
     name: "complete root API (with Zod)",

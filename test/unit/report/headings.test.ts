@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { check } from "../../../src/layout/index";
 import { ResolvedMapSchema } from "../../../src/schema";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 import type { LabelMeasurer } from "../../../src/layout/types";
 
 const measureLabel = () => ({ width: 40, height: 12, ascent: 10 });

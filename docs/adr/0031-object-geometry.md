@@ -1,7 +1,8 @@
 # ADR 0031: an object's geometry is everything it draws
 
-Status: proposed. The principle is the author's decision of 6 Dec 2026
-(issues #190 and #264); this record states it for the whole library.
+Status: accepted (approved by the author by merging the pull request that set
+this status). The principle is the author's decision of 6 Dec 2026 (issues
+#190 and #264); this record states it for the whole library.
 
 ## Context
 

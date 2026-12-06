@@ -1,0 +1,97 @@
+/**
+ * Exact affine state of equality rows, updated one row at a time: the
+ * author's streaming row update in exact rational arithmetic. The solutions
+ * of the accepted rows are x = p + N t. Each accepted row i also keeps a dual
+ * vector m_i with a_jᵀ m_i = δ_ij and a_jᵀ N = 0, so a row that adds no
+ * direction (aᵀN = 0) is the combination Σ (aᵀ m_i) a_i of accepted rows.
+ * That combination is the certificate for a redundant or a contradictory row.
+ * States are never mutated: an older state is the snapshot to withdraw to.
+ */
+import { add, divide, multiply, negate, zero, one } from "./rational.js";
+import type { Rational } from "./rational.js";
+
+type Vector = readonly Rational[];
+
+/** One equality aᵀx = constant over a fixed list of variables. */
+export interface EqualityRow {
+  id: number;
+  cells: Vector;
+  constant: Rational;
+}
+
+export interface AffineState {
+  /** A solution p of every accepted row. */
+  readonly point: Vector;
+  /** Columns of N: a basis of the directions the accepted rows leave free. */
+  readonly kernel: readonly Vector[];
+  /** Accepted (independent) rows, in insertion order. */
+  readonly rows: readonly EqualityRow[];
+  /** Dual vector m_i of each accepted row, in the same order. */
+  readonly duals: readonly Vector[];
+}
+
+/** Weights of accepted rows, by row id; zero weights are left out. */
+export type Combination = { row: number; weight: Rational }[];
+
+export type Insertion =
+  | { kind: "new"; state: AffineState }
+  | { kind: "redundant"; state: AffineState; combination: Combination }
+  | { kind: "contradictory"; combination: Combination; residual: Rational };
+
+const dot = (a: Vector, b: Vector) =>
+  a.reduce((sum, value, i) => add(sum, multiply(value, b[i])), zero);
+
+/** a − factor · b */
+const minus = (a: Vector, factor: Rational, b: Vector) =>
+  factor.numerator === 0n
+    ? a
+    : a.map((value, i) => add(value, negate(multiply(factor, b[i]))));
+
+const scale = (a: Vector, factor: Rational) =>
+  a.map((value) => multiply(value, factor));
+
+/** No rows over `size` variables: p = 0 and N = I. */
+export function emptyState(size: number): AffineState {
+  return {
+    point: Array.from({ length: size }, () => zero),
+    kernel: Array.from({ length: size }, (_, j) =>
+      Array.from({ length: size }, (_, i) => (i === j ? one : zero)),
+    ),
+    rows: [],
+    duals: [],
+  };
+}
+
+/** Insert one row: q = aᵀN, ρ = β − aᵀp; q = 0 means no new direction. */
+export function insertRow(state: AffineState, row: EqualityRow): Insertion {
+  if (row.cells.length !== state.point.length)
+    throw new RangeError("Equality row has the wrong number of variables");
+  const q = state.kernel.map((direction) => dot(row.cells, direction));
+  const residual = add(row.constant, negate(dot(row.cells, state.point)));
+  const j = q.findIndex((value) => value.numerator !== 0n);
+  if (j < 0) {
+    const combination = state.rows.flatMap((accepted, i) => {
+      const weight = dot(row.cells, state.duals[i]);
+      return weight.numerator === 0n ? [] : [{ row: accepted.id, weight }];
+    });
+    return residual.numerator === 0n
+      ? { kind: "redundant", state, combination }
+      : { kind: "contradictory", combination, residual };
+  }
+  const pivot = state.kernel[j];
+  const dual = scale(pivot, divide(one, q[j]));
+  return {
+    kind: "new",
+    state: {
+      point: minus(state.point, negate(residual), dual),
+      kernel: state.kernel.flatMap((direction, i) =>
+        i === j ? [] : [minus(direction, q[i], dual)],
+      ),
+      rows: [...state.rows, row],
+      duals: [
+        ...state.duals.map((m) => minus(m, dot(row.cells, m), dual)),
+        dual,
+      ],
+    },
+  };
+}

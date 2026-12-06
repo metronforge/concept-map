@@ -127,10 +127,15 @@ For a single row on three distinct unknowns, use
 Then `P = a*a^T/d`; from an unconstrained state the correction is `rho*a/d`.
 For midpoint `a = (1,-2,1)`, `d = 6`. Successive midpoint rows have dot product
 `-4` when shifted by one coordinate and `1` when shifted by two: repeatedly
-applying the isolated-row formula would break earlier equations. A whole
-second-difference chain has `x[i] = c + i*t`; fixed distinct endpoints determine
-`c,t` and hence interpolation directly. Branching, reordered or mixed rows
-need a topology check and cannot inherit this closed form blindly.
+applying the isolated-row formula would break earlier equations. The
+package compiles equal spacing on leading edges with box sizes,
+`-x[i-1] + 2*x[i] - x[i+1] = s[i-1] - s[i]`, so a whole chain has
+`x[i] = c + S[i] + i*g`, where `S[i]` is the sum of the sizes before `i`
+and `g` is the common facing gap. Only equal sizes reduce this to
+`x[i] = c + i*t`. The free modes are still a constant shift and the gap;
+fixed distinct endpoints determine `c,g` and hence every position. Branching,
+reordered or mixed rows need a topology check and cannot inherit this closed
+form blindly.
 
 In today's `derived-input.ts`, endpoints are substituted before solving and
 derivations cannot chain. The actual input to `derive.ts` is therefore just
@@ -192,9 +197,11 @@ opportunities, not new commitments to support every pattern in that release.
   equation/check template, then substitute actual centres and pins at runtime.
   Keep arbitrary coupled symmetry in exact elimination. No separate table is
   needed for today's single derived midpoint.
-- **Repeated equal-spacing groups:** an ordered chain has the fixed recurrence
-  `x[i+1]-2*x[i]+x[i-1]=0`. Derive its two free modes and endpoint interpolation
-  once, generating a formula rather than one table per group length. This is
+- **Repeated equal-spacing groups:** an ordered chain has the recurrence
+  `x[i+1]-2*x[i]+x[i-1] = s[i]-s[i-1]` (zero only for equal sizes), solved by
+  prefix sums of sizes plus `i*g`. Derive its two free modes and endpoint
+  interpolation once, generating a formula rather than one table per group
+  length. This is
   the strongest candidate if joint spacing groups become a real workload;
   validate chain membership, pins, overlaps and rounding independently.
 

@@ -19,7 +19,7 @@ import {
   UnsupportedConstraintsError,
   LayoutDefectsError,
 } from "./errors.js";
-import { placeAnnotations } from "./stages/placement.js";
+import { placeMeasuredAnnotations } from "./place-measured-annotations.js";
 /** Validate first, then measure and lay out; complete hand geometry is retained.
  * `layout` proposes a drawing; `check` judges it. Success here does not mean
  * the drawing was checked unless `strict` is set. */
@@ -146,7 +146,7 @@ async function resolveSource(
   checkRequired(map, resolved, placer.name);
   validateReferences(resolved);
   return {
-    resolved: placeAnnotations(resolved),
+    resolved: placeMeasuredAnnotations(resolved, measurer),
     sketch: outcome.sketch,
   };
 }

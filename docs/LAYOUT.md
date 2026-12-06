@@ -139,6 +139,15 @@ The allowance is 1/64 em; it is not a guarantee of font accuracy. The player mus
 be connected and visible. Run the check immediately after awaiting the adapter;
 request it again after changing fonts, width, styles or the map.
 
+For automatic maps, the initial arrow-label and number placement uses the same
+measurer supplied to `layout` for node sizing. Positioned estimates include every
+scenario label and tag, with supplied ink offsets and ascents, in the shared
+node occupied extent. These remain `estimated` bounds: they combine host font
+metrics with server-rendered text anchors, rather than measuring a live node.
+Hand drawings retain their coordinates. Width refinement, sketch selection and
+viewport checking still need their own positioned measurement input; this does
+not promise containment for arbitrary host fonts throughout those paths.
+
 ### Refinement after fonts load
 
 `Measurer` is an object with a `name` and `measure(text, style)` method.

@@ -43,7 +43,7 @@ export function hardReport(
 ): HardReport {
   const report: HardReport = {
     hard: 0,
-    viewport: viewportDefects(resolved, shapes),
+    viewport: viewportDefects(resolved, shapes, size),
     constraints: checkConstraints(source, resolved),
     labels: labelContacts(shapes, judge),
     steps: stepContacts(shapes, judge),

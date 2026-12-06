@@ -142,3 +142,20 @@ test("remeasures label extents and counts each clipped frame once", () => {
       .viewport,
   ).toContain("label:ab");
 });
+
+// #264 missing partition: the occupied node extent must be remeasured when
+// displayed text grows, without moving the hand-drawn attachment rectangle.
+test("checks attached node numbers at the requested displayed text size", () => {
+  const map = ResolvedMapSchema.parse(fixture);
+  map.callouts = {};
+  map.scenarios[0].display.nodeBadges = true;
+  map.nodes.a.box = [10, 10, 180, 30];
+  const before = structuredClone(map);
+  expect(check(map, map, { textSize: 10.5 }).viewport).not.toContain(
+    "node-step:0:start",
+  );
+  expect(check(map, map, { textSize: 21 }).viewport).toContain(
+    "node-step:0:start",
+  );
+  expect(map).toEqual(before);
+});

@@ -310,6 +310,9 @@ export interface NodeOverlap {
 }
 
 // @public
+export function nodeTextBounds(source: Pick<SourceMap, "nodes" | "scenarios">, measure: (variant: NodeTextVariant) => TextMeasurement): (node: string) => TextMeasurement[];
+
+// @public
 export type NodeTextMeasurement = TextMeasurement;
 
 // @public

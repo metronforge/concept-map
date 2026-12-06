@@ -194,6 +194,24 @@ Clear annotations keep their anchors. Without this argument, node text is
 unmeasured and assumed to fit its box. Refinement does not load font tables or
 measure node text itself; the player does not yet supply this argument.
 
+Browser callers can obtain this input from the connected drawing:
+
+```ts
+import { nodeTextBounds } from "@metronforge/concept-map/layout";
+import { createNodeTextMeasurer } from "@metronforge/concept-map/layout/browser";
+
+const measure = await createNodeTextMeasurer(player.root, player.map);
+const nodeText = nodeTextBounds(player.map, measure);
+const refined = refine(player.map, measurer, nodeText);
+```
+
+`nodeTextBounds(source, measure)` adapts a positioned variant measurer to the
+per-node callback used by occupied extents. It includes every nonempty base and
+scenario label/tag, preserving the measurement origin and uncertainty. In this
+example the browser measurer waits for fonts and supplies `measured` bounds. Use
+it immediately and recreate it after map, font, style or width changes. The
+player does not yet supply this argument automatically.
+
 ### Arrow labels in the panel
 
 After refinement, `labelsInPanel(resolved, report)` returns true for hard

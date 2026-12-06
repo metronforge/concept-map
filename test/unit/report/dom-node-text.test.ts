@@ -1,5 +1,7 @@
 import { expect, it, vi } from "vitest";
+import { nodeTextBounds } from "../../../src/layout/index.js";
 import * as browser from "../../../src/dom/measureLabel";
+import { occupiedExtents } from "../../../src/layout/occupied-extent.js";
 import { ResolvedMapSchema } from "../../../src/schema";
 import fixture from "../../fixtures/map.json" with { type: "json" };
 
@@ -168,4 +170,27 @@ it("rejects a node missing from the drawing instead of claiming a measurement", 
     measure({ node: "missing", scenario: null, kind: "label", text: "base" }),
   ).toThrow("Node not drawn: missing");
   expect(f.appended).not.toHaveBeenCalled();
+});
+
+// Missing browser-to-occupied partition: omitting scenario variants from the
+// adapter leaves wide real-font ink outside the node's occupied geometry.
+it("reserves browser-measured scenario ink after fonts load", async () => {
+  const f = setup();
+  delete f.map.nodes.b;
+  f.map.callouts = {};
+  f.map.scenarios[0].steps = [];
+  f.map.scenarios[0].nodeLabels = { a: "WWWWWWWWWWWW" };
+  const pending = browser.createNodeTextMeasurer(f.root, f.map);
+  f.ready();
+  const measure = nodeTextBounds(f.map, await pending);
+  const before = structuredClone(f.map);
+  const extent = occupiedExtents(f.map, 10.5, measure).a;
+  // Fake SVG metrics put all glyphs at x=20 with 10 units per glyph:
+  // the scenario ends at x=140, beyond the node's right side at x=110.
+  expect(extent.box).toEqual([10, 20, 130, 60]);
+  expect(extent.textMeasurement).toBe("measured");
+  expect(
+    extent.parts.filter((p) => p.id.startsWith("node-text:")),
+  ).toHaveLength(2);
+  expect(f.map).toEqual(before);
 });

@@ -33,6 +33,7 @@ export type {
 export type { Measurer } from "./ports.js";
 export { labelsInPanel } from "./stages/presentation.js";
 export { refine } from "./stages/refine.js";
+export { nodeTextBounds } from "./node-text-variants.js";
 export type { NodeTextMeasurer } from "./occupied-extent.js";
 export type { ConstraintVerdict, Strength } from "./problem.js";
 export type * from "./types.js";

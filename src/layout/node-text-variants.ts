@@ -10,11 +10,9 @@ export interface NodeTextVariant {
   text: string;
 }
 
-type TextSource = Pick<SourceMap, "nodes" | "scenarios">;
-
 /** Nonempty labels and tags, including the tag at every scenario's position. */
 export function nodeTextVariants(
-  source: TextSource,
+  source: Pick<SourceMap, "nodes" | "scenarios">,
   node: string,
 ): NodeTextVariant[] {
   const data = source.nodes[node];
@@ -42,7 +40,7 @@ export function nodeTextVariants(
  * Recreate/reuse only while source text, fonts and drawn positions stay current.
  */
 export function nodeTextBounds(
-  source: TextSource,
+  source: Pick<SourceMap, "nodes" | "scenarios">,
   measure: (variant: NodeTextVariant) => TextMeasurement,
 ): (node: string) => TextMeasurement[] {
   return (node) => nodeTextVariants(source, node).map(measure);

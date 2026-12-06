@@ -1,6 +1,8 @@
 import type { ResolvedMap } from "../../schema.js";
 import type { LayoutBox, LayoutPoint, LabelSize } from "../types.js";
 import { placeBadge } from "./badge-placement.js";
+import { occupiedExtents } from "../occupied-extent.js";
+import { TEXT } from "../node-attachments.js";
 
 export function labelBox(
   at: LayoutPoint,
@@ -41,7 +43,7 @@ export function placeNumbers(
 }
 
 function numberObstacles(map: ResolvedMap, rounded = false) {
-  const boxes = Object.values(map.nodes).map((n) => n.box);
+  const boxes = Object.values(occupiedExtents(map, TEXT)).map((n) => n.box);
   for (const [id, edge] of Object.entries(map.edges)) {
     if (!edge.label?.text) continue;
     const size = map.measurement!.labels[id];

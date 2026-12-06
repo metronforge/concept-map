@@ -1,0 +1,68 @@
+import fc from "fast-check";
+import { expect, test } from "vitest";
+import { ResolvedMapSchema } from "../../../src/schema.js";
+import { occupiedExtents } from "../../../src/layout/occupied-extent.js";
+import fixture from "../../fixtures/map.json" with { type: "json" };
+
+// Missing partitions in #264: a badge's overhang depends on displayed text size;
+// only the first current node of a node-only step, and the first callout node,
+// carry attached circles. Repeated visits reuse the current renderer's anchor.
+test("bounds reachable attached circles with an independent point oracle", () => {
+  fc.assert(
+    fc.property(
+      fc.integer({ min: -500, max: 500 }),
+      fc.integer({ min: -500, max: 500 }),
+      fc.integer({ min: 1, max: 100 }),
+      fc.integer({ min: 1, max: 100 }),
+      fc.constantFrom(5.25, 10.5, 21, 42),
+      fc.boolean(),
+      fc.boolean(),
+      (x, y, w, h, size, numbered, callout) => {
+        const map = ResolvedMapSchema.parse(fixture);
+        map.nodes.a.box = [x, y, w, h];
+        map.callouts = callout ? { "1": ["a", "b"], "2": [] } : {};
+        map.scenarios[0].display.nodeBadges = numbered;
+        map.scenarios[0].steps[0].current = ["a", "b"];
+        const before = structuredClone(map);
+        const points = [
+          [x, y],
+          [x + w, y + h],
+        ];
+        if (callout) points.push([x - 4, y - 4], [x + 12, y + 12]);
+        if (numbered) {
+          // Radius 8 and inset 2 at 10.5, scaled with displayed text.
+          const scale = size / 10.5;
+          points.push(
+            [x + w - 10 * scale, y - 6 * scale],
+            [x + w + 6 * scale, y + 10 * scale],
+          );
+        }
+        const left = Math.min(...points.map(([px]) => px));
+        const top = Math.min(...points.map(([, py]) => py));
+        const right = Math.max(...points.map(([px]) => px));
+        const bottom = Math.max(...points.map(([, py]) => py));
+        const extents = occupiedExtents(map, size);
+        expect(extents.a.box).toEqual([left, top, right - left, bottom - top]);
+        // Neither an edge step nor the second current/callout node gains space.
+        expect(extents.b.box).toEqual(map.nodes.b.box);
+        expect(map).toEqual(before);
+      },
+    ),
+    { seed: 264, numRuns: 100 },
+  );
+});
+
+test("unions visits across scenarios without attaching arrow repeat numbers", () => {
+  const map = ResolvedMapSchema.parse(fixture);
+  map.callouts = {};
+  const numbered = structuredClone(map.scenarios[0]);
+  numbered.id = "numbered" as typeof numbered.id;
+  numbered.display.nodeBadges = true;
+  const repeatVisit = structuredClone(numbered.steps[0]);
+  repeatVisit.id = "again" as typeof repeatVisit.id;
+  numbered.steps.push(repeatVisit);
+  map.scenarios.push(numbered);
+  expect(occupiedExtents(map, 10.5).a.box).toEqual([10, 4, 56, 36]);
+  map.scenarios[1].display.nodeBadges = false;
+  expect(occupiedExtents(map, 10.5).a.box).toEqual([10, 10, 50, 30]);
+});

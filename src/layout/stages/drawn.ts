@@ -1,3 +1,4 @@
+import { nodeStepAnchors, STEP_RADIUS, TEXT } from "../node-attachments.js";
 import type { ResolvedMap, SourceMap } from "../../schema.js";
 import type { LabelMeasurer } from "../types.js";
 import { measured } from "../measured.js";
@@ -5,10 +6,7 @@ import { polylines } from "./paths.js";
 import { requireFiniteDrawing } from "./finite-domain.js";
 import type { Rect, Vec } from "./plane.js";
 
-/** Arrow-label size used by layout and rendering. */
-export const TEXT = 10.5;
-/** Rendered step-number radius at that size. */
-const STEP_RADIUS = 8;
+export { TEXT } from "../node-attachments.js";
 
 /** What a resolved map draws, as plain shapes. */
 export interface Drawn {
@@ -121,21 +119,11 @@ function sameStructure(source: SourceMap | ResolvedMap, resolved: ResolvedMap) {
   }
 }
 
-/** Node step numbers intentionally sit on their box, but must not cover labels. */
+/** Node step numbers retain their diagnostic ids and scenario order. */
 export function nodeSteps(map: ResolvedMap, size: number): Drawn["nodeSteps"] {
-  const inset = (2 * size) / TEXT;
-  return map.scenarios.flatMap((scenario, i) =>
-    !scenario.display.nodeBadges
-      ? []
-      : scenario.steps.flatMap((step) => {
-          if (step.edges.length || !step.current.length) return [];
-          const [x, y, w] = map.nodes[step.current[0]].box;
-          return [
-            {
-              id: `node-step:${i}:${step.id}`,
-              at: [x + w - inset, y + inset] as Vec,
-            },
-          ];
-        }),
-  );
+  return nodeStepAnchors(
+    map,
+    size,
+    Object.fromEntries(Object.entries(map.nodes).map(([id, n]) => [id, n.box])),
+  ).map(({ id, at }) => ({ id, at }));
 }

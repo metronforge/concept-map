@@ -18,7 +18,7 @@ it.each([
     { preferredWithinRankOrder: { matching: 89 } },
     "within-rank order",
   ],
-  ["dagre", undefined, { meanTranslatedPinDistance: 220.35 }, "pin distance"],
+  ["dagre", undefined, { meanTranslatedPinDistance: 220.8 }, "pin distance"],
   [
     "dagre",
     39,
@@ -26,7 +26,7 @@ it.each([
     "within-rank order",
   ],
 ] as const)(
-  "%s at %s refuses the previous level on %s",
+  "%s at %s refuses a regression on %s",
   (engine, width, old, measure) => {
     expect(() =>
       guardSketchScores({ ...clear(), ...old }, engine, width),

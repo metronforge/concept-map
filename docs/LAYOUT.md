@@ -155,6 +155,10 @@ containment for arbitrary host fonts throughout automatic layout.
 When checking the refined candidate against the engine fallback, joint-sketch
 acceptance uses the same occupied text bounds as annotation placement. This
 keeps its contact verdict tied to the drawing that refinement actually produces.
+Raw and refined sketch acceptance also check arrow labels and numbers against
+the occupied node extents, including every scenario text variant. A new hard
+annotation contact rejects the candidate; an existing contact may remain or be
+repaired. These internal guards keep the public hard report unchanged.
 
 ### Refinement after fonts load
 

@@ -6,8 +6,10 @@ import { check } from "./stages/report.js";
 import { refine } from "./stages/refine.js";
 import { atWidth } from "./width.js";
 import { measuredNodeText } from "./measured-node-text.js";
-import { drawn, TEXT } from "./stages/drawn.js";
+import { TEXT } from "./stages/drawn.js";
+import { contactInputs } from "./stages/contact-inputs.js";
 import { viewportDefects } from "./stages/viewport-check.js";
+import { nodeTextContacts } from "./node-text-contacts.js";
 
 /** Check the actual reserved joint drawings against the engine fallback.
  * Both raw and final refined drawings must preserve individual hard contacts,
@@ -48,9 +50,9 @@ function safeDrawing(
   const beforeOptions = { measureLabel: beforeMeasure };
   const afterOptions = { measureLabel: afterMeasure };
   const report = check(source, after, afterOptions);
-  const clipped = new Set(clippedNodeText(before, beforeMeasure));
+  const existingText = new Set(nodeTextDefects(before, beforeMeasure));
   return (
-    clippedNodeText(after, afterMeasure).every((id) => clipped.has(id)) &&
+    nodeTextDefects(after, afterMeasure).every((id) => existingText.has(id)) &&
     !report.constraints.some((c) => c.strength === "required" && !c.holds) &&
     report.crossings.count <=
       check(source, before, beforeOptions).crossings.count &&
@@ -60,11 +62,15 @@ function safeDrawing(
 }
 
 /** Compare occupied scenario ink without changing the public hard report. */
-function clippedNodeText(map: ResolvedMap, measurer: Measurer) {
-  return viewportDefects(
-    map,
-    drawn(map, map, TEXT, measurer.measure.bind(measurer)),
-    TEXT,
-    measuredNodeText(map, measurer),
-  ).filter((id) => id.startsWith("node-text:"));
+function nodeTextDefects(map: ResolvedMap, measurer: Measurer) {
+  const { shapes, judge } = contactInputs(map, map, { measureLabel: measurer });
+  const text = measuredNodeText(map, measurer);
+  return [
+    ...viewportDefects(map, shapes, TEXT, text).filter((id) =>
+      id.startsWith("node-text:"),
+    ),
+    ...nodeTextContacts(map, shapes, judge, text).map(({ a, b }) =>
+      JSON.stringify([a, b]),
+    ),
+  ];
 }

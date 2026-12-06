@@ -147,9 +147,11 @@ offsets and ascents, in the shared node occupied extent. Positioning uses only
 the supplied measurer; fallback font tables stay in the estimating adapter.
 These remain `estimated` bounds: they combine host font metrics with
 server-rendered text anchors, rather than measuring a live node.
-Hand drawings retain their coordinates. Sketch acceptance checks and viewport
-checking still need their own positioned measurement input; this does not promise
-containment for arbitrary host fonts throughout those paths.
+Hand drawings retain their coordinates. Joint-sketch acceptance also passes these
+bounds into the shared viewport check at each drawing's own width. It rejects a
+candidate that newly clips a node text variant, while allowing existing clipping
+to remain or be repaired. This guard does not resize the viewport or guarantee
+containment for arbitrary host fonts throughout automatic layout.
 
 ### Refinement after fonts load
 

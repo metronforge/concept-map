@@ -5,7 +5,7 @@ import { bounds } from "./geometry.js";
 import { nodeStepAnchors, STEP_RADIUS, TEXT } from "./node-attachments.js";
 
 /** Bounds of all nonempty base/scenario labels and tags, at their drawn positions. */
-type NodeTextMeasurer = (node: string) => readonly TextMeasurement[];
+export type NodeTextMeasurer = (node: string) => readonly TextMeasurement[];
 type Part = { id: string; box: LayoutBox };
 interface OccupiedExtent {
   /** Union of the attachment rectangle and every reachable attached element. */

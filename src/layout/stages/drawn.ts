@@ -121,5 +121,9 @@ function sameStructure(source: SourceMap | ResolvedMap, resolved: ResolvedMap) {
 
 /** Node step numbers retain their diagnostic ids and scenario order. */
 export function nodeSteps(map: ResolvedMap, size: number): Drawn["nodeSteps"] {
-  return nodeStepAnchors(map, size).map(({ id, at }) => ({ id, at }));
+  return nodeStepAnchors(
+    map,
+    size,
+    Object.fromEntries(Object.entries(map.nodes).map(([id, n]) => [id, n.box])),
+  ).map(({ id, at }) => ({ id, at }));
 }

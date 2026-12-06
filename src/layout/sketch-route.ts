@@ -7,14 +7,13 @@ import type { LayoutProblem } from "./problem.js";
 import type { LayoutGraph, LayoutResult } from "./types.js";
 import type { Measurer } from "./ports.js";
 import type { RouteRefinement } from "./inspect-routes.js";
-import { sketchPlacements } from "./relations/sketch-placement.js";
+import { placementRoutes } from "./sketch-placement-routes.js";
 import { shortenSketchRoutes } from "./sketch-returns.js";
-import { routeMoved } from "./route/channel-moved.js";
 import { routeLayout, routeBounds } from "./route/channel-layout.js";
 import { resolveMeasured } from "./resolve-measured.js";
 import { placeAnnotations } from "./stages/placement.js";
 import { checkHard } from "./stages/hard-check.js";
-import { resolvedBends, bendCount } from "./sketch-bends.js";
+import { resolvedBends } from "./sketch-bends.js";
 import { safeSketch } from "./sketch-safety.js";
 export { safeSketch } from "./sketch-safety.js";
 /** Keep sketch order gains with at most four extra bends and no new hard
@@ -36,6 +35,7 @@ export function routeSketch(
       safeSketch(source, graph, base, route, measurer, refinement),
   };
   const placed = choosePlacement(
+    source,
     problem,
     graph,
     original,
@@ -83,6 +83,7 @@ interface SketchChecks {
 }
 
 function choosePlacement(
+  source: SourceMap,
   problem: LayoutProblem,
   graph: LayoutGraph,
   original: LayoutResult,
@@ -90,7 +91,7 @@ function choosePlacement(
   sizingWidthEm?: number,
   record?: RecordSketchConflict,
 ): LayoutResult {
-  const candidates = placementRoutes(problem, graph, original, record);
+  const candidates = placementRoutes(source, problem, graph, original, record);
   const bends = (result: LayoutResult) => resolvedBends(draw(result));
   const originalBends = bends(original);
   let best = original;
@@ -120,24 +121,6 @@ function choosePlacement(
   );
 }
 
-function placementRoutes(
-  problem: LayoutProblem,
-  graph: LayoutGraph,
-  original: LayoutResult,
-  record?: RecordSketchConflict,
-) {
-  const rerouted = routeLayout(
-    graph,
-    original,
-    original.nodes,
-    routeBounds(original.nodes),
-  );
-  const candidates = sketchPlacements(problem, original, record).flatMap(
-    (nodes) => sketchRoutes(problem, graph, original, nodes),
-  );
-  return [rerouted, ...candidates];
-}
-
 /** A side shared by both ends can take an arrow around an intervening box. */
 function* detours(
   problem: LayoutProblem,
@@ -163,38 +146,4 @@ function* detours(
       if (route) yield route;
     }
   }
-}
-
-export function sketchRoutes(
-  problem: LayoutProblem,
-  graph: LayoutGraph,
-  original: LayoutResult,
-  nodes: LayoutResult["nodes"] | null,
-): (LayoutResult | null)[] {
-  if (!nodes) return [];
-  const bounds = routeBounds(nodes);
-  const routes = [
-    routeMoved(graph, original, nodes, bounds),
-    routeLayout(graph, original, nodes, bounds),
-  ];
-  // Engine ports can face away from neighbours after a sketch reorders boxes.
-  if (!problem.constraints.some((hint) => hint.kind === "side")) {
-    const pins = new Set(
-      problem.constraints.flatMap((hint) =>
-        hint.kind === "pin" ? [hint.node] : [],
-      ),
-    );
-    if (pins.size > 1) {
-      const facing = routeMoved(graph, original, nodes, bounds, pins);
-      routes.push(facing);
-      // Perpendicular ports can remove a bend between diagonally separated boxes.
-      if (
-        facing &&
-        bendCount(facing) > bendCount(original) &&
-        sketchOrder(problem, nodes) > sketchOrder(problem, original.nodes)
-      )
-        routes.push(routeMoved(graph, original, nodes, bounds, pins, true));
-    }
-  }
-  return routes;
 }

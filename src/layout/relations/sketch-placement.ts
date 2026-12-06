@@ -23,11 +23,18 @@ export function sketchPlacement(
   minimum?: number,
   sketchOrder = true,
   record?: RecordSketchConflict,
+  occupied = original.nodes,
 ): LayoutResult["nodes"] | null {
   const direction = problem.constraints.find((c) => c.kind === "direction");
   const cross = direction?.direction === "right" ? 1 : 0;
   const gap = 16;
-  const system = crossRelations(problem, original.nodes, gap, minimum);
+  const system = crossRelations(
+    problem,
+    original.nodes,
+    gap,
+    minimum,
+    occupied,
+  );
   containMembers(problem, original, system, cross);
   if (
     sketchOrder
@@ -98,18 +105,21 @@ export function sketchPlacements(
   problem: LayoutProblem,
   original: LayoutResult,
   record?: RecordSketchConflict,
+  extents = (nodes: LayoutResult["nodes"]) => nodes,
 ) {
-  const placements = [
-    sketchPlacement(problem, original, 0, false),
-    sketchPlacement(problem, original, 0, true, record),
-  ];
+  const place = (nodes: LayoutResult["nodes"], order = true) =>
+    sketchPlacement(
+      problem,
+      { ...original, nodes },
+      0,
+      order,
+      record,
+      extents(nodes),
+    );
+  const placements = [place(original.nodes, false), place(original.nodes)];
   for (const grouped of [false, true]) {
     const ranked = sketchRankPlacement(problem, original, grouped, record);
-    if (!ranked) continue;
-    placements.push(
-      ranked,
-      sketchPlacement(problem, { ...original, nodes: ranked }, 0, true, record),
-    );
+    if (ranked) placements.push(ranked, place(ranked));
   }
   return placements;
 }

@@ -3,13 +3,16 @@
 // ELK levels were reset on 4 Dec 2026 when overlapping boxes became hard
 // defects: rejecting the candidate that put two boxes of book map 4-2 on top
 // of each other costs about 1% pin distance and 8 bends, and gains rank order.
+// Levels reset on 6 Dec 2026 to reserve space for attached node elements:
+// pin distance grows 1.1% for natural ELK (with 2 extra bends), 0.24% for
+// narrow ELK and 0.26% for natural dagre. Order, defects and crossings hold.
 const levels = {
   elk: {
-    natural: [103, 1442, 166.158932, 0, 0, 514],
-    narrow: [99, 1434, 219.095766, 0, 0, 558],
+    natural: [103, 1442, 167.979903, 0, 0, 516],
+    narrow: [99, 1434, 219.629446, 0, 0, 558],
   },
   dagre: {
-    natural: [64, 1289, 220.233943, 8, 6, 154],
+    natural: [64, 1289, 220.797475, 8, 6, 154],
     narrow: [79, 1293, 226.395284, 7, 8, 251],
   },
 };

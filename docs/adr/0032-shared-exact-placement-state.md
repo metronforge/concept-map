@@ -1,6 +1,7 @@
 # ADR 0032: one exact placement state per axis and branch
 
-Status: proposed (for the author's review; not implemented).
+Status: accepted with the author's amendments of 7 Dec 2026 (approved by
+merging the pull request that set this status); not implemented yet.
 
 ## Context
 
@@ -17,7 +18,7 @@ equalities alone is reported undecided (#199), and three-node maps whose
 more constrained variant is placed are refused (#275). Evidence and
 measurements: `docs/evidence/solver-state/README.md`.
 
-## Decision (proposed)
+## Decision
 
 1. **One state.** Per axis and branch, the solver keeps the source rows with
    provenance, the exact equality decomposition `p, N` with the original-row
@@ -49,6 +50,25 @@ measurements: `docs/evidence/solver-state/README.md`.
 7. **Specialised paths stay.** Difference-only components keep the graph
    solver and min-cost-flow objectives; their outputs are checked against
    the original rows as today.
+8. **Withdrawal is a stack.** A hint group is inserted tentatively and
+   committed or rolled back; only the most recently inserted group can be
+   withdrawn, by restoring a checkpoint. Withdrawing an arbitrary group
+   rebuilds the state from the remaining rows.
+9. **Inequalities by exact simplex.** Feasibility, fixedness, contradiction
+   and the L1 representative of mixed systems use an exact simplex over the
+   rationals in the parameters; a Farkas certificate is read from the final
+   basis and checked by the existing checkers. Fourier–Motzkin is not used on
+   the main path.
+10. **Rounding without a lattice.** Until measurements decide on an integer
+    lattice (Hermite or Smith normal form), `quantize` rounds the rational
+    point, checks it, and on failure refuses with the reason. The refusal
+    rate is the measurement that decides the lattice.
+11. **Certificates change.** The public certificate types change in 0.7.0;
+    their form is frozen in 0.9.0.
+12. **The equality decomposition is chosen by measurement.** The author's
+    insertion scheme (unnormalised orthogonal normals with source-row
+    weights) and Gaussian elimination are compared on the transactional
+    workload in #152; the faster one with equal certificates is used.
 
 ## Consequences
 

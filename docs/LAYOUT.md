@@ -87,6 +87,50 @@ player requests and checks a narrow candidate when the wide drawing cannot
 be selected. Custom elements with a source map and an explicit engine attribute
 supply that callback automatically. See [integration](INTEGRATION.md).
 
+### Node text containment
+
+`checkNodeText(source, resolved, measure?)` lists node labels and tags that extend
+beyond actual resolved node boxes, including the base text and every scenario override.
+An empty override produces no label finding. It is a separate soft verdict:
+`hard`, contact bands and `strict` rejection are unchanged. `check()` and
+`LayoutReport` do not include it; callers request this check separately.
+
+Each finding contains `node`, `scenario` (`null` for base text), `kind`, `text`,
+`overflow` (`left`, `top`, `right`, `bottom`), `measurement` and `uncertainty`.
+Overflow and uncertainty use the measured text's own em. Nominal overflow is
+listed even within the allowance. The default `estimated` bounds use font tables,
+SSR text anchors and the default CSS font floors. They collapse SVG whitespace
+and include tag letter spacing.
+They describe markup before the browser fits tags; host CSS, custom fonts and
+narrow-screen scaling can change the result. Zero uncertainty means that the
+adapter supplied no allowance, not that the estimate is exact.
+
+The optional third argument, `measure(variant)`, supplies independent positioned
+bounds for each requested node/scenario/kind/text variant. Return `{ box: [x, y, w, h],
+fontSize, measurement, uncertainty }` in map units (`TextMeasurement`, also named
+`NodeTextMeasurement` for node callbacks). The estimating and browser adapters
+share this data contract. Use `measured` only for real
+font measurements, after `document.fonts.ready`, in the variant's fitted position.
+The callback owns font access and fitting; `measureLabel` continues to control
+arrow-label contacts, independently of node text. The checker does not read
+saved text measurements or trust a layout engine's fit claim. Automatic player reporting is not provided; request a report explicitly:
+
+```ts
+import { checkNodeText } from "@metronforge/concept-map/layout";
+import { createNodeTextMeasurer } from "@metronforge/concept-map/layout/browser";
+
+const measureNodeText = await createNodeTextMeasurer(player.root, player.map);
+const textFit = checkNodeText(player.map, player.map, measureNodeText);
+```
+
+The adapter waits for `document.fonts.ready`, then measures each variant in an
+invisible SVG node clone with the player's styles and tag fitting. It removes
+each clone even if measurement fails, without navigating the player. Bounds and
+font sizes use SVG map units, so narrow drawings retain the same em convention.
+The allowance is 1/64 em; it is not a guarantee of font accuracy. The player must
+be connected and visible. Run the check immediately after awaiting the adapter;
+request it again after changing fonts, width, styles or the map.
+
 ### Refinement after fonts load
 
 `Measurer` is an object with a `name` and `measure(text, style)` method.

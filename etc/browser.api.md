@@ -4,8 +4,15 @@
 
 ```ts
 
+import * as z from 'zod/mini';
+
 // @public
 export function createDomMeasurer(host: HTMLElement): LabelMeasurer;
+
+// Warning: (ae-forgotten-export) The symbol "ResolvedMap" needs to be exported by the entry point measureLabel.d.ts
+//
+// @public
+export function createNodeTextMeasurer(root: HTMLElement, map: ResolvedMap): Promise<(variant: NodeTextVariant) => NodeTextMeasurement>;
 
 // @public
 export function domMeasurer(host: HTMLElement): Measurer;
@@ -47,6 +54,31 @@ export interface Measurer {
     measure: LabelMeasurer;
     // (undocumented)
     readonly name: string;
+}
+
+// @public
+export type NodeTextMeasurement = TextMeasurement;
+
+// @public
+export interface NodeTextVariant {
+    // (undocumented)
+    kind: "label" | "tag";
+    // (undocumented)
+    node: string;
+    scenario: string | null;
+    // (undocumented)
+    text: string;
+}
+
+// @public
+export interface TextMeasurement {
+    // (undocumented)
+    box: [number, number, number, number];
+    // (undocumented)
+    fontSize: number;
+    // (undocumented)
+    measurement: "measured" | "estimated";
+    uncertainty: number;
 }
 
 // (No @packageDocumentation comment for this package)

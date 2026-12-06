@@ -123,3 +123,11 @@ function measureLine(span: HTMLSpanElement, text: string) {
     ascent: marker.getBoundingClientRect().top - rect.top,
   };
 }
+
+export { createNodeTextMeasurer } from "./nodeTextMeasurer.js";
+export type {
+  NodeTextMeasurement,
+  NodeTextVariant,
+} from "../layout/stages/node-text-fit.js";
+
+export type { TextMeasurement } from "../layout/text-measurement.js";

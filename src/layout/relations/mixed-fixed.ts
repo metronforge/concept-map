@@ -47,20 +47,41 @@ const dot = (a: readonly Rational[], b: readonly Rational[]) =>
  * equality rows; weights −vᵀm_i on those rows complete the proof on the
  * original rows. Without free parameters the equalities fix the coordinate.
  */
+function unitRows(cone: MixedGraph): Rational[][] {
+  return cone.edges.map(({ from, to }) => {
+    const g = cone.variables.map(() => zero);
+    if (to) g[to - 1] = one;
+    if (from) g[from - 1] = negate(one);
+    return g;
+  });
+}
+
+/** Bound weights λ stay; v = Σ λ g lies in the row space: −vᵀm_i per row. */
+function onOriginalRows(
+  weights: Rational[],
+  vectors: Rational[][],
+  state: AffineState,
+  rowCount: number,
+): MixedFarkasWitness {
+  const v = vectors.reduce(
+    (sum, g, i) => sum.map((x, c) => add(x, multiply(weights[i], g[c]))),
+    vectors[0].map(() => zero),
+  );
+  const equalities = Array.from({ length: rowCount }, () => zero);
+  state.rows.forEach(
+    (row, i) => (equalities[row.id] = negate(dot(v, state.duals[i]))),
+  );
+  return { bounds: weights, equalities };
+}
+
 function inParameters(
   cone: MixedGraph,
   state: AffineState,
   rowCount: number,
   maxRows: number,
 ): MixedFarkasWitness | null {
-  const size = cone.variables.length;
-  const vectors = cone.edges.map(({ from, to }) => {
-    const g = Array.from({ length: size }, () => zero);
-    if (to) g[to - 1] = one;
-    if (from) g[from - 1] = negate(one);
-    return g;
-  });
-  const count = cone.edges.length;
+  const vectors = unitRows(cone);
+  const count = vectors.length;
   let pending: MixedRow[] = vectors.map((g, i) => ({
     cells: [
       ...state.kernel.map((n) => dot(g, n)),
@@ -71,18 +92,8 @@ function inParameters(
   let remaining = maxRows - count;
   for (let dimension = state.kernel.length; remaining >= 0; dimension--) {
     const { rows, conflict } = compact(pending);
-    if (conflict) {
-      const v = vectors.reduce(
-        (sum, g, i) =>
-          sum.map((x, c) => add(x, multiply(conflict.weights[i], g[c]))),
-        Array.from({ length: size }, () => zero),
-      );
-      const equalities = Array.from({ length: rowCount }, () => zero);
-      state.rows.forEach(
-        (row, i) => (equalities[row.id] = negate(dot(v, state.duals[i]))),
-      );
-      return { bounds: conflict.weights, equalities };
-    }
+    if (conflict)
+      return onOriginalRows(conflict.weights, vectors, state, rowCount);
     if (dimension === 0 || rows.length === 0) return null;
     const next = project(rows, leastPairs(rows, dimension), remaining);
     if (!next) return null;
@@ -90,6 +101,24 @@ function inParameters(
     pending = next;
   }
   return null;
+}
+
+function fixedInParameters(
+  graph: MixedGraph,
+  rows: LinearRelation[],
+  point: Rational[],
+  coordinate: number,
+  maxRows: number,
+): MixedFarkasWitness[] | null {
+  const state = affine(graph, rows);
+  const proof: MixedFarkasWitness[] = [];
+  for (const sign of [1, -1]) {
+    const signed = cone(graph, point, coordinate, sign);
+    const found = inParameters(signed, state, rows.length, maxRows);
+    if (!found) return null;
+    proof.push(found);
+  }
+  return proof;
 }
 
 /** Prove one rational coordinate fixed at a feasible point using two signed
@@ -116,16 +145,8 @@ export function projectMixedFixed(
     !checkMixedFeasible(graph, rows, point)
   )
     return null;
-  const state = affine(graph, rows);
-  const exact = [1, -1].map((sign) =>
-    inParameters(
-      cone(graph, point, coordinate, sign),
-      state,
-      rows.length,
-      maxRows,
-    ),
-  );
-  if (exact.every(Boolean)) return exact as MixedFarkasWitness[];
+  const exact = fixedInParameters(graph, rows, point, coordinate, maxRows);
+  if (exact) return exact;
   const homogeneous = rows.map((row) => ({ ...row, constant: 0 }));
   const proof: MixedFarkasWitness[] = [];
   for (const sign of [1, -1]) {

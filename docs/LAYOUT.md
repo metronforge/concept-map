@@ -192,7 +192,8 @@ positions, fonts and displayed text size. Refinement uses the shared occupied
 extent both to decide which annotations can stay and to place those that move.
 Clear annotations keep their anchors. Without this argument, node text is
 unmeasured and assumed to fit its box. Refinement does not load font tables or
-measure node text itself; the player does not yet supply this argument.
+measure node text itself. The browser player supplies real-font bounds by default
+once fonts are loaded, and refreshes them on drawing, container and font changes.
 
 Browser callers can obtain this input from the connected drawing:
 
@@ -210,7 +211,7 @@ per-node callback used by occupied extents. It includes every nonempty base and
 scenario label/tag, preserving the measurement origin and uncertainty. In this
 example the browser measurer waits for fonts and supplies `measured` bounds. Use
 it immediately and recreate it after map, font, style or width changes. The
-player does not yet supply this argument automatically.
+player supplies this argument automatically during browser refinement.
 
 ### Arrow labels in the panel
 

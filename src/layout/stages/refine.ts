@@ -58,3 +58,6 @@ export function refine(
     nodeText,
   );
 }
+
+// Shared variant adapter for the browser refinement boundary.
+export { nodeTextBounds } from "../node-text-variants.js";

@@ -1,6 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { nodeTextBounds } from "../../../src/layout/index.js";
 import * as browser from "../../../src/dom/measureLabel";
+import * as nodeText from "../../../src/dom/nodeTextMeasurer.js";
 import { occupiedExtents } from "../../../src/layout/occupied-extent.js";
 import { ResolvedMapSchema } from "../../../src/schema";
 import fixture from "../../fixtures/map.json" with { type: "json" };
@@ -193,4 +194,27 @@ it("reserves browser-measured scenario ink after fonts load", async () => {
     extent.parts.filter((p) => p.id.startsWith("node-text:")),
   ).toHaveLength(2);
   expect(f.map).toEqual(before);
+});
+
+// Missing partition: default synchronous refinement must defer node ink until
+// fonts load, then use the same isolated variant measurements as the async API.
+it("offers synchronous node measurements only while fonts are loaded", () => {
+  const f = setup();
+  const fonts = f.root.ownerDocument.fonts;
+  Object.assign(fonts, { status: "loading" });
+  expect(nodeText.readyNodeTextMeasurer(f.root, f.map)).toBeUndefined();
+  expect(f.original.cloneNode).not.toHaveBeenCalled();
+  Object.assign(fonts, { status: "loaded" });
+  const measure = nodeText.readyNodeTextMeasurer(f.root, f.map)!;
+  expect(
+    measure({ node: "a", scenario: null, kind: "label", text: "WWWWWW" }),
+  ).toEqual({
+    box: [20, 46.5, 60, 10],
+    fontSize: 10,
+    measurement: "measured",
+    uncertainty: 10 / 64,
+  });
+  expect(f.removed).toHaveBeenCalledOnce();
+  Object.assign(fonts, { status: "loading" });
+  expect(nodeText.readyNodeTextMeasurer(f.root, f.map)).toBeUndefined();
 });

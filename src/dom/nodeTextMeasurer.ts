@@ -15,6 +15,20 @@ export async function createNodeTextMeasurer(
   map: ResolvedMap,
 ): Promise<(variant: NodeTextVariant) => NodeTextMeasurement> {
   await root.ownerDocument.fonts.ready;
+  return nodeTextMeasurer(root, map);
+}
+
+/** Synchronous refinement input; font-ready/loadingdone observers retry later. */
+export function readyNodeTextMeasurer(root: HTMLElement, map: ResolvedMap) {
+  return root.ownerDocument.fonts.status === "loaded"
+    ? nodeTextMeasurer(root, map)
+    : undefined;
+}
+
+function nodeTextMeasurer(
+  root: HTMLElement,
+  map: ResolvedMap,
+): (variant: NodeTextVariant) => NodeTextMeasurement {
   return (variant) => {
     const original = [...root.querySelectorAll<SVGGElement>(".node")].find(
       (group) => group.dataset.node === variant.node,

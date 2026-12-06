@@ -6,7 +6,8 @@ import {
   choosePresentation,
 } from "../layout/stages/presentation.js";
 import { checkHard } from "../layout/stages/hard-check.js";
-import { refine } from "../layout/stages/refine.js";
+import { refine, nodeTextBounds } from "../layout/stages/refine.js";
+import { readyNodeTextMeasurer } from "./nodeTextMeasurer.js";
 import { domMeasurer } from "./measureLabel.js";
 import { sizeLabels, type Geometry } from "./geometry.js";
 import { derive } from "../model/frame.js";
@@ -55,7 +56,12 @@ function fitDrawing(
 ): ResolvedMap {
   svg.applyGeometry(map);
   sizeLabels(root, map, geo, true);
-  const result = refine(map, domMeasurer(root));
+  const measure = readyNodeTextMeasurer(root, map);
+  const result = refine(
+    map,
+    domMeasurer(root),
+    measure ? nodeTextBounds(map, measure) : undefined,
+  );
   svg.applyGeometry(result);
   sizeLabels(root, result, geo);
   return result;

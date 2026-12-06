@@ -13,8 +13,9 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Measured 37497 B + 1000 B margin (viewport origin).
-    limit: "38497 B",
+    // Measured 38795 B + 1000 B margin; default browser node-text bounds.
+    // Author approved component/player growth for real-font refinement (#193).
+    limit: "39795 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -23,8 +24,9 @@ const cases = [
       "dist/dom/index.js": "{ MapPlayer, connectConcepts }",
     },
     gzip: true,
-    // Measured 20300 B + 609 B margin (viewport origin).
-    limit: "20909 B",
+    // Measured 21035 B + 631 B margin; default browser node-text bounds.
+    // Author approved component/player growth for real-font refinement (#193).
+    limit: "21666 B",
   },
   {
     name: "server render (pre-resolved map)",

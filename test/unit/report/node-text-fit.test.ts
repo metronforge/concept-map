@@ -5,7 +5,7 @@ import {
   nodeTextFit,
   type NodeTextMeasurement,
 } from "../../../src/layout/stages/node-text-fit";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 function map(tag?: string) {
   const m = ResolvedMapSchema.parse(fixture);

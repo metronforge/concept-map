@@ -271,6 +271,7 @@ export interface LayoutReport {
         width: number;
         height: number;
     };
+    viewport: string[];
 }
 
 // @public

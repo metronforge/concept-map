@@ -6,13 +6,15 @@ import {
   layout,
 } from "../../../src/layout/index";
 import { ResolvedMapSchema } from "../../../src/schema";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 function map() {
   const m = ResolvedMapSchema.parse(fixture);
   m.nodes.a.box = [10, 0, 30, 40];
   m.nodes.a.label = "A";
   m.scenarios[0].repeatBadges = [];
+  // Box a touches the top edge; its callout marker would cross the viewport.
+  m.callouts = {};
   m.scenarios[0].nodeLabels = { a: "WWWWWWWWWW" };
   return m;
 }

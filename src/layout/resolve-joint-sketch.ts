@@ -5,6 +5,7 @@ import type { LayoutGraph, LayoutResult } from "./types.js";
 import { measured } from "./measured.js";
 import { resolveMeasured } from "./resolve-measured.js";
 import { placeAnnotations } from "./stages/placement.js";
+import { measuredNodeText } from "./measured-node-text.js";
 import { refine } from "./stages/refine.js";
 import { atWidth, needsWidthPass } from "./width.js";
 
@@ -22,7 +23,12 @@ export function resolveJointSketch(
   widthEm?: number,
 ) {
   const resolved = resolveMeasured(source, graph, result, measurer);
-  if (!needsWidthPass(resolved, widthEm)) return placeAnnotations(resolved);
+  if (!needsWidthPass(resolved, widthEm))
+    return placeAnnotations(
+      resolved,
+      undefined,
+      measuredNodeText(resolved, measurer),
+    );
   const reserve = (map: ResolvedMap) =>
     reserveLabels(source, graph, result, atWidth(measurer, map, widthEm));
   const reserved = reserve(resolved);
@@ -32,7 +38,8 @@ export function resolveJointSketch(
     viewport(reserved.viewBox)[2] > viewport(resolved.viewBox)[2]
       ? reserve(reserved)
       : reserved;
-  return refine(final, atWidth(measurer, final, widthEm));
+  const finalMeasure = atWidth(measurer, final, widthEm);
+  return refine(final, finalMeasure, measuredNodeText(final, finalMeasure));
 }
 
 function reserveLabels(
@@ -59,5 +66,10 @@ function reserveLabels(
         : {}),
     })),
   };
-  return placeAnnotations(resolveMeasured(source, reserved, result, enlarged));
+  const resolved = resolveMeasured(source, reserved, result, enlarged);
+  return placeAnnotations(
+    resolved,
+    undefined,
+    measuredNodeText(resolved, enlarged),
+  );
 }

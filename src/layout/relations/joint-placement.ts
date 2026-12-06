@@ -4,6 +4,7 @@ import { jointSketchProblem } from "./joint-preferences.js";
 import { jointSketchObjective } from "./joint-objective.js";
 import { optimiseJointSketch } from "./joint-optimise.js";
 import { normalizeRelations } from "./normalize.js";
+import { units } from "./space.js";
 import type { RecordSketchConflict } from "./sketch-order.js";
 
 /** One certified placement of both box coordinates, before routing. */
@@ -27,8 +28,8 @@ export function jointSketchPlacement(
     Object.entries(original.nodes).map(([id, box]) => [
       id,
       [
-        optimum.positions[vertices.get(`x.${id}`)!] / 64,
-        optimum.positions[vertices.get(`y.${id}`)!] / 64,
+        units(optimum.positions[vertices.get(`x.${id}`)!]),
+        units(optimum.positions[vertices.get(`y.${id}`)!]),
         box[2],
         box[3],
       ] as LayoutResult["nodes"][string],

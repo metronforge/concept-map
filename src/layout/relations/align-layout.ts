@@ -5,6 +5,7 @@ import { applyRelations } from "./apply.js";
 import { crossRelations } from "./cross.js";
 import { optimiseAligned } from "./optimise.js";
 import { solveRelations } from "./solve.js";
+import { gridUp } from "./space.js";
 
 /** Grow only the trailing cross boundary, retaining the engine's padding.
  * Empty lanes retain their cross extents, even when rank order moves them.
@@ -30,8 +31,7 @@ function widenLanes(
       const padding = end(box) - Math.max(...before);
       // Round a grown extent outward on the relation grid, so subtraction
       // cannot put a fractional node just outside its containing lane.
-      next[cross + 2] =
-        Math.ceil((Math.max(...after) + padding - box[cross]) * 64) / 64;
+      next[cross + 2] = gridUp(Math.max(...after) + padding - box[cross]);
       return [id, next];
     }),
   );

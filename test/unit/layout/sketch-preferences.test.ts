@@ -34,8 +34,10 @@ function fixture(
 }
 
 for (const direction of ["down", "right"] as const) {
-  // Missing partition P in .cache/test-strength/mcdc-preferences/pairs.json:
-  // [true,true,true,true,true] vs [false,true,true,true,true].
+  // MC/DC pair for the strength condition of honoured(). Conditions, in
+  // order: strength is preferred, kind is a relation or same-rank group,
+  // the verdict holds, the verdict has a path, the path is defined. All true
+  // vs the same with only the strength false (a required group).
   // Removing the strength guard would protect required groups here too.
   test(`${direction}: only preferred groups veto a sketch that breaks their rank`, () => {
     fc.assert(
@@ -59,8 +61,8 @@ for (const direction of ["down", "right"] as const) {
     );
   });
 
-  // Missing partition K in the same report:
-  // [true,true,true,true,true] vs [true,false,true,true,true].
+  // MC/DC pair for the kind condition of honoured(), same order as above:
+  // all true vs the same with only the kind false (a side preference).
   // Removing the kind guard would wrongly let a lost side preference veto.
   test(`${direction}: losing a side preference does not veto a sketch like losing a rank does`, () => {
     fc.assert(

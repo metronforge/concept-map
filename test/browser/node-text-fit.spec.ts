@@ -48,6 +48,18 @@ for (const width of [1280, 390])
       player.root.style.display = "block";
       player.root.style.margin = "0";
       await document.fonts.ready;
+      // Measure the live drawing, without the adapter's cloned nodes or fitting.
+      // SVG geometry excludes paint padding: Firefox's viewport rectangles add
+      // padding to text and include the node's changing current-step stroke.
+      const viewportBox = (element: SVGGraphicsElement, box: number[]) => {
+        const matrix = element.getScreenCTM()!;
+        const start = new DOMPoint(box[0], box[1]).matrixTransform(matrix);
+        const end = new DOMPoint(
+          box[0] + box[2],
+          box[1] + box[3],
+        ).matrixTransform(matrix);
+        return { left: start.x, top: start.y, right: end.x, bottom: end.y };
+      };
       const key = (v: NodeTextVariant) =>
         JSON.stringify([v.node, v.scenario, v.kind]);
       const expected = new Map<
@@ -70,7 +82,13 @@ for (const width of [1280, 390])
             for (const group of player.root.querySelectorAll<SVGGElement>(
               ".node",
             )) {
-              const rect = group.querySelector("rect")!.getBoundingClientRect();
+              const shape = group.querySelector("rect")!;
+              const rect = viewportBox(shape, [
+                shape.x.baseVal.value,
+                shape.y.baseVal.value,
+                shape.width.baseVal.value,
+                shape.height.baseVal.value,
+              ]);
               for (const text of group.querySelectorAll<SVGTextElement>(
                 "text",
               )) {
@@ -84,9 +102,15 @@ for (const width of [1280, 390])
                 const css = getComputedStyle(text);
                 families.add(css.fontFamily);
                 const fontSize = parseFloat(css.fontSize);
-                // Independent oracle: viewport rectangles, rather than the
-                // adapter's SVG-local bounds, normalized by screen em.
-                const screen = text.getBoundingClientRect();
+                // Independently read the visible variant after real navigation,
+                // then compare in screen em. Do not refit or clone it here.
+                const ink = text.getBBox();
+                const screen = viewportBox(text, [
+                  ink.x,
+                  ink.y,
+                  ink.width,
+                  ink.height,
+                ]);
                 const transform = text.getScreenCTM()!;
                 const em = fontSize * Math.hypot(transform.a, transform.b);
                 const sides = [
@@ -98,12 +122,22 @@ for (const width of [1280, 390])
                 const previous = expected.get(key(variant));
                 if (previous)
                   for (let i = 0; i < sides.length; i++)
-                    // Firefox lays text out in 1/60 px units, which is
-                    // more than 0.001 em at small sizes; use the report's own
-                    // measurement uncertainty instead.
-                    if (Math.abs(previous.sides[i] - sides[i]) > 1 / 64)
+                    // Same live geometry on revisits; allow only floating-point
+                    // coordinate conversion, not the report's uncertainty.
+                    if (Math.abs(previous.sides[i] - sides[i]) > 0.001)
                       throw new Error(
-                        "Node text geometry changed on navigation",
+                        JSON.stringify({
+                          message: "Node text geometry changed on navigation",
+                          variant: key(variant),
+                          step,
+                          mode,
+                          before: previous.sides,
+                          after: sides,
+                          fontWeight: css.fontWeight,
+                          fontSize: css.fontSize,
+                          fontFamily: css.fontFamily,
+                          classes: group.classList.value,
+                        }),
                       );
                 expected.set(key(variant), { variant, sides });
                 seen.push(

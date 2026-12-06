@@ -2,7 +2,7 @@ import type { SourceMap } from "../schema.js";
 import type { LayoutProblem } from "./problem.js";
 import type { Measurer, Placer } from "./ports.js";
 import type { RouteRefinement } from "./inspect-routes.js";
-import { place } from "./place.js";
+import { place, supportedBy } from "./place.js";
 import { isStatedRelation } from "./problem.js";
 
 type Constraint = LayoutProblem["constraints"][number];
@@ -28,10 +28,45 @@ function composed(problem: LayoutProblem): boolean {
   );
 }
 
+/** With preferred pins, free arrows go to the engine. A preferred free arrow
+ * the engine cannot honour is dropped before the stage is chosen, so the
+ * dropped hint leaves the drawing as if it were absent. */
+export async function placeWithHints(
+  map: SourceMap,
+  problem: LayoutProblem,
+  placer: Placer,
+  measurer: Measurer,
+  refinement?: RouteRefinement,
+  sizingWidthEm?: number,
+) {
+  const dropped = has(problem, stated("pin", "preferred"))
+    ? problem.constraints.filter(
+        (c) => stated("free", "preferred")(c) && !supportedBy(placer, c),
+      )
+    : [];
+  const kept = dropped.length
+    ? {
+        ...problem,
+        constraints: problem.constraints.filter((c) => !dropped.includes(c)),
+      }
+    : problem;
+  const outcome = await placeComposed(
+    map,
+    kept,
+    placer,
+    measurer,
+    refinement,
+    sizingWidthEm,
+  );
+  return dropped.length && outcome.kind === "placed"
+    ? { ...outcome, unsupported: [...outcome.unsupported, ...dropped] }
+    : outcome;
+}
+
 /** Load only the hint stages needed by this map. Stated relations, same-rank
  * groups and required pins of a mixed map are placed last, from the drawing
  * the first stage produced. */
-export async function placeWithHints(
+async function placeComposed(
   map: SourceMap,
   problem: LayoutProblem,
   placer: Placer,

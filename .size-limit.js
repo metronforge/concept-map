@@ -55,8 +55,8 @@ const cases = [
       "dist/layout/index.js": "{ layout, measureLabel }",
     },
     gzip: true,
-    // Measured 27108 B + 813 B margin (strict SVG path parser).
-    limit: "27921 B",
+    // Measured 27980 B + 839 B margin (dropped free hints before staging).
+    limit: "28819 B",
   },
   {
     name: "same-rank alignment (standalone on-demand entry; includes shared Zod)",

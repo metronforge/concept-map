@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.6.2](https://github.com/metronforge/concept-map/compare/v0.6.1...v0.6.2) (2026-12-06)
+
+
+### Bug Fixes
+
+* bound the spread of same-rank groups ([a82a3f0](https://github.com/metronforge/concept-map/commit/a82a3f030d22310837ed0d37c36f717381321d6f))
+* honor changed figure options when mounting maps ([98b8867](https://github.com/metronforge/concept-map/commit/98b8867ab1b3e8e0aded7a8e5df4d321e7076fcf))
+* ignore inherited values in optional map records ([e60e3b5](https://github.com/metronforge/concept-map/commit/e60e3b5b3ef5ee29f1eb5fd31ffc90a1ebf58f34))
+* keep map CSS properties in the library namespace ([2aea19f](https://github.com/metronforge/concept-map/commit/2aea19f5b25d1b50ec03bcac1443b5e744938aee))
+* name blocking pins and tolerate small rank offsets ([da9a52d](https://github.com/metronforge/concept-map/commit/da9a52d3858dc7f33c74869281c58ed3fec4e3a8))
+* name the author in the licence copyright ([dc93dde](https://github.com/metronforge/concept-map/commit/dc93dde2ca14c0acd6f823b6b6aa34ab59cbdd1d))
+* **player:** report playback failures and clear the animation ([6f3fe4a](https://github.com/metronforge/concept-map/commit/6f3fe4a537e5a9d7aeb98dd5d17fa2a504251036))
+* reject invalid player navigation actions ([beb1096](https://github.com/metronforge/concept-map/commit/beb1096c7d7f6786de4b089698ffb159b7863589))
+* restore inline map updates after a failed mount ([cb34cec](https://github.com/metronforge/concept-map/commit/cb34cec80f4a8d07800438a1597da5580becfa6c))
+* use --cmap-muted-fg instead of --muted-fg for arrowhead colours ([2aea19f](https://github.com/metronforge/concept-map/commit/2aea19f5b25d1b50ec03bcac1443b5e744938aee))
+
 ## [0.6.1](https://github.com/metronforge/concept-map/compare/v0.6.0...v0.6.1) (2026-12-04)
 
 

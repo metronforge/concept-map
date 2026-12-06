@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.5](https://github.com/metronforge/concept-map/compare/v0.6.4...v0.6.5) (2026-12-06)
+
+
+### Bug Fixes
+
+* reserve space for attached node elements ([907e33e](https://github.com/metronforge/concept-map/commit/907e33e935baf6adbf98f89dae83eee2bb1cb38d))
+
 ## [0.6.4](https://github.com/metronforge/concept-map/compare/v0.6.3...v0.6.4) (2026-12-06)
 
 

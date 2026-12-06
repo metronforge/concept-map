@@ -4,7 +4,7 @@ import { parseMap } from "./check.js";
 import { asMeasurer } from "./measure.js";
 import type { Measurer } from "./ports.js";
 import { atWidth, needsWidthPass } from "./width.js";
-import { refine } from "./stages/refine.js";
+import { refineMeasuredAnnotations } from "./refine-measured-annotations.js";
 import { buildProblem, problemGraph } from "./build-problem.js";
 import { reportUnsupportedHints, mergeUnsupportedHints } from "./hints.js";
 import { asPlacer } from "./legacy.js";
@@ -110,7 +110,10 @@ export async function resolveExistingAtWidth(
         { measurer, widthEm: options.widthEm },
       )
     ).resolved;
-    resolved = refine(resolved, atWidth(measurer, resolved, options.widthEm));
+    resolved = refineMeasuredAnnotations(
+      resolved,
+      atWidth(measurer, resolved, options.widthEm),
+    );
   }
   return { resolved, hints, sketch: natural.sketch };
 }

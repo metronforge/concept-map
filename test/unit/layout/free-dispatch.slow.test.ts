@@ -55,9 +55,11 @@ function source(
 for (const engine of [dagreEngine, elkEngine])
   for (const direction of ["down", "right"] as const)
     for (const strength of ["preferred", "required"] as const) {
-      // Missing F partition: .cache/test-strength/mcdc-composed/pairs.json.
-      // (R,Q,P,F,S): (F,T,F,F,F) -> (F,T,F,T,F).
-      // Removing F from composed() sends required pins to the sketch stage;
+      // MC/DC pair for the free arrow in composed(). Conditions, in order:
+      // stated relation, required pin, preferred pin, free arrow, same-rank
+      // group. With (no, yes, no, no, no) the map is not composed; adding
+      // only the free arrow, (no, yes, no, yes, no), makes it composed.
+      // Removing the free condition sends required pins to the sketch stage;
       // skipping free exclusion would leave ab in the second placement.
       test(`${engine.name}/${direction}/${strength}: adding a free arrow excludes its rank edge and keeps the required pin`, async () => {
         await fc.assert(

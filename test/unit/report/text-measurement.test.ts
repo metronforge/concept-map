@@ -45,3 +45,28 @@ test("reads positioned SVG bounds and the element's own document font", () => {
     uncertainty: 18 / 64,
   });
 });
+
+// Missing partition: the size-measurer bridge must retain ink bearings, ascent
+// and uncertainty; explicit zero ascent differs from an omitted ascent.
+test.each([undefined, 0, 17])(
+  "positions injected font metrics (ascent=%s)",
+  (ascent) => {
+    const result = estimateText(
+      "  W\n\t W  ",
+      { fontSize: 20, mono: false },
+      7,
+      19,
+      (text, style) => {
+        expect(text).toBe("W W");
+        expect(style).toEqual({ fontSize: 20, mono: false });
+        return { width: 50, height: 24, left: -3, ascent, uncertainty: 0.4 };
+      },
+    );
+    expect(result).toEqual({
+      box: [4, 19 - (ascent ?? 20), 50, 24],
+      fontSize: 20,
+      measurement: "estimated",
+      uncertainty: 0.4,
+    });
+  },
+);

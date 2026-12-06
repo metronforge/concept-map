@@ -1,12 +1,14 @@
 import type { ResolvedMap } from "../../schema.js";
+import type { LabelMeasurer } from "../measurement.js";
 import { estimateText } from "../text-measurement.js";
 import type { NodeTextMeasurement, NodeTextVariant } from "./node-text-fit.js";
 
-/** Estimate the default SSR positions and CSS fonts, before browser fitting. */
+/** Estimate SSR positions with default CSS sizes and optional host font metrics. */
 export function estimateNodeText(
   map: ResolvedMap,
   variant: NodeTextVariant,
   minimum: number,
+  measure?: LabelMeasurer,
 ): NodeTextMeasurement {
   const node = map.nodes[variant.node];
   const [x, y, , h] = node.box;
@@ -22,5 +24,6 @@ export function estimateNodeText(
     },
     x + 10,
     baseline,
+    measure,
   );
 }

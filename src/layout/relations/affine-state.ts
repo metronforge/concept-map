@@ -9,6 +9,8 @@
  */
 import { add, divide, multiply, negate, zero, one } from "./rational.js";
 import type { Rational } from "./rational.js";
+import { integer } from "./linear.js";
+import type { LinearRelation } from "./linear.js";
 
 type Vector = readonly Rational[];
 
@@ -93,5 +95,44 @@ export function insertRow(state: AffineState, row: EqualityRow): Insertion {
         dual,
       ],
     },
+  };
+}
+
+/** Dense rows over `variables`, with each relation's index as its id. */
+export function equalityRows(
+  variables: readonly string[],
+  relations: readonly LinearRelation[],
+): EqualityRow[] {
+  const index = new Map(variables.map((id, i) => [id, i]));
+  return relations.map((relation, id) => {
+    const cells = variables.map(() => zero);
+    for (const { variable, coefficient } of relation.terms) {
+      const i = index.get(variable);
+      if (i === undefined)
+        throw new Error(`Unknown linear variable: ${variable}`);
+      cells[i] = add(cells[i], integer(coefficient));
+    }
+    return { id, cells, constant: integer(relation.constant) };
+  });
+}
+
+/**
+ * A coordinate fixed by the equalities alone: every free direction leaves it
+ * unchanged. Then x_c = p_c, and e_c = Σ m_i[c] a_i over the accepted rows,
+ * so the same weights applied to the constants give the value: the
+ * certificate. Null when some direction moves the coordinate.
+ */
+export function fixedByEqualities(
+  state: AffineState,
+  column: number,
+): { value: Rational; combination: Combination } | null {
+  if (state.kernel.some((direction) => direction[column].numerator !== 0n))
+    return null;
+  return {
+    value: state.point[column],
+    combination: state.rows.flatMap((row, i) => {
+      const weight = state.duals[i][column];
+      return weight.numerator === 0n ? [] : [{ row: row.id, weight }];
+    }),
   };
 }

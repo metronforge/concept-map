@@ -15,7 +15,8 @@ type LinearResult =
 
 type Row = { cells: Rational[]; right: Rational; origin: Rational[] };
 
-function integer(value: number | bigint): Rational {
+/** An exact rational from a safe integer or a bigint. */
+export function integer(value: number | bigint): Rational {
   if (typeof value === "bigint") return ratio(value);
   if (!Number.isSafeInteger(value))
     throw new RangeError(

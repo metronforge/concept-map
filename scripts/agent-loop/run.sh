@@ -67,11 +67,17 @@ fi
 gh issue view "$issue" --json title,body \
   --jq '"# " + .title + "\n\n" + .body' > "$state/task.md"
 touch "$state/progress.md"
-if [[ -f $state/DONE ]] &&
-  [[ -z $(gh pr list --head "$branch" --state open --json number \
-    --jq '.[0].number // empty') ]] &&
-  [[ -n $(gh pr list --head "$branch" --state closed --json number \
-    --jq '.[0].number // empty') ]]; then
+# A DONE is stale when its pull request was closed, or when the task changed
+# after it (an answer appended to the issue for an open pull request).
+issue_updated=$(date -d "$(gh issue view "$issue" --json updatedAt --jq .updatedAt)" +%s)
+if [[ -f $state/DONE ]] && {
+  [[ $issue_updated -gt $(stat -c %Y "$state/DONE") ]] || {
+    [[ -z $(gh pr list --head "$branch" --state open --json number \
+      --jq '.[0].number // empty') ]] &&
+      [[ -n $(gh pr list --head "$branch" --state closed --json number \
+        --jq '.[0].number // empty') ]]
+  }
+}; then
   mkdir -p "$state/previous"
   for file in DONE pr.md COMMIT; do
     if [[ -f $state/$file ]]; then mv "$state/$file" "$state/previous/$file"; fi

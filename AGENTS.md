@@ -19,6 +19,25 @@ or work, for a feature it does not use. When two features need the same helper
 (text measurement, say), build it once and share it. If a change seems to need
 a central function to grow, say so in the pull request and ask first.
 
+## Design: an object's geometry is everything it draws
+
+(ADR 0031.) Every drawn object has two geometries: what others attach to
+(a node's rectangle, an arrow's path) and its occupied extent — everything
+it draws in any reachable state: attached numbers and markers, overflowing
+text, headings, arrowheads, stroke width.
+
+- One shared function per object kind computes the occupied extent
+  (`occupiedNodeExtents` for nodes). Placement, routing and checks use it.
+  Do not add a margin, a constant or a private geometry for an attached
+  element in any stage.
+- Automatic layout uses occupied extents from the start; adapting to the
+  screen recomputes them, never patches the result afterwards (for example,
+  never grow the viewport after text was measured).
+- Hand layouts keep their coordinates; separate check functions diagnose
+  violations.
+- A new visual element joins its owner's occupied extent in the same change
+  that draws it. If that seems impossible, STOP and ask.
+
 ## Pull requests
 
 `main` accepts only squash-merged pull requests. **The pull request title

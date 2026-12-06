@@ -45,22 +45,49 @@ for (const path of [
     }
   });
 
-test("node step numbers also move covered labels to the panel", async ({
-  page,
-}) => {
-  await page.goto("/integration/");
-  await page.addStyleTag({ path: "css/concept-map.css" });
-  const map = ResolvedMapSchema.parse(
-    JSON.parse(readFileSync("test/fixtures/map.json", "utf8")),
+for (const panel of [false, true])
+  test(
+    panel
+      ? "node step numbers move covered labels to the panel without free room"
+      : "labels move off node step numbers and stay on the drawing with free room",
+    async ({ page }) => {
+      await page.goto("/integration/");
+      await page.addStyleTag({ path: "css/concept-map.css" });
+      const map = ResolvedMapSchema.parse(
+        JSON.parse(readFileSync("test/fixtures/map.json", "utf8")),
+      );
+      map.scenarios[0].display.nodeBadges = true;
+      map.scenarios[0].repeatBadges = [];
+      map.edges.ab.label = { text: "go", at: [61, 18] };
+      // The short viewport leaves no place below the visit number for this label.
+      if (panel) map.viewBox = [80, 24];
+      const { inspectPresentations } = await import("./helpers/panel-labels");
+      expect(await inspectPresentations(page, [map])).toEqual([]);
+      if (panel) {
+        await expect(page.locator("[data-map-edge-labels]")).toHaveAttribute(
+          "visibility",
+          "hidden",
+        );
+        await expect(page.locator(".arrow-labels .label")).toHaveText("go");
+        // The same slot fits the label when the node visit number is absent.
+        map.scenarios[0].display.nodeBadges = false;
+        expect(await inspectPresentations(page, [map])).toEqual([]);
+        await expect(
+          page.locator("[data-map-edge-labels] .etext"),
+        ).toBeVisible();
+      } else {
+        await expect(
+          page.locator("[data-map-edge-labels] .etext"),
+        ).toBeVisible();
+        await expect(page.locator(".arrow-labels .label")).toHaveCount(0);
+        expect(
+          await page
+            .locator("[data-map-edge-labels] .etext")
+            .evaluate((label) => [
+              Number(label.getAttribute("x")),
+              Number(label.getAttribute("y")),
+            ]),
+        ).not.toEqual([61, 18]);
+      }
+    },
   );
-  map.scenarios[0].display.nodeBadges = true;
-  map.scenarios[0].repeatBadges = [];
-  map.edges.ab.label = { text: "go", at: [61, 18] };
-  const { inspectPresentations } = await import("./helpers/panel-labels");
-  expect(await inspectPresentations(page, [map])).toEqual([]);
-  await expect(page.locator("[data-map-edge-labels]")).toHaveAttribute(
-    "visibility",
-    "hidden",
-  );
-  await expect(page.locator(".arrow-labels .label")).toHaveText("go");
-});

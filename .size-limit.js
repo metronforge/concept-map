@@ -34,8 +34,8 @@ const cases = [
         "{ renderSvg, renderPanelParts, renderConcepts, derive, initialState }",
     },
     gzip: true,
-    // Measured 4546 B + 136 B margin (link URL policy).
-    limit: "4682 B",
+    // Measured 4708 B + 141 B margin (repeated node visit badges).
+    limit: "4849 B",
   },
   {
     name: "source and resolved validation (with Zod)",
@@ -55,8 +55,8 @@ const cases = [
       "dist/layout/index.js": "{ layout, measureLabel }",
     },
     gzip: true,
-    // Measured 27108 B + 813 B margin (strict SVG path parser).
-    limit: "27921 B",
+    // Measured 28200 B + 745 B margin (repeated node visit badges).
+    limit: "28945 B",
   },
   {
     name: "same-rank alignment (standalone on-demand entry; includes shared Zod)",
@@ -69,8 +69,8 @@ const cases = [
     name: "stated relations (standalone on-demand entry)",
     path: "dist/layout/place-relations.js",
     gzip: true,
-    // Measured 36789 B + 1000 B margin (arrow route verdicts).
-    limit: "37789 B",
+    // Measured 37904 B + 909 B margin (repeated node visit badges).
+    limit: "38813 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",
@@ -100,8 +100,8 @@ const cases = [
       "dist/layout/stages/report.js": "{ check }",
     },
     gzip: true,
-    // Measured 8393 B + 251 B margin (viewport origin).
-    limit: "8644 B",
+    // Measured 8691 B + 260 B margin (repeated node visit badges).
+    limit: "8951 B",
   },
   {
     name: "complete root API (with Zod)",

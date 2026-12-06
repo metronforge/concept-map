@@ -379,7 +379,7 @@ for (const mapId of references)
           );
           await finishAnimations(page, 700);
           const selected = Math.min(2, scenario.steps.length - 1);
-          await root.locator(`[data-go="${selected}"]`).click();
+          await root.locator(`button[data-go="${selected}"]`).click();
           await expect(token).toHaveAttribute("visibility", "hidden");
           await finishAnimations(page, 3000);
           await expect(root.locator('[aria-current="step"]')).toHaveAttribute(

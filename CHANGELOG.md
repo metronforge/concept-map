@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.6.6](https://github.com/metronforge/concept-map/compare/v0.6.5...v0.6.6) (2026-12-06)
+
+
+### Features
+
+* report node text overflow for every scenario ([4cc5c26](https://github.com/metronforge/concept-map/commit/4cc5c268bb1a18651a5f9d6e2203504fe799b97f))
+
+
+### Bug Fixes
+
+* include measured node text in automatic viewports ([4cc5c26](https://github.com/metronforge/concept-map/commit/4cc5c268bb1a18651a5f9d6e2203504fe799b97f))
+* include text offsets when sizing automatic nodes ([4cc5c26](https://github.com/metronforge/concept-map/commit/4cc5c268bb1a18651a5f9d6e2203504fe799b97f))
+* keep automatic annotations clear of measured node text ([4cc5c26](https://github.com/metronforge/concept-map/commit/4cc5c268bb1a18651a5f9d6e2203504fe799b97f))
+* reject sketch annotations that overlap node text ([4cc5c26](https://github.com/metronforge/concept-map/commit/4cc5c268bb1a18651a5f9d6e2203504fe799b97f))
+* reject sketch candidates that newly clip node text ([4cc5c26](https://github.com/metronforge/concept-map/commit/4cc5c268bb1a18651a5f9d6e2203504fe799b97f))
+
 ## [0.6.5](https://github.com/metronforge/concept-map/compare/v0.6.4...v0.6.5) (2026-12-06)
 
 

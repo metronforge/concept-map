@@ -16,6 +16,8 @@ const text = fc
 // Read anchors from SSR, not estimateNodeText/checkNodeText or layout metrics.
 // These independent reference advances describe only this test's glyph subset;
 // custom-font cases use a known one-em advance multiplied by the supplied scale.
+// Missing partition: supplied ink bearings must fit too, not only advance widths;
+// dropping offsets in graph sizing makes the custom-font property fail.
 for (const custom of [false, true]) {
   test(`automatic nodes contain every rendered text variant (custom font=${custom})`, async () => {
     await fc.assert(
@@ -28,7 +30,8 @@ for (const custom of [false, true]) {
         fc.integer({ min: 1, max: 4 }),
         fc.integer({ min: 1, max: 4 }),
         fc.boolean(),
-        async (data, override, fontScale, visits, badges) => {
+        fc.integer({ min: -10, max: 40 }),
+        async (data, override, fontScale, visits, badges, left) => {
           const ids = data.map((_, i) => `n${i}`);
           const source = SourceMapSchema.parse({
             format: 3,
@@ -64,6 +67,7 @@ for (const custom of [false, true]) {
               [...value].length *
               (style.fontSize * fontScale + (style.letterSpacing ?? 0)),
             height: style.fontSize * 1.2,
+            left,
           });
           const resolved = await layout(
             source,
@@ -114,8 +118,9 @@ for (const custom of [false, true]) {
                             (tag ? 0.05 : 0)),
                       0,
                     );
-                    expect(Number(tx)).toBeGreaterThanOrEqual(x);
-                    expect(Number(tx) + width).toBeLessThanOrEqual(x + w);
+                    const inkLeft = Number(tx) + (custom ? left : 0);
+                    expect(inkLeft).toBeGreaterThanOrEqual(x);
+                    expect(inkLeft + width).toBeLessThanOrEqual(x + w);
                     expect(Number(ty) - em).toBeGreaterThanOrEqual(y);
                     expect(Number(ty) + 0.2 * em).toBeLessThanOrEqual(y + h);
                   }

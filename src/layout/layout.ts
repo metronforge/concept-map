@@ -11,6 +11,7 @@ import { asPlacer } from "./legacy.js";
 import { placeWithHints } from "./place-with-hints.js";
 import { checkConstraints } from "./stages/constraints.js";
 import { resolveMeasured } from "./resolve-measured.js";
+import { placedNodeText } from "./measured-node-text.js";
 import type { RouteRefinement } from "./inspect-routes.js";
 import type { LayoutEngine, LayoutOptions, UnsupportedHint } from "./types.js";
 import {
@@ -145,7 +146,9 @@ async function resolveSource(
     options.onUnsupportedHints,
     outcome.dropped,
   );
-  const resolved = resolveMeasured(map, graph, outcome.result, measurer);
+  const { result } = outcome;
+  const text = placedNodeText(map, result.nodes, measurer);
+  const resolved = resolveMeasured(map, graph, result, measurer, text);
   checkRequired(map, resolved, placer.name);
   validateReferences(resolved);
   return {

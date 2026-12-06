@@ -5,7 +5,7 @@ import type { NodeTextMeasurement, NodeTextVariant } from "./node-text-fit.js";
 
 /** Estimate SSR positions with default CSS sizes and optional host font metrics. */
 export function positionedNodeText(
-  map: ResolvedMap,
+  map: Pick<ResolvedMap, "nodes">,
   variant: NodeTextVariant,
   minimum: number,
   measure: LabelMeasurer,

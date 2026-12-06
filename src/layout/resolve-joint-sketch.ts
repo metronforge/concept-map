@@ -5,7 +5,7 @@ import type { LayoutGraph, LayoutResult } from "./types.js";
 import { measured } from "./measured.js";
 import { resolveMeasured } from "./resolve-measured.js";
 import { placeAnnotations } from "./stages/placement.js";
-import { measuredNodeText } from "./measured-node-text.js";
+import { measuredNodeText, placedNodeText } from "./measured-node-text.js";
 import { refine } from "./stages/refine.js";
 import { atWidth, needsWidthPass } from "./width.js";
 
@@ -22,7 +22,13 @@ export function resolveJointSketch(
   measurer: Measurer,
   widthEm?: number,
 ) {
-  const resolved = resolveMeasured(source, graph, result, measurer);
+  const resolved = resolveMeasured(
+    source,
+    graph,
+    result,
+    measurer,
+    placedNodeText(source, result.nodes, measurer),
+  );
   if (!needsWidthPass(resolved, widthEm))
     return placeAnnotations(
       resolved,
@@ -66,7 +72,13 @@ function reserveLabels(
         : {}),
     })),
   };
-  const resolved = resolveMeasured(source, reserved, result, enlarged);
+  const resolved = resolveMeasured(
+    source,
+    reserved,
+    result,
+    enlarged,
+    placedNodeText(source, result.nodes, enlarged),
+  );
   return placeAnnotations(
     resolved,
     undefined,

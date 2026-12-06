@@ -10,6 +10,8 @@ import type {
 import { bounds, midpoint } from "./geometry.js";
 import { badgePositions } from "./badges.js";
 import { measured } from "./measured.js";
+import { occupiedNodeExtents } from "./occupied-extent.js";
+import type { NodeTextMeasurer } from "./occupied-extent.js";
 function frameBoxes(
   map: SourceMap,
   result: LayoutResult,
@@ -40,9 +42,10 @@ function viewport(
   result: LayoutResult,
   frames: Record<string, LayoutBox>,
   badges: Record<string, LayoutPoint>,
+  nodes: ReturnType<typeof occupiedNodeExtents>,
 ): LayoutBox {
   const boxes = [
-    ...Object.values(result.nodes),
+    ...Object.values(nodes).map((extent) => extent.box),
     ...Object.values(result.lanes),
     ...Object.values(frames),
     ...Object.values(badges).map(([x, y]): LayoutBox => [x - 8, y - 8, 16, 16]),
@@ -135,10 +138,12 @@ export function resolveGeometry(
   graph: LayoutGraph,
   result: LayoutResult,
   measure: LabelMeasurer,
+  nodeText?: NodeTextMeasurer,
 ): ResolvedMap {
+  const nodes = occupiedNodeExtents(map, 10.5, result.nodes, nodeText);
   const frames = frameBoxes(map, result, measure),
     badges = badgePositions(graph, result),
-    b = viewport(graph, result, frames, badges);
+    b = viewport(graph, result, frames, badges, nodes);
   const { move, viewBox } = drawingSpace(map, b);
   const box = ([x, y, w, h]: LayoutBox): LayoutBox => [...move([x, y]), w, h];
   const edges = edgeGeometry(map, graph, result, move, badges);

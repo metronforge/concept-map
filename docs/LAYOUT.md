@@ -147,6 +147,11 @@ offsets and ascents, in the shared node occupied extent. Positioning uses only
 the supplied measurer; fallback font tables stay in the estimating adapter.
 These remain `estimated` bounds: they combine host font metrics with
 server-rendered text anchors, rather than measuring a live node.
+Automatic layout and joint-sketch resolution include those bounds when
+constructing the viewport, before translating the drawing. The shared resolver
+accepts a bounds function; without it, only rectangles and attachments contribute
+to node extents. It does not import text positioning or font tables. Required
+pins keep their coordinates while the viewport includes the supplied ink.
 Hand drawings retain their coordinates. Joint-sketch acceptance also passes these
 bounds into the shared viewport check at each drawing's own width. It rejects a
 candidate that newly clips a node text variant, while allowing existing clipping

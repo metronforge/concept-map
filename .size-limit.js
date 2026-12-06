@@ -71,8 +71,8 @@ const cases = [
     name: "stated relations (standalone on-demand entry)",
     path: "dist/layout/place-relations.js",
     gzip: true,
-    // Measured 37810 B + 50 B margin (optional occupied text bounds).
-    limit: "37860 B",
+    // Measured 37864 B + 50 B margin (injected occupied viewport bounds).
+    limit: "37914 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",

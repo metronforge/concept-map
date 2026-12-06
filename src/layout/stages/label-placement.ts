@@ -51,6 +51,7 @@ function placeLabelPass(
     const size = map.measurement!.labels[id];
     if (
       !contacts &&
+      insideViewport(box, viewport(map.viewBox)) &&
       !requiredPinStepContact(map, edge.label!.at, size, box, nodeStepPoints)
     )
       continue;

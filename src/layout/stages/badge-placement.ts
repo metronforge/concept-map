@@ -19,8 +19,14 @@ export function placeBadge(
   bounds: Parameters<typeof viewport>[0],
   search: Box[] = obstacles,
 ): Point {
-  if (obstacles.every((box) => clearOf(origin, box, 0))) return origin;
   const [left, top, width, height] = viewport(bounds);
+  const inside = ([x, y]: Point) =>
+    x >= left + 8 &&
+    y >= top + 8 &&
+    x <= left + width - 8 &&
+    y <= top + height - 8;
+  if (inside(origin) && obstacles.every((box) => clearOf(origin, box, 0)))
+    return origin;
   const clear = ([x, y]: Point) =>
     x >= left + 8 &&
     y >= top + 8 &&

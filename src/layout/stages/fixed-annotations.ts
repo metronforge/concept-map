@@ -2,13 +2,19 @@ import type { ResolvedMap } from "../../schema.js";
 import type { Measurer } from "../ports.js";
 import { measured } from "../measured.js";
 import type { LabelStyle } from "../types.js";
-import { checkLabels } from "./label-check.js";
+import { contactInputs } from "./contact-inputs.js";
+import { labelContacts, stepContacts } from "./contacts.js";
+import { viewportDefects } from "./viewport-check.js";
 
 /** Checker IDs eligible to stay at their re-measured positions. */
 export function fixedAnnotations(map: ResolvedMap, measurer: Measurer) {
-  const report = checkLabels(map, map, {
+  const { shapes, judge } = contactInputs(map, map, {
     measureLabel: (text, style) => paintedSize(measurer, text, style),
   });
+  const report = {
+    labels: labelContacts(shapes, judge),
+    steps: stepContacts(shapes, judge),
+  };
   const touching = new Set(
     Object.values(report).flatMap((group) =>
       Object.values(group).flatMap((contacts) =>
@@ -16,6 +22,8 @@ export function fixedAnnotations(map: ResolvedMap, measurer: Measurer) {
       ),
     ),
   );
+  // An annotation outside the drawing space is not eligible to stay.
+  for (const id of viewportDefects(map, shapes)) touching.add(id);
   const ids = Object.entries(map.edges).flatMap(([id, edge]) => [
     ...(edge.label ? [`label:${id}`] : []),
     ...(edge.badge ? [`step:${id}`] : []),

@@ -33,6 +33,12 @@ export const ticksDown = (value: number) =>
 /** Drawing units of a whole number of ticks. */
 export const units = (ticks: number) => (ticks / TICKS_PER_UNIT) as Units;
 
+/** A value moved to the nearest grid step, in drawing units. */
+export const gridNearest = (value: number) => units(ticksNearest(value));
+
+/** A value moved up to the next grid step, in drawing units. */
+export const gridUp = (value: number) => units(ticksUp(value));
+
 /** Exact ticks of a value on the grid, or undefined: claims can be extreme. */
 export function exactTicks(value: number): bigint | undefined {
   if (typeof value !== "number") return undefined;
@@ -50,7 +56,3 @@ export function roundRatio(numerator: bigint, denominator: bigint): bigint {
 /** A rational tick value on the grid: the error is at most half a tick. */
 export const quantize = (value: Rational) =>
   Number(roundRatio(value.numerator, value.denominator)) as Ticks;
-
-/** Drawing units of a rational tick value, without rounding to the grid. */
-export const rationalUnits = (value: Rational) =>
-  units(Number(value.numerator) / Number(value.denominator));

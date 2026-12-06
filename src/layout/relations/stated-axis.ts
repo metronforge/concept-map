@@ -1,6 +1,6 @@
 import type { MixedResult } from "./mixed-result.js";
 import type { Rational } from "./rational.js";
-import { rationalUnits } from "./space.js";
+import { units } from "./space.js";
 import { mixedInput } from "./mixed-input.js";
 import { classifyMixed } from "./mixed-classify.js";
 import { nearbyMixedGrid } from "./mixed-grid.js";
@@ -48,7 +48,8 @@ function positions(
   const moved = new Map<string, number>();
   model.system.variables.forEach(({ id }, k) => {
     if (id === ORIGIN || !released.has(id)) return;
-    moved.set(id, rationalUnits(point[k]));
+    const { numerator, denominator } = point[k];
+    moved.set(id, units(Number(numerator) / Number(denominator)));
   });
   return moved;
 }

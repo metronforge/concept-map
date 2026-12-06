@@ -1,7 +1,7 @@
 import type { SourceMap } from "../schema.js";
 import type { LayoutProblem } from "./problem.js";
 import { isStatedRelation } from "./problem.js";
-import { ticksNearest, ticksUp, units } from "./relations/space.js";
+import { gridNearest, gridUp } from "./relations/space.js";
 import type { Measurer } from "./ports.js";
 import type { PlacementOutcome } from "./outcomes.js";
 import type { LayoutResult, UnsupportedHint } from "./types.js";
@@ -30,12 +30,7 @@ function statedInput(
     boxes: Object.fromEntries(
       Object.entries(outcome.result.nodes).map(([id, [x, y, w, h]]) => [
         id,
-        [
-          units(ticksNearest(x)),
-          units(ticksNearest(y)),
-          units(ticksUp(w)),
-          units(ticksUp(h)),
-        ] as Box,
+        [gridNearest(x), gridNearest(y), gridUp(w), gridUp(h)] as Box,
       ]),
     ),
     direction,

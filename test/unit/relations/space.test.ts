@@ -3,7 +3,8 @@ import { ratio } from "../../../src/layout/relations/rational.js";
 import {
   exactTicks,
   quantize,
-  rationalUnits,
+  gridNearest,
+  gridUp,
   roundRatio,
   ticksDown,
   ticksNearest,
@@ -33,7 +34,6 @@ describe("changes of space", () => {
       expect(ticksUp(u)).toBe(k);
       expect(ticksDown(u)).toBe(k);
       expect(exactTicks(u)).toBe(BigInt(k));
-      expect(rationalUnits(ratio(BigInt(k)))).toBe(u);
     }
   });
 
@@ -46,6 +46,8 @@ describe("changes of space", () => {
         expect(ticksUp(value) + 0).toBe(k + 1);
         expect(ticksNearest(value) + 0).toBe(part < 32 ? k : k + 1);
         expect(exactTicks(value)).toBeUndefined();
+        expect(gridNearest(value) * 64 + 0).toBe(part < 32 ? k : k + 1);
+        expect(gridUp(value) * 64 + 0).toBe(k + 1);
       }
   });
 

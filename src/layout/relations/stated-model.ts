@@ -3,13 +3,13 @@ import type { AxisModel, ModelOptions, Parts } from "./stated-parts.js";
 import { add } from "./stated-parts.js";
 import { addStructure } from "./stated-structure.js";
 import { axisIndex, rankAxisOf } from "./stated-types.js";
-import { exactTicks, ticksDown, ticksNearest, units } from "./space.js";
+import { exactTicks, gridNearest, ticksDown, units } from "./space.js";
 
 export type { AxisModel, ModelOptions } from "./stated-parts.js";
 
 export const ORIGIN = "@origin";
 const onGrid = (value: number) => exactTicks(value) !== undefined;
-const toGrid = (value: number) => units(ticksNearest(value));
+const toGrid = gridNearest;
 const floorGrid = (value: number) => units(ticksDown(value));
 
 function addAuthored(parts: Parts, o: ModelOptions): void {

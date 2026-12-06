@@ -3,6 +3,7 @@ import type { RowOrigin } from "./stated-rows.js";
 import type { ModelOptions, Parts } from "./stated-parts.js";
 import { add } from "./stated-parts.js";
 import { rankAxisOf } from "./stated-types.js";
+import { gridUp } from "./space.js";
 
 const structural = (
   o: ModelOptions,
@@ -54,7 +55,7 @@ function addLanePair(
 ): void {
   const minimum = empty.length * EMPTY_LANE_EXTENT;
   const path = `lanes.${empty.at(-1)?.id ?? next.id}`;
-  const margin = Math.ceil((lane.trail + next.lead) * 64) / 64;
+  const margin = gridUp(lane.trail + next.lead);
   const padded = o.engine && margin > minimum;
   for (const u of lane.nodes)
     for (const v of next.nodes) {

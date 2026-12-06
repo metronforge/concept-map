@@ -98,7 +98,10 @@ for (const width of [1280, 390])
                 const previous = expected.get(key(variant));
                 if (previous)
                   for (let i = 0; i < sides.length; i++)
-                    if (Math.abs(previous.sides[i] - sides[i]) > 0.001)
+                    // Firefox lays text out in 1/60 px units, which is
+                    // more than 0.001 em at small sizes; use the report's own
+                    // measurement uncertainty instead.
+                    if (Math.abs(previous.sides[i] - sides[i]) > 1 / 64)
                       throw new Error(
                         "Node text geometry changed on navigation",
                       );

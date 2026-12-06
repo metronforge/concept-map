@@ -13,8 +13,9 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Measured 37497 B + 1000 B margin (viewport origin).
-    limit: "38497 B",
+    // Measured 38795 B + 1000 B margin; default browser node-text bounds.
+    // Author approved component/player growth for real-font refinement (#193).
+    limit: "39795 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -23,8 +24,9 @@ const cases = [
       "dist/dom/index.js": "{ MapPlayer, connectConcepts }",
     },
     gzip: true,
-    // Measured 20300 B + 609 B margin (viewport origin).
-    limit: "20909 B",
+    // Measured 21035 B + 631 B margin; default browser node-text bounds.
+    // Author approved component/player growth for real-font refinement (#193).
+    limit: "21666 B",
   },
   {
     name: "server render (pre-resolved map)",
@@ -69,8 +71,8 @@ const cases = [
     name: "stated relations (standalone on-demand entry)",
     path: "dist/layout/place-relations.js",
     gzip: true,
-    // Measured 36789 B + 1000 B margin (arrow route verdicts).
-    limit: "37789 B",
+    // Measured 37864 B + 50 B margin (injected occupied viewport bounds).
+    limit: "37914 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",
@@ -100,8 +102,18 @@ const cases = [
       "dist/layout/stages/report.js": "{ check }",
     },
     gzip: true,
-    // Measured 8393 B + 251 B margin (viewport origin).
-    limit: "8644 B",
+    // Measured 8721 B + 261 B margin (optional occupied text bounds).
+    limit: "8982 B",
+  },
+  {
+    name: "node text containment (standalone; without DOM or Zod)",
+    path: "dist/layout/index.js",
+    import: {
+      "dist/layout/index.js": "{ checkNodeText }",
+    },
+    gzip: true,
+    // Measured 2630 B + 78 B margin.
+    limit: "2708 B",
   },
   {
     name: "complete root API (with Zod)",

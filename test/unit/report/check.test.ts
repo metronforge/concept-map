@@ -152,7 +152,11 @@ const book = resolvedMaps();
 property.prop([fc.constantFrom(...book), fc.constantFrom(0.5, 2, 4)])(
   "scaling a drawing with its text leaves the report unchanged",
   ({ map: m }, k) => {
-    expect(check(m, scaled(m, k), { textSize: 10.5 * k })).toEqual(check(m, m));
+    const scaledGeometry = check(m, scaled(m, k), {
+      textSize: 10.5 * k,
+    });
+    const baseGeometry = check(m, m);
+    expect(scaledGeometry).toEqual(baseGeometry);
   },
 );
 

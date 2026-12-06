@@ -87,6 +87,84 @@ player requests and checks a narrow candidate when the wide drawing cannot
 be selected. Custom elements with a source map and an explicit engine attribute
 supply that callback automatically. See [integration](INTEGRATION.md).
 
+### Node text containment
+
+Node occupied extents accept optional positioned text measurements. Without a
+measurer they retain the rectangle and attachments and mark text as `unmeasured`;
+they do not load font tables. Supplied bounds are unioned across all base and
+scenario labels and tags. The extent records `measured` only when every supplied
+variant is measured, otherwise `estimated`. The caller must supply bounds at the
+current node positions and displayed text size. Automatic text containment is
+promised only with a supplied measurer; unmeasured text is assumed to fit.
+
+`checkNodeText(source, resolved, measure?)` lists node labels and tags that extend
+beyond actual resolved node boxes, including the base text and every scenario override.
+An empty override produces no label finding. It is a separate soft verdict:
+`hard`, contact bands and `strict` rejection are unchanged. `check()` and
+`LayoutReport` do not include it; callers request this check separately.
+
+Each finding contains `node`, `scenario` (`null` for base text), `kind`, `text`,
+`overflow` (`left`, `top`, `right`, `bottom`), `measurement` and `uncertainty`.
+Overflow and uncertainty use the measured text's own em. Nominal overflow is
+listed even within the allowance. The default `estimated` bounds use font tables,
+SSR text anchors and the default CSS font floors. They collapse SVG whitespace
+and include tag letter spacing.
+They describe markup before the browser fits tags; host CSS, custom fonts and
+narrow-screen scaling can change the result. Zero uncertainty means that the
+adapter supplied no allowance, not that the estimate is exact.
+
+The optional third argument, `measure(variant)`, supplies independent positioned
+bounds for each requested node/scenario/kind/text variant. Return `{ box: [x, y, w, h],
+fontSize, measurement, uncertainty }` in map units (`TextMeasurement`, also named
+`NodeTextMeasurement` for node callbacks). The estimating and browser adapters
+share this data contract. Use `measured` only for real
+font measurements, after `document.fonts.ready`, in the variant's fitted position.
+The callback owns font access and fitting; `measureLabel` continues to control
+arrow-label contacts, independently of node text. The checker does not read
+saved text measurements or trust a layout engine's fit claim. Automatic player reporting is not provided; request a report explicitly:
+
+```ts
+import { checkNodeText } from "@metronforge/concept-map/layout";
+import { createNodeTextMeasurer } from "@metronforge/concept-map/layout/browser";
+
+const measureNodeText = await createNodeTextMeasurer(player.root, player.map);
+const textFit = checkNodeText(player.map, player.map, measureNodeText);
+```
+
+The adapter waits for `document.fonts.ready`, then measures each variant in an
+invisible SVG node clone with the player's styles and tag fitting. It removes
+each clone even if measurement fails, without navigating the player. Bounds and
+font sizes use SVG map units, so narrow drawings retain the same em convention.
+The allowance is 1/64 em; it is not a guarantee of font accuracy. The player must
+be connected and visible. Run the check immediately after awaiting the adapter;
+request it again after changing fonts, width, styles or the map.
+
+For automatic maps, initial arrow-label and number placement, joint-sketch
+annotation placement and final width refinement use the same measurer supplied
+to `layout` for node sizing. Width refinement recomputes the occupied text bounds at the returned drawing's scale.
+Positioned estimates include every scenario label and tag, with supplied ink
+offsets and ascents, in the shared node occupied extent. Positioning uses only
+the supplied measurer; fallback font tables stay in the estimating adapter.
+These remain `estimated` bounds: they combine host font metrics with
+server-rendered text anchors, rather than measuring a live node.
+Automatic layout and joint-sketch resolution include those bounds when
+constructing the viewport, before translating the drawing. The shared resolver
+accepts a bounds function; without it, only rectangles and attachments contribute
+to node extents. It does not import text positioning or font tables. Required
+pins keep their coordinates while the viewport includes the supplied ink.
+Hand drawings retain their coordinates. Joint-sketch acceptance also passes these
+bounds into the shared viewport check at each drawing's own width. It rejects a
+candidate that newly clips a node text variant, while allowing existing clipping
+to remain or be repaired. This guard does not resize the viewport or guarantee
+containment for arbitrary host fonts throughout automatic layout.
+When checking the refined candidate against the engine fallback, joint-sketch
+acceptance uses the same occupied text bounds as annotation placement. This
+keeps its contact verdict tied to the drawing that refinement actually produces.
+Raw and refined sketch acceptance also check arrow labels and numbers against
+the occupied node extents, including every scenario text variant. A new hard
+annotation contact rejects the candidate; an existing contact may remain or be
+repaired. These internal guards keep the public hard report unchanged.
+
 ### Refinement after fonts load
 
 `Measurer` is an object with a `name` and `measure(text, style)` method.
@@ -131,6 +209,35 @@ existing outward candidate search. Node boxes, lanes, frames, paths and the
 view box stay unchanged. It does not fix lines crossing labels or overlapping
 numbers; `check` reports remaining defects. Measurement provenance occupies
 one optional resolved field, described in [FORMAT](FORMAT.md#text-measurements).
+
+The optional third argument, `refine(resolved, measurer, nodeText)`, supplies
+positioned node text bounds for annotation placement. The `NodeTextMeasurer`
+callback, `nodeText(nodeId)`, returns all nonempty base/scenario label and tag
+measurements as a readonly `TextMeasurement[]`. Supply bounds at the current node
+positions, fonts and displayed text size. Refinement uses the shared occupied
+extent both to decide which annotations can stay and to place those that move.
+Clear annotations keep their anchors. Without this argument, node text is
+unmeasured and assumed to fit its box. Refinement does not load font tables or
+measure node text itself. The browser player supplies real-font bounds by default
+once fonts are loaded, and refreshes them on drawing, container and font changes.
+
+Browser callers can obtain this input from the connected drawing:
+
+```ts
+import { nodeTextBounds } from "@metronforge/concept-map/layout";
+import { createNodeTextMeasurer } from "@metronforge/concept-map/layout/browser";
+
+const measure = await createNodeTextMeasurer(player.root, player.map);
+const nodeText = nodeTextBounds(player.map, measure);
+const refined = refine(player.map, measurer, nodeText);
+```
+
+`nodeTextBounds(source, measure)` adapts a positioned variant measurer to the
+per-node callback used by occupied extents. It includes every nonempty base and
+scenario label/tag, preserving the measurement origin and uncertainty. In this
+example the browser measurer waits for fonts and supplies `measured` bounds. Use
+it immediately and recreate it after map, font, style or width changes. The
+player supplies this argument automatically during browser refinement.
 
 ### Arrow labels in the panel
 

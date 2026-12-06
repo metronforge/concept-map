@@ -1,3 +1,4 @@
+import type { NodeTextMeasurer } from "../occupied-extent.js";
 import { viewport } from "../../schema/viewport.js";
 import type { ResolvedMap } from "../../schema.js";
 import type { LayoutPoint, LayoutBox, LabelSize } from "../types.js";
@@ -18,12 +19,13 @@ import { labelBox } from "./number-placement.js";
 export function placeLabels(
   map: ResolvedMap,
   fixed: ReadonlySet<string> = new Set(),
+  measure?: NodeTextMeasurer,
 ): ResolvedMap {
   // Every move reduces an integer penetration sum without worsening any gap,
   // so the initial finite sum bounds the number of successful passes.
   let current = map;
   for (;;) {
-    const next = placeLabelPass(current, fixed);
+    const next = placeLabelPass(current, fixed, measure);
     if (
       Object.keys(next.edges).every(
         (id) => next.edges[id] === current.edges[id],
@@ -37,8 +39,9 @@ export function placeLabels(
 function placeLabelPass(
   map: ResolvedMap,
   fixed: ReadonlySet<string>,
+  measure?: NodeTextMeasurer,
 ): ResolvedMap {
-  const { boxes, nodes, lines, steps, nodeStepPoints } = obstacles(map);
+  const { boxes, nodes, lines, steps, nodePoints } = obstacles(map, measure);
   const gaps = lineGaps(Object.values(lines).flat());
   const edges = { ...map.edges };
   for (const [id, box] of Object.entries(boxes)) {
@@ -53,7 +56,7 @@ function placeLabelPass(
     if (
       !contacts &&
       insideViewport(box, viewport(map.viewBox)) &&
-      !requiredPinStepContact(map, edge.label!.at, size, box, nodeStepPoints)
+      !requiredPinStepContact(map, edge.label!.at, size, box, nodePoints)
     )
       continue;
     const at = position(
@@ -90,7 +93,7 @@ function requiredPinStepContact(
   return steps.some((p) => !clearOf(p, box, 4) || !clearOf(p, paint, 1 / 64));
 }
 
-function obstacles(map: ResolvedMap) {
+function obstacles(map: ResolvedMap, measure?: NodeTextMeasurer) {
   const entries = Object.entries(map.edges);
   const boxes = Object.fromEntries(
     entries.flatMap(([id, edge]) =>
@@ -99,7 +102,7 @@ function obstacles(map: ResolvedMap) {
         : [],
     ),
   );
-  const nodes = Object.values(occupiedExtents(map, TEXT)).map(
+  const nodes = Object.values(occupiedExtents(map, TEXT, measure)).map(
     (node) => node.box,
   );
   const lines = Object.fromEntries(
@@ -110,15 +113,15 @@ function obstacles(map: ResolvedMap) {
       ),
     ]),
   );
-  const nodeStepPoints = nodeSteps(map, TEXT).map((step): LayoutPoint => [
+  const nodePoints = nodeSteps(map, TEXT).map((step): LayoutPoint => [
     ...step.at,
   ]);
   const steps = [
     ...entries.flatMap(([, edge]) => (edge.badge ? [edge.badge] : [])),
     ...map.scenarios.flatMap((s) => (s.repeatBadges ?? []).map((b) => b.at)),
-    ...nodeStepPoints,
+    ...nodePoints,
   ];
-  return { boxes, nodes, lines, steps, nodeStepPoints };
+  return { boxes, nodes, lines, steps, nodePoints };
 }
 
 function position(

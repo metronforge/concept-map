@@ -1,3 +1,4 @@
+import type { NodeTextMeasurer } from "../occupied-extent.js";
 import type { ResolvedMap } from "../../schema.js";
 import type { LayoutBox, LayoutPoint, LabelSize } from "../types.js";
 import { placeBadge } from "./badge-placement.js";
@@ -21,10 +22,11 @@ export function labelBox(
 export function placeNumbers(
   map: ResolvedMap,
   fixed: ReadonlySet<string> = new Set(),
+  measure?: NodeTextMeasurer,
 ): ResolvedMap {
   const pinned = fixedNumberBoxes(map, fixed);
-  const obstacles = numberObstacles(map).concat(pinned);
-  const search = numberObstacles(map, true).concat(pinned);
+  const obstacles = numberObstacles(map, false, measure).concat(pinned);
+  const search = numberObstacles(map, true, measure).concat(pinned);
   const badge = (at: LayoutPoint) => {
     const point = placeBadge(at, obstacles, map.viewBox, search);
     const box: LayoutBox = [point[0] - 8, point[1] - 8, 16, 16];
@@ -42,8 +44,14 @@ export function placeNumbers(
   return result;
 }
 
-function numberObstacles(map: ResolvedMap, rounded = false) {
-  const boxes = Object.values(occupiedExtents(map, TEXT)).map((n) => n.box);
+function numberObstacles(
+  map: ResolvedMap,
+  rounded = false,
+  measure?: NodeTextMeasurer,
+) {
+  const boxes = Object.values(occupiedExtents(map, TEXT, measure)).map(
+    (n) => n.box,
+  );
   for (const [id, edge] of Object.entries(map.edges)) {
     if (!edge.label?.text) continue;
     const size = map.measurement!.labels[id];

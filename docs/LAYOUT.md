@@ -89,6 +89,14 @@ supply that callback automatically. See [integration](INTEGRATION.md).
 
 ### Node text containment
 
+Node occupied extents accept optional positioned text measurements. Without a
+measurer they retain the rectangle and attachments and mark text as `unmeasured`;
+they do not load font tables. Supplied bounds are unioned across all base and
+scenario labels and tags. The extent records `measured` only when every supplied
+variant is measured, otherwise `estimated`. The caller must supply bounds at the
+current node positions and displayed text size. Automatic text containment is
+promised only with a supplied measurer; unmeasured text is assumed to fit.
+
 `checkNodeText(source, resolved, measure?)` lists node labels and tags that extend
 beyond actual resolved node boxes, including the base text and every scenario override.
 An empty override produces no label finding. It is a separate soft verdict:

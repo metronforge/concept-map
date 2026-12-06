@@ -1,20 +1,26 @@
 import type { SourceMap, ResolvedMap } from "../schema.js";
 import type { LayoutBox, LayoutResult } from "./types.js";
+import type { TextMeasurement } from "./text-measurement.js";
 import { bounds } from "./geometry.js";
 import { nodeStepAnchors, STEP_RADIUS, TEXT } from "./node-attachments.js";
 
+/** Bounds of all nonempty base/scenario labels and tags, at their drawn positions. */
+type NodeTextMeasurer = (node: string) => readonly TextMeasurement[];
 type Part = { id: string; box: LayoutBox };
 interface OccupiedExtent {
   /** Union of the attachment rectangle and every reachable attached element. */
   box: LayoutBox;
   /** Individual shapes preserve diagnostic ids for hand drawings. */
   parts: Part[];
+  /** Estimated if any supplied variant is estimated; absent input is unmeasured. */
+  textMeasurement: TextMeasurement["measurement"] | "unmeasured";
 }
 
 /** Node geometry at a displayed text size; arrow attachment boxes stay intact. */
 export function occupiedExtents(
   map: ResolvedMap,
   size: number,
+  measure?: NodeTextMeasurer,
 ): Record<string, OccupiedExtent> {
   return occupiedNodeExtents(
     map,
@@ -22,6 +28,7 @@ export function occupiedExtents(
     Object.fromEntries(
       Object.entries(map.nodes).map(([id, node]) => [id, node.box]),
     ),
+    measure,
   );
 }
 
@@ -30,6 +37,7 @@ export function occupiedNodeExtents(
   map: Pick<SourceMap, "scenarios" | "callouts">,
   size: number,
   boxes: LayoutResult["nodes"],
+  measure?: NodeTextMeasurer,
 ): Record<string, OccupiedExtent> {
   const parts: Record<string, Part[]> = Object.fromEntries(
     Object.entries(boxes).map(([id, box]) => [id, [{ id: `node:${id}`, box }]]),
@@ -47,7 +55,30 @@ export function occupiedNodeExtents(
   return Object.fromEntries(
     Object.entries(parts).map(([id, shapes]) => [
       id,
-      { box: bounds(shapes.map((part) => part.box)), parts: shapes },
+      nodeExtent(id, shapes, measure?.(id)),
     ]),
   );
+}
+
+function nodeExtent(
+  node: string,
+  attachments: Part[],
+  texts?: readonly TextMeasurement[],
+): OccupiedExtent {
+  const parts = [
+    ...attachments,
+    ...(texts ?? []).map((text, index) => ({
+      id: `node-text:${node}:${index}`,
+      box: text.box,
+    })),
+  ];
+  return {
+    box: bounds(parts.map((part) => part.box)),
+    parts,
+    textMeasurement: !texts
+      ? "unmeasured"
+      : texts.some((text) => text.measurement === "estimated")
+        ? "estimated"
+        : "measured",
+  };
 }

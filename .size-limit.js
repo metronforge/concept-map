@@ -69,8 +69,8 @@ const cases = [
     name: "stated relations (standalone on-demand entry)",
     path: "dist/layout/place-relations.js",
     gzip: true,
-    // Measured 36789 B + 1000 B margin (arrow route verdicts).
-    limit: "37789 B",
+    // Measured 37810 B + 50 B margin (optional occupied text bounds).
+    limit: "37860 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",
@@ -100,8 +100,8 @@ const cases = [
       "dist/layout/stages/report.js": "{ check }",
     },
     gzip: true,
-    // Measured 8393 B + 251 B margin (viewport origin).
-    limit: "8644 B",
+    // Measured 8721 B + 261 B margin (optional occupied text bounds).
+    limit: "8982 B",
   },
   {
     name: "node text containment (standalone; without DOM or Zod)",

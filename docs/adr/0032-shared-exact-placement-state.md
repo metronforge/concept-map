@@ -1,6 +1,7 @@
 # ADR 0032: one exact placement state per axis and branch
 
-Status: proposed (for the author's review; not implemented).
+Status: accepted (approved by the author by merging the pull request that set
+this status). Implementation follows the order in the evidence report.
 
 ## Context
 
@@ -17,7 +18,7 @@ equalities alone is reported undecided (#199), and three-node maps whose
 more constrained variant is placed are refused (#275). Evidence and
 measurements: `docs/evidence/solver-state/README.md`.
 
-## Decision (proposed)
+## Decision
 
 1. **One state.** Per axis and branch, the solver keeps the source rows with
    provenance, the exact equality decomposition `p, N` with the original-row

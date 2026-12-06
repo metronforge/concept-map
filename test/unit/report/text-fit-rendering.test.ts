@@ -3,7 +3,7 @@ import { checkNodeText } from "../../../src/layout/index";
 import { derive } from "../../../src/model/frame";
 import { renderSvg } from "../../../src/render/svg";
 import { ResolvedMapSchema } from "../../../src/schema";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 function map(tagged: boolean, mono: boolean) {
   const m = ResolvedMapSchema.parse(fixture);

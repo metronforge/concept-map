@@ -15,6 +15,8 @@ for (const width of [1280, 390])
       }),
     );
     await page.goto("/integration/");
+    // The integration page does not load the library stylesheet by itself.
+    await page.addStyleTag({ path: "css/concept-map.css" });
     const map = ResolvedMapSchema.parse(fixture);
     map.viewBox = [500, 200];
     map.conceptScenario = "base";

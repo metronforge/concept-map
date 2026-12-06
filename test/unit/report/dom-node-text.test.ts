@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import * as browser from "../../../src/dom/measureLabel";
 import { ResolvedMapSchema } from "../../../src/schema";
-import fixture from "../../fixtures/map.json";
+import fixture from "../../fixtures/map.json" with { type: "json" };
 
 // Synthetic SVG metrics test adapter wiring; real font geometry is tested in CI.
 function setup(tagged = false) {

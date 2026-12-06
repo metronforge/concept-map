@@ -18,12 +18,21 @@ async function sample(page: Page) {
     for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
     const svg = element as SVGSVGElement;
     const bounds = svg.getBoundingClientRect();
+    // Callout markers show only while their prose number is active; show them
+    // so their geometry is measured, and restore the state afterwards.
+    const callouts = [...svg.querySelectorAll(".callout")].filter(
+      (callout) => !callout.hasAttribute("data-callout-active"),
+    );
+    for (const callout of callouts)
+      callout.setAttribute("data-callout-active", "");
+    // Elements that are not rendered report an empty rectangle at the page
+    // origin; that is not a clipped object.
     const shapes = [
       ...svg.querySelectorAll<SVGGraphicsElement>(
         ".node rect, .node text, .edge path, .etext, .badge circle, .badge text, .callout circle, .callout text, .frame rect, .frame text, .lane rect, .lane text",
       ),
-    ];
-    return {
+    ].filter((shape) => shape.getClientRects().length > 0);
+    const result = {
       clipped: shapes.flatMap((shape) => {
         const box = shape.getBoundingClientRect();
         return box.left < bounds.left - 0.5 ||
@@ -52,6 +61,9 @@ async function sample(page: Page) {
         }),
       ),
     };
+    for (const callout of callouts)
+      callout.removeAttribute("data-callout-active");
+    return result;
   });
 }
 

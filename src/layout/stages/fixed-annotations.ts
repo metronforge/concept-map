@@ -5,12 +5,22 @@ import type { LabelStyle } from "../types.js";
 import { contactInputs } from "./contact-inputs.js";
 import { labelContacts, stepContacts } from "./contacts.js";
 import { viewportDefects } from "./viewport-check.js";
+import { occupiedExtents, type NodeTextMeasurer } from "../occupied-extent.js";
+import { TEXT } from "../node-attachments.js";
 
 /** Checker IDs eligible to stay at their re-measured positions. */
-export function fixedAnnotations(map: ResolvedMap, measurer: Measurer) {
+export function fixedAnnotations(
+  map: ResolvedMap,
+  measurer: Measurer,
+  nodeText?: NodeTextMeasurer,
+) {
   const { shapes, judge } = contactInputs(map, map, {
     measureLabel: (text, style) => paintedSize(measurer, text, style),
   });
+  if (nodeText)
+    shapes.nodes = Object.entries(occupiedExtents(map, TEXT, nodeText)).map(
+      ([id, extent]) => ({ id, box: extent.box }),
+    );
   const report = {
     labels: labelContacts(shapes, judge),
     steps: stepContacts(shapes, judge),

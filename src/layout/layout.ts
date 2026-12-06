@@ -4,13 +4,14 @@ import { parseMap } from "./check.js";
 import { asMeasurer } from "./measure.js";
 import type { Measurer } from "./ports.js";
 import { atWidth, needsWidthPass } from "./width.js";
-import { refine } from "./stages/refine.js";
+import { refineMeasuredAnnotations } from "./refine-measured-annotations.js";
 import { buildProblem, problemGraph } from "./build-problem.js";
 import { reportUnsupportedHints, mergeUnsupportedHints } from "./hints.js";
 import { asPlacer } from "./legacy.js";
 import { placeWithHints } from "./place-with-hints.js";
 import { checkConstraints } from "./stages/constraints.js";
 import { resolveMeasured } from "./resolve-measured.js";
+import { placedNodeText } from "./measured-node-text.js";
 import type { RouteRefinement } from "./inspect-routes.js";
 import type { LayoutEngine, LayoutOptions, UnsupportedHint } from "./types.js";
 import {
@@ -19,7 +20,7 @@ import {
   UnsupportedConstraintsError,
   LayoutDefectsError,
 } from "./errors.js";
-import { placeAnnotations } from "./stages/placement.js";
+import { placeMeasuredAnnotations } from "./place-measured-annotations.js";
 /** Validate first, then measure and lay out; complete hand geometry is retained.
  * `layout` proposes a drawing; `check` judges it. Success here does not mean
  * the drawing was checked unless `strict` is set. */
@@ -110,7 +111,10 @@ export async function resolveExistingAtWidth(
         { measurer, widthEm: options.widthEm },
       )
     ).resolved;
-    resolved = refine(resolved, atWidth(measurer, resolved, options.widthEm));
+    resolved = refineMeasuredAnnotations(
+      resolved,
+      atWidth(measurer, resolved, options.widthEm),
+    );
   }
   return { resolved, hints, sketch: natural.sketch };
 }
@@ -142,11 +146,13 @@ async function resolveSource(
     options.onUnsupportedHints,
     outcome.dropped,
   );
-  const resolved = resolveMeasured(map, graph, outcome.result, measurer);
+  const { result } = outcome;
+  const text = placedNodeText(map, result.nodes, measurer);
+  const resolved = resolveMeasured(map, graph, result, measurer, text);
   checkRequired(map, resolved, placer.name);
   validateReferences(resolved);
   return {
-    resolved: placeAnnotations(resolved),
+    resolved: placeMeasuredAnnotations(resolved, measurer),
     sketch: outcome.sketch,
   };
 }

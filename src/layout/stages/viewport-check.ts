@@ -1,4 +1,4 @@
-import { occupiedExtents } from "../occupied-extent.js";
+import { occupiedExtents, type NodeTextMeasurer } from "../occupied-extent.js";
 import { TEXT } from "../node-attachments.js";
 import type { ResolvedMap } from "../../schema.js";
 import { viewport } from "../../schema/viewport.js";
@@ -11,6 +11,7 @@ export function viewportDefects(
   map: ResolvedMap,
   shapes: Drawn,
   size = TEXT,
+  nodeText?: NodeTextMeasurer,
 ): string[] {
   const [x, y, w, h] = viewport(map.viewBox);
   const inside = ([px, py]: Vec) =>
@@ -19,7 +20,7 @@ export function viewportDefects(
   const box = (id: string, [bx, by, bw, bh]: Rect) => {
     if (!inside([bx, by]) || !inside([bx + bw, by + bh])) defects.push(id);
   };
-  for (const extent of Object.values(occupiedExtents(map, size))) {
+  for (const extent of Object.values(occupiedExtents(map, size, nodeText))) {
     const [ex, ey, ew, eh] = extent.box;
     if (inside([ex, ey]) && inside([ex + ew, ey + eh])) continue;
     for (const part of extent.parts) box(part.id, part.box);

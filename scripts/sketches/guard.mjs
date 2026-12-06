@@ -6,10 +6,13 @@
 // Levels reset on 6 Dec 2026 to reserve space for attached node elements:
 // pin distance grows 1.1% for natural ELK (with 2 extra bends), 0.24% for
 // narrow ELK and 0.26% for natural dagre. Order, defects and crossings hold.
+// Narrow ELK pin distance reset on 7 Dec 2026 with author approval: building
+// the viewport from occupied node extents costs 0.08% (219.629445 -> 219.807599).
+// Order, hard defects, crossings and bends hold; per-map distance stays below 5%.
 const levels = {
   elk: {
     natural: [103, 1442, 167.979903, 0, 0, 516],
-    narrow: [99, 1434, 219.629446, 0, 0, 558],
+    narrow: [99, 1434, 219.807599, 0, 0, 558],
   },
   dagre: {
     natural: [64, 1289, 220.797475, 8, 6, 154],

@@ -25,6 +25,9 @@ export interface CertificateRow extends RowOrigin {
 // @public
 export function check(source: SourceMap | ResolvedMap, resolved: ResolvedMap, options?: CheckOptions): LayoutReport;
 
+// @public
+export function checkNodeText(source: SourceMap | ResolvedMap, resolved: ResolvedMap, measure?: (variant: NodeTextVariant) => NodeTextMeasurement): NodeTextOverflow[];
+
 // @public (undocumented)
 export interface CheckOptions {
     margin?: number;
@@ -307,7 +310,42 @@ export interface NodeOverlap {
 }
 
 // @public
-export function refine(map: ResolvedMap, measurer: Measurer): ResolvedMap;
+export function nodeTextBounds(source: Pick<SourceMap, "nodes" | "scenarios">, measure: (variant: NodeTextVariant) => TextMeasurement): (node: string) => TextMeasurement[];
+
+// @public
+export type NodeTextMeasurement = TextMeasurement;
+
+// @public
+export type NodeTextMeasurer = (node: string) => readonly TextMeasurement[];
+
+// @public
+export interface NodeTextOverflow extends NodeTextVariant {
+    // (undocumented)
+    measurement: NodeTextMeasurement["measurement"];
+    // (undocumented)
+    overflow: {
+        left: number;
+        top: number;
+        right: number;
+        bottom: number;
+    };
+    // (undocumented)
+    uncertainty: number;
+}
+
+// @public
+export interface NodeTextVariant {
+    // (undocumented)
+    kind: "label" | "tag";
+    // (undocumented)
+    node: string;
+    scenario: string | null;
+    // (undocumented)
+    text: string;
+}
+
+// @public
+export function refine(map: ResolvedMap, measurer: Measurer, nodeText?: NodeTextMeasurer): ResolvedMap;
 
 // @public
 export class ResultRejectedError extends LayoutError<"result-rejected", {
@@ -439,6 +477,17 @@ export class StatedRelationsError extends LayoutError<"stated-relations", Stated
 
 // @public (undocumented)
 export type Strength = "required" | "preferred";
+
+// @public
+export interface TextMeasurement {
+    // (undocumented)
+    box: [number, number, number, number];
+    // (undocumented)
+    fontSize: number;
+    // (undocumented)
+    measurement: "measured" | "estimated";
+    uncertainty: number;
+}
 
 // @public
 export class UnsupportedConstraintsError extends LayoutError<"unsupported-constraints", {

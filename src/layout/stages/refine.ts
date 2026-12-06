@@ -1,5 +1,6 @@
 import type { ResolvedMap } from "../../schema.js";
 import type { Measurer } from "../ports.js";
+import type { NodeTextMeasurer } from "../occupied-extent.js";
 import type { LabelSize, LayoutPoint } from "../types.js";
 import { measured } from "../measured.js";
 import { placeAnnotations } from "./placement.js";
@@ -38,13 +39,25 @@ function labels(map: ResolvedMap, measurer: Measurer) {
 
 /** Re-measure text and place labels and numbers, keeping all fixed geometry.
  * Authored anchors stay put until a previous measurement is available.
+ * Optional positioned node text bounds join the shared occupied obstacles.
  * No input is mutated; the checker measures independently of this metadata. */
-export function refine(map: ResolvedMap, measurer: Measurer): ResolvedMap {
+export function refine(
+  map: ResolvedMap,
+  measurer: Measurer,
+  nodeText?: NodeTextMeasurer,
+): ResolvedMap {
   const text = labels(map, measurer);
   const measuredMap = {
     ...map,
     measurement: { name: measurer.name, labels: text.sizes },
     edges: text.edges,
   };
-  return placeAnnotations(measuredMap, fixedAnnotations(measuredMap, measurer));
+  return placeAnnotations(
+    measuredMap,
+    fixedAnnotations(measuredMap, measurer, nodeText),
+    nodeText,
+  );
 }
+
+// Shared variant adapter for the browser refinement boundary.
+export { nodeTextBounds } from "../node-text-variants.js";

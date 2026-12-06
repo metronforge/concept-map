@@ -7,6 +7,9 @@ import type {
   LayoutNode,
 } from "./types.js";
 import { measured } from "./measured.js";
+function nodeTextWidth(size: LabelSize): number {
+  return size.width + Math.max(0, size.left ?? 0) + 24;
+}
 function nodeSize(
   map: SourceMap,
   id: string,
@@ -31,7 +34,7 @@ function nodeSize(
     id,
     ...(n.lane ? { lane: n.lane } : {}),
     width: Math.ceil(
-      Math.max(60, ...sizes.map((s) => s.width + 24), tag.width + 24),
+      Math.max(60, ...sizes.map(nodeTextWidth), nodeTextWidth(tag)),
     ),
     height: Math.ceil(
       Math.max(

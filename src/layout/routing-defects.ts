@@ -57,10 +57,14 @@ function routingContacts(
 
 /** The report names repeats by step; comparison needs each badge's identity. */
 function distinguishRepeats(shapes: Drawn, resolved: ResolvedMap): void {
+  const repeats = shapes.steps.filter((step) => step.id.startsWith("repeat:"));
   shapes.steps = shapes.steps.filter((step) => !step.id.startsWith("repeat:"));
   resolved.scenarios.forEach((scenario, i) => {
     scenario.repeatBadges?.forEach((badge, j) => {
-      shapes.steps.push({ id: `repeat:${i}:${j}:${badge.step}`, at: badge.at });
+      shapes.steps.push({
+        ...repeats.shift()!,
+        id: `repeat:${i}:${j}:${badge.step}`,
+      });
     });
   });
 }

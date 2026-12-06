@@ -149,3 +149,46 @@ test("invalid dispatch leaves state, rendering and active playback unchanged, th
   expect(player.state).toEqual({ scenario: 0, step: 0, mode: "step" });
   player.destroy();
 });
+
+// Only the browser Element boundary is faked; events, reduction and player
+// dispatch remain real. Browser tests exercise actual SVG descendants.
+test.each(["step", "all"] as const)(
+  "badge keyboard activation selects its step from %s mode",
+  (mode) => {
+    class BadgeTarget {
+      dataset = { go: "0" };
+      constructor(private readonly active: boolean) {}
+      closest(selector: string) {
+        return this.active && selector === ".badge[data-go]" ? this : null;
+      }
+    }
+    vi.stubGlobal("Element", BadgeTarget);
+    const { player } = playerWithRejectingAnimator();
+    try {
+      for (const [key, active] of [
+        ["Enter", true],
+        [" ", true],
+        ["Escape", true],
+        ["Enter", false],
+      ] as const) {
+        player.dispatch({ type: "mode", mode });
+        player.dispatch({ type: "go", step: 1 });
+        const event = new Event("keydown", { cancelable: true });
+        Object.defineProperties(event, {
+          target: { value: new BadgeTarget(active) },
+          key: { value: key },
+        });
+        player.root.dispatchEvent(event);
+        expect(player.state).toEqual(
+          key === "Escape" || !active
+            ? { scenario: 0, step: 1, mode }
+            : { scenario: 0, step: 0, mode: "step" },
+        );
+        expect(event.defaultPrevented).toBe(key !== "Escape" && active);
+      }
+    } finally {
+      player.destroy();
+      vi.unstubAllGlobals();
+    }
+  },
+);

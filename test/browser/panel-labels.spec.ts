@@ -58,7 +58,7 @@ test("resizing moves labels to the panel and restores them without changing stat
   });
   await page.getByRole("button", { name: "Whole map", exact: true }).click();
   const log = await page.locator('[data-role="flowlog"]').textContent();
-  const focused = page.locator('[data-go="1"]');
+  const focused = page.locator('button[data-go="1"]');
   await focused.focus();
   await page.setViewportSize({ width: 390, height: 1000 });
   await expect(group).toHaveAttribute("visibility", "hidden");

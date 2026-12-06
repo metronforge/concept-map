@@ -11,11 +11,11 @@ import type { ResolvedMap } from "../schema.js";
 import { derive, type Frame, type Badge } from "../model/frame.js";
 import { initialState } from "../model/state.js";
 import { escapeHtml as esc } from "./inline.js";
-export function renderBadges(badges: Badge[]): string {
+export function renderBadges(badges: Badge[], interactive = false): string {
   return badges
     .map(
       (b) =>
-        `<g class="badge${b.current ? " cur" : ""}"><circle cx="${b.x}" cy="${b.y}" r="8"></circle><text x="${b.x}" y="${b.y + 0.5}">${b.n}</text></g>`,
+        `<g class="badge${b.current ? " cur" : ""}"${interactive ? ` data-go="${b.n - 1}" role="button" tabindex="0"` : ""}><circle cx="${b.x}" cy="${b.y}" r="8"></circle><text x="${b.x}" y="${b.y + 0.5}">${b.n}</text></g>`,
     )
     .join("");
 }

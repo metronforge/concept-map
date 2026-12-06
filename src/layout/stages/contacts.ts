@@ -59,17 +59,62 @@ export function stepContacts(d: Drawn, judge: Judge): LayoutReport["steps"] {
         circleRectGap(step.at, r, label.box),
       );
   });
+  out.boxes = stepBoxContacts(d, judge);
   d.steps.forEach((step, i) => {
-    for (const n of d.nodes)
-      judge(
-        out.boxes,
-        `node:${n.id}`,
-        step.id,
-        circleRectGap(step.at, r, n.box),
-      );
     for (const other of d.steps.slice(i + 1))
       judge(out.steps, step.id, other.id, circleGap(step.at, r, other.at, r));
   });
+  d.nodeSteps.forEach((step, i) => {
+    for (const other of d.nodeSteps.slice(i + 1))
+      if (step.scenario === other.scenario)
+        judge(out.steps, step.id, other.id, circleGap(step.at, r, other.at, r));
+  });
+  out.steps.push(...nodeEdgeContacts(d, judge));
+  for (const callout of d.callouts)
+    for (const step of d.nodeSteps)
+      judge(
+        out.steps,
+        callout.id,
+        step.id,
+        circleGap(callout.at, r, step.at, r),
+      );
+  return out;
+}
+
+function nodeEdgeContacts(d: Drawn, judge: Judge): Contact[] {
+  const out: Contact[] = [];
+  // Whole-map mode accumulates every node visit and every valid repeat, and
+  // shows normal badges on visited edges even when step mode hides them.
+  for (const node of d.nodeSteps)
+    for (const edge of d.steps)
+      if (edge.scenarios.includes(node.scenario))
+        judge(
+          out,
+          node.id,
+          edge.id,
+          circleGap(node.at, d.radius, edge.at, d.radius),
+        );
+  return out;
+}
+
+function stepBoxContacts(d: Drawn, judge: Judge): Contact[] {
+  const out: Contact[] = [];
+  for (const step of [...d.steps, ...d.nodeSteps])
+    for (const n of d.nodes) {
+      if ("node" in step && step.node === n.id) {
+        // Top-edge attachment is intentional; extending past the opposite
+        // corner is not. A circle ending exactly at that corner still fits.
+        const gap = step.at[0] - d.radius - n.box[0];
+        if (gap < 0) judge(out, `node-row-end:${n.id}`, step.id, gap);
+        continue;
+      }
+      judge(
+        out,
+        `node:${n.id}`,
+        step.id,
+        circleRectGap(step.at, d.radius, n.box),
+      );
+    }
   return out;
 }
 

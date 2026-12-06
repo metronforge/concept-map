@@ -3,6 +3,7 @@ export type { LogLine, StepPanel, AllPanel } from "./panel.js";
 import { panelLabels } from "./panel-labels.js";
 import type { ResolvedMap } from "../schema.js";
 import type { PlayerState } from "./state.js";
+import { badgeRowPoint } from "./badge-row.js";
 export interface Badge {
   x: number;
   y: number;
@@ -95,13 +96,17 @@ export function derive(
       continue;
     badges.push({ x: b.at[0], y: b.at[1], n: index + 1, current: !all });
   }
+  const visits = new Map<string, number>();
   if (s.display.nodeBadges)
     steps.forEach((step, i) => {
       if (i > upto || step.edges.length || !step.current.length) return;
-      const [x, y, w] = map.nodes[step.current[0]].box;
+      const node = step.current[0],
+        visit = visits.get(node) ?? 0;
+      const [x, y] = badgeRowPoint(map.nodes[node].box, visit, "right");
+      visits.set(node, visit + 1);
       badges.push({
-        x: x + w - 2,
-        y: y + 2,
+        x,
+        y,
         n: i + 1,
         current: !all && i === state.step,
       });

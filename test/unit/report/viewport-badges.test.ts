@@ -67,10 +67,16 @@ test("checks generated badge counts and visits against circle bounds", () => {
             label: "Visits",
             display: { nodeBadges: s.nodeBadges },
             steps: s.visits.map((v, j) => {
+              // Repeated visits of a node sit 20 units apart, leftwards.
+              const visit = s.visits
+                .slice(0, j)
+                .filter(
+                  (u) => u.kind === "node" || u.kind === "two-nodes",
+                ).length;
               if (
                 s.nodeBadges &&
                 (v.kind === "node" || v.kind === "two-nodes") &&
-                outside(nx + w - 2, ny + 2)
+                outside(nx + w - 2 - 20 * visit, ny + 2)
               )
                 expected.push(`node-step:${i}:visit-${j}`);
               return {
@@ -124,7 +130,7 @@ test("checks generated badge counts and visits against circle bounds", () => {
                         scenarios[i].nodeBadges &&
                         (v.kind === "node" || v.kind === "two-nodes"),
                     )
-                    .map(() => [ox + nx + w - 2, oy + ny + 2]),
+                    .map((_, k) => [ox + nx + w - 2 - 20 * k, oy + ny + 2]),
                 ];
                 expect(frame.badges.map((b) => [b.x, b.y])).toEqual(
                   expectedPoints,

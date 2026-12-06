@@ -15,8 +15,9 @@ export interface Drawn {
   nodes: { id: string; box: Rect }[];
   edges: { id: string; from: string; to: string; lines: Vec[][] }[];
   labels: { id: string; box: Rect; uncertainty: number }[];
-  steps: { id: string; at: Vec }[];
-  nodeSteps: { id: string; at: Vec }[];
+  steps: { id: string; at: Vec; scenarios: number[] }[];
+  nodeSteps: { id: string; at: Vec; scenario: number; node: string }[];
+  callouts: { id: string; at: Vec }[];
   radius: number;
 }
 
@@ -44,10 +45,22 @@ export function drawn(
       labels: labels(resolved, size, measure),
       steps: steps(resolved),
       nodeSteps: nodeSteps(resolved, size),
+      callouts: callouts(resolved, size),
       radius: (STEP_RADIUS / TEXT) * size,
     },
     resolved.viewBox,
   );
+}
+
+/** Callouts are always drawn, at the first target's top-left corner. */
+function callouts(map: ResolvedMap, size: number): Drawn["callouts"] {
+  const inset = (4 * size) / TEXT;
+  return Object.entries(map.callouts).flatMap(([number, ids]) => {
+    const node = map.nodes[ids[0]];
+    if (!node) return [];
+    const [x, y] = node.box;
+    return [{ id: `callout:${number}`, at: [x + inset, y + inset] as Vec }];
+  });
 }
 
 function edgeLines(id: string, path: string) {
@@ -92,12 +105,31 @@ function labels(
 function steps(resolved: ResolvedMap): Drawn["steps"] {
   return [
     ...Object.entries(resolved.edges).flatMap(([id, e]) =>
-      e.badge ? [{ id: `step:${id}`, at: e.badge }] : [],
+      e.badge
+        ? [
+            {
+              id: `step:${id}`,
+              at: e.badge,
+              scenarios: resolved.scenarios.flatMap((s, i) =>
+                s.steps.some((step) =>
+                  step.edges.includes(id as keyof typeof resolved.edges),
+                )
+                  ? [i]
+                  : [],
+              ),
+            },
+          ]
+        : [],
     ),
     ...resolved.scenarios.flatMap((s, i) =>
       (s.repeatBadges ?? []).map((b) => ({
         id: `repeat:${i}:${b.step}`,
         at: b.at,
+        scenarios: s.steps.some(
+          (step) => step.id === b.step && step.edges.includes(b.edge),
+        )
+          ? [i]
+          : [],
       })),
     ),
   ];
@@ -124,18 +156,27 @@ function sameStructure(source: SourceMap | ResolvedMap, resolved: ResolvedMap) {
 /** Node step numbers intentionally sit on their box, but must not cover labels. */
 export function nodeSteps(map: ResolvedMap, size: number): Drawn["nodeSteps"] {
   const inset = (2 * size) / TEXT;
-  return map.scenarios.flatMap((scenario, i) =>
-    !scenario.display.nodeBadges
+  return map.scenarios.flatMap((scenario, i) => {
+    const visits = new Map<string, number>();
+    return !scenario.display.nodeBadges
       ? []
       : scenario.steps.flatMap((step) => {
           if (step.edges.length || !step.current.length) return [];
-          const [x, y, w] = map.nodes[step.current[0]].box;
+          const node = step.current[0],
+            visit = visits.get(node) ?? 0;
+          const [x, y, w] = map.nodes[node].box;
+          visits.set(node, visit + 1);
           return [
             {
               id: `node-step:${i}:${step.id}`,
-              at: [x + w - inset, y + inset] as Vec,
+              scenario: i,
+              node,
+              at: [
+                x + w - inset - visit * ((20 * size) / TEXT),
+                y + inset,
+              ] as Vec,
             },
           ];
-        }),
-  );
+        });
+  });
 }

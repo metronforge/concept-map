@@ -69,7 +69,26 @@
           "gap": 0.095
         }
       ],
-      "steps": []
+      "steps": [
+        {
+          "a": "node-step:0:you-start-the-runner",
+          "b": "step:cli_config",
+          "band": "tight",
+          "gap": 0.248
+        },
+        {
+          "a": "node-step:1:you-start-the-runner",
+          "b": "step:cli_config",
+          "band": "tight",
+          "gap": 0.248
+        },
+        {
+          "a": "node-step:2:you-start-the-runner",
+          "b": "step:cli_config",
+          "band": "tight",
+          "gap": 0.248
+        }
+      ]
     },
     "lines": {
       "boxes": [

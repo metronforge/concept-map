@@ -8,6 +8,7 @@ interface Shapes {
   edges: { id: string; lines: Vec[][] }[];
   steps: { id: string; at: Vec }[];
   nodeSteps: { id: string; at: Vec }[];
+  callouts: { id: string; at: Vec }[];
 }
 
 /**
@@ -42,7 +43,7 @@ export function requireFiniteDrawing<T extends Shapes>(
   }
   for (const edge of shapes.edges)
     edge.lines.flat().forEach((p) => point(`edge “${edge.id}”`, p));
-  for (const step of [...shapes.steps, ...shapes.nodeSteps])
+  for (const step of [...shapes.steps, ...shapes.nodeSteps, ...shapes.callouts])
     point(`step “${step.id}”`, step.at);
   return shapes;
 }

@@ -175,6 +175,18 @@ contact with their own node is not a box defect. Hand-drawn SVG arcs are support
 using 16 chords per arc, matching the approximation used for other curves;
 paths without a stroke contribute no line segments.
 
+Node visit badges may attach to their owning box along its top edge. If a
+badge's circle extends left of that box's left corner, `check()` records the
+pair `node-row-end:<node>` / `node-step:<scenario>:<step>` in `steps.boxes`.
+Its negative gap is the horizontal overflow in em; the existing tight and
+defect bands apply. A circle ending exactly at the corner fits. The checker
+reports overflow without moving, shrinking or hiding badges.
+
+Node visit badges are also checked against callout circles, including those
+attached to the same node. Contacts appear as `callout:<number>` /
+`node-step:<scenario>:<step>` in `steps.steps`, using the existing gap bands.
+Callouts remain visible in both modes; only their first target draws a circle.
+
 ## Port contract
 
 `LayoutEngine.layout(LayoutGraph)` returns a promise of `LayoutResult`.

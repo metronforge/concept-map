@@ -1,9 +1,12 @@
-import { add, negate, zero } from "./rational.js";
+import { add, multiply, negate, one, ratio, zero } from "./rational.js";
 import type { Rational } from "./rational.js";
 import type { LinearRelation } from "./linear.js";
-import type { MixedGraph, MixedFarkasWitness } from "./mixed-rows.js";
+import type { MixedGraph, MixedFarkasWitness, MixedRow } from "./mixed-rows.js";
+import { compact, leastPairs, project } from "./mixed-projection.js";
 import { checkMixedFeasible } from "./check-mixed-feasible.js";
 import { projectMixedContradiction } from "./mixed-contradiction.js";
+import { emptyState, equalityRows, insertRow } from "./affine-state.js";
+import type { AffineState } from "./affine-state.js";
 
 function cone(
   graph: MixedGraph,
@@ -24,6 +27,69 @@ function cone(
     weight: 1,
   });
   return { variables: graph.variables, edges };
+}
+
+function affine(graph: MixedGraph, rows: LinearRelation[]): AffineState {
+  let state = emptyState(graph.variables.length);
+  for (const row of equalityRows(graph.variables, rows)) {
+    const step = insertRow(state, row);
+    if (step.kind !== "contradictory") state = step.state;
+  }
+  return state;
+}
+
+const dot = (a: readonly Rational[], b: readonly Rational[]) =>
+  a.reduce((sum, v, i) => add(sum, multiply(v, b[i])), zero);
+
+/** The signed tight cone of x = p + N t, written in the free parameters t:
+ * each cone row g·x >= w becomes (gᵀN)·t >= w. A Farkas vector λ found there
+ * leaves v = Σ λ g with vᵀN = 0, so v = Σ (vᵀm_i) a_i over the accepted
+ * equality rows; weights −vᵀm_i on those rows complete the proof on the
+ * original rows. Without free parameters the equalities fix the coordinate.
+ */
+function inParameters(
+  cone: MixedGraph,
+  state: AffineState,
+  rowCount: number,
+  maxRows: number,
+): MixedFarkasWitness | null {
+  const size = cone.variables.length;
+  const vectors = cone.edges.map(({ from, to }) => {
+    const g = Array.from({ length: size }, () => zero);
+    if (to) g[to - 1] = one;
+    if (from) g[from - 1] = negate(one);
+    return g;
+  });
+  const count = cone.edges.length;
+  let pending: MixedRow[] = vectors.map((g, i) => ({
+    cells: [
+      ...state.kernel.map((n) => dot(g, n)),
+      ratio(BigInt(cone.edges[i].weight)),
+    ],
+    weights: Array.from({ length: count }, (_, k) => (k === i ? one : zero)),
+  }));
+  let remaining = maxRows - count;
+  for (let dimension = state.kernel.length; remaining >= 0; dimension--) {
+    const { rows, conflict } = compact(pending);
+    if (conflict) {
+      const v = vectors.reduce(
+        (sum, g, i) =>
+          sum.map((x, c) => add(x, multiply(conflict.weights[i], g[c]))),
+        Array.from({ length: size }, () => zero),
+      );
+      const equalities = Array.from({ length: rowCount }, () => zero);
+      state.rows.forEach(
+        (row, i) => (equalities[row.id] = negate(dot(v, state.duals[i]))),
+      );
+      return { bounds: conflict.weights, equalities };
+    }
+    if (dimension === 0 || rows.length === 0) return null;
+    const next = project(rows, leastPairs(rows, dimension), remaining);
+    if (!next) return null;
+    remaining -= next.length;
+    pending = next;
+  }
+  return null;
 }
 
 /** Prove one rational coordinate fixed at a feasible point using two signed
@@ -50,6 +116,16 @@ export function projectMixedFixed(
     !checkMixedFeasible(graph, rows, point)
   )
     return null;
+  const state = affine(graph, rows);
+  const exact = [1, -1].map((sign) =>
+    inParameters(
+      cone(graph, point, coordinate, sign),
+      state,
+      rows.length,
+      maxRows,
+    ),
+  );
+  if (exact.every(Boolean)) return exact as MixedFarkasWitness[];
   const homogeneous = rows.map((row) => ({ ...row, constant: 0 }));
   const proof: MixedFarkasWitness[] = [];
   for (const sign of [1, -1]) {

@@ -10,6 +10,7 @@ import { dagreEngine } from "@metronforge/concept-map/layout/dagre";
 const resolved = await layout(source, dagreEngine);
 ```
 
+Engines are objects: pass `dagreEngine` itself, without calling it.
 Alternatively import `elkEngine` from
 `@metronforge/concept-map/layout/elk` and pass it as the second argument.
 The optional peers are `@dagrejs/dagre@^3.1.3` and `elkjs@^0.12.1`.
@@ -576,6 +577,57 @@ additional exact alignment to a pinned box can instead yield a checked
 `contradiction`, even though both tolerant drawing verdicts pass. Neither
 outcome is a verdict about the drawing. Certificates depend on the recorded
 measurements and exact source model; changed measurements require a new check.
+
+### Check a drawing
+
+`check(source, resolved)` judges any laid-out map, whether an engine, a hand
+drawing or an edited file produced it. It reports separate facts, not a score:
+
+```js
+import { SourceMapSchema } from "@metronforge/concept-map";
+import { check, checkNodeText, layout } from "@metronforge/concept-map/layout";
+import { dagreEngine } from "@metronforge/concept-map/layout/dagre";
+
+const source = SourceMapSchema.parse(json); // check() needs a parsed map
+const resolved = await layout(source, dagreEngine);
+const report = check(source, resolved);
+report.hard; // clear contact defects, overlapping boxes, broken routes and broken required constraints
+report.constraints; // per-hint and lane verdicts; free hints have holds: null
+report.labels.lines; // arrow labels crossed by a line
+report.overlaps; // pairs of boxes that overlap, with the shared area
+report.routes; // arrows that are empty, in pieces, detached or inside their own box
+report.steps.steps; // step numbers on top of each other
+report.crossings.count;
+report.reading.share; // first scenario's arrows that point down or right
+const textFit = checkNodeText(source, resolved); // optional node-label and tag check
+```
+
+Each contact is `tight` or `defect`; clear ones are not listed. Two boxes
+overlap when they share more than 1/128 unit in both directions; touching
+edges do not count, and each overlapping pair is one hard defect. Every arrow
+must draw one continuous line from the boundary of its source box to the
+boundary of its target box; there is no invisible-arrow exception. A route is
+`empty` with no segment of positive length (a lone moveto, identical
+endpoints), `disconnected` when a subpath starts away from the previous end,
+`detached` when an end stops more than 0.4 em outside its box (room for the
+arrow marker), and `penetrates` when it runs inside its own source or target
+box by more than the contact tolerance; touching or travelling along a
+boundary is fine, and a self-loop is judged once against its box. Each such
+route is one hard defect. Empty routes still render. Contact
+thresholds are fractions of the arrow-label text size rather than fixed pixel
+distances. This is a check of the specified geometric contract, not a
+comparison of all semantic content in the two maps. Its tolerant drawing
+verdicts differ from exact grid synthesis: a drawing can pass even when no exact
+grid solution was found. A zero hard-defect count does not prove visual
+quality; crossings and reading direction are separate facts.
+
+`layout(source, dagreEngine, { strict: true })` runs the same check and throws an
+error carrying the report when there are hard defects. Successful layout
+without `strict` does not promise a drawing free of hard defects. Text is
+measured with built-in font tables; pass `measureLabel` to use your own.
+`check()` does not measure node text. `checkNodeText()` does, as a separate
+advisory list; see [node text containment](#node-text-containment).
+Check again with the actual fonts in the browser before accepting a drawing.
 
 ### Layout errors and constraint reports
 

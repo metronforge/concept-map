@@ -313,6 +313,9 @@ export interface NodeOverlap {
 export type NodeTextMeasurement = TextMeasurement;
 
 // @public
+export type NodeTextMeasurer = (node: string) => readonly TextMeasurement[];
+
+// @public
 export interface NodeTextOverflow extends NodeTextVariant {
     // (undocumented)
     measurement: NodeTextMeasurement["measurement"];
@@ -339,7 +342,7 @@ export interface NodeTextVariant {
 }
 
 // @public
-export function refine(map: ResolvedMap, measurer: Measurer): ResolvedMap;
+export function refine(map: ResolvedMap, measurer: Measurer, nodeText?: NodeTextMeasurer): ResolvedMap;
 
 // @public
 export class ResultRejectedError extends LayoutError<"result-rejected", {

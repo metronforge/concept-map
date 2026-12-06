@@ -184,6 +184,16 @@ view box stay unchanged. It does not fix lines crossing labels or overlapping
 numbers; `check` reports remaining defects. Measurement provenance occupies
 one optional resolved field, described in [FORMAT](FORMAT.md#text-measurements).
 
+The optional third argument, `refine(resolved, measurer, nodeText)`, supplies
+positioned node text bounds for annotation placement. The `NodeTextMeasurer`
+callback, `nodeText(nodeId)`, returns all nonempty base/scenario label and tag
+measurements as a readonly `TextMeasurement[]`. Supply bounds at the current node
+positions, fonts and displayed text size. Refinement uses the shared occupied
+extent both to decide which annotations can stay and to place those that move.
+Clear annotations keep their anchors. Without this argument, node text is
+unmeasured and assumed to fit its box. Refinement does not load font tables or
+measure node text itself; the player does not yet supply this argument.
+
 ### Arrow labels in the panel
 
 After refinement, `labelsInPanel(resolved, report)` returns true for hard

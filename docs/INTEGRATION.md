@@ -161,6 +161,22 @@ Replace `VERSION` or `COMMIT` with the intended release or full commit id. See
 [esm.sh's registry documentation](https://github.com/esm-dev/esm.sh#supported-registries).
 The live network check is recorded in the pull request.
 
+## Entry points
+
+| Entry                                               | Contents                                         |
+| --------------------------------------------------- | ------------------------------------------------ |
+| `@metronforge/concept-map`                          | schemas, model and server renderers              |
+| `@metronforge/concept-map/dom`                      | `mount`, `MapPlayer`, concepts and browser ports |
+| `@metronforge/concept-map/element`                  | registers `<concept-map>`                        |
+| `@metronforge/concept-map/layout`                   | `layout`, `check`, `checkNodeText`, `refine`     |
+| `@metronforge/concept-map/layout/dagre`             | `dagreEngine`                                    |
+| `@metronforge/concept-map/layout/elk`               | `elkEngine`                                      |
+| `@metronforge/concept-map/layout/browser`           | text measurement with the page's fonts           |
+| `@metronforge/concept-map/color`                    | palette generator and colour checks              |
+| `@metronforge/concept-map/css`                      | the player stylesheet                            |
+| `@metronforge/concept-map/source-map.schema.json`   | JSON Schema of the source map                    |
+| `@metronforge/concept-map/resolved-map.schema.json` | JSON Schema of the resolved map                  |
+
 ## Move existing imports
 
 The root entry now contains only schemas, model functions and renderers.

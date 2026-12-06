@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.4](https://github.com/metronforge/concept-map/compare/v0.6.3...v0.6.4) (2026-12-06)
+
+
+### Bug Fixes
+
+* lay out a map as if a dropped free hint were absent ([3c88171](https://github.com/metronforge/concept-map/commit/3c881717bb4f599096c15fd76b621ab2677a4333))
+
 ## [0.6.3](https://github.com/metronforge/concept-map/compare/v0.6.2...v0.6.3) (2026-12-06)
 
 

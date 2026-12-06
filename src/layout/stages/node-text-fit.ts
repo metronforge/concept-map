@@ -1,15 +1,12 @@
 import type { ResolvedMap, SourceMap } from "../../schema.js";
 import type { Rect } from "./plane.js";
 import type { TextMeasurement } from "../text-measurement.js";
+import {
+  nodeTextVariants,
+  type NodeTextVariant,
+} from "../node-text-variants.js";
 
-/** One text variant to measure in its rendered position, in map units. */
-export interface NodeTextVariant {
-  node: string;
-  /** Null identifies the base text; otherwise the scenario id. */
-  scenario: string | null;
-  kind: "label" | "tag";
-  text: string;
-}
+export type { NodeTextVariant } from "../node-text-variants.js";
 
 /** Supplied by a font-table or browser adapter, never by a layout engine. */
 export type NodeTextMeasurement = TextMeasurement;
@@ -31,31 +28,12 @@ export function nodeTextFit(
   resolved: ResolvedMap,
   measure: (variant: NodeTextVariant) => NodeTextMeasurement,
 ): NodeTextOverflow[] {
-  return Object.entries(source.nodes).flatMap(([node, data]) => {
-    const variants = [
-      { scenario: null, text: data.label },
-      ...source.scenarios.map((s) => ({
-        scenario: s.id,
-        text:
-          s.nodeLabels && Object.hasOwn(s.nodeLabels, node)
-            ? s.nodeLabels[node]
-            : data.label,
-      })),
-    ];
-    return variants.flatMap(({ scenario, text }) => {
-      const labels: NodeTextVariant[] = [
-        { node, scenario, kind: "label", text },
-        ...(data.tag
-          ? [{ node, scenario, kind: "tag" as const, text: data.tag }]
-          : []),
-      ];
-      return labels.flatMap((variant) => {
-        if (!variant.text) return [];
-        const result = containment(resolved.nodes[node].box, measure(variant));
-        return result ? [{ ...variant, ...result }] : [];
-      });
-    });
-  });
+  return Object.keys(source.nodes).flatMap((node) =>
+    nodeTextVariants(source, node).flatMap((variant) => {
+      const result = containment(resolved.nodes[node].box, measure(variant));
+      return result ? [{ ...variant, ...result }] : [];
+    }),
+  );
 }
 
 function containment(box: Rect, text: NodeTextMeasurement) {

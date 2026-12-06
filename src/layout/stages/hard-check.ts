@@ -2,13 +2,21 @@ import type { ResolvedMap, SourceMap } from "../../schema.js";
 import { checkConstraints } from "./constraints.js";
 import { contactInputs } from "./contact-inputs.js";
 import { labelContacts, lineContacts, stepContacts } from "./contacts.js";
+import { viewportDefects } from "./viewport-check.js";
 import { nodeOverlaps } from "./node-overlaps.js";
 import { routeDefects } from "./edge-routes.js";
 import type { CheckOptions, LayoutReport } from "./quality.js";
 
 type HardReport = Pick<
   LayoutReport,
-  "hard" | "constraints" | "labels" | "steps" | "lines" | "overlaps" | "routes"
+  | "hard"
+  | "constraints"
+  | "labels"
+  | "steps"
+  | "lines"
+  | "overlaps"
+  | "routes"
+  | "viewport"
 >;
 
 /** The complete hard-defect check without descriptive crossing/reading metrics. */
@@ -35,6 +43,7 @@ export function hardReport(
 ): HardReport {
   const report: HardReport = {
     hard: 0,
+    viewport: viewportDefects(resolved, shapes),
     constraints: checkConstraints(source, resolved),
     labels: labelContacts(shapes, judge),
     steps: stepContacts(shapes, judge),
@@ -47,16 +56,22 @@ export function hardReport(
       tolerance,
     ),
   };
-  report.hard =
+  report.hard = hardCount(report);
+  return report;
+}
+
+function hardCount(report: HardReport): number {
+  return (
     contactLists(report)
       .flat()
       .filter((c) => c.band === "defect").length +
+    report.viewport.length +
     report.overlaps.length +
     report.routes.length +
     report.constraints.filter(
       (c) => c.strength === "required" && c.holds === false,
-    ).length;
-  return report;
+    ).length
+  );
 }
 
 /** Contact groups in the order used by full-report diagnostics. */

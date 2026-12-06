@@ -1,3 +1,4 @@
+import { viewport } from "../schema/viewport.js";
 import type { ResolvedMap } from "../schema.js";
 import {
   labelMinimum,
@@ -44,11 +45,11 @@ export function sizeLabels(
   rewrap = false,
 ) {
   const svg = root.querySelector<SVGSVGElement>(".map svg")!;
-  const width = sizeMap(root, svg, map.viewBox[0]);
+  const width = sizeMap(root, svg, viewport(map.viewBox)[2]);
   if (width)
     root.style.setProperty(
       "--cmap-label-min",
-      `${labelMinimum(map.viewBox[0], width)}px`,
+      `${labelMinimum(viewport(map.viewBox)[2], width)}px`,
     );
   svg.querySelectorAll<SVGTextElement>(".node .tag").forEach((tag) => {
     tag.removeAttribute("textLength");
@@ -95,7 +96,7 @@ function fitEdgeLabels(
         : fitEdgeLabel(
             edge.label.text,
             edge.label.at,
-            map.viewBox[0],
+            viewport(map.viewBox)[0] + viewport(map.viewBox)[2],
             label.getComputedTextLength(),
             parseFloat(getComputedStyle(label).fontSize),
           );

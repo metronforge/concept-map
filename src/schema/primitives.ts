@@ -8,6 +8,10 @@ export const Box = z.tuple([
   z.number().check(z.gt(0)),
   z.number().check(z.gt(0)),
 ]);
+export const ViewBox = z.union([
+  z.tuple([z.number().check(z.gt(0)), z.number().check(z.gt(0))]),
+  Box,
+]);
 export const Layer = Id;
 export const ids = () => z._default(z.array(Id), []);
 export const record = <T extends z.core.$ZodType>(value: T) =>

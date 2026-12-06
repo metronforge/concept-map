@@ -94,7 +94,8 @@ function overlapReport(p: Box, q: Box) {
   const source = pinned([]);
   const resolved = ResolvedMapSchema.parse({
     ...source,
-    viewBox: [1000, 1000],
+    // Generated origins reach -200; paired boxes reach at most 440.
+    viewBox: [-300, -300, 1000, 1000],
     nodes: {
       a: { ...source.nodes.a, box: p },
       b: { ...source.nodes.b, box: q },

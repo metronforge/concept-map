@@ -31,6 +31,8 @@ export interface LayoutReport {
   constraints: ConstraintVerdict[];
   /** Hard contacts, overlapping boxes, broken routes and broken required constraints. */
   hard: number;
+  /** IDs of objects crossing any viewport edge, one hard defect per object. */
+  viewport: string[];
   /** Places where two arrows pass through each other. */
   crossings: { count: number; pairs: [string, string][] };
   /** Arrow labels covered by other labels, lines or boxes. */

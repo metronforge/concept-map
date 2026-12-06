@@ -1,3 +1,4 @@
+import { viewport } from "../schema/viewport.js";
 import type { ResolvedMap } from "../schema.js";
 import {
   nodeText,
@@ -22,7 +23,7 @@ function box(group: Element, [x, y, width, height]: number[]) {
 /** Apply another geometry of the same map without replacing live SVG elements.
  * The caller applies the current frame and fits text after these writes. */
 export function updateDrawing(svg: SVGSVGElement, map: ResolvedMap) {
-  attributes(svg, { viewBox: `0 0 ${map.viewBox.join(" ")}` });
+  attributes(svg, { viewBox: `${viewport(map.viewBox).join(" ")}` });
   svg.querySelectorAll<SVGGElement>(".node[data-node]").forEach((group) => {
     const node = map.nodes[group.dataset.node!];
     const text = nodeText(node);

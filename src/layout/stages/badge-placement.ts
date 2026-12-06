@@ -1,3 +1,4 @@
+import { viewport } from "../../schema/viewport.js";
 import type { LayoutPoint as Point, LayoutBox as Box } from "../types.js";
 import { badgeCandidates } from "./badge-candidates.js";
 
@@ -15,18 +16,25 @@ export function clearOf([x, y]: Point, [left, top, w, h]: Box, margin: number) {
 export function placeBadge(
   origin: Point,
   obstacles: Box[],
-  bounds: Point,
+  bounds: Parameters<typeof viewport>[0],
   search: Box[] = obstacles,
 ): Point {
-  if (obstacles.every((box) => clearOf(origin, box, 0))) return origin;
+  const [left, top, width, height] = viewport(bounds);
+  const inside = ([x, y]: Point) =>
+    x >= left + 8 &&
+    y >= top + 8 &&
+    x <= left + width - 8 &&
+    y <= top + height - 8;
+  if (inside(origin) && obstacles.every((box) => clearOf(origin, box, 0)))
+    return origin;
   const clear = ([x, y]: Point) =>
-    x >= 8 &&
-    y >= 8 &&
-    x <= bounds[0] - 8 &&
-    y <= bounds[1] - 8 &&
+    x >= left + 8 &&
+    y >= top + 8 &&
+    x <= left + width - 8 &&
+    y <= top + height - 8 &&
     search.every((box) => clearOf([x, y], box, 3));
   return firstClear(
-    badgeCandidates(origin, Math.hypot(...bounds)),
+    badgeCandidates(origin, Math.hypot(width, height)),
     clear,
     origin,
   );

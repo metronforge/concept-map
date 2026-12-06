@@ -225,7 +225,7 @@ export function mapSchema<T extends z.core.$ZodType, S extends z.core.$ZodType, 
     layers: z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         label: z.ZodMiniString<string>;
     }, z.core.$strip>>;
-    viewBox: z.ZodMiniTuple<readonly [z.ZodMiniNumber<number>, z.ZodMiniNumber<number>], null>;
+    viewBox: z.ZodMiniUnion<readonly [z.ZodMiniTuple<readonly [z.ZodMiniNumber<number>, z.ZodMiniNumber<number>], null>, z.ZodMiniTuple<readonly [z.ZodMiniNumber<number>, z.ZodMiniNumber<number>, z.ZodMiniNumber<number>, z.ZodMiniNumber<number>], null>]>;
     measurement: z.ZodMiniOptional<z.ZodMiniObject<{
         name: z.ZodMiniString<string>;
         labels: z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
@@ -529,7 +529,7 @@ export const ResolvedMapSchema: z.ZodMiniObject<{
     layers: z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         label: z.ZodMiniString<string>;
     }, z.core.$strip>>;
-    viewBox: z.ZodMiniTuple<readonly [z.ZodMiniNumber<number>, z.ZodMiniNumber<number>], null>;
+    viewBox: z.ZodMiniUnion<readonly [z.ZodMiniTuple<readonly [z.ZodMiniNumber<number>, z.ZodMiniNumber<number>], null>, z.ZodMiniTuple<readonly [z.ZodMiniNumber<number>, z.ZodMiniNumber<number>, z.ZodMiniNumber<number>, z.ZodMiniNumber<number>], null>]>;
     measurement: z.ZodMiniOptional<z.ZodMiniObject<{
         name: z.ZodMiniString<string>;
         labels: z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{

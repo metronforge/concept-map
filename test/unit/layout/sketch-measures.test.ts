@@ -92,7 +92,7 @@ it("retains a raw defect that refinement clears without changing the drawing", (
   expect({ source, map }).toEqual(saved);
 });
 
-it("detects contacts introduced only by refinement", () => {
+it("counts raw clipping and contacts introduced only by refinement", () => {
   const map = clean();
   map.nodes.a.box = [6, 0, 188, 200];
   map.edges.ab.label = { text: "Go", at: [330, 30] };
@@ -103,9 +103,11 @@ it("detects contacts introduced only by refinement", () => {
   };
   const facts = measureSketch(source, map, measurer, 39);
   // The tall box already covers the arrow, which then runs inside its own
-  // source box, and overlaps box b; refinement adds a label contact.
-  expect(facts.rawHard).toBe(3);
-  expect(facts.refinedHard).toBeGreaterThan(3);
+  // source box, and overlaps box b. The label is outside the viewport;
+  // refinement brings the label inside but adds a label contact.
+  // The callout at (10,4) also extends four units above the viewport in both.
+  expect(facts.rawHard).toBe(5);
+  expect(facts.refinedHard).toBe(5);
 });
 
 it("checks at the drawing's own width without trusting saved label sizes", () => {

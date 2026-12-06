@@ -1,3 +1,4 @@
+import { viewport } from "../schema/viewport.js";
 import type { ResolvedMap } from "../schema.js";
 import { checkLabels } from "../layout/stages/label-check.js";
 import {
@@ -114,6 +115,6 @@ function containerWidthEm(
     parseFloat(css.paddingRight);
   const em =
     (parseFloat(view.getComputedStyle(label).fontSize) * svg.clientWidth) /
-    map.viewBox[0];
+    viewport(map.viewBox)[2];
   return width > 0 && em > 0 ? width / em : undefined;
 }

@@ -1,3 +1,4 @@
+import { viewport } from "../../schema/viewport.js";
 import type { SourceMap, ResolvedMap } from "../../schema.js";
 import type { ConstraintVerdict } from "../problem.js";
 import { checkHints } from "./hints.js";
@@ -5,9 +6,8 @@ import { checkHints } from "./hints.js";
 type Box = readonly [number, number, number, number];
 function laneBox(resolved: ResolvedMap, id: string): Box | undefined {
   const lane = resolved.lanes[id];
-  return (
-    lane && [lane.x ?? 6, lane.y, lane.w ?? resolved.viewBox[0] - 12, lane.h]
-  );
+  const [left, , width] = viewport(resolved.viewBox);
+  return lane && [lane.x ?? left + 6, lane.y, lane.w ?? width - 12, lane.h];
 }
 function inside(box: Box, lane: Box): boolean {
   return (

@@ -1,3 +1,4 @@
+import { viewport } from "../schema/viewport.js";
 import {
   nodeText,
   laneGeometry,
@@ -26,7 +27,7 @@ export function renderSvg(
     marker = esc(
       options.markerId ?? `map-arrow-${map.id.replaceAll(".", "-")}`,
     );
-  let html = `<svg width="${naturalMapWidth(map.viewBox[0])}" viewBox="0 0 ${map.viewBox.join(" ")}" role="img" aria-label="${esc(map.title)}"><defs><marker id="${marker}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="var(--cmap-muted-fg)"></path></marker></defs><g data-map-layers>`;
+  let html = `<svg width="${naturalMapWidth(viewport(map.viewBox)[2])}" viewBox="${viewport(map.viewBox).join(" ")}" role="img" aria-label="${esc(map.title)}"><defs><marker id="${marker}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="var(--cmap-muted-fg)"></path></marker></defs><g data-map-layers>`;
   html += renderLayers(map, frame);
   html += `</g><g data-map-edges>`;
   for (const [id, e] of Object.entries(map.edges))

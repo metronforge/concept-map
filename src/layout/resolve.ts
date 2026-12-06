@@ -116,10 +116,16 @@ function drawingSpace(map: SourceMap, b: LayoutBox) {
     (hint) => hint.kind === "pin" && hint.strength === "required",
   );
   const offset: LayoutPoint = requiredPin ? [0, 0] : [b[0] - 16, b[1] - 16];
+  const x = Math.min(0, b[0] - 16),
+    y = Math.min(0, b[1] - 16);
+  const width = b[0] + b[2] + 16 - x,
+    height = b[1] + b[3] + 16 - y;
   return {
     move: ([x, y]: LayoutPoint): LayoutPoint => [x - offset[0], y - offset[1]],
     viewBox: requiredPin
-      ? [b[0] + b[2] + 16, b[1] + b[3] + 16]
+      ? x === 0 && y === 0
+        ? [width, height]
+        : [x, y, width, height]
       : [b[2] + 32, b[3] + 32],
   };
 }

@@ -2,10 +2,8 @@ import type { Vec } from "./plane.js";
 
 /** SVG endpoint-to-centre conversion, followed by the same 16 chords as curves.
  * https://www.w3.org/TR/SVG/implnote.html#ArcConversionEndpointToCenter */
-export function arcPoints(start: Vec, end: Vec, values: number[]): Vec[] {
-  if (start[0] === end[0] && start[1] === end[1]) return [];
+function arcGeometry(start: Vec, end: Vec, values: number[]) {
   const [rx, ry, rotation, large, sweep] = values;
-  if (!rx || !ry) return [end];
   const angle = (rotation * Math.PI) / 180;
   const cos = Math.cos(angle),
     sin = Math.sin(angle);
@@ -28,18 +26,55 @@ export function arcPoints(start: Vec, end: Vec, values: number[]): Vec[] {
     Math.atan2(-ellipse.y - ellipse.cy, -ellipse.x - ellipse.cx) - from;
   if (sweep && span < 0) span += 2 * Math.PI;
   if (!sweep && span > 0) span -= 2 * Math.PI;
-  return Array.from({ length: 16 }, (_, i) => {
-    if (i === 15) return end;
-    const theta = from + (span * (i + 1)) / 16;
-    const point = rotate(
-      ellipse.rx * Math.cos(theta),
-      ellipse.ry * Math.sin(theta),
-    );
+  return {
+    ...ellipse,
+    from,
+    span,
+    cos,
+    sin,
+    offset,
+  };
+}
+
+/** Chord sampling stays fixed except when exact viewport bounds are requested. */
+export function arcPoints(
+  start: Vec,
+  end: Vec,
+  values: number[],
+  extrema = false,
+): Vec[] {
+  if (start[0] === end[0] && start[1] === end[1]) return [];
+  if (!values[0] || !values[1]) return [end];
+  const arc = arcGeometry(start, end, values);
+  return arcTimes(arc, extrema).map((t): Vec => {
+    if (t === 1) return end;
+    const theta = arc.from + arc.span * t;
+    const x = arc.rx * Math.cos(theta),
+      y = arc.ry * Math.sin(theta);
     return [
-      point[0] + offset[0] + (start[0] + end[0]) / 2,
-      point[1] + offset[1] + (start[1] + end[1]) / 2,
+      arc.cos * x - arc.sin * y + arc.offset[0] + (start[0] + end[0]) / 2,
+      arc.sin * x + arc.cos * y + arc.offset[1] + (start[1] + end[1]) / 2,
     ];
   });
+}
+
+function arcTimes(arc: ReturnType<typeof arcGeometry>, extrema: boolean) {
+  const times = Array.from({ length: 16 }, (_, i) => (i + 1) / 16);
+  if (!extrema) return times;
+  // For each axis A*cos(theta)+B*sin(theta), extrema are atan2(B,A)+k*pi.
+  const angles = [
+    Math.atan2(-arc.ry * arc.sin, arc.rx * arc.cos),
+    Math.atan2(arc.ry * arc.cos, arc.rx * arc.sin),
+  ];
+  const turn = 2 * Math.PI;
+  for (const angle of angles)
+    for (const theta of [angle, angle + Math.PI]) {
+      const directed = (theta - arc.from) * Math.sign(arc.span);
+      const distance = ((directed % turn) + turn) % turn;
+      const t = distance / Math.abs(arc.span);
+      if (t > 0 && t < 1) times.push(t);
+    }
+  return times.sort((a, b) => a - b);
 }
 
 function arcCentre(

@@ -5,6 +5,7 @@ import {
   Id,
   Point,
   Box,
+  ViewBox,
   Lane,
   Node,
   Edge,
@@ -42,7 +43,7 @@ export function mapSchema<
   D extends z.core.$ZodType,
 >(leaf: { text: T; source: S; deeper: D }) {
   return z.extend(sourceMapSchema(leaf), {
-    viewBox: z.tuple([z.number().check(z.gt(0)), z.number().check(z.gt(0))]),
+    viewBox: ViewBox,
     measurement: Measurement,
     lanes: z._default(
       record(

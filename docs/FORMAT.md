@@ -335,16 +335,16 @@ field; maps using hints need a package version that includes it.
 
 ## Geometry
 
-| Field                     | Source               | Resolved                                  |
-| ------------------------- | -------------------- | ----------------------------------------- |
-| root `measurement`        | Absent               | Optional text measurement record          |
-| root `viewBox`            | Absent               | Required `[width, height]`                |
-| node `box`                | Absent               | Required `[x, y, width, height]`          |
-| lane `y`, `h`, `x`, `w`   | Absent               | `y`, `h` required; `x`, `w` optional      |
-| frame `box`               | Absent               | Required box                              |
-| edge `path`, `badge`      | Absent               | SVG `path` required; badge point optional |
-| edge `label`              | Optional text string | Optional `{ text, at: [x, y] }`           |
-| scenario `repeatBadges[]` | `{ edge, step }`     | `{ edge, step, at: [x, y] }`              |
+| Field                     | Source               | Resolved                                              |
+| ------------------------- | -------------------- | ----------------------------------------------------- |
+| root `measurement`        | Absent               | Optional text measurement record                      |
+| root `viewBox`            | Absent               | Required `[width, height]` or `[x, y, width, height]` |
+| node `box`                | Absent               | Required `[x, y, width, height]`                      |
+| lane `y`, `h`, `x`, `w`   | Absent               | `y`, `h` required; `x`, `w` optional                  |
+| frame `box`               | Absent               | Required box                                          |
+| edge `path`, `badge`      | Absent               | SVG `path` required; badge point optional             |
+| edge `label`              | Optional text string | Optional `{ text, at: [x, y] }`                       |
+| scenario `repeatBadges[]` | `{ edge, step }`     | `{ edge, step, at: [x, y] }`                          |
 
 An edge `path` must be complete SVG 2 path data that starts with a moveto:
 `check()` parses every character and throws, naming the edge and the
@@ -357,6 +357,21 @@ Source schemas reject geometry. The two exported JSON Schemas describe author
 input, including optional fields with defaults. Zod parsing supplies those
 defaults and validates layer references. Other cross-reference checks remain the
 host adapter's responsibility (D7); JSON Schema alone cannot check references.
+
+### Coordinate space and display viewport
+
+Map geometry uses mathematical drawing coordinates. A required pin names a node
+centre in that space; choosing a display viewport does not move that centre.
+Resolved `viewBox` accepts `[width, height]` (origin `0, 0`) or
+`[x, y, width, height]`. Width and height must be positive; the origin may be
+negative. For example, `[-40, -20, 300, 200]` displays x from -40 to 260 and y
+from -20 to 180. Node boxes, routes, labels and frames keep their coordinates.
+Lane x defaults to the viewport's left edge plus 6; lane width defaults to the
+viewport width minus 12. Display fitting uses the width, independently of origin.
+
+No migration is needed for existing maps: two-number viewports retain their
+meaning and rendering. Tools reading resolved geometry must accept either tuple
+length and use the last two numbers as width and height.
 
 ### Text measurements
 

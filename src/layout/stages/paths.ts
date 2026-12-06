@@ -1,3 +1,4 @@
+import { bezierTimes } from "./bezier-extrema.js";
 import { arcPoints } from "./arcs.js";
 import { parsePath } from "./path-syntax.js";
 import type { Vec } from "./plane.js";
@@ -11,6 +12,7 @@ const mirror = (control: Vec, about: Vec): Vec => [
 
 interface Pen {
   exact: boolean;
+  extrema: boolean;
   lines: Vec[][];
   line: Vec[];
   point: Vec;
@@ -31,9 +33,8 @@ function push(pen: Pen, p: Vec) {
 
 function cubic(pen: Pen, c1: Vec, c2: Vec, end: Vec) {
   const a = pen.point;
-  for (let k = 1; k <= CURVE_STEPS; k++) {
-    const t = k / CURVE_STEPS,
-      u = 1 - t;
+  for (const t of curveTimes(pen, [a, c1, c2, end])) {
+    const u = 1 - t;
     const w = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
     push(pen, [
       w[0] * a[0] + w[1] * c1[0] + w[2] * c2[0] + w[3] * end[0],
@@ -46,9 +47,8 @@ function cubic(pen: Pen, c1: Vec, c2: Vec, end: Vec) {
 
 function quadratic(pen: Pen, c: Vec, end: Vec) {
   const a = pen.point;
-  for (let k = 1; k <= CURVE_STEPS; k++) {
-    const t = k / CURVE_STEPS,
-      u = 1 - t;
+  for (const t of curveTimes(pen, [a, c, end])) {
+    const u = 1 - t;
     push(pen, [
       u * u * a[0] + 2 * u * t * c[0] + t * t * end[0],
       u * u * a[1] + 2 * u * t * c[1] + t * t * end[1],
@@ -56,6 +56,12 @@ function quadratic(pen: Pen, c: Vec, end: Vec) {
   }
   pen.control = c;
   pen.point = end;
+}
+
+function curveTimes(pen: Pen, points: Vec[]): number[] {
+  return pen.extrema
+    ? bezierTimes(points)
+    : Array.from({ length: CURVE_STEPS }, (_, i) => (i + 1) / CURVE_STEPS);
 }
 
 /** Apply one command with its numbers; `at` resolves relative coordinates. */
@@ -68,7 +74,9 @@ function draw(pen: Pen, lower: string, v: number[], rel: boolean) {
       : pen.point;
   if (lower === "a") {
     const end = at(v[5], v[6]);
-    arcPoints(pen.point, end, v).forEach((point) => push(pen, point));
+    arcPoints(pen.point, end, v, pen.extrema).forEach((point) =>
+      push(pen, point),
+    );
     pen.point = end;
     pen.control = undefined;
   } else if (lower === "c")
@@ -104,8 +112,9 @@ function close(pen: Pen) {
   pen.previous = "z";
 }
 
-const newPen = (exact: boolean): Pen => ({
+const newPen = (exact: boolean, extrema: boolean): Pen => ({
   exact,
+  extrema,
   lines: [],
   line: [],
   point: [0, 0],
@@ -115,9 +124,14 @@ const newPen = (exact: boolean): Pen => ({
 /**
  * An SVG path as polylines, one per subpath. Curves and arcs use 16 chords each.
  * Exact vertices retain tiny segments when judging attachment to a box.
+ * Include curve and arc extrema only for viewport bounds; collision sampling stays fixed.
  */
-export function polylines(path: string, exact = false): Vec[][] {
-  const pen = newPen(exact);
+export function polylines(
+  path: string,
+  exact = false,
+  extrema = false,
+): Vec[][] {
+  const pen = newPen(exact, extrema);
   for (const { command, values: v } of parsePath(path)) {
     const lower = command.toLowerCase();
     const rel = command === lower;

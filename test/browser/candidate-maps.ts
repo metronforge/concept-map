@@ -10,6 +10,8 @@ export function candidateMaps() {
   wide.frames = {};
   for (const node of Object.values(wide.nodes)) delete node.lane;
   wide.scenarios[0].repeatBadges = [];
+  // Callout markers sit on a box corner; these boxes touch the viewport edge.
+  wide.callouts = {};
   wide.viewBox = [1200, 200];
   wide.nodes.a.box = [0, 0, 1200, 88];
   wide.nodes.b.box = [0, 112, 1200, 88];

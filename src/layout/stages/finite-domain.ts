@@ -1,3 +1,4 @@
+import { viewport } from "../../schema/viewport.js";
 import type { Rect, Vec } from "./plane.js";
 
 /** The drawn shapes this check reads (a structural subset of `Drawn`). */
@@ -31,9 +32,10 @@ const point = (what: string, p: Vec) => inside(what, p);
 /** Reject drawn shapes whose coordinates or extents leave the supported domain. */
 export function requireFiniteDrawing<T extends Shapes>(
   shapes: T,
-  viewBox: Vec,
+  viewBox: Parameters<typeof viewport>[0],
 ): T {
-  inside("viewBox", viewBox);
+  const [x, y, w, h] = viewport(viewBox);
+  inside("viewBox", [x, y, w, h, x + w, y + h]);
   for (const { id, box } of [...shapes.nodes, ...shapes.labels]) {
     const [x, y, w, h] = box;
     inside(`box “${id}”`, [x, y, w, h, x + w, y + h]);

@@ -1,3 +1,4 @@
+import { viewport } from "../../dist/schema/viewport.js";
 import { readFileSync } from "node:fs";
 import {
   renderSvg,
@@ -28,7 +29,7 @@ export function graphSvg(map, markerId, standalone = false) {
   return svg
     .replace(
       /^<svg width="[^"]*" /,
-      `<svg xmlns="http://www.w3.org/2000/svg" class="map-ui" width="${map.viewBox[0]}" height="${map.viewBox[1]}" `,
+      `<svg xmlns="http://www.w3.org/2000/svg" class="map-ui" width="${viewport(map.viewBox)[2]}" height="${viewport(map.viewBox)[3]}" `,
     )
     .replace("<defs>", `<style>${style}</style><defs>`);
 }
@@ -52,7 +53,7 @@ function playerColumn(entry, name, map) {
   return `<article class="variant" data-variant="${name}"><header><h3>${title}</h3><div><button type="button" data-zoom aria-pressed="false" aria-label="Native size: ${title}, ${entry.id}">1:1</button><a href="svg/${entry.id}-${name}.svg" target="_blank" rel="noopener">SVG ↗</a></div></header>
     <div class="player map-ui" data-player tabindex="0" aria-label="${title}: ${esc(map.title)}">
       <div class="player-controls"><label>Scenario <select data-scenario-select aria-label="Scenario: ${title}, ${entry.id}">${map.scenarios.map((s, i) => `<option value="${i}">${esc(s.label)}</option>`).join("")}</select></label><div class="seg" role="group" aria-label="View"><button type="button" data-mode="step" aria-pressed="true">By step</button><button type="button" data-mode="all" aria-pressed="false">Whole map</button></div></div>
-      <div class="canvas map" tabindex="0" aria-label="${title}: scroll diagram" style="--native-width:${map.viewBox[0]}px;--native-height:${map.viewBox[1]}px">${renderSvg(map, { frame, markerId: `${entry.id}-${name}` })}</div>
+      <div class="canvas map" tabindex="0" aria-label="${title}: scroll diagram" style="--native-width:${viewport(map.viewBox)[2]}px;--native-height:${viewport(map.viewBox)[3]}px">${renderSvg(map, { frame, markerId: `${entry.id}-${name}` })}</div>
       <p class="sr-only" role="status" data-map-status>${esc(statusText(frame))}</p>
       <div class="panel head" data-role="panel">${panel.head}</div>
       <details class="player-details"><summary>Details and call log</summary><div class="panel more" data-role="more">${panel.more}</div></details>

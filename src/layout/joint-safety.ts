@@ -31,7 +31,10 @@ export function safeJointSketch(
   return (
     safe(before, after) &&
     (!refinement ||
-      safe(refine(before, beforeMeasure), refine(after, afterMeasure)))
+      safe(
+        refine(before, beforeMeasure, measuredNodeText(before, beforeMeasure)),
+        refine(after, afterMeasure, measuredNodeText(after, afterMeasure)),
+      ))
   );
 }
 

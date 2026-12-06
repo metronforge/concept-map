@@ -152,6 +152,9 @@ bounds into the shared viewport check at each drawing's own width. It rejects a
 candidate that newly clips a node text variant, while allowing existing clipping
 to remain or be repaired. This guard does not resize the viewport or guarantee
 containment for arbitrary host fonts throughout automatic layout.
+When checking the refined candidate against the engine fallback, joint-sketch
+acceptance uses the same occupied text bounds as annotation placement. This
+keeps its contact verdict tied to the drawing that refinement actually produces.
 
 ### Refinement after fonts load
 

@@ -1,7 +1,8 @@
 /**
  * Minimised counterexamples to monotonicity of required hints (#275): the map
  * M with the extra required hint C is placed and its drawing satisfies M, yet
- * M alone is not placed. Each case names the open issue that covers it.
+ * M alone is not placed. A case with an issue is still open; a case without
+ * one was fixed and stays as a regression test.
  */
 type Hint = Record<string, unknown>;
 
@@ -12,7 +13,8 @@ export interface MonotoneCase {
   nodes: Record<string, string>;
   base: Hint[];
   extra: Hint;
-  issue: number;
+  /** The open issue; absent once the case is fixed. */
+  issue?: number;
 }
 
 const four = { a: "Alpha", b: "Beta", c: "Middle node", d: "D" };
@@ -57,7 +59,7 @@ export const monotoneCases: MonotoneCase[] = [
     nodes: four,
     base: [{ kind: "pin", node: "d", at: [40, 40] }],
     extra: between("c", ["d", "a"], [1, 2]),
-    issue: 298,
+    // Fixed by #298: free boxes move after the pins when needed.
   })),
   {
     name: "a single between hint",

@@ -74,8 +74,6 @@ const knownFailures: Record<string, number> = {
   undecided: 275,
   // The engine order still acts as a hard row for some `between` maps.
   branch: 299,
-  // A required pin with no room for the node the engine put before it.
-  "Internal cross-axis separation contradiction": 298,
 };
 
 const labels = { a: "Alpha", b: "Beta", c: "Middle node", d: "D" };
@@ -151,15 +149,15 @@ describe("recorded counterexamples", () => {
       expect(larger).toMatchObject({ placed: true, hard: 0 });
       if (larger.placed) expect(larger.holding).toBe(larger.required);
     });
-    // Expected to fail until the named issue is fixed; it.fails turns red then.
-    it.fails(
-      `${title}: the map alone is placed (open, #${c.issue})`,
-      async () => {
-        expect(await place(c.nodes, c.base, c.engine)).toMatchObject({
-          placed: true,
-          hard: 0,
-        });
-      },
-    );
+    const alone = async () => {
+      expect(await place(c.nodes, c.base, c.engine)).toMatchObject({
+        placed: true,
+        hard: 0,
+      });
+    };
+    // An open case fails until its issue is fixed; it.fails turns red then.
+    if (c.issue)
+      it.fails(`${title}: the map alone is placed (open, #${c.issue})`, alone);
+    else it(`${title}: the map alone is placed`, alone);
   }
 });

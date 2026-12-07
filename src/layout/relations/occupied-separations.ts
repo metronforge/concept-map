@@ -8,10 +8,11 @@ export function separationRelations(
   nodeGap: number,
   pinned: Set<string>,
   occupied: LayoutResult["nodes"],
+  order = boxes,
 ): DifferenceRelation[] {
   // A total order keeps all separation bounds acyclic, including ties.
   const ordered = [...ids].sort(
-    (a, b) => boxes[a][axis] - boxes[b][axis] || (a < b ? -1 : a > b ? 1 : 0),
+    (a, b) => order[a][axis] - order[b][axis] || (a < b ? -1 : a > b ? 1 : 0),
   );
   const rank = 1 - axis;
   const relations: DifferenceRelation[] = [];

@@ -6,6 +6,7 @@ import { crossRelations } from "./cross.js";
 import { optimiseAligned } from "./optimise.js";
 import { solveRelations } from "./solve.js";
 import { gridUp } from "./space.js";
+import { pinAnchors } from "./pin-anchors.js";
 
 /** Grow only the trailing cross boundary, retaining the engine's padding.
  * Empty lanes retain their cross extents, even when rank order moves them.
@@ -37,6 +38,79 @@ function widenLanes(
   );
 }
 
+/** The engine's cross order is a branch assumption (tier 3). When it leaves no
+ * room for a required pin, order the pinned boxes at their pins; failing that,
+ * put every free box after the pinned ones: free boxes are bounded only from
+ * below, so that order always has room.
+ */
+function crossOrders(
+  problem: LayoutProblem,
+  boxes: LayoutResult["nodes"],
+  cross: 0 | 1,
+): LayoutResult["nodes"][] {
+  const pins = pinAnchors(problem, boxes, cross);
+  if (!pins.length) return [boxes];
+  const at = (id: string, position: number) => {
+    const box = [...boxes[id]] as (typeof boxes)[string];
+    box[cross] = position;
+    return [id, box] as const;
+  };
+  const pinned = new Map(pins.map((pin) => [pin.variable, pin.position]));
+  const ids = Object.keys(boxes);
+  const atPins = Object.fromEntries(
+    ids.map((id) => at(id, pinned.get(id) ?? boxes[id][cross])),
+  );
+  const free = ids.filter((id) => !pinned.has(id));
+  const end = Math.max(
+    ...pins.map((pin) => pin.position + boxes[pin.variable][cross + 2]),
+  );
+  const start = Math.min(...free.map((id) => boxes[id][cross]));
+  const after = Object.fromEntries(
+    ids.map((id) =>
+      at(id, pinned.get(id) ?? end + 1 + boxes[id][cross] - start),
+    ),
+  );
+  return [boxes, atPins, after];
+}
+
+type Ranked = Pick<LayoutResult, "nodes" | "lanes">;
+
+/** Solve the cross axis in the first order that has room for every pin. */
+function alignCross(
+  problem: LayoutProblem,
+  original: LayoutResult,
+  ranked: Ranked,
+  nodeGap: number,
+  cross: 0 | 1,
+) {
+  for (const order of crossOrders(problem, ranked.nodes, cross)) {
+    const system = crossRelations(
+      problem,
+      ranked.nodes,
+      nodeGap,
+      undefined,
+      ranked.nodes,
+      order,
+    );
+    const solution = solveRelations(system);
+    const aligned = applyRelations(system, solution, ranked.nodes, cross);
+    if (aligned.status === "contradictory") continue;
+    const nodes = optimiseAligned(
+      problem,
+      system,
+      solution,
+      aligned.nodes,
+      cross,
+    );
+    return {
+      ...aligned,
+      nodes,
+      lanes: widenLanes(problem, original, nodes, ranked.lanes, cross),
+    };
+  }
+  throw new Error("Internal cross-axis separation contradiction");
+}
+
 /** Apply both axes and containing lanes before the caller reroutes arrows. */
 export function alignLayout(
   problem: LayoutProblem,
@@ -56,21 +130,5 @@ export function alignLayout(
     return ranked;
   const direction = problem.constraints.find((c) => c.kind === "direction");
   const cross = direction?.direction === "right" ? 1 : 0;
-  const system = crossRelations(problem, ranked.nodes, nodeGap);
-  const solution = solveRelations(system);
-  const aligned = applyRelations(system, solution, ranked.nodes, cross);
-  if (aligned.status === "contradictory")
-    throw new Error("Internal cross-axis separation contradiction");
-  const nodes = optimiseAligned(
-    problem,
-    system,
-    solution,
-    aligned.nodes,
-    cross,
-  );
-  return {
-    ...aligned,
-    nodes,
-    lanes: widenLanes(problem, original, nodes, ranked.lanes, cross),
-  };
+  return alignCross(problem, original, ranked, nodeGap, cross);
 }

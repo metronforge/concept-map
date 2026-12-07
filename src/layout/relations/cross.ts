@@ -7,13 +7,15 @@ import { pinAnchors } from "./pin-anchors.js";
 // Source node ids cannot contain "$", so the fixed origin cannot collide.
 const origin = "$cross-origin";
 
-/** Build cross bounds after rank alignment; boxes retain engine cross positions. */
+/** Build cross bounds after rank alignment; boxes retain engine cross positions.
+ * `order` positions decide which box comes first in each separation. */
 export function crossRelations(
   problem: LayoutProblem,
   boxes: LayoutResult["nodes"],
   nodeGap: number,
   minimum?: number,
   occupied = boxes,
+  order = boxes,
 ): RelationSystem {
   const direction = problem.constraints.find((c) => c.kind === "direction");
   const axis = direction?.direction === "right" ? 1 : 0;
@@ -42,6 +44,7 @@ export function crossRelations(
         nodeGap,
         pinned,
         occupied,
+        order,
       ),
     ],
   };

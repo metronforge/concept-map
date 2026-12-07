@@ -7,6 +7,7 @@ import type { AxisModel, ModelOptions } from "./stated-model.js";
 import { supportOf, deferChoices } from "./stated-support.js";
 import type { StatedInput, StatedOutcome } from "./stated-types.js";
 import { sourceCertificate } from "./stated-proof-source.js";
+import { branchFailure, requiredPlacement } from "./stated-branch.js";
 import type { StatedRelation } from "../problem.js";
 
 type Failure = Exclude<StatedOutcome, { status: "placed" }>;
@@ -45,25 +46,6 @@ function positions(
   return moved;
 }
 
-function branch(
-  model: AxisModel,
-  result: Contradictory,
-  axis: "x" | "y",
-  source?: ReadonlyMap<string, number>,
-): Failure {
-  const support = supportOf(model, result.proof);
-  return {
-    status: "branch",
-    axis,
-    paths: [...new Set(support.map((r) => r.path))],
-    preferenceConflict:
-      support.every((r) => r.origin !== "engine") &&
-      support.some((r) => r.strength === "preferred"),
-    // Grid-only conflicts retain the old subject search, without reordering.
-    ...(source && result.status === "contradictory" ? { source } : {}),
-  };
-}
-
 /** Without conditional rows, a remaining contradiction belongs to the map. */
 function classify(
   search: AxisSearch,
@@ -82,11 +64,12 @@ function classify(
       reason: "no checked source grid placement found",
     };
   if (exact.status === "feasible")
-    return branch(
+    return branchFailure(
       model,
       result,
       axis,
       positions(pure, exact, new Set(pure.system.variables.map((v) => v.id))),
+      requiredPlacement(search.options.input, search.accepted),
     );
   const support = supportOf(pure, exact.proof);
   const paths = [...new Set(support.map((r) => r.path))];

@@ -20,13 +20,12 @@ Each successful `layout(source, engine, { strict: true })` result passes the
 independent `check()` with zero hard defects and both required hints holding.
 The three named regressions (dagre 13/50 and 20/61, ELK 20/61) all place.
 
-All remaining refusals are `branch` results for `1/n`, with `n >= 33`.
+At this baseline, all remaining refusals were `branch` results for `1/n`, with `n >= 33`.
 They are engine-order conflicts, not proof of impossible source equalities
 and not an exhausted grid search. Each engine's JSON file lists the exact
-ratios and diagnostic. These conflicts remain separate work; the test permits
-only the listed ratios and status, and allows them to become placed later.
-It rejects any new refusal, including an unsupported claim of grid
-contradiction for these fixtures.
+ratios and diagnostic. The [source-retry follow-up](source-retry/README.md) gives independent exact
+witnesses for every refusal and diagnoses the missed retries. The current
+sweep requires all ratios to place; these JSON files preserve the baseline.
 
 ## Files and reproduction
 
@@ -43,8 +42,7 @@ npm run size
 npx vitest related test/unit/layout/between-grid.slow.test.ts --run --config vitest.slow.config.ts --maxWorkers=1 --disableConsoleIntercept
 ```
 
-The tests print the placed and branch counts plus each refused ratio, status
-and diagnostic, independently check every accepted drawing and reject every
-undecided result. They belong to the slow
+The current tests print the total and placed counts, independently check
+every accepted drawing and reject every refusal. They belong to the slow
 suite because they run 2,518 complete layouts. The fast suite's time budget,
 checker bands, bundle limits and existing evidence are unchanged.

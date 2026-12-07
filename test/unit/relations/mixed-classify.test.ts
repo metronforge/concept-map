@@ -34,11 +34,30 @@ it("certifies all three mixed statuses in either input order", () => {
   }
 });
 
+const six = (() => {
+  const variables = Array.from({ length: 6 }, (_, i) => `x${i}`);
+  return {
+    graph: {
+      variables,
+      edges: variables.map((_, i) => ({ from: 0, to: i + 1, weight: 0 })),
+    },
+    rows: [
+      {
+        kind: "linear" as const,
+        terms: variables.map((variable) => ({ variable, coefficient: 1 })),
+        constant: 0,
+      },
+    ],
+  };
+})();
+
 it("does not infer uniqueness or contradiction from exhausted searches", () => {
   for (const constant of [-1, 0, 1])
     expect(classifyMixed(graph, [sum(constant)], 0)).toBeNull();
-  // Feasibility succeeds with four rows; signed fixedness searches need five.
-  expect(classifyMixed(graph, [sum(0)], 4)).toBeNull();
+  // Six nonnegative coordinates summing to 0: feasibility needs 23 rows, the
+  // signed fixedness searches of a full classification need 26 (measured).
+  expect(classifyMixed(six.graph, six.rows, 23)).toBeNull();
+  expect(classifyMixed(six.graph, six.rows, 26)?.status).toBe("determined");
   for (const budget of [-1, 0.5, Infinity, NaN])
     expect(() => classifyMixed(graph, [], budget)).toThrow(RangeError);
 });

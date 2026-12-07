@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.6.8](https://github.com/metronforge/concept-map/compare/v0.6.7...v0.6.8) (2026-12-07)
+
+
+### Bug Fixes
+
+* place relations when the engine order conflicts with them ([7aae829](https://github.com/metronforge/concept-map/commit/7aae829a2abeef4fb53c56dfa146b184bf2739d2))
+
+## [0.6.7](https://github.com/metronforge/concept-map/compare/v0.6.6...v0.6.7) (2026-12-07)
+
+
+### Bug Fixes
+
+* place stated relations when full classification runs out of budget ([b3d38d4](https://github.com/metronforge/concept-map/commit/b3d38d43a9b3da44dc34ec695a62eeb861bed16d))
+
 ## [0.6.6](https://github.com/metronforge/concept-map/compare/v0.6.5...v0.6.6) (2026-12-06)
 
 

@@ -71,8 +71,10 @@ const cases = [
     name: "stated relations (standalone on-demand entry)",
     path: "dist/layout/place-relations.js",
     gzip: true,
-    // Measured 38587 B + 200 B margin (fixedness proofs in the exact affine state).
-    limit: "38787 B",
+    // Measured 38762 B + 1000 B margin (placement keeps a checked grid point
+    // when classification runs out of budget; fixedness proofs in the exact
+    // affine state).
+    limit: "39762 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",

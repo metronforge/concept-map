@@ -1,9 +1,7 @@
-import type { MixedResult } from "./mixed-result.js";
-import type { Rational } from "./rational.js";
 import { units } from "./space.js";
 import { mixedInput } from "./mixed-input.js";
-import { classifyMixed } from "./mixed-classify.js";
-import { nearbyMixedGrid } from "./mixed-grid.js";
+import { placeMixed } from "./mixed-place.js";
+import type { MixedPlacement } from "./mixed-place.js";
 import { axisModel, ORIGIN } from "./stated-model.js";
 import type { AxisModel, ModelOptions } from "./stated-model.js";
 import { supportOf, deferChoices } from "./stated-support.js";
@@ -14,8 +12,8 @@ import type { StatedRelation } from "../problem.js";
 type Failure = Exclude<StatedOutcome, { status: "placed" }>;
 type AxisOutcome =
   { status: "placed"; positions: Map<string, number> } | Failure;
-type Contradictory = Extract<MixedResult, { status: "contradictory" }>;
-type Solved = Contradictory | { status: "feasible"; point: Rational[] };
+type Solved = MixedPlacement;
+type Contradictory = Extract<Solved, { status: "contradictory" }>;
 export interface AxisSearch {
   accepted: readonly StatedRelation[];
   options: ModelOptions & { released: Set<string>; deferred: Set<string> };
@@ -28,15 +26,8 @@ export interface AxisSearch {
  * classification of the whole set. Contradictions keep the solver's proof. */
 const solve = (input: StatedInput, model: AxisModel): Solved | null => {
   const { graph, rows } = mixedInput(model.system, model.rows);
-  const result = classifyMixed(graph, rows, input.maxRows ?? 20_000);
-  if (!result) return null;
-  if (result.status === "contradictory") return result;
-  const seeds = result.status === "determined" ? [result.point] : result.values;
-  for (const seed of seeds) {
-    const point = nearbyMixedGrid(graph, rows, seed, input.maxNodes ?? 2_000);
-    if (point) return { status: "feasible", point };
-  }
-  return null;
+  const { maxRows = 20_000, maxNodes = 2_000 } = input;
+  return placeMixed(graph, rows, maxRows, maxNodes);
 };
 
 function positions(
@@ -58,6 +49,7 @@ function branch(
   model: AxisModel,
   result: Contradictory,
   axis: "x" | "y",
+  source?: ReadonlyMap<string, number>,
 ): Failure {
   const support = supportOf(model, result.proof);
   return {
@@ -67,6 +59,7 @@ function branch(
     preferenceConflict:
       support.every((r) => r.origin !== "engine") &&
       support.some((r) => r.strength === "preferred"),
+    ...(source ? { source } : {}),
   };
 }
 
@@ -87,7 +80,13 @@ function classify(
       axis,
       reason: "no checked source grid placement found",
     };
-  if (exact.status === "feasible") return branch(model, result, axis);
+  if (exact.status === "feasible")
+    return branch(
+      model,
+      result,
+      axis,
+      positions(pure, exact, new Set(pure.system.variables.map((v) => v.id))),
+    );
   const support = supportOf(pure, exact.proof);
   return {
     status: "contradiction",

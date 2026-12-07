@@ -6,6 +6,7 @@ import { compact, leastPairs, project } from "./mixed-projection.js";
 import { checkMixedFeasible } from "./check-mixed-feasible.js";
 import { projectMixedContradiction } from "./mixed-contradiction.js";
 import { emptyState, equalityRows, insertRow } from "./affine-state.js";
+import { dot, edgeVectors, witnessOnRows } from "./affine-rows.js";
 import type { AffineState } from "./affine-state.js";
 
 function cone(
@@ -38,49 +39,13 @@ function affine(graph: MixedGraph, rows: LinearRelation[]): AffineState {
   return state;
 }
 
-const dot = (a: readonly Rational[], b: readonly Rational[]) =>
-  a.reduce((sum, v, i) => add(sum, multiply(v, b[i])), zero);
-
-/** The signed tight cone of x = p + N t, written in the free parameters t:
- * each cone row g·x >= w becomes (gᵀN)·t >= w. A Farkas vector λ found there
- * leaves v = Σ λ g with vᵀN = 0, so v = Σ (vᵀm_i) a_i over the accepted
- * equality rows; weights −vᵀm_i on those rows complete the proof on the
- * original rows. Without free parameters the equalities fix the coordinate.
- */
-function unitRows(cone: MixedGraph): Rational[][] {
-  return cone.edges.map(({ from, to }) => {
-    const g = cone.variables.map(() => zero);
-    if (to) g[to - 1] = one;
-    if (from) g[from - 1] = negate(one);
-    return g;
-  });
-}
-
-/** Bound weights λ stay; v = Σ λ g lies in the row space: −vᵀm_i per row. */
-function onOriginalRows(
-  weights: Rational[],
-  vectors: Rational[][],
-  state: AffineState,
-  rowCount: number,
-): MixedFarkasWitness {
-  const v = vectors.reduce(
-    (sum, g, i) => sum.map((x, c) => add(x, multiply(weights[i], g[c]))),
-    vectors[0].map(() => zero),
-  );
-  const equalities = Array.from({ length: rowCount }, () => zero);
-  state.rows.forEach(
-    (row, i) => (equalities[row.id] = negate(dot(v, state.duals[i]))),
-  );
-  return { bounds: weights, equalities };
-}
-
 function inParameters(
   cone: MixedGraph,
   state: AffineState,
   rowCount: number,
   maxRows: number,
 ): MixedFarkasWitness | null {
-  const vectors = unitRows(cone);
+  const vectors = edgeVectors(cone);
   const count = vectors.length;
   let pending: MixedRow[] = vectors.map((g, i) => ({
     cells: [
@@ -93,7 +58,7 @@ function inParameters(
   for (let dimension = state.kernel.length; remaining >= 0; dimension--) {
     const { rows, conflict } = compact(pending);
     if (conflict)
-      return onOriginalRows(conflict.weights, vectors, state, rowCount);
+      return witnessOnRows(conflict.weights, vectors, state, rowCount);
     if (dimension === 0 || rows.length === 0) return null;
     const next = project(rows, leastPairs(rows, dimension), remaining);
     if (!next) return null;

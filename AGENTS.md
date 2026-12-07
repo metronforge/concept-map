@@ -179,6 +179,16 @@ scans of the source tree) is named `*.slow.test.ts` and runs with
 `npm run test:slow`; CI runs both. Do not raise the budget; move the slowest
 files instead.
 
+## Research data
+
+Research tasks commit only what a reader needs to check the conclusion: a
+short summary (counts, tables, known gaps) under `docs/evidence/` and the
+scripts that reproduce its numbers. Raw per-case data, prototypes and large
+outputs are written outside the tracked tree (a git-ignored `.cache/<topic>/`
+directory) and the author keeps them in the private research archive; the
+summary names where they are. Code that survives a research task must change
+at least three real cases when it is disabled.
+
 ## Evidence files
 
 Recorded evidence (`docs/evidence/`) follows the same rules as code: small

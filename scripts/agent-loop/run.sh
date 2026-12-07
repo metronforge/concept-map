@@ -7,7 +7,11 @@
 #   scripts/agent-loop/run.sh <issue> [max-iterations]
 #
 # AGENT_CMD overrides the agent; it reads the prompt on stdin. Default:
-#   codex exec --sandbox workspace-write -
+#   codex exec --sandbox workspace-write \
+#     -c sandbox_workspace_write.network_access=true -
+# Network access is on because the Linux sandbox without it rejects
+# socketpair, so spawnSync with piped stdio fails with EPERM (architecture
+# tests, publint) although the code under test is fine.
 set -euo pipefail
 
 issue=${1:?usage: run.sh <issue> [max-iterations]}
@@ -15,7 +19,7 @@ max=${2:-30}
 root=$(git rev-parse --show-toplevel)
 state="$root/.loop/$issue"
 branch="loop/issue-$issue"
-agent=${AGENT_CMD:-codex exec --sandbox workspace-write -}
+agent=${AGENT_CMD:-codex exec --sandbox workspace-write -c sandbox_workspace_write.network_access=true -}
 # LOOP_LIGHT=1: a second loop beside a heavy one. Lowest CPU and disk
 # priority for this script and everything it starts, light checks in the
 # prompt (scripts/agent-loop/light.md), pushes without the pre-push hook; CI

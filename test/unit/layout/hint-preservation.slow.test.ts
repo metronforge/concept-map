@@ -69,6 +69,7 @@ function hint(
         node: "c",
         of: "a",
         side: direction === "down" ? "below" : "right",
+        exact: false,
         strength,
       };
     case "sameRank":

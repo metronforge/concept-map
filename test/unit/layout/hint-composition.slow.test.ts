@@ -64,6 +64,7 @@ for (const [name, engine] of [
           node: "retry",
           side: "below",
           of: "call",
+          exact: false,
           strength: "preferred",
         },
       ],

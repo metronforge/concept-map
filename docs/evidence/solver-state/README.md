@@ -210,9 +210,14 @@ sketch guards; a guard change needs the author.
    engine drawing, over the rationals; ties are broken lexicographically in
    `x` in source order. The engine drawing always exists in the pipeline.
 3. **Bounded, deterministic branches.** Per axis: the engine's separation
-   order first, then the order read from a feasible point of the source
-   model; stop at the first success. Both attempts count against the
-   call's budget (#162); a failure lists every branch tried.
+   order first, then the order read from the feasible point of the source
+   model nearest the engine drawing; if that order leaves no room, the order
+   with every free box after the pinned ones, which is always solvable. At
+   most three orders; stop at the first success. Every attempt counts
+   against the call's budget (#162); a failure lists every order tried. The
+   third order is temporary until the exact simplex reads the second order
+   from the L1-nearest feasible point; it then stays as a safeguard.
+   Amended on 7 Dec 2026 (#298).
 4. **Explicit types for spaces and structures, not a number class.** Branded
    types (zero runtime cost) for units, ticks, half-ticks and rationals;
    explicit types with pure functions for the affine state `{p, N, origin}`,

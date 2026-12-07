@@ -40,9 +40,17 @@ measurements: `docs/evidence/solver-state/README.md`.
    integer lattice is added only if measurements show it is needed.
 5. **Engine choices are branches and objectives.** The representative
    minimises the L1 distance in ticks to the engine drawing over the
-   rationals, in `x` (not in kernel coordinates). Per axis, at most two
-   separation orders are tried: the engine's, then one read from a feasible
-   point of the source model; the engine drawing is never a source fact.
+   rationals, in `x` (not in kernel coordinates). Per axis, the engine's
+   order first; then the order read from the feasible point of the source
+   model nearest the engine drawing; if that order leaves no room, the order
+   with every free box after the pinned ones, which is always solvable (free
+   boxes are bounded only from below, pinned pairs are not separated). At
+   most three orders, deterministic. A refusal lists the orders tried. The
+   engine drawing is never a source fact. The third order is temporary: once
+   the exact simplex is in place, the second order is read from the feasible
+   point nearest the engine drawing in L1, and the third stays as a
+   safeguard. (Amended 7 Dec 2026, after the fix for a required pin near the
+   edge, #298.)
 6. **Spaces are types.** Branded types for drawing units, ticks, half-ticks
    and rationals; explicit types with pure functions for the affine state,
    the lattice and certificates. Every change of space goes through one

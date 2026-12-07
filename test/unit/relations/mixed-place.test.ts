@@ -18,15 +18,29 @@ const sum = (constant: number): LinearRelation => ({
   constant,
 });
 
-// #199: feasibility fits five rows, but the signed fixedness searches of a
-// full classification need ten, so classification gives no conclusion.
+// #199: six nonnegative coordinates summing to 0. Feasibility needs 23 rows,
+// the signed fixedness searches of a full classification need 26 (measured),
+// so with 23 rows classification gives no conclusion and placement must not
+// depend on it.
 it("keeps a checked grid point when full classification exhausts its budget", () => {
-  const rows = [sum(0)];
-  expect(classifyMixed(graph, rows, 5)).toBeNull();
-  const result = placeMixed(graph, rows, 5, 100);
+  const variables = Array.from({ length: 6 }, (_, i) => `x${i}`);
+  const six = {
+    variables,
+    edges: variables.map((_, i) => ({ from: 0, to: i + 1, weight: 0 })),
+  };
+  const rows: LinearRelation[] = [
+    {
+      kind: "linear",
+      terms: variables.map((variable) => ({ variable, coefficient: 1 })),
+      constant: 0,
+    },
+  ];
+  expect(classifyMixed(six, rows, 23)).toBeNull();
+  expect(classifyMixed(six, rows, 26)).not.toBeNull();
+  const result = placeMixed(six, rows, 23, 100);
   expect(result?.status).toBe("feasible");
   if (result?.status !== "feasible") return;
-  expect(checkMixedGrid(graph, rows, result.point)).toBe(true);
+  expect(checkMixedGrid(six, rows, result.point)).toBe(true);
 });
 
 it("returns a checked contradiction, and nothing when the search is exhausted", () => {

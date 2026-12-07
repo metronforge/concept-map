@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import fc from "fast-check";
 import { check } from "../../../src/layout/index.js";
 import { checkHints } from "../../../src/layout/stages/hints.js";
+import { LayoutHints } from "../../../src/schema/hints.js";
 import { drawing } from "./same-rank-fixture.js";
 
 for (const direction of ["down", "right"] as const) {
@@ -10,7 +11,7 @@ for (const direction of ["down", "right"] as const) {
     function sample(offset: number) {
       const map = drawing(direction, "required");
       if (kind === "pin")
-        map.layout = {
+        map.layout = LayoutHints.parse({
           hints: [
             {
               kind: "pin",
@@ -23,7 +24,7 @@ for (const direction of ["down", "right"] as const) {
               at: direction === "down" ? [135, 25] : [25, 135],
             },
           ],
-        };
+        });
       map.nodes.b.box[rank] += offset;
       return map;
     }

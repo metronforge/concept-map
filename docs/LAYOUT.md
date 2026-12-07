@@ -581,14 +581,22 @@ measurements and exact source model; changed measurements require a new check.
 ### Check a drawing
 
 `check(source, resolved)` judges any laid-out map, whether an engine, a hand
-drawing or an edited file produced it. It reports separate facts, not a score:
+drawing or an edited file produced it. Pass a map produced by
+`SourceMapSchema.parse(json)` as the first argument. A parsed resolved map can
+also serve as the first argument when you check a hand drawing against its own
+source fields. The second argument takes a resolved map from `layout()` or
+`ResolvedMapSchema.parse(json)`. When `check()` detects missing source defaults,
+it throws a `LayoutError` with kind `unparsed-source` and points to the missing
+field and the schema to use before calling `check()`.
+
+The report lists separate facts about the drawing.
 
 ```js
 import { SourceMapSchema } from "@metronforge/concept-map";
 import { check, checkNodeText, layout } from "@metronforge/concept-map/layout";
 import { dagreEngine } from "@metronforge/concept-map/layout/dagre";
 
-const source = SourceMapSchema.parse(json); // check() needs a parsed map
+const source = SourceMapSchema.parse(json);
 const resolved = await layout(source, dagreEngine);
 const report = check(source, resolved);
 report.hard; // clear contact defects, overlapping boxes, broken routes and broken required constraints

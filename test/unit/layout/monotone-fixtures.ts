@@ -50,7 +50,6 @@ export const monotoneCases: MonotoneCase[] = [
       { kind: "relation", node: "d", side: "above", of: "a" },
     ],
     extra: between("d", ["c", "a"], [1, 2]),
-    issue: 275,
   })),
   ...(["dagre", "elk"] as const).map((engine) => ({
     name: "a pin near the left edge on the second node",

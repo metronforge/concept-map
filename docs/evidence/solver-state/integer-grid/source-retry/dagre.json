@@ -1,0 +1,21 @@
+{
+  "baseRevision": "a2143a697496e5b3c5383089104841391f188ba6",
+  "change": "required source retries on both axis orders, including conditional grid conflicts",
+  "maximumDenominator": 64,
+  "engine": "dagre",
+  "total": 1259,
+  "placed": 1259,
+  "undecided": 0,
+  "grid": 0,
+  "branch": 0,
+  "invalid": 0,
+  "failures": [],
+  "targetedReplay": {
+    "minimumDenominator": 33,
+    "maximumDenominator": 64,
+    "numerator": 1,
+    "previouslyRefused": 30,
+    "nowPlaced": 32,
+    "previouslyPlacedMapsUnchanged": 2
+  }
+}

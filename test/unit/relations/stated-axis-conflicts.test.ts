@@ -150,7 +150,12 @@ test("conflict flags independently require non-engine support and a preference",
               },
             ];
             mapped.mockReturnValue(reversed ? rows.reverse() : rows);
-            expect(solveAxis(search(facts, axis, false))).toEqual({
+            // `source` (a checked source placement, when found) is checked
+            // by the source-order tests; this test covers the flag.
+            const { source: _source, ...outcome } = solveAxis(
+              search(facts, axis, false),
+            ) as Record<string, unknown>;
+            expect(outcome).toEqual({
               status: "branch",
               axis,
               paths: reversed ? ["varied", "required"] : ["required", "varied"],

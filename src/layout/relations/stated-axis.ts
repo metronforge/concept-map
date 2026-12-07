@@ -26,12 +26,8 @@ export interface AxisSearch {
  * classification of the whole set. Contradictions keep the solver's proof. */
 const solve = (input: StatedInput, model: AxisModel): Solved | null => {
   const { graph, rows } = mixedInput(model.system, model.rows);
-  return placeMixed(
-    graph,
-    rows,
-    input.maxRows ?? 20_000,
-    input.maxNodes ?? 2_000,
-  );
+  const { maxRows = 20_000, maxNodes = 2_000 } = input;
+  return placeMixed(graph, rows, maxRows, maxNodes);
 };
 
 function positions(
@@ -53,6 +49,7 @@ function branch(
   model: AxisModel,
   result: Contradictory,
   axis: "x" | "y",
+  source?: ReadonlyMap<string, number>,
 ): Failure {
   const support = supportOf(model, result.proof);
   return {
@@ -62,6 +59,7 @@ function branch(
     preferenceConflict:
       support.every((r) => r.origin !== "engine") &&
       support.some((r) => r.strength === "preferred"),
+    ...(source ? { source } : {}),
   };
 }
 
@@ -82,7 +80,13 @@ function classify(
       axis,
       reason: "no checked source grid placement found",
     };
-  if (exact.status === "feasible") return branch(model, result, axis);
+  if (exact.status === "feasible")
+    return branch(
+      model,
+      result,
+      axis,
+      positions(pure, exact, new Set(pure.system.variables.map((v) => v.id))),
+    );
   const support = supportOf(pure, exact.proof);
   return {
     status: "contradiction",

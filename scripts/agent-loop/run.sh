@@ -132,7 +132,7 @@ for i in $(seq 1 "$max"); do
       echo "   committed: $(head -n 1 "$state/COMMIT")"
       committed_since_push=$((committed_since_push + 1))
       if ((committed_since_push == 3)); then
-        stop_test_server
+        stop_test_server || true
         if git push "${push_flags[@]}" -u origin HEAD >>"$state/agent.log" 2>&1; then
           echo "   pushed after 3 commits"
         else

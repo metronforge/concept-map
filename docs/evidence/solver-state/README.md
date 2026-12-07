@@ -11,6 +11,10 @@ are attached to those issues; this report keeps only the findings.
 Measurements for the open questions (decomposition method, integer lattice):
 [insertion-and-grid.md](insertion-and-grid.md).
 
+The later [integer-grid acceptance sweep](integer-grid/README.md) records the
+denominator-64 results after lattice rounding, with a reproducible slow test
+and separate reports for each engine.
+
 ## 1. What exists today
 
 ### Entry points and callers

@@ -16,6 +16,42 @@ concurrency:
   group: ci-${{ github.event_name }}-${{ github.ref }}-${{ inputs.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - id: install
+        run: npm ci --ignore-scripts --no-audit
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=info
+      # npm marks peers as dev when they are also devDependencies here.
+      - name: Audit tested peer dependencies
+        env:
+          PEER_AUDIT_DIR: ${{ runner.temp }}/concept-map-peer-audit
+        run: |
+          node --input-type=module <<'NODE'
+          import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+          import { join } from "node:path";
+          const { peerDependencies } = JSON.parse(readFileSync("package.json", "utf8"));
+          const { packages } = JSON.parse(readFileSync("package-lock.json", "utf8"));
+          const dependencies = Object.fromEntries(Object.keys(peerDependencies).map(
+            name => [name, packages[`node_modules/${name}`].version],
+          ));
+          mkdirSync(process.env.PEER_AUDIT_DIR, { recursive: true });
+          writeFileSync(join(process.env.PEER_AUDIT_DIR, "package.json"), JSON.stringify({ private: true, dependencies }));
+          NODE
+          npm install --prefix "$PEER_AUDIT_DIR" --package-lock-only --ignore-scripts --no-audit
+          npm audit --prefix "$PEER_AUDIT_DIR" --omit=dev --audit-level=info
+      - name: Report all dependency vulnerabilities
+        if: always() && steps.install.outcome == 'success'
+        run: npm audit --include=dev --audit-level=none
   verify:
     name: Unit tests, types, lint, size and sketch scores
     runs-on: ubuntu-latest

@@ -8,6 +8,9 @@ Evidence used here comes from a counterexample search on the same baseline,
 recorded with reproductions in #275, #199, #200, #95 and #164. Raw scripts
 are attached to those issues; this report keeps only the findings.
 
+Measurements for the open questions (decomposition method, integer lattice):
+[insertion-and-grid.md](insertion-and-grid.md).
+
 ## 1. What exists today
 
 ### Entry points and callers

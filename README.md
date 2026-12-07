@@ -56,13 +56,6 @@ Add this to a page beside it and serve both over HTTP, for example with
   type="module"
   src="https://esm.sh/@metronforge/concept-map@0.6.10/element"
 ></script>
-<style>
-  /* Lets the player switch to one column on narrow screens. */
-  concept-map {
-    display: block;
-    container-type: inline-size;
-  }
-</style>
 <concept-map src="./map.json" layout="dagre"></concept-map>
 ```
 

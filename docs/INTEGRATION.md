@@ -19,7 +19,9 @@ Supply a different `id` for each server-rendered copy of the same map so its
 SVG marker is unique before JavaScript loads. `strings` accepts the same panel
 translations as `MapPlayer`.
 
-Place that string inside a host element. In the browser:
+Place that string inside a host element. For the one-column layout at narrow
+widths, make the host a [size query container](CSS.md#responsive-player).
+In the browser:
 
 ```js
 import { mount } from "@metronforge/concept-map/dom";

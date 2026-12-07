@@ -33,7 +33,11 @@ writeFileSync(
   ".demo/integration/index.html",
   `<!doctype html><html lang="en"><meta charset="utf-8"><title>Integration checks</title><style>body{font:16px system-ui}#server,#browser,concept-map{display:block;width:700px}</style><div id="server">${renderFigure(integrationMap)}</div><div id="browser"></div><concept-map id="element">${renderFigure(integrationMap)}</concept-map></html>`,
 );
-const inputs = [resolve(".demo/integration/index.html")];
+copyFileSync("test/fixtures/bare-player.html", ".demo/bare-player.html");
+const inputs = [
+  resolve(".demo/integration/index.html"),
+  resolve(".demo/bare-player.html"),
+];
 for (const { id, map } of maps) {
   const entry = pages.find((p) => p.id === id),
     path = ".demo" + entry.path + "index.html";
@@ -73,3 +77,4 @@ await build({
 });
 
 copyFileSync(".demo/integration/map.json", "demo-dist/integration/map.json");
+copyFileSync("examples/coffee/map.json", "demo-dist/bare-player.json");

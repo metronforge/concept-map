@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.10](https://github.com/metronforge/concept-map/compare/v0.6.9...v0.6.10) (2026-12-07)
+
+
+### Bug Fixes
+
+* place a required pin when the engine order leaves it no room ([1c10237](https://github.com/metronforge/concept-map/commit/1c1023729723cf8f911bee1053f53609a13f7820))
+* place sparse between hints on the integer grid ([7579f2c](https://github.com/metronforge/concept-map/commit/7579f2c4a9a6cc7201f23ac2df1482d37cc653a1))
+
 ## [0.6.9](https://github.com/metronforge/concept-map/compare/v0.6.8...v0.6.9) (2026-12-07)
 
 

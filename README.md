@@ -50,11 +50,11 @@ Add this to a page beside it and serve both over HTTP, for example with
 ```html
 <link
   rel="stylesheet"
-  href="https://esm.sh/@metronforge/concept-map@0.6.8/css"
+  href="https://esm.sh/@metronforge/concept-map@0.6.9/css"
 />
 <script
   type="module"
-  src="https://esm.sh/@metronforge/concept-map@0.6.8/element"
+  src="https://esm.sh/@metronforge/concept-map@0.6.9/element"
 ></script>
 <style>
   /* Lets the player switch to one column on narrow screens. */

@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.9](https://github.com/metronforge/concept-map/compare/v0.6.8...v0.6.9) (2026-12-07)
+
+
+### Bug Fixes
+
+* classify stated relations whose equalities fix the layout ([926aef2](https://github.com/metronforge/concept-map/commit/926aef2fceae2a427af865a45ce737693c8f61f4))
+* keep integers small in the exact equality rank check ([839fd27](https://github.com/metronforge/concept-map/commit/839fd279162e6f101e313ed29f8918a5645bcc79))
+
 ## [0.6.8](https://github.com/metronforge/concept-map/compare/v0.6.7...v0.6.8) (2026-12-07)
 
 

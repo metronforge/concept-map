@@ -1,6 +1,33 @@
 # CSS contract
 
-Import `@metronforge/concept-map/css`. Set these properties on the figure or a host rule. Defaults are neutral; the book supplies its existing theme.
+Import `@metronforge/concept-map/css` to style the player.
+
+## Responsive player
+
+The stylesheet makes `<concept-map>` a block with `container-type: inline-size`
+and sets the figure's inline margins to zero. The player uses one column at
+container widths of 860 px or less and two columns at larger widths. The
+defaults have zero selector specificity, so ordinary host rules can override
+the element's `display` and `container-type` or the figure's margins.
+
+For `mount()` or a server-rendered figure outside `<concept-map>`, set
+`container-type` on an ancestor of the figure with an available width:
+
+```css
+.map-host {
+  container-type: inline-size;
+}
+```
+
+Inline-size containers cannot get their width from their content. If a map
+sits in a shrink-to-fit layout such as a float or inline block, give the
+container a width, for example `inline-size: 30rem; max-inline-size: 100%`.
+To size the element from its content, set `container-type: normal` on it
+and put `container-type: inline-size` on an ancestor with an available width.
+
+## Custom properties
+
+Set these properties on the figure or a host rule. Defaults are neutral.
 
 - `--cmap-accent` — host colour.
 - `--cmap-accent-low` — host colour.

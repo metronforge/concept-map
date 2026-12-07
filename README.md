@@ -42,28 +42,39 @@ No build step. Save this as `map.json`:
 }
 ```
 
-Add this to a page beside it and serve both over HTTP, for example with
-`python3 -m http.server`:
+Save this as `index.html` beside `map.json` and serve both over HTTP,
+for example with `python3 -m http.server`:
 
 <!-- x-release-please-start-version -->
 
 ```html
-<link
-  rel="stylesheet"
-  href="https://esm.sh/@metronforge/concept-map@0.6.10/css"
-/>
-<script
-  type="module"
-  src="https://esm.sh/@metronforge/concept-map@0.6.10/element"
-></script>
-<style>
-  /* Lets the player switch to one column on narrow screens. */
-  concept-map {
-    display: block;
-    container-type: inline-size;
-  }
-</style>
-<concept-map src="./map.json" layout="dagre"></concept-map>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Coffee shop</title>
+    <link
+      rel="stylesheet"
+      href="https://esm.sh/@metronforge/concept-map@0.6.10/css"
+    />
+    <script
+      type="module"
+      src="https://esm.sh/@metronforge/concept-map@0.6.10/element"
+    ></script>
+    <!-- Remove this style when updating both CDN pins to a release
+         with the built-in responsive defaults. -->
+    <style>
+      concept-map {
+        display: block;
+        container-type: inline-size;
+      }
+    </style>
+  </head>
+  <body>
+    <concept-map src="./map.json" layout="dagre"></concept-map>
+  </body>
+</html>
 ```
 
 <!-- x-release-please-end -->

@@ -2,12 +2,10 @@ export { mount, MapPlayer } from "../dist/dom/index.js";
 export { renderFigure } from "../dist/index.js";
 export { ConceptMapElement } from "../dist/element.js";
 import "../css/concept-map.css";
-export {
-  check,
-  checkNodeText,
-  describeDefects,
-  refine,
-} from "../dist/layout/index.js";
+// Keep automatic layout behind the element's dynamic import.
+export { check, describeDefects } from "../dist/layout/stages/report.js";
+export { checkNodeText } from "../dist/layout/check-node-text.js";
+export { refine } from "../dist/layout/stages/refine.js";
 export {
   domMeasurer,
   createNodeTextMeasurer,

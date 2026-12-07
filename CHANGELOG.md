@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.11](https://github.com/metronforge/concept-map/compare/v0.6.10...v0.6.11) (2026-12-07)
+
+
+### Bug Fixes
+
+* explain when check needs a parsed source map ([2c97a02](https://github.com/metronforge/concept-map/commit/2c97a025bc37cf8739f3369c44abd45b38dbbc9a))
+* fit the map player on narrow pages by default ([d8013e7](https://github.com/metronforge/concept-map/commit/d8013e7d10b49fc32dc0fc75db6f75ce99c00902))
+
 ## [0.6.10](https://github.com/metronforge/concept-map/compare/v0.6.9...v0.6.10) (2026-12-07)
 
 

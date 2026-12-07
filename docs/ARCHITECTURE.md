@@ -199,7 +199,8 @@ public layout success guarantee.
 
 Stated `relation`, `align`, `between` and `equalSpacing` hints use exact
 1/64-grid synthesis. Required failures distinguish a checked source-model
-contradiction, an engine `branch` failure despite a checked source grid point,
+contradiction, a `grid` contradiction checked on the source equality rows,
+an engine `branch` failure despite a checked source grid point,
 `undecided` search, and a `routing` failure. Certificates apply to the rows and
 objective checked, not to every possible drawing. Preferred diagnostics explain
 unsupported, contradictory or undecided proposals; the final drawing may still

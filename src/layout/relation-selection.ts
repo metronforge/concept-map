@@ -11,11 +11,13 @@ export type RelationHint = Extract<
 type Failure = Exclude<StatedOutcome, { status: "placed" }>;
 
 const describe = (outcome: Failure) =>
-  outcome.status === "contradiction"
-    ? `Stated relations contradict each other on ${outcome.certificate.axis}: ${outcome.paths.join(", ")}`
-    : outcome.status === "branch"
-      ? `Stated relations conflict with the engine's order on ${outcome.axis}: ${outcome.paths.join(", ")}`
-      : `Stated relations were not placed on ${outcome.axis}: ${outcome.reason}`;
+  outcome.status === "grid"
+    ? `Stated equalities have no solution on the 1/64 grid on ${outcome.axis}: ${outcome.paths.join(", ")}`
+    : outcome.status === "contradiction"
+      ? `Stated relations contradict each other on ${outcome.certificate.axis}: ${outcome.paths.join(", ")}`
+      : outcome.status === "branch"
+        ? `Stated relations conflict with the engine's order on ${outcome.axis}: ${outcome.paths.join(", ")}`
+        : `Stated relations were not placed on ${outcome.axis}: ${outcome.reason}`;
 
 function solve(input: StatedInput, hints: RelationHint[]) {
   return placeStated(
@@ -52,6 +54,7 @@ export function selectRelations(input: StatedInput, hints: RelationHint[]) {
         ...hint,
         reason:
           candidate.status === "contradiction" ||
+          candidate.status === "grid" ||
           (candidate.status === "branch" && candidate.preferenceConflict)
             ? "contradiction"
             : "undecided",

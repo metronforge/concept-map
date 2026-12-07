@@ -3,6 +3,7 @@ import { placeMixed } from "../../../src/layout/relations/mixed-place.js";
 import { classifyMixed } from "../../../src/layout/relations/mixed-classify.js";
 import { checkMixedGrid } from "../../../src/layout/relations/check-mixed-grid.js";
 import { checkMixedContradiction } from "../../../src/layout/relations/check-mixed-contradiction.js";
+import { checkGridContradiction } from "../../../src/layout/relations/check-grid-contradiction.js";
 import type { LinearRelation } from "../../../src/layout/relations/linear.js";
 
 const graph = {
@@ -16,6 +17,27 @@ const sum = (constant: number): LinearRelation => ({
   kind: "linear",
   terms: graph.variables.map((variable) => ({ variable, coefficient: 1 })),
   constant,
+});
+
+// Missing partition from solver-state research: rationally feasible equalities
+// with no integer solution must be proved impossible, not called undecided.
+it("certifies a grid contradiction independently of the grid search budget", () => {
+  const input = { variables: ["x"], edges: [] };
+  const rows: LinearRelation[] = [
+    {
+      kind: "linear",
+      terms: [{ variable: "x", coefficient: 2 }],
+      constant: 1,
+    },
+  ];
+  for (const maxNodes of [0, 100]) {
+    const result = placeMixed(input, rows, 100, maxNodes);
+    expect(result?.status).toBe("gridContradictory");
+    if (result?.status !== "gridContradictory") continue;
+    expect(checkGridContradiction(input.variables, rows, result.proof)).toBe(
+      true,
+    );
+  }
 });
 
 // #199: six nonnegative coordinates summing to 0. Feasibility needs 23 rows,

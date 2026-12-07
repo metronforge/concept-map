@@ -13,7 +13,7 @@ type Failure = Exclude<StatedOutcome, { status: "placed" }>;
 type AxisOutcome =
   { status: "placed"; positions: Map<string, number> } | Failure;
 type Solved = MixedPlacement;
-type Contradictory = Extract<Solved, { status: "contradictory" }>;
+type Contradictory = Exclude<Solved, { status: "feasible" }>;
 export interface AxisSearch {
   accepted: readonly StatedRelation[];
   options: ModelOptions & { released: Set<string>; deferred: Set<string> };
@@ -59,7 +59,8 @@ function branch(
     preferenceConflict:
       support.every((r) => r.origin !== "engine") &&
       support.some((r) => r.strength === "preferred"),
-    ...(source ? { source } : {}),
+    // Grid-only conflicts retain the old subject search, without reordering.
+    ...(source && result.status === "contradictory" ? { source } : {}),
   };
 }
 
@@ -88,9 +89,12 @@ function classify(
       positions(pure, exact, new Set(pure.system.variables.map((v) => v.id))),
     );
   const support = supportOf(pure, exact.proof);
+  const paths = [...new Set(support.map((r) => r.path))];
+  if (exact.status === "gridContradictory")
+    return { status: "grid", axis, paths };
   return {
     status: "contradiction",
-    paths: [...new Set(support.map((r) => r.path))],
+    paths,
     certificate: sourceCertificate(
       search.options.input,
       search.accepted,
@@ -107,6 +111,7 @@ function relax(
   model: AxisModel,
   result: Contradictory,
 ): boolean {
+  if (result.status === "gridContradictory") return freeNextSubject(search);
   const { released, deferred } = search.options;
   const priority = (id: string) => {
     const k = search.subjects.indexOf(id);
@@ -156,17 +161,13 @@ function settle(search: AxisSearch): Map<string, number> | null {
       offsets.set(id, d);
       const model = axisModel({ ...search.options, offsets });
       const result = typeof model === "string" ? null : solve(input, model);
-      if (
-        result &&
-        result.status !== "contradictory" &&
-        typeof model !== "string"
-      ) {
+      if (result && result.status === "feasible" && typeof model !== "string") {
         last = { model, result };
         break;
       }
       offsets.delete(id);
     }
-  if (!last || last.result.status === "contradictory") return null;
+  if (!last || last.result.status !== "feasible") return null;
   return positions(last.model, last.result, released);
 }
 
@@ -186,7 +187,7 @@ export function solveAxis(search: AxisSearch): AxisOutcome {
         reason: "no checked grid placement found",
       };
     }
-    if (result.status !== "contradictory")
+    if (result.status === "feasible")
       return {
         status: "placed",
         positions:

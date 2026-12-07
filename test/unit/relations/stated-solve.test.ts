@@ -131,7 +131,7 @@ test("a conflict with the engine drawing on both axes is a branch conflict", () 
   expect(out.status).toBe("branch");
 });
 
-test("a midpoint between pins an odd number of ticks apart is undecided", () => {
+test("a midpoint between pins an odd number of ticks apart has a grid contradiction", () => {
   const out = placeStated(
     input(
       { a: [0, 0, 40, 20], b: [80, 0, 40, 20], c: [256 + 1 / 64, 0, 40, 20] },
@@ -152,7 +152,7 @@ test("a midpoint between pins an odd number of ticks apart is undecided", () => 
       }),
     ],
   );
-  expect(out).toMatchObject({ status: "undecided", axis: "x" });
+  expect(out).toMatchObject({ status: "grid", axis: "x" });
 });
 
 test("equal spacing evens the gaps of a row", () => {

@@ -1,9 +1,7 @@
-import type { MixedResult } from "./mixed-result.js";
-import type { Rational } from "./rational.js";
 import { units } from "./space.js";
 import { mixedInput } from "./mixed-input.js";
-import { classifyMixed } from "./mixed-classify.js";
-import { nearbyMixedGrid } from "./mixed-grid.js";
+import { placeMixed } from "./mixed-place.js";
+import type { MixedPlacement } from "./mixed-place.js";
 import { axisModel, ORIGIN } from "./stated-model.js";
 import type { AxisModel, ModelOptions } from "./stated-model.js";
 import { supportOf, deferChoices } from "./stated-support.js";
@@ -14,8 +12,8 @@ import type { StatedRelation } from "../problem.js";
 type Failure = Exclude<StatedOutcome, { status: "placed" }>;
 type AxisOutcome =
   { status: "placed"; positions: Map<string, number> } | Failure;
-type Contradictory = Extract<MixedResult, { status: "contradictory" }>;
-type Solved = Contradictory | { status: "feasible"; point: Rational[] };
+type Solved = MixedPlacement;
+type Contradictory = Extract<Solved, { status: "contradictory" }>;
 export interface AxisSearch {
   accepted: readonly StatedRelation[];
   options: ModelOptions & { released: Set<string>; deferred: Set<string> };
@@ -28,15 +26,12 @@ export interface AxisSearch {
  * classification of the whole set. Contradictions keep the solver's proof. */
 const solve = (input: StatedInput, model: AxisModel): Solved | null => {
   const { graph, rows } = mixedInput(model.system, model.rows);
-  const result = classifyMixed(graph, rows, input.maxRows ?? 20_000);
-  if (!result) return null;
-  if (result.status === "contradictory") return result;
-  const seeds = result.status === "determined" ? [result.point] : result.values;
-  for (const seed of seeds) {
-    const point = nearbyMixedGrid(graph, rows, seed, input.maxNodes ?? 2_000);
-    if (point) return { status: "feasible", point };
-  }
-  return null;
+  return placeMixed(
+    graph,
+    rows,
+    input.maxRows ?? 20_000,
+    input.maxNodes ?? 2_000,
+  );
 };
 
 function positions(

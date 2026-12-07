@@ -121,6 +121,12 @@ Browser tests use `CONCEPT_MAP_TEST_PORT` for their Vite preview server and
 Playwright base URL (default `4324`). The agent loop chooses a free port for
 each run, starting at `4324 + issue % 500`, and exports it to the agent.
 
+**Temporary (from 8 Dec 2026 until every issue labelled `epic154` is
+closed):** CI runs browser tests in Chromium only and skips the slow unit
+suite. Where this file says "all three browsers", read "Chromium" for now.
+Agent loops run the slow test files related to their change locally once
+before `DONE`.
+
 Browser tests run in CI only, in all three browsers; CI is the check before
 a pull request is ready to merge. Locally — in agent-loop iterations, before
 `DONE` and in the pre-push hook — run `npm run verify` and no browser tests.

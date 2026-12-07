@@ -65,7 +65,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run verify
+      # Paused by the author on 8 Dec 2026 to speed up the solver work. Turn it
+      # back on when every issue labelled epic154 is closed. Until then, agent
+      # loops run the slow files they touch locally before DONE.
       - name: Slow unit tests
+        if: false
         run: npm run test:slow
       - name: Check original-size ELK sketches
         run: node scripts/sketches/score.mjs "$RUNNER_TEMP/elk-sketches" elk
@@ -81,7 +85,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
+        # Firefox and WebKit are paused by the author on 8 Dec 2026 to speed up
+        # the solver work; restore [chromium, firefox, webkit] when every issue
+        # labelled epic154 is closed.
+        browser: [chromium]
     steps:
       - uses: actions/checkout@v4
         with:

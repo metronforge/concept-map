@@ -28,27 +28,41 @@ function matrix(variables: string[], relations: LinearRelation[]): bigint[][] {
   });
 }
 
-function rank(input: bigint[][], columns: number): number {
+/** Fraction-free (Bareiss) elimination: each update is divided exactly by
+ * the previous pivot, so every entry stays a minor of the input and its size
+ * grows linearly, not exponentially. A remainder would mean a broken
+ * invariant; the check fails rather than return a wrong rank. */
+export function echelon(
+  input: bigint[][],
+  columns: number,
+): { rank: number; rows: bigint[][] } {
   const rows = input.map((row) => [...row]);
   let pivots = 0;
+  let previous = 1n;
   for (let column = 0; column < columns; column++) {
     const found = rows.findIndex(
       (row, index) => index >= pivots && row[column] !== 0n,
     );
     if (found < 0) continue;
     [rows[pivots], rows[found]] = [rows[found], rows[pivots]];
+    const pivot = rows[pivots][column];
     for (let index = pivots + 1; index < rows.length; index++) {
       const factor = rows[index][column];
-      if (factor === 0n) continue;
-      const pivot = rows[pivots][column];
-      rows[index] = rows[index].map(
-        (value, at) => pivot * value - factor * rows[pivots][at],
-      );
+      rows[index] = rows[index].map((value, at) => {
+        const product = pivot * value - factor * rows[pivots][at];
+        if (product % previous !== 0n)
+          throw new Error("Inexact fraction-free elimination");
+        return product / previous;
+      });
     }
+    previous = pivot;
     pivots++;
   }
-  return pivots;
+  return { rank: pivots, rows };
 }
+
+export const matrixRank = (input: bigint[][], columns: number): number =>
+  echelon(input, columns).rank;
 
 function equals(a: Rational, b: Rational): boolean {
   return (
@@ -101,7 +115,7 @@ function checksBasis(
   directions: Rational[][],
   columns: number,
 ): boolean {
-  if (directions.length !== columns - rank(rows, columns)) return false;
+  if (directions.length !== columns - matrixRank(rows, columns)) return false;
   if (
     !directions.every((direction) =>
       satisfies(
@@ -122,7 +136,7 @@ function checksBasis(
       (value) => (value.numerator * factor) / value.denominator,
     );
   });
-  return rank(integers, columns) === directions.length;
+  return matrixRank(integers, columns) === directions.length;
 }
 
 /** Check exact equality certificates using only the source equations and claim. */
@@ -145,7 +159,7 @@ export function checkLinearEqualities(
     return checksConflict(rows, right, claim.witness, columns);
   if (claim.status === "determined")
     return (
-      rank(rows, columns) === columns &&
+      matrixRank(rows, columns) === columns &&
       satisfies(rows, right, claim.values, columns)
     );
   if (!satisfies(rows, right, claim.particular, columns)) return false;

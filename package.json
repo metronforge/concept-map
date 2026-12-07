@@ -143,5 +143,16 @@
   "sideEffects": [
     "./css/*.css",
     "./dist/element.js"
-  ]
+  ],
+  "overrides": {
+    "@microsoft/api-extractor": {
+      "minimatch": "^11.0.11"
+    },
+    "@stryker-mutator/core": {
+      "minimatch": "^11.0.11"
+    },
+    "typed-rest-client": {
+      "qs": "^6.17.1"
+    }
+  }
 }

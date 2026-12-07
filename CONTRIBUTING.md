@@ -21,6 +21,34 @@ The pre-push hook runs `verify` only. Browser tests run in CI, on Node 24, in
 all three browsers; locally run them only to reproduce a CI failure. In a sandbox with another Chromium build set
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`.
 
+## Dependency security
+
+The **Dependency audit** CI job fails on any reported production vulnerability
+(`npm audit --omit=dev --audit-level=info`). The same job
+reports vulnerabilities in the full dependency tree, including development
+tools, without failing the check on those findings (`--audit-level=none`).
+A failed request to the audit service still fails the check.
+
+Peers are also development dependencies in this repository, so npm omits
+all three from the production audit. A second blocking audit uses a temporary
+consumer manifest containing the exact peer versions tested in the lockfile,
+including optional layout engines, and resolves their dependencies without
+running install scripts. This checks the tested versions, not every version
+allowed by the peer ranges. Audit service failures also fail this step.
+
+The scoped overrides in `package.json` keep API Extractor and Stryker on
+`minimatch` 11.0.11 or later, and `typed-rest-client` on `qs` 6.17.1 or
+later. Their upstream dependency constraints still select affected releases.
+Remove an override when its parent selects a patched version itself, then
+check a clean install, both audits, and `npm run verify`. The `minimatch`
+overrides cross a major version; also check Stryker configuration and file
+matching without starting a mutation run.
+
+To have GitHub open pull requests for known vulnerabilities, the repository
+owner can enable the dependency graph, Dependabot alerts, and Dependabot
+security updates under **Settings → Advanced Security**.
+[GitHub's Dependabot setup guide](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/configure-security-updates)
+
 ## Full critical-module mutation run
 
 Mutation testing is expensive, so it runs **at most once a month**: the CI

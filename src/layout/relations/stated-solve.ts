@@ -8,6 +8,7 @@ import { checkStatedCertificate } from "./stated-certificate.js";
 import type { Box, StatedInput, StatedOutcome } from "./stated-types.js";
 import { rankAxisOf } from "./stated-types.js";
 import { requiredPlacement } from "./stated-branch.js";
+import { inEngineFrame } from "./stated-frame.js";
 
 export type {
   Box,
@@ -89,7 +90,12 @@ function placeFromSource(
 
 /** Place the accepted relations axis by axis, trying the rank axis first.
  * Unmoved boxes keep their exact engine coordinates. */
-export function placeStated(
+export const placeStated = (
+  input: StatedInput,
+  accepted: readonly StatedRelation[],
+): StatedOutcome => inEngineFrame(input, (framed) => placeAt(framed, accepted));
+
+function placeAt(
   input: StatedInput,
   accepted: readonly StatedRelation[],
 ): StatedOutcome {

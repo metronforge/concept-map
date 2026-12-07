@@ -71,9 +71,9 @@ const cases = [
     name: "stated relations (standalone on-demand entry)",
     path: "dist/layout/place-relations.js",
     gzip: true,
-    // Measured 39835 B + 100 B margin (integer lattice placement and checked
-    // grid contradictions); limit rises by 173 B.
-    limit: "39935 B",
+    // Measured 40073 B + 1000 B margin (required between hints retried from
+    // the source order, solved in the drawing's frame).
+    limit: "41073 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",

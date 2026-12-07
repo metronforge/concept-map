@@ -75,7 +75,16 @@ function crossOrders(
 
 type Ranked = Pick<LayoutResult, "nodes" | "lanes">;
 
-/** Solve the cross axis in the first order that has room for every pin. */
+/** Solve the cross axis in the first order that has room for every pin.
+ *
+ * The final throw is unreachable. In the last order every free box comes
+ * after every pinned one. Pinned boxes are fixed by their anchors and pinned
+ * pairs are not separated, so no row bounds a pinned box; every row into a
+ * free box is a lower bound (from the origin, a pinned box or an earlier free
+ * box) along an acyclic order, and free boxes have no upper bound. Such a
+ * system is always solvable. The monotonicity test
+ * (test/unit/layout/monotone-required.slow.test.ts) fails on this error.
+ */
 function alignCross(
   problem: LayoutProblem,
   original: LayoutResult,
@@ -108,6 +117,7 @@ function alignCross(
       lanes: widenLanes(problem, original, nodes, ranked.lanes, cross),
     };
   }
+  // Unreachable: the last order is always solvable (see above).
   throw new Error("Internal cross-axis separation contradiction");
 }
 

@@ -2,9 +2,11 @@ import type { StatedRelation } from "../problem.js";
 import { statedRows } from "./stated-rows.js";
 import type { Axis, StatedRow } from "./stated-rows.js";
 import { solveAxis } from "./stated-axis.js";
+import type { AxisSearch } from "./stated-axis.js";
+import { movedBoxes, solveFromSource } from "./stated-source-order.js";
 import { checkStatedCertificate } from "./stated-certificate.js";
 import type { Box, StatedInput, StatedOutcome } from "./stated-types.js";
-import { axisIndex, rankAxisOf } from "./stated-types.js";
+import { rankAxisOf } from "./stated-types.js";
 
 export type {
   Box,
@@ -16,33 +18,17 @@ export type {
 } from "./stated-types.js";
 export { STATED_MODEL } from "./stated-types.js";
 
-function moved(
-  boxes: Record<string, Box>,
-  axis: Axis,
-  at: ReadonlyMap<string, number>,
-): Record<string, Box> {
-  const i = axisIndex(axis);
-  return Object.fromEntries(
-    Object.entries(boxes).map(([id, box]) => {
-      const value = at.get(id);
-      if (value === undefined) return [id, box];
-      const next = [...box] as [number, number, number, number];
-      next[i] = value;
-      return [id, next];
-    }),
-  );
-}
-
 function placeInOrder(
   input: StatedInput,
   accepted: readonly StatedRelation[],
   subjects: readonly string[],
   order: readonly [Axis, Axis],
+  fromSource = false,
 ): StatedOutcome {
   let boxes: Record<string, Box> = { ...input.boxes };
   const authored = authoredRows(input, accepted);
   for (const [k, axis] of order.entries()) {
-    const outcome = solveAxis({
+    const search: AxisSearch = {
       accepted,
       options: {
         input,
@@ -56,9 +42,11 @@ function placeInOrder(
       },
       subjects,
       deferrable: k === 0,
-    });
+    };
+    const first = solveAxis(search);
+    const outcome = fromSource ? solveFromSource(search, first) : first;
     if (outcome.status !== "placed") return outcome;
-    boxes = moved(boxes, axis, outcome.positions);
+    boxes = movedBoxes(boxes, axis, outcome.positions);
   }
   return { status: "placed", boxes };
 }
@@ -94,9 +82,15 @@ export function placeStated(
     first.status === "placed" || first.status === "contradiction"
       ? first
       : placeInOrder(input, accepted, subjects, [other, rankAxis]);
-  const outcome =
+  // The engine's order is only an assumption: when both axis orders
+  // conflict with it, read the order from a placement of the source rows.
+  const third =
     second.status === "placed" || second.status === "contradiction"
       ? second
+      : placeInOrder(input, accepted, subjects, [rankAxis, other], true);
+  const outcome =
+    third.status === "placed" || third.status === "contradiction"
+      ? third
       : first;
   // Never report a contradiction the independent checker does not accept.
   if (

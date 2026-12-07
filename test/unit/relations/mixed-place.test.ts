@@ -52,3 +52,27 @@ it("returns a checked contradiction, and nothing when the search is exhausted", 
   // An exhausted search is undecided, never a contradiction.
   expect(placeMixed(graph, rows, 0, 100)).toBeNull();
 });
+
+// Solver-state research: coordinate windows miss sparse integer solutions.
+it("places sparse equality lattices beyond the coordinate window", () => {
+  for (const spacing of [10, 50, 61, -61]) {
+    const input = {
+      variables: ["x", "y"],
+      edges: [{ from: 0, to: 1, weight: 5 }],
+    };
+    const rows: LinearRelation[] = [
+      {
+        kind: "linear",
+        terms: [
+          { variable: "x", coefficient: 1 },
+          { variable: "y", coefficient: -spacing },
+        ],
+        constant: 0,
+      },
+    ];
+    const result = placeMixed(input, rows, 100, 100);
+    expect(result?.status, `spacing ${spacing}`).toBe("feasible");
+    if (result?.status !== "feasible") continue;
+    expect(checkMixedGrid(input, rows, result.point)).toBe(true);
+  }
+});

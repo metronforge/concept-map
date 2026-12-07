@@ -6,6 +6,7 @@ import { projectMixedFeasible } from "./mixed-feasible.js";
 import { projectMixedContradiction } from "./mixed-contradiction.js";
 import { checkMixedContradiction } from "./check-mixed-contradiction.js";
 import { classifyMixed } from "./mixed-classify.js";
+import { latticeMixedGrid } from "./lattice-grid.js";
 import { nearbyMixedGrid } from "./mixed-grid.js";
 
 type Contradictory = Extract<MixedResult, { status: "contradictory" }>;
@@ -31,13 +32,17 @@ export function placeMixed(
       ? { status: "contradictory", proof }
       : null;
   }
-  const first = nearbyMixedGrid(graph, rows, feasible, maxNodes);
+  const first =
+    latticeMixedGrid(graph, rows, feasible, maxNodes) ??
+    nearbyMixedGrid(graph, rows, feasible, maxNodes);
   if (first) return { status: "feasible", point: first };
   const result = classifyMixed(graph, rows, maxRows);
   if (!result || result.status === "contradictory") return null;
   const seeds = result.status === "determined" ? [result.point] : result.values;
   for (const seed of seeds) {
-    const point = nearbyMixedGrid(graph, rows, seed, maxNodes);
+    const point =
+      latticeMixedGrid(graph, rows, seed, maxNodes) ??
+      nearbyMixedGrid(graph, rows, seed, maxNodes);
     if (point) return { status: "feasible", point };
   }
   return null;

@@ -241,8 +241,8 @@ Distances are in drawing units and must be multiples of 1/64, the layout grid.
 Layout treats these hints as exact equalities and inequalities on that grid.
 Exact synthesis and the tolerant drawing check answer different questions.
 A midpoint between two pinned boxes an odd number of grid steps apart can
-produce `undecided`: layout has found neither a grid placement nor a checked
-contradiction certificate. Other exact conflicts can produce a checked
+produce `grid`: an independently checked certificate proves that the equalities
+have no solution on the 1/64 grid. Other exact conflicts can produce a checked
 `contradiction`, even when a nearby drawing passes the tolerance below. A certificate proves
 infeasibility only for its recorded model, including the measured box sizes,
 required hints, pins, same-rank groups and lane structure; it does not prove
@@ -250,6 +250,8 @@ that every tolerant drawing fails.
 
 Required stated relations that cannot be placed throw `StatedRelationsError`.
 Its `data.status` is `contradiction` for a checked source-model certificate,
+`grid` for equalities with no grid solution (the supporting hint paths are
+reported; the grid certificate stays internal),
 `branch` when the source model has a checked grid point but placement failed
 under the engine's choices, `undecided` when no grid placement was found without
 such a proof, or `routing` when boxes were placed but arrows could not be routed.

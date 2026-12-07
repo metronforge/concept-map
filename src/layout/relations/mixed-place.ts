@@ -6,11 +6,14 @@ import { projectMixedFeasible } from "./mixed-feasible.js";
 import { projectMixedContradiction } from "./mixed-contradiction.js";
 import { checkMixedContradiction } from "./check-mixed-contradiction.js";
 import { classifyMixed } from "./mixed-classify.js";
+import { latticeMixedGrid } from "./lattice-grid.js";
 import { nearbyMixedGrid } from "./mixed-grid.js";
+import { gridContradiction } from "./grid-contradiction.js";
+import type { GridContradiction } from "./grid-contradiction.js";
 
 type Contradictory = Extract<MixedResult, { status: "contradictory" }>;
 export type MixedPlacement =
-  Contradictory | { status: "feasible"; point: Rational[] };
+  Contradictory | GridContradiction | { status: "feasible"; point: Rational[] };
 
 /** Placement needs one checked grid point, not a classification of the
  * whole set. The first rational feasible point is tried on the grid before
@@ -29,15 +32,21 @@ export function placeMixed(
     const proof = projectMixedContradiction(graph, rows, maxRows);
     return proof && checkMixedContradiction(graph, rows, proof)
       ? { status: "contradictory", proof }
-      : null;
+      : gridContradiction(graph.variables, rows);
   }
-  const first = nearbyMixedGrid(graph, rows, feasible, maxNodes);
+  const first =
+    latticeMixedGrid(graph, rows, feasible, maxNodes) ??
+    nearbyMixedGrid(graph, rows, feasible, maxNodes);
   if (first) return { status: "feasible", point: first };
+  const conflict = gridContradiction(graph.variables, rows);
+  if (conflict) return conflict;
   const result = classifyMixed(graph, rows, maxRows);
   if (!result || result.status === "contradictory") return null;
   const seeds = result.status === "determined" ? [result.point] : result.values;
   for (const seed of seeds) {
-    const point = nearbyMixedGrid(graph, rows, seed, maxNodes);
+    const point =
+      latticeMixedGrid(graph, rows, seed, maxNodes) ??
+      nearbyMixedGrid(graph, rows, seed, maxNodes);
     if (point) return { status: "feasible", point };
   }
   return null;

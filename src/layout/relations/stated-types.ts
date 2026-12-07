@@ -101,6 +101,7 @@ export interface StatedCertificate {
 }
 export type StatedOutcome =
   | { status: "placed"; boxes: Record<string, Box> }
+  | { status: "grid"; axis: Axis; paths: string[] }
   | {
       status: "contradiction";
       certificate: StatedCertificate;

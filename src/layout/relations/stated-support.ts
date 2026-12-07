@@ -1,6 +1,7 @@
 import type { MixedFarkasWitness } from "./mixed-rows.js";
 import type { Rational } from "./rational.js";
 import { normalizeRelations } from "./normalize.js";
+import { sourceEqualityEdges } from "./mixed-input.js";
 import type { AxisModel } from "./stated-model.js";
 import { ORIGIN } from "./stated-model.js";
 import type { CertificateRow } from "./stated-types.js";
@@ -8,19 +9,18 @@ import type { CertificateRow } from "./stated-types.js";
 const text = (r: Rational) => `${r.numerator}/${r.denominator}`;
 export type SupportRow = CertificateRow;
 
-/** Map a Farkas witness back to its rows: bounds follow the normalized edges,
+/** Map a Farkas witness or grid equality weights back to its source rows.
+ * Bounds follow the normalized edges,
  * equalities follow the source equality rows, then the caller's rows. */
 export function supportOf(
   model: AxisModel,
-  proof: MixedFarkasWitness,
+  proof: MixedFarkasWitness | Rational[],
 ): SupportRow[] {
+  const weights = Array.isArray(proof)
+    ? { bounds: [], equalities: proof }
+    : proof;
   const graph = normalizeRelations(model.system);
-  const equalIds = new Set(
-    model.system.relations.filter((r) => r.kind === "equal").map((r) => r.id),
-  );
-  const sourceRows = graph.edges.filter(({ source: e }) =>
-    e.reverse ? false : e.kind === "anchor" || equalIds.has(e.id),
-  );
+  const sourceRows = sourceEqualityEdges(model.system, graph);
   const named = (id: string, kind: CertificateRow["kind"], w: Rational) => ({
     ...model.relationOrigins.get(id)!,
     id,
@@ -28,12 +28,12 @@ export function supportOf(
     weight: text(w),
   });
   const rows: SupportRow[] = [];
-  proof.bounds.forEach((w, k) => {
+  weights.bounds.forEach((w, k) => {
     if (w.numerator === 0n) return;
     const { id, reverse } = graph.edges[k].source;
     rows.push({ ...named(id, "bound", w), ...(reverse ? { reverse } : {}) });
   });
-  proof.equalities.forEach((w, k) => {
+  weights.equalities.forEach((w, k) => {
     if (w.numerator === 0n) return;
     const row = k - sourceRows.length;
     rows.push(

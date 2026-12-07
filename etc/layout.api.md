@@ -467,7 +467,7 @@ export interface StatedRelationsData {
     certificate?: StatedCertificate;
     message: string;
     paths: readonly string[];
-    status: "contradiction" | "branch" | "undecided" | "routing";
+    status: "contradiction" | "grid" | "branch" | "undecided" | "routing";
 }
 
 // @public

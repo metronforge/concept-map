@@ -63,6 +63,9 @@ function authoredRows(
   return accepted.flatMap((hint) => statedRows(hint, sizes, gapOf));
 }
 
+const conclusive = ({ status }: StatedOutcome) =>
+  status === "placed" || status === "contradiction";
+
 /** Place the accepted relations axis by axis, trying the rank axis first.
  * Unmoved boxes keep their exact engine coordinates. */
 export function placeStated(
@@ -78,20 +81,17 @@ export function placeStated(
       : hint.nodes.slice(1),
   );
   const first = placeInOrder(input, accepted, subjects, [rankAxis, other]);
-  const second =
-    first.status === "placed" || first.status === "contradiction"
-      ? first
-      : placeInOrder(input, accepted, subjects, [other, rankAxis]);
+  const second = conclusive(first)
+    ? first
+    : placeInOrder(input, accepted, subjects, [other, rankAxis]);
   // The engine's order is only an assumption: when both axis orders
   // conflict with it, read the order from a placement of the source rows.
-  const third =
-    second.status === "placed" || second.status === "contradiction"
-      ? second
-      : placeInOrder(input, accepted, subjects, [rankAxis, other], true);
-  const outcome =
-    third.status === "placed" || third.status === "contradiction"
-      ? third
-      : first;
+  const third = conclusive(second)
+    ? second
+    : placeInOrder(input, accepted, subjects, [rankAxis, other], true);
+  const outcome = conclusive(third)
+    ? third
+    : ([first, second, third].find(({ status }) => status === "grid") ?? first);
   // Never report a contradiction the independent checker does not accept.
   if (
     outcome.status === "contradiction" &&

@@ -665,7 +665,9 @@ the public types `SameRankContradictionData` and `SameRankRoutingData`.
 says which statement layout makes: `contradiction` carries a certificate,
 checked independently, whose rows name hint paths, pins, same-rank groups and
 lanes with exact weights, and proves that no exact placement on the 1/64 grid
-exists; `branch` means the source-only model has a checked grid point, but
+exists; `grid` means an independently checked equality certificate rules out
+every solution on the 1/64 grid. It reports the supporting source paths and
+keeps that certificate internal. `branch` means the source-only model has a checked grid point, but
 no placement was found from the engine's choices;
 `undecided` means no grid placement was found, which proves nothing about the
 map; `routing` means the boxes were placed but arrows could not be routed.

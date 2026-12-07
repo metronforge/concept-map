@@ -50,13 +50,13 @@ const boxes: Record<string, Box> = {
   c: [far, 0, W, 20],
 };
 
-test("C1: a midpoint between pins an odd number of ticks apart is undecided", () => {
+test("C1: a midpoint between pins an odd number of ticks apart has a grid contradiction", () => {
   const between = hint(
     { kind: "between", node: "b", of: ["a", "c"], at: [1, 2], axes: ["x"] },
     0,
   );
   expect(placeStated(input(boxes, pins), [between])).toMatchObject({
-    status: "undecided",
+    status: "grid",
     axis: "x",
   });
   // The drawing with the midpoint rounded down still passes check().
@@ -89,7 +89,7 @@ test("C3: equal spacing between pinned ends has no grid point, yet passes check(
     { kind: "equalSpacing", nodes: ["a", "b", "c"], axis: "x" },
     0,
   );
-  expect(placeStated(input(boxes, pins), [spacing]).status).toBe("undecided");
+  expect(placeStated(input(boxes, pins), [spacing]).status).toBe("grid");
   const drawn = { ...boxes, b: [8192 / 64, 0, W, 20] as Box };
   expect(verdict(spacing, drawn)).toBe(true); // gaps differ by one tick
   const worse = { ...boxes, b: [8191 / 64, 0, W, 20] as Box };

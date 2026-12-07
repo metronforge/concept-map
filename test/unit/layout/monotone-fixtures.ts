@@ -35,7 +35,6 @@ const lattice = (engine: "dagre" | "elk", k: number, n: number) => ({
     between("m", ["a", "b"], [k, n]),
   ],
   extra: { kind: "pin", node: "a", at: [700 - 10 * n, 40] },
-  issue: 275,
 });
 
 export const monotoneCases: MonotoneCase[] = [

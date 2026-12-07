@@ -5,8 +5,9 @@ import type { StatedCertificate } from "./relations/stated-solve.js";
 export interface StatedRelationsData {
   /** contradiction: a checked certificate in source terms; branch: only the
    * engine's chosen order conflicts; undecided: no result, not a proof;
+   * grid: equalities have no solution on the 1/64 grid;
    * routing: placed, but arrows could not be routed. */
-  status: "contradiction" | "branch" | "undecided" | "routing";
+  status: "contradiction" | "grid" | "branch" | "undecided" | "routing";
   /** Source paths of the hints and structure involved. */
   paths: readonly string[];
   /** Present only for `contradiction`. */

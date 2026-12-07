@@ -3,6 +3,7 @@ import { placeMixed } from "../../../src/layout/relations/mixed-place.js";
 import { classifyMixed } from "../../../src/layout/relations/mixed-classify.js";
 import { checkMixedGrid } from "../../../src/layout/relations/check-mixed-grid.js";
 import { checkMixedContradiction } from "../../../src/layout/relations/check-mixed-contradiction.js";
+import { checkGridContradiction } from "../../../src/layout/relations/check-grid-contradiction.js";
 import type { LinearRelation } from "../../../src/layout/relations/linear.js";
 
 const graph = {
@@ -16,6 +17,27 @@ const sum = (constant: number): LinearRelation => ({
   kind: "linear",
   terms: graph.variables.map((variable) => ({ variable, coefficient: 1 })),
   constant,
+});
+
+// Missing partition from solver-state research: rationally feasible equalities
+// with no integer solution must be proved impossible, not called undecided.
+it("certifies a grid contradiction independently of the grid search budget", () => {
+  const input = { variables: ["x"], edges: [] };
+  const rows: LinearRelation[] = [
+    {
+      kind: "linear",
+      terms: [{ variable: "x", coefficient: 2 }],
+      constant: 1,
+    },
+  ];
+  for (const maxNodes of [0, 100]) {
+    const result = placeMixed(input, rows, 100, maxNodes);
+    expect(result?.status).toBe("gridContradictory");
+    if (result?.status !== "gridContradictory") continue;
+    expect(checkGridContradiction(input.variables, rows, result.proof)).toBe(
+      true,
+    );
+  }
 });
 
 // #199: six nonnegative coordinates summing to 0. Feasibility needs 23 rows,
@@ -51,4 +73,28 @@ it("returns a checked contradiction, and nothing when the search is exhausted", 
   expect(checkMixedContradiction(graph, rows, result.proof)).toBe(true);
   // An exhausted search is undecided, never a contradiction.
   expect(placeMixed(graph, rows, 0, 100)).toBeNull();
+});
+
+// Solver-state research: coordinate windows miss sparse integer solutions.
+it("places sparse equality lattices beyond the coordinate window", () => {
+  for (const spacing of [10, 50, 61, -61]) {
+    const input = {
+      variables: ["x", "y"],
+      edges: [{ from: 0, to: 1, weight: 5 }],
+    };
+    const rows: LinearRelation[] = [
+      {
+        kind: "linear",
+        terms: [
+          { variable: "x", coefficient: 1 },
+          { variable: "y", coefficient: -spacing },
+        ],
+        constant: 0,
+      },
+    ];
+    const result = placeMixed(input, rows, 100, 100);
+    expect(result?.status, `spacing ${spacing}`).toBe("feasible");
+    if (result?.status !== "feasible") continue;
+    expect(checkMixedGrid(input, rows, result.point)).toBe(true);
+  }
 });

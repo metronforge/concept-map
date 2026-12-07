@@ -1,0 +1,398 @@
+{
+  "method": "Constructed positive grid boxes; exact doubled-centre equality, pin and pair separation; independent drawing check",
+  "centres": {
+    "a": "[700 + 128*n, 40]",
+    "b": "[700, 40]",
+    "m": "[700 + 128*(n-1), 40]"
+  },
+  "sizes": {
+    "a": [60, 36],
+    "b": [60, 36],
+    "m": [101, 36]
+  },
+  "minimumFacingGap": 47.5,
+  "engines": {
+    "dagre": [
+      {
+        "k": 1,
+        "n": 33,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 34,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 35,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 36,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 37,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 38,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 39,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 40,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 41,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 42,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 43,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 44,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 45,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 46,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 47,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 49,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 50,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 51,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 52,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 53,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 54,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 55,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 56,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 57,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 58,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 59,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 60,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 61,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 62,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 63,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      }
+    ],
+    "elk": [
+      {
+        "k": 1,
+        "n": 33,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 34,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 36,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 37,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 38,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 39,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 41,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 43,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 44,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 45,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 46,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 47,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 49,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 51,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 52,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 53,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 54,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 55,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 57,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 58,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 59,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 61,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 62,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      },
+      {
+        "k": 1,
+        "n": 63,
+        "feasible": true,
+        "hard": 0,
+        "requiredHintsHolding": 2
+      }
+    ]
+  }
+}

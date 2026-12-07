@@ -7,6 +7,7 @@ import { movedBoxes, solveFromSource } from "./stated-source-order.js";
 import { checkStatedCertificate } from "./stated-certificate.js";
 import type { Box, StatedInput, StatedOutcome } from "./stated-types.js";
 import { rankAxisOf } from "./stated-types.js";
+import { requiredPlacement } from "./stated-branch.js";
 
 export type {
   Box,
@@ -66,6 +67,26 @@ function authoredRows(
 const conclusive = ({ status }: StatedOutcome) =>
   status === "placed" || status === "contradiction";
 
+/** A source point can put unequal boxes in an incompatible edge order.
+ * Try both axis orders so either axis can defer separation to the other. */
+function placeFromSource(
+  input: StatedInput,
+  accepted: readonly StatedRelation[],
+  subjects: readonly string[],
+  order: readonly [Axis, Axis],
+): StatedOutcome {
+  const first = placeInOrder(input, accepted, subjects, order, true);
+  if (conclusive(first) || !requiredPlacement(input, accepted)) return first;
+  const second = placeInOrder(
+    input,
+    accepted,
+    subjects,
+    [order[1], order[0]],
+    true,
+  );
+  return conclusive(second) ? second : first;
+}
+
 /** Place the accepted relations axis by axis, trying the rank axis first.
  * Unmoved boxes keep their exact engine coordinates. */
 export function placeStated(
@@ -88,7 +109,7 @@ export function placeStated(
   // conflict with it, read the order from a placement of the source rows.
   const third = conclusive(second)
     ? second
-    : placeInOrder(input, accepted, subjects, [rankAxis, other], true);
+    : placeFromSource(input, accepted, subjects, [rankAxis, other]);
   const outcome = conclusive(third)
     ? third
     : ([first, second, third].find(({ status }) => status === "grid") ?? first);

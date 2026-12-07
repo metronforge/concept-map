@@ -39,7 +39,8 @@ export type { ConstraintVerdict, Strength } from "./problem.js";
 export type * from "./types.js";
 export { measureLabel, fontTableMeasurer } from "./measure.js";
 export { validateReferences } from "../schema/references.js";
-export { check, describeDefects } from "./stages/report.js";
+export { check } from "./check-report.js";
+export { describeDefects } from "./stages/report.js";
 export type {
   Band,
   CheckOptions,

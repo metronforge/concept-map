@@ -97,7 +97,7 @@ test("a preferred relation on a sketched book map survives sketch selection", as
   const manual = bookMaps().find((b: { id: string }) => b.id === "2-4")!.manual;
   const base = sketchSource(manual);
   const path = `layout.hints[${base.layout.hints.length}]`;
-  const map = {
+  const map = SourceMapSchema.parse({
     ...base,
     layout: {
       hints: [
@@ -111,7 +111,7 @@ test("a preferred relation on a sketched book map survives sketch selection", as
         },
       ],
     },
-  };
+  });
   const dropped: UnsupportedHint[] = [];
   const resolved = await layout(map, dagreEngine, {
     onUnsupportedHints: (h) => dropped.push(...h),

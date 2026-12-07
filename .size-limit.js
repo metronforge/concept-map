@@ -98,13 +98,13 @@ const cases = [
   },
   {
     name: "layout check (quality report with font tables, without Zod)",
-    path: "dist/layout/stages/report.js",
+    path: "dist/layout/index.js",
     import: {
-      "dist/layout/stages/report.js": "{ check }",
+      "dist/layout/index.js": "{ check }",
     },
     gzip: true,
-    // Measured 8721 B + 261 B margin (optional occupied text bounds).
-    limit: "8982 B",
+    // Measured 9035 B + 65 B margin. The missing-default diagnostic raises the limit by 118 B.
+    limit: "9100 B",
   },
   {
     name: "node text containment (standalone; without DOM or Zod)",

@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { drawing } from "./same-rank-fixture";
 import { check } from "../../../src/layout/index";
+import { LayoutHints } from "../../../src/schema/hints";
 import { resolvedFixture } from "../fixtures/map";
 
 test("pin verdicts use box centres and report preferred distance", () => {
@@ -27,7 +28,7 @@ for (const direction of ["down", "right"] as const) {
   test(`${direction}: check finds broken sketch ranks from geometry alone`, () => {
     const map = drawing(direction);
     const rank = direction === "right" ? 0 : 1;
-    map.layout = {
+    map.layout = LayoutHints.parse({
       hints: [
         {
           kind: "pin",
@@ -41,7 +42,7 @@ for (const direction of ["down", "right"] as const) {
           strength: "preferred",
         },
       ],
-    };
+    });
     const pins = () =>
       check(map, map).constraints.filter((c) => c.kind === "pin");
     expect(pins().map((pin) => pin.holds)).toEqual([null, null]);
@@ -68,12 +69,12 @@ for (const direction of ["down", "right"] as const) {
     const map = drawing(direction);
     const cross = direction === "down" ? 0 : 1;
     const rank = 1 - cross;
-    map.layout = {
+    map.layout = LayoutHints.parse({
       hints: [
         { kind: "pin", node: "a", at: [35, 25] },
         { kind: "pin", node: "b", at: [135, 25], strength: "preferred" },
       ],
-    };
+    });
     if (direction === "right")
       for (const pin of map.layout.hints) pin.at.reverse();
     const verdicts = () =>

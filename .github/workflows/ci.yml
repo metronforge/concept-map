@@ -65,11 +65,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run verify
-      # Paused by the author on 8 Dec 2026 to speed up the solver work. Turn it
-      # back on when every issue labelled epic154 is closed. Until then, agent
-      # loops run the slow files they touch locally before DONE.
+      # From 8 Dec 2026 until every issue labelled epic154 is closed, the slow
+      # suite runs only when verifying a release commit (the release workflow
+      # passes `ref`), not on pull requests or pushes. Agent loops run the slow
+      # files they touch locally before DONE.
       - name: Slow unit tests
-        if: false
+        if: inputs.ref != ''
         run: npm run test:slow
       - name: Check original-size ELK sketches
         run: node scripts/sketches/score.mjs "$RUNNER_TEMP/elk-sketches" elk

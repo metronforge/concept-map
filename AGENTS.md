@@ -122,8 +122,8 @@ Playwright base URL (default `4324`). The agent loop chooses a free port for
 each run, starting at `4324 + issue % 500`, and exports it to the agent.
 
 **Temporary (from 8 Dec 2026 until every issue labelled `epic154` is
-closed):** CI runs browser tests in Chromium only and skips the slow unit
-suite. Where this file says "all three browsers", read "Chromium" for now.
+closed):** CI runs browser tests in Chromium only, and the slow unit suite
+runs only when a release commit is verified. Where this file says "all three browsers", read "Chromium" for now.
 Agent loops run the slow test files related to their change locally once
 before `DONE`.
 

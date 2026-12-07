@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.12](https://github.com/metronforge/concept-map/compare/v0.6.11...v0.6.12) (2026-12-07)
+
+
+### Bug Fixes
+
+* place required between hints despite engine order conflicts ([864fc9d](https://github.com/metronforge/concept-map/commit/864fc9d644ebb7c157479d4baad7f4b03717f778))
+
 ## [0.6.11](https://github.com/metronforge/concept-map/compare/v0.6.10...v0.6.11) (2026-12-07)
 
 

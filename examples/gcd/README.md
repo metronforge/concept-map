@@ -29,10 +29,10 @@ as a `file:` URL: the component fetches its JSON. Internet access is needed for 
 
 <!-- x-release-please-start-version -->
 
-The module and stylesheet use the published npm version 0.6.11 through esm.sh:
+The module and stylesheet use the published npm version 0.6.12 through esm.sh:
 
-- Module: `https://esm.sh/@metronforge/concept-map@0.6.11/element`
-- Stylesheet: `https://esm.sh/@metronforge/concept-map@0.6.11/css`
+- Module: `https://esm.sh/@metronforge/concept-map@0.6.12/element`
+- Stylesheet: `https://esm.sh/@metronforge/concept-map@0.6.12/css`
 
 <!-- x-release-please-end -->
 

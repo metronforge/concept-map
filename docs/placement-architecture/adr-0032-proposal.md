@@ -56,3 +56,20 @@ The authoritative formula is derived from the owned logical source ledger.
 An independent checker binds expected revision, space, scope, domain and
 proposition before reading evidence. Claim-specific admission precedes
 production enablement, including for fallback candidates.
+
+## Context and component alignment
+
+Concept Map layout owns source meaning, approved measurement, policy and
+drawing publication. Exact placement owns neutral model and proposition
+semantics, with an independently callable verifier. Presentation consumes
+resolved data and owns frames and playback. These are semantic boundaries
+in one in-process library. The same logical ledger and application
+publication checks enforce cross-axis group consistency. Routing state,
+derived views and budget accounting stay outside that consistency boundary.
+
+The [context map](contexts.md#context-map),
+[implementation and fitness correspondence](alignment.md) and
+[C4 views](views.md) clarify the allowed dependencies. Construction of a
+producer does not qualify its claims. Admission requires independent
+checking and scope, source, compatibility and resource evidence for its
+production slice.

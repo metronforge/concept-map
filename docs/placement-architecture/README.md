@@ -15,3 +15,8 @@ shapes below are internal illustrations for author review.
 - [Current code and migration](migration.md)
 - [Proposed amendment to ADR 0032](adr-0032-proposal.md)
 - [Failure scenarios and traceability](review.md)
+- [Strategic DDD and context map](contexts.md)
+- [Ubiquitous language](language.md)
+- [Tactical DDD and invariant ownership](ownership.md)
+- [Cross-context lifecycle traces](lifecycle.md)
+- [Cross-view correspondence, fitness rules and task DAG](alignment.md)

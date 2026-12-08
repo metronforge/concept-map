@@ -142,3 +142,34 @@ A1 is addressed in [verification](verification.md), A2 in
 D1 and D2 are recorded in the
 [author decisions](migration.md#author-decisions). These corrections preserve
 the principle, port, audit and M1–M5 mapping above.
+
+## Phase C falsification cases
+
+These cases target an ownership, translation, dependency or lifecycle
+assumption in the combined architecture. The outcomes are design
+obligations, pending implementation qualification.
+
+| ID  | Minimal falsification                                                                                                                                    | Required result                                                                                                                                              |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| C01 | A free edge is drawn identically by two engines, but only one excluded it from ranking. A proposed math context classifies it from coordinates.          | Process verification stays with layout; equal geometry does not settle engine capability.                                                                    |
+| C02 | Shared schema changes the serialized spelling of an edge hint. A verifier imports that spelling as a proof tag.                                          | Neutral exact proof calculus stays independent of authoring vocabulary and encoding.                                                                         |
+| C03 | Two independently authored maps both use group name g. A copied model importer binds g from the other source to an equal-sized row.                      | Constructor and proof replay resolve source namespace and owned revision, not name or row count.                                                             |
+| C04 | An edit changes x≥0 into x≥1 but measurement ID stays the same. A measurement cache key still matches the old ledger.                                    | Retain measurement, create new model revision, replay claims only at matching scopes or with checked transport.                                              |
+| C05 | A basis pivot changes parameter coordinates while F stays fixed. The application discards active source revision because a solver reports changed state. | Computational state updates cannot create source revisions or invalidate unrelated source-bound claims.                                                      |
+| C06 | The compiler drops the only satisfiable child of a source OR. The compiled model is empty, so its member-to-source test passes vacuously.                | Source exclusion requires source-to-model implication. Independent oracle rejects incomplete translation.                                                    |
+| C07 | An authored group creates one x atom and one y atom. Two per-axis owners publish the x edit before y construction fails.                                 | One group edit and one guarded publication; no partial cross-axis authority.                                                                                 |
+| C08 | A checkpoint stores model, trial choice and budget together. Copying it on rollback restores work spent checking a rejected preference.                  | Restore references only; consumed accounting and independently checked scoped facts survive.                                                                 |
+| C09 | A synchronous proof issuance is modeled as a queued domain event. After a source edit the listener uses the current ledger to interpret the old receipt. | Use target-bound receipt as returned data; a late result cannot mutate active publication.                                                                   |
+| C10 | A verifier source file imports only shared rules, but their barrel re-exports simplex.                                                                   | Transitive dependency audit and isolated replay detect the producer edge, even without a direct import.                                                      |
+| C11 | Optional math declarations include a type-only import of Concept Map's LayoutProblem. Runtime bundling shows no extra chunk.                             | Reject semantic coupling at the type graph, even though runtime traces pass.                                                                                 |
+| C12 | The host renders a received resolved map on a server; the renderer nevertheless calls a lazy layout entry to verify every frame.                         | Render the accepted data without loading math. Frame verification and drawing/source acceptance are different obligations.                                   |
+| C13 | The host supplies ELK through the existing facade, but the C4 arrow is interpreted as permission for mathematical dispatch to import it.                 | Composition passes provider to the application adapter seam; compile-time and runtime views agree that math receives neutral data only.                      |
+| C14 | A legacy candidate has the current node IDs but its coordinates refer to a rotated frame.                                                                | Match original scope and frame or check an explicit transform before accepting exact membership and routing.                                                 |
+| C15 | One verified optimum receipt covers a tied objective level. A route computed for a different tied candidate is reused for publication.                   | Route identity must match the actual converted candidate and frozen geometry; equal score is irrelevant to route compatibility.                              |
+| C16 | #322 construction is made dependent on complete #325 public reporting, while that reporting waits for #322 producer evidence.                            | Build internal proof contract and verifier fixtures first, construct producers independently on neutral contracts, then qualify claims and public reporting. |
+
+See the [context map](contexts.md#context-map), [invariant ownership](ownership.md#invariant-ownership),
+[lifecycle traces](lifecycle.md), and [implementation correspondence](alignment.md).
+These cases preserve the earlier 21 principles, six operations, 13 audit
+groups, M1–M5 and A1–A4. The accepted execution profile and D1/D2 are
+unchanged. No new public policy decision arose from the alignment.

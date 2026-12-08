@@ -2,31 +2,67 @@
 
 ## System context and runtime
 
-The library resolves Concept Map input for a host, renders frames and
-supports playback. Callers can run it on a server or in a browser. Engines
-and font measurement are adapters in the host runtime. Rendering and DOM
-playback use only resolved data. The design creates no process, transport,
-database or independently deployed solver.
+At the C4 system-context level, authors and hosts submit Concept Maps,
+receive resolved data or reports, and present output to viewers. External
+integration environments include build-time/SSR hosts and browser hosts.
+An external host may supply its own metric or proposal provider. Dagre and
+ELK installed in-process are code dependencies with adapters, not
+independent external software systems. Treat font and DOM facilities as
+host/platform services when used.
 
 ```mermaid
 flowchart LR
-  author["Map author / host application"]
-  lib["@metronforge/concept-map"]
-  metrics["Font metrics or browser measurement"]
-  eng["Dagre / ELK"]
-  viewer["Resolved map consumer / viewer"]
-  author -->|source, layout or check request| lib
-  lib -->|measurement| metrics
-  lib -->|proposal| eng
-  lib -->|resolved geometry or report| viewer
+  author["Author or authoring system"]
+  host["Host application (browser or server)"]
+  viewer["Viewer or resolved-data consumer"]
+  lib["@metronforge/concept-map (embedded library)"]
+  platform["Host font / DOM facilities"]
+  author -->|authored map| host
+  host -->|layout, check, render or playback call| lib
+  lib -->|resolved map, report, frame or markup| host
+  host -->|presents data or drawing| viewer
+  lib -->|optional platform reads and writes through adapters| platform
 ```
+
+There is no independently executable or deployable C4 container introduced
+by the library. Browser/server environments are deployment contexts of
+the host. The repo's `./layout`, engine-specific subpaths, rendering,
+`./dom` and element entries are import/loading boundaries, not services.
+Resolved maps can cross an existing host serialization boundary; no trust
+in a verifier receipt crosses automatically.
+
+## Overall library components
+
+```mermaid
+flowchart LR
+  Format["Schema and references"]
+  Entry["Public layout / check"]
+  Layout["Placement application"]
+  Math["Exact placement operations"]
+  Resolved["Resolved map data contract"]
+  Frames["Presentation model and renderer"]
+  DOM["DOM player and element"]
+  Entry -->|value dependency| Layout
+  Layout -->|domain/schema values| Format
+  Layout -.->|demand runtime import| Math
+  Layout -->|publishes schema values| Resolved
+  Frames -->|reads schema values| Resolved
+  DOM -->|value dependency| Frames
+```
+
+This view shows the proposed exact seam within the existing package
+organization. The [current caller inventory](migration.md#caller-and-ownership-inventory)
+identifies what already exists. A loaded module is not a committed model.
+The render and playback entries do not receive a placement receipt as a
+requirement.
 
 ## Component and dependency view
 
-Arrows indicate allowed code dependencies, including the lazy bridge.
-Adapters implement contracts owned on the consuming side. The composition
-point selects the adapters. No direct adapter import from the mathematical
-subsystem is allowed.
+In this component diagram solid arrows denote permitted compile-time
+value dependencies or explicit type/schema dependencies, as labeled.
+A dashed arrow denotes the only demand runtime import shown. Runtime calls
+and exchanged values are separately shown in the sequence views below.
+Adapters implement contracts owned on the consuming side.
 
 ```mermaid
 flowchart TD
@@ -48,11 +84,11 @@ flowchart TD
   App --> Geo
   App --> Ports
   Adapter --> Ports
-  App --> Bridge
-  Domain --> Base
+  App -.->|demand runtime import| Bridge
+  Domain -->|neutral data and construction contract only| Base
   Bridge --> Ops
   Ops --> Cap
-  Ops -->|expected context and untrusted submission| Ver
+  Ops -->|verification entry dependency| Ver
   Ver --> Base
   Cap --> Base
   App --> Resolved
@@ -71,6 +107,66 @@ bundle size and forbidden eager chunks, plus runtime import traces for
 plain layout and standalone checking. Test the verifier entry with all
 candidate producers unavailable. Keep current contract and package checks.
 These are proposed automated rules, not changes to the current checker.
+
+## Composition and verifier views
+
+The composition point is the existing layout facade and adapter
+normalization around it. The caller supplies the existing engine and
+measurement options; the facade normalizes them to application-owned ports.
+Routing can use the local adapter. Registration here means passing those
+providers to the workflow. No global registry or provider lookup from
+mathematics is needed. The compiler can use neutral model data and
+construction without importing the dispatcher. Type-only dependencies
+remain subject to semantic ownership, even where erased at runtime.
+
+```mermaid
+flowchart TD
+  Construct["Trusted ledger / scope constructors"]
+  Model["Owned neutral model and scope values"]
+  Dispatch["Scoped operation dispatch"]
+  Producer["Applicable mathematical capabilities"]
+  Verify["Independent verification entry"]
+  Rules["Proof rules and exact semantics"]
+  Receipt["Private receipt issuance"]
+  Construct -->|value dependency| Model
+  Dispatch -->|value dependency| Producer
+  Dispatch -->|value dependency| Verify
+  Producer -->|value dependency| Model
+  Verify -->|value dependency| Model
+  Verify -->|value dependency| Rules
+  Verify -->|value dependency| Receipt
+  Rules -->|value dependency| Model
+```
+
+This selective code-level view places scope construction and trusted
+receipt issuance on different sides of replay. The dialog below gives
+their runtime roles. Neither the verifier entry nor its transitive imports
+can depend on producers. A shared barrel that re-exports simplex into the
+checker graph violates the boundary even when a direct edge is absent.
+See [fitness functions](alignment.md#architectural-fitness-functions).
+
+```mermaid
+sequenceDiagram
+  participant C as Layout compiler
+  participant M as Neutral constructor
+  participant O as Publication owner
+  participant P as Proof producer
+  participant V as Independent verifier
+  participant I as Private receipt storage
+  C->>M: validated source occurrences and neutral values
+  M-->>O: owned declarative model draft
+  C->>O: source and measurement correspondence
+  O->>O: compare prior publication and install paired revision
+  P-->>O: candidate evidence data
+  O->>V: independently bound expectation and untrusted evidence
+  V->>I: issue only after exact replay
+  V-->>O: scoped receipt or diagnostic
+```
+
+The last interaction illustrates acceptance through the trusted caller,
+which can be the mathematical orchestrator rather than the application.
+It does not require direct imports from application policy into production
+or from verification into capability internals.
 
 ## Plain and specialist placement
 

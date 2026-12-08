@@ -10,7 +10,11 @@
  * That combination is the certificate for a redundant or a contradictory row.
  * States are never mutated: an older state is the snapshot to withdraw to.
  */
-import { add, divide, multiply, negate, zero, one } from "./rational.js";
+import { add, zero, one } from "./rational.js";
+import {
+  exactOperations,
+  type RationalOperations,
+} from "./rational-operations.js";
 import type { Rational } from "./rational.js";
 import { integer } from "./linear.js";
 import type { LinearRelation } from "./linear.js";
@@ -43,16 +47,21 @@ export type Insertion =
   | { kind: "redundant"; state: AffineState; combination: Combination }
   | { kind: "contradictory"; combination: Combination; residual: Rational };
 
-const dot = (a: Vector, b: Vector) =>
+const dot = ({ add, multiply }: RationalOperations, a: Vector, b: Vector) =>
   a.reduce((sum, value, i) => add(sum, multiply(value, b[i])), zero);
 
 /** a − factor · b */
-const minus = (a: Vector, factor: Rational, b: Vector) =>
+const minus = (
+  { add, multiply, negate }: RationalOperations,
+  a: Vector,
+  factor: Rational,
+  b: Vector,
+) =>
   factor.numerator === 0n
     ? a
     : a.map((value, i) => add(value, negate(multiply(factor, b[i]))));
 
-const scale = (a: Vector, factor: Rational) =>
+const scale = ({ multiply }: RationalOperations, a: Vector, factor: Rational) =>
   a.map((value) => multiply(value, factor));
 
 /** No rows over `size` variables: p = 0 and N = I. */
@@ -68,15 +77,20 @@ export function emptyState(size: number): AffineState {
 }
 
 /** Insert one row: q = aᵀN, ρ = β − aᵀp; q = 0 means no new direction. */
-export function insertRow(state: AffineState, row: EqualityRow): Insertion {
+export function insertRow(
+  state: AffineState,
+  row: EqualityRow,
+  op: RationalOperations = exactOperations,
+): Insertion {
+  const { add, divide, negate } = op;
   if (row.cells.length !== state.point.length)
     throw new RangeError("Equality row has the wrong number of variables");
-  const q = state.kernel.map((direction) => dot(row.cells, direction));
-  const residual = add(row.constant, negate(dot(row.cells, state.point)));
+  const q = state.kernel.map((direction) => dot(op, row.cells, direction));
+  const residual = add(row.constant, negate(dot(op, row.cells, state.point)));
   const j = q.findIndex((value) => value.numerator !== 0n);
   if (j < 0) {
     const combination = state.rows.flatMap((accepted, i) => {
-      const weight = dot(row.cells, state.duals[i]);
+      const weight = dot(op, row.cells, state.duals[i]);
       return weight.numerator === 0n ? [] : [{ row: accepted.id, weight }];
     });
     return residual.numerator === 0n
@@ -84,17 +98,17 @@ export function insertRow(state: AffineState, row: EqualityRow): Insertion {
       : { kind: "contradictory", combination, residual };
   }
   const pivot = state.kernel[j];
-  const dual = scale(pivot, divide(one, q[j]));
+  const dual = scale(op, pivot, divide(one, q[j]));
   return {
     kind: "new",
     state: {
-      point: minus(state.point, negate(residual), dual),
+      point: minus(op, state.point, negate(residual), dual),
       kernel: state.kernel.flatMap((direction, i) =>
-        i === j ? [] : [minus(direction, q[i], dual)],
+        i === j ? [] : [minus(op, direction, q[i], dual)],
       ),
       rows: [...state.rows, row],
       duals: [
-        ...state.duals.map((m) => minus(m, dot(row.cells, m), dual)),
+        ...state.duals.map((m) => minus(op, m, dot(op, row.cells, m), dual)),
         dual,
       ],
     },

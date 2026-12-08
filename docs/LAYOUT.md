@@ -1,5 +1,8 @@
 # Layout for format 3
 
+The [proposed exact placement specification](exact-placement/README.md)
+defines the mathematical contracts under review in issue #318.
+
 Layout is an explicit asynchronous step before rendering. Install the engine
 you intend to use; neither engine is loaded by the package root or player.
 

@@ -58,7 +58,7 @@ function setup(occurrences = mixed, grid = false) {
   return createScope(model, domain);
 }
 
-function budget(arithmetic = 100000) {
+function budget(arithmetic = 100000, control = createInvocation()) {
   return createBudget(
     {
       maxBits: 1024,
@@ -73,7 +73,7 @@ function budget(arithmetic = 100000) {
         admissionSteps: 1000,
       },
     },
-    createInvocation().invocation,
+    control.invocation,
   );
 }
 
@@ -396,3 +396,43 @@ test("a zero-coefficient score verifies an offset with no lower-bound premises",
   seed.view.release();
   assert.equal(work.snapshot().storage.live, 0);
 });
+
+test.each(["cancel", "close"] as const)(
+  "a score descriptor interrupted by %s keeps live or historical membership accurately",
+  (mode) => {
+    const scope = setup(mixed);
+    const expected = expectAffineMinimum(scope, objective);
+    const control = createInvocation();
+    const work = budget(100000, control);
+    const submission = new Proxy(
+      {
+        expected,
+        point: [q(5n), q(1n)],
+        score: q(29n, 2n),
+      },
+      {
+        getOwnPropertyDescriptor(target, key) {
+          if (key === "score")
+            mode === "close" ? work.finish() : control.cancel();
+          return Reflect.getOwnPropertyDescriptor(target, key);
+        },
+      },
+    );
+    const result = verifyObjectivePoint(expected, submission, work);
+    assert.deepEqual(result.score, {
+      kind: "unresolved",
+      reason: mode === "close" ? "closed" : "cancelled",
+    });
+    if (mode === "close") {
+      assert.equal(result.membership?.kind, "historical");
+      assert.equal(result.membership.evidence, "budget-closed");
+      assert.equal(result.membership.expected.scope, scope);
+      assert.equal(result.membership.expected.proposition, "nonempty");
+    } else {
+      assert.equal(result.membership?.kind, "checked");
+      assert.equal(inspectClaim(result.membership.claim)?.kind, "member");
+      releasePrimal(result);
+    }
+    assert.equal(work.snapshot().storage.live, 0);
+  },
+);

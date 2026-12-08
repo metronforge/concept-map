@@ -7,11 +7,11 @@ import {
   objectiveDecision,
   type ObjectiveClaim,
 } from "./objective-receipt.js";
-import { expectProof } from "./proof-context.js";
+import { expectProof, type ExpectedProof } from "./proof-context.js";
 import { replayCombination } from "./proof-linear.js";
 import { readScalar } from "./proof-membership.js";
 import type { CheckedClaim, Verdict } from "./proof-receipt.js";
-import { inspectClaim, verify } from "./proof.js";
+import { claimEvidenceState, inspectClaim, verify } from "./proof.js";
 import { admit, arithmetic } from "./proof-work.js";
 import type { ExactVector } from "./values.js";
 
@@ -92,6 +92,27 @@ function equal(a: Rational, b: Rational) {
   return a.numerator === b.numerator && a.denominator === b.denominator;
 }
 
+type Membership =
+  | Verdict
+  | {
+      readonly kind: "historical";
+      readonly expected: ExpectedProof;
+      readonly evidence: "budget-closed" | "released";
+    };
+
+function retainedMembership(
+  member: Verdict | undefined,
+): Membership | undefined {
+  if (member?.kind !== "checked") return member;
+  const state = claimEvidenceState(member.claim);
+  if (state?.kind !== "unavailable") return member;
+  return {
+    kind: "historical",
+    expected: member.claim.expected,
+    evidence: state.reason,
+  };
+}
+
 /** Score verification is independent of membership. Keep an established member
  * when a forged score is rejected or later resource admission cannot finish. */
 export function verifyObjectivePoint(
@@ -118,7 +139,7 @@ export function verifyObjectivePoint(
     if (membership.kind !== "checked") return membership;
     return checkScore(budget, expected, proof, membership.claim);
   });
-  return { membership, score };
+  return { membership: retainedMembership(membership), score };
 }
 
 function checkScore(

@@ -111,7 +111,7 @@ test("an edit atomically inserts several groups and both coordinates of one grou
     originalDomain(space, { kind: "rational" }),
   );
   const slot = createRevisionSlot(old);
-  const trial = slot.begin(controls().budget);
+  const trial = granted(slot.begin(controls().budget));
   const batch = model(
     [
       {
@@ -153,7 +153,7 @@ test("arbitrary withdrawal preserves overlapping alternatives and surviving redu
     [x0, y0, both, duplicate],
   );
   const scope = createScope(base, originalDomain(space, { kind: "rational" }));
-  const trial = createRevisionSlot(scope).begin(controls().budget);
+  const trial = granted(createRevisionSlot(scope).begin(controls().budget));
   const pruned = granted(
     trial.edit({ revisionLabel: "r", withdraw: ["both"] }),
   );
@@ -197,7 +197,7 @@ test("nested rollback restores a checked scope reference without refunding charg
   });
   const budget = controls().budget;
   const slot = createRevisionSlot(createScope(base, domain));
-  const trial = slot.begin(budget);
+  const trial = granted(slot.begin(budget));
   granted(trial.selectScope(selected));
   const narrowed = granted(
     trial.edit({
@@ -226,8 +226,8 @@ test("publication compares the trusted snapshot even if labels and scope repeat"
     originalDomain(space, { kind: "rational" }),
   );
   const slot = createRevisionSlot(base);
-  const stale = slot.begin(controls().budget);
-  const first = slot.begin(controls().budget);
+  const stale = granted(slot.begin(controls().budget));
+  const first = granted(slot.begin(controls().budget));
   assert.equal(granted(first.publish(base)), base);
   assert.deepEqual(first.publish(base), { kind: "closed" });
   assert.deepEqual(stale.publish(base), { kind: "stale" });
@@ -244,7 +244,7 @@ test("bad edits, insufficient work, or a foreign scope leave the checkpoint unch
   );
   const slot = createRevisionSlot(base);
   const { budget } = controls();
-  const trial = slot.begin(budget);
+  const trial = granted(slot.begin(budget));
   for (const withdraw of [["absent"], ["x", "x"]])
     assert.throws(
       () => trial.edit({ revisionLabel: "r", withdraw }),
@@ -273,18 +273,24 @@ test("bad edits, insufficient work, or a foreign scope leave the checkpoint unch
     /another revision/,
   );
   assert.ok(budget.snapshot().settledSpent.work > 0);
-  assert.equal(budget.snapshot().storage.live, 0);
+  assert.equal(budget.snapshot().storage.live, 1);
   assert.equal(trial.current(), base);
   assert.equal(slot.current(), base);
   const capped = controls(9);
   assert.deepEqual(
-    slot.begin(capped.budget).edit({ revisionLabel: "r", withdraw: [] }),
+    granted(slot.begin(capped.budget)).edit({
+      revisionLabel: "r",
+      withdraw: [],
+    }),
     { kind: "exhausted", resource: "work" },
   );
   assert.ok(capped.budget.snapshot().settledSpent.work > 0);
   const bitCapped = controls(2500, undefined, 0);
   assert.deepEqual(
-    slot.begin(bitCapped.budget).edit({ revisionLabel: "r", withdraw: [] }),
+    granted(slot.begin(bitCapped.budget)).edit({
+      revisionLabel: "r",
+      withdraw: [],
+    }),
     { kind: "exhausted", resource: "bits" },
   );
   assert.equal(slot.current(), base);
@@ -302,7 +308,7 @@ test("cancellation and a rollback during a permitted poll cannot publish a diffe
       return polling();
     },
   });
-  const trial = slot.begin(budget);
+  const trial = granted(slot.begin(budget));
   const candidate = granted(trial.edit({ revisionLabel: "r", withdraw: [] }));
   polling = () => {
     assert.equal(trial.rollback(), true);
@@ -335,7 +341,7 @@ test("bounded differential withdrawal covers unequal rows and duplicated premise
       groups.filter((_, index) => remaining(index)),
       rows.filter((_, index) => remaining(index)),
     );
-    const trial = createRevisionSlot(base).begin(controls().budget);
+    const trial = granted(createRevisionSlot(base).begin(controls().budget));
     const candidate = granted(
       trial.edit({
         revisionLabel: "r",
@@ -365,7 +371,7 @@ test("a shared constant-only DAG rebuilds without expanding occurrences", () => 
     originalDomain(space, { kind: "rational" }),
   );
   const { budget } = controls();
-  const trial = createRevisionSlot(base).begin(budget);
+  const trial = granted(createRevisionSlot(base).begin(budget));
   const candidate = granted(trial.edit({ revisionLabel: "r", withdraw: [] }));
   assert.equal(candidate.model.ledger.occurrences.length, 0);
   const cloned = candidate.model.ledger.groups[0]?.formula;
@@ -383,7 +389,7 @@ test("oversized trusted coefficients stop before rendering or normalizing them",
     originalDomain(space, { kind: "rational" }),
   );
   const { budget } = controls();
-  const trial = createRevisionSlot(scope).begin(budget);
+  const trial = granted(createRevisionSlot(scope).begin(budget));
   const original = BigInt.prototype.toString;
   BigInt.prototype.toString = function (radix?: number) {
     if (this.valueOf() === huge) assert.fail("Oversized coefficient rendered");
@@ -404,7 +410,7 @@ test("oversized trusted coefficients stop before rendering or normalizing them",
 test("staging branch or selection assumptions cannot change the original domain", () => {
   const original = originalDomain(space, { kind: "rational" });
   const base = createScope(model([], []), original);
-  const trial = createRevisionSlot(base).begin(controls().budget);
+  const trial = granted(createRevisionSlot(base).begin(controls().budget));
   const grid = originalDomain(space, {
     kind: "grid",
     step: { numerator: 1n, denominator: 1n },
@@ -414,4 +420,96 @@ test("staging branch or selection assumptions cannot change the original domain"
     /original domain/,
   );
   assert.equal(trial.current(), base);
+});
+
+test("trial creation admits overhead and live storage before returning state", () => {
+  const base = createScope(
+    model([], []),
+    originalDomain(space, { kind: "rational" }),
+  );
+  const slot = createRevisionSlot(base);
+  const budget = createBudget(
+    {
+      counters: { work: 3, allocatedSlots: 3 },
+      storage: 1,
+      maxBits: 1,
+      maxDimension: 2,
+    },
+    createInvocation().invocation,
+  );
+  assert.deepEqual(slot.begin(controls(0).budget), {
+    kind: "exhausted",
+    resource: "work",
+  });
+  const first = granted(slot.begin(budget));
+  assert.equal(budget.snapshot().storage.live, 1);
+  assert.deepEqual(slot.begin(budget), {
+    kind: "exhausted",
+    resource: "storage",
+  });
+  assert.equal(first.discard(), true);
+  assert.equal(first.discard(), false);
+  const second = granted(slot.begin(budget));
+  assert.equal(budget.snapshot().settledSpent.work, 3);
+  assert.equal(budget.snapshot().settledSpent.allocatedSlots, 2);
+  assert.deepEqual(slot.begin(budget), { kind: "exhausted", resource: "work" });
+  assert.equal(second.discard(), true);
+  assert.equal(budget.snapshot().storage.live, 0);
+  assert.equal(budget.snapshot().settledSpent.allocatedSlots, 2);
+  assert.equal(slot.current(), base);
+});
+
+test("cancelled and closed budgets refuse trials while existing owners can dispose", () => {
+  const base = createScope(
+    model([], []),
+    originalDomain(space, { kind: "rational" }),
+  );
+  const slot = createRevisionSlot(base);
+  const { budget, cancel } = controls();
+  const trial = granted(slot.begin(budget));
+  cancel();
+  assert.deepEqual(slot.begin(budget), { kind: "cancelled" });
+  assert.deepEqual(trial.publish(base), { kind: "cancelled" });
+  assert.equal(trial.discard(), true);
+  assert.equal(trial.discard(), false);
+  assert.equal(budget.snapshot().storage.live, 0);
+  assert.equal(budget.snapshot().settledSpent.work, 1);
+  budget.finish();
+  assert.deepEqual(slot.begin(budget), { kind: "closed" });
+
+  const other = controls().budget;
+  const outstanding = granted(slot.begin(other));
+  other.finish();
+  assert.equal(outstanding.discard(), true);
+  assert.equal(outstanding.discard(), false);
+  assert.equal(other.snapshot().settledSpent.allocatedSlots, 1);
+  assert.equal(other.snapshot().storage.live, 0);
+});
+
+test("a cancelled admission retains no trial and publication releases an owned slot", () => {
+  const base = createScope(
+    model([], []),
+    originalDomain(space, { kind: "rational" }),
+  );
+  const slot = createRevisionSlot(base);
+  let polls = 0;
+  const { budget: stopped } = controls(20, {
+    get aborted() {
+      return ++polls === 2;
+    },
+  });
+  assert.deepEqual(slot.begin(stopped), { kind: "cancelled" });
+  assert.equal(stopped.snapshot().settledSpent.work, 1);
+  assert.equal(stopped.snapshot().settledSpent.allocatedSlots, 0);
+  assert.equal(stopped.snapshot().storage.live, 0);
+
+  const { budget } = controls(2);
+  const owner = granted(slot.begin(budget));
+  assert.equal(budget.snapshot().storage.live, 1);
+  assert.equal(granted(owner.publish(base)), base);
+  assert.equal(owner.discard(), false);
+  assert.equal(owner.current(), base);
+  assert.equal(budget.snapshot().storage.live, 0);
+  assert.equal(budget.snapshot().settledSpent.work, 2);
+  assert.equal(budget.snapshot().settledSpent.allocatedSlots, 1);
 });

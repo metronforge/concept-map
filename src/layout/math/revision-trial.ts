@@ -1,4 +1,4 @@
-import { requireBudget, type Budget } from "./budget.js";
+import { requireBudget, type Budget, type StorageLease } from "./budget.js";
 import type { Model } from "./ledger.js";
 import { allowed, type Control } from "./resource-values.js";
 import { rebuildRevision } from "./revision-ledger.js";
@@ -23,6 +23,7 @@ function stale(): Transition<never> {
 
 interface TrialState {
   readonly budget: Budget;
+  readonly lease: StorageLease;
   stage: Checkpoint;
   closed: boolean;
 }
@@ -60,13 +61,39 @@ function stageScope(state: TrialState, candidate: Scope): Transition<Scope> {
   return allowed(scope);
 }
 
+function closeTrial(state: TrialState, scope: Scope): boolean {
+  if (state.closed) return false;
+  state.closed = true;
+  state.stage = { scope };
+  state.lease.release();
+  return true;
+}
+
+function publishTrial(
+  state: TrialState,
+  expected: Scope,
+  compare: (candidate: Checkpoint) => Transition<Scope>,
+): Transition<Scope> {
+  if (state.closed) return { kind: "closed" };
+  const candidate = state.stage;
+  if (candidate.scope !== expected) return stale();
+  const status = state.budget.charge({ work: 1 });
+  if (status.kind !== "allowed") return status;
+  if (state.closed || state.stage !== candidate) return stale();
+  const result = compare(candidate);
+  if (result.kind === "allowed") closeTrial(state, result.value);
+  return result;
+}
+
 function openTrial(
   base: Checkpoint,
   budget: Budget,
+  lease: StorageLease,
   compare: (base: Checkpoint, candidate: Checkpoint) => Transition<Scope>,
 ) {
   const state: TrialState = {
     budget,
+    lease,
     stage: { scope: base.scope },
     closed: false,
   };
@@ -80,21 +107,9 @@ function openTrial(
       state.stage = previous;
       return true;
     },
-    discard: () => {
-      state.closed = true;
-      state.stage = { scope: base.scope };
-    },
-    publish: (expected: Scope) => {
-      if (state.closed) return { kind: "closed" } as const;
-      const candidate = state.stage;
-      if (candidate.scope !== expected) return stale();
-      const status = state.budget.charge({ work: 1 });
-      if (status.kind !== "allowed") return status;
-      if (state.closed || state.stage !== candidate) return stale();
-      const result = compare(base, candidate);
-      if (result.kind === "allowed") state.closed = true;
-      return result;
-    },
+    discard: () => closeTrial(state, base.scope),
+    publish: (expected: Scope) =>
+      publishTrial(state, expected, (candidate) => compare(base, candidate)),
   });
 }
 
@@ -107,11 +122,21 @@ export function createRevisionSlot(initial: Scope) {
   let current: Checkpoint = { scope: requireScope(initial) };
   return Object.freeze({
     current: () => current.scope,
-    begin: (budget: Budget) =>
-      openTrial(current, requireBudget(budget), (base, candidate) => {
-        if (current !== base) return stale();
-        current = { scope: candidate.scope };
-        return allowed(current.scope);
-      }),
+    // Retain one logical slot per live trial. Discard abandoned trials, even
+    // after cancellation or exhaustion. Publishing disposes the trial itself.
+    begin: (budget: Budget) => {
+      requireBudget(budget);
+      const work = budget.charge({ work: 1 });
+      if (work.kind !== "allowed") return work;
+      const storage = budget.allocate(1);
+      if (storage.kind !== "allowed") return storage;
+      return allowed(
+        openTrial(current, budget, storage.value, (base, candidate) => {
+          if (current !== base) return stale();
+          current = { scope: candidate.scope };
+          return allowed(current.scope);
+        }),
+      );
+    },
   });
 }

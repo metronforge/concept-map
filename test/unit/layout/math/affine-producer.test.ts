@@ -161,7 +161,7 @@ test("a rank-two affine map lifts the reduced feasible point through asymmetric 
   result.release();
   view.release();
   assert.equal(fixture.budget.snapshot().storage.live, 0);
-  assert.throws(() => affineFeasibility(view), /live affine view/);
+  assert.deepEqual(affineFeasibility(view), { kind: "closed" });
 });
 
 test("original-grid scope is retained without issuing a grid witness from rational simplex", () => {
@@ -452,7 +452,7 @@ test("the immutable view reuses its projection and new invocations pay independe
   assert.equal(classify(), classify());
   second.release();
   view.release();
-  assert.throws(() => affineFeasibility(view), /live affine view/);
+  assert.deepEqual(affineFeasibility(view), { kind: "closed" });
   assert.equal(first.budget.snapshot().storage.live, 0);
   separateView.release();
 });
@@ -492,7 +492,7 @@ test("disposing one view does not change another scope in the same invocation", 
   provesContradiction(contradiction.terms, 1);
   contradiction.release();
   branch.view.release();
-  assert.throws(() => affineFeasibility(branch.view), /live affine view/);
+  assert.deepEqual(affineFeasibility(branch.view), { kind: "closed" });
   const repeated = affineFeasibility(view);
   assert.equal(repeated.kind, "point-candidate");
   assert.deepEqual(repeated.point, first.point);
@@ -665,4 +665,20 @@ test("releasing a borrowed witness defers its lease without disposing the view",
   feasibilityPoint(view).release();
   view.release();
   assert.equal(budget.snapshot().storage.live, 0);
+});
+
+test("issued disposed handles return closed but structurally copied handles throw", () => {
+  const { view, budget } = observedSetup();
+  const witness = feasibilityPoint(view);
+  assert.throws(() => affineFeasibility({ ...view }), /issued affine view/);
+  assert.throws(
+    () => affineFixedness({ ...witness }, 0),
+    /issued affine witness/,
+  );
+  witness.release();
+  view.release();
+  const spent = budget.snapshot().settledSpent;
+  assert.deepEqual(affineFeasibility(view), { kind: "closed" });
+  assert.deepEqual(affineFixedness(witness, 0).result, { kind: "closed" });
+  assert.deepEqual(budget.snapshot().settledSpent, spent);
 });

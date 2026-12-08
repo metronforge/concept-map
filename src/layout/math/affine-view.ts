@@ -41,15 +41,21 @@ export interface BorrowedAffineView {
   readonly projection: LiveView["projection"];
 }
 
-const views = new WeakMap<AffineView, LiveView>();
+// A tombstone retains validation without retaining the closed view's runtime state.
+const views = new WeakMap<AffineView, LiveView | null>();
 
 export function withAffineBorrow<T>(
   view: AffineView,
   run: (input: BorrowedAffineView) => T,
   otherActive: () => boolean = () => true,
-): T {
+): T | { readonly kind: "closed" } {
   const live = views.get(view);
-  if (!live) throw new TypeError("Expected a live affine view");
+  if (live === undefined) throw new TypeError("Expected an issued affine view");
+  if (!live) return { kind: "closed" };
+  if (live.budget.snapshot().closed) {
+    view.release();
+    return { kind: "closed" };
+  }
   return live.lifetime.borrow(() =>
     run({
       view,
@@ -87,7 +93,7 @@ export function issueView(
     inequalities: Object.freeze(rows.inequalities),
     complete: rows.complete,
     release: () => {
-      views.delete(view);
+      views.set(view, null);
       lifetime.close();
     },
   });

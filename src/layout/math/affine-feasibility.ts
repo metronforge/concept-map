@@ -40,15 +40,17 @@ export type AffineFeasibility =
 
 const witnesses = new WeakMap<
   AffineWitness,
-  ReturnType<typeof affineLifetime>
+  ReturnType<typeof affineLifetime> | null
 >();
 
 export function withWitnessBorrow<T>(
   witness: AffineWitness,
   run: (input: BorrowedAffineView) => T,
-): T {
+): T | { readonly kind: "closed" } {
   const lifetime = witnesses.get(witness);
-  if (!lifetime) throw new TypeError("Expected a live affine witness");
+  if (lifetime === undefined)
+    throw new TypeError("Expected an issued affine witness");
+  if (!lifetime) return { kind: "closed" };
   return lifetime.borrow(() =>
     withAffineBorrow(witness.view, run, lifetime.active),
   );
@@ -68,7 +70,7 @@ function issueWitness(
       domain:
         view.scope.domain.kind === "grid" ? "rational-relaxation" : "requested",
       release: () => {
-        witnesses.delete(witness);
+        witnesses.set(witness, null);
         lifetime.close();
       },
     });

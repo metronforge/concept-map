@@ -4,12 +4,18 @@ import type { Control } from "./resource-values.js";
 export function affineLifetime(release: () => void) {
   let open = true;
   let borrowers = 0;
+  let cleanup: (() => void) | undefined = release;
+  const reclaim = () => {
+    const run = cleanup;
+    cleanup = undefined;
+    run?.();
+  };
   return {
     active: () => open,
     close: () => {
       if (!open) return;
       open = false;
-      if (borrowers === 0) release();
+      if (borrowers === 0) reclaim();
     },
     borrow: <T>(run: () => T): T => {
       borrowers++;
@@ -17,7 +23,7 @@ export function affineLifetime(release: () => void) {
         return run();
       } finally {
         borrowers--;
-        if (!open && borrowers === 0) release();
+        if (!open && borrowers === 0) reclaim();
       }
     },
   };

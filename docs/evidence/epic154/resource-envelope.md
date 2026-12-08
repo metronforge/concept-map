@@ -107,7 +107,7 @@ The output files are raw measurement artifacts and stay untracked.
 npm run build
 mkdir -p .cache/epic154-n
 node docs/evidence/epic154/resource-envelope.mjs 5 "$(git rev-parse HEAD)" > .cache/epic154-n/envelope.json
-npm run size -- --json > .cache/epic154-n/size.json
+npm run --silent size -- --json > .cache/epic154-n/size.json
 npx vitest run test/unit/layout/same-rank-lazy.test.ts
 npx vitest run --config vitest.slow.config.ts test/unit/layout/math/boundary.slow.test.ts
 ```

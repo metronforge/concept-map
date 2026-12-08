@@ -137,7 +137,7 @@ export interface ConjunctAddress {
 export function locateConjunct(
   scope: Scope,
   address: unknown,
-  budget: Budget,
+  charge: () => Control<void>,
 ): Control<LocatedConjunct | undefined> {
   requireScope(scope);
   const input = record(address);
@@ -146,13 +146,13 @@ export function locateConjunct(
   const length = arrayLength(path);
   let node = scopeRoot(scope, root);
   for (let i = 0; i < length; i++) {
-    const step = budget.charge({ booleanNodes: 1, work: 1 });
+    const step = charge();
     if (step.kind !== "allowed") return step;
     if (node?.kind !== "and") return allowed(undefined);
     node = node.children[quantity(field(path, i))];
   }
   if (!node) return allowed(undefined);
-  const step = budget.charge({ booleanNodes: 1, work: 1 });
+  const step = charge();
   if (step.kind !== "allowed") return step;
   const result = Object.freeze({ node });
   conjuncts.set(result, { scope, node });

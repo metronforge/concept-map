@@ -49,7 +49,7 @@ function scopeFor(
   );
 }
 
-function budget(branchVisits = 20) {
+function budget(branchVisits = 20, invocation = createInvocation().invocation) {
   return createBudget(
     {
       counters: {
@@ -65,7 +65,7 @@ function budget(branchVisits = 20) {
       maxDimension: 2,
       maxBits: 64,
     },
-    createInvocation().invocation,
+    invocation,
   );
 }
 
@@ -304,4 +304,43 @@ test("logical cover through the selection root proves only the expected selected
     "rejected",
   );
   receipt.claim.release();
+});
+
+test("malformed addressed evidence is rejected while a budget observer failure is unresolved", () => {
+  const { root, tree } = fixture();
+  const expected = expectProof(root, "empty");
+  const check = (candidate: unknown, owner = budget()) =>
+    verify(expected, { scope: root, rule: "logical", tree: candidate }, owner);
+  assert.deepEqual(check({ ...tree, address: address(-1) }), {
+    kind: "rejected",
+  });
+  const throwingAddress = new Proxy(tree, {
+    getOwnPropertyDescriptor(target, key) {
+      if (key === "address")
+        throw new TypeError("unreadable submitted address");
+      return Reflect.getOwnPropertyDescriptor(target, key);
+    },
+  });
+  assert.deepEqual(check(throwingAddress), { kind: "rejected" });
+  let reachedAddress = false;
+  const legitimateAddress = new Proxy(tree, {
+    getOwnPropertyDescriptor(target, key) {
+      if (key === "address") reachedAddress = true;
+      return Reflect.getOwnPropertyDescriptor(target, key);
+    },
+  });
+  const owner = budget(
+    20,
+    createInvocation({
+      get aborted() {
+        if (reachedAddress) throw new TypeError("budget observer failed");
+        return false;
+      },
+    }).invocation,
+  );
+  assert.deepEqual(check(legitimateAddress, owner), {
+    kind: "unresolved",
+    reason: "execution-error",
+  });
+  assert.equal(owner.snapshot().storage.live, 0);
 });

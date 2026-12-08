@@ -143,7 +143,9 @@ export function openBranch(
   if (lease.kind !== "allowed") return lease;
   let kept = false;
   try {
-    const location = locateConjunct(parent, address, budget);
+    const location = locateConjunct(parent, address, () =>
+      budget.charge({ booleanNodes: 1, work: 1 }),
+    );
     if (location.kind !== "allowed") return location;
     if (location.value?.node.kind !== "or") return allowed(undefined);
     if (selected >= location.value.node.children.length)

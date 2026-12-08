@@ -3,6 +3,7 @@ import { array, arrayLength, field, record } from "./input.js";
 import { replayLinear } from "./proof-linear.js";
 import type { Evidence, Retain } from "./proof-receipt.js";
 import { admit } from "./proof-work.js";
+import { allowed } from "./resource-values.js";
 import {
   branchScopeSlots,
   locateConjunct,
@@ -39,10 +40,12 @@ function openCase(state: Replay, task: Task): CaseFrame | Evidence | undefined {
     return replayLinear(budget, task.scope, field(proof, "terms"), retain);
   if (kind !== "false" && kind !== "split") return undefined;
   retain(1);
-  const location = admit(() =>
-    locateConjunct(task.scope, field(proof, "address"), budget),
+  const address = field(proof, "address");
+  const found = locateConjunct(task.scope, address, () =>
+    allowed(admit(() => budget.charge({ booleanNodes: 1, work: 1 }))),
   );
-  if (!location) return undefined;
+  if (found.kind !== "allowed" || !found.value) return undefined;
+  const location = found.value;
   if (kind === "false")
     return location.node.kind === "false"
       ? Object.freeze({ kind: "false", premise: location.node })

@@ -1,6 +1,6 @@
 # Proposed amendment to ADR 0032
 
-Status: proposed for author review. The
+Status: historical design rationale. [ADR 0033](../adr/0033-authoritative-exact-placement.md) is the adopted target. The
 [accepted ADR 0032](../adr/0032-shared-exact-placement-state.md) remains the
 historical decision record. This proposal derives from the accepted
 [mathematical baseline](../exact-placement/README.md).

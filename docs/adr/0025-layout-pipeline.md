@@ -462,3 +462,10 @@ The later records refine the relation and sketch decisions above:
 These records describe shipped decisions, with links to their pull requests
 and measured limits. They do not make the broader relative-placement syntax
 or every sketch target a public guarantee.
+
+## Exact placement integration
+
+The exact placement integration in [ADR 0033](0033-authoritative-exact-placement.md)
+separates adopted measured models from browser display refinement. The
+existing fixed-geometry refinement rule (I16) and separate drawing checks
+remain in force. See the [responsive transformation classes](../placement-architecture/responsive-geometry.md#transformation-classification).

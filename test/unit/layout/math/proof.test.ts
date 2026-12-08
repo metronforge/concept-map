@@ -431,3 +431,26 @@ test("cancellation at every replay poll preserves a completed grid claim across 
   }
   assert.ok(seenNone && seenPartial && boundary > 0);
 });
+
+test("cancellation from the last descriptor read cannot publish an empty-cover receipt", () => {
+  const m = model([], { kind: "or", children: [] });
+  const scope = createScope(m, rational);
+  const control = createInvocation();
+  const cases = new Proxy([], {
+    getOwnPropertyDescriptor(target, key) {
+      if (key === "length") control.cancel();
+      return Reflect.getOwnPropertyDescriptor(target, key);
+    },
+  });
+  const resources = budget(200, control.invocation);
+  assert.deepEqual(
+    verify(
+      expectProof(scope, "empty"),
+      { scope, rule: "cover", group: m.ledger.groups[0], cases },
+      resources,
+    ),
+    { kind: "unresolved", reason: "cancelled" },
+  );
+  assert.equal(resources.snapshot().storage.live, 0);
+  assert.ok(resources.snapshot().settledSpent.allocatedSlots > 0);
+});

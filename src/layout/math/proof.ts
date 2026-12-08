@@ -66,8 +66,7 @@ function capture(
     retain(1);
     const evidence = check(retain);
     if (!evidence) return { kind: "rejected" };
-    if (budget.snapshot().closed)
-      return { kind: "unresolved", reason: "closed" };
+    admit(() => budget.checkpoint());
     const claim = issue(expected, evidence, budget, dispose);
     checked = true;
     return { kind: "checked", claim };

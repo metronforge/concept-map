@@ -1,5 +1,9 @@
 # Calculated schedule
 
+Historical calculation at `a04d737`. Use the [corrected execution model](corrected.md)
+for current work release and scheduling. The previous results apply only to
+its original activity and barrier assumptions.
+
 ## Method and decision
 
 The forward/backward CPM pass and the resource list schedule are separate.

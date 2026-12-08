@@ -1,5 +1,9 @@
 # Reproduce the epic154 calculation
 
+Historical calculation at `a04d737`. Use the [corrected execution model](corrected.md)
+for current work release and scheduling. The previous results apply only to
+its original activity and barrier assumptions.
+
 Extract the fenced text in [inputs](inputs.md#machine-readable-inputs) and
 the Python below to temporary files. Then run
 `python3 /tmp/ep154-schedule.py /tmp/ep154-input.txt`. It uses Python

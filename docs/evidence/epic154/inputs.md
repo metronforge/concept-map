@@ -1,5 +1,9 @@
 # Work-package and dependency inputs
 
+Historical calculation at `a04d737`. Use the [corrected execution model](corrected.md)
+for current work release and scheduling. The previous results apply only to
+its original activity and barrier assumptions.
+
 One relative work unit (WU) is an ordinal planning increment for a role,
 not an hour or day. Base occupancy uses nonpreemptive activity durations.
 The lower planning bound is max(1, base−1); the conservative bound is

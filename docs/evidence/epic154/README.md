@@ -7,11 +7,13 @@ record the inputs, assumptions and reproducible calculation, without
 creating a second implementation tracker.
 
 - [Issue audit and evidence baseline](issue-audit.md)
-- [Work packages and dependency inputs](inputs.md)
-- [Calculated schedule and validation](schedule.md)
-- [Reproduction algorithm](reproduce.md)
+- [Corrected execution model and schedule](corrected.md)
+- [Reproducible corrected calculation](corrected-reproduce.md)
+- [Historical work packages and dependency inputs](inputs.md)
+- [Historical calculated schedule and validation](schedule.md)
+- [Historical reproduction algorithm](reproduce.md)
 
-The ranking and buffers are planning estimates. They make no staffing,
+The durations and buffers are planning estimates. They make no staffing,
 calendar, performance or confidence-level commitments. See
 [PMI Critical Chain](https://www.pmi.org/learning/library/theory-constraints-critical-chain-management-127)
 for the method of adding resource precedence and protecting delivery with

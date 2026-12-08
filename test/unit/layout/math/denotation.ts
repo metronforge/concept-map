@@ -1,3 +1,4 @@
+import type { Scope } from "../../../../src/layout/math/scope.js";
 import type { Formula } from "../../../../src/layout/math/formula.js";
 import type { Model } from "../../../../src/layout/math/ledger.js";
 import type { ExactVector } from "../../../../src/layout/math/values.js";
@@ -47,3 +48,19 @@ export function row(id: string, bound: bigint, relation: "eq" | "le" = "eq") {
 }
 
 export const atom = (occurrence: string) => ({ kind: "atom", occurrence });
+
+export function inScope(scope: Scope, point: ExactVector): boolean {
+  if (
+    !inModel(scope.model, point) ||
+    !holds(scope.branch, point) ||
+    !holds(scope.selection, point)
+  )
+    return false;
+  if (scope.domain.kind === "rational") return true;
+  const { step } = scope.domain;
+  return point.every(
+    (x) =>
+      (x.numerator * step.denominator) % (x.denominator * step.numerator) ===
+      0n,
+  );
+}

@@ -74,3 +74,27 @@ test("zero-dimensional rows retain their exact bounds", () => {
     bound: { numerator: 0n, denominator: 1n },
   });
 });
+
+test("validates the owned vector rather than a changing Proxy length", () => {
+  const space = coordinateSpace(rawSpace);
+  let reads = 0;
+  const misleading = new Proxy([], {
+    get(target, key, receiver) {
+      if (key === "length") return reads++ === 0 ? 1 : 0;
+      return Reflect.get(target, key, receiver);
+    },
+  });
+  expect(() => exactVector(space, misleading)).toThrow(/dimension mismatch/);
+});
+
+test("rejects fractional coordinate length metadata", () => {
+  const coordinates = new Proxy([], {
+    getOwnPropertyDescriptor(target, key) {
+      const descriptor = Reflect.getOwnPropertyDescriptor(target, key);
+      return key === "length" ? { ...descriptor, value: 0.5 } : descriptor;
+    },
+  });
+  expect(() => coordinateSpace({ ...rawSpace, coordinates })).toThrow(
+    /Invalid array length/,
+  );
+});

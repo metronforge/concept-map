@@ -3,13 +3,10 @@ import { createModel } from "../../../../src/layout/math/ledger.js";
 import {
   createScope,
   originalDomain,
-  type Scope,
+  requireScope,
 } from "../../../../src/layout/math/scope.js";
-import {
-  coordinateSpace,
-  type ExactVector,
-} from "../../../../src/layout/math/values.js";
-import { atom, holds, inModel, r, row } from "./denotation.js";
+import { coordinateSpace } from "../../../../src/layout/math/values.js";
+import { atom, inModel, inScope, r, row } from "./denotation.js";
 
 const input = {
   id: "X",
@@ -19,7 +16,7 @@ const input = {
 const space = coordinateSpace(input);
 const model = (coordinateSpace = space) =>
   createModel({
-    revision: "r",
+    revisionLabel: "r",
     measurement: "m",
     space: coordinateSpace,
     occurrences: [row("r", 2n, "le")],
@@ -29,22 +26,6 @@ const predicate = (x: bigint, relation: "eq" | "le" = "eq") => ({
   occurrences: [row("r", x, relation)],
   formula: atom("r"),
 });
-
-function inScope(scope: Scope, point: ExactVector): boolean {
-  if (
-    !inModel(scope.model, point) ||
-    !holds(scope.branch, point) ||
-    !holds(scope.selection, point)
-  )
-    return false;
-  if (scope.domain.kind === "rational") return true;
-  const { step } = scope.domain;
-  return point.every(
-    (x) =>
-      (x.numerator * step.denominator) % (x.denominator * step.numerator) ===
-      0n,
-  );
-}
 
 test("branch and preference restrict independently without changing the mandatory ledger", () => {
   const base = model();
@@ -121,7 +102,7 @@ test("rejects scope references to mandatory rows and mismatched dimensions", () 
 test("zero-dimensional scope retains the unique empty grid point", () => {
   const empty = coordinateSpace({ id: "0", frame: "0", coordinates: [] });
   const base = createModel({
-    revision: "r",
+    revisionLabel: "r",
     measurement: "m",
     space: empty,
     occurrences: [],
@@ -134,4 +115,71 @@ test("zero-dimensional scope retains the unique empty grid point", () => {
     formula: { kind: "or", children: [] },
   });
   expect(inScope(excluded, [])).toBe(false);
+});
+
+test("accepts the issued scope and rejects copies and mixed-context values", () => {
+  const base = model();
+  const other = model();
+  const domain = originalDomain(space, { kind: "rational" });
+  const first = createScope(base, domain, predicate(1n), predicate(1n, "le"));
+  const second = createScope(other, domain, predicate(1n), predicate(1n, "le"));
+  expect(requireScope(first)).toBe(first);
+  expect(second.model.revisionLabel).toBe(first.model.revisionLabel);
+  expect(inScope(second, [r(1n)])).toBe(true);
+  expect(inScope(first, [r(1n)])).toBe(true);
+  expect(requireScope(second)).not.toBe(first);
+  expect(() => requireScope(Object.freeze({ ...first }))).toThrow(
+    /Unvalidated scope/,
+  );
+  expect(() =>
+    requireScope({ ...first, model: other, branch: second.branch }),
+  ).toThrow(/Unvalidated scope/);
+  expect(() => createScope(base, domain, second.branch)).toThrow(
+    /Missing data property/,
+  );
+});
+
+test("changing branch, selection or step issues a separately bound scope", () => {
+  const base = model();
+  const unit = originalDomain(space, { kind: "grid", step: r(1n) });
+  const half = originalDomain(space, { kind: "grid", step: r(1n, 2n) });
+  const original = createScope(
+    base,
+    unit,
+    predicate(2n, "le"),
+    predicate(1n, "le"),
+  );
+  const changedBranch = createScope(
+    base,
+    unit,
+    predicate(0n),
+    predicate(1n, "le"),
+  );
+  const changedSelection = createScope(
+    base,
+    unit,
+    predicate(2n, "le"),
+    predicate(0n),
+  );
+  const changedGrid = createScope(
+    base,
+    half,
+    predicate(2n, "le"),
+    predicate(1n, "le"),
+  );
+  const scopes = [original, changedBranch, changedSelection, changedGrid];
+  expect(new Set(scopes.map(requireScope)).size).toBe(4);
+  expect(scopes.map((scope) => inScope(scope, [r(1n)]))).toEqual([
+    true,
+    false,
+    false,
+    true,
+  ]);
+  expect(scopes.map((scope) => inScope(scope, [r(1n, 2n)]))).toEqual([
+    false,
+    false,
+    false,
+    true,
+  ]);
+  expect(inModel(base, [r(2n)])).toBe(true);
 });

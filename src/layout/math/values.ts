@@ -62,10 +62,7 @@ export function exactVector(
   input: unknown,
 ): ExactVector {
   requireCoordinateSpace(space);
-  const values = array(input);
-  if (values.length !== space.coordinates.length)
-    throw new RangeError("Coordinate dimension mismatch");
-  return copyArray(values, exactRational);
+  return copyArray(array(input), exactRational, space.coordinates.length);
 }
 
 export function affineRow(space: CoordinateSpace, input: unknown): AffineRow {

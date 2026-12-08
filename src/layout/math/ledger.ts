@@ -16,8 +16,12 @@ export interface Ledger {
   readonly occurrences: readonly Occurrence[];
 }
 
+/**
+ * The issued object is the runtime model identity. The revision label and
+ * measurement reference describe its source context, without authenticating it.
+ */
 export interface Model {
-  readonly revision: string;
+  readonly revisionLabel: string;
   readonly measurement: string;
   readonly space: CoordinateSpace;
   readonly ledger: Ledger;
@@ -66,7 +70,7 @@ export function createModel(input: unknown): Model {
   });
   requireNoSurplus(rows.remaining);
   const model = Object.freeze({
-    revision: identifier(field(value, "revision")),
+    revisionLabel: identifier(field(value, "revisionLabel")),
     measurement: identifier(field(value, "measurement")),
     space,
     ledger: Object.freeze({ groups, occurrences: rows.occurrences }),

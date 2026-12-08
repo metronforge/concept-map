@@ -1,5 +1,8 @@
 import { expect, test } from "vitest";
-import { createModel } from "../../../../src/layout/math/ledger.js";
+import {
+  createModel,
+  requireModel,
+} from "../../../../src/layout/math/ledger.js";
 import { coordinateSpace } from "../../../../src/layout/math/values.js";
 import { atom, inModel, r, row } from "./denotation.js";
 
@@ -8,7 +11,7 @@ const space = coordinateSpace({
   frame: "origin",
   coordinates: [{ id: "x", unit: "u" }],
 });
-const modelInput = { space, revision: "r", measurement: "m" };
+const modelInput = { space, revisionLabel: "r", measurement: "m" };
 const group = (formula: unknown, id = "g") => ({ id, formula });
 
 test("active groups conjoin while disjunctive rows stay alternatives", () => {
@@ -214,4 +217,83 @@ test("logical structure and signed rational rows agree with an integer stencil",
   for (let k = -18n; k <= 18n; k++) {
     expect(inModel(model, [r(k, 6n)])).toBe((k >= 2n || k === -6n) && k <= 6n);
   }
+});
+
+test("rejects malformed array-length descriptors at every ledger boundary", () => {
+  const withLength = (length: number) =>
+    new Proxy([], {
+      getOwnPropertyDescriptor(target, key) {
+        const descriptor = Reflect.getOwnPropertyDescriptor(target, key);
+        return key === "length" ? { ...descriptor, value: length } : descriptor;
+      },
+    });
+  const base = { ...modelInput, occurrences: [], groups: [] };
+  expect(() => createModel({ ...base, groups: withLength(-1) })).toThrow(
+    /Invalid array length/,
+  );
+  expect(() =>
+    createModel({ ...base, occurrences: withLength(Number.NaN) }),
+  ).toThrow(/Invalid array length/);
+  expect(() =>
+    createModel({
+      ...base,
+      groups: [group({ kind: "or", children: withLength(2 ** 32) })],
+    }),
+  ).toThrow(/Invalid array length/);
+});
+
+test("copies a formula using the captured length data rather than its get trap", () => {
+  const children = new Proxy([atom("a")], {
+    get(target, key, receiver) {
+      return key === "length" ? 0 : Reflect.get(target, key, receiver);
+    },
+  });
+  const model = createModel({
+    ...modelInput,
+    occurrences: [row("a", 1n)],
+    groups: [group({ kind: "and", children })],
+  });
+  expect(inModel(model, [r(1n)])).toBe(true);
+  expect(inModel(model, [r(0n)])).toBe(false);
+});
+
+test("the same descriptive revision label can appear on incompatible models and measurements", () => {
+  const make = (bound: bigint, measurement: string) =>
+    createModel({
+      ...modelInput,
+      measurement,
+      occurrences: [row("a", bound)],
+      groups: [group(atom("a"))],
+    });
+  const first = make(1n, "m");
+  const changedRow = make(2n, "m");
+  const changedMeasurement = make(1n, "m-next");
+  expect(first.revisionLabel).toBe(changedRow.revisionLabel);
+  expect(first.revisionLabel).toBe(changedMeasurement.revisionLabel);
+  expect(inModel(first, [r(1n)])).toBe(true);
+  expect(inModel(changedRow, [r(1n)])).toBe(false);
+  expect(changedMeasurement.measurement).not.toBe(first.measurement);
+  expect(requireModel(changedMeasurement)).not.toBe(requireModel(first));
+  expect(() => requireModel({ ...first })).toThrow(/Unvalidated model/);
+});
+
+test("equivalent constraints do not make occurrence provenance interchangeable", () => {
+  const make = (origin: string) =>
+    createModel({
+      ...modelInput,
+      occurrences: [{ ...row("same", 1n), origin }],
+      groups: [group(atom("same"))],
+    });
+  const fromA = make("source:a");
+  const fromB = make("source:b");
+  expect(fromA.ledger.occurrences[0].row).toEqual(
+    fromB.ledger.occurrences[0].row,
+  );
+  expect(fromA.ledger.occurrences[0].origin).not.toBe(
+    fromB.ledger.occurrences[0].origin,
+  );
+  expect(fromA.ledger.occurrences[0].namespace).not.toBe(
+    fromB.ledger.occurrences[0].namespace,
+  );
+  expect(requireModel(fromA)).not.toBe(requireModel(fromB));
 });

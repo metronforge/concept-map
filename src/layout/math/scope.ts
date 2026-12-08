@@ -20,6 +20,7 @@ export interface Scope {
 }
 
 const domains = new WeakSet<OriginalDomain>();
+const scopes = new WeakSet<Scope>();
 
 /** Construct the full rational space or the zero-origin grid (step Z)^d. */
 export function originalDomain(
@@ -56,10 +57,19 @@ export function createScope(
   requireModel(model);
   if (!domains.has(domain) || domain.space !== model.space)
     throw new TypeError("Unvalidated or foreign original domain");
-  return Object.freeze({
+  const scope = Object.freeze({
     model,
     domain,
     branch: scopePredicate(model.space, branch),
     selection: scopePredicate(model.space, selection),
   });
+  scopes.add(scope);
+  return scope;
+}
+
+/** Admission authenticates the issued scope, without comparing denotations. */
+export function requireScope(input: unknown): Scope {
+  const scope = record(input) as Scope;
+  if (!scopes.has(scope)) throw new TypeError("Unvalidated scope");
+  return scope;
 }

@@ -1,6 +1,7 @@
-import { array, field, identifier, record } from "./input.js";
+import { array, arrayLength, field, identifier, record } from "./input.js";
 import type { AffineRow } from "./values.js";
 
+/** The local ID names a source occurrence only within its issued namespace. */
 export interface Occurrence {
   readonly id: string;
   readonly origin: string;
@@ -52,7 +53,7 @@ function readNode(walk: Walk, input: object): Copied | Frame {
       input,
       kind,
       children,
-      length: children.length,
+      length: arrayLength(children),
       result: [],
       usesRows: false,
     };

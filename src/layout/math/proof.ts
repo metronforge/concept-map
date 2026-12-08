@@ -17,7 +17,7 @@ export type Verdict =
   | Readonly<{ kind: "rejected" }>
   | Readonly<{
       kind: "unresolved";
-      reason: "unsupported" | "cancelled" | "closed";
+      reason: "unsupported" | "cancelled" | "closed" | "execution-error";
     }>
   | Readonly<{ kind: "unresolved"; reason: "exhausted"; resource: Resource }>;
 
@@ -88,14 +88,14 @@ export function verify(
   requireExpectation(expected);
   requireBudget(budget);
   return decide(() => {
-    admit(budget.charge({ proofSteps: 1, admissionSteps: 1 }));
+    admit(() => budget.charge({ proofSteps: 1, admissionSteps: 1 }));
     const proof = record(submission);
     if (field(proof, "scope") !== expected.scope) return { kind: "rejected" };
     const result = replay(budget, expected, proof);
     if (result === undefined)
       return { kind: "unresolved", reason: "unsupported" };
     if (!result) return { kind: "rejected" };
-    admit(budget.checkpoint());
+    admit(() => budget.checkpoint());
     return issue(expected);
   });
 }
@@ -109,7 +109,7 @@ export function admitClaim(
   requireExpectation(expected);
   requireBudget(budget);
   return decide(() => {
-    admit(budget.charge({ admissionSteps: 1 }));
+    admit(() => budget.charge({ admissionSteps: 1 }));
     if (
       !issued.has(claim) ||
       claim.expected.scope !== expected.scope ||

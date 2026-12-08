@@ -39,7 +39,7 @@ const model = (occurrences: unknown[], formula: unknown) =>
     groups: [{ id: "group", formula }],
   });
 const inv = () => createInvocation().invocation;
-function budget(proofSteps = 200) {
+function budget(proofSteps = 200, invocation = inv()) {
   return createBudget(
     {
       counters: {
@@ -55,7 +55,7 @@ function budget(proofSteps = 200) {
       maxDimension: 10,
       storage: 20,
     },
-    inv(),
+    invocation,
   );
 }
 
@@ -235,4 +235,45 @@ test("exhausted or unsupported verification leaves earlier checked receipts inta
     ).kind,
     "rejected",
   );
+});
+
+test("adapter failure after allocation is unfinished execution, with no live lease left", () => {
+  const scope = createScope(model([], { kind: "true" }), rational);
+  const expected = expectProof(scope, "nonempty");
+  const proof = { scope, rule: "membership", point: [n(0n)] };
+  const { invocation } = createInvocation({
+    get aborted() {
+      if (resources.snapshot().storage.live > 0)
+        throw new TypeError("poll failed");
+      return false;
+    },
+  });
+  const resources = budget(200, invocation);
+  assert.deepEqual(verify(expected, proof, resources), {
+    kind: "unresolved",
+    reason: "execution-error",
+  });
+  assert.equal(resources.snapshot().storage.live, 0);
+  assert.equal(resources.snapshot().settledSpent.allocatedSlots, 1);
+  assert.deepEqual(verify(expected, proof, resources), {
+    kind: "unresolved",
+    reason: "cancelled",
+  });
+});
+
+test("deep formulas are limited by explicit live storage and preserve settled spend", () => {
+  let formula: unknown = { kind: "true" };
+  for (let i = 0; i < 1000; i++) formula = { kind: "and", children: [formula] };
+  const scope = createScope(model([], formula), rational);
+  const resources = budget();
+  assert.deepEqual(
+    verify(
+      expectProof(scope, "nonempty"),
+      { scope, rule: "membership", point: [n(0n)] },
+      resources,
+    ),
+    { kind: "unresolved", reason: "exhausted", resource: "storage" },
+  );
+  assert.equal(resources.snapshot().storage.live, 0);
+  assert.equal(resources.snapshot().settledSpent.allocatedSlots, 20);
 });

@@ -12,11 +12,11 @@ function contains(budget: Budget, root: Formula, target: unknown): boolean {
   let node: Formula | undefined = root;
   try {
     while (node) {
-      admit(budget.charge({ booleanNodes: 1 }));
+      admit(() => budget.charge({ booleanNodes: 1 }));
       if (node.kind === "atom" && node.occurrence === target) return true;
       if (node.kind === "and") {
         for (const child of node.children)
-          stack.push({ node: child, lease: admit(budget.allocate(1)) });
+          stack.push({ node: child, lease: admit(() => budget.allocate(1)) });
       }
       const next = stack.pop();
       next?.lease.release();
@@ -64,13 +64,13 @@ export function replayLinear(
   const terms = array(raw);
   const length = arrayLength(terms);
   const dimension = scope.model.space.coordinates.length;
-  admit(budget.checkDimension(dimension));
-  const lease = admit(budget.allocate(dimension + 1));
+  admit(() => budget.checkDimension(dimension));
+  const lease = admit(() => budget.allocate(dimension + 1));
   try {
     const vector = Array.from({ length: dimension }, () => ratio(0n));
     let bound = ratio(0n);
     for (let i = 0; i < length; i++) {
-      admit(budget.charge({ proofSteps: 1 }));
+      admit(() => budget.charge({ proofSteps: 1 }));
       const term = record(field(terms, i));
       const occurrence = field(term, "occurrence") as Occurrence;
       if (!applicable(budget, scope, occurrence, alternative)) return false;

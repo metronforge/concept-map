@@ -14,13 +14,13 @@ export function replayCover(
 ) {
   const cases = array(raw);
   for (const candidate of scope.model.ledger.groups) {
-    admit(budget.charge({ proofSteps: 1 }));
+    admit(() => budget.charge({ proofSteps: 1 }));
     if (candidate !== group) continue;
     const { formula } = candidate;
     if (formula.kind !== "or" || arrayLength(cases) !== formula.children.length)
       return false;
     return formula.children.every((alternative, i) => {
-      admit(budget.charge({ branchVisits: 1 }));
+      admit(() => budget.charge({ branchVisits: 1 }));
       return replayLinear(budget, scope, field(cases, i), alternative);
     });
   }

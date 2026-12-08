@@ -80,14 +80,14 @@ function formulaHolds(
   let current: Formula | boolean = root;
   try {
     while (typeof current !== "boolean") {
-      admit(budget.charge({ booleanNodes: 1, proofSteps: 1 }));
+      admit(() => budget.charge({ booleanNodes: 1, proofSteps: 1 }));
       if (current.kind === "and" || current.kind === "or") {
         const child: Formula | undefined = current.children[0];
         if (child) {
           stack.push({
             node: current,
             index: 1,
-            lease: admit(budget.allocate(1)),
+            lease: admit(() => budget.allocate(1)),
           });
           current = child;
         } else {
@@ -125,8 +125,8 @@ export function replayMembership(
   const input = array(raw);
   const dimension = scope.model.space.coordinates.length;
   if (arrayLength(input) !== dimension) return false;
-  admit(budget.checkDimension(dimension));
-  const lease = admit(budget.allocate(dimension));
+  admit(() => budget.checkDimension(dimension));
+  const lease = admit(() => budget.allocate(dimension));
   try {
     const point: ExactRational[] = [];
     for (let axis = 0; axis < dimension; axis++)

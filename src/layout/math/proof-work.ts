@@ -4,18 +4,29 @@ import { type Control } from "./resource-values.js";
 
 type Stopped = Exclude<Control<never>, { kind: "allowed" }>;
 
-const stops = new WeakMap<Error, Stopped>();
+type ReplayFailure = Stopped | { readonly kind: "execution-error" };
+const stops = new WeakMap<Error, ReplayFailure>();
 
-export function replayStop(error: unknown): Stopped | undefined {
+export function replayStop(error: unknown): ReplayFailure | undefined {
   return error instanceof Error ? stops.get(error) : undefined;
 }
 
-export function admit<T>(control: Control<T>): T {
-  if (control.kind !== "allowed") {
-    const error = new Error("Proof replay unfinished");
-    stops.set(error, control);
-    throw error;
+function fail(status: ReplayFailure): never {
+  const error = new Error("Proof replay unfinished");
+  stops.set(error, status);
+  throw error;
+}
+
+export function admit<T>(run: () => Control<T>): T {
+  let control: Control<T>;
+  try {
+    control = run();
+  } catch {
+    // Only trusted arguments and B calls belong inside the callback. B can
+    // throw while reading the caller's cancellation adapter.
+    return fail({ kind: "execution-error" });
   }
+  if (control.kind !== "allowed") return fail(control);
   return control.value;
 }
 
@@ -24,8 +35,8 @@ export function admit<T>(control: Control<T>): T {
 function bits(budget: Budget, value: bigint): number {
   let width = 1;
   for (;;) {
-    admit(budget.charge({ work: 1 }));
-    admit(budget.arithmetic(width, BigInt(width), 0));
+    admit(() => budget.charge({ work: 1 }));
+    admit(() => budget.arithmetic(width, BigInt(width), 0));
     if (BigInt.asIntN(width, value) === value) return width;
     width = Math.min(Number.MAX_SAFE_INTEGER, width * 2);
   }
@@ -45,7 +56,7 @@ export function arithmetic(
       bits(budget, term.denominator),
     );
   }
-  admit(
+  admit(() =>
     budget.arithmetic(
       width,
       BigInt(width) * BigInt(products) + BigInt(extra),

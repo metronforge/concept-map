@@ -6,6 +6,7 @@ import { createModel } from "../../../../src/layout/math/ledger.js";
 import { expectProof } from "../../../../src/layout/math/proof-context.js";
 import {
   admitClaim,
+  claimEvidenceState,
   inspectClaim,
   verify,
 } from "../../../../src/layout/math/proof.js";
@@ -324,6 +325,16 @@ test("receipt owns the exact evaluated point and premises, then expires on relea
   if (owned.kind !== "checked") throw new Error("Expected membership");
   resources.finish();
   assert.equal(inspectClaim(owned.claim), undefined);
+  assert.deepEqual(claimEvidenceState(owned.claim), {
+    kind: "unavailable",
+    reason: "budget-closed",
+  });
+  assert.equal(owned.claim.expected, expected);
+  assert.equal(admitClaim(expected, owned.claim, budget()).kind, "rejected");
+  assert.deepEqual(claimEvidenceState(result.claim), {
+    kind: "unavailable",
+    reason: "released",
+  });
 });
 
 test("grid exclusion stays live on invalid, exhausted, or externally interrupted rational replay", () => {
@@ -353,17 +364,17 @@ test("grid exclusion stays live on invalid, exhausted, or externally interrupted
     ],
   ] as const) {
     const result = verify(expected, submission, resources);
-    if (result.kind === "checked" || !result.partial)
+    if (result.kind === "checked" || result.partial?.kind !== "live")
       throw new Error("Expected partial grid exclusion");
     assert.equal(result.unfinished, expected);
-    assert.equal(result.partial.expected.scope, scope);
-    assert.equal(result.partial.expected.proposition, "empty");
-    assert.equal(inspectClaim(result.partial)?.kind, "grid-exclusion");
+    assert.equal(result.partial.claim.expected.scope, scope);
+    assert.equal(result.partial.claim.expected.proposition, "empty");
+    assert.equal(inspectClaim(result.partial.claim)?.kind, "grid-exclusion");
     assert.equal(
-      admitClaim(expected, result.partial, budget()).kind,
+      admitClaim(expected, result.partial.claim, budget()).kind,
       "rejected",
     );
-    assert.equal(result.partial.release(), true);
+    assert.equal(result.partial.claim.release(), true);
     assert.equal(resources.snapshot().storage.live, 0);
   }
 });
@@ -420,10 +431,13 @@ test("cancellation at every replay poll preserves a completed grid claim across 
       throw new Error("Expected cancellation");
     assert.equal(interrupted.reason, "cancelled");
     if (stop > boundary) assert.ok(interrupted.partial);
-    if (interrupted.partial) {
+    if (interrupted.partial?.kind === "live") {
       seenPartial = true;
-      assert.equal(inspectClaim(interrupted.partial)?.kind, "grid-exclusion");
-      interrupted.partial.release();
+      assert.equal(
+        inspectClaim(interrupted.partial.claim)?.kind,
+        "grid-exclusion",
+      );
+      interrupted.partial.claim.release();
     } else {
       seenNone = true;
       assert.equal(seenPartial, false);
@@ -454,3 +468,50 @@ test("cancellation from the last descriptor read cannot publish an empty-cover r
   assert.equal(resources.snapshot().storage.live, 0);
   assert.ok(resources.snapshot().settledSpent.allocatedSlots > 0);
 });
+
+test.each(["descriptor", "observer"])(
+  "closure from %s during rational replay exposes history only",
+  (source) => {
+    const m = model([row("half", 2n, 1n)], atom("half"));
+    const scope = createScope(m, grid);
+    const expected = expectProof(scope, "grid-only");
+    let readingRational = false;
+    const control = createInvocation({
+      get aborted() {
+        if (readingRational && source === "observer") resources.finish();
+        return false;
+      },
+    });
+    const resources = budget(200, control.invocation);
+    const proof = new Proxy(
+      {
+        scope,
+        rule: "grid-divisibility",
+        certificate: { occurrence: m.ledger.occurrences[0], weight: n(1n, 2n) },
+        rationalPoint: [n(1n, 2n)],
+      },
+      {
+        getOwnPropertyDescriptor(target, key) {
+          if (key === "rationalPoint") {
+            readingRational = true;
+            if (source === "descriptor") resources.finish();
+          }
+          return Reflect.getOwnPropertyDescriptor(target, key);
+        },
+      },
+    );
+    const result = verify(expected, proof, resources);
+    assert.equal(result.kind, "unresolved");
+    if (result.kind !== "unresolved") throw new Error("Expected closed budget");
+    assert.equal(result.reason, "closed");
+    assert.equal(result.unfinished, expected);
+    assert.equal(result.partial?.kind, "historical");
+    if (result.partial?.kind !== "historical")
+      throw new Error("Expected history");
+    assert.equal(result.partial.expected.scope, scope);
+    assert.equal(result.partial.expected.proposition, "empty");
+    assert.equal(result.partial.evidence, "budget-closed");
+    assert.equal(resources.snapshot().storage.live, 0);
+    assert.ok(resources.snapshot().settledSpent.allocatedSlots > 0);
+  },
+);

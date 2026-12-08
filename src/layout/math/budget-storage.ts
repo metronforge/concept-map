@@ -12,12 +12,19 @@ import {
   type State,
 } from "./budget-state.js";
 
-const emptyLease = Object.freeze({ release: () => false });
+const emptyLease = Object.freeze({
+  release: () => false,
+  hold: () => {
+    throw new TypeError("An empty lease cannot own retained data");
+  },
+});
 const maxArrayLength = 0xffff_ffff;
 
 export interface StorageLease {
   /** Release logical storage after its last use. Cumulative charges stay spent. */
   readonly release: () => boolean;
+  /** Attach one payload to this paid lease; release and subtree close clear it. */
+  readonly hold: <T>(value: T) => () => T | undefined;
 }
 
 export function checkDimension(state: State, dimension: number): Control<void> {
@@ -27,6 +34,31 @@ export function checkDimension(state: State, dimension: number): Control<void> {
   return size > Math.min(maxArrayLength, state.limits.maxDimension)
     ? exhausted("dimension")
     : allowed(undefined);
+}
+
+function storageLease(state: State, slots: number): StorageLease {
+  let released = false;
+  let cell: { value: unknown } | undefined;
+  return Object.freeze({
+    hold: <T>(value: T) => {
+      if (released || state.closed || cell)
+        throw new TypeError("Expected an unused live storage lease");
+      const owned = { value: value as T | undefined };
+      cell = owned;
+      (state.retained ??= new Set()).add(cell);
+      return () => owned.value;
+    },
+    release: () => {
+      if (released || state.closed) return false;
+      released = true;
+      if (cell) {
+        cell.value = undefined;
+        state.retained?.delete(cell);
+      }
+      state.live -= slots;
+      return true;
+    },
+  });
 }
 
 export function allocateAllowed(
@@ -40,17 +72,7 @@ export function allocateAllowed(
   state.spent.allocatedSlots += slots;
   state.live += slots;
   updatePeak(state);
-  let released = false;
-  return allowed(
-    Object.freeze({
-      release: () => {
-        if (released || state.closed) return false;
-        released = true;
-        state.live -= slots;
-        return true;
-      },
-    }),
-  );
+  return allowed(storageLease(state, slots));
 }
 
 export function allocateCells(

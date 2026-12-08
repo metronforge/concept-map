@@ -5,6 +5,7 @@ import {
   requireExpectation,
   type ExpectedProof,
 } from "./proof-context.js";
+import { createClaimIssuer } from "./proof-issuer.js";
 import { replayMembership } from "./proof-membership.js";
 import type {
   CheckedClaim,
@@ -17,36 +18,12 @@ import { admit, replayStop } from "./proof-work.js";
 
 export type { CheckedClaim, Verdict } from "./proof-receipt.js";
 
-interface Receipt {
-  readonly budget: Budget;
-  readonly evidence: Evidence;
-}
-
-const issued = new WeakMap<CheckedClaim, Receipt>();
+const issuer = createClaimIssuer();
+export const claimEvidenceState = issuer.state;
 
 export function inspectClaim(claim: CheckedClaim): Evidence | undefined {
-  const receipt = issued.get(claim);
-  return receipt && !receipt.budget.snapshot().closed
-    ? receipt.evidence
-    : undefined;
-}
-
-function issue(
-  expected: ExpectedProof,
-  evidence: Evidence,
-  budget: Budget,
-  dispose: () => void,
-): CheckedClaim {
-  const claim = Object.freeze({
-    expected,
-    release: () => {
-      if (!issued.delete(claim)) return false;
-      dispose();
-      return true;
-    },
-  });
-  issued.set(claim, { budget, evidence });
-  return claim;
+  const state = claimEvidenceState(claim);
+  return state?.kind === "live" ? state.evidence : undefined;
 }
 
 function capture(
@@ -61,13 +38,16 @@ function capture(
   };
   let checked = false;
   try {
-    const retain: Retain = (slots) =>
-      leases.push(admit(() => budget.allocate(slots)));
-    retain(1);
+    const retain: Retain = (slots) => {
+      const lease = admit(() => budget.allocate(slots));
+      leases.push(lease);
+      return lease;
+    };
+    const owner = retain(1);
     const evidence = check(retain);
     if (!evidence) return { kind: "rejected" };
     admit(() => budget.checkpoint());
-    const claim = issue(expected, evidence, budget, dispose);
+    const claim = issuer.issue(expected, owner, evidence, dispose);
     checked = true;
     return { kind: "checked", claim };
   } finally {
@@ -102,11 +82,11 @@ function gridOnly(
     replay(budget, excluded, proof, "grid-divisibility", retain),
   );
   if (grid.kind !== "checked") return grid;
-  // Capture complete grid evidence before even reading the rational submission.
   const relaxed = expectProof(scope, "rational-nonempty");
+  let compoundSlot: StorageLease | undefined;
   const rational = decide(() =>
     capture(relaxed, budget, (retain) => {
-      retain(1);
+      compoundSlot = retain(1);
       return replayMembership(
         budget,
         scope,
@@ -116,14 +96,25 @@ function gridOnly(
       );
     }),
   );
-  if (rational.kind !== "checked")
-    return { ...rational, partial: grid.claim, unfinished: expected };
-  return compound(expected, budget, grid.claim, rational.claim);
+  if (rational.kind === "checked")
+    return compound(expected, compoundSlot!, grid.claim, rational.claim);
+  const state = claimEvidenceState(grid.claim)!;
+  if (state.kind === "live")
+    return {
+      ...rational,
+      partial: { kind: "live", claim: grid.claim },
+      unfinished: expected,
+    };
+  return {
+    ...rational,
+    partial: { kind: "historical", expected: excluded, evidence: state.reason },
+    unfinished: expected,
+  };
 }
 
 function compound(
   expected: ExpectedProof,
-  budget: Budget,
+  slot: StorageLease,
   grid: CheckedClaim,
   rational: CheckedClaim,
 ): Verdict {
@@ -142,7 +133,7 @@ function compound(
   } as const);
   return {
     kind: "checked",
-    claim: issue(expected, evidence, budget, () => {
+    claim: issuer.issue(expected, slot, evidence, () => {
       grid.release();
       rational.release();
     }),

@@ -33,6 +33,7 @@ export interface State {
   readonly invocation: Invocation;
   parent?: State;
   readonly children: Set<State>;
+  retained?: Set<{ value: unknown }>;
   readonly spent: Record<Counter, number>;
   readonly reserved: Record<Counter, number>;
   live: number;
@@ -106,6 +107,8 @@ export function snapshot(state: State): BudgetSnapshot {
 
 function settle(state: State): void {
   state.closed = true;
+  for (const cell of state.retained ?? []) cell.value = undefined;
+  state.retained = undefined;
   state.live = 0;
   const parent = state.parent;
   if (!parent) return;

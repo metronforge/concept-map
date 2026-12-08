@@ -1,3 +1,4 @@
+import type { StorageLease } from "./budget.js";
 import type { Formula, Occurrence } from "./formula.js";
 import type { Model } from "./ledger.js";
 import type { Resource } from "./resource-values.js";
@@ -37,7 +38,19 @@ export interface CheckedClaim {
   readonly release: () => boolean;
 }
 
-export type Retain = (slots: number) => void;
+export type Retain = (slots: number) => StorageLease;
+
+export type EvidenceState =
+  | Readonly<{ kind: "live"; evidence: Evidence }>
+  | Readonly<{ kind: "unavailable"; reason: "released" | "budget-closed" }>;
+
+type PartialClaim =
+  | Readonly<{ kind: "live"; claim: CheckedClaim }>
+  | Readonly<{
+      kind: "historical";
+      expected: ExpectedProof;
+      evidence: "budget-closed" | "released";
+    }>;
 
 type Unchecked =
   | Readonly<{ kind: "rejected" }>
@@ -50,4 +63,4 @@ type Unchecked =
 export type Verdict =
   | Readonly<{ kind: "checked"; claim: CheckedClaim }>
   | (Unchecked &
-      Readonly<{ partial?: CheckedClaim; unfinished?: ExpectedProof }>);
+      Readonly<{ partial?: PartialClaim; unfinished?: ExpectedProof }>);

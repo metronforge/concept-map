@@ -20,8 +20,11 @@ const producerEdges = new Map([
   ["affine-lift.ts", ["rational-operations.ts"]],
   ["affine-reduction.ts", ["affine-state.ts"]],
   ["affine-view.ts", ["affine-state.ts"]],
+  ["grid-hermite.ts", ["integer-hermite.ts"]],
+  ["grid-arithmetic.ts", ["integer-hermite.ts"]],
 ]);
 const kernelEdges = new Map([
+  ["integer-hermite.ts", []],
   ["affine-state.ts", ["linear.ts", "rational.ts", "rational-operations.ts"]],
   ["linear.ts", ["rational.ts"]],
   [

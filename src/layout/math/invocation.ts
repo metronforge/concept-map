@@ -11,13 +11,25 @@ const issued = new WeakSet<Invocation>();
 
 export function createInvocation(signal?: CancellationSignal) {
   let stopped = false;
+  let polling = false;
   const invocation = Object.freeze({
     cancelled: () => {
-      if (!stopped && signal !== undefined) {
+      if (stopped || signal === undefined) return stopped;
+      if (polling) {
+        stopped = true;
+        return true;
+      }
+      polling = true;
+      try {
         const aborted = signal.aborted;
         if (typeof aborted !== "boolean")
           throw new TypeError("Invalid cancellation signal");
         if (aborted) stopped = true;
+      } catch (error) {
+        stopped = true;
+        throw error;
+      } finally {
+        polling = false;
       }
       return stopped;
     },

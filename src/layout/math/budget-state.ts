@@ -11,7 +11,10 @@ import {
 
 export interface BudgetSnapshot {
   readonly limit: Counters;
-  readonly spent: Counters;
+  /** Local charges and settled descendants only. Active descendants' spending
+   * is included in reserved, not available or settledSpent. */
+  readonly settledSpent: Counters;
+  /** Outstanding child allocations, including work they already consumed. */
   readonly reserved: Counters;
   readonly available: Counters;
   readonly storage: Readonly<{
@@ -88,7 +91,7 @@ export function snapshot(state: State): BudgetSnapshot {
   for (const key of resourceKeys) remaining[key] = available(state, key);
   return Object.freeze({
     limit: state.limits.counters,
-    spent: Object.freeze({ ...state.spent }),
+    settledSpent: Object.freeze({ ...state.spent }),
     reserved: Object.freeze({ ...state.reserved }),
     available: Object.freeze(remaining),
     storage: Object.freeze({

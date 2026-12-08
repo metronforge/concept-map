@@ -23,21 +23,21 @@ test("cancellation before work denies new consumption", () => {
   assert.deepEqual(budget.reserve({ counters: { work: 1 }, storage: 0 }), {
     kind: "cancelled",
   });
-  assert.equal(budget.snapshot().spent.work, 0);
+  assert.equal(budget.snapshot().settledSpent.work, 0);
 });
 
 test("cancellation between reserve and work does not refund previous work", () => {
   const control = createInvocation();
   const budget = createBudget(limits, control.invocation);
   assert.equal(budget.charge({ work: 2 }).kind, "allowed");
-  const result = budget.reserve({ counters: { work: 3 }, storage: 0 });
+  const result = budget.reserve({ counters: { work: 2 }, storage: 0 });
   if (result.kind !== "allowed") throw new Error("Expected reservation");
   control.cancel();
   assert.deepEqual(result.value.charge({ work: 1 }), { kind: "cancelled" });
   budget.finish();
   result.value.finish();
-  assert.equal(budget.snapshot().spent.work, 2);
-  assert.equal(budget.snapshot().available.work, 3);
+  assert.equal(budget.snapshot().settledSpent.work, 3);
+  assert.equal(budget.snapshot().available.work, 2);
   assert.equal(budget.snapshot().reserved.work, 0);
 });
 
@@ -82,7 +82,7 @@ test("a malformed cancellation observation does not authorize work", () => {
     () => budget.charge({ work: 1 }),
     /Invalid cancellation signal/,
   );
-  assert.equal(budget.snapshot().spent.work, 0);
+  assert.equal(budget.snapshot().settledSpent.work, 0);
   budget.finish();
 });
 
@@ -98,8 +98,65 @@ test("cancelled nested work is settled without restoring spent resources", () =>
   assert.deepEqual(nested.value.charge({ work: 1 }), { kind: "cancelled" });
   assert.deepEqual(result.value.checkpoint(), { kind: "cancelled" });
   root.finish();
-  assert.equal(root.snapshot().spent.work, 2);
-  assert.equal(root.snapshot().available.work, 3);
+  assert.equal(root.snapshot().settledSpent.work, 4);
+  assert.equal(root.snapshot().available.work, 1);
   assert.equal(root.snapshot().reserved.work, 0);
   assert.equal(nested.value.snapshot().closed, true);
+});
+
+test("reentrant polling latches cancellation before either charge", () => {
+  const { invocation } = createInvocation({
+    get aborted() {
+      assert.deepEqual(budget.charge({ work: 1 }), { kind: "cancelled" });
+      return false;
+    },
+  });
+  const budget = createBudget(limits, invocation);
+  assert.deepEqual(budget.charge({ work: 1 }), { kind: "cancelled" });
+  assert.equal(budget.snapshot().settledSpent.work, 0);
+});
+
+test("a throwing observation latches cancellation and preserves prior spending", () => {
+  let faulty = false;
+  const failure = new Error("poll failed");
+  const { invocation } = createInvocation({
+    get aborted() {
+      if (faulty) throw failure;
+      return false;
+    },
+  });
+  const budget = createBudget(limits, invocation);
+  assert.equal(budget.charge({ work: 1 }).kind, "allowed");
+  faulty = true;
+  assert.throws(
+    () => budget.checkpoint(),
+    (error) => error === failure,
+  );
+  faulty = false;
+  assert.deepEqual(budget.charge({ work: 1 }), { kind: "cancelled" });
+  budget.finish();
+  assert.equal(budget.snapshot().settledSpent.work, 1);
+});
+
+test("a poll cannot grant work after synchronously closing the budget", () => {
+  const { invocation } = createInvocation({
+    get aborted() {
+      budget.finish();
+      return false;
+    },
+  });
+  const budget = createBudget(limits, invocation);
+  assert.deepEqual(budget.charge({ work: 1 }), { kind: "closed" });
+  assert.equal(budget.snapshot().settledSpent.work, 0);
+});
+
+test("explicit cancellation during polling survives a false observation", () => {
+  const control = createInvocation({
+    get aborted() {
+      control.cancel();
+      return false;
+    },
+  });
+  const budget = createBudget(limits, control.invocation);
+  assert.deepEqual(budget.checkpoint(), { kind: "cancelled" });
 });

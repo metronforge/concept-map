@@ -1,3 +1,9 @@
+import {
+  allocateAllowed,
+  allocateCells,
+  checkDimension,
+  type StorageLease,
+} from "./budget-storage.js";
 import { requireInvocation, type Invocation } from "./invocation.js";
 import {
   allowed,
@@ -28,21 +34,23 @@ import {
 
 export type { BudgetSnapshot } from "./budget-state.js";
 
-export interface StorageLease {
-  /** Release logical storage after its last use. Cumulative charges stay spent. */
-  readonly release: () => boolean;
-}
+export type { StorageLease } from "./budget-storage.js";
+
+type DirectCharges = Omit<Charges, "allocatedSlots" | "arithmetic">;
 
 export interface Budget {
   readonly invocation: Invocation;
-  readonly charge: (amount: Charges) => Control<void>;
+  readonly charge: (amount: DirectCharges) => Control<void>;
+  /** A successful reservation spends one work unit at this level. */
   readonly reserve: (allocation: Allocation) => Control<Budget>;
+  /** Hold the lease until last use, or admit retained results in a surviving budget. */
   readonly allocate: (slots: number) => Control<StorageLease>;
   readonly checkDimension: (dimension: number) => Control<void>;
   readonly allocateCells: (
     rows: number,
     columns: number,
   ) => Control<StorageLease>;
+  /** Supply bounds covering all operands and intermediates before executing. */
   readonly arithmetic: (
     operandBits: number,
     intermediateBound: bigint,
@@ -67,6 +75,9 @@ function reserve(state: State, raw: Allocation): Control<Budget> {
   const missing = shortage(state, allocation.counters);
   if (missing) return exhausted(missing);
   if (allocation.storage > storageAvailable(state)) return exhausted("storage");
+  // Check the overhead without adding to an untrusted safe-integer quantity.
+  if (allocation.counters.work >= available(state, "work"))
+    return exhausted("work");
   const child = newState(
     Object.freeze({ ...state.limits, ...allocation }),
     state.invocation,
@@ -74,48 +85,11 @@ function reserve(state: State, raw: Allocation): Control<Budget> {
   );
   for (const key of resourceKeys)
     state.reserved[key] += allocation.counters[key];
+  state.spent.work++;
   state.reservedStorage += allocation.storage;
   updatePeak(state);
   state.children.add(child);
   return allowed(handle(child));
-}
-
-function allocateAllowed(state: State, slots: number): Control<StorageLease> {
-  if (slots > available(state, "allocatedSlots"))
-    return exhausted("allocatedSlots");
-  if (slots > storageAvailable(state)) return exhausted("storage");
-  state.spent.allocatedSlots += slots;
-  state.live += slots;
-  updatePeak(state);
-  let released = false;
-  return allowed(
-    Object.freeze({
-      release: () => {
-        if (released || state.closed) return false;
-        released = true;
-        state.live -= slots;
-        return true;
-      },
-    }),
-  );
-}
-
-function allocateCells(
-  state: State,
-  rows: number,
-  columns: number,
-): Control<StorageLease> {
-  const height = quantity(rows);
-  const width = quantity(columns);
-  const status = permission(state);
-  if (status.kind !== "allowed") return status;
-  if (Math.max(height, width) > state.limits.maxDimension)
-    return exhausted("dimension");
-  const slots = BigInt(height) * BigInt(width);
-  if (slots > BigInt(available(state, "allocatedSlots")))
-    return exhausted("allocatedSlots");
-  if (slots > BigInt(storageAvailable(state))) return exhausted("storage");
-  return allocateAllowed(state, Number(slots));
 }
 
 function arithmetic(
@@ -146,8 +120,12 @@ export function requireBudget(budget: Budget): Budget {
 function handle(state: State): Budget {
   const budget = Object.freeze({
     invocation: state.invocation,
-    charge: (amount: Charges) => {
+    charge: (amount: DirectCharges) => {
       const owned = counters(amount);
+      if (owned.allocatedSlots || owned.arithmetic)
+        throw new TypeError(
+          "Use dedicated allocation and arithmetic admission",
+        );
       const status = permission(state);
       return status.kind === "allowed" ? chargeAllowed(state, owned) : status;
     },
@@ -157,14 +135,7 @@ function handle(state: State): Budget {
       const status = permission(state);
       return status.kind === "allowed" ? allocateAllowed(state, size) : status;
     },
-    checkDimension: (dimension: number): Control<void> => {
-      const size = quantity(dimension);
-      const status = permission(state);
-      if (status.kind !== "allowed") return status;
-      return size > state.limits.maxDimension
-        ? exhausted("dimension")
-        : allowed(undefined);
-    },
+    checkDimension: (dimension: number) => checkDimension(state, dimension),
     allocateCells: (rows: number, columns: number) =>
       allocateCells(state, rows, columns),
     arithmetic: (bits: number, bound: bigint, operations: number) =>

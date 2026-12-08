@@ -1,7 +1,8 @@
 import { add, multiply, ratio } from "../relations/rational.js";
 import type { Budget, StorageLease } from "./budget.js";
-import type { Formula } from "./formula.js";
+import type { Formula, Occurrence } from "./formula.js";
 import { array, arrayLength, field, record } from "./input.js";
+import type { Evidence, Retain } from "./proof-receipt.js";
 import { admit, arithmetic } from "./proof-work.js";
 import type { Scope } from "./scope.js";
 import type { AffineRow, ExactRational, ExactVector } from "./values.js";
@@ -13,7 +14,7 @@ export function readScalar(budget: Budget, input: unknown) {
   if (typeof numerator !== "bigint" || typeof denominator !== "bigint")
     throw new TypeError("Expected bigint rational terms");
   arithmetic(budget, [{ numerator, denominator }], 1, 0);
-  return ratio(numerator, denominator);
+  return Object.freeze(ratio(numerator, denominator));
 }
 
 function satisfies(
@@ -37,6 +38,7 @@ function primitive(
   budget: Budget,
   node: Formula,
   point: ExactVector,
+  premise: (item: Occurrence) => void,
 ): boolean | undefined {
   switch (node.kind) {
     case "true":
@@ -44,6 +46,7 @@ function primitive(
     case "false":
       return false;
     case "atom":
+      premise(node.occurrence);
       return satisfies(budget, node.occurrence.row, point);
     default:
       return undefined;
@@ -75,6 +78,7 @@ function formulaHolds(
   budget: Budget,
   root: Formula,
   point: ExactVector,
+  premise: (item: Occurrence) => void,
 ): boolean {
   const stack: Frame[] = [];
   let current: Formula | boolean = root;
@@ -94,7 +98,7 @@ function formulaHolds(
           current = next(stack, current.kind === "and");
         }
       } else {
-        current = next(stack, primitive(budget, current, point)!);
+        current = next(stack, primitive(budget, current, point, premise)!);
       }
     }
     return current;
@@ -120,26 +124,34 @@ export function replayMembership(
   budget: Budget,
   scope: Scope,
   raw: unknown,
+  retain: Retain,
   rationalRelaxation = false,
-): boolean {
+): Evidence | undefined {
   const input = array(raw);
   const dimension = scope.model.space.coordinates.length;
-  if (arrayLength(input) !== dimension) return false;
+  if (arrayLength(input) !== dimension) return undefined;
   admit(() => budget.checkDimension(dimension));
-  const lease = admit(() => budget.allocate(dimension));
-  try {
-    const point: ExactRational[] = [];
-    for (let axis = 0; axis < dimension; axis++)
-      point.push(readScalar(budget, field(input, axis)));
-    return (
-      (rationalRelaxation || onGrid(budget, scope, point)) &&
-      scope.model.ledger.groups.every(({ formula }) =>
-        formulaHolds(budget, formula, point),
-      ) &&
-      formulaHolds(budget, scope.branch, point) &&
-      formulaHolds(budget, scope.selection, point)
-    );
-  } finally {
-    lease.release();
-  }
+  retain(dimension + 1);
+  const point: ExactRational[] = [];
+  const premises: Occurrence[] = [];
+  const premise = (item: Occurrence) => {
+    retain(1);
+    premises.push(item);
+  };
+  for (let axis = 0; axis < dimension; axis++)
+    point.push(readScalar(budget, field(input, axis)));
+  const holds = (formula: Formula) =>
+    formulaHolds(budget, formula, point, premise);
+  if (
+    (!rationalRelaxation && !onGrid(budget, scope, point)) ||
+    !scope.model.ledger.groups.every(({ formula }) => holds(formula)) ||
+    !holds(scope.branch) ||
+    !holds(scope.selection)
+  )
+    return undefined;
+  return Object.freeze({
+    kind: "member",
+    point: Object.freeze(point),
+    premises: Object.freeze(premises),
+  });
 }

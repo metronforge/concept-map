@@ -3,6 +3,7 @@ import type { Budget, StorageLease } from "./budget.js";
 import type { Formula, Occurrence } from "./formula.js";
 import { array, arrayLength, field, record } from "./input.js";
 import { readScalar } from "./proof-membership.js";
+import type { Evidence, Retain, WeightedPremise } from "./proof-receipt.js";
 import { admit, arithmetic } from "./proof-work.js";
 import type { Scope } from "./scope.js";
 
@@ -54,13 +55,31 @@ function addWeighted(
   return add(sum, multiply(row, weight));
 }
 
+function premise(
+  budget: Budget,
+  scope: Scope,
+  raw: unknown,
+  retain: Retain,
+  alternative?: Formula,
+) {
+  const term = record(raw);
+  const occurrence = field(term, "occurrence") as Occurrence;
+  if (!applicable(budget, scope, occurrence, alternative)) return undefined;
+  retain(2);
+  const weight = readScalar(budget, field(term, "weight"));
+  if (occurrence.row.relation === "le" && weight.numerator < 0n)
+    return undefined;
+  return Object.freeze({ occurrence, weight });
+}
+
 /** Refute the scope with a direct exact combination of applicable rows. */
 export function replayLinear(
   budget: Budget,
   scope: Scope,
   raw: unknown,
+  retain: Retain,
   alternative?: Formula,
-) {
+): Evidence | undefined {
   const terms = array(raw);
   const length = arrayLength(terms);
   const dimension = scope.model.space.coordinates.length;
@@ -69,21 +88,27 @@ export function replayLinear(
   try {
     const vector = Array.from({ length: dimension }, () => ratio(0n));
     let bound = ratio(0n);
+    const premises: WeightedPremise[] = [];
     for (let i = 0; i < length; i++) {
       admit(() => budget.charge({ proofSteps: 1 }));
-      const term = record(field(terms, i));
-      const occurrence = field(term, "occurrence") as Occurrence;
-      if (!applicable(budget, scope, occurrence, alternative)) return false;
-      const weight = readScalar(budget, field(term, "weight"));
-      const row = occurrence.row;
-      if (row.relation === "le" && weight.numerator < 0n) return false;
+      const term = premise(budget, scope, field(terms, i), retain, alternative);
+      if (!term) return undefined;
+      premises.push(term);
+      const {
+        occurrence: { row },
+        weight,
+      } = term;
       bound = addWeighted(budget, bound, row.bound, weight);
       for (const [axis, coefficient] of row.coefficients.entries())
         vector[axis] = addWeighted(budget, vector[axis]!, coefficient, weight);
     }
-    return (
-      bound.numerator < 0n && vector.every((value) => value.numerator === 0n)
-    );
+    if (bound.numerator >= 0n || vector.some((value) => value.numerator !== 0n))
+      return undefined;
+    return Object.freeze({
+      kind: "linear",
+      terms: Object.freeze(premises),
+      alternative,
+    });
   } finally {
     lease.release();
   }

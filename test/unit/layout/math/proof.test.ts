@@ -4,7 +4,11 @@ import { createBudget } from "../../../../src/layout/math/budget.js";
 import { createInvocation } from "../../../../src/layout/math/invocation.js";
 import { createModel } from "../../../../src/layout/math/ledger.js";
 import { expectProof } from "../../../../src/layout/math/proof-context.js";
-import { admitClaim, verify } from "../../../../src/layout/math/proof.js";
+import {
+  admitClaim,
+  inspectClaim,
+  verify,
+} from "../../../../src/layout/math/proof.js";
 import {
   createScope,
   originalDomain,
@@ -276,4 +280,154 @@ test("deep formulas are limited by explicit live storage and preserve settled sp
   );
   assert.equal(resources.snapshot().storage.live, 0);
   assert.equal(resources.snapshot().settledSpent.allocatedSlots, 20);
+});
+
+test("receipt owns the exact evaluated point and premises, then expires on release or close", () => {
+  const m = model([row("one", 1n, 1n)], atom("one"));
+  const scope = createScope(m, rational);
+  const expected = expectProof(scope, "nonempty");
+  const submitted = n(2n, 2n);
+  let reads = 0;
+  const input = new Proxy(submitted, {
+    getOwnPropertyDescriptor(target, key) {
+      if (key === "numerator") reads++;
+      return Reflect.getOwnPropertyDescriptor(target, key);
+    },
+  });
+  const resources = budget();
+  const result = verify(
+    expected,
+    { scope, rule: "membership", point: [input] },
+    resources,
+  );
+  if (result.kind !== "checked") throw new Error("Expected membership");
+  submitted.numerator = 0n;
+  const evidence = inspectClaim(result.claim);
+  assert.deepEqual(evidence, {
+    kind: "member",
+    point: [n(1n)],
+    premises: [m.ledger.occurrences[0]],
+  });
+  assert.equal(reads, 1);
+  assert.ok(evidence?.kind === "member" && Object.isFrozen(evidence.point[0]));
+  assert.equal(inspectClaim({ ...result.claim }), undefined);
+  assert.ok(resources.snapshot().storage.live > 0);
+  assert.equal(result.claim.release(), true);
+  assert.equal(result.claim.release(), false);
+  assert.equal(resources.snapshot().storage.live, 0);
+  assert.equal(admitClaim(expected, result.claim, budget()).kind, "rejected");
+  const owned = verify(
+    expected,
+    { scope, rule: "membership", point: [n(1n)] },
+    resources,
+  );
+  if (owned.kind !== "checked") throw new Error("Expected membership");
+  resources.finish();
+  assert.equal(inspectClaim(owned.claim), undefined);
+});
+
+test("grid exclusion stays live on invalid, exhausted, or externally interrupted rational replay", () => {
+  const m = model([row("half", 2n, 1n)], atom("half"));
+  const scope = createScope(m, grid);
+  const expected = expectProof(scope, "grid-only");
+  const proof = {
+    scope,
+    rule: "grid-divisibility",
+    certificate: {
+      occurrence: m.ledger.occurrences[0],
+      weight: n(1n, 2n),
+    },
+    rationalPoint: [n(1n, 2n)],
+  };
+  for (const [resources, submission] of [
+    [budget(1), proof],
+    [budget(), { ...proof, rationalPoint: [n(0n)] }],
+    [
+      budget(),
+      new Proxy(proof, {
+        getOwnPropertyDescriptor(target, key) {
+          if (key === "rationalPoint") throw new Error("interrupted read");
+          return Reflect.getOwnPropertyDescriptor(target, key);
+        },
+      }),
+    ],
+  ] as const) {
+    const result = verify(expected, submission, resources);
+    if (result.kind === "checked" || !result.partial)
+      throw new Error("Expected partial grid exclusion");
+    assert.equal(result.unfinished, expected);
+    assert.equal(result.partial.expected.scope, scope);
+    assert.equal(result.partial.expected.proposition, "empty");
+    assert.equal(inspectClaim(result.partial)?.kind, "grid-exclusion");
+    assert.equal(
+      admitClaim(expected, result.partial, budget()).kind,
+      "rejected",
+    );
+    assert.equal(result.partial.release(), true);
+    assert.equal(resources.snapshot().storage.live, 0);
+  }
+});
+
+test("cancellation at every replay poll preserves a completed grid claim across the transition", () => {
+  const m = model([row("half", 2n, 1n)], atom("half"));
+  const scope = createScope(m, grid);
+  const expected = expectProof(scope, "grid-only");
+  const raw = {
+    scope,
+    rule: "grid-divisibility",
+    certificate: {
+      occurrence: m.ledger.occurrences[0],
+      weight: n(1n, 2n),
+    },
+    rationalPoint: [n(1n, 2n)],
+  };
+  let boundary = 0;
+  let total = 0;
+  const proof = new Proxy(raw, {
+    getOwnPropertyDescriptor(target, key) {
+      if (key === "rationalPoint" && boundary === 0) boundary = total;
+      return Reflect.getOwnPropertyDescriptor(target, key);
+    },
+  });
+  const run = (observe: () => boolean, submission = raw) =>
+    verify(
+      expected,
+      submission,
+      budget(
+        200,
+        createInvocation({
+          get aborted() {
+            return observe();
+          },
+        }).invocation,
+      ),
+    );
+  const complete = run(() => {
+    total++;
+    return false;
+  }, proof);
+  if (complete.kind !== "checked") throw new Error("Expected a combined claim");
+  const evidence = inspectClaim(complete.claim);
+  assert.ok(evidence?.kind === "grid-only");
+  assert.equal(evidence.rational.expected.proposition, "rational-nonempty");
+  complete.claim.release();
+  let seenPartial = false;
+  let seenNone = false;
+  for (let stop = 1; stop <= total; stop++) {
+    let polls = 0;
+    const interrupted = run(() => ++polls === stop);
+    if (interrupted.kind !== "unresolved")
+      throw new Error("Expected cancellation");
+    assert.equal(interrupted.reason, "cancelled");
+    if (stop > boundary) assert.ok(interrupted.partial);
+    if (interrupted.partial) {
+      seenPartial = true;
+      assert.equal(inspectClaim(interrupted.partial)?.kind, "grid-exclusion");
+      interrupted.partial.release();
+    } else {
+      seenNone = true;
+      assert.equal(seenPartial, false);
+    }
+  }
+  assert.ok(seenNone && seenPartial && boundary > 0);
 });

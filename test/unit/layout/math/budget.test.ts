@@ -409,3 +409,26 @@ test("flat arrays must fit JavaScript length even with sufficient logical capaci
   });
   assert.deepEqual(budget.snapshot(), before);
 });
+
+test("paid lease cells clear on explicit release and ancestor settlement", () => {
+  const root = make({ work: 2, allocatedSlots: 4 }, 4);
+  const child = take(
+    root.reserve({ counters: { allocatedSlots: 3 }, storage: 3 }),
+  );
+  const lease = take(child.allocate(1));
+  const payload = Object.freeze({ id: "leased" });
+  const read = lease.hold(payload);
+  assert.equal(read(), payload);
+  assert.throws(() => lease.hold(payload), TypeError);
+  assert.equal(lease.release(), true);
+  assert.equal(read(), undefined);
+  const outstanding = take(child.allocate(1));
+  const readOutstanding = outstanding.hold(payload);
+  assert.equal(readOutstanding(), payload);
+  root.finish();
+  assert.equal(readOutstanding(), undefined);
+  assert.equal(outstanding.release(), false);
+  assert.equal(root.snapshot().storage.live, 0);
+  assert.equal(root.snapshot().settledSpent.allocatedSlots, 2);
+  assert.equal(root.snapshot().settledSpent.work, 1);
+});

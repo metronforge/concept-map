@@ -12,13 +12,10 @@ limits and cancellation also have explicit UNKNOWN reasons. Preserve
 separately checked results at their original scopes.
 
 Budget is shared across child operations, retries and independent checking.
-A child spends only its allocation from remaining work. Checkpoint rollback
-never restores spent work. Exact arithmetic limits include coefficient growth.
-Deterministic work claims assume identical declared inputs, capability and
-execution policy, deterministic limits and no external interruption. Warm
-state cannot change the returned result of such a request. Budget-limited
-witnesses can differ across equivalent formula presentations. No timeout,
-failed check or capability refusal proves anything about emptiness.
+Checked claims and execution diagnostics follow the
+[bounded execution contract](results.md). Budget-limited witnesses can differ
+across equivalent formula presentations. No timeout, failed check or
+capability refusal proves anything about emptiness.
 
 ## Restriction
 
@@ -26,7 +23,7 @@ failed check or capability refusal proves anything about emptiness.
 predicate K in its identified space, return the model of S ∩ ⟦K⟧, recording
 whether K is a mandatory source group, branch predicate or selection
 restriction. A source operation is on the base model and gives a new source
-revision, with declared dependencies replayed for any views. Branch and
+revision. Apply the [revision rules](revisions.md) to dependent views. Branch and
 selection operations leave the base source model and ledger intact.
 
 **Result and obligations.** Preserve exactly the old points satisfying K
@@ -61,8 +58,7 @@ every implied equality is optional.
 AN = 0, and rank N = number of columns = d − rank A. These conditions
 give a bijection onto the solutions of E. Rewrite all residual predicates by
 substitution, preserving their Boolean structure. Show that lifting maps
-the residual parameter set onto exactly S. Pull back the domain as
-p + Nt ∈ H. In particular a rational kernel map need not transport a
+the residual parameter set onto exactly S. Use the exact [domain pullback](domains.md) p + Nt ∈ H. In particular a rational kernel map need not transport a
 rectangular grid in t to the grid in x. An alternative integer-lattice
 representation must prove coverage and soundness for all grid solutions of E
 and still apply the inequalities. Compose affine maps, domain restrictions
@@ -191,25 +187,17 @@ must be established from trusted inputs. The checker needs only the
 declarative inputs, exact arithmetic and explicit proof rules.
 
 **Result and obligations.** Accept only if evidence establishes the stated
-claim, including domain, coverage, objective and scope. Replay row
-combinations against original occurrences with exact coefficients and
-correct inequality signs. For example, when a sum of substituted rows has zero parameter coefficients,
-its corresponding original left side lies in the row span of A because the columns of N
-span the full kernel. The checker must verify the supplied cancellation
-against the actual equality rows. Supply equality multipliers
-to cancel that left side and check the resulting original right side.
-Nonlinear integrality steps require their own rules. A bound can be checked
-by a nonnegative combination of premise inequalities and signed equality
-terms, or a proof of the equivalent bound for the declared objective on
-the whole scope. Solver pivot routines, cache contents, search failure and
-solver-assigned status cannot serve as evidence. A checker may share
-exact arithmetic with the solver.
+claim, including domain, coverage, objective and scope. Use the grounded
+[composition rules](evidence.md) to replay premises and lift proofs back
+to original occurrences. Solver pivot routines, search failure,
+unchecked cache entries and solver-assigned status cannot serve as evidence.
+A checker may share exact arithmetic with the solver.
 
 **Limits and failure.** Reject a detected mismatch, malformed or invalid
 proof in a supported format. An invalid proof need not make the proposition
 false. UNKNOWN distinguishes unsupported proof format or exhaustion before
-a verdict. A checked result from an independent prior verification remains
-available for the identical claim and scope.
+a verdict. Prior verification can be admitted under the
+[reuse conditions](results.md#determinism-and-reuse).
 
 ## Capability composition
 

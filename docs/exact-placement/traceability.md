@@ -74,6 +74,24 @@ Each ID locates a source and target-contract row in the
 | A solver result suffices as an independent certificate.        | X23–24 replay a lifted proof and falsify its changed weight and premise list.    | Scope and arithmetic are independently checked.                                                |
 | A change to engine behavior eliminated the architectural gaps. | Rechecked #314's retry and frame changes against A5 and A8.                      | More candidate scopes and translation behavior supply neither logical coverage nor optimality. |
 
-Coverage is D=21/21, P=6/6, A=13/13, X=30 and U=0 blocking mathematical
+Coverage is D=21/21, P=6/6, A=13/13, X=44 and U=0 blocking mathematical
 questions in the proposed contract. Application decisions reserved for
 later author review are listed in the correspondence appendix.
+
+## Final review obligations
+
+| Review item                           | Contract and interoperation                                                                                                                                              | Worked checks               |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |
+| M1. Caching and deterministic budgets | [Execution profiles](results.md#determinism-and-reuse) and [Shared execution](ports.md#shared-execution-contract)                                                        | X19, X26, X31               |
+| M2. Result composition                | [Claims and scopes](results.md#claims-and-scopes), [Information order](results.md#composition-and-information-order) and [Selection](ports.md#optimization-or-selection) | X22, X32–33, X42            |
+| M3. Certificate composition           | [Rule catalogue](evidence.md#local-rule-catalogue) and [Linear lifting](evidence.md#lifting-linear-certificates)                                                         | X23–24, X34–36, X43         |
+| M4. Original and derived domains      | [Transport and pullback](domains.md#transport-and-pullback) and [Shape of the pullback](domains.md#shape-of-the-equality-grid-pullback)                                  | X12–14, X30, X37–39, X43–44 |
+| M5. Modification and invalidation     | [Source edits](revisions.md#source-edits-and-dependent-scopes) and [Claim transfer](revisions.md#which-claims-transfer)                                                  | X05–06, X28, X40–42, X44    |
+
+The review tested the cross-contract implications in both directions.
+Pointwise universal claims descend along proved inclusion, witnesses
+require membership, and checked covers compose universal branch evidence.
+An exact view needs both directions of correspondence. The bounded result
+guarantee depends on the declared execution profile and evidence inputs.
+The finite worked cases exercise these conditions and establish no claim
+of completeness.

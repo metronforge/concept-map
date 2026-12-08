@@ -57,6 +57,7 @@ rank-exclusion process or capability obligation. Side hints have route
 endpoint meaning. Applicability and reporting of these obligations belong
 to the application boundary.
 
+Apply the [revision and evidence rules](revisions.md) to derived models.
 A changed measured snapshot or source revision starts a new correspondence
 check. A derived artifact records model and geometry revision, source
 dependencies, transforms and applied assumptions. Changed branch, output

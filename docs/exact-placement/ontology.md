@@ -59,7 +59,8 @@ The request set S is F ∩ B ∩ C ∩ H. Here B is an explicit branch predicate
 C an explicit selection restriction, and H either X or the declared grid
 (h Z)^I for positive rational h in the coordinate units. Unrestricted branch
 and selection scopes use true. Keep all scope descriptors even if the sets
-happen to coincide. G_h = F ∩ (h Z)^I is the base exact output set. Off-grid
+happen to coincide. G_h = F ∩ (h Z)^I is the base exact output set.
+Transformed spaces use the [transported or pulled-back domain](domains.md). Off-grid
 rational feasibility, exact-grid existence and acceptance by a tolerant
 drawing checker have distinct propositions. A grid-only exclusion diagnosis
 needs both rational SAT and grid UNSAT in the corresponding scope.
@@ -89,5 +90,5 @@ exact linear theory establishes local claims.
   such as nonempty coordinate fixedness, with a defined truth condition.
 - **Budget** is a compositional work context. It limits search, arithmetic,
   memory and verification and can carry cancellation. It leaves S unchanged.
-- **Outcome** couples a stated claim with checked evidence, or reports why the
-  claim remains undecided, with any separately checked partial facts.
+- **Outcome** collects [independently established claims](results.md) and
+  reports unresolved questions and execution diagnostics.

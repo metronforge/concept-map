@@ -7,3 +7,7 @@ Proposed Phase A contract for [issue #318](https://github.com/metronforge/concep
 - [Concept Map boundary and source correspondence](correspondence.md)
 - [Worked counterexamples](counterexamples.md)
 - [Traceability and review](traceability.md)
+- [Verified claims, determinism and reuse](results.md)
+- [Evidence composition and source-row lifting](evidence.md)
+- [Original and derived domains](domains.md)
+- [Model revisions and evidence validity](revisions.md)

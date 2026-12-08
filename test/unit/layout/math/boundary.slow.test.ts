@@ -13,7 +13,9 @@ const relations = "src/layout/relations/";
 // Exact producer seams and their audited neutral transitive closure.
 const producerEdges = new Map([
   ["affine-account.ts", ["rational-operations.ts"]],
-  ["affine-feasibility.ts", ["exact-simplex.ts", "rational-operations.ts"]],
+  ["affine-feasibility.ts", ["rational-operations.ts"]],
+  ["affine-program.ts", ["exact-simplex.ts", "rational-operations.ts"]],
+  ["affine-support.ts", ["rational-operations.ts"]],
   ["affine-fixedness.ts", ["affine-state.ts"]],
   ["affine-lift.ts", ["rational-operations.ts"]],
   ["affine-reduction.ts", ["affine-state.ts"]],

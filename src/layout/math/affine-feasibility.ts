@@ -1,14 +1,14 @@
-import { solveLp } from "../relations/exact-simplex.js";
-import { zero, type Rational } from "../relations/rational.js";
+import { withAffineProgram } from "./affine-program.js";
+import { liftWeights, ownTerms } from "./affine-support.js";
+import { type Rational } from "../relations/rational.js";
 import type { RationalOperations } from "../relations/rational-operations.js";
 import {
   account,
   allocation,
-  budgetedArithmetic,
   useBudget,
   type Unfinished,
 } from "./affine-account.js";
-import { applyLift, exactDot } from "./affine-lift.js";
+import { applyLift } from "./affine-lift.js";
 import {
   ownedVector,
   requireAffineView,
@@ -71,28 +71,7 @@ function certify(
   op: RationalOperations,
   weights: Rational[],
 ): AffineFeasibility {
-  const { state } = requireAffineView(view);
-  const residual = state.point.map((_, axis) =>
-    view.inequalities.reduce(
-      (sum, occurrence, i) =>
-        op.add(
-          sum,
-          op.multiply(weights[i]!, occurrence.row.coefficients[axis]!),
-        ),
-      zero,
-    ),
-  );
-  const pairs = view.inequalities.map((occurrence, i) => ({
-    occurrence,
-    weight: weights[i]!,
-  }));
-  state.rows.forEach((row, j) =>
-    pairs.push({
-      occurrence: view.equalities[row.id]!,
-      weight: op.negate(exactDot(op, residual, state.duals[j]!)),
-    }),
-  );
-  return issueExclusion(budget, view, pairs);
+  return issueExclusion(budget, view, liftWeights(view, op, weights));
 }
 
 function issueExclusion(
@@ -104,11 +83,7 @@ function issueExclusion(
   return {
     kind: "linear-candidate",
     view,
-    terms: Object.freeze(
-      pairs.map(({ occurrence, weight }) =>
-        Object.freeze({ occurrence, weight: Object.freeze({ ...weight }) }),
-      ),
-    ),
+    terms: ownTerms(pairs),
     release: () => {
       retained.release();
     },
@@ -120,33 +95,8 @@ function impossible(): never {
 }
 
 function runSimplex(budget: Budget, view: AffineView): AffineFeasibility {
-  const op = budgetedArithmetic(budget);
-  const height = view.inequalities.length;
-  const width = 2 * (view.kernel.length + height);
-  useBudget(budget.checkDimension(height));
-  useBudget(budget.checkDimension(width));
-  const cells = BigInt(height + 1) * BigInt(width + 1);
-  const lease = allocation(
-    budget,
-    4n * cells + 4n * BigInt(view.point.length + 1),
-  );
-  try {
-    const rows = view.inequalities.map(({ row }) => ({
-      cells: view.kernel.map((column) =>
-        op.negate(exactDot(op, row.coefficients, column)),
-      ),
-      bound: op.add(
-        exactDot(op, row.coefficients, view.point),
-        op.negate(row.bound),
-      ),
-    }));
-    const result = solveLp(rows, view.kernel.length, [], {
-      op,
-      checkpoint: (stage) => {
-        useBudget(budget.charge({ work: 1 }));
-        if (stage === "rebuild") allocation(budget, cells).release();
-      },
-    });
+  return withAffineProgram(budget, view, (op, solve) => {
+    const result = solve();
     if (result.status === "infeasible")
       return certify(budget, view, op, result.weights);
     if (result.status === "unbounded") return impossible();
@@ -155,9 +105,7 @@ function runSimplex(budget: Budget, view: AffineView): AffineFeasibility {
       view,
       applyLift(op, view.point, view.kernel, result.point),
     );
-  } finally {
-    lease.release();
-  }
+  });
 }
 
 /** Only the complete conjunctive rational relaxation is solved by simplex. */

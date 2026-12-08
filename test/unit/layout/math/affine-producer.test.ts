@@ -239,3 +239,95 @@ test("exhausted classification retains a previously produced witness and does no
   view.release();
   assert.equal(fixture.budget.snapshot().settledSpent.work, 100000);
 });
+
+function provesBound(
+  terms: readonly WeightedOccurrence[],
+  coefficients: bigint[],
+  bound: bigint,
+) {
+  const denom = terms.reduce(
+    (product, { weight }) => product * weight.denominator,
+    1n,
+  );
+  const weight = (term: WeightedOccurrence) =>
+    term.weight.numerator * (denom / term.weight.denominator);
+  const sum = (value: (term: WeightedOccurrence) => bigint) =>
+    terms.reduce((total, entry) => total + weight(entry) * value(entry), 0n);
+  for (const entry of terms)
+    if (entry.occurrence.row.relation === "le") assert.ok(weight(entry) >= 0n);
+  for (const [axis, coefficient] of coefficients.entries())
+    assert.equal(
+      sum((entry) => entry.occurrence.row.coefficients[axis]!.numerator),
+      coefficient * denom,
+    );
+  assert.equal(
+    sum((entry) => entry.occurrence.row.bound.numerator),
+    bound * denom,
+  );
+}
+
+test("inequality-implied fixedness lifts two independent original bounds", () => {
+  // The affine kernel alone allows x to move. y≤−1 and −y≤1 force y=−1.
+  // x−2y=3 then gives x=1. The proof for x must include the affine equality.
+  const fixture = setup(2, [
+    row("link", [1n, -2n], 3n),
+    row("right", [0n, 1n], -1n, "le"),
+    row("left", [0n, -1n], 1n, "le"),
+    row("redundant", [0n, 2n], -2n, "le"),
+  ]);
+  const view = viewOf(fixture);
+  assert.ok(view.kernel.some((column) => column[0]!.numerator !== 0n));
+  const point = affineFeasibility(view);
+  assert.equal(point.kind, "point-candidate");
+  const classification = affineFixedness(point, 0);
+  assert.equal(classification.result.kind, "bounded-fixed-candidate");
+  assert.deepEqual(classification.result.value, q(1n));
+  provesBound(classification.result.lower, [-1n, 0n], -1n);
+  provesBound(classification.result.upper, [1n, 0n], 1n);
+  classification.result.release();
+  point.release();
+  view.release();
+  assert.equal(fixture.budget.snapshot().storage.live, 0);
+});
+
+test("distinct finite extrema do not imply fixedness at a simplex incumbent", () => {
+  const fixture = setup(1, [
+    row("upper", [1n], 2n, "le"),
+    row("lower", [-1n], -1n, "le"),
+  ]);
+  const view = viewOf(fixture);
+  const point = affineFeasibility(view);
+  assert.equal(point.kind, "point-candidate");
+  const classification = affineFixedness(point, 0);
+  assert.equal(classification.result.kind, "unsupported");
+  assert.equal(classification.witness, point);
+  point.release();
+  view.release();
+});
+
+test("arithmetic exhaustion inside a bound solve keeps the incumbent and frees scratch", () => {
+  const fixture = setup(1, [
+    row("upper", [1n], 1n, "le"),
+    row("lower", [-1n], -1n, "le"),
+  ]);
+  const view = viewOf(fixture);
+  const point = affineFeasibility(view);
+  assert.equal(point.kind, "point-candidate");
+  const limit = fixture.budget.snapshot().available.arithmetic;
+  assert.equal(fixture.budget.arithmetic(0, 0n, limit - 1).kind, "allowed");
+  const before = fixture.budget.snapshot();
+  const exhausted = affineFixedness(point, 0);
+  const after = fixture.budget.snapshot();
+  assert.deepEqual(exhausted.result, {
+    kind: "exhausted",
+    resource: "arithmetic",
+  });
+  assert.equal(exhausted.witness, point);
+  assert.equal(after.storage.live, before.storage.live);
+  assert.equal(
+    after.settledSpent.arithmetic,
+    before.settledSpent.arithmetic + 1,
+  );
+  point.release();
+  view.release();
+});

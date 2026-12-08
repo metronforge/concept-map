@@ -2,6 +2,7 @@ import type { Rational } from "./rational.js";
 import type { RationalOperations } from "./rational-operations.js";
 
 export interface SimplexExecution {
+  readonly dualWeights?: boolean;
   readonly op: RationalOperations;
   readonly checkpoint: (stage: "scan" | "rebuild") => void;
 }

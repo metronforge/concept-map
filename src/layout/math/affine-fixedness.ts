@@ -1,3 +1,4 @@
+import { classifyByBounds } from "./affine-bounds.js";
 import { fixedByEqualities } from "../relations/affine-state.js";
 import type { Rational } from "../relations/rational.js";
 import {
@@ -16,6 +17,7 @@ import {
 } from "./affine-reduction.js";
 
 type Fixedness =
+  | NonNullable<ReturnType<typeof classifyByBounds>>
   | {
       readonly kind: "fixed-candidate";
       readonly value: Readonly<Rational>;
@@ -24,7 +26,7 @@ type Fixedness =
     }
   | {
       readonly kind: "unsupported";
-      readonly reason: "requires-inequality-classification";
+      readonly reason: "variation-not-certified";
     }
   | Unfinished;
 
@@ -42,10 +44,12 @@ export function affineFixedness(witness: AffineWitness, axis: number) {
     const fixed = fixedByEqualities(state, axis);
     if (!fixed) {
       retained.release();
-      return {
-        kind: "unsupported",
-        reason: "requires-inequality-classification",
-      };
+      return (
+        classifyByBounds(witness, axis) ?? {
+          kind: "unsupported",
+          reason: "variation-not-certified",
+        }
+      );
     }
     return {
       kind: "fixed-candidate",

@@ -24,7 +24,12 @@ export interface LpRow {
 }
 
 export type LpResult =
-  | { status: "optimal"; point: Rational[]; value: Rational }
+  | {
+      status: "optimal";
+      point: Rational[];
+      value: Rational;
+      weights?: Rational[];
+    }
   | { status: "infeasible"; weights: Rational[] }
   | { status: "unbounded" };
 
@@ -143,7 +148,16 @@ function optimise(
     (sum, v, j) => add(sum, multiply(cost(j), v)),
     zero,
   );
-  return { status: "optimal", point, value };
+  if (!t.execution.dualWeights) return { status: "optimal", point, value };
+  t.execution.checkpoint("rebuild");
+  // For original row i, the signed surplus column is -sᵢeᵢ.
+  // Its reduced cost is the multiplier of the original >= row.
+  return {
+    status: "optimal",
+    point,
+    value,
+    weights: t.reduced.slice(2 * size, artificial),
+  };
 }
 
 /** Minimise objective·y (zero when absent) subject to every row. */

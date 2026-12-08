@@ -39,7 +39,10 @@ export interface Budget {
   readonly reserve: (allocation: Allocation) => Control<Budget>;
   readonly allocate: (slots: number) => Control<StorageLease>;
   readonly checkDimension: (dimension: number) => Control<void>;
-  readonly allocateCells: (rows: number, columns: number) => Control<StorageLease>;
+  readonly allocateCells: (
+    rows: number,
+    columns: number,
+  ) => Control<StorageLease>;
   readonly arithmetic: (
     operandBits: number,
     intermediateBound: bigint,
@@ -69,7 +72,8 @@ function reserve(state: State, raw: Allocation): Control<Budget> {
     state.invocation,
     state,
   );
-  for (const key of resourceKeys) state.reserved[key] += allocation.counters[key];
+  for (const key of resourceKeys)
+    state.reserved[key] += allocation.counters[key];
   state.reservedStorage += allocation.storage;
   updatePeak(state);
   state.children.add(child);

@@ -7,7 +7,12 @@ import {
   requireInvocation,
 } from "../../../../src/layout/math/invocation.js";
 
-const limits = { counters: { work: 5 }, storage: 0, maxDimension: 1, maxBits: 1 };
+const limits = {
+  counters: { work: 5 },
+  storage: 0,
+  maxDimension: 1,
+  maxBits: 1,
+};
 
 test("cancellation before work denies new consumption", () => {
   const control = createInvocation();
@@ -15,7 +20,9 @@ test("cancellation before work denies new consumption", () => {
   const budget = createBudget(limits, control.invocation);
   assert.deepEqual(budget.checkpoint(), { kind: "cancelled" });
   assert.deepEqual(budget.charge({ work: 1 }), { kind: "cancelled" });
-  assert.deepEqual(budget.reserve({ counters: { work: 1 }, storage: 0 }), { kind: "cancelled" });
+  assert.deepEqual(budget.reserve({ counters: { work: 1 }, storage: 0 }), {
+    kind: "cancelled",
+  });
   assert.equal(budget.snapshot().spent.work, 0);
 });
 
@@ -55,21 +62,26 @@ test("a previous or forged invocation is not the current lifetime", () => {
   assert.equal(isCurrentInvocation(next.invocation, next.invocation), false);
 });
 
-
 test("an invocation has exactly one root allocation, even after finish", () => {
   const { invocation } = createInvocation();
   const root = createBudget(limits, invocation);
   assert.throws(() => createBudget(limits, invocation), /root budget/);
   root.finish();
   assert.throws(() => createBudget(limits, invocation), /root budget/);
-  assert.equal(createBudget(limits, createInvocation().invocation).checkpoint().kind, "allowed");
+  assert.equal(
+    createBudget(limits, createInvocation().invocation).checkpoint().kind,
+    "allowed",
+  );
 });
 
 test("a malformed cancellation observation does not authorize work", () => {
   const signal = { aborted: "false" } as unknown as { aborted: boolean };
   const { invocation } = createInvocation(signal);
   const budget = createBudget(limits, invocation);
-  assert.throws(() => budget.charge({ work: 1 }), /Invalid cancellation signal/);
+  assert.throws(
+    () => budget.charge({ work: 1 }),
+    /Invalid cancellation signal/,
+  );
   assert.equal(budget.snapshot().spent.work, 0);
   budget.finish();
 });

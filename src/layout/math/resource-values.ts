@@ -31,7 +31,9 @@ export function exhausted<T>(resource: Resource): Control<T> {
 
 export function quantity(value: unknown): number {
   if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0)
-    throw new RangeError("Expected a nonnegative safe integer resource quantity");
+    throw new RangeError(
+      "Expected a nonnegative safe integer resource quantity",
+    );
   return value === 0 ? 0 : value;
 }
 

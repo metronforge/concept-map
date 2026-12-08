@@ -57,7 +57,10 @@ test("limits are owned, finite, integral, and missing dimensions are zero", () =
   for (const work of [-1, 0.5, NaN, Infinity, 2 ** 53]) {
     assert.throws(() => make({ work }), RangeError);
     assert.throws(() => budget.charge({ work }), RangeError);
-    assert.throws(() => budget.reserve({ counters: { work }, storage: 0 }), RangeError);
+    assert.throws(
+      () => budget.reserve({ counters: { work }, storage: 0 }),
+      RangeError,
+    );
   }
   assert.throws(() => make({}, -1), RangeError);
   assert.throws(() => make({}, 0, Infinity), RangeError);
@@ -68,12 +71,18 @@ test("limits are owned, finite, integral, and missing dimensions are zero", () =
 test("zero and maximal safe integer budgets cannot wrap or create credit", () => {
   const zero = make();
   take(zero.charge({ work: 0 }));
-  assert.deepEqual(zero.charge({ work: 1 }), { kind: "exhausted", resource: "work" });
+  assert.deepEqual(zero.charge({ work: 1 }), {
+    kind: "exhausted",
+    resource: "work",
+  });
   const max = Number.MAX_SAFE_INTEGER;
   const budget = make({ work: max });
   take(budget.charge({ work: max - 1 }));
   take(budget.charge({ work: 1 }));
-  assert.deepEqual(budget.charge({ work: 1 }), { kind: "exhausted", resource: "work" });
+  assert.deepEqual(budget.charge({ work: 1 }), {
+    kind: "exhausted",
+    resource: "work",
+  });
   assert.equal(budget.snapshot().spent.work, max);
   conserved(budget);
 });
@@ -81,12 +90,24 @@ test("zero and maximal safe integer budgets cannot wrap or create credit", () =>
 test("a failed multi-resource operation changes neither counter nor storage", () => {
   const budget = make({ work: 5, proofSteps: 1, allocatedSlots: 3 }, 1);
   const before = budget.snapshot();
-  assert.deepEqual(budget.charge({ work: 4, proofSteps: 2 }), { kind: "exhausted", resource: "proofSteps" });
+  assert.deepEqual(budget.charge({ work: 4, proofSteps: 2 }), {
+    kind: "exhausted",
+    resource: "proofSteps",
+  });
   assert.deepEqual(budget.snapshot(), before);
-  assert.deepEqual(budget.reserve({ counters: { work: 4, proofSteps: 2 }, storage: 0 }), { kind: "exhausted", resource: "proofSteps" });
+  assert.deepEqual(
+    budget.reserve({ counters: { work: 4, proofSteps: 2 }, storage: 0 }),
+    { kind: "exhausted", resource: "proofSteps" },
+  );
   assert.deepEqual(budget.snapshot(), before);
-  assert.deepEqual(budget.reserve({ counters: { work: 4 }, storage: 2 }), { kind: "exhausted", resource: "storage" });
-  assert.deepEqual(budget.allocate(2), { kind: "exhausted", resource: "storage" });
+  assert.deepEqual(budget.reserve({ counters: { work: 4 }, storage: 2 }), {
+    kind: "exhausted",
+    resource: "storage",
+  });
+  assert.deepEqual(budget.allocate(2), {
+    kind: "exhausted",
+    resource: "storage",
+  });
   assert.deepEqual(budget.snapshot(), before);
   conserved(budget);
 });
@@ -95,7 +116,10 @@ test("rolling back a child that spent three of five units leaves only two", () =
   const root = make({ work: 5 });
   const child = take(root.reserve({ counters: { work: 4 }, storage: 0 }));
   assert.equal(root.snapshot().available.work, 1);
-  assert.deepEqual(root.reserve({ counters: { work: 2 }, storage: 0 }), { kind: "exhausted", resource: "work" });
+  assert.deepEqual(root.reserve({ counters: { work: 2 }, storage: 0 }), {
+    kind: "exhausted",
+    resource: "work",
+  });
   take(child.charge({ work: 3 }));
   child.finish();
   child.finish();
@@ -110,8 +134,12 @@ test("rolling back a child that spent three of five units leaves only two", () =
 
 test("closing an exceptional subtree settles every descendant exactly once", () => {
   const root = make({ work: 9, allocatedSlots: 8 }, 6);
-  const child = take(root.reserve({ counters: { work: 7, allocatedSlots: 5 }, storage: 4 }));
-  const grandchild = take(child.reserve({ counters: { work: 4, allocatedSlots: 3 }, storage: 3 }));
+  const child = take(
+    root.reserve({ counters: { work: 7, allocatedSlots: 5 }, storage: 4 }),
+  );
+  const grandchild = take(
+    child.reserve({ counters: { work: 4, allocatedSlots: 3 }, storage: 3 }),
+  );
   const lease = take(grandchild.allocate(2));
   assert.throws(() => {
     try {
@@ -136,11 +164,17 @@ test("closing an exceptional subtree settles every descendant exactly once", () 
 test("live storage release does not refund cumulative allocations", () => {
   const budget = make({ allocatedSlots: 6 }, 3);
   const lease = take(budget.allocate(3));
-  assert.deepEqual(budget.allocate(1), { kind: "exhausted", resource: "storage" });
+  assert.deepEqual(budget.allocate(1), {
+    kind: "exhausted",
+    resource: "storage",
+  });
   assert.equal(lease.release(), true);
   assert.equal(lease.release(), false);
   take(budget.allocate(3));
-  assert.deepEqual(budget.allocate(1), { kind: "exhausted", resource: "allocatedSlots" });
+  assert.deepEqual(budget.allocate(1), {
+    kind: "exhausted",
+    resource: "allocatedSlots",
+  });
   budget.finish();
   assert.equal(budget.snapshot().storage.live, 0);
   assert.equal(budget.snapshot().storage.peakCommitted, 3);
@@ -152,12 +186,21 @@ test("check dimensions and the exact size product before allowing storage", () =
   const max = Number.MAX_SAFE_INTEGER;
   const budget = make({ allocatedSlots: max }, max, max);
   const before = budget.snapshot();
-  assert.deepEqual(budget.allocateCells(max, 2), { kind: "exhausted", resource: "allocatedSlots" });
+  assert.deepEqual(budget.allocateCells(max, 2), {
+    kind: "exhausted",
+    resource: "allocatedSlots",
+  });
   assert.deepEqual(budget.snapshot(), before);
   const smaller = make({ allocatedSlots: 100 }, 100, 4);
   assert.equal(smaller.checkDimension(4).kind, "allowed");
-  assert.deepEqual(smaller.checkDimension(5), { kind: "exhausted", resource: "dimension" });
-  assert.deepEqual(smaller.allocateCells(5, 0), { kind: "exhausted", resource: "dimension" });
+  assert.deepEqual(smaller.checkDimension(5), {
+    kind: "exhausted",
+    resource: "dimension",
+  });
+  assert.deepEqual(smaller.allocateCells(5, 0), {
+    kind: "exhausted",
+    resource: "dimension",
+  });
   const lease = take(smaller.allocateCells(4, 3));
   assert.equal(smaller.snapshot().spent.allocatedSlots, 12);
   lease.release();
@@ -168,12 +211,24 @@ test("arithmetic consumes only an admitted operation and bounds are conservative
   const budget = make({ arithmetic: 2 }, 0, 8);
   assert.equal(sumBitBound(6, 7), 8n);
   assert.equal(productBitBound(4, 4), 8n);
-  assert.equal(productBitBound(Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER), 18014398509481982n);
-  assert.deepEqual(budget.arithmetic(9, 1n, 1), { kind: "exhausted", resource: "bits" });
-  assert.deepEqual(budget.arithmetic(4, productBitBound(4, 5), 1), { kind: "exhausted", resource: "bits" });
+  assert.equal(
+    productBitBound(Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER),
+    18014398509481982n,
+  );
+  assert.deepEqual(budget.arithmetic(9, 1n, 1), {
+    kind: "exhausted",
+    resource: "bits",
+  });
+  assert.deepEqual(budget.arithmetic(4, productBitBound(4, 5), 1), {
+    kind: "exhausted",
+    resource: "bits",
+  });
   assert.equal(budget.snapshot().spent.arithmetic, 0);
   take(budget.arithmetic(4, productBitBound(4, 4), 2));
-  assert.deepEqual(budget.arithmetic(1, 2n, 1), { kind: "exhausted", resource: "arithmetic" });
+  assert.deepEqual(budget.arithmetic(1, 2n, 1), {
+    kind: "exhausted",
+    resource: "arithmetic",
+  });
   conserved(budget);
 });
 
@@ -187,8 +242,16 @@ function sequence(seed: number) {
   };
   const root = make({ work: 12, proofSteps: 7 });
   const tokens = [
-    ...Array.from({ length: 12 }, () => ({ owner: "r", spent: false, key: "work" as const })),
-    ...Array.from({ length: 7 }, () => ({ owner: "r", spent: false, key: "proofSteps" as const })),
+    ...Array.from({ length: 12 }, () => ({
+      owner: "r",
+      spent: false,
+      key: "work" as const,
+    })),
+    ...Array.from({ length: 7 }, () => ({
+      owner: "r",
+      spent: false,
+      key: "proofSteps" as const,
+    })),
   ];
   const active = new Map([["r", root]]);
   let id = 0;
@@ -198,15 +261,19 @@ function sequence(seed: number) {
     const owner = owners[next(owners.length)];
     const budget = active.get(owner)!;
     const amount = { work: next(5), proofSteps: next(3) };
-    const free = (key: Counter) => tokens.filter((t) => t.owner === owner && !t.spent && t.key === key);
-    const grant = free("work").length >= amount.work && free("proofSteps").length >= amount.proofSteps;
+    const free = (key: Counter) =>
+      tokens.filter((t) => t.owner === owner && !t.spent && t.key === key);
+    const grant =
+      free("work").length >= amount.work &&
+      free("proofSteps").length >= amount.proofSteps;
     const action = next(3);
     if (action === 0) {
       const result = budget.charge(amount);
       assert.equal(result.kind === "allowed", grant);
       if (grant) {
         for (const key of ["work", "proofSteps"] as const)
-          for (const token of free(key).slice(0, amount[key])) token.spent = true;
+          for (const token of free(key).slice(0, amount[key]))
+            token.spent = true;
       }
       trace.push(result.kind);
     } else if (action === 1) {
@@ -216,14 +283,16 @@ function sequence(seed: number) {
         const child = `${owner}/${id++}`;
         active.set(child, result.value);
         for (const key of ["work", "proofSteps"] as const)
-          for (const token of free(key).slice(0, amount[key])) token.owner = child;
+          for (const token of free(key).slice(0, amount[key]))
+            token.owner = child;
       }
       trace.push(result.kind);
     } else if (owner !== "r") {
       const parent = owner.slice(0, owner.lastIndexOf("/"));
       budget.finish();
       for (const token of tokens)
-        if (token.owner === owner || token.owner.startsWith(owner + "/")) token.owner = parent;
+        if (token.owner === owner || token.owner.startsWith(owner + "/"))
+          token.owner = parent;
       for (const name of active.keys())
         if (name === owner || name.startsWith(owner + "/")) active.delete(name);
     }
@@ -232,7 +301,9 @@ function sequence(seed: number) {
       conserved(current);
       for (const key of ["work", "proofSteps"] as const) {
         const own = tokens.filter((t) => t.owner === name && t.key === key);
-        const descendants = tokens.filter((t) => t.owner.startsWith(name + "/") && t.key === key);
+        const descendants = tokens.filter(
+          (t) => t.owner.startsWith(name + "/") && t.key === key,
+        );
         assert.equal(view.spent[key], own.filter((t) => t.spent).length);
         assert.equal(view.available[key], own.filter((t) => !t.spent).length);
         assert.equal(view.reserved[key], descendants.length);
@@ -240,8 +311,14 @@ function sequence(seed: number) {
     }
   }
   root.finish();
-  assert.equal(root.snapshot().spent.work, tokens.filter((t) => t.key === "work" && t.spent).length);
-  assert.equal(root.snapshot().spent.proofSteps, tokens.filter((t) => t.key === "proofSteps" && t.spent).length);
+  assert.equal(
+    root.snapshot().spent.work,
+    tokens.filter((t) => t.key === "work" && t.spent).length,
+  );
+  assert.equal(
+    root.snapshot().spent.proofSteps,
+    tokens.filter((t) => t.key === "proofSteps" && t.spent).length,
+  );
   conserved(root);
   return { trace, snapshot: root.snapshot() };
 }

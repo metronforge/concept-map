@@ -7,6 +7,27 @@ their rejected alternatives are in [adr/](adr/); this file states the result.
 The aim: every rule here is either checked by a tool in CI or written down
 as a decision. A rule that is neither is not a rule.
 
+## Accepted exact placement target
+
+[ADR 0033](adr/0033-authoritative-exact-placement.md) records the adopted
+target. The [implementation inventory](placement-architecture/migration.md)
+distinguishes current code from target integration. One immutable logical
+ledger defines each model revision. Independent verification binds trusted
+expectations and replayable evidence. Layout owns source meaning, approved
+measurement, policy and drawing publication. Exact placement owns neutral
+mathematical semantics. Presentation owns frames and selected display variants.
+
+The [browser component view](placement-architecture/browser-views.md)
+clarifies the dependency rule below. DOM refinement may import named pure
+drawing/check stages and invoke a width callback. The element dynamically
+loads the layout facade and selected engine for built-in source resolution.
+Neither resolved mounting nor ordinary playback eagerly loads solver or
+engine execution. Browser metrics are observations before adoption. Changed
+model inputs require a new measured revision, and local drawing changes
+need the applicable geometry checks without moving hand placement.
+The five [transformation classes](placement-architecture/responsive-geometry.md#transformation-classification)
+define those boundaries.
+
 ## 1. Language
 
 The glossary of `research/map-player/SPEC.md` §0 is binding: **resolved

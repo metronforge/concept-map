@@ -3,6 +3,9 @@
 Status: accepted with the author's amendments of 7 Dec 2026 (approved by
 merging the pull request that set this status); not implemented yet.
 
+The integration contract is superseded by [ADR 0033](0033-authoritative-exact-placement.md).
+This record retains its historical decision and rationale.
+
 ## Context
 
 The relation solver has grown separate procedures for feasibility,

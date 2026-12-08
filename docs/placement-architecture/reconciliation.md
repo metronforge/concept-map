@@ -6,11 +6,10 @@ The [accepted architecture](../ARCHITECTURE.md) and accepted ADRs describe
 current rules, with later ADRs qualifying earlier decisions where needed.
 The accepted [mathematical specification](../exact-placement/README.md)
 defines exact placement contracts, and D1/D2 state accepted application
-authority. This directory proposes the software architecture that would
-implement those contracts. Its diagrams mark current source dependencies
-separately from target responsibilities. The [proposed ADR amendment](adr-0032-proposal.md)
-is the adoption text for the model/authority change. Until adoption it
-does not amend accepted records or supersede current behavior.
+authority. [ADR 0033](../adr/0033-authoritative-exact-placement.md) adopts the target.
+This directory records the approved architecture and the implementation
+inventory. The table below preserves the adoption reasoning. The archived
+proposal and source inventory retain their reviewed baseline meanings.
 
 ## Reconciliation and adoption edits
 

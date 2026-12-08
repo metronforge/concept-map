@@ -1,10 +1,10 @@
-# Exact placement architecture proposal
+# Exact placement architecture
 
 Phase B of [#318](https://github.com/metronforge/concept-map/issues/318)
 and [#154](https://github.com/metronforge/concept-map/issues/154).
 The [accepted mathematical specification](../exact-placement/README.md) at
-`f8cf22c2ec4e21f229b5c75f52b200ce7bacf0f6` is the source of truth. Software
-shapes below are internal illustrations for author review.
+`f8cf22c2ec4e21f229b5c75f52b200ce7bacf0f6` is the source of truth. The target was adopted in [ADR 0033](../adr/0033-authoritative-exact-placement.md).
+Illustrative software shapes remain internal. The caller inventory marks current implementation.
 
 - [Boundaries and vocabulary](boundaries.md)
 - [Software ports](ports.md)

@@ -62,3 +62,10 @@ extents of other objects (#270).
   defect that placement could not see.
 - Tests check occupied extents with an independent geometric oracle on
   generated drawings, not only on book maps.
+
+## Exact placement integration
+
+[ADR 0033](0033-authoritative-exact-placement.md) applies this shared
+extent rule to frozen model inputs and responsive drawing checks. A change
+to adopted placement extents requires a new measured revision, while
+hand-authored coordinates remain fixed.

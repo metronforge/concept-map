@@ -1,20 +1,16 @@
 import { zero, type Rational } from "../relations/rational.js";
 import type { RationalOperations } from "../relations/rational-operations.js";
 import { exactDot } from "./affine-lift.js";
-import {
-  requireAffineView,
-  type AffineView,
-  type WeightedOccurrence,
-} from "./affine-reduction.js";
+import type { BorrowedAffineView } from "./affine-view.js";
+import type { WeightedOccurrence } from "./affine-reduction.js";
 
 /** Add affine-equality support to lift the target row out of nullspace coordinates. */
 export function liftWeights(
-  view: AffineView,
+  { view, state }: BorrowedAffineView,
   op: RationalOperations,
   weights: readonly Rational[],
   target: (axis: number) => Rational = () => zero,
 ): WeightedOccurrence[] {
-  const { state } = requireAffineView(view);
   const residual = state.point.map((_, axis) =>
     view.inequalities.reduce(
       (sum, occurrence, i) =>

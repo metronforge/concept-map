@@ -6,16 +6,18 @@ import {
   account,
   retain,
   useBudget,
+  type ExecutionBudget,
   type Unfinished,
 } from "./affine-account.js";
 import { applyLift } from "./affine-lift.js";
 import {
   ownedVector,
-  requireAffineView,
+  withAffineBorrow,
+  type BorrowedAffineView,
   type AffineView,
-  type WeightedOccurrence,
-} from "./affine-reduction.js";
-import type { Budget } from "./budget.js";
+} from "./affine-view.js";
+import type { WeightedOccurrence } from "./affine-reduction.js";
+import { affineLifetime } from "./affine-lifetime.js";
 
 export interface AffineWitness {
   readonly kind: "point-candidate";
@@ -36,20 +38,29 @@ export type AffineFeasibility =
       readonly release: () => void;
     };
 
-const witnesses = new WeakSet<AffineWitness>();
+const witnesses = new WeakMap<
+  AffineWitness,
+  ReturnType<typeof affineLifetime>
+>();
 
-export function requireAffineWitness(witness: AffineWitness): AffineView {
-  if (!witnesses.has(witness))
-    throw new TypeError("Expected a live affine witness");
-  return witness.view;
+export function withWitnessBorrow<T>(
+  witness: AffineWitness,
+  run: (input: BorrowedAffineView) => T,
+): T {
+  const lifetime = witnesses.get(witness);
+  if (!lifetime) throw new TypeError("Expected a live affine witness");
+  return lifetime.borrow(() =>
+    withAffineBorrow(witness.view, run, lifetime.active),
+  );
 }
 
 function issueWitness(
-  budget: Budget,
+  budget: ExecutionBudget,
   view: AffineView,
   point: readonly Rational[],
 ): AffineWitness {
   return retain(budget, 2n * BigInt(point.length) + 1n, (release) => {
+    const lifetime = affineLifetime(release);
     const witness: AffineWitness = Object.freeze({
       kind: "point-candidate",
       view,
@@ -58,25 +69,28 @@ function issueWitness(
         view.scope.domain.kind === "grid" ? "rational-relaxation" : "requested",
       release: () => {
         witnesses.delete(witness);
-        release();
+        lifetime.close();
       },
     });
-    witnesses.add(witness);
+    witnesses.set(witness, lifetime);
     return witness;
   });
 }
 
 function certify(
-  budget: Budget,
-  view: AffineView,
+  input: BorrowedAffineView,
   op: RationalOperations,
   weights: Rational[],
 ): AffineFeasibility {
-  return issueExclusion(budget, view, liftWeights(view, op, weights));
+  return issueExclusion(
+    input.budget,
+    input.view,
+    liftWeights(input, op, weights),
+  );
 }
 
 function issueExclusion(
-  budget: Budget,
+  budget: ExecutionBudget,
   view: AffineView,
   pairs: readonly WeightedOccurrence[],
 ): AffineFeasibility {
@@ -92,11 +106,12 @@ function impossible(): never {
   throw new Error("Zero-objective feasibility cannot be unbounded");
 }
 
-function runSimplex(budget: Budget, view: AffineView): AffineFeasibility {
-  return withAffineProgram(view, (op, solve) => {
+function runSimplex(input: BorrowedAffineView): AffineFeasibility {
+  const { budget, view } = input;
+  return withAffineProgram(input, (op, solve) => {
     const result = solve();
     if (result.status === "infeasible")
-      return certify(budget, view, op, result.weights);
+      return certify(input, op, result.weights);
     if (result.status === "unbounded") return impossible();
     return issueWitness(
       budget,
@@ -108,11 +123,12 @@ function runSimplex(budget: Budget, view: AffineView): AffineFeasibility {
 
 /** Only the complete conjunctive rational relaxation is solved by simplex. */
 export function affineFeasibility(view: AffineView): AffineFeasibility {
-  const { budget } = requireAffineView(view);
-  return account(() => {
-    useBudget(() => budget.checkpoint());
-    return view.complete
-      ? runSimplex(budget, view)
-      : { kind: "unsupported", reason: "residual-formula" };
-  });
+  return withAffineBorrow(view, (input) =>
+    account(() => {
+      useBudget(input.budget.checkpoint);
+      return view.complete
+        ? runSimplex(input)
+        : { kind: "unsupported", reason: "residual-formula" };
+    }),
+  );
 }

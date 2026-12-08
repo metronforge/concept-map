@@ -19,6 +19,7 @@ const producerEdges = new Map([
   ["affine-fixedness.ts", ["affine-state.ts"]],
   ["affine-lift.ts", ["rational-operations.ts"]],
   ["affine-reduction.ts", ["affine-state.ts"]],
+  ["affine-view.ts", ["affine-state.ts"]],
 ]);
 const kernelEdges = new Map([
   ["affine-state.ts", ["linear.ts", "rational.ts", "rational-operations.ts"]],

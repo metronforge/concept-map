@@ -8,7 +8,7 @@ import {
   useBudget,
 } from "./affine-account.js";
 import { exactDot } from "./affine-lift.js";
-import { requireAffineView, type AffineView } from "./affine-reduction.js";
+import { type AffineView, type BorrowedAffineView } from "./affine-view.js";
 
 type Solve = (objective?: readonly Rational[]) => LpResult;
 
@@ -32,15 +32,16 @@ function projectedRows(view: AffineView, op: RationalOperations) {
   );
 }
 
-function projectionFor(view: AffineView, op: RationalOperations) {
-  const { budget, projection } = requireAffineView(view);
+function projectionFor(
+  { view, budget, projection }: BorrowedAffineView,
+  op: RationalOperations,
+) {
   if (!projection.value) {
     const slots =
       BigInt(view.inequalities.length) * (BigInt(view.kernel.length) + 2n);
     projection.value = retain(budget, slots, (release) => {
       const rows = projectedRows(view, op);
-      // A cancellation observer may have disposed this view while being polled.
-      if (projection.disposed) useBudget(() => ({ kind: "closed" }));
+
       return { rows, release };
     });
   }
@@ -49,17 +50,17 @@ function projectionFor(view: AffineView, op: RationalOperations) {
 
 /** Projection belongs to the issued view; tableaus remain operation-local. */
 export function withAffineProgram<T>(
-  view: AffineView,
+  input: BorrowedAffineView,
   run: (op: RationalOperations, solve: Solve) => T,
 ): T {
-  const { budget } = requireAffineView(view);
+  const { budget, view } = input;
   const op = budgetedArithmetic(budget);
   const height = view.inequalities.length;
   const width = 2 * (view.kernel.length + height);
   useBudget(() => budget.checkDimension(height));
   useBudget(() => budget.checkDimension(width));
   const cells = BigInt(height + 1) * BigInt(width + 1);
-  const rows = projectionFor(view, op);
+  const rows = projectionFor(input, op);
   const lease = allocation(
     budget,
     6n * cells + 4n * BigInt(view.point.length + 1),

@@ -501,3 +501,168 @@ test("disposing one view does not change another scope in the same invocation", 
   view.release();
   assert.equal(fixture.budget.snapshot().storage.live, 0);
 });
+
+function observedSetup(facts = singleton()) {
+  let observer = () => false;
+  const fixture = setup(1, facts, {
+    signal: {
+      get aborted() {
+        return observer();
+      },
+    },
+  });
+  return {
+    ...fixture,
+    view: viewOf(fixture),
+    observe(next: typeof observer) {
+      observer = next;
+    },
+  };
+}
+
+function feasibilityPoint(view: ReturnType<typeof viewOf>) {
+  const result = affineFeasibility(view);
+  assert.equal(result.kind, "point-candidate");
+  return result;
+}
+
+test.each([false, true])(
+  "release during scratch admission unwinds cold or warm feasibility (%s)",
+  (warm) => {
+    const { view, budget, observe } = observedSetup();
+    if (warm) feasibilityPoint(view).release();
+    const prior = budget.snapshot();
+    let polls = 0;
+    let storageAtRelease = -1;
+    observe(() => {
+      if (++polls === 4) {
+        view.release();
+        view.release();
+        storageAtRelease = budget.snapshot().storage.live;
+      }
+      return false;
+    });
+    assert.deepEqual(affineFeasibility(view), { kind: "closed" });
+    assert.equal(polls, 4);
+    assert.ok(storageAtRelease >= prior.storage.live);
+    assert.equal(budget.snapshot().storage.live, 0);
+    assert.equal(
+      budget.snapshot().settledSpent.arithmetic,
+      prior.settledSpent.arithmetic,
+    );
+    assert.ok(
+      budget.snapshot().settledSpent.allocatedSlots >=
+        prior.settledSpent.allocatedSlots,
+    );
+  },
+);
+
+test.each(["feasible", "equalities", "bounds", "contradiction"] as const)(
+  "disposal in the final candidate allocation prevents publication (%s)",
+  (mode) => {
+    const facts =
+      mode === "equalities"
+        ? [row("fixed", [1n], 1n)]
+        : mode === "contradiction"
+          ? [row("low", [-1n], -2n, "le"), row("high", [1n], 1n, "le")]
+          : singleton();
+    const reference = observedSetup(facts);
+    if (mode === "feasible") feasibilityPoint(reference.view).release();
+    const baseline =
+      mode === "equalities" || mode === "bounds"
+        ? feasibilityPoint(reference.view)
+        : undefined;
+    let total = 0;
+    reference.observe(() => {
+      total++;
+      return false;
+    });
+    const valid = baseline
+      ? affineFixedness(baseline, 0).result
+      : affineFeasibility(reference.view);
+    assert.ok("release" in valid);
+    valid.release();
+    baseline?.release();
+    reference.view.release();
+
+    const { view, budget, observe } = observedSetup(facts);
+    if (mode === "feasible") feasibilityPoint(view).release();
+    const prior = baseline ? feasibilityPoint(view) : undefined;
+    let polls = 0;
+    let liveAtDisposal = 0;
+    observe(() => {
+      if (++polls === total) {
+        view.release();
+        liveAtDisposal = budget.snapshot().storage.live;
+      }
+      return false;
+    });
+    const output = prior ? affineFixedness(prior, 0) : affineFeasibility(view);
+    if ("witness" in output) {
+      assert.equal(output.witness, prior);
+      assert.deepEqual(output.witness.point, [q(1n)]);
+    }
+    assert.deepEqual("result" in output ? output.result : output, {
+      kind: "closed",
+    });
+    assert.equal(polls, total);
+    assert.ok(liveAtDisposal > budget.snapshot().storage.live);
+    assert.equal(budget.snapshot().storage.live, prior ? 3 : 0);
+    prior?.release();
+    view.release();
+    assert.equal(budget.snapshot().storage.live, 0);
+  },
+);
+
+test.each(["cancel", "close", "throw"] as const)(
+  "disposal plus %s preserves the strongest interruption and settles leases",
+  (mode) => {
+    const { view, budget, control, observe } = observedSetup();
+    const prior = feasibilityPoint(view);
+    const spent = budget.snapshot().settledSpent.arithmetic;
+    let polls = 0;
+    observe(() => {
+      if (++polls !== 4) return false;
+      view.release();
+      if (mode === "throw") throw new Error("observer failed");
+      if (mode === "close") budget.finish();
+      if (mode === "cancel") control.cancel();
+      return false;
+    });
+    const result = affineFixedness(prior, 0);
+    assert.equal(result.witness, prior);
+    assert.equal(
+      result.result.kind,
+      mode === "throw"
+        ? "execution-error"
+        : mode === "close"
+          ? "closed"
+          : "cancelled",
+    );
+    assert.ok(budget.snapshot().settledSpent.arithmetic >= spent);
+    prior.release();
+    assert.equal(budget.snapshot().storage.live, 0);
+  },
+);
+
+test("releasing a borrowed witness defers its lease without disposing the view", () => {
+  const { view, budget, observe } = observedSetup();
+  const witness = feasibilityPoint(view);
+  const live = budget.snapshot().storage.live;
+  let observedLive = 0;
+  observe(() => {
+    witness.release();
+    observedLive = budget.snapshot().storage.live;
+    return false;
+  });
+  assert.deepEqual(affineFixedness(witness, 0), {
+    witness,
+    result: { kind: "closed" },
+  });
+  assert.equal(observedLive, live);
+  assert.equal(budget.snapshot().storage.live, live - 3);
+  observe(() => false);
+  feasibilityPoint(view).release();
+  view.release();
+  assert.equal(budget.snapshot().storage.live, 0);
+});

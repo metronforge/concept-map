@@ -3,6 +3,11 @@ import type { RationalOperations } from "../relations/rational-operations.js";
 import type { Budget } from "./budget.js";
 import { type Control } from "./resource-values.js";
 
+export type ExecutionBudget = Pick<
+  Budget,
+  "checkpoint" | "charge" | "checkDimension" | "arithmetic" | "allocate"
+>;
+
 export type Unfinished =
   | Exclude<Control<never>, { kind: "allowed" }>
   | {
@@ -42,7 +47,7 @@ export function account<T>(compute: () => T): T | Unfinished {
 
 /** Transfer the lease only when constructing the returned value succeeded. */
 export function retain<T>(
-  budget: Budget,
+  budget: ExecutionBudget,
   slots: bigint,
   construct: (release: () => void) => T,
 ): T {
@@ -58,7 +63,7 @@ export function retain<T>(
   }
 }
 
-export function allocation(budget: Budget, slots: bigint) {
+export function allocation(budget: ExecutionBudget, slots: bigint) {
   if (slots > BigInt(Number.MAX_SAFE_INTEGER))
     stop({ kind: "exhausted", resource: "allocatedSlots" });
   return useBudget(() => budget.allocate(Number(slots)));
@@ -66,7 +71,7 @@ export function allocation(budget: Budget, slots: bigint) {
 
 // Bound signed inputs before constructing a product, sum, or negation. The
 // truncated probe stays small even when a trusted source row has huge terms.
-function bits(budget: Budget, value: bigint): number {
+function bits(budget: ExecutionBudget, value: bigint): number {
   let width = 1;
   for (;;) {
     useBudget(() => budget.charge({ work: 1 }));
@@ -76,14 +81,16 @@ function bits(budget: Budget, value: bigint): number {
   }
 }
 
-function width(budget: Budget, value: exact.Rational) {
+function width(budget: ExecutionBudget, value: exact.Rational) {
   return Math.max(
     bits(budget, value.numerator),
     bits(budget, value.denominator),
   );
 }
 
-export function budgetedArithmetic(budget: Budget): RationalOperations {
+export function budgetedArithmetic(
+  budget: ExecutionBudget,
+): RationalOperations {
   const binary =
     (operation: typeof exact.add, carry: bigint) =>
     (a: exact.Rational, b: exact.Rational) => {

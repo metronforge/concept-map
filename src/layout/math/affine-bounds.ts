@@ -1,19 +1,19 @@
 import { one, zero, type Rational } from "../relations/rational.js";
-import { retain, useBudget } from "./affine-account.js";
-import type { Budget } from "./budget.js";
+import { retain, useBudget, type ExecutionBudget } from "./affine-account.js";
 import type { AffineWitness } from "./affine-feasibility.js";
 import { withAffineProgram } from "./affine-program.js";
-import {
-  requireAffineView,
-  type WeightedOccurrence,
-} from "./affine-reduction.js";
+import type { BorrowedAffineView } from "./affine-view.js";
+import type { WeightedOccurrence } from "./affine-reduction.js";
 import { liftWeights, ownTerms } from "./affine-support.js";
 
 /** Compare the two rational extrema. Fixedness requires a proof in both directions. */
-export function classifyByBounds(witness: AffineWitness, axis: number) {
-  const { view } = witness;
-  const { budget } = requireAffineView(view);
-  return withAffineProgram(view, (op, solve) => {
+export function classifyByBounds(
+  input: BorrowedAffineView,
+  witness: AffineWitness,
+  axis: number,
+) {
+  const { budget, view } = input;
+  return withAffineProgram(input, (op, solve) => {
     const direction = view.kernel.map((column) => column[axis]!);
     const minimum = solve(direction);
     if (minimum.status !== "optimal") return undefined;
@@ -34,10 +34,10 @@ export function classifyByBounds(witness: AffineWitness, axis: number) {
       !maximum.weights
     )
       throw new Error("Inconsistent coordinate classification");
-    const lowerTerms = liftWeights(view, op, minimum.weights, (i) =>
+    const lowerTerms = liftWeights(input, op, minimum.weights, (i) =>
       i === axis ? op.negate(one) : zero,
     );
-    const upperTerms = liftWeights(view, op, maximum.weights, (i) =>
+    const upperTerms = liftWeights(input, op, maximum.weights, (i) =>
       i === axis ? one : zero,
     );
     return ownBounds(budget, value, lowerTerms, upperTerms);
@@ -45,7 +45,7 @@ export function classifyByBounds(witness: AffineWitness, axis: number) {
 }
 
 function ownBounds(
-  budget: Budget,
+  budget: ExecutionBudget,
   value: Rational,
   lowerTerms: readonly WeightedOccurrence[],
   upperTerms: readonly WeightedOccurrence[],

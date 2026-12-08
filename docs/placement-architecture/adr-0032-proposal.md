@@ -36,3 +36,23 @@ unchanged by the profile.
 Adoption requires author review of the model boundary and documented
 compatibility choices. Implementation and removal of redundant paths
 follow the [qualification sequence](migration.md#qualification-sequence).
+
+## Accepted application boundaries
+
+[D1](https://github.com/metronforge/concept-map/issues/318#issuecomment-7501468192)
+freezes approved geometry before engine proposal. A separately approved
+sizing transition creates a new revision, recomputes occupied extents,
+recompiles and establishes source correspondence, then revalidates the
+dependent candidates, routes and evidence.
+
+[D2](https://github.com/metronforge/concept-map/issues/318#issuecomment-7501469438)
+preserves approved hint-kind behavior. A route failure or timeout is
+candidate-specific. Policy acceptance and drawing publication are separate
+from both base and preferred-scope feasibility. An approved drop restores
+the prior selection checkpoint, preserves checked claims at their original
+scopes, and retains resource charges.
+
+The authoritative formula is derived from the owned logical source ledger.
+An independent checker binds expected revision, space, scope, domain and
+proposition before reading evidence. Claim-specific admission precedes
+production enablement, including for fallback candidates.

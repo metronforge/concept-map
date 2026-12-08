@@ -9,6 +9,7 @@ shapes below are internal illustrations for author review.
 - [Boundaries and vocabulary](boundaries.md)
 - [Software ports](ports.md)
 - [Data, scopes and lifetimes](data.md)
+- [Trusted verification context and admission](verification.md)
 - [Evidence, capabilities and execution](execution.md)
 - [C4 views and interactions](views.md)
 - [Current code and migration](migration.md)

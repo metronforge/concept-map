@@ -52,7 +52,7 @@ flowchart TD
   Domain --> Base
   Bridge --> Ops
   Ops --> Cap
-  Ops --> Ver
+  Ops -->|expected context and untrusted submission| Ver
   Ver --> Base
   Cap --> Base
   App --> Resolved
@@ -102,7 +102,7 @@ sequenceDiagram
         M->>T: affine projection then scoped rational simplex
     end
     T-->>M: candidate, bound or leaf evidence
-    M->>V: lift and replay against declared original scope
+    M->>V: bind expected original claim and submit lifted evidence
     V-->>M: independently checked claim or diagnostic
     M-->>A: claims plus unfinished questions
 ```
@@ -142,16 +142,18 @@ sequenceDiagram
     participant G as Source checks and numeric conversion
     participant R as Router
     P->>M: establish source feasibility
+    P->>P: checkpoint selection; keep base revision
     P->>M: try preferred group in selection scope
     M-->>P: checked point and scoped claims
     P->>G: validate converted candidate
     P->>R: route this checked placement
     alt route compatible
         R-->>P: route for candidate and geometry revision
-        P->>P: publish approved selection and resolved drawing
+        P->>P: apply existing hint policy and pass drawing publication checks
     else refusal or exhausted routing
         R-->>P: candidate-scoped refusal
-        P->>P: retain trial claim; retry or restore policy checkpoint
+        P->>P: retain scoped claims and work; apply existing policy
+        Note over P,R: Approved drop restores the selection checkpoint
     end
     Note over P,R: Refusal does not change source F
 ```
@@ -165,8 +167,8 @@ sequenceDiagram
     participant V as Independent verifier
     A->>A: save revision r and selection references
     A->>M: tentative group on revision r plus explicit seed
-    M->>V: validate seed dependencies and charge admission
-    V-->>M: admit matching claims; reject stale evidence or report undecided
+    M->>V: independently bind expected claim; separately pass declared seed
+    V-->>M: admit issued matching receipt or replay proof; charge work
     M->>V: verify new candidate membership
     V-->>M: checked feasible incumbent
     M-->>A: incumbent plus unfinished optimality after budget limit
@@ -181,3 +183,30 @@ prior evidence. Scope travel is explicit even when the new revision
 describes the same set. An operation that finishes asynchronously may
 publish a current result only after checking the revision and route
 candidate that the consumer still holds.
+
+## Verification target and migration fallback
+
+```mermaid
+sequenceDiagram
+    participant A as Application revision owner
+    participant M as Mathematical execution
+    participant S as Candidate producer
+    participant V as Independent verifier
+    A->>A: freeze measured geometry and publish validated ledger revision
+    A->>M: choose qualified slice and bind original request
+    M->>S: request scoped candidate
+    S-->>M: untrusted evidence or unfinished work
+    opt approved legacy candidate retry and no checked exclusion
+        A->>S: candidate-only retry under remaining budget and same revision
+        S-->>M: untrusted legacy candidate
+    end
+    M->>V: expected model, scope, domain and proposition
+    M->>V: separate evidence or candidate submission
+    V-->>M: issued receipt, rejected evidence or targeted undecided
+    M-->>A: compatible receipts and separate diagnostics
+    A->>A: source correspondence, conversion, policy and route publication checks
+```
+
+A proved exclusion is retained on its original scope. A new legacy
+candidate cannot contradict it at the same scope and still pass
+verification. A disputed conclusive result withholds publication.

@@ -40,8 +40,7 @@ type Model = Readonly<{
   revision: Id<"model">;
   space: Space;
   geometry: Id<"measurement">;
-  ledger: Ledger; // mandatory placements only
-  formula: Formula;
+  ledger: Ledger; // sole authority for the mandatory formula
 }>;
 type Domain =
   | { readonly kind: "rational" }
@@ -58,7 +57,7 @@ type View = Readonly<{
   lift: AffineMap;
   residual: Predicate;
   domain: PulledBackDomain;
-  correspondence: CheckedClaim;
+  correspondence: CheckedClaim<Extract<Proposition, { kind: "exact-view" }>>;
 }>;
 type ObjectiveLevel =
   | { readonly kind: "affine"; readonly a: Vec; readonly b: Rat }
@@ -66,64 +65,122 @@ type ObjectiveLevel =
 type Objective = readonly ObjectiveLevel[]; // ordered stages
 type Proposition =
   | { readonly kind: "member"; readonly point: Vec }
-  | { readonly kind: "empty" }
+  | { readonly kind: "nonempty" | "empty" }
   | {
-      readonly kind: "bound";
+      readonly kind: "score";
       readonly subject: ObjectiveSubject;
-      readonly lo: Rat;
+      readonly point: Vec;
+      readonly value: Rat;
     }
   | {
-      readonly kind: "optimal";
+      readonly kind: "exists-at-most" | "all-at-least" | "all-at-most";
+      readonly subject: ObjectiveSubject;
+      readonly bound: Rat;
+    }
+  | {
+      readonly kind: "optimal" | "unique-optimum";
       readonly subject: ObjectiveSubject;
       readonly point: Vec;
     }
+  | { readonly kind: "unbounded-below"; readonly subject: ObjectiveSubject }
   | {
-      readonly kind: "property";
-      readonly property: Property;
-      readonly value: PropertyValue;
-    };
-type ProposedClaim = Readonly<{ scope: Scope; proposition: Proposition }>;
-type CheckedClaim = Readonly<
-  ProposedClaim & {
-    evidence: Evidence;
-    dependencies: Dependencies;
-    [brand]: "checked";
-  }
->;
-type Verdict =
-  | { readonly kind: "accepted"; readonly claim: CheckedClaim }
-  | { readonly kind: "rejected"; readonly reason: string }
-  | { readonly kind: "undecided"; readonly diagnostic: Diagnostic };
-type Outcome = Readonly<{
-  claims: readonly CheckedClaim[];
-  diagnostics: readonly Diagnostic[];
-  artifacts?: Readonly<{ revision?: Model; scope?: Scope; view?: View }>;
+      readonly kind: "unattained-infimum";
+      readonly subject: ObjectiveSubject;
+      readonly value: Rat;
+    }
+  | {
+      readonly kind: "fixed";
+      readonly observable: Observable;
+      readonly value: Rat;
+    }
+  | { readonly kind: "varies"; readonly observable: Observable }
+  | { readonly kind: "exact-view"; readonly representation: ViewDescriptor };
+type CheckedClaim<P extends Proposition = Proposition> = Readonly<{
+  [brand]: P;
+}>; // opaque, runtime issuance verified independently of the brand
+type Diagnostic = Readonly<{
+  work: WorkTarget;
+  reason:
+    | "invalid-request"
+    | "unsupported"
+    | "resource-exhausted"
+    | "cancelled"
+    | "undecided";
 }>;
+type Verdict<P extends Proposition> =
+  | { readonly kind: "accepted"; readonly claim: CheckedClaim<P> }
+  | { readonly kind: "rejected"; readonly invalidEvidence: EvidenceError }
+  | { readonly kind: "undecided"; readonly diagnostic: Diagnostic };
 type Profile =
   | { readonly kind: "request-only" }
-  | {
-      readonly kind: "evidence-seeded";
-      readonly seed: readonly CheckedClaim[];
-    };
+  | { readonly kind: "evidence-seeded"; readonly seeds: readonly SeedInput[] };
 ```
 
 `Predicate` is a formula together with its scoped atom occurrences.
-`PulledBackDomain` is original domain membership composed with the lift;
-a proved lattice may implement it. A lattice basis at the original grid
-boundary is full rank. `Property` names a supported observable and
-property, including fixedness or variation. `ObjectiveSubject` identifies
-the original objective and stage with the preceding optimum levels and
-policy inputs. Evidence propositions for view equivalence, implication and
-coverage are checked proof-rule claims in addition to the illustrative
-application-facing propositions. `Restriction` tags source insertion,
-branch or selection restriction, with the proposed group or predicate.
-Arbitrary source withdrawal is a rebuild from remaining groups.
-`Execution` carries the profile, budget and cancellation described in
-[execution](execution.md). An incumbent is a checked member and
-independently evaluated score for the tied objective subject. An exact
-artifact is usable only after validation of its declared correspondence.
-A concrete implementation may use distinct typed responses instead of the
-illustrative optional artifact fields.
+`PulledBackDomain` is original membership composed with the lift. A proved
+lattice may implement it. `ViewDescriptor` identifies the owned residual
+model, lift and pulled-back domain without including a receipt for itself;
+a returned `View` additionally carries its exact correspondence receipt.
+`ObjectiveSubject` binds the objective, stage, preceding optimum levels
+and relevant policy inputs. A `score` checks the exact evaluation of a
+member. An incumbent consists of the member and its verified score.
+`exists-at-most` asserts a feasible score at most its bound; a universal
+bound can hold vacuously on an empty scope. Nonempty requires a witness
+under the feasibility contract. Fixedness needs a member and a universal
+equality, variation two distinct observable values at members.
+Unboundedness and supported unattained infima require the corresponding
+proof obligations in the mathematical specification. Unsupported objective
+classes remain unsupported.
+The rule calculus additionally checks internal premise judgments such as
+inclusion, implication and coverage on the way to these conclusions.
+
+`WorkTarget` identifies an invocation and the particular operation, scope
+and unfinished proposition, objective stage, observable or proof admission
+step as applicable. `EvidenceError` describes the rejected submission and
+its expected target. A diagnostic or rejection asserts no negation.
+`SeedInput` couples an explicitly declared expected target, established
+by the caller independently of the seed payload, to an opaque receipt or
+untrusted serialized proof. `Execution` carries profile, budget and
+cancellation. Receipts resolve in the [trusted verifier](verification.md)
+to the scoped proposition, evidence and dependencies. Structural types
+illustrate caller contracts, not runtime trust.
+
+## Authoritative construction
+
+One trusted constructor validates and owns the complete ledger input, then
+creates one revision. The denotation is the conjunction of the active
+group trees, including true for no groups. Each group tree is finite,
+acyclic, and preserves its AND/OR/constant structure. A requirement made
+of alternatives is kept in one group tree, with source provenance for all
+participating leaves. Each occurrence ID labels just one leaf in the
+revision and resolves to exactly one dimensionally valid row. Require
+unique group IDs and row IDs, reject missing and dangling references and
+reject surplus rows. Repeated equal-content rows have distinct occurrence
+IDs. A normalized DAG may share derived content only through a checked
+mapping back to occurrence IDs and their contexts. An occurrence under
+OR is available as a proof premise only after the current scope entails it.
+
+Owned immutable trees, row data and model descriptors are the only source
+of authority. Validate coordinates, keys, rationals and ownership before
+publishing the revision, with a copy or immutable persistent values that
+exclude every writable external alias. The conjunction and any caches are
+derived from these values; no writable formula field or second submission
+of a mandatory formula exists. Evaluation is unique by structural recursion:
+each leaf resolves a unique row, each connective combines uniquely evaluated
+children, and the active groups have one conjunction. Empty and contradictory
+sets are valid denotations.
+
+A source group insertion or withdrawal creates a validated speculative
+revision from the complete replacement ledger. Arbitrary withdrawal
+reconstructs from surviving groups. Internal checking can run on a draft
+but its claims remain attached to that draft identity. Application
+publication checks the expected base revision and commits one validated
+revision reference plus matching source correspondence in one transition.
+A stale draft cannot replace a newer publication. Branch and selection
+restriction create scoped values and do not publish a source update.
+A rollback restores local checkpoint references, with any publication
+restore requiring an explicit owner transition. Existing claims keep their
+original bindings, and resource charges remain spent.
 
 ## Identity and source correspondence
 
@@ -158,7 +215,7 @@ input creates a new snapshot.
 
 ## Revisions and lifetimes
 
-A published model owns its immutable ledger and exact formula. Scoped
+A published model owns its immutable ledger and derives its exact formula. Scoped
 trials hold references to that revision. An application checkpoint holds
 references to prior model, selection and candidate scope state. Rollback
 restores the references atomically across axes while keeping spent work.

@@ -51,39 +51,110 @@ backlog. Verify the current status and exact head of each dependency
 before using its evidence. Existing Chromium-only CI is temporary and
 does not stand for the full browser matrix in epic qualification.
 
-## Coexistence, rollback and retirement
+## Production admission gates
 
-Choose a qualified use-case slice, validate source compilation in shadow
-mode, compare legacy and new outcomes under identical snapshots using
-independent oracles, then enable one authority for that slice. Shadow
-claims are diagnostic and cannot arbitrate production outcomes. Keep the
-legacy route available through the existing adapter while qualifying the
-slice, using invocation-level selection with no cross-authority state.
-Rollback means switching future invocations to the qualified legacy path;
-discard new speculative state, never reinterpret its claims under the
-legacy model. Preserve public unsupported/engine errors, hint ordering,
-strict checking and package exports. Public proof/status changes require
-author-approved migration.
+A slice is qualified for explicit source features, domain and required
+claims, adapter combinations and width/measurement modes. Before routing
+production through it, record exact reviewed SHA, input envelope,
+authoritative revision path, qualified verifier rules, independent oracles,
+public outputs and refusal behavior, deterministic resource envelope,
+lazy-load and package evidence, and its approved fallback/rollback rule.
+Test accepted and rejected input at the applicability boundary. Outside
+that envelope retain the previously qualified route by pre-dispatch.
+Migration cannot expand public behavior by default.
 
-Remove each duplicated producer only when its caller inventory is empty or
-mapped to a qualified replacement with feature parity, regression evidence
-and rollback documented. Verify eager graph, no-hint path, package and
-size guards, strict check independence and actual production call
-ownership. Track phase-specific evidence and baseline measurements in
-#327, including natural/narrow and both engines, exact SHAs, order and
-retry counts, memory and explanatory refusal rates.
+| Slice and applicability                              | Authority and independent evidence                                                                                                                                                                                                | Compatibility and retirement gates                                                                                                                                                                                                           |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Existing plain layout and authored/resolved checking | Existing application snapshot and public contract. No exact proof claim. Independent geometry and public diagnostics.                                                                                                             | Clean consumer traces must exclude unused exact runtime. Preserve strict/no-hint behavior and both-engine width fixtures. Retain this route; it has no exact replacement obligation.                                                         |
+| Exact difference-only or separable components        | One compiled revision with proved difference correspondence, component independence, dimension/domain and source checks. Checked member or graph contradiction against original premises. Flow optimality needs its own verifier. | Keep specialist graph paths and original package/latency envelope; compare existing proposal and drawing behavior. Retire older duplicate graph authority only when caller inventory and source proof parity hold.                           |
+| Mixed affine feasibility and opt-in classification   | Same compiled revision plus exact global view and lifted source-row evidence. Member, exclusion and property rules independently qualified before enabling each asserted claim.                                                   | #199, redundant/zero-nullity and fixedness corpus, #162 resource and lazy-load checks. Classification timeout preserves member. Retire projection/classification seed fallback only after equivalence and placement regressions are covered. |
+| Boolean cross-axis placement and exact grid          | One model with explicit branch assumptions, symbolically checked cover and original-domain lifts; grid membership and supported integrality exclusion rules qualified separately.                                                 | #275/#299/#302/#310/#314, exact/tolerant distinctions, unpinned translation and resource boundaries. Retire implicit branch authority only when both engines and widths pass including interrupted search.                                   |
+| Exact selection, preferred groups and routing        | Base authority unchanged; trial has separate scope, original objective and evidence. Verify score/bounds and attainment for any optimum, source geometry and candidate-specific route compatibility for publication.              | #219, #155/#159 and per-hint pending, dropped and rerouted behavior, nested rollback, deterministic retries and no-hint size. Remove former selection owner only after parity and policy-reviewed rollback cases.                            |
+| Approved sizing or width transition                  | D1 requires new measured revision, occupied extents, compilation and fresh correspondence; replay dependent proofs and independently check new candidate and route.                                                               | Width/hint/drawing and late-result regression checks. Existing approved measured pass remains when a new sizing policy lacks approval or parity. Retire stale cross-width handoffs after tests prove rejection.                              |
+
+Every exact slice uses the same constructor and binds source correspondence
+to the expected geometry and revision. Required membership needs the
+direction from mathematical model to source, source exclusion the opposite.
+For each claim supported by an enabled slice, qualify the required proof
+checker independently. Unsupported proof formats, unfinished replay and
+unavailable verifiers withhold the claim even if the producer claims success.
+A plain geometry path remains under its own original public contract.
+
+## Fallback, disagreement and rollback
+
+Choose one authority per invocation. In shadow mode the second path is
+diagnostic and cannot arbitrate production. Within an enabled exact slice:
+
+- If an operation is unfinished or unsupported, preserve verified partial
+  claims and the targeted diagnostic. A legacy module may supply a
+  **candidate** only where the migration plan admits it, under remaining
+  work and the same source/model revision. Independently verify it at
+  the original scope and required numeric and geometry boundaries.
+  A legacy status is no substitute for proof. Retain the diagnostic for
+  unfinished stronger work.
+- If an exact exclusion is established, a tolerated legacy drawing cannot
+  overturn it. Exact feasible points may also fail drawing checks.
+  Preserve both scoped facts and withhold a drawing that fails a required
+  publication check. A tolerant path continues only where independently
+  qualified and preselected under existing behavior.
+- If two paths disagree about a comparable conclusive proposition on the
+  same revision and scope, recheck binding and correspondence, withhold
+  disputed publication and record both derivations for diagnosis.
+  Differences in scope or checked claim strength are reported as such.
+- Routing failure is about a candidate. An approved retry can use a new
+  checked candidate or restore the preference checkpoint under D2. Neither
+  promotes route refusal to base exclusion. Late route results must match
+  the active geometry and candidate.
+
+Rollback of an enablement selects the previously qualified route for
+future invocations. It cannot switch authority mid-request, reinterpret
+existing claims or refund consumed work. Abort or report unresolved for
+the affected invocation. Remove duplicated producers only after scoped
+caller inventory, independent regression evidence, size and lazy-load
+checks, and an approved rollback channel show the replacement is adequate.
+
+## Acyclic implementation dependencies
+
+The qualification sequence distinguishes contracts, proof checkers, proof
+producers and permission to enable. Define #318 model and revision
+validation and #325 internal proof/scope vocabulary first. Define #162
+budget boundaries and #164 independent fixtures alongside those
+foundations. Validate basic checker rules with hand-built or tampered
+evidence before enabling a producer. No checker imports the capability
+whose output it evaluates.
+
+Build #319 transactions on the model constructor. Qualify #320 policy
+orchestration and #321 branching with internal scoped contracts; they
+need not wait for public proof format decisions. #322 can integrate
+candidate generation on shared views behind shadow admission, then
+enable claim-bearing feasibility/classification only after the corresponding
+#325 rules and #162 constraints are verified. #323 qualifies objective
+producer and checker together using independently constructed expected
+claims and certificates. #324 can build the equality lattice before
+production grid exclusion; enable exclusion after its independently
+checked integrality and coverage rules. Complete #325 end-to-end reporting
+for each qualified producer afterward, with public changes separately
+reviewed. There is no prerequisite from future public reporting to basic
+verifier foundations. #326 qualifies resource and representation claims,
+and #327 assembles actual full-path evidence before epic completion.
 
 ## Author decisions
 
-- [Engine-proposed dimensions](https://github.com/metronforge/concept-map/issues/318#issuecomment-7501276626).
-  Freeze approved pre-engine extents as the default proposal. If approved,
-  a sizing adapter may produce a new measured revision, recompile and
-  recheck before consuming claims. A proposal cannot edit the old snapshot.
-- [Routing refusal after a preferred trial](https://github.com/metronforge/concept-map/issues/318#issuecomment-7501278065).
-  Keep approved per-hint behavior during migration. A policy may retain the
-  trial with unresolved drawing compatibility or restore the previous
-  selection when compatible with approved dropped-hint behavior. Either
-  path preserves source feasibility and the trial's scoped evidence.
-- ADR adoption, production enablement and any later public proof, sizing,
-  tie or preference behavior change require author review under the
-  existing migration practices. The accepted request-only profile is fixed.
+[D1, measurement authority](https://github.com/metronforge/concept-map/issues/318#issuecomment-7501468192).
+Freeze approved measured geometry before any engine proposal. Different
+dimensions require separately approved application sizing, a new revision,
+recomputed occupied extents, recompilation, established source
+correspondence and revalidation of candidates, routes and evidence.
+This specifies the boundary and grants no new sizing policy.
+
+[D2, preference and routing](https://github.com/metronforge/concept-map/issues/318#issuecomment-7501469438).
+Preserve approved behavior for each hint kind. Base feasibility, scoped
+preference feasibility, policy acceptance, routing compatibility and drawing
+publication stay separate. Restore the previous selection when approved
+policy drops a preference after refusal; evidence remains at its original
+scope and work remains spent. No new preference or routing behavior is
+authorized.
+
+ADR adoption, production enablement and changes to public proof formats
+or existing behavior remain subject to author review. The execution
+profile and D1/D2 are settled. Qualification evidence is future work.

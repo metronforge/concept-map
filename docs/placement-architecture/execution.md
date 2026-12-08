@@ -2,15 +2,15 @@
 
 ## Evidence and trusted boundary
 
-An evidence node contains an explicit proposition, premise references
-and rule data. Proofs may share a finite acyclic graph of established
-premises. Row references identify occurrences, revision and any conditional
-scope. Dependency records identify coordinate frames, measurements,
-compilation or premise revision, branch and selection assumptions, original
-domain and objective stage when used. Add only observed premises established
-by replay. A verified claim is a verifier-created value under a trust
-boundary. A serialized claim or adapter-provided object has to reestablish
-its trust before admission.
+An evidence node contains rule data and references to its premise
+judgments. Proofs may share a finite acyclic graph. The
+[verification context](verification.md) independently binds the expected
+model, scope and conclusion. Dependencies record the actual premise and
+scope bindings checked during replay, including frame, measurements,
+origins, branch, selection, original domain and objective stage where used.
+An opaque receipt can be used only after runtime issuance and applicability
+are resolved. Serialized or constructed inputs are untrusted and replayed
+against independently established expectations.
 
 | Rule data                                        | Independent checker action                                                                                                                          |
 | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -74,8 +74,8 @@ Incidental cache cannot affect observable partial results. A conservative
 initial profile ignores prior executions and uses deterministic local
 scheduling; optional memoization is allowed only when this specified
 behavior and accounting are preserved. Evidence-seeded execution is
-explicit. Admit seeds with declared traversal or normalization, check
-origin, premise and scope applicability, and charge admission or replay
+explicit. Apply the independent expected context to each declared seed, with
+deterministic traversal or normalization, and charge admission or replay
 according to the profile. Seed evidence can change partial output but
 cannot alter F or a completed unique semantic choice. #333 concerns
 qualification of more aggressive reuse, with no dependency on its solution.

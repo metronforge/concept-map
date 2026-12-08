@@ -49,3 +49,10 @@ The mathematical executable can return witness (1,1), an independent
 checker can evaluate it, and a separate classification can show x varies
 using (2,2). No engine, DOM, text measurement, map schema or proposal is
 required to express or check this request.
+
+**Accepted application rules.** [Freeze approved geometry before proposal](migration.md#author-decisions).
+If a separately approved sizing policy adopts different dimensions, build
+and revalidate a new revision before consuming its geometry. Approved
+per-hint preference behavior can restore a checkpoint on route refusal.
+The workflow preserves the old trial's verified claims and consumed work.
+Policy acceptance and drawing publication have separate checks.

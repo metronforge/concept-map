@@ -2,55 +2,116 @@
 
 A port is a boundary where a caller and provider have different
 responsibilities. The application needs one lazy mathematical execution
-boundary. Its request is a closed union of explicit operations, not a
-common plug-in API for graph, ABS, simplex and lattice. Restriction is a
-model operation and reduction is usually an internal service. Exposing
-reduction to the application buys nothing for ordinary layout. Verification
-is separately callable, including in standalone contract tests. The
-[illustrative types](data.md) specify the common values.
+boundary exposing three distinct operations. Restriction is a model
+operation and reduction is usually an internal service. Verification is
+separately callable, including in standalone contract tests. ABS, graph
+solvers, simplex and lattice do not implement an interchangeable plug-in
+API. The [illustrative data types](data.md) define their shared values.
 
 ```ts
-type Query =
-  | { kind: "feasible"; scope: Scope }
-  | { kind: "optimize"; scope: Scope; objective: Objective }
-  | { kind: "classify"; scope: Scope; property: Property };
+type Facts = Readonly<{
+  claims: readonly CheckedClaim[];
+  diagnostics: readonly Diagnostic[];
+}>;
+type FeasibleResult = Facts & {
+  readonly feasibility: "nonempty" | "empty" | "unfinished";
+};
+type OptimizeResult = Facts & {
+  readonly objective: ObjectiveSubject;
+  readonly completion:
+    | "optimal"
+    | "empty"
+    | "unbounded-below"
+    | "unattained-infimum"
+    | "unfinished";
+};
+type ClassifyResult = Facts & {
+  readonly observables: readonly ClassificationProgress[];
+};
 
-type Execute = (request: Query, context: Execution) => Outcome;
-type Restrict = (request: Restriction, context: Execution) => Outcome;
+type Execute = Readonly<{
+  feasible: (scope: Scope, context: Execution) => FeasibleResult;
+  optimize: (
+    scope: Scope,
+    objective: Objective,
+    context: Execution,
+  ) => OptimizeResult;
+  classify: (
+    scope: Scope,
+    properties: readonly Property[],
+    context: Execution,
+  ) => ClassifyResult;
+}>;
+
+type Restriction =
+  | {
+      readonly kind: "source";
+      readonly base: Model;
+      readonly group: ValidatedGroup;
+    }
+  | {
+      readonly kind: "branch" | "selection";
+      readonly base: Scope;
+      readonly predicate: Predicate;
+    };
+type RestrictionResult =
+  | {
+      readonly kind: "prepared-source";
+      readonly expectedBase: Id<"model">;
+      readonly draft: Model;
+    }
+  | { readonly kind: "scoped"; readonly scope: Scope }
+  | { readonly kind: "incomplete"; readonly diagnostic: Diagnostic };
+type Restrict = (request: Restriction, context: Execution) => RestrictionResult;
+
+type ReductionResult = Facts &
+  (
+    | { readonly reduction: "exact"; readonly view: View }
+    | { readonly reduction: "empty" | "unfinished" }
+  );
 type Reduce = (
   scope: Scope,
   equations: readonly Premise[],
   context: Execution,
-) => Outcome;
-type Verify = (
-  claim: ProposedClaim,
-  evidence: Evidence,
-  context: Execution,
-) => Verdict;
+) => ReductionResult;
 ```
 
-All declarations are internal examples. A scoped request validates space,
-revision, row identifiers, domain and objective/observable dimensions before
-execution. Failure to validate is invalid input. A valid but unsupported
-capability, proof calculus or unfinished search yields an explicit
-diagnostic. No operation asserts infeasibility merely because a request
-failed. Functions pass one accounting context to children and verification.
-Cancellation preserves already accepted claims at their original scopes.
-An invalid request cannot publish a new validated revision. A verifier's
-rejection applies to evidence; unsupported verification or exhaustion is
-undecided. Evidence never enters the checked collection just because a
-provider returned it.
+`ValidatedGroup` owns the group and the rows needed by its tree.
+`ClassificationProgress` identifies the scoped property, an accepted
+property claim or an unfinished state tied to a diagnostic. A separate
+scope-emptiness claim handles classification of an empty set.
+The grouping above is illustrative, with a separate
+[Verify signature](verification.md#trusted-verification-context).
+Summary tags require matching receipts. They cannot be accepted simply by
+constructing an object of that shape. A `prepared-source` result is a
+successful mathematical edit, independent of unfinished follow-up
+feasibility. It does not publish anything. An exact reduction requires a
+checked correspondence receipt for the returned view; an unchecked
+candidate stays private to its producer. An unfinished reduction may still
+report earlier accepted claims and the caller may retain an earlier
+independently checked view in its original scope.
+
+All entry points validate the request's space, revision, domain,
+occurrences and objective or observable dimensions. Invalid input produces
+a targeted diagnostic or explicit invalid-request error before probing
+capabilities. Valid but unsupported work has an explicit diagnostic.
+Checking consumes the same allocated budget as search or an explicitly
+reserved child share. Cancellation leaves accepted claims intact. Combine
+only compatible receipts using the mathematical information order:
+stronger supported information can entail weaker claims, while diagnostics
+describe unfinished work and neither contradict nor supersede checked claims.
+Rejection of evidence and disproving a proposition are different outcomes.
 
 ## Mathematical operation correspondence
 
-| Operation and source                                                  | Responsibility, caller/provider and input/output                                                                                                                                                                                    | Invariant, scope, evidence, limits and independent test                                                                                                                                                                                                                                                                                                                            |
-| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Restriction](../exact-placement/ports.md#restriction)                | Revision editor or policy/search calls the mathematical pure restriction service with scope, predicate and destination (source group, branch, selection). Returns updated immutable base or scoped value, or incomplete diagnostic. | Preserve exact intersection, occurrences and atomic group semantics; source insertion starts from base. Check replacement views by two inclusions. On cancellation before publication keep prior reference. Enumerate finite rational witnesses around a cross-axis group, compare replay of surviving ledger after withdrawal, and verify consumed work is unchanged by rollback. |
-| [Reduction](../exact-placement/ports.md#reduction-or-parametrization) | Math orchestrator calls affine or graph-derived view builder with scope and scoped equality premises. Returns checked view with lift or a scoped contradiction.                                                                     | Require equality entailment and full-kernel coverage where applicable, preserve residual Boolean formula and H pullback. Retain earlier valid view if later reduction fails. Test rank zero, redundant rows, non-square lifts, wrong domains and missing kernel columns using direct substitution and rank checks.                                                                 |
-| [Feasibility](../exact-placement/ports.md#feasibility)                | Placement, preference policy or another math operation requests a scoped witness or exclusion. Execution chooses applicable capabilities.                                                                                           | Independently check member in requested domain or prove exclusion of whole scope. Grid-only diagnosis uses rational SAT plus exact grid exclusion. Preserve local results when search or cover is unfinished. Test rational, grid, disjoint and overlapping branches against explicit witnesses and covering proofs.                                                               |
-| [Optimization](../exact-placement/ports.md#optimization-or-selection) | Policy supplies a scoped neutral ordered objective; mathematical execution returns incumbents, bounds, optima or unfinished stages.                                                                                                 | Scores in original coordinates, lex stages constrained by previous checked levels. Check attainment and covering bounds, keep feasible incumbents under stronger failure. Test unequal branch scores, tie, unbounded objective, finite candidate scope and budget cut immediately after verified membership.                                                                       |
-| [Classification](../exact-placement/ports.md#classification)          | Optional caller or reduction requests an identified property over a scope. Mathematical execution produces independent qualified property claims.                                                                                   | Fixedness requires member and universal equality; variation needs two members, and emptiness is separately proved. Grid-only equality cannot reduce rational F. Preserve per-observable results on exhaustion. Test two disconnected points, empty domain and rational variability with grid fixedness.                                                                            |
-| [Verification](../exact-placement/ports.md#verification)              | Math execution and replay callers submit original model/scope, proposition and evidence to a separate checker. It yields accepted checked claim, rejected evidence or undecided verification.                                       | Derive from live premises and approved rules under budget. Never rerun producer as oracle. Compare exact sums and geometry-free membership, mutate row IDs/signs/coverage/lifts and stop verification mid-proof. Previously accepted members survive unrelated rejection.                                                                                                          |
+| Operation and source                                                  | Responsibility, caller/provider and input/output                                                                                                                                                                                                                           | Invariant, scope, evidence, limits and independent test                                                                                                                                                                                                                                                                                                                            |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Restriction](../exact-placement/ports.md#restriction)                | Revision editor or policy/search calls the mathematical pure restriction service with scope, predicate and destination (source group, branch, selection). Returns prepared revision or scoped value, or incomplete diagnostic; publication is a separate owner transition. | Preserve exact intersection, occurrences and atomic group semantics; source insertion starts from base. Check replacement views by two inclusions. On cancellation before publication keep prior reference. Enumerate finite rational witnesses around a cross-axis group, compare replay of surviving ledger after withdrawal, and verify consumed work is unchanged by rollback. |
+| [Reduction](../exact-placement/ports.md#reduction-or-parametrization) | Math orchestrator calls affine or graph-derived view builder with scope and scoped equality premises. Returns checked view with lift or a scoped contradiction.                                                                                                            | Require equality entailment and full-kernel coverage where applicable, preserve residual Boolean formula and H pullback. Retain earlier valid view if later reduction fails. Test rank zero, redundant rows, non-square lifts, wrong domains and missing kernel columns using direct substitution and rank checks.                                                                 |
+| [Feasibility](../exact-placement/ports.md#feasibility)                | Placement, preference policy or another math operation requests a scoped witness or exclusion. Execution chooses applicable capabilities.                                                                                                                                  | Independently check member in requested domain or prove exclusion of whole scope. Grid-only diagnosis uses rational SAT plus exact grid exclusion. Preserve local results when search or cover is unfinished. Test rational, grid, disjoint and overlapping branches against explicit witnesses and covering proofs.                                                               |
+| [Optimization](../exact-placement/ports.md#optimization-or-selection) | Policy supplies a scoped neutral ordered objective; mathematical execution returns incumbents, bounds, optima or unfinished stages.                                                                                                                                        | Scores in original coordinates, lex stages constrained by previous checked levels. Check attainment and covering bounds, keep feasible incumbents under stronger failure. Test unequal branch scores, tie, unbounded objective, finite candidate scope and budget cut immediately after verified membership.                                                                       |
+| [Classification](../exact-placement/ports.md#classification)          | Optional caller or reduction requests an identified property over a scope. Mathematical execution produces independent qualified property claims.                                                                                                                          | Fixedness requires member and universal equality; variation needs two members, and emptiness is separately proved. Grid-only equality cannot reduce rational F. Preserve per-observable results on exhaustion. Test two disconnected points, empty domain and rational variability with grid fixedness.                                                                            |
+| [Verification](../exact-placement/ports.md#verification)              | Math execution and replay callers bind expected scope and proposition independently, then submit untrusted evidence to the separate checker. It yields accepted checked claim, rejected evidence or undecided verification.                                                | Derive from live premises and approved rules under budget. Never rerun producer as oracle. Compare exact sums and geometry-free membership, mutate row IDs/signs/coverage/lifts and stop verification mid-proof. Previously accepted members survive unrelated rejection.                                                                                                          |
 
 ## Application port inventory
 

@@ -73,3 +73,15 @@ The [context map](contexts.md#context-map),
 producer does not qualify its claims. Admission requires independent
 checking and scope, source, compatibility and resource evidence for its
 production slice.
+
+## Responsive display boundary
+
+Existing browser playback can invoke shared pure refinement, presentation
+and geometry checks, and select among supplied layout variants. This does
+not publish an exact model or adopt browser metrics as placement constants.
+When adoption changes model inputs, D1 requires a new measured revision
+and source correspondence. Math evidence remains bound to its original
+scope pending checked transport. A local drawing change requires applicable
+geometry checks and preserves fixed hand placement and paths. On adoption,
+update the dependency and pipeline descriptions using the
+[reconciliation matrix](reconciliation.md#reconciliation-and-adoption-edits).

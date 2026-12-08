@@ -173,3 +173,26 @@ See the [context map](contexts.md#context-map), [invariant ownership](ownership.
 These cases preserve the earlier 21 principles, six operations, 13 audit
 groups, M1–M5 and A1–A4. The accepted execution profile and D1/D2 are
 unchanged. No new public policy decision arose from the alignment.
+
+## Responsive C4 falsification cases
+
+| ID  | Challenge                                                                                                               | Required result                                                                                                                            |
+| --- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| R01 | A fallback font fits box A; its loaded replacement protrudes into neighbor B while all node coordinates stay fixed.     | Recheck current occupied geometry; if used by F, a new adopted measurement/model is needed. Old scope facts remain historical.             |
+| R02 | Re-centering an arrow label after width change moves its painted halo onto another route.                               | Fixed routes do not make the new label variant checked; rerun relevant contact/clearance checks.                                           |
+| R03 | Narrow request 30 em is superseded by 24 em. The older promise rejects after the new result.                            | Ignore stale completion and stale error. Current entry and player lifetime gate publication.                                               |
+| R04 | Labels move to the panel, but an arrow still penetrates a node.                                                         | Label visibility change cannot certify unrelated hard geometry. Check the visible variant with the applicable contract.                    |
+| R05 | SVG scales down but CSS minimum font size keeps text larger relative to viewBox units.                                  | Uniform screen scaling is insufficient evidence for a mathematical/drawing correspondence. Recheck relative extents and relevant contacts. |
+| R06 | A point certified with measurement m is rendered using m′ at the same coordinates.                                      | Receipt still proves the old request. Recheck drawing against m′ and adopt/recompile before asserting the new model claim.                 |
+| R07 | Font loads with unchanged width; existing entry cache still contains a narrow map from an earlier callback.             | Width match is not a measured-evidence match. Refit and validate relevant dependencies; no automatic proof reuse.                          |
+| R08 | Element is registered and mounts resolved markup whose layout attribute says ELK.                                       | Resolved branch never takes built-in source loader; engine remains unloaded.                                                               |
+| R09 | Allowed dom/refine path imports a pure helper that later re-exports exact execution.                                    | Transitive graph and consumer trace reject it; retain legitimate pure helper use.                                                          |
+| R10 | Translate by half a tick while retaining numeric origin of the exact grid.                                              | Do not transport membership to the unshifted grid; carry the translated domain or reverify separately.                                     |
+| R11 | Label refinement is offered a hand drawing with persistent obstruction. A proposed repair requests automatic placement. | Keep authored positions and paths. Use current fixed-geometry refinement/panel/diagnostic behavior without layout adoption.                |
+| R12 | Live SVG briefly holds a probed narrow candidate that loses the decision to the wide candidate.                         | Restore selected drawing before applying the frame; a measurement probe cannot become a published layout result.                           |
+
+See [transformation rules](responsive-geometry.md#transformation-classification),
+[browser diagrams](browser-views.md) and [reconciliation and fitness](reconciliation.md).
+C1 preserves scoped mathematical and drawing authority. C2 distinguishes
+current imports, proposed component responsibilities and runtime calls.
+C3 records adoption edits separately from accepted records.

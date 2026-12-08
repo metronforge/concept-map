@@ -20,3 +20,6 @@ shapes below are internal illustrations for author review.
 - [Tactical DDD and invariant ownership](ownership.md)
 - [Cross-context lifecycle traces](lifecycle.md)
 - [Cross-view correspondence, fitness rules and task DAG](alignment.md)
+- [Responsive geometry ownership and claim validity](responsive-geometry.md)
+- [Browser composition, imports and interactions](browser-views.md)
+- [Architecture reconciliation and responsive fitness](reconciliation.md)

@@ -48,13 +48,18 @@ flowchart LR
   Layout -->|publishes schema values| Resolved
   Frames -->|reads schema values| Resolved
   DOM -->|value dependency| Frames
+  Pure["Pure drawing refinement and checks"]
+  DOM -->|allowed pure values| Pure
+  Layout -->|shared geometry semantics| Pure
 ```
 
 This view shows the proposed exact seam within the existing package
 organization. The [current caller inventory](migration.md#caller-and-ownership-inventory)
 identifies what already exists. A loaded module is not a committed model.
 The render and playback entries do not receive a placement receipt as a
-requirement.
+requirement. The [browser component and runtime views](browser-views.md)
+show the actual element composition, allowed pure imports and supplied
+width callback.
 
 ## Component and dependency view
 

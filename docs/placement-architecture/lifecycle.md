@@ -29,3 +29,8 @@ Use the application publication transition only for L01, L02, L04 or L13
 when the corresponding edit is accepted. L05 and L11 change selection,
 and L07 and L10 only change which information the invocation possesses.
 This distinction keeps budget ownership separate from revision ownership.
+
+The [browser interaction traces](browser-views.md) refine L02, L03, L12
+and L15 for resolved mounting, observed text metrics and narrow callbacks.
+An observed change starts a new exact revision only when approved and
+model-affecting. Display geometry may need fresh checks independently.

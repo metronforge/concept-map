@@ -1,0 +1,16 @@
+# Exact placement architecture proposal
+
+Phase B of [#318](https://github.com/metronforge/concept-map/issues/318)
+and [#154](https://github.com/metronforge/concept-map/issues/154).
+The [accepted mathematical specification](../exact-placement/README.md) at
+`f8cf22c2ec4e21f229b5c75f52b200ce7bacf0f6` is the source of truth. Software
+shapes below are internal illustrations for author review.
+
+- [Boundaries and vocabulary](boundaries.md)
+- [Software ports](ports.md)
+- [Data, scopes and lifetimes](data.md)
+- [Evidence, capabilities and execution](execution.md)
+- [C4 views and interactions](views.md)
+- [Current code and migration](migration.md)
+- [Proposed amendment to ADR 0032](adr-0032-proposal.md)
+- [Failure scenarios and traceability](review.md)

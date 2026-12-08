@@ -9,6 +9,22 @@ interface Module {
 const foundation = "src/layout/math/";
 const rational = "src/layout/relations/rational.ts";
 
+const preferenceAdapterImports = new Map([
+  ["src/layout/policy/preference-route.ts", ["budget", "scope"]],
+  [
+    "src/layout/policy/preference-scope.ts",
+    ["budget", "formula", "ledger", "revision-meter", "scope"],
+  ],
+  [
+    "src/layout/policy/relation-port.ts",
+    ["budget", "ledger", "resource-values", "scope"],
+  ],
+  [
+    "src/layout/policy/relation-preferences.ts",
+    ["budget", "revision-meter", "revision-trial", "scope"],
+  ],
+]);
+
 test("foundation imports only neutral arithmetic and has no production consumers", () => {
   const graph = execFileSync(
     process.execPath,
@@ -30,6 +46,13 @@ test("foundation imports only neutral arithmetic and has no production consumers
     modules.find(({ source }) => source === rational)?.dependencies,
   ).toEqual([]);
   for (const { source, dependencies } of modules) {
+    if (!preferenceAdapterImports.has(source))
+      expect(
+        dependencies.some(({ resolved }) =>
+          preferenceAdapterImports.has(resolved),
+        ),
+        source,
+      ).toBe(false);
     for (const { resolved } of dependencies) {
       if (source.startsWith(foundation))
         expect(
@@ -38,7 +61,10 @@ test("foundation imports only neutral arithmetic and has no production consumers
         ).toBe(true);
       else
         expect(
-          resolved.startsWith(foundation),
+          resolved.startsWith(foundation) &&
+            !preferenceAdapterImports
+              .get(source)
+              ?.some((name) => resolved === `${foundation}${name}.ts`),
           `${source} imports new foundation code`,
         ).toBe(false);
     }

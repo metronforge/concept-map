@@ -51,6 +51,8 @@ function stageScope(state: TrialState, candidate: Scope): Transition<Scope> {
   const scope = requireScope(candidate);
   if (scope.model !== before.scope.model)
     throw new TypeError("Scope belongs to another revision");
+  if (scope.domain !== before.scope.domain)
+    throw new TypeError("Scoped trials preserve the original domain");
   const status = state.budget.charge({ work: 1 });
   if (status.kind !== "allowed") return status;
   if (state.closed || state.stage !== before) return stale();

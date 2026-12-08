@@ -8,30 +8,13 @@ import {
   type Model,
 } from "./ledger.js";
 import { allowed, type Control } from "./resource-values.js";
-import type { ExactRational } from "./values.js";
-
-type Denied = Exclude<Control<never>, { kind: "allowed" }>;
-
-const stoppedEdits = new WeakMap<object, Denied>();
-
-function requireAllowance<T>(status: Control<T>): T {
-  if (status.kind !== "allowed") {
-    const stop = {};
-    stoppedEdits.set(stop, status);
-    throw stop;
-  }
-  return status.value;
-}
-
-/** Meter both the reconstruction input and the F constructor's owned copy. */
-function scratch(budget: Budget, leases: StorageLease[]) {
-  return (slots: number, booleanNodes = 0) => {
-    requireAllowance(budget.charge({ work: slots, booleanNodes }));
-    leases.push(requireAllowance(budget.allocate(slots)));
-  };
-}
-
-type Meter = ReturnType<typeof scratch>;
+import {
+  accountScalar,
+  requireAllowance,
+  scratch,
+  stoppedEdit,
+  type Meter,
+} from "./revision-meter.js";
 
 type InputFormula =
   | { kind: "true" | "false" }
@@ -80,17 +63,6 @@ function withdrawalSet(values: readonly string[], meter: Meter) {
     ids.add(id);
   }
   return ids;
-}
-
-function accountScalar(budget: Budget, value: ExactRational) {
-  const magnitude = value.numerator < 0n ? -value.numerator : value.numerator;
-  const bits = Math.max(
-    magnitude.toString(2).length,
-    value.denominator.toString(2).length,
-  );
-  // Two divisions follow Euclid. At most two remainder steps halve
-  // the smaller operand, so twice the bit length plus three suffices.
-  requireAllowance(budget.arithmetic(bits, BigInt(bits), 2 * bits + 3));
 }
 
 function retainedRows(
@@ -185,10 +157,8 @@ export function rebuildRevision(
     retained = true;
     return allowed(model);
   } catch (error) {
-    if (typeof error === "object" && error !== null) {
-      const status = stoppedEdits.get(error);
-      if (status) return status;
-    }
+    const status = stoppedEdit(error);
+    if (status) return status;
     throw error;
   } finally {
     // A caller may retain candidates and historical evidence until the

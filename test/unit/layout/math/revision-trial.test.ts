@@ -374,3 +374,44 @@ test("a shared constant-only DAG rebuilds without expanding occurrences", () => 
   assert.equal(cloned.children[0], cloned.children[1]);
   assert.equal(budget.snapshot().settledSpent.booleanNodes, 51);
 });
+
+test("oversized trusted coefficients stop before rendering or normalizing them", () => {
+  const huge = 1n << 120000n;
+  const source = model([group("x")], [row("x", huge, 0n, 1n)]);
+  const scope = createScope(
+    source,
+    originalDomain(space, { kind: "rational" }),
+  );
+  const { budget } = controls();
+  const trial = createRevisionSlot(scope).begin(budget);
+  const original = BigInt.prototype.toString;
+  BigInt.prototype.toString = function (radix?: number) {
+    if (this.valueOf() === huge) assert.fail("Oversized coefficient rendered");
+    return original.call(this, radix);
+  };
+  try {
+    assert.deepEqual(trial.edit({ revisionLabel: "r", withdraw: [] }), {
+      kind: "exhausted",
+      resource: "bits",
+    });
+  } finally {
+    BigInt.prototype.toString = original;
+  }
+  assert.equal(trial.current(), scope);
+  assert.equal(budget.snapshot().settledSpent.arithmetic, 0);
+});
+
+test("staging branch or selection assumptions cannot change the original domain", () => {
+  const original = originalDomain(space, { kind: "rational" });
+  const base = createScope(model([], []), original);
+  const trial = createRevisionSlot(base).begin(controls().budget);
+  const grid = originalDomain(space, {
+    kind: "grid",
+    step: { numerator: 1n, denominator: 1n },
+  });
+  assert.throws(
+    () => trial.selectScope(createScope(base.model, grid)),
+    /original domain/,
+  );
+  assert.equal(trial.current(), base);
+});

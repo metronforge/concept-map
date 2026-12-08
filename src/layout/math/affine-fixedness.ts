@@ -1,0 +1,67 @@
+import { fixedByEqualities } from "../relations/affine-state.js";
+import type { Rational } from "../relations/rational.js";
+import {
+  account,
+  allocation,
+  useBudget,
+  type Unfinished,
+} from "./affine-account.js";
+import {
+  requireAffineWitness,
+  type AffineWitness,
+} from "./affine-feasibility.js";
+import {
+  requireAffineView,
+  type WeightedOccurrence,
+} from "./affine-reduction.js";
+
+type Fixedness =
+  | {
+      readonly kind: "fixed-candidate";
+      readonly value: Readonly<Rational>;
+      readonly terms: readonly WeightedOccurrence[];
+      readonly release: () => void;
+    }
+  | {
+      readonly kind: "unsupported";
+      readonly reason: "requires-inequality-classification";
+    }
+  | Unfinished;
+
+/** Preserve the previously produced point even when classification cannot finish. */
+export function affineFixedness(witness: AffineWitness, axis: number) {
+  const view = requireAffineWitness(witness);
+  const { budget, state } = requireAffineView(view);
+  if (!Number.isInteger(axis) || axis < 0 || axis >= state.point.length)
+    throw new RangeError("Unknown coordinate");
+  const result = account<Fixedness>(() => {
+    useBudget(
+      budget.charge({ work: state.kernel.length + state.rows.length + 1 }),
+    );
+    const retained = allocation(budget, 3n * BigInt(state.rows.length) + 1n);
+    const fixed = fixedByEqualities(state, axis);
+    if (!fixed) {
+      retained.release();
+      return {
+        kind: "unsupported",
+        reason: "requires-inequality-classification",
+      };
+    }
+    return {
+      kind: "fixed-candidate",
+      value: fixed.value,
+      terms: Object.freeze(
+        fixed.combination.map(({ row, weight }) =>
+          Object.freeze({
+            occurrence: view.equalities[row]!,
+            weight,
+          }),
+        ),
+      ),
+      release: () => {
+        retained.release();
+      },
+    };
+  });
+  return { witness, result };
+}

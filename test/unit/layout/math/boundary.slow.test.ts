@@ -9,7 +9,29 @@ interface Module {
 const foundation = "src/layout/math/";
 const rational = "src/layout/relations/rational.ts";
 
-test("foundation imports only neutral arithmetic and has no production consumers", () => {
+const relations = "src/layout/relations/";
+// Exact producer seams and their audited neutral transitive closure.
+const producerEdges = new Map([
+  ["affine-account.ts", ["rational-operations.ts"]],
+  ["affine-feasibility.ts", ["exact-simplex.ts", "rational-operations.ts"]],
+  ["affine-fixedness.ts", ["affine-state.ts"]],
+  ["affine-lift.ts", ["rational-operations.ts"]],
+  ["affine-reduction.ts", ["affine-state.ts"]],
+]);
+const kernelEdges = new Map([
+  ["affine-state.ts", ["linear.ts", "rational.ts", "rational-operations.ts"]],
+  ["linear.ts", ["rational.ts"]],
+  [
+    "exact-simplex.ts",
+    ["rational.ts", "rational-operations.ts", "simplex-tableau.ts"],
+  ],
+  ["simplex-tableau.ts", ["rational.ts", "rational-operations.ts"]],
+  ["rational-operations.ts", ["rational.ts"]],
+]);
+const namedEdge = (edges: readonly string[] | undefined, target: string) =>
+  edges?.some((file) => target === relations + file) ?? false;
+
+test("foundation and scoped producers stay neutral and have no production consumers", () => {
   const graph = execFileSync(
     process.execPath,
     [
@@ -31,9 +53,22 @@ test("foundation imports only neutral arithmetic and has no production consumers
   ).toEqual([]);
   for (const { source, dependencies } of modules) {
     for (const { resolved } of dependencies) {
+      const kernel =
+        source.startsWith(relations) &&
+        kernelEdges.get(source.slice(relations.length));
+      if (kernel)
+        expect(
+          namedEdge(kernel, resolved),
+          `${source} imports ${resolved}`,
+        ).toBe(true);
       if (source.startsWith(foundation))
         expect(
-          resolved.startsWith(foundation) || resolved === rational,
+          resolved.startsWith(foundation) ||
+            resolved === rational ||
+            namedEdge(
+              producerEdges.get(source.slice(foundation.length)),
+              resolved,
+            ),
           `${source} imports ${resolved}`,
         ).toBe(true);
       else

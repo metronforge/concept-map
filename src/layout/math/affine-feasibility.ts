@@ -4,7 +4,7 @@ import { type Rational } from "../relations/rational.js";
 import type { RationalOperations } from "../relations/rational-operations.js";
 import {
   account,
-  allocation,
+  retain,
   useBudget,
   type Unfinished,
 } from "./affine-account.js";
@@ -49,20 +49,21 @@ function issueWitness(
   view: AffineView,
   point: readonly Rational[],
 ): AffineWitness {
-  const retained = allocation(budget, 2n * BigInt(point.length) + 1n);
-  const witness: AffineWitness = Object.freeze({
-    kind: "point-candidate",
-    view,
-    point: ownedVector(point),
-    domain:
-      view.scope.domain.kind === "grid" ? "rational-relaxation" : "requested",
-    release: () => {
-      witnesses.delete(witness);
-      retained.release();
-    },
+  return retain(budget, 2n * BigInt(point.length) + 1n, (release) => {
+    const witness: AffineWitness = Object.freeze({
+      kind: "point-candidate",
+      view,
+      point: ownedVector(point),
+      domain:
+        view.scope.domain.kind === "grid" ? "rational-relaxation" : "requested",
+      release: () => {
+        witnesses.delete(witness);
+        release();
+      },
+    });
+    witnesses.add(witness);
+    return witness;
   });
-  witnesses.add(witness);
-  return witness;
 }
 
 function certify(
@@ -79,15 +80,12 @@ function issueExclusion(
   view: AffineView,
   pairs: readonly WeightedOccurrence[],
 ): AffineFeasibility {
-  const retained = allocation(budget, 2n * BigInt(pairs.length) + 1n);
-  return {
+  return retain(budget, 2n * BigInt(pairs.length) + 1n, (release) => ({
     kind: "linear-candidate",
     view,
     terms: ownTerms(pairs),
-    release: () => {
-      retained.release();
-    },
-  };
+    release,
+  }));
 }
 
 function impossible(): never {
@@ -95,7 +93,7 @@ function impossible(): never {
 }
 
 function runSimplex(budget: Budget, view: AffineView): AffineFeasibility {
-  return withAffineProgram(budget, view, (op, solve) => {
+  return withAffineProgram(view, (op, solve) => {
     const result = solve();
     if (result.status === "infeasible")
       return certify(budget, view, op, result.weights);
@@ -112,7 +110,7 @@ function runSimplex(budget: Budget, view: AffineView): AffineFeasibility {
 export function affineFeasibility(view: AffineView): AffineFeasibility {
   const { budget } = requireAffineView(view);
   return account(() => {
-    useBudget(budget.checkpoint());
+    useBudget(() => budget.checkpoint());
     return view.complete
       ? runSimplex(budget, view)
       : { kind: "unsupported", reason: "residual-formula" };

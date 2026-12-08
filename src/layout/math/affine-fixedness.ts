@@ -3,7 +3,7 @@ import { fixedByEqualities } from "../relations/affine-state.js";
 import type { Rational } from "../relations/rational.js";
 import {
   account,
-  allocation,
+  retain,
   useBudget,
   type Unfinished,
 } from "./affine-account.js";
@@ -37,35 +37,30 @@ export function affineFixedness(witness: AffineWitness, axis: number) {
   if (!Number.isInteger(axis) || axis < 0 || axis >= state.point.length)
     throw new RangeError("Unknown coordinate");
   const result = account<Fixedness>(() => {
-    useBudget(
+    useBudget(() =>
       budget.charge({ work: state.kernel.length + state.rows.length + 1 }),
     );
-    const retained = allocation(budget, 3n * BigInt(state.rows.length) + 1n);
-    const fixed = fixedByEqualities(state, axis);
-    if (!fixed) {
-      retained.release();
+    if (state.kernel.some((column) => column[axis]!.numerator !== 0n))
       return (
         classifyByBounds(witness, axis) ?? {
           kind: "unsupported",
           reason: "variation-not-certified",
         }
       );
-    }
-    return {
-      kind: "fixed-candidate",
-      value: fixed.value,
-      terms: Object.freeze(
-        fixed.combination.map(({ row, weight }) =>
-          Object.freeze({
-            occurrence: view.equalities[row]!,
-            weight,
-          }),
+    return retain(budget, 3n * BigInt(state.rows.length) + 1n, (release) => {
+      const fixed = fixedByEqualities(state, axis);
+      if (!fixed) throw new Error("Inconsistent equality fixedness");
+      return {
+        kind: "fixed-candidate",
+        value: fixed.value,
+        terms: Object.freeze(
+          fixed.combination.map(({ row, weight }) =>
+            Object.freeze({ occurrence: view.equalities[row]!, weight }),
+          ),
         ),
-      ),
-      release: () => {
-        retained.release();
-      },
-    };
+        release,
+      };
+    });
   });
   return { witness, result };
 }

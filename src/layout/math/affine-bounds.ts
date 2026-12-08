@@ -1,5 +1,5 @@
 import { one, zero, type Rational } from "../relations/rational.js";
-import { allocation, useBudget } from "./affine-account.js";
+import { retain, useBudget } from "./affine-account.js";
 import type { Budget } from "./budget.js";
 import type { AffineWitness } from "./affine-feasibility.js";
 import { withAffineProgram } from "./affine-program.js";
@@ -13,7 +13,7 @@ import { liftWeights, ownTerms } from "./affine-support.js";
 export function classifyByBounds(witness: AffineWitness, axis: number) {
   const { view } = witness;
   const { budget } = requireAffineView(view);
-  return withAffineProgram(budget, view, (op, solve) => {
+  return withAffineProgram(view, (op, solve) => {
     const direction = view.kernel.map((column) => column[axis]!);
     const minimum = solve(direction);
     if (minimum.status !== "optimal") return undefined;
@@ -50,18 +50,16 @@ function ownBounds(
   lowerTerms: readonly WeightedOccurrence[],
   upperTerms: readonly WeightedOccurrence[],
 ) {
-  useBudget(budget.checkpoint());
-  const retained = allocation(
+  useBudget(() => budget.checkpoint());
+  return retain(
     budget,
     2n * BigInt(lowerTerms.length + upperTerms.length) + 1n,
+    (release) => ({
+      kind: "bounded-fixed-candidate" as const,
+      value,
+      lower: ownTerms(lowerTerms),
+      upper: ownTerms(upperTerms),
+      release,
+    }),
   );
-  return {
-    kind: "bounded-fixed-candidate" as const,
-    value,
-    lower: ownTerms(lowerTerms),
-    upper: ownTerms(upperTerms),
-    release: () => {
-      retained.release();
-    },
-  };
 }

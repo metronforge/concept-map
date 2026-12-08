@@ -1,16 +1,32 @@
 import * as exact from "../relations/rational.js";
 import type { RationalOperations } from "../relations/rational-operations.js";
 import type { Budget } from "./budget.js";
-import { exhausted, type Control } from "./resource-values.js";
+import { type Control } from "./resource-values.js";
 
-export type Unfinished = Exclude<Control<never>, { kind: "allowed" }>;
+export type Unfinished =
+  | Exclude<Control<never>, { kind: "allowed" }>
+  | {
+      readonly kind: "execution-error";
+      readonly reason: "budget-operation-threw";
+    };
 
 const stops = new WeakSet<object>();
 
-export function useBudget<T>(result: Control<T>): T {
-  if (result.kind === "allowed") return result.value;
+function stop(result: Unfinished): never {
   stops.add(result);
   throw result;
+}
+
+/** The supplied operation uses issued B handles and validated scalar arguments.
+ * A throwing cancellation observer may escape any checkpoint in that operation. */
+export function useBudget<T>(operation: () => Control<T>): T {
+  let result: Control<T>;
+  try {
+    result = operation();
+  } catch {
+    return stop({ kind: "execution-error", reason: "budget-operation-threw" });
+  }
+  return result.kind === "allowed" ? result.value : stop(result);
 }
 
 export function account<T>(compute: () => T): T | Unfinished {
@@ -24,10 +40,28 @@ export function account<T>(compute: () => T): T | Unfinished {
   }
 }
 
+/** Transfer the lease only when constructing the returned value succeeded. */
+export function retain<T>(
+  budget: Budget,
+  slots: bigint,
+  construct: (release: () => void) => T,
+): T {
+  const lease = allocation(budget, slots);
+  const release = () => {
+    lease.release();
+  };
+  try {
+    return construct(release);
+  } catch (error) {
+    release();
+    throw error;
+  }
+}
+
 export function allocation(budget: Budget, slots: bigint) {
   if (slots > BigInt(Number.MAX_SAFE_INTEGER))
-    useBudget(exhausted("allocatedSlots"));
-  return useBudget(budget.allocate(Number(slots)));
+    stop({ kind: "exhausted", resource: "allocatedSlots" });
+  return useBudget(() => budget.allocate(Number(slots)));
 }
 
 // Bound signed inputs before constructing a product, sum, or negation. The
@@ -35,8 +69,8 @@ export function allocation(budget: Budget, slots: bigint) {
 function bits(budget: Budget, value: bigint): number {
   let width = 1;
   for (;;) {
-    useBudget(budget.charge({ work: 1 }));
-    useBudget(budget.arithmetic(width, BigInt(width), 0));
+    useBudget(() => budget.charge({ work: 1 }));
+    useBudget(() => budget.arithmetic(width, BigInt(width), 0));
     if (BigInt.asIntN(width, value) === value) return width;
     width = Math.min(Number.MAX_SAFE_INTEGER, 2 * width);
   }
@@ -55,7 +89,7 @@ export function budgetedArithmetic(budget: Budget): RationalOperations {
     (a: exact.Rational, b: exact.Rational) => {
       const left = width(budget, a);
       const right = width(budget, b);
-      useBudget(
+      useBudget(() =>
         budget.arithmetic(
           Math.max(left, right),
           BigInt(left) + BigInt(right) + carry,
@@ -70,7 +104,7 @@ export function budgetedArithmetic(budget: Budget): RationalOperations {
     divide: binary(exact.divide, 0n),
     negate: (a) => {
       const input = width(budget, a);
-      useBudget(budget.arithmetic(input, BigInt(input) + 1n, 1));
+      useBudget(() => budget.arithmetic(input, BigInt(input) + 1n, 1));
       return exact.negate(a);
     },
   };

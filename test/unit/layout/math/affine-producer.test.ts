@@ -7,7 +7,10 @@ import {
   type WeightedOccurrence,
 } from "../../../../src/layout/math/affine-reduction.js";
 import { createBudget } from "../../../../src/layout/math/budget.js";
-import { createInvocation } from "../../../../src/layout/math/invocation.js";
+import {
+  createInvocation,
+  type CancellationSignal,
+} from "../../../../src/layout/math/invocation.js";
 import { createModel } from "../../../../src/layout/math/ledger.js";
 import {
   createScope,
@@ -26,7 +29,12 @@ const row = (id: string, vector: bigint[], bound: bigint, relation = "eq") => ({
 function setup(
   dimension: number,
   occurrences: ReturnType<typeof row>[],
-  options: { formula?: unknown; grid?: boolean; branch?: unknown } = {},
+  options: {
+    formula?: unknown;
+    grid?: boolean;
+    branch?: unknown;
+    signal?: CancellationSignal;
+  } = {},
 ) {
   const space = coordinateSpace({
     id: "axes",
@@ -55,7 +63,7 @@ function setup(
     space,
     options.grid ? { kind: "grid", step: q(1n) } : { kind: "rational" },
   );
-  const control = createInvocation();
+  const control = createInvocation(options.signal);
   const budget = createBudget(
     {
       storage: 10000,
@@ -330,4 +338,166 @@ test("arithmetic exhaustion inside a bound solve keeps the incumbent and frees s
   );
   point.release();
   view.release();
+});
+
+const singleton = () => [
+  row("upper", [1n], 1n, "le"),
+  row("lower", [-1n], -1n, "le"),
+];
+
+test("an adapter exception during classification is an execution error with the same incumbent", () => {
+  let observe = () => false;
+  const fixture = setup(1, singleton(), {
+    signal: {
+      get aborted() {
+        return observe();
+      },
+    },
+  });
+  const view = viewOf(fixture);
+  const point = affineFeasibility(view);
+  assert.equal(point.kind, "point-candidate");
+  assert.throws(() => affineFixedness(point, 2), RangeError);
+  const before = fixture.budget.snapshot();
+  observe = () => {
+    if (
+      fixture.budget.snapshot().settledSpent.arithmetic >
+      before.settledSpent.arithmetic
+    )
+      throw new TypeError("source cancellation observer failed");
+    return false;
+  };
+  const stopped = affineFixedness(point, 0);
+  assert.deepEqual(stopped.result, {
+    kind: "execution-error",
+    reason: "budget-operation-threw",
+  });
+  assert.equal(stopped.witness, point);
+  const after = fixture.budget.snapshot();
+  assert.equal(after.storage.live, before.storage.live);
+  assert.equal(
+    after.settledSpent.arithmetic,
+    before.settledSpent.arithmetic + 1,
+  );
+  assert.equal(affineFixedness(point, 0).result.kind, "cancelled");
+  point.release();
+  view.release();
+  assert.equal(fixture.budget.snapshot().storage.live, 0);
+});
+
+test("a cancelling adapter throwing a resource-shaped value cannot spoof contradiction or exhaustion", () => {
+  let armed = false;
+  let reads = 0;
+  const fixture = setup(1, singleton(), {
+    signal: {
+      get aborted() {
+        if (armed && ++reads === 9)
+          throw { kind: "exhausted", resource: "work" };
+        return false;
+      },
+    },
+  });
+  const view = viewOf(fixture);
+  const before = fixture.budget.snapshot();
+  armed = true;
+  assert.deepEqual(affineFeasibility(view), {
+    kind: "execution-error",
+    reason: "budget-operation-threw",
+  });
+  assert.equal(fixture.budget.snapshot().storage.live, before.storage.live);
+  assert.ok(
+    fixture.budget.snapshot().settledSpent.allocatedSlots >
+      before.settledSpent.allocatedSlots,
+  );
+  view.release();
+  assert.equal(fixture.budget.snapshot().storage.live, 0);
+});
+
+test("the immutable view reuses its projection and new invocations pay independently", () => {
+  const first = setup(1, singleton());
+  const view = viewOf(first);
+  const measure = (owner: typeof first, candidate: typeof view) => {
+    const before = owner.budget.snapshot();
+    const witness = affineFeasibility(candidate);
+    assert.equal(witness.kind, "point-candidate");
+    assert.deepEqual(witness.point, [q(1n)]);
+    witness.release();
+    return (
+      owner.budget.snapshot().settledSpent.arithmetic -
+      before.settledSpent.arithmetic
+    );
+  };
+  const cold = measure(first, view);
+  const warm = measure(first, view);
+  // Each of two rows takes two dot products (multiply/add each), two
+  // negations and one addition in a one-coordinate model.
+  assert.equal(cold - warm, 14);
+  const separate = setup(1, singleton());
+  const separateView = viewOf(separate);
+  assert.equal(measure(separate, separateView), cold);
+  const second = affineFeasibility(view);
+  assert.equal(second.kind, "point-candidate");
+  function classify() {
+    const before = first.budget.snapshot();
+    const fixed = affineFixedness(second, 0);
+    assert.equal(fixed.result.kind, "bounded-fixed-candidate");
+    provesBound(fixed.result.lower, [-1n], -1n);
+    provesBound(fixed.result.upper, [1n], 1n);
+    fixed.result.release();
+    return (
+      first.budget.snapshot().settledSpent.arithmetic -
+      before.settledSpent.arithmetic
+    );
+  }
+  assert.equal(classify(), classify());
+  second.release();
+  view.release();
+  assert.throws(() => affineFeasibility(view), /live affine view/);
+  assert.equal(first.budget.snapshot().storage.live, 0);
+  separateView.release();
+});
+
+test("resource exhaustion during cold projection leaves no retained partial projection", () => {
+  const fixture = setup(1, singleton());
+  const view = viewOf(fixture);
+  const limit = fixture.budget.snapshot().available.arithmetic;
+  assert.equal(fixture.budget.arithmetic(0, 0n, limit - 1).kind, "allowed");
+  const before = fixture.budget.snapshot();
+  assert.deepEqual(affineFeasibility(view), {
+    kind: "exhausted",
+    resource: "arithmetic",
+  });
+  const after = fixture.budget.snapshot();
+  assert.equal(after.storage.live, before.storage.live);
+  assert.equal(
+    after.settledSpent.arithmetic,
+    before.settledSpent.arithmetic + 1,
+  );
+  view.release();
+});
+
+test("disposing one view does not change another scope in the same invocation", () => {
+  const fixture = setup(1, singleton());
+  const view = viewOf(fixture);
+  const first = affineFeasibility(view);
+  assert.equal(first.kind, "point-candidate");
+  const localScope = createScope(fixture.scope.model, fixture.scope.domain, {
+    occurrences: [row("local", [1n], 0n, "le")],
+    formula: atom("local"),
+  });
+  const branch = reduceAffine(localScope, fixture.budget);
+  assert.equal(branch.kind, "view");
+  const contradiction = affineFeasibility(branch.view);
+  assert.equal(contradiction.kind, "linear-candidate");
+  provesContradiction(contradiction.terms, 1);
+  contradiction.release();
+  branch.view.release();
+  assert.throws(() => affineFeasibility(branch.view), /live affine view/);
+  const repeated = affineFeasibility(view);
+  assert.equal(repeated.kind, "point-candidate");
+  assert.deepEqual(repeated.point, first.point);
+  first.release();
+  repeated.release();
+  view.release();
+  assert.equal(fixture.budget.snapshot().storage.live, 0);
 });

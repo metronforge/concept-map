@@ -15,16 +15,16 @@ function visit(budget: Budget, rows: Rows, root: Formula) {
   let next: Formula | undefined = root;
   try {
     while (next) {
-      useBudget(budget.charge({ booleanNodes: 1 }));
+      useBudget(() => budget.charge({ booleanNodes: 1 }));
       if (next.kind === "atom") {
-        rows.leases.push(useBudget(budget.allocate(1)));
+        rows.leases.push(useBudget(() => budget.allocate(1)));
         (next.occurrence.row.relation === "eq"
           ? rows.equalities
           : rows.inequalities
         ).push(next.occurrence);
       } else if (next.kind === "and") {
         for (const formula of next.children)
-          pending.push({ formula, lease: useBudget(budget.allocate(1)) });
+          pending.push({ formula, lease: useBudget(() => budget.allocate(1)) });
       } else if (next.kind !== "true") rows.complete = false;
       const item = pending.pop();
       item?.lease.release();

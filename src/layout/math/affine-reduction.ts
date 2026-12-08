@@ -41,12 +41,38 @@ export type AffineReduction =
     }
   | Unfinished;
 
-const views = new WeakMap<AffineView, { budget: Budget; state: AffineState }>();
+export interface ProjectedRow {
+  readonly cells: readonly Rational[];
+  readonly bound: Rational;
+}
+
+interface Projection {
+  readonly rows: readonly ProjectedRow[];
+  readonly release: () => void;
+}
+
+interface LiveView {
+  readonly budget: Budget;
+  readonly state: AffineState;
+  readonly projection: {
+    value?: Projection;
+    disposed: boolean;
+  };
+}
+
+const views = new WeakMap<AffineView, LiveView>();
 
 export function requireAffineView(view: AffineView) {
-  const budget = views.get(view);
-  if (!budget) throw new TypeError("Expected a live affine view");
-  return budget;
+  const live = views.get(view);
+  if (!live) throw new TypeError("Expected a live affine view");
+  if (live.budget.snapshot().closed) disposeProjection(live.projection);
+  return live;
+}
+
+function disposeProjection(slot: LiveView["projection"]) {
+  slot.disposed = true;
+  slot.value?.release();
+  delete slot.value;
 }
 
 function releaseAll(leases: readonly StorageLease[]) {
@@ -63,7 +89,7 @@ function build(
   const op = budgetedArithmetic(budget);
   let state = emptyState(n);
   for (const [id, occurrence] of rows.equalities.entries()) {
-    useBudget(budget.charge({ work: 1 }));
+    useBudget(() => budget.charge({ work: 1 }));
     const scratch = allocation(budget, 4n * (d + 1n) * (d + 1n));
     try {
       const step = insertRow(
@@ -124,6 +150,7 @@ function issueView(
   state: AffineState,
   rows: ReturnType<typeof scopeRows>,
 ): AffineReduction {
+  const projection: LiveView["projection"] = { disposed: false };
   const view = Object.freeze({
     scope,
     point: ownedVector(state.point),
@@ -133,6 +160,7 @@ function issueView(
     complete: rows.complete,
     release: () => {
       views.delete(view);
+      disposeProjection(projection);
       releaseAll(rows.leases);
     },
   });
@@ -140,6 +168,7 @@ function issueView(
     view,
     Object.freeze({
       budget,
+      projection,
       state: Object.freeze({
         point: view.point,
         kernel: view.kernel,
@@ -157,7 +186,7 @@ export function reduceAffine(scope: Scope, budget: Budget): AffineReduction {
   requireBudget(budget);
   return account(() => {
     const dimension = scope.model.space.coordinates.length;
-    useBudget(budget.checkDimension(dimension));
+    useBudget(() => budget.checkDimension(dimension));
     const rows = scopeRows(budget, scope);
     try {
       const d = BigInt(dimension);

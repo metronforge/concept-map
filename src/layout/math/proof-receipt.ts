@@ -3,6 +3,7 @@ import type { Formula, Occurrence } from "./formula.js";
 import type { Model } from "./ledger.js";
 import type { Resource } from "./resource-values.js";
 import type { ExpectedProof } from "./proof-context.js";
+import type { Scope } from "./scope.js";
 import type { ExactRational, ExactVector } from "./values.js";
 
 export interface WeightedPremise {
@@ -25,6 +26,12 @@ export type Evidence =
       kind: "cover";
       group: Model["ledger"]["groups"][number];
       cases: readonly Evidence[];
+    }>
+  | Readonly<{ kind: "false"; premise: Formula }>
+  | Readonly<{
+      kind: "logical-cover";
+      disjunction: Formula;
+      cases: readonly Readonly<{ scope: Scope; evidence: Evidence }>[];
     }>
   | Readonly<{ kind: "grid-exclusion"; term: WeightedPremise }>
   | Readonly<{

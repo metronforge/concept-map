@@ -1,44 +1,62 @@
 import type { StorageLease } from "./budget.js";
 import type { ExpectedProof } from "./proof-context.js";
-import type { CheckedClaim, Evidence, EvidenceState } from "./proof-receipt.js";
+import type { CheckedClaim, Evidence } from "./proof-receipt.js";
 
-interface Receipt {
-  readonly read: () => Evidence | undefined;
+interface Receipt<Payload> {
+  readonly read: () => Payload | undefined;
   released: boolean;
 }
 
 /** Each verifier owns its issuer. A separate issuer cannot forge its receipts. */
-export function createClaimIssuer() {
-  const receipts = new WeakMap<CheckedClaim, Receipt>();
+export function createReceiptIssuer<Claim extends object, Payload>() {
+  const receipts = new WeakMap<Claim, Receipt<Payload>>();
+
   function issue(
-    expected: ExpectedProof,
     slot: StorageLease,
-    evidence: Evidence,
+    evidence: Payload,
     dispose: () => void,
-  ): CheckedClaim {
-    const receipt: Receipt = { read: slot.hold(evidence), released: false };
-    const claim = Object.freeze({
-      expected,
-      release: () => {
-        if (receipt.released) return false;
-        receipt.released = true;
-        dispose();
-        return true;
-      },
+    handle: (release: () => boolean) => Claim,
+  ): Claim {
+    const receipt: Receipt<Payload> = {
+      read: slot.hold(evidence),
+      released: false,
+    };
+    const claim = handle(() => {
+      if (receipt.released) return false;
+      receipt.released = true;
+      dispose();
+      return true;
     });
     receipts.set(claim, receipt);
     return claim;
   }
 
-  function state(claim: CheckedClaim): EvidenceState | undefined {
+  function state(claim: Claim) {
     const receipt = receipts.get(claim);
     if (!receipt) return undefined;
-    if (receipt.released) return { kind: "unavailable", reason: "released" };
+    if (receipt.released)
+      return { kind: "unavailable", reason: "released" } as const;
     const evidence = receipt.read();
-    return evidence
-      ? { kind: "live", evidence }
-      : { kind: "unavailable", reason: "budget-closed" };
+    return evidence === undefined
+      ? ({ kind: "unavailable", reason: "budget-closed" } as const)
+      : ({ kind: "live", evidence } as const);
   }
 
   return { issue, state };
+}
+
+export function createClaimIssuer() {
+  const issuer = createReceiptIssuer<CheckedClaim, Evidence>();
+  return {
+    state: issuer.state,
+    issue: (
+      expected: ExpectedProof,
+      slot: StorageLease,
+      evidence: Evidence,
+      dispose: () => void,
+    ) =>
+      issuer.issue(slot, evidence, dispose, (release) =>
+        Object.freeze({ expected, release }),
+      ),
+  };
 }

@@ -62,3 +62,33 @@ export function orderedGraph(problem: LayoutProblem): LayoutGraph {
   }
   return graph;
 }
+
+/** Internal measured-source tap. The observer cannot replace the problem. */
+export type ObserveSourceMeasurement = (
+  map: SourceMap,
+  measurer: import("./ports.js").Measurer,
+  widthEm: number | undefined,
+  measure: LabelMeasurer,
+) => {
+  readonly measure: LabelMeasurer;
+  readonly observed: (problem: LayoutProblem) => void;
+  readonly dispose: () => void;
+};
+
+export function measuredSourceProblem(
+  map: SourceMap,
+  measurer: import("./ports.js").Measurer,
+  intent: boolean | undefined,
+  widthEm: number | undefined,
+  observe?: ObserveSourceMeasurement,
+): LayoutProblem {
+  const measure = measurer.measure.bind(measurer);
+  const observer = observe?.(map, measurer, widthEm, measure);
+  try {
+    const problem = buildProblem(map, observer?.measure ?? measure, intent);
+    observer?.observed(problem);
+    return problem;
+  } finally {
+    observer?.dispose();
+  }
+}

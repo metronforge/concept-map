@@ -97,8 +97,12 @@ export function hintRows(
   }));
 }
 
-export function unsupportedPaths(map: SourceMap): readonly string[] {
-  const paths = Object.keys(map.lanes).length ? ["lanes"] : [];
+export function unsupportedPaths(
+  map: SourceMap,
+  shadowEnvelopes = true,
+): readonly string[] {
+  const paths =
+    shadowEnvelopes && Object.keys(map.lanes).length ? ["lanes"] : [];
   for (const hint of statedHints(map)) {
     if (hint.strength !== "required") continue;
     if (hint.kind === "free" || hint.kind === "side") paths.push(hint.path);

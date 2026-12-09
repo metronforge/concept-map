@@ -14,6 +14,7 @@ const foundation = "src/layout/math/";
 const rational = "src/layout/relations/rational.ts";
 const statedAuthority = "src/layout/stated-source-authority.ts";
 const statedExclusion = "src/layout/relations/stated-source-exclusion.ts";
+const laneCorrespondence = "src/layout/difference/correspondence-lanes.ts";
 
 const internalAdapters = new Map([
   ["src/layout/policy/preference-route.ts", ["budget", "scope"]],
@@ -39,6 +40,7 @@ const internalAdapters = new Map([
   ],
   ["src/layout/exact/placement.ts", ["budget", "invocation"]],
   ["src/layout/difference/correspondence.ts", ["budget", "formula"]],
+  [laneCorrespondence, ["budget", "formula"]],
   ["src/layout/difference/fixed.ts", ["budget", "scope", "singleton"]],
   ["src/layout/difference/graph.ts", ["budget", "formula", "scope"]],
   ["src/layout/difference/rows.ts", ["budget", "formula", "scope"]],
@@ -63,6 +65,7 @@ const shadowImports = new Map([
   [`${exact}placement.ts`, ["compile.ts", "snapshot.ts", "work.ts"]],
   [`${difference}compatibility.ts`, ["snapshot.ts"]],
   [`${difference}correspondence.ts`, ["compile.ts", "snapshot.ts", "work.ts"]],
+  [laneCorrespondence, ["lane-rows.ts", "work.ts"]],
   [`${difference}fixed.ts`, ["work.ts"]],
   [`${difference}graph.ts`, ["work.ts"]],
   [`${difference}rows.ts`, ["work.ts"]],
@@ -76,6 +79,8 @@ function privatePath(
   { resolved, dynamic, dependencyTypes }: Module["dependencies"][number],
 ): void {
   const typeOnly = dependencyTypes.includes("type-only");
+  if (source === laneCorrespondence && resolved.startsWith(foundation))
+    expect(typeOnly, `${source} imports foundation code at runtime`).toBe(true);
   if (resolved === statedAuthority)
     expect(
       (source === composed && dynamic && !typeOnly) ||
@@ -110,13 +115,15 @@ function privatePath(
             resolved === `${difference}correspondence.ts`)) ||
         (source === statedAuthority &&
           (resolved === `${difference}compatibility.ts` ||
-            resolved === `${difference}correspondence.ts`)),
+            resolved === `${difference}correspondence.ts` ||
+            resolved === `${difference}lane-compatibility.ts`)),
       `${source} imports exact placement`,
     ).toBe(true);
   if (resolved.startsWith(shadow) && !source.startsWith(shadow))
     expect(
       shadowImports.get(source)?.includes(resolved.slice(shadow.length)) ||
-        (source === `${difference}correspondence-frame.ts` &&
+        ((source === `${difference}correspondence-frame.ts` ||
+          source === laneCorrespondence) &&
           resolved === `${shadow}compile.ts` &&
           typeOnly),
       `${source} imports shadow execution`,

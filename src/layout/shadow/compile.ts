@@ -4,6 +4,7 @@ import { createModel, type Model } from "../math/ledger.js";
 import { createScope, originalDomain, type Scope } from "../math/scope.js";
 import { coordinateSpace } from "../math/values.js";
 import { hintRows, rowCount, unsupportedPaths, type Row } from "./rows.js";
+import { declaredLaneRows, laneGroupId } from "./lane-rows.js";
 import { sourceOfMeasurement, type MeasuredRevision } from "./snapshot.js";
 import type { ShadowStorage } from "./work.js";
 
@@ -52,6 +53,16 @@ function fixedCoordinates(measured: MeasuredRevision) {
   );
 }
 
+function group(id: string, rows: readonly { id: string }[]) {
+  return {
+    id,
+    formula: {
+      kind: "and",
+      children: rows.map((row) => ({ kind: "atom", occurrence: row.id })),
+    },
+  };
+}
+
 function compileGroups(
   map: SourceMap,
   measured: MeasuredRevision,
@@ -75,13 +86,14 @@ function compileGroups(
       occurrence(hint.path, item, i, indices),
     );
     for (const row of rows) occurrences.push(row);
-    groups.push({
-      id: hint.path,
-      formula: {
-        kind: "and",
-        children: rows.map(({ id }) => ({ kind: "atom", occurrence: id })),
-      },
-    });
+    groups.push(group(hint.path, rows));
+  }
+  if (Object.keys(map.lanes).length) {
+    const rows = declaredLaneRows(map, sizes, coordinates.length, owner).map(
+      (item, i) => occurrence(laneGroupId, item, i, indices),
+    );
+    for (const row of rows) occurrences.push(row);
+    groups.push(group(laneGroupId, rows));
   }
   return {
     coordinates,
@@ -93,7 +105,7 @@ function compileGroups(
 
 function requireUncompiled(measurement: MeasuredRevision): SourceMap {
   const source = sourceOfMeasurement(measurement);
-  if (unsupportedPaths(source).length > 0)
+  if (unsupportedPaths(source, false).length > 0)
     throw new TypeError("Required source facts exceed the shadow envelope");
   if (compiled.has(measurement))
     throw new TypeError("Measurement already has a model");

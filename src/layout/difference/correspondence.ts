@@ -6,6 +6,7 @@ import {
 } from "../shadow/compile.js";
 import { sourceOfMeasurement } from "../shadow/snapshot.js";
 import { admit } from "../shadow/work.js";
+import { correspondsLaneTail } from "./correspondence-lanes.js";
 import { originalFrame } from "./correspondence-frame.js";
 import {
   intermediate,
@@ -15,7 +16,6 @@ import {
   type Row,
   type Size,
 } from "./source-row.js";
-
 const equal = "eq" as const;
 const scaled = (value: number) => BigInt(value * 64);
 
@@ -160,7 +160,7 @@ function correspondsToHints(
   const { groups } = compilation.model.ledger;
   if (
     !originalFrame(compilation, ids) ||
-    Object.keys(source.lanes).length ||
+    (!requiredOnly && Object.keys(source.lanes).length) ||
     (!requiredOnly && Object.keys(source.edges).length) ||
     (!requiredOnly && groups.length !== hints.length) ||
     ids.length !== Object.keys(source.nodes).length ||
@@ -179,7 +179,7 @@ function correspondsToHints(
     if (!correspondsGroup(groups[position++], hint, i, size, rank, ids, budget))
       return false;
   }
-  return position === groups.length;
+  return correspondsLaneTail(source, compilation, position, budget);
 }
 
 /** Independently replay the exact envelope, including its source shape. */

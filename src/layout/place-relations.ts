@@ -25,6 +25,7 @@ function statedInput(
   outcome: Placed,
 ): StatedInput {
   const direction = source.direction ?? "down";
+  const lanes = lanesOf(problem, outcome.result, direction === "right" ? 0 : 1);
   return {
     // The exact solver and the emitted drawing must use the same boxes.
     // Keep authored pins exact; only engine geometry is normalized here.
@@ -35,7 +36,10 @@ function statedInput(
       ]),
     ),
     direction,
-    lanes: lanesOf(problem, outcome.result, direction === "right" ? 0 : 1),
+    lanes,
+    proposalReorderedLanes: lanes.some(
+      (lane, i) => lane.id !== problem.groups[i].id,
+    ),
     pins: problem.constraints.flatMap((c) =>
       c.kind === "pin" && c.strength === "required"
         ? [{ node: c.node, at: c.position, path: c.path ?? "pin" }]

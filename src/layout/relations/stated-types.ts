@@ -68,6 +68,8 @@ export interface AxisModel {
 }
 
 export interface StatedInput {
+  /** A solver using this proposal order cannot cite those lane edges as source facts. */
+  proposalReorderedLanes?: boolean;
   boxes: Readonly<Record<string, Box>>;
   direction: StatedProofSource["direction"];
   /** Lanes in order along the rank axis with members and engine padding. */

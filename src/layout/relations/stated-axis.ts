@@ -6,7 +6,7 @@ import { axisModel, ORIGIN } from "./stated-model.js";
 import type { AxisModel, ModelOptions } from "./stated-model.js";
 import { supportOf, deferChoices } from "./stated-support.js";
 import type { StatedInput, StatedOutcome } from "./stated-types.js";
-import { sourceCertificate } from "./stated-proof-source.js";
+import { sourceFailure } from "./stated-source-failure.js";
 import { branchFailure, requiredPlacement } from "./stated-branch.js";
 import type { StatedRelation } from "../problem.js";
 
@@ -71,39 +71,7 @@ function classify(
       positions(pure, exact, new Set(pure.system.variables.map((v) => v.id))),
       requiredPlacement(search.options.input, search.accepted),
     );
-  return sourceFailure(search, pure, exact);
-}
-
-function sourceFailure(
-  search: AxisSearch,
-  pure: AxisModel,
-  exact: Contradictory,
-): Failure {
-  const { axis, input } = search.options;
-  if (
-    exact.status === "contradictory" &&
-    input.verifySourceExclusion &&
-    !input.verifySourceExclusion(axis, pure, exact.proof)
-  )
-    return {
-      status: "undecided",
-      axis,
-      reason: "the original source exclusion did not check",
-    };
-  const support = supportOf(pure, exact.proof);
-  const paths = [...new Set(support.map((r) => r.path))];
-  if (exact.status === "gridContradictory")
-    return { status: "grid", axis, paths };
-  return {
-    status: "contradiction",
-    paths,
-    certificate: sourceCertificate(
-      search.options.input,
-      search.accepted,
-      axis,
-      support,
-    ),
-  };
+  return sourceFailure(search.options, search.accepted, pure, exact);
 }
 
 /** Free what a certificate names: the subject anchor first, then (on the

@@ -15,7 +15,7 @@ import { issueView, type AffineView } from "./affine-view.js";
 import { scopeRows } from "./affine-scope-rows.js";
 import { requireBudget, type Budget, type StorageLease } from "./budget.js";
 import type { Occurrence } from "./formula.js";
-import { requireScope, type Scope } from "./scope.js";
+import { requireScope, retainedBranchSlots, type Scope } from "./scope.js";
 
 export interface WeightedOccurrence {
   readonly occurrence: Occurrence;
@@ -107,7 +107,11 @@ export function reduceAffine(scope: Scope, budget: Budget): AffineReduction {
     const rows = scopeRows(budget, scope);
     try {
       const d = BigInt(dimension);
-      rows.leases.push(allocation(budget, 6n * (d + 1n) * (d + 1n)));
+      // Both a retained view and a linear candidate may escape the walk.
+      const retained = 6n * (d + 1n) * (d + 1n);
+      rows.leases.push(
+        allocation(budget, retained + BigInt(retainedBranchSlots(scope))),
+      );
       return build(budget, scope, rows);
     } catch (error) {
       releaseAll(rows.leases);

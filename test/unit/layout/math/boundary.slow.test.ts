@@ -29,11 +29,11 @@ const internalAdapters = new Map([
   ["src/layout/difference/admission.ts", ["budget", "proof"]],
   [
     "src/layout/exact/singleton.ts",
-    ["budget", "formula", "proof", "proof-context", "scope"],
+    ["budget", "proof", "proof-context", "scope", "singleton"],
   ],
   ["src/layout/exact/placement.ts", ["budget", "invocation"]],
   ["src/layout/difference/correspondence.ts", ["budget", "formula"]],
-  ["src/layout/difference/fixed.ts", ["budget", "scope"]],
+  ["src/layout/difference/fixed.ts", ["budget", "scope", "singleton"]],
   ["src/layout/difference/graph.ts", ["budget", "formula", "scope"]],
   ["src/layout/difference/rows.ts", ["budget", "formula", "scope"]],
   [
@@ -131,6 +131,16 @@ test("foundation stays neutral; preference and shadow adapters stay isolated", (
     { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 },
   );
   const { modules } = JSON.parse(graph) as { modules: Module[] };
+  // Both admitted source envelopes must reach the same original-row operation.
+  for (const adapter of [difference + "fixed.ts", exact + "singleton.ts"]) {
+    const imports = modules.find(
+      ({ source }) => source === adapter,
+    )?.dependencies;
+    expect(
+      imports?.map(({ resolved }) => resolved),
+      adapter,
+    ).toContain(foundation + "singleton.ts");
+  }
   expect(modules.some(({ source }) => source.startsWith(foundation))).toBe(
     true,
   );

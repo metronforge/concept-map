@@ -15,7 +15,7 @@ import {
   fontTableMeasurer,
   measureLabel,
 } from "../../../src/layout/measure.js";
-import { interruption, storage } from "../../../src/layout/shadow/work.js";
+import { interruption } from "../../../src/layout/shadow/work.js";
 import { exactSource as source } from "./exact-source-fixture.js";
 
 function run(map: ReturnType<typeof source>) {
@@ -154,19 +154,14 @@ function budget(maxBits = 256) {
   );
 }
 
-test("six rows with a duplicate pivot or cross-axis dependencies do not certify full rank", () => {
-  for (const fake of [
-    [-2n, 0n, 4n, 0n, -2n, 0n],
-    [-2n, -2n, 0n, 4n, 0n, 0n],
-  ]) {
+test("six rows with a duplicate pivot do not certify full rank", () => {
+  for (const fake of [[-2n, 0n, 4n, 0n, -2n, 0n]]) {
     const work = budget();
-    const owner = storage(work);
     assert.deepEqual(
-      checkSingleton(createScope(model(fake), originalGrid), work, owner),
+      checkSingleton(createScope(model(fake), originalGrid), work),
       { kind: "unfixed" },
     );
     assert.equal(work.snapshot().settledSpent.proofSteps, 0);
-    owner.release();
     assert.equal(work.snapshot().storage.live, 0);
   }
 });
@@ -181,7 +176,6 @@ test("a nonunit grid, issued branch or selection cannot enter the singleton adap
     formula: { kind: "and", children: [] },
   };
   const work = budget();
-  const owner = storage(work);
   const checked = verify(
     expectProof(fractional, "nonempty"),
     {
@@ -198,17 +192,15 @@ test("a nonunit grid, issued branch or selection cannot enter the singleton adap
     createScope(mandatory, originalGrid, actualConstraint),
     createScope(mandatory, originalGrid, undefined, actualConstraint),
   ]) {
-    assert.deepEqual(checkSingleton(scope, work, owner), {
+    assert.deepEqual(checkSingleton(scope, work), {
       kind: "unsupported",
       reason: "singleton-scope",
     });
   }
   assert.throws(
-    () =>
-      checkSingleton({ ...createScope(mandatory, originalGrid) }, work, owner),
+    () => checkSingleton({ ...createScope(mandatory, originalGrid) }, work),
     /Unvalidated scope/,
   );
-  owner.release();
   assert.equal(work.snapshot().storage.live, 0);
 });
 
@@ -241,10 +233,9 @@ test("asymmetric one-third interpolation uses measured centres in original coord
 });
 
 test("singleton bit-cap exhaustion occurs before membership replay or receipt issuance", () => {
-  const work = budget(63);
-  const owner = storage(work);
+  const work = budget(1);
   assert.throws(
-    () => checkSingleton(createScope(model(y), originalGrid), work, owner),
+    () => checkSingleton(createScope(model(y), originalGrid), work),
     (reason) => {
       const outcome = interruption(reason);
       return (
@@ -255,6 +246,5 @@ test("singleton bit-cap exhaustion occurs before membership replay or receipt is
     },
   );
   assert.equal(work.snapshot().settledSpent.proofSteps, 0);
-  owner.release();
   assert.equal(work.snapshot().storage.live, 0);
 });

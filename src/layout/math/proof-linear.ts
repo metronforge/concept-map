@@ -72,12 +72,13 @@ function premise(
   return Object.freeze({ occurrence, weight });
 }
 
-/** Refute the scope with a direct exact combination of applicable rows. */
-export function replayLinear(
+/** Replay exact sums of original premises. The rule supplies its own conclusion. */
+export function replayCombination(
   budget: Budget,
   scope: Scope,
   raw: unknown,
   retain: Retain,
+  accepts: (vector: readonly Rational[], bound: Rational) => boolean,
   alternative?: Formula,
 ): Evidence | undefined {
   const terms = array(raw);
@@ -102,8 +103,7 @@ export function replayLinear(
       for (const [axis, coefficient] of row.coefficients.entries())
         vector[axis] = addWeighted(budget, vector[axis]!, coefficient, weight);
     }
-    if (bound.numerator >= 0n || vector.some((value) => value.numerator !== 0n))
-      return undefined;
+    if (!accepts(vector, bound)) return undefined;
     return Object.freeze({
       kind: "linear",
       terms: Object.freeze(premises),
@@ -112,4 +112,23 @@ export function replayLinear(
   } finally {
     lease.release();
   }
+}
+
+/** Refute the scope with a direct exact combination of applicable rows. */
+export function replayLinear(
+  budget: Budget,
+  scope: Scope,
+  raw: unknown,
+  retain: Retain,
+  alternative?: Formula,
+): Evidence | undefined {
+  return replayCombination(
+    budget,
+    scope,
+    raw,
+    retain,
+    (vector, bound) =>
+      bound.numerator < 0n && vector.every((value) => value.numerator === 0n),
+    alternative,
+  );
 }

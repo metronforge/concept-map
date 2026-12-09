@@ -15,6 +15,7 @@ creating a second implementation tracker.
 - [Accepted affine resource envelope](resource-envelope.md)
 - [E1 production envelopes and qualification](e1-acceptance/README.md)
 - [Cleanup caller inventory and parity evidence](cleanup.md)
+- [Final acceptance and closure checklist](final.md)
 
 The durations and buffers are planning estimates. They make no staffing,
 calendar, performance or confidence-level commitments. See

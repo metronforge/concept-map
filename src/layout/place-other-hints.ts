@@ -4,13 +4,7 @@ import type { Measurer, Placer } from "./ports.js";
 import type { RouteRefinement } from "./inspect-routes.js";
 import { place } from "./place.js";
 
-type Constraint = LayoutProblem["constraints"][number];
-const stated = (kind: string, strength?: string) => (c: Constraint) =>
-  c.origin === "stated" &&
-  c.kind === kind &&
-  (strength === undefined || c.strength === strength);
-const has = (problem: LayoutProblem, test: (c: Constraint) => boolean) =>
-  problem.constraints.some(test);
+import { has, stated } from "./hints.js";
 
 /** Choose the stage from the constraints it receives. Preferred pins keep
  * the sketch stage; free arrows otherwise take the free stage. */

@@ -6,13 +6,7 @@ import { supportedBy } from "./place.js";
 import { placeOthers } from "./place-other-hints.js";
 import { isStatedRelation } from "./problem.js";
 
-type Constraint = LayoutProblem["constraints"][number];
-const stated = (kind: string, strength?: string) => (c: Constraint) =>
-  c.origin === "stated" &&
-  c.kind === kind &&
-  (strength === undefined || c.strength === strength);
-const has = (problem: LayoutProblem, test: (c: Constraint) => boolean) =>
-  problem.constraints.some(test);
+import { has, stated } from "./hints.js";
 
 /** One stage handles a map whose hints all belong to it; mixed maps are
  * composed: an engine, free or sketch stage first, then the relation stage

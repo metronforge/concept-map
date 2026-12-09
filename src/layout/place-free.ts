@@ -174,3 +174,5 @@ export async function placeFree(
     ? alignWithFree(problem, graph, free, ids, chosen, accepted, inspect)
     : chosen;
 }
+
+export { restoreNarrowFree } from "./responsive-free.js";

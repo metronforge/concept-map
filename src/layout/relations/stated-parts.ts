@@ -1,17 +1,8 @@
 import type { RelationSystem, DifferenceRelation } from "./types.js";
-import type { LinearRelation } from "./linear.js";
 import type { Axis, RowOrigin, StatedRow } from "./stated-rows.js";
-import type { Box, StatedInput } from "./stated-types.js";
+import type { AxisModel, Box, StatedInput } from "./stated-types.js";
 
-/** One axis of the exact model with the origin of every row. */
-export interface AxisModel {
-  system: RelationSystem;
-  rows: LinearRelation[];
-  relationOrigins: Map<string, RowOrigin>;
-  rowOrigins: RowOrigin[];
-  /** Stable ids of the caller rows, in order. */
-  rowIds: string[];
-}
+export type { AxisModel } from "./stated-types.js";
 export interface ModelOptions {
   input: StatedInput;
   boxes: Readonly<Record<string, Box>>;

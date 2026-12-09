@@ -1,4 +1,5 @@
-import type { AxisModel } from "./stated-parts.js";
+import type { RelationSystem } from "./types.js";
+import type { LinearRelation } from "./linear.js";
 import type { MixedFarkasWitness } from "./mixed-rows.js";
 import type { Axis, RowOrigin } from "./stated-rows.js";
 import type { StatedRelation } from "../problem.js";
@@ -54,6 +55,16 @@ export interface StatedProofSource {
     /** Space each empty lane keeps along the rank axis, in drawing units. */
     emptyLaneExtent: 32;
   };
+}
+
+/** One axis of the exact model with the origin of every row. */
+export interface AxisModel {
+  system: RelationSystem;
+  rows: LinearRelation[];
+  relationOrigins: Map<string, RowOrigin>;
+  rowOrigins: RowOrigin[];
+  /** Stable ids of the caller rows, in order. */
+  rowIds: string[];
 }
 
 export interface StatedInput {

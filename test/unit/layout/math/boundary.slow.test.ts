@@ -3,11 +3,17 @@ import { expect, test } from "vitest";
 
 interface Module {
   source: string;
-  dependencies: { resolved: string; dynamic: boolean }[];
+  dependencies: {
+    resolved: string;
+    dynamic: boolean;
+    dependencyTypes: string[];
+  }[];
 }
 
 const foundation = "src/layout/math/";
 const rational = "src/layout/relations/rational.ts";
+const statedAuthority = "src/layout/stated-source-authority.ts";
+const statedExclusion = "src/layout/relations/stated-source-exclusion.ts";
 
 const internalAdapters = new Map([
   ["src/layout/policy/preference-route.ts", ["budget", "scope"]],
@@ -40,6 +46,11 @@ const internalAdapters = new Map([
     "src/layout/difference/placement.ts",
     ["budget", "invocation", "proof", "proof-context"],
   ],
+  [statedAuthority, ["budget", "invocation", "proof", "proof-context"]],
+  [
+    statedExclusion,
+    ["affine-account", "budget", "formula", "proof", "proof-context"],
+  ],
 ]);
 
 const difference = "src/layout/difference/";
@@ -56,9 +67,26 @@ const shadowImports = new Map([
   [`${difference}graph.ts`, ["work.ts"]],
   [`${difference}rows.ts`, ["work.ts"]],
   [`${difference}placement.ts`, ["compile.ts", "snapshot.ts", "work.ts"]],
+  [statedAuthority, ["compile.ts", "snapshot.ts", "work.ts"]],
+  [statedExclusion, ["compile.ts"]],
 ]);
 
-function privatePath(source: string, resolved: string, dynamic: boolean): void {
+function privatePath(
+  source: string,
+  { resolved, dynamic, dependencyTypes }: Module["dependencies"][number],
+): void {
+  const typeOnly = dependencyTypes.includes("type-only");
+  if (resolved === statedAuthority)
+    expect(
+      (source === composed && dynamic && !typeOnly) ||
+        (source === "src/layout/place-relations.ts" && typeOnly),
+      `${source} imports the measured stated authority`,
+    ).toBe(true);
+  if (resolved === statedExclusion)
+    expect(
+      source === statedAuthority && !dynamic && !typeOnly,
+      `${source} imports stated source exclusion replay`,
+    ).toBe(true);
   if (resolved === composed)
     expect(source === "src/layout/place-with-hints.ts" && dynamic, source).toBe(
       true,
@@ -79,12 +107,18 @@ function privatePath(source: string, resolved: string, dynamic: boolean): void {
           resolved === `${difference}rows.ts`) ||
         (source === `${exact}placement.ts` &&
           (resolved === `${difference}admission.ts` ||
+            resolved === `${difference}correspondence.ts`)) ||
+        (source === statedAuthority &&
+          (resolved === `${difference}compatibility.ts` ||
             resolved === `${difference}correspondence.ts`)),
       `${source} imports exact placement`,
     ).toBe(true);
   if (resolved.startsWith(shadow) && !source.startsWith(shadow))
     expect(
-      shadowImports.get(source)?.includes(resolved.slice(shadow.length)),
+      shadowImports.get(source)?.includes(resolved.slice(shadow.length)) ||
+        (source === `${difference}correspondence-frame.ts` &&
+          resolved === `${shadow}compile.ts` &&
+          typeOnly),
       `${source} imports shadow execution`,
     ).toBe(true);
 }
@@ -148,8 +182,7 @@ test("foundation stays neutral; preference and shadow adapters stay isolated", (
     modules.find(({ source }) => source === rational)?.dependencies,
   ).toEqual([]);
   for (const { source, dependencies } of modules) {
-    for (const { resolved, dynamic } of dependencies)
-      privatePath(source, resolved, dynamic);
+    for (const dependency of dependencies) privatePath(source, dependency);
     if (!source.startsWith("src/layout/policy/"))
       expect(
         dependencies.some(({ resolved }) =>

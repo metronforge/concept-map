@@ -1,3 +1,6 @@
+import type { RelationSystem } from "./types.js";
+import type { LinearRelation } from "./linear.js";
+import type { MixedFarkasWitness } from "./mixed-rows.js";
 import type { Axis, RowOrigin } from "./stated-rows.js";
 import type { StatedRelation } from "../problem.js";
 
@@ -54,6 +57,16 @@ export interface StatedProofSource {
   };
 }
 
+/** One axis of the exact model with the origin of every row. */
+export interface AxisModel {
+  system: RelationSystem;
+  rows: LinearRelation[];
+  relationOrigins: Map<string, RowOrigin>;
+  rowOrigins: RowOrigin[];
+  /** Stable ids of the caller rows, in order. */
+  rowIds: string[];
+}
+
 export interface StatedInput {
   boxes: Readonly<Record<string, Box>>;
   direction: StatedProofSource["direction"];
@@ -70,6 +83,12 @@ export interface StatedInput {
   sameRank: StatedProofSource["sameRank"];
   rankGap: number;
   crossGap: number;
+  /** Request-local replay against frozen original data, when qualified. */
+  verifySourceExclusion?: (
+    axis: Axis,
+    model: AxisModel,
+    proof: MixedFarkasWitness,
+  ) => boolean;
   maxRows?: number;
   maxNodes?: number;
 }

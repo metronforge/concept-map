@@ -71,6 +71,25 @@ function classify(
       positions(pure, exact, new Set(pure.system.variables.map((v) => v.id))),
       requiredPlacement(search.options.input, search.accepted),
     );
+  return sourceFailure(search, pure, exact);
+}
+
+function sourceFailure(
+  search: AxisSearch,
+  pure: AxisModel,
+  exact: Contradictory,
+): Failure {
+  const { axis, input } = search.options;
+  if (
+    exact.status === "contradictory" &&
+    input.verifySourceExclusion &&
+    !input.verifySourceExclusion(axis, pure, exact.proof)
+  )
+    return {
+      status: "undecided",
+      axis,
+      reason: "the original source exclusion did not check",
+    };
   const support = supportOf(pure, exact.proof);
   const paths = [...new Set(support.map((r) => r.path))];
   if (exact.status === "gridContradictory")

@@ -12,6 +12,7 @@ import { routeAligned } from "./same-rank.js";
 import { lanesOf, grownLanes } from "./relation-lanes.js";
 import type { RelationHint } from "./relation-selection.js";
 import { selectRelations } from "./relation-selection.js";
+import type { StatedSourceAuthority } from "./stated-source-authority.js";
 import type { StatedInput } from "./relations/stated-solve.js";
 import { StatedRelationsError } from "./stated-errors.js";
 
@@ -94,6 +95,7 @@ export function placeRelations(
   outcome: Placed,
   measurer: Measurer,
   refinement?: RouteRefinement,
+  authority?: StatedSourceAuthority,
 ): Placed {
   const dropped = new Set((outcome.dropped ?? []).map((h) => h.path));
   const hints = problem.constraints.flatMap<RelationHint>((c) => {
@@ -104,7 +106,10 @@ export function placeRelations(
       ? [{ ...c, origin: "stated", path: c.path }]
       : [];
   });
-  const input = statedInput(source, problem, outcome);
+  const input = {
+    ...statedInput(source, problem, outcome),
+    verifySourceExclusion: authority?.exclusion(outcome.result.nodes),
+  };
   const route = router(source, problem, input, outcome, measurer, refinement);
   const chosen = routeRelations(input, hints, route);
   return mergeDropped(outcome, chosen.result, chosen.unsupported);
@@ -117,15 +122,15 @@ function routeRelations(
   hints: RelationHint[],
   route: Route,
 ) {
-  let selection = selectRelations(input, hints);
+  const selection = selectRelations(input, hints);
   const unsupported = selection.unsupported;
   for (;;) {
     const chosen = route(selection.boxes);
     if (!chosen.conflicts.length) return { result: chosen.result, unsupported };
     // Selection puts required hints first, then preferences in source order.
     const { accepted } = selection;
-    const hint = accepted.at(-1);
-    if (hint?.strength !== "preferred")
+    const hint = selection.rollback();
+    if (!hint)
       throw new StatedRelationsError({
         status: "routing",
         paths: accepted.map((h) => h.path),
@@ -137,8 +142,6 @@ function routeRelations(
       message: "arrows could not be routed",
       conflicts: chosen.conflicts,
     });
-    selection = selectRelations(input, accepted.slice(0, -1));
-    unsupported.push(...selection.unsupported);
   }
 }
 

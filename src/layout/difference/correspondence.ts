@@ -6,8 +6,10 @@ import {
 } from "../shadow/compile.js";
 import { sourceOfMeasurement } from "../shadow/snapshot.js";
 import { admit } from "../shadow/work.js";
+import { originalFrame } from "./correspondence-frame.js";
 import {
   intermediate,
+  spacingRows,
   type Axis,
   type Hint,
   type Row,
@@ -83,6 +85,7 @@ function expected(hint: Hint, size: Size, rank: Axis): Row[] | undefined {
   if (hint.kind === "pin") return anchors(hint, size);
   if (hint.kind === "relation") return facing(hint, size, rank);
   if (hint.kind === "between") return intermediate(hint, size);
+  if (hint.kind === "equalSpacing") return spacingRows(hint, size, rank);
   if (hint.kind === "align" || hint.kind === "sameRank")
     return alignment(hint, size, rank);
 }
@@ -119,32 +122,36 @@ function matchesRow(
   });
 }
 
-function originalFrame(compilation: CompiledSource, ids: readonly string[]) {
-  const { measurement, model, scope } = compilation;
-  return (
-    model === scope.model &&
-    model.measurement === measurement.label &&
-    model.space.frame === "source-leading-edges" &&
-    scope.branch.kind === "true" &&
-    scope.selection.kind === "true" &&
-    scope.domain.space === model.space &&
-    scope.domain.kind === "grid" &&
-    scope.domain.step.numerator === 1n &&
-    scope.domain.step.denominator === 1n &&
-    model.space.coordinates.length === ids.length * 2 &&
-    model.space.coordinates.every(
-      ({ id, unit }, i) =>
-        unit === "layout-tick" &&
-        id === JSON.stringify([ids[Math.floor(i / 2)], i % 2 ? "y" : "x"]),
-    )
+function correspondsGroup(
+  group: CompiledSource["model"]["ledger"]["groups"][number] | undefined,
+  hint: Hint,
+  index: number,
+  size: Size,
+  rank: Axis,
+  ids: readonly string[],
+  budget: Budget,
+) {
+  const path = `layout.hints[${index}]`;
+  const rows = expected(hint, size, rank);
+  if (
+    !rows ||
+    path !== group?.id ||
+    group.formula.kind !== "and" ||
+    group.formula.children.length !== rows.length
+  )
+    return false;
+  admit(() => budget.charge({ work: rows.length * (1 + 2 * ids.length) }));
+  return group.formula.children.every(
+    (child, j) =>
+      child.kind === "atom" &&
+      matchesRow(child.occurrence, rows[j]!, ids, path, j),
   );
 }
 
-/** Independently replay the complete conjunction from the actual frozen source.
- * No compiler row helpers or engine proposal participate in correspondence. */
-export function corresponds(
+function correspondsToHints(
   compilation: CompiledSource,
   budget: Budget,
+  requiredOnly: boolean,
 ): boolean {
   requireCompiledSource(compilation);
   const source = sourceOfMeasurement(compilation.measurement);
@@ -154,8 +161,8 @@ export function corresponds(
   if (
     !originalFrame(compilation, ids) ||
     Object.keys(source.lanes).length ||
-    Object.keys(source.edges).length ||
-    groups.length !== hints.length ||
+    (!requiredOnly && Object.keys(source.edges).length) ||
+    (!requiredOnly && groups.length !== hints.length) ||
     ids.length !== Object.keys(source.nodes).length ||
     !ids.every((id) => Object.hasOwn(source.nodes, id))
   )
@@ -163,22 +170,31 @@ export function corresponds(
   const size: Size = (id, axis) =>
     scaled(compilation.measurement.nodes[ids.indexOf(id)]!.attachment[axis]);
   const rank = source.direction === "right" ? 0 : 1;
-  return hints.every((hint, i) => {
-    const path = `layout.hints[${i}]`;
-    const rows = expected(hint, size, rank);
-    const { id, formula } = groups[i]!;
-    if (
-      !rows ||
-      path !== id ||
-      formula.kind !== "and" ||
-      formula.children.length !== rows.length
-    )
+  let position = 0;
+  for (const [i, hint] of hints.entries()) {
+    if (requiredOnly) {
+      admit(() => budget.charge({ work: 1 }));
+      if (hint.strength !== "required") continue;
+    }
+    if (!correspondsGroup(groups[position++], hint, i, size, rank, ids, budget))
       return false;
-    admit(() => budget.charge({ work: rows.length * (1 + 2 * ids.length) }));
-    return formula.children.every(
-      (child, j) =>
-        child.kind === "atom" &&
-        matchesRow(child.occurrence, rows[j]!, ids, path, j),
-    );
-  });
+  }
+  return position === groups.length;
+}
+
+/** Independently replay the exact envelope, including its source shape. */
+export function corresponds(
+  compilation: CompiledSource,
+  budget: Budget,
+): boolean {
+  return correspondsToHints(compilation, budget, false);
+}
+
+/** Check the mandatory coordinate predicates. Preferred hints and drawn
+ * arrows supply no premises. Route compatibility remains a separate check. */
+export function correspondsRequired(
+  compilation: CompiledSource,
+  budget: Budget,
+): boolean {
+  return correspondsToHints(compilation, budget, true);
 }

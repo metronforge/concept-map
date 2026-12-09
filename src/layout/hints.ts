@@ -1,13 +1,16 @@
 import type { SourceMap, ResolvedMap } from "../schema.js";
-import type { Constraint } from "./problem.js";
+import type { Constraint, LayoutProblem } from "./problem.js";
 import { isStatedRelation } from "./problem.js";
 import type { LayoutOptions, StatedHint, UnsupportedHint } from "./types.js";
 
-export function statedHints(map: SourceMap | ResolvedMap) {
+export const hintPaths = Symbol();
+type HintSource = SourceMap & { [hintPaths]?: readonly string[] };
+
+export function statedHints(map: HintSource | ResolvedMap) {
   return (map.layout?.hints ?? []).map((hint, i) => ({
     ...hint,
     origin: "stated" as const,
-    path: `layout.hints[${i}]`,
+    path: (map as HintSource)[hintPaths]?.[i] ?? `layout.hints[${i}]`,
   }));
 }
 
@@ -79,3 +82,10 @@ export function mergeUnsupportedHints(
     return true;
   });
 }
+
+export const stated = (kind: string, strength?: string) => (c: Constraint) =>
+  c.origin === "stated" &&
+  c.kind === kind &&
+  (strength === undefined || c.strength === strength);
+export const has = (problem: LayoutProblem, test: (c: Constraint) => boolean) =>
+  problem.constraints.some(test);

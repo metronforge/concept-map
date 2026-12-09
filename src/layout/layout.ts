@@ -20,9 +20,9 @@ import type { RouteRefinement } from "./inspect-routes.js";
 import type { LayoutEngine, LayoutOptions, UnsupportedHint } from "./types.js";
 import {
   EngineFailedError,
+  LayoutDefectsError,
   ResultRejectedError,
   UnsupportedConstraintsError,
-  LayoutDefectsError,
 } from "./errors.js";
 import { placeMeasuredAnnotations } from "./place-measured-annotations.js";
 /** Validate first, then measure and lay out; complete hand geometry is retained.
@@ -41,19 +41,19 @@ export async function layout(
   )
     throw new Error("widthEm must be a finite positive number");
   const measurer = asMeasurer(options.measureLabel);
-  if ("viewBox" in map)
-    return strict(
-      map,
-      map,
-      atWidth(measurer, map, options.widthEm).measure,
-      options,
-    );
-  const resolved = await resolveAtWidth(map, engine, measurer, options);
-  return strict(
-    map,
-    resolved,
-    atWidth(measurer, resolved, options.widthEm).measure,
-    options,
+  const resolved =
+    "viewBox" in map
+      ? map
+      : await resolveAtWidth(map, engine, measurer, options);
+  if (!options.strict) return resolved;
+  const { check, describeDefects } = await import("./stages/report.js");
+  const report = check(map, resolved, {
+    measureLabel: atWidth(measurer, resolved, options.widthEm).measure,
+  });
+  if (!report.hard) return resolved;
+  throw new LayoutDefectsError(
+    report,
+    `The layout has hard defects:\n${describeDefects(report).join("\n")}`,
   );
 }
 
@@ -65,6 +65,16 @@ async function resolveAtWidth(
 ): Promise<ResolvedMap> {
   const existing = await resolveExistingAtWidth(map, engine, measurer, options);
   let { resolved, hints } = existing;
+  if (existing.naturalHints && hints.some(({ kind }) => kind === "free")) {
+    const { restoreNarrowFree } = await import("./place-free.js");
+    ({ resolved, hints } = await restoreNarrowFree(
+      map,
+      existing,
+      existing.naturalHints,
+      resolveExistingAtWidth,
+      [engine, measurer, options],
+    ));
+  }
   if (existing.sketch) {
     const { finishSketch } = await import("./finish-sketch.js");
     const selected = finishSketch(
@@ -103,26 +113,26 @@ export async function resolveExistingAtWidth(
   };
   const natural = await resolveSource(map, engine, measurer, collect);
   let resolved = natural.resolved;
-  if (
-    options.widthEm !== undefined &&
-    needsWidthPass(resolved, options.widthEm)
-  ) {
+  let naturalHints: readonly UnsupportedHint[] | undefined;
+  const widthEm = options.widthEm;
+  if (widthEm !== undefined && needsWidthPass(resolved, widthEm)) {
+    naturalHints = hints;
     hints = [];
     resolved = (
       await resolveSource(
         map,
         engine,
-        atWidth(measurer, resolved, options.widthEm),
+        atWidth(measurer, resolved, widthEm),
         collect,
-        { measurer, widthEm: options.widthEm },
+        { measurer, widthEm },
       )
     ).resolved;
     resolved = refineMeasuredAnnotations(
       resolved,
-      atWidth(measurer, resolved, options.widthEm),
+      atWidth(measurer, resolved, widthEm),
     );
   }
-  return { resolved, hints, sketch: natural.sketch };
+  return { resolved, hints, sketch: natural.sketch, naturalHints };
 }
 
 async function resolveSource(
@@ -174,21 +184,4 @@ function checkRequired(map: SourceMap, resolved: ResolvedMap, placer: string) {
       constraint: rejected.kind,
       message: rejected.message,
     });
-}
-
-/** The check is loaded only for `strict`, so plain layout stays small. */
-async function strict(
-  source: SourceMap | ResolvedMap,
-  resolved: ResolvedMap,
-  measure: import("./types.js").LabelMeasurer,
-  options: LayoutOptions,
-): Promise<ResolvedMap> {
-  if (!options.strict) return resolved;
-  const { check, describeDefects } = await import("./stages/report.js");
-  const report = check(source, resolved, { measureLabel: measure });
-  if (!report.hard) return resolved;
-  throw new LayoutDefectsError(
-    report,
-    `The layout has hard defects:\n${describeDefects(report).join("\n")}`,
-  );
 }

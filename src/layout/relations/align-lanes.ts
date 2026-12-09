@@ -18,6 +18,29 @@ function solveLaneRanks(system: RelationSystem) {
   return lanes.status === "contradictory" ? lanes : solution;
 }
 
+function lanePlacement(
+  problem: LayoutProblem,
+  original: LayoutResult,
+  rankGap: number,
+) {
+  const system = laneRankRelations(problem, original, rankGap);
+  const result = solveLaneRanks(system);
+  if (
+    result.status !== "contradictory" ||
+    !problem.groups.some(
+      ({ id }) => !problem.nodes.some((node) => node.lane === id),
+    )
+  )
+    return { system, result };
+  // Retry without the engine's empty-lane padding. The authored minimum
+  // remains mandatory, and the new witness is checked on the retry system.
+  const retry = laneRankRelations(problem, original, rankGap, false);
+  const repaired = solveLaneRanks(retry);
+  return repaired.status === "contradictory"
+    ? { system, result }
+    : { system: retry, result: repaired };
+}
+
 function boundaryBoxes(original: LayoutResult, axis: 0 | 1) {
   const boxes = { ...original.nodes };
   for (const [id, box] of Object.entries(original.lanes)) {
@@ -72,10 +95,10 @@ export function alignLaneRanks(
     };
   const direction = problem.constraints.find((c) => c.kind === "direction");
   const axis = direction?.direction === "right" ? 0 : 1;
-  const system = laneRankRelations(problem, original, rankGap);
+  const { system, result } = lanePlacement(problem, original, rankGap);
   const aligned = applyRelations(
     system,
-    solveLaneRanks(system),
+    result,
     boundaryBoxes(original, axis),
     axis,
   );

@@ -1,3 +1,4 @@
+import { EMPTY_LANE_EXTENT } from "../lane-policy.js";
 import type { LayoutProblem } from "../problem.js";
 import type { LayoutResult } from "../types.js";
 import { rankRelations } from "./rank.js";
@@ -8,6 +9,7 @@ interface LaneExtent {
   id: string;
   start: number;
   end: number;
+  empty: boolean;
 }
 
 function minimum(
@@ -28,25 +30,29 @@ function laneBounds(
   previous?: LaneExtent,
   requiredPin = false,
   pinnedLane = false,
+  preserveEmptyPadding = true,
 ): DifferenceRelation[] {
   const start = `$lane.${lane.id}.start`,
     end = `$lane.${lane.id}.end`;
+  const keepFloor = preserveEmptyPadding || !lane.empty;
+  const keepGap = preserveEmptyPadding || (!lane.empty && !previous?.empty);
+  const engineExtent = pinnedLane || !keepFloor ? 0 : lane.end - lane.start;
+  const extent = Math.max(lane.empty ? EMPTY_LANE_EXTENT : 0, engineExtent);
   return [
-    minimum(`lanes.${lane.id}.start`, origin, start, startFloor),
-    minimum(`lanes.${lane.id}.end`, origin, end, endFloor),
-    minimum(
-      `lanes.${lane.id}.size`,
-      start,
-      end,
-      pinnedLane ? 0 : lane.end - lane.start,
-    ),
+    ...(keepFloor
+      ? [
+          minimum(`lanes.${lane.id}.start`, origin, start, startFloor),
+          minimum(`lanes.${lane.id}.end`, origin, end, endFloor),
+        ]
+      : []),
+    minimum(`lanes.${lane.id}.size`, start, end, extent),
     ...(previous
       ? [
           minimum(
             `lanes.${lane.id}.order`,
             `$lane.${previous.id}.end`,
             start,
-            requiredPin ? 0 : lane.start - previous.end,
+            requiredPin || !keepGap ? 0 : lane.start - previous.end,
           ),
         ]
       : []),
@@ -108,11 +114,13 @@ function addLanes(
   problem: LayoutProblem,
   original: LayoutResult,
   axis: 0 | 1,
+  preserveEmptyPadding: boolean,
 ): void {
   const lanes = problem.groups.map(({ id }) => ({
     id,
     start: original.lanes[id][axis],
     end: original.lanes[id][axis] + original.lanes[id][axis + 2],
+    empty: !problem.nodes.some((node) => node.lane === id),
   }));
   const requiredPin = system.anchors.length > 1;
   for (const [i, lane] of lanes.entries()) {
@@ -129,6 +137,7 @@ function addLanes(
         lanes[i - 1],
         requiredPin,
         hasPinnedMember(problem, lane),
+        preserveEmptyPadding,
       ),
       ...containment(
         lane,
@@ -150,9 +159,16 @@ export function laneRankRelations(
   problem: LayoutProblem,
   original: LayoutResult,
   rankGap: number,
+  preserveEmptyPadding = true,
 ): RelationSystem {
   const system = rankRelations(problem, original.nodes, rankGap);
   const direction = problem.constraints.find((c) => c.kind === "direction");
-  addLanes(system, problem, original, direction?.direction === "right" ? 0 : 1);
+  addLanes(
+    system,
+    problem,
+    original,
+    direction?.direction === "right" ? 0 : 1,
+    preserveEmptyPadding,
+  );
   return system;
 }

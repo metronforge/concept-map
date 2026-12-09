@@ -1,4 +1,5 @@
 import type { SourceMap } from "../../schema.js";
+import { snapshotSource } from "./snapshot-source.js";
 import { placedNodeText } from "../measured-node-text.js";
 import { occupiedNodeExtents } from "../occupied-extent.js";
 import type { Measurer } from "../ports.js";
@@ -98,33 +99,6 @@ export interface MeasuredRevision {
   readonly nodes: readonly MeasuredNode[];
 }
 
-/** The observer receives an already parsed map. Copy the owned hint arrays
- * without running the source validator again inside the lazy exact path. */
-function snapshotSource(source: SourceMap): SourceMap {
-  const hints = source.layout?.hints.map((hint) =>
-    Object.freeze(
-      Object.fromEntries(
-        Object.entries(hint).map(([key, value]) => [
-          key,
-          Array.isArray(value) ? Object.freeze([...value]) : value,
-        ]),
-      ) as typeof hint,
-    ),
-  );
-  const layout = hints && { hints };
-  if (layout) {
-    Object.freeze(hints);
-    Object.freeze(layout);
-  }
-  return Object.freeze({
-    ...source,
-    layout,
-    nodes: Object.freeze({ ...source.nodes }),
-    edges: Object.freeze({ ...source.edges }),
-    lanes: Object.freeze({ ...source.lanes }),
-  });
-}
-
 const sources = new WeakMap<MeasuredRevision, SourceMap>();
 
 export function sourceOfMeasurement(measurement: MeasuredRevision): SourceMap {
@@ -153,11 +127,13 @@ function checkSize(value: number) {
 }
 
 function sourceSlots(source: SourceMap): number {
+  const lanes = Object.keys(source.lanes).length;
+  const membership = Object.keys(source.nodes).length;
   return (
     (source.layout?.hints.length ?? 0) +
-    Object.keys(source.nodes).length +
+    membership * (lanes ? 2 : 1) +
     Object.keys(source.edges).length +
-    Object.keys(source.lanes).length
+    lanes
   );
 }
 

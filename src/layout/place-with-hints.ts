@@ -2,7 +2,8 @@ import type { SourceMap } from "../schema.js";
 import type { LayoutProblem } from "./problem.js";
 import type { Measurer, Placer } from "./ports.js";
 import type { RouteRefinement } from "./inspect-routes.js";
-import { place, supportedBy } from "./place.js";
+import { supportedBy } from "./place.js";
+import { placeOthers } from "./place-other-hints.js";
 import { isStatedRelation } from "./problem.js";
 
 type Constraint = LayoutProblem["constraints"][number];
@@ -50,83 +51,20 @@ export async function placeWithHints(
         constraints: problem.constraints.filter((c) => !dropped.includes(c)),
       }
     : problem;
-  const outcome = await placeComposed(
+  const args = [
     map,
     kept,
     placer,
     measurer,
     refinement,
     sizingWidthEm,
-  );
+  ] as const;
+  const outcome = composed(kept)
+    ? await (
+        await import("./place-composed-hints.js")
+      ).placeComposed(placeOthers, ...args)
+    : await placeOthers(...args);
   return dropped.length && outcome.kind === "placed"
     ? { ...outcome, unsupported: [...outcome.unsupported, ...dropped] }
     : outcome;
-}
-
-/** Load only the hint stages needed by this map. Stated relations, same-rank
- * groups and required pins of a mixed map are placed last, from the drawing
- * the first stage produced. */
-async function placeComposed(
-  map: SourceMap,
-  problem: LayoutProblem,
-  placer: Placer,
-  measurer: Measurer,
-  refinement?: RouteRefinement,
-  sizingWidthEm?: number,
-) {
-  if (!composed(problem))
-    return placeOthers(
-      map,
-      problem,
-      placer,
-      measurer,
-      refinement,
-      sizingWidthEm,
-    );
-  const base: LayoutProblem = {
-    ...problem,
-    constraints: problem.constraints.filter(
-      (c) =>
-        !isStatedRelation(c) &&
-        !stated("sameRank")(c) &&
-        !stated("pin", "required")(c),
-    ),
-  };
-  const outcome = await placeOthers(
-    map,
-    base,
-    placer,
-    measurer,
-    refinement,
-    sizingWidthEm,
-  );
-  if (outcome.kind !== "placed") return outcome;
-  const { placeRelations } = await import("./place-relations.js");
-  return placeRelations(map, problem, outcome, measurer, refinement);
-}
-
-/** Choose the stage from the constraints it receives. Preferred pins keep
- * the sketch stage; free arrows otherwise take the free stage. */
-async function placeOthers(
-  map: SourceMap,
-  problem: LayoutProblem,
-  placer: Placer,
-  measurer: Measurer,
-  refinement?: RouteRefinement,
-  sizingWidthEm?: number,
-) {
-  const sameRank = has(problem, stated("sameRank"));
-  const requiredPin = has(problem, stated("pin", "required"));
-  const pins = has(problem, stated("pin"));
-  const free = has(problem, stated("free"));
-  const args = [map, problem, placer, measurer, refinement] as const;
-  if ((sameRank || requiredPin) && !free)
-    return (await import("./place-same-rank.js")).placeSameRank(...args);
-  if (pins)
-    return (await import("./place-sketch.js")).placeSketch(
-      ...args,
-      sizingWidthEm,
-    );
-  if (free) return (await import("./place-free.js")).placeFree(...args);
-  return place(problem, placer);
 }

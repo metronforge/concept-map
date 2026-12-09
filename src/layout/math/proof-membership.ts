@@ -22,11 +22,21 @@ function satisfies(
   row: AffineRow,
   point: ExactVector,
 ): boolean {
+  const { coefficients } = row;
+  const scanBlock = 64;
   let sum = ratio(0n);
-  for (const [axis, coefficient] of row.coefficients.entries()) {
-    const value = point[axis]!;
-    arithmetic(budget, [coefficient, value, sum], 3, 1);
-    sum = add(sum, multiply(coefficient, value));
+  for (let start = 0; start < coefficients.length; start += scanBlock) {
+    // Charge and poll before each bounded scan, even for all-zero blocks.
+    const end = Math.min(start + scanBlock, coefficients.length);
+    admit(() => budget.charge({ work: end - start }));
+    for (let axis = start; axis < end; axis++) {
+      const coefficient = coefficients[axis]!;
+      // An issued row is exact and owned. A zero contributes no arithmetic.
+      if (coefficient.numerator === 0n) continue;
+      const value = point[axis]!;
+      arithmetic(budget, [coefficient, value, sum], 3, 1);
+      sum = add(sum, multiply(coefficient, value));
+    }
   }
   arithmetic(budget, [sum, row.bound], 2, 0);
   const left = sum.numerator * row.bound.denominator;

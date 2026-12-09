@@ -123,7 +123,9 @@ function runSimplex(input: BorrowedAffineView): AffineFeasibility {
   });
 }
 
-/** Only the complete conjunctive rational relaxation is solved by simplex. */
+/** Only the complete conjunctive rational relaxation is solved by simplex.
+ * Logical alternatives retain their source OR as residual, so this path
+ * issues no feasibility or fixedness result with borrowed branch ancestry. */
 export function affineFeasibility(view: AffineView): AffineFeasibility {
   return withAffineBorrow(view, (input) =>
     account(() => {

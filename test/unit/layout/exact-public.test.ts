@@ -6,8 +6,8 @@ const calls = vi.hoisted(() => ({
   module: 0,
   mixed: 0,
   grid: 0,
-  audit: 0,
-  excluded: 0,
+  general: 0,
+  offGrid: 0,
   legacy: 0,
 }));
 
@@ -18,21 +18,31 @@ vi.mock("../../../src/layout/exact/placement.js", async (load) => {
   return {
     prepareExact(...args: Parameters<typeof real.prepareExact>) {
       const result = real.prepareExact(...args);
-      if (result.kind === "grid-excluded") calls.excluded++;
+      if (result.kind === "off-grid") calls.offGrid++;
       if (result.kind !== "member") return result;
       return {
         ...result,
         accept(input: Parameters<typeof result.accept>[0]) {
           const accepted = result.accept(input);
-          if (accepted) {
-            calls[result.slice]++;
-            if (result.objective?.kind === "checked") calls.audit++;
-          }
+          if (accepted) calls[result.slice]++;
           return accepted;
         },
       };
     },
   };
+});
+
+vi.mock("../../../src/layout/math/grid-lattice.js", async (load) => {
+  calls.general++;
+  return load();
+});
+vi.mock("../../../src/layout/math/affine-reduction.js", async (load) => {
+  calls.general++;
+  return load();
+});
+vi.mock("../../../src/layout/math/affine-objective.js", async (load) => {
+  calls.general++;
+  return load();
 });
 
 vi.mock("../../../src/layout/place-relations.js", async (load) => {
@@ -84,7 +94,7 @@ test("three-node sources take genuinely new checked grid and mixed admissions af
     const source = exactSource(minimum);
     const actual = await layout(source, engine());
     expect(calls[slice] - before[slice]).toBe(1);
-    expect(calls.audit - before.audit).toBe(minimum ? 1 : 0);
+    expect(calls.general - before.general).toBe(0);
     expect(calls.legacy - before.legacy).toBe(0);
     expect(actual.nodes.m.box).toEqual([180, 140, 60, 36]);
     expect(actual).toEqual(await layout(source, engine(), { measureLabel }));
@@ -109,7 +119,7 @@ test("an altered engine measurement or order still exercises the qualified legac
   }
 });
 
-test("a half-tick midpoint keeps the public grid error and the independent G exclusion distinct", async () => {
+test("a half-tick midpoint keeps the public grid error and the checked rational membership distinct", async () => {
   const { layout, measureLabel } = await import("../../../src/layout/index.js");
   const before = { ...calls };
   const source = exactSource(false, true);
@@ -121,7 +131,7 @@ test("a half-tick midpoint keeps the public grid error and the independent G exc
   );
   expect(actual).toBeInstanceOf(Error);
   expect(actual).toEqual(prior);
-  expect(calls.excluded - before.excluded).toBe(1);
+  expect(calls.offGrid - before.offGrid).toBe(1);
   expect(calls.grid - before.grid).toBe(0);
 });
 
@@ -143,7 +153,7 @@ test("Dagre and ELK keep legacy public output in natural and narrow modes", asyn
         expect(calls.legacy - before.legacy).toBe(
           widthEm === undefined ? 0 : 1,
         );
-        expect(calls.audit - before.audit).toBe(minimum ? 1 : 0);
+        expect(calls.general - before.general).toBe(0);
         expect(result).toEqual(
           await layout(source, placer, { ...options, measureLabel }),
         );

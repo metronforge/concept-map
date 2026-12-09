@@ -52,5 +52,5 @@ function exactHints(hints: NonNullable<SourceMap["layout"]>["hints"]) {
   if (!between || pins.size !== 2 || !between.of.every((id) => pins.has(id)))
     return undefined;
   if (pins.has(between.node)) return undefined;
-  return { kind: minimum ? "mixed" : "grid", node: between.node } as const;
+  return minimum ? "mixed" : "grid";
 }

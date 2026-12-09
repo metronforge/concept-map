@@ -28,30 +28,8 @@ const internalAdapters = new Map([
   ["src/layout/shadow/work.ts", ["budget", "resource-values"]],
   ["src/layout/difference/admission.ts", ["budget", "proof"]],
   [
-    "src/layout/exact/lattice.ts",
-    ["budget", "grid-lattice", "grid-search", "scope"],
-  ],
-  [
-    "src/layout/exact/mixed.ts",
-    [
-      "affine-feasibility",
-      "affine-reduction",
-      "budget",
-      "proof-context",
-      "proof",
-      "scope",
-    ],
-  ],
-  [
-    "src/layout/exact/objective.ts",
-    [
-      "affine-feasibility",
-      "affine-objective",
-      "budget",
-      "objective-context",
-      "objective-verifier",
-      "scope",
-    ],
+    "src/layout/exact/singleton.ts",
+    ["budget", "formula", "proof", "proof-context", "scope"],
   ],
   ["src/layout/exact/placement.ts", ["budget", "invocation"]],
   ["src/layout/difference/correspondence.ts", ["budget", "formula"]],
@@ -70,8 +48,7 @@ const composed = "src/layout/place-composed-hints.ts";
 const shadow = "src/layout/shadow/";
 const shadowImports = new Map([
   [`${difference}admission.ts`, ["snapshot.ts", "work.ts"]],
-  [`${exact}mixed.ts`, ["work.ts"]],
-  [`${exact}objective.ts`, ["work.ts"]],
+  [`${exact}singleton.ts`, ["work.ts"]],
   [`${exact}placement.ts`, ["compile.ts", "snapshot.ts", "work.ts"]],
   [`${difference}compatibility.ts`, ["snapshot.ts"]],
   [`${difference}correspondence.ts`, ["compile.ts", "snapshot.ts", "work.ts"]],
@@ -98,6 +75,8 @@ function privatePath(source: string, resolved: string, dynamic: boolean): void {
       (source === composed &&
         (resolved === `${difference}envelope.ts` ||
           (dynamic && resolved === `${difference}placement.ts`))) ||
+        (source === `${exact}singleton.ts` &&
+          resolved === `${difference}rows.ts`) ||
         (source === `${exact}placement.ts` &&
           (resolved === `${difference}admission.ts` ||
             resolved === `${difference}correspondence.ts`)),

@@ -26,6 +26,12 @@ const internalAdapters = new Map([
   ["src/layout/shadow/compile.ts", ["ledger", "scope", "values"]],
   ["src/layout/shadow/source.ts", ["budget"]],
   ["src/layout/shadow/work.ts", ["budget", "resource-values"]],
+  ["src/layout/difference/admission.ts", ["budget", "proof"]],
+  [
+    "src/layout/exact/singleton.ts",
+    ["budget", "formula", "proof", "proof-context", "scope"],
+  ],
+  ["src/layout/exact/placement.ts", ["budget", "invocation"]],
   ["src/layout/difference/correspondence.ts", ["budget", "formula"]],
   ["src/layout/difference/fixed.ts", ["budget", "scope"]],
   ["src/layout/difference/graph.ts", ["budget", "formula", "scope"]],
@@ -37,9 +43,13 @@ const internalAdapters = new Map([
 ]);
 
 const difference = "src/layout/difference/";
+const exact = "src/layout/exact/";
 const composed = "src/layout/place-composed-hints.ts";
 const shadow = "src/layout/shadow/";
 const shadowImports = new Map([
+  [`${difference}admission.ts`, ["snapshot.ts", "work.ts"]],
+  [`${exact}singleton.ts`, ["work.ts"]],
+  [`${exact}placement.ts`, ["compile.ts", "snapshot.ts", "work.ts"]],
   [`${difference}compatibility.ts`, ["snapshot.ts"]],
   [`${difference}correspondence.ts`, ["compile.ts", "snapshot.ts", "work.ts"]],
   [`${difference}fixed.ts`, ["work.ts"]],
@@ -53,11 +63,23 @@ function privatePath(source: string, resolved: string, dynamic: boolean): void {
     expect(source === "src/layout/place-with-hints.ts" && dynamic, source).toBe(
       true,
     );
-  if (resolved.startsWith(difference) && !source.startsWith(difference))
+  if (resolved.startsWith(exact) && !source.startsWith(exact))
     expect(
       source === composed &&
+        (resolved === `${exact}envelope.ts` ||
+          (dynamic && resolved === `${exact}placement.ts`)),
+      source,
+    ).toBe(true);
+  if (resolved.startsWith(difference) && !source.startsWith(difference))
+    expect(
+      (source === composed &&
         (resolved === `${difference}envelope.ts` ||
-          (dynamic && resolved === `${difference}placement.ts`)),
+          (dynamic && resolved === `${difference}placement.ts`))) ||
+        (source === `${exact}singleton.ts` &&
+          resolved === `${difference}rows.ts`) ||
+        (source === `${exact}placement.ts` &&
+          (resolved === `${difference}admission.ts` ||
+            resolved === `${difference}correspondence.ts`)),
       `${source} imports exact placement`,
     ).toBe(true);
   if (resolved.startsWith(shadow) && !source.startsWith(shadow))

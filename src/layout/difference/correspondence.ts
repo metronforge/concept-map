@@ -6,18 +6,13 @@ import {
 } from "../shadow/compile.js";
 import { sourceOfMeasurement } from "../shadow/snapshot.js";
 import { admit } from "../shadow/work.js";
-import type { SourceMap } from "../../schema.js";
-
-type Hint = NonNullable<SourceMap["layout"]>["hints"][number];
-type Axis = 0 | 1;
-type Row = Readonly<{
-  axis: Axis;
-  role: string;
-  op: "eq" | "le";
-  right: bigint;
-  terms: readonly (readonly [id: string, coefficient: bigint])[];
-}>;
-type Size = (id: string, axis: Axis) => bigint;
+import {
+  intermediate,
+  type Axis,
+  type Hint,
+  type Row,
+  type Size,
+} from "./source-row.js";
 
 const equal = "eq" as const;
 const scaled = (value: number) => BigInt(value * 64);
@@ -87,6 +82,7 @@ function expected(hint: Hint, size: Size, rank: Axis): Row[] | undefined {
   if (hint.strength !== "required") return undefined;
   if (hint.kind === "pin") return anchors(hint, size);
   if (hint.kind === "relation") return facing(hint, size, rank);
+  if (hint.kind === "between") return intermediate(hint, size);
   if (hint.kind === "align" || hint.kind === "sameRank")
     return alignment(hint, size, rank);
 }

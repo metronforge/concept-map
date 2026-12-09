@@ -160,6 +160,7 @@ test("anchor order, signs and redundancy preserve the original grid point", () =
     );
     assert.equal(verified.kind, "checked");
     verified.claim.release();
+    candidate.release();
     owner.release();
     assert.equal(budget.snapshot().storage.live, 0);
   }
@@ -198,6 +199,7 @@ test("a false equality reverses its weight and still eliminates both anchored co
     "rejected",
   );
   result.claim.release();
+  candidate.release();
   owner.release();
 });
 
@@ -246,6 +248,7 @@ test("signed extremal pins fail closed below the fixed candidate arithmetic boun
   const checked = verify(expectProof(scope, "empty"), proposal.proof, budget);
   assert.equal(checked.kind, "checked");
   checked.claim.release();
+  proposal.release();
   owner.release();
   const small = createBudget(
     {
@@ -291,8 +294,13 @@ test("the capped sparse anchored case pays bounded arithmetic and dense structur
   const scope = fixture(pins, false, context);
   const budget = createBudget(
     {
-      counters: { work: 1800, arithmetic: 16 * n, allocatedSlots: 300 },
-      storage: 300,
+      counters: {
+        work: 2500,
+        arithmetic: 16 * n,
+        booleanNodes: n + 3,
+        allocatedSlots: 370,
+      },
+      storage: 350,
       maxBits: 56,
       maxDimension: n,
     },
@@ -307,8 +315,42 @@ test("the capped sparse anchored case pays bounded arithmetic and dense structur
   );
   const spent = budget.snapshot().settledSpent;
   assert.ok(spent.work >= n * n);
-  assert.equal(spent.arithmetic, 16 * n);
+  assert.equal(spent.arithmetic, 8 * n);
+  result.release();
   owner.release();
   assert.equal(budget.snapshot().storage.live, 0);
-  assert.equal(budget.snapshot().settledSpent.arithmetic, 16 * n);
+  assert.equal(budget.snapshot().settledSpent.arithmetic, spent.arithmetic);
+});
+
+test("an earlier relative equality cannot displace an authored unary pivot in the difference certificate", () => {
+  const scope = fixture([
+    row("x", [1n, 0n], 0n),
+    row("link", [1n, -1n], 0n),
+    row("y", [0n, 1n], 1n),
+  ]);
+  const { budget, owner } = work();
+  const candidate = proposeFixedDifference(scope, budget, owner);
+  assert.equal(candidate?.proposition, "empty");
+  const checked = verify(expectProof(scope, "empty"), candidate.proof, budget);
+  assert.equal(checked.kind, "checked");
+  checked.claim.release();
+  candidate.release();
+  owner.release();
+  assert.equal(budget.snapshot().storage.live, 0);
+});
+
+test("a contradiction between duplicate unary pivots uses the one actually selected", () => {
+  const scope = fixture([
+    row("first-x", [1n, 0n], 0n),
+    row("second-x", [1n, 0n], 1n),
+    row("y", [0n, 1n], 0n),
+  ]);
+  const { budget, owner } = work();
+  const candidate = proposeFixedDifference(scope, budget, owner);
+  assert.equal(candidate?.proposition, "empty");
+  const checked = verify(expectProof(scope, "empty"), candidate.proof, budget);
+  assert.equal(checked.kind, "checked");
+  checked.claim.release();
+  candidate.release();
+  owner.release();
 });

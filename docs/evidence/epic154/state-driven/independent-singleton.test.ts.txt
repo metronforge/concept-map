@@ -1,0 +1,99 @@
+import assert from "node:assert/strict";
+import {test} from "vitest";
+import {createBudget} from "../../../../src/layout/math/budget.js";
+import {createInvocation} from "../../../../src/layout/math/invocation.js";
+import {createModel} from "../../../../src/layout/math/ledger.js";
+import {coordinateSpace} from "../../../../src/layout/math/values.js";
+import {createScope,originalDomain} from "../../../../src/layout/math/scope.js";
+import {solveSingleton} from "../../../../src/layout/math/singleton.js";
+import {expectProof} from "../../../../src/layout/math/proof-context.js";
+import {inspectClaim,verify} from "../../../../src/layout/math/proof.js";
+
+const q=(numerator:bigint,denominator=1n)=>({numerator,denominator});
+const space=coordinateSpace({id:"singleton-r2",frame:"original",coordinates:["x","y","z","w"].map(id=>({id,unit:"tick"}))});
+const domain=originalDomain(space,{kind:"rational"});
+const atom=(occurrence:string)=>({kind:"atom",occurrence});
+const row=(id:string,coefficients:ReturnType<typeof q>[],bound:ReturnType<typeof q>,relation:"le"|"eq"="eq")=>
+ ({id,origin:id,row:{relation,coefficients,bound}});
+const [x,y,z,w,wDuplicate]=[
+ row("x",[q(-3n),q(1n),q(0n),q(-2n)],q(5n,2n)),
+ row("y",[q(0n),q(2n),q(1n),q(0n)],q(5n)),
+ row("z",[q(0n),q(0n),q(1n,2n),q(1n,3n)],q(0n)),
+ row("w",[q(0n),q(0n),q(0n),q(-2n)],q(6n)),
+ row("same-w",[q(0n),q(0n),q(0n),q(3n)],q(-9n)),
+];
+function scope(facts=[x,y,z,w,wDuplicate],formula:unknown={kind:"and",children:facts.map(({id})=>atom(id))}){
+ const model=createModel({space,revisionLabel:"same label",measurement:"snapshot",occurrences:facts,groups:[{id:"g",formula}]});
+ return createScope(model,domain);
+}
+const limits={maxBits:256,maxDimension:8,storage:2000,counters:{work:10000,arithmetic:2000,allocatedSlots:3500,proofSteps:1000,booleanNodes:500,admissionSteps:100}};
+const own=(invocation=createInvocation().invocation)=>createBudget(limits,invocation);
+const wanted=[q(5n,3n),q(3n,2n),q(2n),q(-3n)];
+
+test("reverse dependency traversal and signed duplicate unary fix exactly one rational candidate",()=>{
+ const s=scope(),b=own();
+ const computed=solveSingleton(s,b);
+ assert.equal(computed.kind,"singleton");
+ assert.equal(computed.scope,s);
+ assert.deepEqual(computed.point,wanted);
+ assert.deepEqual(computed.pivots.map(({axis})=>axis),[3,2,1,0]);
+ assert.ok(["w","same-w"].includes(computed.pivots[0]!.occurrence.id));
+ assert.deepEqual(computed.pivots.slice(1).map(({occurrence})=>occurrence.id),["z","y","x"]);
+ const receipt=verify(expectProof(s,"nonempty"),{scope:s,rule:"membership",point:computed.point},b);
+ assert.equal(receipt.kind,"checked");
+ const spent=b.snapshot().settledSpent;
+ computed.release(); computed.release();
+ assert.throws(()=>computed.point,/Released singleton/);
+ assert.deepEqual(inspectClaim(receipt.claim)?.kind,"member");
+ assert.deepEqual(b.snapshot().settledSpent,spent);
+ receipt.claim.release();
+ assert.equal(b.snapshot().storage.live,0);
+});
+test("a potential singleton does not erase a contradictory row or prove grid membership",()=>{
+ const impossible=scope([x,y,z,w,{...wDuplicate,row:{...wDuplicate.row,bound:q(-10n)}}]);
+ const b=own(),c=solveSingleton(impossible,b);
+ assert.equal(c.kind,"singleton");
+ const inconsistentFixedPoint = c.pivots[0]?.occurrence.id==="w"
+   ? wanted : [q(50n,27n),q(25n,18n),q(20n,9n),q(-10n,3n)];
+ assert.deepEqual(c.point,inconsistentFixedPoint);
+ assert.deepEqual(verify(expectProof(impossible,"nonempty"),{scope:impossible,rule:"membership",point:c.point},b),{kind:"rejected"});
+ const consistent=scope();
+ const grid=createScope(consistent.model,originalDomain(space,{kind:"grid",step:q(1n)}));
+ const rationalResult=verify(expectProof(grid,"rational-nonempty"),{scope:grid,rule:"membership",point:wanted},b);
+ assert.equal(rationalResult.kind,"checked");
+ assert.deepEqual(verify(expectProof(grid,"nonempty"),{scope:grid,rule:"membership",point:wanted},b),{kind:"rejected"});
+ rationalResult.claim.release();
+ c.release();
+ assert.equal(b.snapshot().storage.live,0);
+});
+test("OR alternatives cannot supply an unconditional pivot; issued branch rows can",()=>{
+ const onlyAlternatives=scope([x,y,z,w,wDuplicate],{kind:"and",children:[atom("x"),atom("y"),atom("z"),{kind:"or",children:[atom("w"),atom("same-w")]}]});
+ const b=own();
+ assert.deepEqual(solveSingleton(onlyAlternatives,b),{kind:"unfixed"});
+ const conditioned=createScope(onlyAlternatives.model,domain,{occurrences:[{...w,id:"chosen"}],formula:atom("chosen")});
+ const result=solveSingleton(conditioned,b);
+ assert.equal(result.kind,"singleton");
+ assert.equal(result.pivots[0]?.occurrence.origin,"w");
+ assert.notEqual(result.pivots[0]?.occurrence.namespace,onlyAlternatives.model.ledger.occurrences[3]?.namespace);
+ assert.deepEqual(result.point,wanted);
+ const surviving=verify(expectProof(conditioned,"nonempty"),{scope:conditioned,rule:"membership",point:result.point},b);
+ assert.equal(surviving.kind,"checked");
+ assert.deepEqual(verify(expectProof(onlyAlternatives,"nonempty"),{scope:conditioned,rule:"membership",point:result.point},b),{kind:"rejected"});
+ result.release();surviving.claim.release();assert.equal(b.snapshot().storage.live,0);
+});
+test("cancellation during pivot solving settles spend and reclaims all leases",()=>{
+ const s=scope();
+ let invoked=false;
+ const cancellation=createInvocation({get aborted(){
+   if(!invoked&&b.snapshot().storage.live>=20&&b.snapshot().settledSpent.work>35){
+     invoked=true;
+     cancellation.cancel();
+   }
+   return false;
+ }});
+ const b=own(cancellation.invocation);
+ assert.deepEqual(solveSingleton(s,b),{kind:"cancelled"});
+ assert.equal(invoked,true);
+ assert.equal(b.snapshot().storage.live,0);
+ assert.ok(b.snapshot().settledSpent.allocatedSlots>=20);
+});

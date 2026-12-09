@@ -53,13 +53,22 @@ function checkDifference(
   const derived = proposeFixedDifference(compiled.scope, budget, owner);
   if (!derived)
     return { kind: "unsupported", reason: "difference-rows" } as const;
-  const outcome = verify(
-    expectProof(compiled.scope, derived.proposition),
-    derived.proof,
-    budget,
-  );
-  if (outcome.kind !== "checked") return outcome;
-  return { kind: "candidate", outcome, snapshot, derived } as const;
+  try {
+    const outcome = verify(
+      expectProof(compiled.scope, derived.proposition),
+      derived.proof,
+      budget,
+    );
+    if (outcome.kind !== "checked") return outcome;
+    return {
+      kind: "candidate",
+      outcome,
+      snapshot,
+      proposition: derived.proposition,
+    } as const;
+  } finally {
+    derived.release();
+  }
 }
 
 /** Run once on the actual measured problem before the engine. Failed
@@ -81,9 +90,9 @@ export function prepareDifference(
   try {
     const prepared = checkDifference(source, problem, measurer, budget, owner);
     if (prepared.kind !== "candidate") return prepared;
-    const { outcome, snapshot, derived } = prepared;
+    const { outcome, snapshot, proposition } = prepared;
     kept = true;
-    if (derived.proposition === "empty") {
+    if (proposition === "empty") {
       return Object.freeze({
         kind: "excluded" as const,
         claim: outcome.claim,

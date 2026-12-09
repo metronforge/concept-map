@@ -47,7 +47,7 @@ function check(
   const compiled = compileMeasuredSource(snapshot, owner);
   if (!corresponds(compiled, budget))
     return { kind: "no-correspondence" } as const;
-  const outcome = checkSingleton(compiled.scope, budget, owner);
+  const outcome = checkSingleton(compiled.scope, budget);
   return { kind: "candidate", outcome, snapshot } as const;
 }
 

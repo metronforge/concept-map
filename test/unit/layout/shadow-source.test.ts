@@ -393,3 +393,71 @@ test("borrow nested original scopes through affine, lattice and verifier; retain
   resolved.release();
   assert.equal(owner.snapshot().storage.live, 0);
 });
+
+test("shadow observes no extra getters on measurements or the provider", async () => {
+  const map = source();
+  function getters(
+    reads: string[],
+    kind: "width" | "name" | "measure",
+  ): Measurer {
+    if (kind === "width")
+      return {
+        name: "width accessor",
+        measure() {
+          let read = 0;
+          return {
+            get width() {
+              reads.push("width");
+              return 48 + 16 * read++;
+            },
+            height: 16,
+          };
+        },
+      };
+    if (kind === "name")
+      return {
+        get name() {
+          reads.push("name");
+          return `observer ${reads.length}`;
+        },
+        measure: () => ({ width: 48, height: 16 }),
+      };
+    return {
+      name: "method accessor",
+      get measure() {
+        reads.push("measure");
+        const width = 40 + 8 * reads.length;
+        return () => ({ width, height: 16 });
+      },
+    };
+  }
+  for (const kind of ["width", "name", "measure"] as const) {
+    const before: string[] = [];
+    const baseline = await resolveExistingAtWidth(
+      map,
+      engine(),
+      getters(before, kind),
+      {},
+    );
+    const after: string[] = [];
+    const owner = budget();
+    const actual = await resolveSourceWithShadow(
+      map,
+      engine(),
+      getters(after, kind),
+      {},
+      owner,
+    );
+    assert.deepEqual(actual.legacy, baseline, kind);
+    assert.deepEqual(after, before, kind);
+    if (kind === "measure") {
+      assert.equal(actual.shadow[0]?.kind, "compiled");
+    } else {
+      assert.deepEqual(actual.shadow, [
+        { kind: "unsupported", reason: "missing-measurement" },
+      ]);
+    }
+    actual.release();
+    assert.equal(owner.snapshot().storage.live, 0);
+  }
+});

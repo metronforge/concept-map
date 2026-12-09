@@ -16,6 +16,40 @@ const styleKey = (text: string, style: LabelStyle) =>
     style.edge,
   ]);
 
+/** Read ordinary own data without evaluating application accessors. The
+ * internal shadow adapter requires non-observing descriptor inspection. */
+function datum(input: object, key: string): unknown {
+  const descriptor = Object.getOwnPropertyDescriptor(input, key);
+  if (!descriptor) return undefined;
+  if (!Object.hasOwn(descriptor, "value")) throw missingMeasurement;
+  return descriptor.value;
+}
+
+function metric(input: LabelSize, key: keyof LabelSize): number | undefined {
+  const value = datum(input, key);
+  if (
+    value === undefined ||
+    (typeof value === "number" && Number.isFinite(value))
+  )
+    return value;
+  throw missingMeasurement;
+}
+
+function captureSize(size: LabelSize): LabelSize {
+  const proto: unknown = Object.getPrototypeOf(size);
+  if (proto !== Object.prototype && proto !== null) throw missingMeasurement;
+  const width = metric(size, "width");
+  const height = metric(size, "height");
+  if (width === undefined || height === undefined) throw missingMeasurement;
+  return Object.freeze({
+    width,
+    height,
+    left: metric(size, "left"),
+    ascent: metric(size, "ascent"),
+    uncertainty: metric(size, "uncertainty"),
+  });
+}
+
 export function captureSamples(measurer: Measurer, retain: ShadowStorage) {
   const samples = new Map<string, LabelSize>();
   const key = (text: string, style: LabelStyle) => styleKey(text, style);
@@ -23,8 +57,7 @@ export function captureSamples(measurer: Measurer, retain: ShadowStorage) {
     record(text: string, style: LabelStyle, size: LabelSize) {
       retain.reserve(1);
       const id = key(text, style);
-      const { width, height, left, ascent, uncertainty } = size;
-      const captured = { width, height, left, ascent, uncertainty };
+      const captured = captureSize(size);
       const old = samples.get(id);
       if (
         old &&
@@ -35,14 +68,18 @@ export function captureSamples(measurer: Measurer, retain: ShadowStorage) {
         throw missingMeasurement;
       samples.set(id, Object.freeze(captured));
     },
-    replay: {
-      name: measurer.name,
-      measure(text, style) {
-        const size = samples.get(key(text, style));
-        if (!size) throw missingMeasurement;
-        return size;
-      },
-    } satisfies Measurer,
+    replay(): Measurer {
+      const name = datum(measurer, "name");
+      if (typeof name !== "string") throw missingMeasurement;
+      return {
+        name,
+        measure(text, style) {
+          const size = samples.get(key(text, style));
+          if (!size) throw missingMeasurement;
+          return size;
+        },
+      };
+    },
   };
 }
 

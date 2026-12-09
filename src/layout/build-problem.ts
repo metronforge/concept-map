@@ -68,6 +68,7 @@ export type ObserveSourceMeasurement = (
   map: SourceMap,
   measurer: import("./ports.js").Measurer,
   widthEm: number | undefined,
+  measure: LabelMeasurer,
 ) => {
   readonly measure: LabelMeasurer;
   readonly observed: (problem: LayoutProblem) => void;
@@ -81,10 +82,10 @@ export function measuredSourceProblem(
   widthEm: number | undefined,
   observe?: ObserveSourceMeasurement,
 ): LayoutProblem {
-  const observer = observe?.(map, measurer, widthEm);
+  const measure = measurer.measure.bind(measurer);
+  const observer = observe?.(map, measurer, widthEm, measure);
   try {
-    const measure = observer?.measure ?? measurer.measure.bind(measurer);
-    const problem = buildProblem(map, measure, intent);
+    const problem = buildProblem(map, observer?.measure ?? measure, intent);
     observer?.observed(problem);
     return problem;
   } finally {

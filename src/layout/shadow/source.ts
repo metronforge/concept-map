@@ -34,7 +34,7 @@ type Report = (result: ShadowAttempt, dispose?: () => void) => void;
 interface Observation {
   readonly source: SourceMap;
   readonly problem: LayoutProblem;
-  readonly replay: Measurer;
+  readonly replay: () => Measurer;
   readonly label: string;
   readonly widthEm: number | undefined;
 }
@@ -63,7 +63,7 @@ function compileObservation(
     const snapshot = freezeMeasurement(
       source,
       problem,
-      replay,
+      replay(),
       label,
       widthEm,
       owner,
@@ -82,14 +82,14 @@ function observe(
   report: (result: ShadowAttempt, dispose?: () => void) => void,
 ): ObserveSourceMeasurement {
   let revision = 0;
-  return (source, measurer, widthEm) => {
+  return (source, measurer, widthEm, measure) => {
     const samplesOwner = storage(budget);
     const samples = captureSamples(measurer, samplesOwner);
     const label = `measured-source:${++revision}`;
     let stopped: ShadowAttempt | undefined;
     return {
       measure: (text, style) => {
-        const size = measurer.measure(text, style);
+        const size = measure(text, style);
         if (!stopped) {
           try {
             samples.record(text, style, size);

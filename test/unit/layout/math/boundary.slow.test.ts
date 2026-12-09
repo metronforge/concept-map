@@ -9,6 +9,25 @@ interface Module {
 const foundation = "src/layout/math/";
 const rational = "src/layout/relations/rational.ts";
 
+const internalAdapters = new Map([
+  ["src/layout/policy/preference-route.ts", ["budget", "scope"]],
+  [
+    "src/layout/policy/preference-scope.ts",
+    ["budget", "formula", "ledger", "revision-meter", "scope"],
+  ],
+  [
+    "src/layout/policy/relation-port.ts",
+    ["budget", "ledger", "resource-values", "scope"],
+  ],
+  [
+    "src/layout/policy/relation-preferences.ts",
+    ["budget", "revision-meter", "revision-trial", "scope"],
+  ],
+  ["src/layout/shadow/compile.ts", ["ledger", "scope", "values"]],
+  ["src/layout/shadow/source.ts", ["budget"]],
+  ["src/layout/shadow/work.ts", ["budget", "resource-values"]],
+]);
+
 const relations = "src/layout/relations/";
 // Exact producer seams and their audited neutral transitive closure.
 const producerEdges = new Map([
@@ -37,7 +56,7 @@ const kernelEdges = new Map([
 const namedEdge = (edges: readonly string[] | undefined, target: string) =>
   edges?.some((file) => target === relations + file) ?? false;
 
-test("foundation and scoped producers stay neutral and have no production consumers", () => {
+test("foundation stays neutral; preference and shadow adapters stay isolated", () => {
   const graph = execFileSync(
     process.execPath,
     [
@@ -58,6 +77,19 @@ test("foundation and scoped producers stay neutral and have no production consum
     modules.find(({ source }) => source === rational)?.dependencies,
   ).toEqual([]);
   for (const { source, dependencies } of modules) {
+    for (const { resolved } of dependencies)
+      if (resolved.startsWith("src/layout/shadow/"))
+        expect(
+          source.startsWith("src/layout/shadow/"),
+          `${source} imports shadow execution`,
+        ).toBe(true);
+    if (!source.startsWith("src/layout/policy/"))
+      expect(
+        dependencies.some(({ resolved }) =>
+          resolved.startsWith("src/layout/policy/"),
+        ),
+        source,
+      ).toBe(false);
     for (const { resolved } of dependencies) {
       const kernel =
         source.startsWith(relations) &&
@@ -79,7 +111,10 @@ test("foundation and scoped producers stay neutral and have no production consum
         ).toBe(true);
       else
         expect(
-          resolved.startsWith(foundation),
+          resolved.startsWith(foundation) &&
+            !internalAdapters
+              .get(source)
+              ?.some((name) => resolved === `${foundation}${name}.ts`),
           `${source} imports new foundation code`,
         ).toBe(false);
     }

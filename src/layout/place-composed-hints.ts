@@ -5,6 +5,7 @@ import type { Measurer, Placer } from "./ports.js";
 import type { RouteRefinement } from "./inspect-routes.js";
 import type { placeOthers } from "./place-other-hints.js";
 import { eligibleDifference } from "./difference/envelope.js";
+import { exactSlice } from "./exact/envelope.js";
 
 function stageProblem(problem: LayoutProblem): LayoutProblem {
   return {
@@ -21,6 +22,28 @@ function stageProblem(problem: LayoutProblem): LayoutProblem {
   };
 }
 
+async function prepare(
+  map: SourceMap,
+  problem: LayoutProblem,
+  measurer: Measurer,
+  refinement?: RouteRefinement,
+) {
+  return eligibleDifference(map, problem, measurer, refinement)
+    ? (await import("./difference/placement.js")).prepareDifference(
+        map,
+        problem,
+        measurer,
+      )
+    : exactSlice(map, problem, measurer, refinement)
+      ? (await import("./exact/placement.js")).prepareExact(
+          map,
+          problem,
+          measurer,
+          refinement,
+        )
+      : undefined;
+}
+
 /** Comparison happens under the original stage proposal. The exact path
  * never turns a failed or unsupported proposal into mathematical evidence. */
 export async function placeComposed(
@@ -32,13 +55,7 @@ export async function placeComposed(
   refinement?: RouteRefinement,
   sizingWidthEm?: number,
 ) {
-  const exact = eligibleDifference(map, problem, measurer, refinement)
-    ? (await import("./difference/placement.js")).prepareDifference(
-        map,
-        problem,
-        measurer,
-      )
-    : undefined;
+  const exact = await prepare(map, problem, measurer, refinement);
   try {
     const outcome = await runOther(
       map,

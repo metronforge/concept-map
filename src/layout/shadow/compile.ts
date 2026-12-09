@@ -101,6 +101,7 @@ function requireUncompiled(measurement: MeasuredRevision): SourceMap {
 }
 
 const compiled = new WeakSet<MeasuredRevision>();
+const issued = new WeakSet<CompiledSource>();
 
 export function compileMeasuredSource(
   measurement: MeasuredRevision,
@@ -131,12 +132,20 @@ export function compileMeasuredSource(
     model,
     originalDomain(space, { kind: "grid", step: q(1n) }),
   );
-  compiled.add(measurement);
-  return Object.freeze({
+  const result = Object.freeze({
     kind: "compiled",
     measurement,
     model,
     scope,
     preferred,
-  });
+  } as const);
+  compiled.add(measurement);
+  issued.add(result);
+  return result;
+}
+
+/** Identity of the sole model compiled for an issued measured revision. */
+export function requireCompiledSource(compilation: CompiledSource): void {
+  if (!issued.has(compilation))
+    throw new TypeError("Unissued measured source compilation");
 }

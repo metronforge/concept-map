@@ -106,7 +106,11 @@ function arithmetic(
   if (status.kind !== "allowed") return status;
   if (bits > state.limits.maxBits || bound > BigInt(state.limits.maxBits))
     return exhausted("bits");
-  return chargeAllowed(state, counters({ arithmetic: count }));
+  // Only this counter has a nonzero request. Recheck its availability
+  // after the cancellation observer, which may have settled reservations.
+  if (count > available(state, "arithmetic")) return exhausted("arithmetic");
+  state.spent.arithmetic += count;
+  return allowed(undefined);
 }
 
 const issuedBudgets = new WeakSet<Budget>();

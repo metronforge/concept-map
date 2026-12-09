@@ -432,3 +432,71 @@ test("paid lease cells clear on explicit release and ancestor settlement", () =>
   assert.equal(root.snapshot().settledSpent.allocatedSlots, 2);
   assert.equal(root.snapshot().settledSpent.work, 1);
 });
+
+test("arithmetic-only admission keeps bit precedence and reservation conservation", () => {
+  const max = Number.MAX_SAFE_INTEGER;
+  const root = make({ work: 1, arithmetic: max }, 0, 8);
+  const child = take(
+    root.reserve({ counters: { arithmetic: max - 1 }, storage: 0 }),
+  );
+  take(root.arithmetic(8, 8n, 1));
+  const full = root.snapshot();
+  take(root.arithmetic(8, 8n, 0));
+  assert.deepEqual(root.arithmetic(1, 9n, 0), {
+    kind: "exhausted",
+    resource: "bits",
+  });
+  assert.deepEqual(root.arithmetic(9, 1n, 1), {
+    kind: "exhausted",
+    resource: "bits",
+  });
+  assert.deepEqual(root.arithmetic(8, 8n, 1), {
+    kind: "exhausted",
+    resource: "arithmetic",
+  });
+  assert.deepEqual(root.snapshot(), full);
+  take(child.arithmetic(8, 8n, max - 1));
+  child.finish();
+  assert.equal(root.snapshot().settledSpent.arithmetic, max);
+  assert.equal(root.snapshot().reserved.arithmetic, 0);
+  assert.equal(root.snapshot().settledSpent.work, 1);
+  conserved(root);
+});
+
+test("arithmetic observes settlement, cancellation and closure before debiting", () => {
+  let polls = 0;
+  let action = () => {};
+  const { invocation, cancel } = createInvocation({
+    get aborted() {
+      polls++;
+      action();
+      return false;
+    },
+  });
+  const root = createBudget(
+    {
+      counters: { work: 1, arithmetic: 2 },
+      storage: 0,
+      maxDimension: 1,
+      maxBits: 8,
+    },
+    invocation,
+  );
+  const child = take(root.reserve({ counters: { arithmetic: 2 }, storage: 0 }));
+  take(child.arithmetic(8, 8n, 1));
+  action = child.finish;
+  take(root.arithmetic(8, 8n, 1));
+  assert.equal(root.snapshot().settledSpent.arithmetic, 2);
+  assert.equal(root.snapshot().reserved.arithmetic, 0);
+  assert.equal(polls, 3);
+
+  action = cancel;
+  assert.deepEqual(root.arithmetic(9, 9n, 0), { kind: "cancelled" });
+  assert.equal(polls, 4);
+  root.finish();
+  assert.deepEqual(root.arithmetic(9, 9n, 0), { kind: "closed" });
+  assert.equal(polls, 4);
+  assert.throws(() => root.arithmetic(-1, 0n, 0), RangeError);
+  assert.equal(root.snapshot().settledSpent.arithmetic, 2);
+  conserved(root);
+});

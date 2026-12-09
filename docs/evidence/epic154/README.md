@@ -12,6 +12,7 @@ creating a second implementation tracker.
 - [Historical work packages and dependency inputs](inputs.md)
 - [Historical calculated schedule and validation](schedule.md)
 - [Historical reproduction algorithm](reproduce.md)
+- [Accepted affine resource envelope](resource-envelope.md)
 
 The durations and buffers are planning estimates. They make no staffing,
 calendar, performance or confidence-level commitments. See

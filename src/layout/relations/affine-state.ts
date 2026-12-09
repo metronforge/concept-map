@@ -47,7 +47,12 @@ export type Insertion =
   | { kind: "redundant"; state: AffineState; combination: Combination }
   | { kind: "contradictory"; combination: Combination; residual: Rational };
 
-const dot = ({ add, multiply }: RationalOperations, a: Vector, b: Vector) =>
+const dot = (
+  { add, multiply, dot: evaluate }: RationalOperations,
+  a: Vector,
+  b: Vector,
+) =>
+  evaluate?.(a, b) ??
   a.reduce((sum, value, i) => add(sum, multiply(value, b[i])), zero);
 
 /** a − factor · b */

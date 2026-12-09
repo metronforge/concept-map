@@ -88,6 +88,26 @@ function width(budget: ExecutionBudget, value: exact.Rational) {
   );
 }
 
+function affineDot(
+  budget: ExecutionBudget,
+  add: typeof exact.add,
+  multiply: typeof exact.multiply,
+  a: readonly exact.Rational[],
+  b: readonly exact.Rational[],
+) {
+  let sum = exact.zero;
+  // The affine kernel supplies owned exact vectors. Zero terms leave the
+  // canonical sum unchanged. Meter the scan separately from actual arithmetic.
+  for (let start = 0; start < a.length; start += 64) {
+    const end = Math.min(start + 64, a.length);
+    useBudget(() => budget.charge({ work: end - start }));
+    for (let i = start; i < end; i++)
+      if (a[i].numerator !== 0n && b[i].numerator !== 0n)
+        sum = add(sum, multiply(a[i], b[i]));
+  }
+  return sum;
+}
+
 export function budgetedArithmetic(
   budget: ExecutionBudget,
 ): RationalOperations {
@@ -105,9 +125,12 @@ export function budgetedArithmetic(
       );
       return operation(a, b);
     };
+  const add = binary(exact.add, 1n);
+  const multiply = binary(exact.multiply, 0n);
   return {
-    add: binary(exact.add, 1n),
-    multiply: binary(exact.multiply, 0n),
+    add,
+    multiply,
+    dot: (a, b) => affineDot(budget, add, multiply, a, b),
     divide: binary(exact.divide, 0n),
     negate: (a) => {
       const input = width(budget, a);

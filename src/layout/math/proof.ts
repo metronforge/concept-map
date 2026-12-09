@@ -15,6 +15,7 @@ import type {
 } from "./proof-receipt.js";
 import { replay } from "./proof-replay.js";
 import { admit, replayStop } from "./proof-work.js";
+import { retainedBranchSlots } from "./scope.js";
 
 export type { CheckedClaim, Verdict } from "./proof-receipt.js";
 
@@ -44,6 +45,8 @@ function capture(
       return lease;
     };
     const owner = retain(1);
+    const slots = retainedBranchSlots(expected.scope);
+    if (slots > 0) retain(slots);
     const evidence = check(retain);
     if (!evidence) return { kind: "rejected" };
     admit(() => budget.checkpoint());
@@ -156,6 +159,7 @@ export function verify(
       rule !== "membership" &&
       rule !== "linear" &&
       rule !== "cover" &&
+      rule !== "logical" &&
       rule !== "grid-divisibility"
     )
       return { kind: "unresolved", reason: "unsupported" };

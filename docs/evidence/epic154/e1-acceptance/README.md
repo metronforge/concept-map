@@ -1,6 +1,6 @@
 # Placement acceptance on the public layout path
 
-This report applies the [accepted production gates](../../../placement-architecture/migration.md#production-admission-gates) to the E1 candidate based on `2f5fa23e2db5dd2f214b9048cb2f2f27cc0a3c39`. The pull request records the reviewed tree and CI. The author decides which envelopes to accept. [Execution plan](../corrected.md)
+This report applies the [accepted production gates](../../../placement-architecture/migration.md#production-admission-gates) to the E1 candidate based on `2f5fa23e2db5dd2f214b9048cb2f2f27cc0a3c39`. The pull request records the reviewed tree and CI. The author accepted these envelopes in [PR #359](https://github.com/metronforge/concept-map/pull/359). [Execution plan](../corrected.md)
 
 | Obligation                                   | Admitted claim or observable behavior                                                                                                                                                                                                                                | Evidence and limits                                                                                                                                                                                                                             |
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -14,10 +14,10 @@ This report applies the [accepted production gates](../../../placement-architect
 
 ## Acceptance decision
 
-Accepting this candidate would complete E1 for the enumerated public envelopes and the qualified internal capabilities. General grid search (#286), further affine generalization (#356), broader selection (#357) and optional performance integration (#358) have separate owners. The request to accept E1 includes the mandatory preference regression in C2. X/C3 requires an accepted E1 merge; final-main Z requires accepted X.
+The author accepted E1/C1/C2 for the enumerated public envelopes. PR #359 was squash-merged as `842b84a2b5363f6563da66ddc39c0660fa2c0cbb`, releasing X/C3. General grid search (#286), further affine generalization (#356), broader selection (#357) and optional performance integration (#358) remain separate backlog work.
 
 ### Outstanding resource and legacy obligations
 
 The [original whole-layout requirement](https://github.com/metronforge/concept-map/issues/162) exceeds the per-attempt guarantee in the table. Both exact placement adapters create an invocation budget at entry. They release their leases correctly, but the responsive and legacy orchestration does not pass a single shared budget and cancellation observation through every engine call, width pass and retry. Ignoring a stale browser result protects publication; it does not demonstrate that ongoing computation stopped. The accepted component measurements cannot establish end-to-end cancellation latency.
 
-This remains an original acceptance gap. Author disposition is required before treating a bounded E1 acceptance as discharging it. If whole-layout enforcement is required for this gate, E1 must remain open for integration and qualification; do not infer a public refusal or cancellation policy from the limits of an individual exact adapter. The two existing required-hint expected failures in [C2](c2.md) also remain explicitly tracked.
+The author explicitly deferred whole-layout enforcement and end-to-end cancellation (#162), and the two legacy expected failures (#275 and #299), outside epic #154. These issues are open backlog. The existing guards, tests and expected-failure controls remain in force.

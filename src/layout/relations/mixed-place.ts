@@ -5,7 +5,7 @@ import type { MixedResult } from "./mixed-result.js";
 import { projectMixedFeasible } from "./mixed-feasible.js";
 import { projectMixedContradiction } from "./mixed-contradiction.js";
 import { checkMixedContradiction } from "./check-mixed-contradiction.js";
-import { classifyMixed } from "./mixed-classify.js";
+import { projectMixedVariation } from "./mixed-variation.js";
 import { latticeMixedGrid } from "./lattice-grid.js";
 import { nearbyMixedGrid } from "./mixed-grid.js";
 import { gridContradiction } from "./grid-contradiction.js";
@@ -18,9 +18,8 @@ export type MixedPlacement =
 /** Placement needs one checked grid point, not a classification of the
  * whole set. The first rational feasible point is tried on the grid before
  * any uniqueness or variation search, so exhausting those searches no longer
- * loses a usable point. Only when no grid point lies near it does the full
- * classification supply other seeds. Null means no checked conclusion; it is
- * never a contradiction. */
+ * loses a usable point. If grid search fails, a checked rational variation
+ * can supply a different seed. Null leaves placement undecided. */
 export function placeMixed(
   graph: MixedGraph,
   rows: LinearRelation[],
@@ -40,14 +39,10 @@ export function placeMixed(
   if (first) return { status: "feasible", point: first };
   const conflict = gridContradiction(graph.variables, rows);
   if (conflict) return conflict;
-  const result = classifyMixed(graph, rows, maxRows);
-  if (!result || result.status === "contradictory") return null;
-  const seeds = result.status === "determined" ? [result.point] : result.values;
-  for (const seed of seeds) {
-    const point =
-      latticeMixedGrid(graph, rows, seed, maxNodes) ??
-      nearbyMixedGrid(graph, rows, seed, maxNodes);
-    if (point) return { status: "feasible", point };
-  }
-  return null;
+  const second = projectMixedVariation(graph, rows, feasible, maxRows);
+  if (!second) return null;
+  const point =
+    latticeMixedGrid(graph, rows, second, maxNodes) ??
+    nearbyMixedGrid(graph, rows, second, maxNodes);
+  return point ? { status: "feasible", point } : null;
 }

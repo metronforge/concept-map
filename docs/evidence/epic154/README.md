@@ -14,6 +14,7 @@ creating a second implementation tracker.
 - [Historical reproduction algorithm](reproduce.md)
 - [Accepted affine resource envelope](resource-envelope.md)
 - [E1 production envelopes and qualification](e1-acceptance/README.md)
+- [Cleanup caller inventory and parity evidence](cleanup.md)
 
 The durations and buffers are planning estimates. They make no staffing,
 calendar, performance or confidence-level commitments. See

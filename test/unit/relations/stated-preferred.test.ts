@@ -1,4 +1,5 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
+import * as statedSolve from "../../../src/layout/relations/stated-solve.js";
 import { placeStated } from "../../../src/layout/relations/stated-solve.js";
 import type { StatedInput } from "../../../src/layout/relations/stated-solve.js";
 import type { StatedRelation } from "../../../src/layout/problem.js";
@@ -98,4 +99,60 @@ test("relabeling a source proof as preferred cannot make it a source certificate
   expect(
     checkStatedCertificate(input, [{ ...align, strength: "preferred" }], cert),
   ).toBe(false);
+});
+
+test("route rollback restores both axes of the already selected prefix", () => {
+  const scene: StatedInput = {
+    ...input,
+    pins: [],
+    boxes: { ...input.boxes, c: [160, 160, 40, 20] },
+  };
+  const required = {
+    ...align,
+    kind: "relation",
+    node: "b",
+    of: "a",
+    side: "below",
+    gap: 64,
+    exact: false,
+  } as const;
+  const rejected = {
+    ...align,
+    kind: "sameRank",
+    strength: "preferred",
+    path: "layout.hints[1]",
+  } as const;
+  const moveX = {
+    ...align,
+    strength: "preferred",
+    path: "layout.hints[2]",
+  } as const;
+  const moveY = {
+    ...moveX,
+    nodes: ["b", "c"],
+    same: "y",
+    path: "layout.hints[3]",
+  } satisfies StatedRelation;
+  const base = selectRelations(scene, [required]).boxes;
+  const prefix = selectRelations(scene, [required, moveX]).boxes;
+  const calls = vi.spyOn(statedSolve, "placeStated");
+  const choice = selectRelations(scene, [rejected, moveX, required, moveY]);
+  expect(calls).toHaveBeenCalledTimes(4);
+  expect(choice.unsupported.map(({ path }) => path)).toEqual([rejected.path]);
+  expect(choice.boxes.b[1]).toBe(choice.boxes.c[1]);
+  expect(prefix.b[1]).not.toBe(prefix.c[1]);
+  expect(prefix.b[0]).not.toBe(base.b[0]);
+
+  // A route adapter may modify its candidate copy. The checkpoint is owned.
+  choice.boxes.b[0] = -200;
+  expect(choice.rollback()?.path).toBe(moveY.path);
+  expect(calls).toHaveBeenCalledTimes(4);
+  expect(choice.boxes).toEqual(prefix);
+  choice.boxes.b[0] = -100;
+  expect(choice.rollback()?.path).toBe(moveX.path);
+  expect(calls).toHaveBeenCalledTimes(5);
+  expect(choice.boxes).toEqual(base);
+  expect(choice.rollback()).toBeUndefined();
+  expect(choice.accepted.map(({ path }) => path)).toEqual([required.path]);
+  calls.mockRestore();
 });

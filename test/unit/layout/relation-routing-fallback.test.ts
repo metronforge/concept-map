@@ -1,4 +1,5 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
+import * as statedSolve from "../../../src/layout/relations/stated-solve.js";
 import { SourceMapSchema } from "../../../src/schema.js";
 import { buildProblem } from "../../../src/layout/build-problem.js";
 import { placeRelations } from "../../../src/layout/place-relations.js";
@@ -87,6 +88,7 @@ for (const unsafeLast of [true, false])
   test(`routing drops preferences in reverse order, unsafe last: ${unsafeLast}`, () => {
     const { source, original } = fixture(unsafeLast);
     const saved = structuredClone(original);
+    const solves = vi.spyOn(statedSolve, "placeStated");
     const placed = placeRelations(
       source,
       buildProblem(source, fontTableMeasurer.measure),
@@ -111,6 +113,10 @@ for (const unsafeLast of [true, false])
       expect(hint.message).toContain("arrows could not be routed");
     }
     expect(original).toEqual(saved);
+    // The first rollback restores its prior drawing. A second rollback
+    // reconstructs the surviving prefix once after the checkpoint was used.
+    expect(solves).toHaveBeenCalledTimes(unsafeLast ? 4 : 5);
+    solves.mockRestore();
   });
 
 test("unroutable required geometry remains a routing failure after preferences are dropped", () => {
@@ -132,4 +138,31 @@ test("unroutable required geometry remains a routing failure after preferences a
       }),
     }),
   );
+});
+
+test("a new measured revision cannot restore an earlier route checkpoint", () => {
+  const { source, original } = fixture(true);
+  const run = (result: LayoutResult, width: number) => {
+    const measure = (
+      text: Parameters<typeof fontTableMeasurer.measure>[0],
+      style: Parameters<typeof fontTableMeasurer.measure>[1],
+    ) =>
+      text === "d"
+        ? { width: width - 24, height: 12 }
+        : fontTableMeasurer.measure(text, style);
+    return placeRelations(
+      source,
+      buildProblem(source, measure),
+      { kind: "placed", result, unsupported: [] },
+      { name: "width control", measure },
+    );
+  };
+  const natural = run(original, 60);
+  const revised = structuredClone(original);
+  revised.nodes.d[2] = 80;
+  const changed = run(revised, 80);
+  expect(natural.result.nodes.c[0]).toBe(400 + 60 + 120);
+  expect(changed.result.nodes.c[0]).toBe(400 + 80 + 120);
+  expect(changed.dropped).toEqual(natural.dropped);
+  expect(changed.result.nodes.b).toEqual(revised.nodes.b);
 });

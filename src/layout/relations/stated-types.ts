@@ -1,3 +1,5 @@
+import type { AxisModel } from "./stated-parts.js";
+import type { MixedFarkasWitness } from "./mixed-rows.js";
 import type { Axis, RowOrigin } from "./stated-rows.js";
 import type { StatedRelation } from "../problem.js";
 
@@ -70,6 +72,12 @@ export interface StatedInput {
   sameRank: StatedProofSource["sameRank"];
   rankGap: number;
   crossGap: number;
+  /** Request-local replay against frozen original data, when qualified. */
+  verifySourceExclusion?: (
+    axis: Axis,
+    model: AxisModel,
+    proof: MixedFarkasWitness,
+  ) => boolean;
   maxRows?: number;
   maxNodes?: number;
 }

@@ -29,25 +29,34 @@ function solve(input: StatedInput, hints: RelationHint[]) {
   );
 }
 
+type Placed = Extract<StatedOutcome, { status: "placed" }>;
+
+function restore(input: StatedInput, accepted: RelationHint[]): Placed {
+  const placed = solve(input, accepted);
+  if (placed.status === "placed") return placed;
+  throw new StatedRelationsError({
+    status: placed.status,
+    paths: "paths" in placed ? placed.paths : [],
+    certificate:
+      placed.status === "contradiction" ? placed.certificate : undefined,
+    message: describe(placed),
+  });
+}
+
 /** Required geometry first, then conditional hints in source order. Each
- * solve starts from the same input, so a rejected hint leaves neither axis. */
+ * trial starts from the same input. The last accepted prefix is retained for
+ * a routing refusal. Older prefixes are reconstructed from their exact hints. */
 export function selectRelations(input: StatedInput, hints: RelationHint[]) {
   const accepted = hints.filter((h) => h.strength === "required");
-  let placed = solve(input, accepted);
-  if (placed.status !== "placed")
-    throw new StatedRelationsError({
-      status: placed.status,
-      paths: "paths" in placed ? placed.paths : [],
-      certificate:
-        placed.status === "contradiction" ? placed.certificate : undefined,
-      message: describe(placed),
-    });
+  let placed = restore(input, accepted);
+  let previous: Placed | undefined;
   const unsupported: UnsupportedHint[] = [];
   for (const hint of hints) {
     if (hint.strength !== "preferred") continue;
     const candidate = solve(input, [...accepted, hint]);
     if (candidate.status === "placed") {
       accepted.push(hint);
+      previous = placed;
       placed = candidate;
     } else
       unsupported.push({
@@ -61,11 +70,34 @@ export function selectRelations(input: StatedInput, hints: RelationHint[]) {
         conflicts: candidate.status === "undecided" ? [] : candidate.paths,
       });
   }
-  const boxes = Object.fromEntries(
-    Object.entries(placed.boxes).map(([id, b]) => [
-      id,
-      [...b] as [number, number, number, number],
-    ]),
-  );
-  return { accepted, unsupported, boxes };
+  return checkpointed(input, accepted, unsupported, placed, previous);
+}
+
+function checkpointed(
+  input: StatedInput,
+  accepted: RelationHint[],
+  unsupported: UnsupportedHint[],
+  placed: Placed,
+  previous: Placed | undefined,
+) {
+  return {
+    accepted: accepted as readonly RelationHint[],
+    unsupported,
+    get boxes() {
+      return Object.fromEntries(
+        Object.entries(placed.boxes).map(([id, box]) => [
+          id,
+          [...box] as [number, number, number, number],
+        ]),
+      );
+    },
+    rollback() {
+      const hint = accepted.at(-1);
+      if (hint?.strength !== "preferred") return;
+      accepted.pop();
+      placed = previous ?? restore(input, accepted);
+      previous = undefined;
+      return hint;
+    },
+  };
 }

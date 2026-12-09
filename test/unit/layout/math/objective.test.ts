@@ -9,14 +9,17 @@ import { createModel } from "../../../../src/layout/math/ledger.js";
 import { expectAffineMinimum } from "../../../../src/layout/math/objective-context.js";
 import {
   inspectObjectiveClaim,
+  objectiveEvidenceState,
   verifyObjectiveAttainment,
   verifyObjectiveLower,
   verifyObjectivePoint,
 } from "../../../../src/layout/math/objective-verifier.js";
+import { walkBranches } from "../../../../src/layout/math/logical-walk.js";
 import { inspectClaim } from "../../../../src/layout/math/proof.js";
 import {
   createScope,
   originalDomain,
+  retainedBranchSlots,
 } from "../../../../src/layout/math/scope.js";
 import { coordinateSpace } from "../../../../src/layout/math/values.js";
 
@@ -58,12 +61,16 @@ function setup(occurrences = mixed, grid = false) {
   return createScope(model, domain);
 }
 
-function budget(arithmetic = 100000, control = createInvocation()) {
+function budget(
+  arithmetic = 100000,
+  control = createInvocation(),
+  storage = 10000,
+) {
   return createBudget(
     {
       maxBits: 1024,
       maxDimension: 100,
-      storage: 10000,
+      storage,
       counters: {
         work: 100000,
         arithmetic,
@@ -71,6 +78,7 @@ function budget(arithmetic = 100000, control = createInvocation()) {
         booleanNodes: 2000,
         proofSteps: 1000,
         admissionSteps: 1000,
+        branchVisits: 1000,
       },
     },
     control.invocation,
@@ -272,7 +280,10 @@ test("incomplete objectives retain the feasible candidate without unproved optim
   const request = expectAffineMinimum(scope, objective);
   const work = budget();
   const seed = incumbent(scope, work);
-  assert.equal(affineMinimum(seed, request).outcome.kind, "unsupported");
+  assert.deepEqual(affineMinimum(seed, request).outcome, {
+    kind: "unsupported",
+    reason: "unbounded-without-certificate",
+  });
   const remaining = work.snapshot().available.arithmetic;
   assert.equal(work.arithmetic(0, 0n, remaining).kind, "allowed");
   const stopped = affineMinimum(seed, request);
@@ -436,3 +447,350 @@ test.each(["cancel", "close"] as const)(
     assert.equal(work.snapshot().storage.live, 0);
   },
 );
+
+test("paid score evidence keeps its membership derivation after the component releases", () => {
+  const scope = setup(mixed);
+  const expected = expectAffineMinimum(scope, objective);
+  const work = budget();
+  const result = verifyObjectivePoint(
+    expected,
+    {
+      expected,
+      point: [q(5n), q(1n)],
+      score: q(29n, 2n),
+    },
+    work,
+  );
+  assert.equal(result.membership?.kind, "checked");
+  assert.equal(result.score.kind, "checked");
+  result.membership.claim.release();
+  assert.ok(work.snapshot().storage.live > 0);
+  const evidence = inspectObjectiveClaim(result.score.claim);
+  assert.equal(evidence?.kind, "score");
+  assert.equal(evidence.membership.expected.scope, scope);
+  assert.deepEqual(evidence.membership.evidence.point, [q(5n), q(1n)]);
+  assert.deepEqual(
+    evidence.membership.evidence.premises,
+    scope.model.ledger.occurrences,
+  );
+  assert.equal(work.snapshot().storage.live, 7);
+  result.score.claim.release();
+  assert.equal(work.snapshot().storage.live, 0);
+});
+
+test("attainment owns both complete derivations after every component releases", () => {
+  const scope = setup(mixed);
+  const expected = expectAffineMinimum(scope, objective);
+  const work = budget();
+  const seed = incumbent(scope, work);
+  const { outcome } = affineMinimum(seed, expected);
+  assert.equal(outcome.kind, "minimum-candidate");
+  const point = verifyObjectivePoint(expected, outcome, work);
+  const lower = verifyObjectiveLower(expected, outcome, work);
+  assert.equal(point.score.kind, "checked");
+  assert.equal(lower.kind, "checked");
+  const result = verifyObjectiveAttainment(
+    expected,
+    point.score.claim,
+    lower.claim,
+    work,
+  );
+  assert.equal(result.kind, "checked");
+  lower.claim.release();
+  releasePrimal(point);
+  outcome.release();
+  seed.release();
+  seed.view.release();
+  assert.ok(work.snapshot().storage.live > 0);
+  const evidence = inspectObjectiveClaim(result.claim);
+  assert.equal(evidence?.kind, "attainment");
+  assert.equal(evidence.score.membership.expected.scope, scope);
+  assert.deepEqual(
+    evidence.score.membership.evidence.premises,
+    scope.model.ledger.occurrences,
+  );
+  assert.ok(evidence.lower.proof.terms.length >= 2);
+  assert.deepEqual(evidence.score.value, evidence.lower.value);
+  result.claim.release();
+  assert.equal(work.snapshot().storage.live, 0);
+});
+
+function checkedPrimalAndBound(scope = setup(mixed), work = budget()) {
+  const expected = expectAffineMinimum(scope, objective);
+  const [shift, left] = scope.model.ledger.occurrences;
+  const raw = {
+    expected,
+    point: [q(5n), q(1n)],
+    score: q(29n, 2n),
+    lower: q(29n, 2n),
+    terms: [
+      { occurrence: shift, weight: q(-3n) },
+      { occurrence: left, weight: q(5n) },
+    ],
+  };
+  const point = verifyObjectivePoint(expected, raw, work);
+  const lower = verifyObjectiveLower(expected, raw, work);
+  assert.equal(point.score.kind, "checked");
+  assert.equal(lower.kind, "checked");
+  return {
+    expected,
+    point,
+    score: point.score.claim,
+    lower: lower.claim,
+    work,
+  };
+}
+
+test("separately paid attainment survives closing its components and expires on its own close", () => {
+  const { expected, score, lower, work } = checkedPrimalAndBound();
+  const destination = budget();
+  const result = verifyObjectiveAttainment(expected, score, lower, destination);
+  assert.equal(result.kind, "checked");
+  assert.equal(destination.snapshot().storage.live, 13);
+  work.finish();
+  assert.equal(inspectObjectiveClaim(score), undefined);
+  assert.equal(inspectObjectiveClaim(lower), undefined);
+  const evidence = inspectObjectiveClaim(result.claim);
+  assert.equal(evidence?.kind, "attainment");
+  assert.equal(evidence.score.membership.expected.scope, expected.scope);
+  assert.equal(evidence.lower.proof.terms.length, 2);
+  destination.finish();
+  assert.deepEqual(objectiveEvidenceState(result.claim), {
+    kind: "unavailable",
+    reason: "budget-closed",
+  });
+  assert.equal(
+    verifyObjectiveAttainment(expected, score, lower, budget()).kind,
+    "rejected",
+  );
+});
+
+test("repeated attainment release is idempotent and does not refund spent work", () => {
+  const { expected, score, lower, point, work } = checkedPrimalAndBound();
+  const before = work.snapshot().storage.live;
+  const result = verifyObjectiveAttainment(expected, score, lower, work);
+  assert.equal(result.kind, "checked");
+  const spent = work.snapshot().settledSpent;
+  assert.equal(result.claim.release(), true);
+  assert.equal(result.claim.release(), false);
+  assert.deepEqual(objectiveEvidenceState(result.claim), {
+    kind: "unavailable",
+    reason: "released",
+  });
+  assert.equal(work.snapshot().storage.live, before);
+  assert.deepEqual(work.snapshot().settledSpent, spent);
+  lower.release();
+  releasePrimal(point);
+});
+
+test("exhaustion rejects partial retention while proofs stay in their original budget", () => {
+  const { expected, score, lower, point } = checkedPrimalAndBound();
+  const destination = budget(100000, createInvocation(), 12);
+  assert.deepEqual(
+    verifyObjectiveAttainment(expected, score, lower, destination),
+    { kind: "unresolved", reason: "exhausted", resource: "storage" },
+  );
+  assert.equal(destination.snapshot().storage.live, 0);
+  assert.ok(inspectObjectiveClaim(score));
+  assert.ok(inspectObjectiveClaim(lower));
+  lower.release();
+  releasePrimal(point);
+});
+
+test.each(["cancel", "close", "close-source"] as const)(
+  "interrupted ownership admission (%s) never issues a receipt",
+  (mode) => {
+    const { expected, score, lower, point, work } = checkedPrimalAndBound();
+    let observer = () => false;
+    const control = createInvocation({
+      get aborted() {
+        return observer();
+      },
+    });
+    const destination = budget(100000, control);
+    let count = 0;
+    observer = () => {
+      if (++count === 3) {
+        if (mode === "cancel") control.cancel();
+        if (mode === "close") destination.finish();
+        if (mode === "close-source") work.finish();
+      }
+      return false;
+    };
+    const result = verifyObjectiveAttainment(
+      expected,
+      score,
+      lower,
+      destination,
+    );
+    if (mode === "close-source") {
+      assert.deepEqual(result, { kind: "rejected" });
+      assert.equal(inspectObjectiveClaim(score), undefined);
+    } else {
+      assert.deepEqual(result, {
+        kind: "unresolved",
+        reason: mode === "cancel" ? "cancelled" : "closed",
+      });
+      assert.ok(inspectObjectiveClaim(score));
+      assert.ok(inspectObjectiveClaim(lower));
+    }
+    assert.equal(destination.snapshot().storage.live, 0);
+    lower.release();
+    releasePrimal(point);
+  },
+);
+
+test("attainment pays for branch ancestry and preserves its exact scope after walk disposal", () => {
+  const simple = setup(mixed);
+  const { space } = simple.model;
+  const model = createModel({
+    space,
+    revisionLabel: "branch-model",
+    measurement: "fit",
+    occurrences: mixed,
+    groups: [
+      { id: "shift", formula: { kind: "atom", occurrence: "shift" } },
+      { id: "left", formula: { kind: "atom", occurrence: "left" } },
+      { id: "right", formula: { kind: "atom", occurrence: "right" } },
+      {
+        id: "choose",
+        formula: {
+          kind: "and",
+          children: [
+            { kind: "or", children: [{ kind: "true" }, { kind: "false" }] },
+            { kind: "or", children: [{ kind: "true" }, { kind: "false" }] },
+          ],
+        },
+      },
+    ],
+  });
+  const parent = createScope(model, simple.domain);
+  const walkBudget = budget();
+  const walk = walkBranches(parent, walkBudget);
+  const leaf = walk.next();
+  assert.equal(leaf.done, false);
+  const scope = leaf.value.scope;
+  assert.equal(retainedBranchSlots(scope), 8);
+  const { expected, score, lower, point, work } = checkedPrimalAndBound(scope);
+  const destination = budget();
+  const attained = verifyObjectiveAttainment(
+    expected,
+    score,
+    lower,
+    destination,
+  );
+  assert.equal(attained.kind, "checked");
+  assert.equal(destination.snapshot().storage.live, 21);
+  walk.return();
+  assert.equal(walkBudget.snapshot().storage.live, 0);
+  work.finish();
+  const evidence = inspectObjectiveClaim(attained.claim);
+  assert.equal(evidence?.kind, "attainment");
+  assert.equal(evidence.score.membership.expected.scope, scope);
+  assert.equal(attained.claim.expected.scope, scope);
+  assert.notEqual(attained.claim.expected.scope, parent);
+  attained.claim.release();
+  lower.release();
+  releasePrimal(point);
+  assert.equal(destination.snapshot().storage.live, 0);
+});
+
+test("infeasibility and a half-tick rational optimum do not become unsupported attainments", () => {
+  const work = budget();
+  const infeasible = setup([
+    row("upper", [1n, 0n], 0n, "le"),
+    row("lower", [-1n, 0n], -1n, "le"),
+  ]);
+  const missing = expectAffineMinimum(infeasible, objective);
+  const view = reduceAffine(infeasible, work);
+  assert.equal(view.kind, "view");
+  const contradiction = affineFeasibility(view.view);
+  assert.equal(contradiction.kind, "linear-candidate");
+  assert.equal(
+    verifyObjectivePoint(
+      missing,
+      { expected: missing, point: [q(0n), q(0n)], score: q(1n, 2n) },
+      work,
+    ).score.kind,
+    "rejected",
+  );
+  contradiction.release();
+  view.view.release();
+  const half = [row("half", [2n, 0n], 1n)];
+  const rational = setup(half);
+  const expected = expectAffineMinimum(rational, {
+    ...objective,
+    coefficients: [q(1n), q(0n)],
+    offset: q(0n),
+  });
+  const seed = incumbent(rational, work);
+  const { outcome } = affineMinimum(seed, expected);
+  assert.equal(outcome.kind, "minimum-candidate");
+  assert.deepEqual(outcome.point[0], q(1n, 2n));
+  const primal = verifyObjectivePoint(expected, outcome, work);
+  const lower = verifyObjectiveLower(expected, outcome, work);
+  assert.equal(primal.score.kind, "checked");
+  assert.equal(lower.kind, "checked");
+  const attained = verifyObjectiveAttainment(
+    expected,
+    primal.score.claim,
+    lower.claim,
+    work,
+  );
+  assert.equal(attained.kind, "checked");
+  const grid = setup(half, true);
+  const gridRequest = expectAffineMinimum(grid, {
+    ...objective,
+    coefficients: [q(1n), q(0n)],
+    offset: q(0n),
+  });
+  const gridSeed = incumbent(grid, work);
+  assert.deepEqual(affineMinimum(gridSeed, gridRequest).outcome, {
+    kind: "unsupported",
+    reason: "grid",
+  });
+  assert.equal(
+    verifyObjectivePoint(
+      gridRequest,
+      { ...outcome, expected: gridRequest },
+      work,
+    ).score.kind,
+    "unresolved",
+  );
+  attained.claim.release();
+  lower.claim.release();
+  releasePrimal(primal);
+  gridSeed.release();
+  gridSeed.view.release();
+  outcome.release();
+  seed.release();
+  seed.view.release();
+  assert.equal(work.snapshot().storage.live, 0);
+});
+
+test("rewriting the expected header cannot justify another objective offset or coefficient", () => {
+  const scope = setup(mixed);
+  const original = expectAffineMinimum(scope, objective);
+  const work = budget();
+  const seed = incumbent(scope, work);
+  const { outcome } = affineMinimum(seed, original);
+  assert.equal(outcome.kind, "minimum-candidate");
+  for (const changes of [
+    { offset: q(-1n) },
+    { coefficients: [q(4n), q(-1n)] },
+  ]) {
+    const expected = expectAffineMinimum(scope, { ...objective, ...changes });
+    const modified = { ...outcome, expected };
+    const primal = verifyObjectivePoint(expected, modified, work);
+    assert.equal(primal.score.kind, "rejected");
+    assert.equal(primal.membership?.kind, "checked");
+    assert.equal(
+      verifyObjectiveLower(expected, modified, work).kind,
+      "rejected",
+    );
+    releasePrimal(primal);
+  }
+  outcome.release();
+  seed.release();
+  seed.view.release();
+});

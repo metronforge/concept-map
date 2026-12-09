@@ -3,6 +3,7 @@ import { field } from "./input.js";
 import type { ExpectedProof } from "./proof-context.js";
 import { replayCover } from "./proof-cover.js";
 import { replayGridExclusion } from "./proof-grid.js";
+import { replayLogical } from "./proof-logical.js";
 import { replayLinear } from "./proof-linear.js";
 import { replayMembership } from "./proof-membership.js";
 import type { Retain } from "./proof-receipt.js";
@@ -34,6 +35,8 @@ export function replay(
       const group = field(proof, "group");
       return replayCover(budget, scope, group, field(proof, "cases"), retain);
     }
+    case "logical":
+      return replayLogical(budget, scope, field(proof, "tree"), retain);
     case "grid-divisibility": {
       const certificate = field(proof, "certificate");
       return replayGridExclusion(budget, scope, certificate, retain);

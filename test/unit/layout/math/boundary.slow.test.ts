@@ -9,22 +9,6 @@ interface Module {
 const foundation = "src/layout/math/";
 const rational = "src/layout/relations/rational.ts";
 
-const preferenceAdapterImports = new Map([
-  ["src/layout/policy/preference-route.ts", ["budget", "scope"]],
-  [
-    "src/layout/policy/preference-scope.ts",
-    ["budget", "formula", "ledger", "revision-meter", "scope"],
-  ],
-  [
-    "src/layout/policy/relation-port.ts",
-    ["budget", "ledger", "resource-values", "scope"],
-  ],
-  [
-    "src/layout/policy/relation-preferences.ts",
-    ["budget", "revision-meter", "revision-trial", "scope"],
-  ],
-]);
-
 const relations = "src/layout/relations/";
 // Exact producer seams and their audited neutral transitive closure.
 const producerEdges = new Map([
@@ -36,8 +20,11 @@ const producerEdges = new Map([
   ["affine-lift.ts", ["rational-operations.ts"]],
   ["affine-reduction.ts", ["affine-state.ts"]],
   ["affine-view.ts", ["affine-state.ts"]],
+  ["grid-hermite.ts", ["integer-hermite.ts"]],
+  ["grid-arithmetic.ts", ["integer-hermite.ts"]],
 ]);
 const kernelEdges = new Map([
+  ["integer-hermite.ts", []],
   ["affine-state.ts", ["linear.ts", "rational.ts", "rational-operations.ts"]],
   ["linear.ts", ["rational.ts"]],
   [
@@ -50,7 +37,7 @@ const kernelEdges = new Map([
 const namedEdge = (edges: readonly string[] | undefined, target: string) =>
   edges?.some((file) => target === relations + file) ?? false;
 
-test("foundation and scoped producers stay neutral and preference policy stays isolated", () => {
+test("foundation and scoped producers stay neutral and have no production consumers", () => {
   const graph = execFileSync(
     process.execPath,
     [
@@ -71,13 +58,6 @@ test("foundation and scoped producers stay neutral and preference policy stays i
     modules.find(({ source }) => source === rational)?.dependencies,
   ).toEqual([]);
   for (const { source, dependencies } of modules) {
-    if (!preferenceAdapterImports.has(source))
-      expect(
-        dependencies.some(({ resolved }) =>
-          preferenceAdapterImports.has(resolved),
-        ),
-        source,
-      ).toBe(false);
     for (const { resolved } of dependencies) {
       const kernel =
         source.startsWith(relations) &&
@@ -99,10 +79,7 @@ test("foundation and scoped producers stay neutral and preference policy stays i
         ).toBe(true);
       else
         expect(
-          resolved.startsWith(foundation) &&
-            !preferenceAdapterImports
-              .get(source)
-              ?.some((name) => resolved === `${foundation}${name}.ts`),
+          resolved.startsWith(foundation),
           `${source} imports new foundation code`,
         ).toBe(false);
     }

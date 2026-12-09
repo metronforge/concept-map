@@ -4,11 +4,13 @@ import { field, record } from "./input.js";
 import { requireMinimum, type AffineMinimum } from "./objective-context.js";
 import {
   createObjectiveIssuer,
+  lowerSlots,
+  membershipSlots,
   objectiveDecision,
   type ObjectiveClaim,
 } from "./objective-receipt.js";
 import { expectProof, type ExpectedProof } from "./proof-context.js";
-import { replayCombination } from "./proof-linear.js";
+import { verifyLower } from "./objective-lower.js";
 import { readScalar } from "./proof-membership.js";
 import type { CheckedClaim, Verdict } from "./proof-receipt.js";
 import { claimEvidenceState, inspectClaim, verify } from "./proof.js";
@@ -17,38 +19,12 @@ import type { ExactVector } from "./values.js";
 
 const issuer = createObjectiveIssuer();
 export const inspectObjectiveClaim = issuer.inspect;
+export const objectiveEvidenceState = issuer.state;
 
 function validate(expected: AffineMinimum, budget: Budget): boolean {
   requireMinimum(expected);
   requireBudget(budget);
   return expected.scope.domain.kind === "rational";
-}
-
-function boundHolds(
-  budget: Budget,
-  expected: AffineMinimum,
-  lower: Rational,
-  row: readonly Rational[],
-  bound: Rational,
-) {
-  if (
-    !row.every((term, axis) => {
-      const expectedTerm = expected.coefficients[axis]!;
-      arithmetic(budget, [expectedTerm], 1, 1);
-      return (
-        term.numerator === -expectedTerm.numerator &&
-        term.denominator === expectedTerm.denominator
-      );
-    })
-  )
-    return false;
-  arithmetic(budget, [expected.offset, lower], 2, 1);
-  const maximum = add(expected.offset, negate(lower));
-  arithmetic(budget, [bound, maximum], 2, 0);
-  return (
-    bound.numerator * maximum.denominator <=
-    maximum.numerator * bound.denominator
-  );
 }
 
 /** Replay original rows. No tableau or producer state is admitted. */
@@ -59,23 +35,7 @@ export function verifyObjectiveLower(
 ) {
   if (!validate(expected, budget))
     return { kind: "unresolved", reason: "unsupported" } as const;
-  return objectiveDecision(() => {
-    admit(() => budget.charge({ proofSteps: 1, admissionSteps: 1 }));
-    const proof = record(submission);
-    if (field(proof, "expected") !== expected) return { kind: "rejected" };
-    return issuer.capture(budget, expected, "lower", (retain) => {
-      const lower = readScalar(budget, field(proof, "lower"));
-      const evidence = replayCombination(
-        budget,
-        expected.scope,
-        field(proof, "terms"),
-        retain,
-        (row, bound) => boundHolds(budget, expected, lower, row, bound),
-      );
-      admit(() => budget.checkpoint());
-      return evidence && Object.freeze({ value: lower, proof: evidence });
-    });
-  });
+  return verifyLower(expected, submission, budget, issuer);
 }
 
 function evaluate(budget: Budget, expected: AffineMinimum, point: ExactVector) {
@@ -151,12 +111,18 @@ function checkScore(
   return issuer.capture(budget, expected, "score", (retain) => {
     const evidence = inspectClaim(member);
     if (evidence?.kind !== "member") return undefined;
-    retain(evidence.point.length + 1);
+    retain(membershipSlots(evidence));
     const value = evaluate(budget, expected, evidence.point);
     if (!equal(value, readScalar(budget, field(proof, "score"))))
       return undefined;
     admit(() => budget.checkpoint());
-    return Object.freeze({ value, point: evidence.point });
+    if (inspectClaim(member) !== evidence) return undefined;
+    return Object.freeze({
+      kind: "score",
+      value,
+      point: evidence.point,
+      membership: Object.freeze({ expected: member.expected, evidence }),
+    });
   });
 }
 
@@ -172,12 +138,11 @@ export function verifyObjectiveAttainment(
   return objectiveDecision(() => {
     admit(() => budget.charge({ proofSteps: 1, admissionSteps: 1 }));
     return issuer.capture(budget, expected, "attainment", (retain) => {
-      retain(expected.coefficients.length + 1);
       const primal = issuer.inspect(score);
       const dual = issuer.inspect(lower);
       if (
-        !primal?.point ||
-        !dual ||
+        primal?.kind !== "score" ||
+        dual?.kind !== "lower" ||
         score.kind !== "score" ||
         lower.kind !== "lower" ||
         score.expected !== expected ||
@@ -185,7 +150,19 @@ export function verifyObjectiveAttainment(
         !equal(primal.value, dual.value)
       )
         return undefined;
-      return Object.freeze({ value: primal.value, point: primal.point });
+      // Independently charged tree slots permit sharing immutable payload objects.
+      retain(
+        membershipSlots(primal.membership.evidence) + lowerSlots(dual) + 1,
+      );
+      if (issuer.inspect(score) !== primal || issuer.inspect(lower) !== dual)
+        return undefined;
+      return Object.freeze({
+        kind: "attainment",
+        value: primal.value,
+        point: primal.point,
+        score: primal,
+        lower: dual,
+      });
     });
   });
 }

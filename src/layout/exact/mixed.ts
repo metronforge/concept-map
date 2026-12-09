@@ -3,7 +3,12 @@ import { affineFeasibility } from "../math/affine-feasibility.js";
 import { reduceAffine } from "../math/affine-reduction.js";
 import { expectProof } from "../math/proof-context.js";
 import { verify } from "../math/proof.js";
-import { createScope, originalDomain, type Scope } from "../math/scope.js";
+import {
+  createScope,
+  originalDomain,
+  requireScope,
+  type Scope,
+} from "../math/scope.js";
 import { admit } from "../shadow/work.js";
 import { auditCoordinate } from "./objective.js";
 
@@ -25,6 +30,15 @@ export function checkMixed(
   axis: string,
   auditAllowance?: AuditAllowance,
 ) {
+  const { branch, selection, domain } = requireScope(scope);
+  if (
+    branch.kind !== "true" ||
+    selection.kind !== "true" ||
+    domain.kind !== "grid" ||
+    domain.step.numerator !== 1n ||
+    domain.step.denominator !== 1n
+  )
+    return { kind: "unsupported", reason: "scope" } as const;
   const producer = admit(() => budget.reserve(producerAllowance));
   try {
     return compute(scope, budget, producer, axis, auditAllowance);

@@ -2,9 +2,16 @@ import assert from "node:assert/strict";
 import { test } from "vitest";
 import { buildProblem } from "../../../src/layout/build-problem.js";
 import { exactSlice } from "../../../src/layout/exact/envelope.js";
+import { checkMixed } from "../../../src/layout/exact/mixed.js";
+import { createBudget } from "../../../src/layout/math/budget.js";
+import { createInvocation } from "../../../src/layout/math/invocation.js";
+import { createModel } from "../../../src/layout/math/ledger.js";
+import { expectProof } from "../../../src/layout/math/proof-context.js";
+import { createScope, originalDomain } from "../../../src/layout/math/scope.js";
+import { coordinateSpace } from "../../../src/layout/math/values.js";
 import { prepareExact } from "../../../src/layout/exact/placement.js";
 import { inspectGrid } from "../../../src/layout/math/grid-lattice.js";
-import { inspectClaim } from "../../../src/layout/math/proof.js";
+import { inspectClaim, verify } from "../../../src/layout/math/proof.js";
 import {
   fontTableMeasurer,
   measureLabel,
@@ -117,4 +124,85 @@ test("exhausting the optional objective replay preserves the prior checked grid 
   assert.deepEqual(candidate.accept(proposal)?.nodes.m, [180, 140, 60, 36]);
   candidate.release();
   assert.equal(inspectClaim(candidate.claim), undefined);
+});
+
+test("a unit-grid application adapter rejects foreign grids and branch or selection assumptions", () => {
+  const q = (numerator: bigint, denominator = 1n) => ({
+    numerator,
+    denominator,
+  });
+  const space = coordinateSpace({
+    id: "scope",
+    frame: "source-leading-edges",
+    coordinates: [{ id: "x", unit: "layout-tick" }],
+  });
+  const equality = {
+    id: "equal",
+    origin: "required",
+    row: { relation: "eq", coefficients: [q(1n)], bound: q(3n, 2n) },
+  };
+  const modelAt = (bound: ReturnType<typeof q>) =>
+    createModel({
+      space,
+      revisionLabel: "same",
+      measurement: "same",
+      occurrences: [{ ...equality, row: { ...equality.row, bound } }],
+      groups: [{ id: "g", formula: { kind: "atom", occurrence: equality.id } }],
+    });
+  const half = originalDomain(space, { kind: "grid", step: q(1n, 2n) });
+  const whole = originalDomain(space, { kind: "grid", step: q(1n) });
+  const restricted = {
+    occurrences: [
+      {
+        id: "upper",
+        origin: "restriction",
+        row: { relation: "le", coefficients: [q(1n)], bound: q(3n) },
+      },
+    ],
+    formula: { kind: "atom", occurrence: "upper" },
+  };
+  const budget = createBudget(
+    {
+      maxBits: 256,
+      maxDimension: 12,
+      storage: 12000,
+      counters: {
+        work: 60000,
+        arithmetic: 15000,
+        allocatedSlots: 22000,
+        proofSteps: 1000,
+        booleanNodes: 1000,
+        admissionSteps: 100,
+      },
+    },
+    createInvocation().invocation,
+  );
+  const fractional = createScope(modelAt(q(3n, 2n)), half);
+  const model = modelAt(q(2n));
+  const verified = verify(
+    expectProof(fractional, "nonempty"),
+    {
+      scope: fractional,
+      rule: "membership",
+      point: [q(3n, 2n)],
+    },
+    budget,
+  );
+  assert.equal(verified.kind, "checked");
+  verified.claim.release();
+  const before = budget.snapshot();
+  for (const scope of [
+    fractional,
+    createScope(model, whole, restricted),
+    createScope(model, whole, undefined, restricted),
+  ])
+    assert.deepEqual(checkMixed(scope, budget, "x"), {
+      kind: "unsupported",
+      reason: "scope",
+    });
+  assert.throws(
+    () => checkMixed({ ...createScope(model, whole) }, budget, "x"),
+    /Unvalidated scope/,
+  );
+  assert.deepEqual(budget.snapshot(), before);
 });

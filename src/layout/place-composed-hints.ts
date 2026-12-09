@@ -55,6 +55,6 @@ export async function placeComposed(
     const { placeRelations } = await import("./place-relations.js");
     return placeRelations(map, problem, outcome, measurer, refinement);
   } finally {
-    exact?.release();
+    if (exact && "release" in exact) exact.release();
   }
 }

@@ -1,6 +1,6 @@
 import type { SourceMap } from "../../schema.js";
 import { createBudget, type Budget } from "../math/budget.js";
-import { createInvocation } from "../math/invocation.js";
+import { createInvocation, type Invocation } from "../math/invocation.js";
 import { expectProof } from "../math/proof-context.js";
 import { inspectClaim, verify, type CheckedClaim } from "../math/proof.js";
 import type { Measurer } from "../ports.js";
@@ -8,15 +8,19 @@ import type { LayoutProblem } from "../problem.js";
 import { compileMeasuredSource } from "../shadow/compile.js";
 import {
   freezeMeasurement,
+  missingMeasurement,
+  unsafeMeasurement,
   type MeasuredRevision,
 } from "../shadow/snapshot.js";
-import { admit, storage } from "../shadow/work.js";
+import { admit, interruption, storage } from "../shadow/work.js";
 import type { LayoutResult } from "../types.js";
 import { compatibleProposal, pointBoxes } from "./compatibility.js";
 import { corresponds } from "./correspondence.js";
 import { proposeDifference } from "./graph.js";
 
-const limits = {
+type Limits = Parameters<typeof createBudget>[0];
+
+const defaultLimits: Limits = {
   maxBits: 128,
   maxDimension: 24,
   storage: 12000,
@@ -89,16 +93,30 @@ function checkDifference(
     owner,
   );
   const compiled = compileMeasuredSource(snapshot, owner);
-  if (!corresponds(compiled, budget)) return undefined;
+  if (!corresponds(compiled, budget))
+    return { kind: "no-correspondence" } as const;
   const derived = proposeDifference(compiled.scope, budget, owner);
-  if (!derived) return undefined;
+  if (!derived)
+    return { kind: "unsupported", reason: "difference-rows" } as const;
   const outcome = verify(
     expectProof(compiled.scope, derived.proposition),
     derived.proof,
     budget,
   );
-  if (outcome.kind !== "checked") return undefined;
-  return { outcome, snapshot, derived };
+  if (outcome.kind !== "checked") return outcome;
+  return { kind: "candidate", outcome, snapshot, derived } as const;
+}
+
+function stopped(error: unknown) {
+  if (error === missingMeasurement || error === unsafeMeasurement)
+    return {
+      kind: "unsupported",
+      reason:
+        error === missingMeasurement
+          ? "missing-measurement"
+          : "unsafe-measurement",
+    } as const;
+  return interruption(error);
 }
 
 /** Run once on the actual measured problem before the engine. Failed
@@ -107,8 +125,10 @@ export function prepareDifference(
   source: SourceMap,
   problem: LayoutProblem,
   measurer: Measurer,
+  invocation: Invocation = createInvocation().invocation,
+  limits: Limits = defaultLimits,
 ) {
-  const budget = createBudget(limits, createInvocation().invocation);
+  const budget = createBudget(limits, invocation);
   const owner = storage(budget);
   let kept = false;
   const release = () => {
@@ -117,12 +137,10 @@ export function prepareDifference(
   };
   try {
     const prepared = checkDifference(source, problem, measurer, budget, owner);
-    if (!prepared) return undefined;
+    if (prepared.kind !== "candidate") return prepared;
     const { outcome, snapshot, derived } = prepared;
     kept = true;
     if (derived.proposition === "empty") {
-      // The old stage owns the public diagnostic. Keep the checked original
-      // scope separate even when the engine has changed legacy box sizes.
       return Object.freeze({
         kind: "excluded" as const,
         claim: outcome.claim,
@@ -136,8 +154,8 @@ export function prepareDifference(
       budget,
       release,
     );
-  } catch {
-    return undefined;
+  } catch (error) {
+    return stopped(error);
   } finally {
     if (!kept) release();
   }

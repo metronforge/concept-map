@@ -27,7 +27,7 @@ function anchors(hint: Extract<Hint, { kind: "pin" }>, size: Size): Row[] {
     axis,
     role: "pin",
     op: equal,
-    right: scaled(hint.at[axis]) * 2n - size(hint.node, axis),
+    right: scaled(2 * hint.at[axis]) - size(hint.node, axis),
     terms: [[hint.node, 2n]],
   }));
 }

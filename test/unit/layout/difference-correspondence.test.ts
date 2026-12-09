@@ -15,7 +15,7 @@ import { compileMeasuredSource } from "../../../src/layout/shadow/compile.js";
 import { freezeMeasurement } from "../../../src/layout/shadow/snapshot.js";
 import { storage } from "../../../src/layout/shadow/work.js";
 
-const edits = vi.hoisted(() => ({ active: false }));
+const edits = vi.hoisted(() => ({ active: false, reject: false }));
 vi.mock("../../../src/layout/relations/stated-rows.js", async (original) => {
   const real =
     await original<
@@ -32,6 +32,17 @@ vi.mock("../../../src/layout/relations/stated-rows.js", async (original) => {
             }
           : item,
       );
+    },
+  };
+});
+
+vi.mock("../../../src/layout/math/proof.js", async (original) => {
+  const verifier =
+    await original<typeof import("../../../src/layout/math/proof.js")>();
+  return {
+    ...verifier,
+    verify(...args: Parameters<typeof verifier.verify>) {
+      return edits.reject ? { kind: "rejected" } : verifier.verify(...args);
     },
   };
 });
@@ -107,6 +118,15 @@ test("an issued but wrong source compilation fails independent correspondence", 
   edits.active = true;
   try {
     const changed = compiled(source());
+    const original = source();
+    assert.deepEqual(
+      prepareDifference(
+        original,
+        buildProblem(original, measureLabel),
+        fontTableMeasurer,
+      ),
+      { kind: "no-correspondence" },
+    );
     assert.equal(corresponds(changed.result, changed.budget), false);
     assert.throws(
       () =>
@@ -179,4 +199,62 @@ test("measured source node and edge collections cannot be updated through the ca
   );
   assert.equal(corresponds(compileMeasuredSource(bare, owner), budget), true);
   owner.release();
+});
+
+test("private statuses distinguish interruption and unsupported graph rows", () => {
+  const map = source();
+  const problem = buildProblem(map, measureLabel);
+  const cancelled = createInvocation();
+  cancelled.cancel();
+  assert.deepEqual(
+    prepareDifference(map, problem, fontTableMeasurer, cancelled.invocation),
+    {
+      kind: "unresolved",
+      reason: "cancelled",
+    },
+  );
+  assert.deepEqual(
+    prepareDifference(
+      map,
+      problem,
+      fontTableMeasurer,
+      createInvocation().invocation,
+      {
+        counters: { work: 0, allocatedSlots: 1000 },
+        storage: 1000,
+        maxDimension: 24,
+        maxBits: 100,
+      },
+    ),
+    { kind: "unresolved", reason: "exhausted", resource: "work" },
+  );
+  // A leading edge at half a tick is mathematically valid over Q but cannot
+  // be represented as an integral origin edge for this selected grid backend.
+  const offGrid = source();
+  const pin = offGrid.layout!.hints[0]!;
+  assert.equal(pin.kind, "pin");
+  pin.at = [30 + 1 / 128, 18];
+  // The public eligibility gate rejects this authored coordinate before
+  // dispatch. The private correspondence check also withholds it.
+  assert.deepEqual(prepareDifference(offGrid, problem, fontTableMeasurer), {
+    kind: "unsupported",
+    reason: "difference-rows",
+  });
+});
+
+test("an independent verifier rejection retains its private disposition", () => {
+  const map = source();
+  edits.reject = true;
+  try {
+    assert.deepEqual(
+      prepareDifference(
+        map,
+        buildProblem(map, measureLabel),
+        fontTableMeasurer,
+      ),
+      { kind: "rejected" },
+    );
+  } finally {
+    edits.reject = false;
+  }
 });

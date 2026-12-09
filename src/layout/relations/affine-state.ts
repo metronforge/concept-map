@@ -47,6 +47,10 @@ export type Insertion =
   | { kind: "redundant"; state: AffineState; combination: Combination }
   | { kind: "contradictory"; combination: Combination; residual: Rational };
 
+type StateInsertion =
+  | Exclude<Insertion, { kind: "redundant" }>
+  | { kind: "redundant"; state: AffineState };
+
 const dot = ({ add, multiply }: RationalOperations, a: Vector, b: Vector) =>
   a.reduce((sum, value, i) => add(sum, multiply(value, b[i])), zero);
 
@@ -76,27 +80,50 @@ export function emptyState(size: number): AffineState {
   };
 }
 
-/** Insert one row: q = aᵀN, ρ = β − aᵀp; q = 0 means no new direction. */
+function dependent(
+  state: AffineState,
+  row: EqualityRow,
+  residual: Rational,
+  op: RationalOperations,
+  redundantProof?: "omit-redundancy-proof",
+): Insertion | StateInsertion {
+  const redundant = residual.numerator === 0n;
+  if (redundant && redundantProof === "omit-redundancy-proof")
+    return { kind: "redundant", state };
+  const combination = state.rows.flatMap((accepted, i) => {
+    const weight = dot(op, row.cells, state.duals[i]);
+    return weight.numerator === 0n ? [] : [{ row: accepted.id, weight }];
+  });
+  return redundant
+    ? { kind: "redundant", state, combination }
+    : { kind: "contradictory", combination, residual };
+}
+
+/** Insert one row: q = aᵀN, ρ = β − aᵀp. Contradictions always carry a proof. */
+export function insertRow(
+  state: AffineState,
+  row: EqualityRow,
+  op?: RationalOperations,
+): Insertion;
+export function insertRow(
+  state: AffineState,
+  row: EqualityRow,
+  op: RationalOperations,
+  redundantProof: "omit-redundancy-proof",
+): StateInsertion;
 export function insertRow(
   state: AffineState,
   row: EqualityRow,
   op: RationalOperations = exactOperations,
-): Insertion {
+  redundantProof?: "omit-redundancy-proof",
+): Insertion | StateInsertion {
   const { add, divide, negate } = op;
   if (row.cells.length !== state.point.length)
     throw new RangeError("Equality row has the wrong number of variables");
   const q = state.kernel.map((direction) => dot(op, row.cells, direction));
   const residual = add(row.constant, negate(dot(op, row.cells, state.point)));
   const j = q.findIndex((value) => value.numerator !== 0n);
-  if (j < 0) {
-    const combination = state.rows.flatMap((accepted, i) => {
-      const weight = dot(op, row.cells, state.duals[i]);
-      return weight.numerator === 0n ? [] : [{ row: accepted.id, weight }];
-    });
-    return residual.numerator === 0n
-      ? { kind: "redundant", state, combination }
-      : { kind: "contradictory", combination, residual };
-  }
+  if (j < 0) return dependent(state, row, residual, op, redundantProof);
   const pivot = state.kernel[j];
   const dual = scale(op, pivot, divide(one, q[j]));
   return {

@@ -57,6 +57,7 @@ function build(
           constant: occurrence.row.bound,
         },
         op,
+        "omit-redundancy-proof",
       );
       if (step.kind !== "contradictory") {
         state = step.state;

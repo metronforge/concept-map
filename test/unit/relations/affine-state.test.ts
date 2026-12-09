@@ -12,6 +12,7 @@ import type {
   EqualityRow,
 } from "../../../src/layout/relations/affine-state.js";
 import { solveLinearEqualities } from "../../../src/layout/relations/linear.js";
+import { exactOperations } from "../../../src/layout/relations/rational-operations.js";
 import { ratio } from "../../../src/layout/relations/rational.js";
 
 // Independent arithmetic: numerator/denominator pairs, no shared helpers.
@@ -256,5 +257,55 @@ describe("exact affine state of equality rows", () => {
     expect(() =>
       insertRow(emptyState(2), asRow({ cells: [1n], constant: 0n }, 0)),
     ).toThrow(RangeError);
+  });
+});
+
+it("omitting an unused redundancy proof preserves default and contradiction proofs", () => {
+  const system = {
+    size: 2,
+    rows: [
+      { cells: [2n, 0n], constant: 3n },
+      { cells: [0n, 3n], constant: -1n },
+      { cells: [1n, -1n], constant: 2n },
+    ],
+  };
+  const first = run({ ...system, rows: system.rows.slice(0, 2) });
+  const before = first.state;
+  const equal = {
+    id: 2,
+    cells: [ratio(1n), ratio(-1n)],
+    constant: ratio(11n, 6n),
+  };
+  const exact = insertRow(before, equal);
+  expect(exact).toEqual({
+    kind: "redundant",
+    state: before,
+    combination: [
+      { row: 0, weight: ratio(1n, 2n) },
+      { row: 1, weight: ratio(-1n, 3n) },
+    ],
+  });
+  const lean = insertRow(
+    before,
+    equal,
+    exactOperations,
+    "omit-redundancy-proof",
+  );
+  expect(lean).toEqual({ kind: "redundant", state: before });
+  if (lean.kind !== "redundant") throw Error("expected redundant");
+  expect(lean.state).toBe(before);
+  const invalid = asRow(system.rows[2]!, 2);
+  const conflict = insertRow(
+    before,
+    invalid,
+    exactOperations,
+    "omit-redundancy-proof",
+  );
+  expect(conflict).toEqual(insertRow(before, invalid));
+  if (conflict.kind !== "contradictory") throw Error("expected contradictory");
+  expect(conflict.residual).toEqual(ratio(1n, 6n));
+  expect(reproduces(system, conflict.combination, system.rows[2]!)).toEqual({
+    cells: true,
+    constant: false,
   });
 });

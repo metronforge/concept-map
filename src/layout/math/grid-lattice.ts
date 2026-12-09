@@ -3,7 +3,7 @@ import { gridArithmetic, gridStorage } from "./grid-arithmetic.js";
 import { gridPremises, type GridPremise } from "./grid-equalities.js";
 import { checkedLayer, type GridLayer } from "./grid-layer.js";
 import { admit, replayStop } from "./proof-work.js";
-import { requireScope, type Scope } from "./scope.js";
+import { requireScope, retainedBranchSlots, type Scope } from "./scope.js";
 export type { GridLayer } from "./grid-layer.js";
 
 export interface GridView {
@@ -82,6 +82,19 @@ function layerStorage(width: bigint, rows: bigint): bigint {
   return 2n * rows * width + 5n * width * width + 10n * (rows + width + 1n);
 }
 
+function retainedGridStorage(
+  width: number,
+  rows: number,
+  scope: Scope,
+): bigint {
+  return (
+    BigInt(width) * BigInt(width + 1) +
+    3n * BigInt(rows) +
+    1n +
+    BigInt(retainedBranchSlots(scope))
+  );
+}
+
 function buildGrid(
   scope: Scope,
   domain: Extract<Scope["domain"], { kind: "grid" }>,
@@ -99,7 +112,7 @@ function buildGrid(
   );
   const owner = gridStorage(
     budget,
-    BigInt(width) * BigInt(width + 1) + 3n * BigInt(premises.length) + 1n,
+    retainedGridStorage(width, premises.length, scope),
   );
   try {
     const layer = checkedLayer(

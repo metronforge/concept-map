@@ -27,7 +27,9 @@ const internalAdapters = new Map([
   ["src/layout/shadow/source.ts", ["budget"]],
   ["src/layout/shadow/work.ts", ["budget", "resource-values"]],
   ["src/layout/difference/correspondence.ts", ["budget", "formula"]],
+  ["src/layout/difference/fixed.ts", ["budget", "scope"]],
   ["src/layout/difference/graph.ts", ["budget", "formula", "scope"]],
+  ["src/layout/difference/rows.ts", ["budget", "formula", "scope"]],
   [
     "src/layout/difference/placement.ts",
     ["budget", "invocation", "proof", "proof-context"],
@@ -40,7 +42,9 @@ const shadow = "src/layout/shadow/";
 const shadowImports = new Map([
   [`${difference}compatibility.ts`, ["snapshot.ts"]],
   [`${difference}correspondence.ts`, ["compile.ts", "snapshot.ts", "work.ts"]],
+  [`${difference}fixed.ts`, ["work.ts"]],
   [`${difference}graph.ts`, ["work.ts"]],
+  [`${difference}rows.ts`, ["work.ts"]],
   [`${difference}placement.ts`, ["compile.ts", "snapshot.ts", "work.ts"]],
 ]);
 

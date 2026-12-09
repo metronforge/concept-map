@@ -16,7 +16,7 @@ import { admit, interruption, storage } from "../shadow/work.js";
 import type { LayoutResult } from "../types.js";
 import { compatibleProposal, pointBoxes } from "./compatibility.js";
 import { corresponds } from "./correspondence.js";
-import { proposeDifference } from "./graph.js";
+import { proposeFixedDifference } from "./fixed.js";
 
 type Limits = Parameters<typeof createBudget>[0];
 
@@ -95,7 +95,7 @@ function checkDifference(
   const compiled = compileMeasuredSource(snapshot, owner);
   if (!corresponds(compiled, budget))
     return { kind: "no-correspondence" } as const;
-  const derived = proposeDifference(compiled.scope, budget, owner);
+  const derived = proposeFixedDifference(compiled.scope, budget, owner);
   if (!derived)
     return { kind: "unsupported", reason: "difference-rows" } as const;
   const outcome = verify(

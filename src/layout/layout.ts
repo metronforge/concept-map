@@ -5,7 +5,11 @@ import { asMeasurer } from "./measure.js";
 import type { Measurer } from "./ports.js";
 import { atWidth, needsWidthPass } from "./width.js";
 import { refineMeasuredAnnotations } from "./refine-measured-annotations.js";
-import { buildProblem, problemGraph } from "./build-problem.js";
+import {
+  measuredSourceProblem,
+  problemGraph,
+  type ObserveSourceMeasurement,
+} from "./build-problem.js";
 import { reportUnsupportedHints, mergeUnsupportedHints } from "./hints.js";
 import { asPlacer } from "./legacy.js";
 import { placeWithHints } from "./place-with-hints.js";
@@ -87,10 +91,12 @@ export async function resolveExistingAtWidth(
   engine: LayoutEngine,
   measurer: Measurer,
   options: LayoutOptions,
+  observe?: ObserveSourceMeasurement,
 ) {
   let hints: readonly UnsupportedHint[] = [];
   const collect = {
     ...options,
+    observe,
     onUnsupportedHints: (items: readonly UnsupportedHint[]) => {
       hints = items;
     },
@@ -123,11 +129,12 @@ async function resolveSource(
   map: SourceMap,
   engine: LayoutEngine,
   measurer: Measurer,
-  options: LayoutOptions,
+  options: LayoutOptions & { observe?: ObserveSourceMeasurement },
   refinement?: RouteRefinement,
 ) {
-  const measure = measurer.measure.bind(measurer);
-  const problem = buildProblem(map, measure, options.intent);
+  const { intent, observe } = options;
+  const width = refinement?.widthEm;
+  const problem = measuredSourceProblem(map, measurer, intent, width, observe);
   const graph = problemGraph(problem);
   const placer = asPlacer(engine);
   const outcome = await placeWithHints(

@@ -98,3 +98,38 @@ it("places sparse equality lattices beyond the coordinate window", () => {
     expect(checkMixedGrid(input, rows, result.point)).toBe(true);
   }
 });
+
+it("finds a checked second grid seed when the rational first needs search", () => {
+  const input = {
+    variables: ["x", "y"],
+    edges: [{ from: 0, to: 1, weight: 1 }],
+  };
+  const rows: LinearRelation[] = [
+    {
+      kind: "linear",
+      terms: [
+        { variable: "x", coefficient: 1 },
+        { variable: "y", coefficient: -2 },
+      ],
+      constant: 0,
+    },
+  ];
+  // The boundary point (1, 1/2) cannot pass a zero-node grid search.
+  // Its positive equality-preserving shift is (2, 1), already integral.
+  const placement = placeMixed(input, rows, 100, 0);
+  expect(placement).toEqual({
+    status: "feasible",
+    point: [
+      { numerator: 2n, denominator: 1n },
+      { numerator: 1n, denominator: 1n },
+    ],
+  });
+
+  // x <= 1 removes that shift. The equality alone still has integer points,
+  // so the failed search has no equality-only grid contradiction certificate.
+  const fixed = {
+    ...input,
+    edges: [...input.edges, { from: 1, to: 0, weight: -1 }],
+  };
+  expect(placeMixed(fixed, rows, 100, 0)).toBeNull();
+});

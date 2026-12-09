@@ -1,5 +1,4 @@
 import type { SourceMap } from "../../schema.js";
-import { LayoutHints } from "../../schema/hints.js";
 import { placedNodeText } from "../measured-node-text.js";
 import { occupiedNodeExtents } from "../occupied-extent.js";
 import type { Measurer } from "../ports.js";
@@ -52,11 +51,10 @@ function captureSize(size: LabelSize): LabelSize {
 
 export function captureSamples(measurer: Measurer, retain: ShadowStorage) {
   const samples = new Map<string, LabelSize>();
-  const key = (text: string, style: LabelStyle) => styleKey(text, style);
   return {
     record(text: string, style: LabelStyle, size: LabelSize) {
       retain.reserve(1);
-      const id = key(text, style);
+      const id = styleKey(text, style);
       const captured = captureSize(size);
       const old = samples.get(id);
       if (
@@ -66,7 +64,7 @@ export function captureSamples(measurer: Measurer, retain: ShadowStorage) {
         )
       )
         throw missingMeasurement;
-      samples.set(id, Object.freeze(captured));
+      samples.set(id, captured);
     },
     replay(): Measurer {
       const name = datum(measurer, "name");
@@ -74,7 +72,7 @@ export function captureSamples(measurer: Measurer, retain: ShadowStorage) {
       return {
         name,
         measure(text, style) {
-          const size = samples.get(key(text, style));
+          const size = samples.get(styleKey(text, style));
           if (!size) throw missingMeasurement;
           return size;
         },
@@ -100,20 +98,29 @@ export interface MeasuredRevision {
   readonly nodes: readonly MeasuredNode[];
 }
 
+/** The observer receives an already parsed map. Copy the owned hint arrays
+ * without running the source validator again inside the lazy exact path. */
 function snapshotSource(source: SourceMap): SourceMap {
-  const layout = LayoutHints.parse(source.layout);
-  for (const hint of layout?.hints ?? []) {
-    for (const value of Object.values(hint))
-      if (Array.isArray(value)) Object.freeze(value);
-    Object.freeze(hint);
-  }
+  const hints = source.layout?.hints.map((hint) =>
+    Object.freeze(
+      Object.fromEntries(
+        Object.entries(hint).map(([key, value]) => [
+          key,
+          Array.isArray(value) ? Object.freeze([...value]) : value,
+        ]),
+      ) as typeof hint,
+    ),
+  );
+  const layout = hints && { hints };
   if (layout) {
-    Object.freeze(layout.hints);
+    Object.freeze(hints);
     Object.freeze(layout);
   }
   return Object.freeze({
     ...source,
     layout,
+    nodes: Object.freeze({ ...source.nodes }),
+    edges: Object.freeze({ ...source.edges }),
     lanes: Object.freeze({ ...source.lanes }),
   });
 }
@@ -145,6 +152,15 @@ function checkSize(value: number) {
     throw unsafeMeasurement;
 }
 
+function sourceSlots(source: SourceMap): number {
+  return (
+    (source.layout?.hints.length ?? 0) +
+    Object.keys(source.nodes).length +
+    Object.keys(source.edges).length +
+    Object.keys(source.lanes).length
+  );
+}
+
 export function freezeMeasurement(
   source: SourceMap,
   problem: LayoutProblem,
@@ -153,9 +169,7 @@ export function freezeMeasurement(
   widthEm: number | undefined,
   owner: ShadowStorage,
 ): MeasuredRevision {
-  owner.reserve(
-    4 * problem.nodes.length + 1 + (source.layout?.hints.length ?? 0),
-  );
+  owner.reserve(4 * problem.nodes.length + 1 + sourceSlots(source));
   const facts = snapshotSource(source);
   for (const { width, height } of problem.nodes) {
     checkSize(width);

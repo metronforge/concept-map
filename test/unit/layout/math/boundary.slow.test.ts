@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 
 interface Module {
   source: string;
-  dependencies: { resolved: string }[];
+  dependencies: { resolved: string; dynamic: boolean }[];
 }
 
 const foundation = "src/layout/math/";
@@ -26,7 +26,46 @@ const internalAdapters = new Map([
   ["src/layout/shadow/compile.ts", ["ledger", "scope", "values"]],
   ["src/layout/shadow/source.ts", ["budget"]],
   ["src/layout/shadow/work.ts", ["budget", "resource-values"]],
+  ["src/layout/difference/correspondence.ts", ["budget", "formula"]],
+  ["src/layout/difference/fixed.ts", ["budget", "scope"]],
+  ["src/layout/difference/graph.ts", ["budget", "formula", "scope"]],
+  ["src/layout/difference/rows.ts", ["budget", "formula", "scope"]],
+  [
+    "src/layout/difference/placement.ts",
+    ["budget", "invocation", "proof", "proof-context"],
+  ],
 ]);
+
+const difference = "src/layout/difference/";
+const composed = "src/layout/place-composed-hints.ts";
+const shadow = "src/layout/shadow/";
+const shadowImports = new Map([
+  [`${difference}compatibility.ts`, ["snapshot.ts"]],
+  [`${difference}correspondence.ts`, ["compile.ts", "snapshot.ts", "work.ts"]],
+  [`${difference}fixed.ts`, ["work.ts"]],
+  [`${difference}graph.ts`, ["work.ts"]],
+  [`${difference}rows.ts`, ["work.ts"]],
+  [`${difference}placement.ts`, ["compile.ts", "snapshot.ts", "work.ts"]],
+]);
+
+function privatePath(source: string, resolved: string, dynamic: boolean): void {
+  if (resolved === composed)
+    expect(source === "src/layout/place-with-hints.ts" && dynamic, source).toBe(
+      true,
+    );
+  if (resolved.startsWith(difference) && !source.startsWith(difference))
+    expect(
+      source === composed &&
+        (resolved === `${difference}envelope.ts` ||
+          (dynamic && resolved === `${difference}placement.ts`)),
+      `${source} imports exact placement`,
+    ).toBe(true);
+  if (resolved.startsWith(shadow) && !source.startsWith(shadow))
+    expect(
+      shadowImports.get(source)?.includes(resolved.slice(shadow.length)),
+      `${source} imports shadow execution`,
+    ).toBe(true);
+}
 
 const relations = "src/layout/relations/";
 // Exact producer seams and their audited neutral transitive closure.
@@ -77,12 +116,8 @@ test("foundation stays neutral; preference and shadow adapters stay isolated", (
     modules.find(({ source }) => source === rational)?.dependencies,
   ).toEqual([]);
   for (const { source, dependencies } of modules) {
-    for (const { resolved } of dependencies)
-      if (resolved.startsWith("src/layout/shadow/"))
-        expect(
-          source.startsWith("src/layout/shadow/"),
-          `${source} imports shadow execution`,
-        ).toBe(true);
+    for (const { resolved, dynamic } of dependencies)
+      privatePath(source, resolved, dynamic);
     if (!source.startsWith("src/layout/policy/"))
       expect(
         dependencies.some(({ resolved }) =>

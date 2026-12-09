@@ -1,114 +1,83 @@
 import type { SourceMap } from "../../schema.js";
-import { createBudget, type Budget } from "../math/budget.js";
 import { createInvocation, type Invocation } from "../math/invocation.js";
 import { expectProof } from "../math/proof-context.js";
 import { verify } from "../math/proof.js";
 import type { Measurer } from "../ports.js";
 import type { LayoutProblem } from "../problem.js";
-import { compileMeasuredSource } from "../shadow/compile.js";
 import {
-  freezeMeasurement,
-  type MeasuredRevision,
-} from "../shadow/snapshot.js";
-import { admit, storage } from "../shadow/work.js";
+  differenceLimits,
+  noSourceCorrespondence,
+  openMeasuredPlacement,
+  requireMeasuredPlacement,
+  type MeasuredPlacement,
+  type PlacementLimits,
+} from "../shadow/request.js";
 import { keepCandidate, stopped } from "./admission.js";
-import { corresponds } from "./correspondence.js";
 import { proposeFixedDifference } from "./fixed.js";
 
-type Limits = Parameters<typeof createBudget>[0];
-
-const defaultLimits: Limits = {
-  maxBits: 128,
-  maxDimension: 24,
-  storage: 12000,
-  counters: {
-    work: 45000,
-    arithmetic: 18000,
-    proofSteps: 3000,
-    booleanNodes: 3000,
-    allocatedSlots: 32000,
-    admissionSteps: 100,
-  },
-};
-
-function checkDifference(
-  source: SourceMap,
-  problem: LayoutProblem,
-  measurer: Measurer,
-  budget: Budget,
-  owner: ReturnType<typeof storage>,
-) {
-  admit(() => budget.checkDimension(2 * problem.nodes.length));
-  const snapshot = freezeMeasurement(
-    source,
-    problem,
-    measurer,
-    "difference-natural",
-    undefined,
-    owner,
-  );
-  const compiled = compileMeasuredSource(snapshot, owner);
-  if (!corresponds(compiled, budget))
-    return { kind: "no-correspondence" } as const;
-  const derived = proposeFixedDifference(compiled.scope, budget, owner);
-  if (!derived)
-    return { kind: "unsupported", reason: "difference-rows" } as const;
+export function prepareMeasuredDifference(request: MeasuredPlacement) {
+  requireMeasuredPlacement(request, "difference");
+  const { compiled, budget, owner, release, rank } = request;
   try {
-    const outcome = verify(
-      expectProof(compiled.scope, derived.proposition),
-      derived.proof,
-      budget,
-    );
-    if (outcome.kind !== "checked") return outcome;
-    return {
-      kind: "candidate",
-      outcome,
-      snapshot,
-      proposition: derived.proposition,
-    } as const;
-  } finally {
-    derived.release();
+    const derived = proposeFixedDifference(compiled.scope, budget, owner);
+    if (!derived)
+      return { kind: "unsupported", reason: "difference-rows" } as const;
+    try {
+      const proof = verify(
+        expectProof(compiled.scope, derived.proposition),
+        derived.proof,
+        budget,
+      );
+      if (proof.kind !== "checked") return proof;
+      return derived.proposition === "empty"
+        ? Object.freeze({
+            kind: "excluded" as const,
+            claim: proof.claim,
+            release,
+          })
+        : keepCandidate(
+            compiled.measurement,
+            proof.claim,
+            rank,
+            budget,
+            release,
+          );
+    } finally {
+      derived.release();
+    }
+  } catch (error) {
+    return stopped(error);
   }
 }
 
-/** Run once on the actual measured problem before the engine. Failed
- * qualification delegates to the unchanged legacy path. */
+/** Isolated entry for direct operation tests. Production supplies its already
+ * qualified measured request and owns the lifetime across fallback. */
 export function prepareDifference(
   source: SourceMap,
   problem: LayoutProblem,
   measurer: Measurer,
   invocation: Invocation = createInvocation().invocation,
-  limits: Limits = defaultLimits,
+  limits: PlacementLimits = differenceLimits,
 ) {
-  const budget = createBudget(limits, invocation);
-  const owner = storage(budget);
+  let request: MeasuredPlacement | undefined;
   let kept = false;
-  const release = () => {
-    budget.finish();
-    owner.release();
-  };
   try {
-    const prepared = checkDifference(source, problem, measurer, budget, owner);
-    if (prepared.kind !== "candidate") return prepared;
-    const { outcome, snapshot, proposition } = prepared;
-    kept = true;
-    if (proposition === "empty") {
-      return Object.freeze({
-        kind: "excluded" as const,
-        claim: outcome.claim,
-        release,
-      });
-    }
-    return keepCandidate(
-      snapshot,
-      outcome.claim,
-      source.direction === "right" ? 0 : 1,
-      budget,
-      release,
+    request = openMeasuredPlacement(
+      source,
+      problem,
+      measurer,
+      invocation,
+      "difference",
+      limits,
     );
+    const result = prepareMeasuredDifference(request);
+    kept = "release" in result;
+    return result;
   } catch (error) {
-    return stopped(error);
+    return error === noSourceCorrespondence
+      ? noSourceCorrespondence
+      : stopped(error);
   } finally {
-    if (!kept) release();
+    if (!kept) request?.release();
   }
 }

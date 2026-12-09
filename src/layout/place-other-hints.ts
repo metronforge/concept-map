@@ -16,14 +16,20 @@ export async function placeOthers(
   refinement?: RouteRefinement,
   sizingWidthEm?: number,
 ) {
-  const sameRank = has(problem, stated("sameRank"));
-  const requiredPin = has(problem, stated("pin", "required"));
-  const pins = has(problem, stated("pin"));
   const free = has(problem, stated("free"));
   const args = [map, problem, placer, measurer, refinement] as const;
-  if ((sameRank || requiredPin) && !free)
-    return (await import("./place-same-rank.js")).placeSameRank(...args);
-  if (pins)
+  if (
+    !free &&
+    has(
+      problem,
+      (constraint) =>
+        constraint.origin === "stated" &&
+        (constraint.kind === "sameRank" ||
+          (constraint.kind === "pin" && constraint.strength === "required")),
+    )
+  )
+    return (await import("./rank-request.js")).placeSameRank(...args);
+  if (has(problem, stated("pin")))
     return (await import("./place-sketch.js")).placeSketch(
       ...args,
       sizingWidthEm,

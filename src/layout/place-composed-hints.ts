@@ -22,38 +22,44 @@ function stageProblem(problem: LayoutProblem): LayoutProblem {
   };
 }
 
-async function prepare(
+function profileFor(
   map: SourceMap,
   problem: LayoutProblem,
   measurer: Measurer,
-  refinement?: RouteRefinement,
 ) {
-  return eligibleDifference(map, problem, measurer, refinement)
-    ? (await import("./difference/placement.js")).prepareDifference(
-        map,
-        problem,
-        measurer,
-      )
-    : exactSlice(map, problem, measurer, refinement)
-      ? (await import("./exact/placement.js")).prepareExact(
-          map,
-          problem,
-          measurer,
-          refinement,
-        )
-      : undefined;
+  if (eligibleDifference(map, problem, measurer)) return "difference";
+  return exactSlice(map, problem, measurer) ? "singleton" : "stated";
 }
 
 async function prepareAuthority(
   map: SourceMap,
   problem: LayoutProblem,
   measurer: Measurer,
-  exact: Awaited<ReturnType<typeof prepare>>,
   refinement?: RouteRefinement,
 ) {
-  if (exact !== undefined || refinement) return undefined;
+  if (refinement) return undefined;
   const { prepareStatedSource } = await import("./stated-source-authority.js");
-  return prepareStatedSource(map, problem, measurer);
+  return prepareStatedSource(
+    map,
+    problem,
+    measurer,
+    profileFor(map, problem, measurer),
+  );
+}
+
+async function prepare(
+  authority: Awaited<ReturnType<typeof prepareAuthority>>,
+) {
+  if (!authority) return undefined;
+  if (authority.profile === "difference") {
+    const { prepareMeasuredDifference } =
+      await import("./difference/placement.js");
+    return prepareMeasuredDifference(authority.request);
+  }
+  if (authority.profile === "singleton") {
+    const { prepareMeasuredExact } = await import("./exact/placement.js");
+    return prepareMeasuredExact(authority.request);
+  }
 }
 
 type Outcome = Awaited<ReturnType<typeof placeOthers>>;
@@ -71,7 +77,7 @@ async function finishPlacement(
   const admitted =
     exact?.kind === "member" ? exact.accept(outcome.result) : undefined;
   if (admitted) return { ...outcome, result: admitted };
-  if (authority?.reuse(outcome.result)) return outcome;
+  if (!exact && authority?.reuse(outcome.result)) return outcome;
   const { placeRelations } = await import("./place-relations.js");
   return placeRelations(map, problem, outcome, measurer, refinement, authority);
 }
@@ -87,15 +93,9 @@ export async function placeComposed(
   refinement?: RouteRefinement,
   sizingWidthEm?: number,
 ) {
-  const exact = await prepare(map, problem, measurer, refinement);
-  const authority = await prepareAuthority(
-    map,
-    problem,
-    measurer,
-    exact,
-    refinement,
-  );
+  const authority = await prepareAuthority(map, problem, measurer, refinement);
   try {
+    const exact = await prepare(authority);
     const outcome = await runOther(
       map,
       stageProblem(problem),
@@ -115,6 +115,5 @@ export async function placeComposed(
     );
   } finally {
     authority?.release();
-    if (exact && "release" in exact) exact.release();
   }
 }

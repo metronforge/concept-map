@@ -14,6 +14,7 @@ const foundation = "src/layout/math/";
 const rational = "src/layout/relations/rational.ts";
 const statedAuthority = "src/layout/stated-source-authority.ts";
 const statedExclusion = "src/layout/relations/stated-source-exclusion.ts";
+const sameRankRequest = "src/layout/rank-request.ts";
 
 const internalAdapters = new Map([
   ["src/layout/policy/preference-route.ts", ["budget", "scope"]],
@@ -30,6 +31,8 @@ const internalAdapters = new Map([
     ["budget", "revision-meter", "revision-trial", "scope"],
   ],
   ["src/layout/shadow/compile.ts", ["ledger", "scope", "values"]],
+  ["src/layout/shadow/request.ts", ["budget", "invocation"]],
+  ["src/layout/shadow/selection.ts", ["budget", "scope"]],
   ["src/layout/shadow/source.ts", ["budget"]],
   ["src/layout/shadow/work.ts", ["budget", "resource-values"]],
   ["src/layout/difference/admission.ts", ["budget", "proof"]],
@@ -37,14 +40,16 @@ const internalAdapters = new Map([
     "src/layout/exact/singleton.ts",
     ["budget", "proof", "proof-context", "scope", "singleton"],
   ],
-  ["src/layout/exact/placement.ts", ["budget", "invocation"]],
-  ["src/layout/difference/correspondence.ts", ["budget", "formula"]],
+  ["src/layout/exact/placement.ts", ["invocation"]],
+  ["src/layout/difference/correspondence.ts", ["budget"]],
+  ["src/layout/difference/correspondence-predicate.ts", ["formula"]],
+  ["src/layout/difference/correspondence-selection.ts", ["budget", "scope"]],
   ["src/layout/difference/fixed.ts", ["budget", "scope", "singleton"]],
   ["src/layout/difference/graph.ts", ["budget", "formula", "scope"]],
   ["src/layout/difference/rows.ts", ["budget", "formula", "scope"]],
   [
     "src/layout/difference/placement.ts",
-    ["budget", "invocation", "proof", "proof-context"],
+    ["invocation", "proof", "proof-context"],
   ],
   [statedAuthority, ["budget", "invocation", "proof", "proof-context"]],
   [
@@ -60,14 +65,18 @@ const shadow = "src/layout/shadow/";
 const shadowImports = new Map([
   [`${difference}admission.ts`, ["snapshot.ts", "work.ts"]],
   [`${exact}singleton.ts`, ["work.ts"]],
-  [`${exact}placement.ts`, ["compile.ts", "snapshot.ts", "work.ts"]],
+  [`${exact}placement.ts`, ["request.ts"]],
   [`${difference}compatibility.ts`, ["snapshot.ts"]],
   [`${difference}correspondence.ts`, ["compile.ts", "snapshot.ts", "work.ts"]],
+  [
+    `${difference}correspondence-selection.ts`,
+    ["compile.ts", "snapshot.ts", "work.ts"],
+  ],
   [`${difference}fixed.ts`, ["work.ts"]],
   [`${difference}graph.ts`, ["work.ts"]],
   [`${difference}rows.ts`, ["work.ts"]],
-  [`${difference}placement.ts`, ["compile.ts", "snapshot.ts", "work.ts"]],
-  [statedAuthority, ["compile.ts", "snapshot.ts", "work.ts"]],
+  [`${difference}placement.ts`, ["request.ts"]],
+  [statedAuthority, ["request.ts", "selection.ts", "work.ts"]],
   [statedExclusion, ["compile.ts"]],
 ]);
 
@@ -76,9 +85,21 @@ function privatePath(
   { resolved, dynamic, dependencyTypes }: Module["dependencies"][number],
 ): void {
   const typeOnly = dependencyTypes.includes("type-only");
+  if (
+    source === `${difference}correspondence-predicate.ts` &&
+    resolved === `${foundation}formula.ts`
+  )
+    expect(typeOnly, `${source} imports formula at runtime`).toBe(true);
+  if (resolved === sameRankRequest)
+    expect(
+      source === "src/layout/place-other-hints.ts" && dynamic && !typeOnly,
+      `${source} imports the same-rank request adapter`,
+    ).toBe(true);
   if (resolved === statedAuthority)
     expect(
-      (source === composed && dynamic && !typeOnly) ||
+      ((source === composed || source === sameRankRequest) &&
+        dynamic &&
+        !typeOnly) ||
         (source === "src/layout/place-relations.ts" && typeOnly),
       `${source} imports the measured stated authority`,
     ).toBe(true);
@@ -87,15 +108,24 @@ function privatePath(
       source === statedAuthority && !dynamic && !typeOnly,
       `${source} imports stated source exclusion replay`,
     ).toBe(true);
+  if (resolved === `${shadow}selection.ts`)
+    expect(
+      source === statedAuthority && !dynamic && !typeOnly,
+      `${source} imports measured source selection`,
+    ).toBe(true);
   if (resolved === composed)
     expect(source === "src/layout/place-with-hints.ts" && dynamic, source).toBe(
       true,
     );
   if (resolved.startsWith(exact) && !source.startsWith(exact))
     expect(
-      source === composed &&
+      (source === composed &&
         (resolved === `${exact}envelope.ts` ||
-          (dynamic && resolved === `${exact}placement.ts`)),
+          (dynamic && resolved === `${exact}placement.ts`))) ||
+        (source === `${shadow}request.ts` &&
+          resolved === `${exact}envelope.ts` &&
+          !dynamic &&
+          !typeOnly),
       source,
     ).toBe(true);
   if (resolved.startsWith(difference) && !source.startsWith(difference))
@@ -110,13 +140,20 @@ function privatePath(
             resolved === `${difference}correspondence.ts`)) ||
         (source === statedAuthority &&
           (resolved === `${difference}compatibility.ts` ||
-            resolved === `${difference}correspondence.ts`)),
+            resolved === `${difference}correspondence.ts`)) ||
+        (source === `${shadow}selection.ts` &&
+          resolved === `${difference}correspondence-selection.ts`) ||
+        (source === `${shadow}request.ts` &&
+          resolved === `${difference}correspondence.ts` &&
+          !dynamic &&
+          !typeOnly),
       `${source} imports exact placement`,
     ).toBe(true);
   if (resolved.startsWith(shadow) && !source.startsWith(shadow))
     expect(
       shadowImports.get(source)?.includes(resolved.slice(shadow.length)) ||
-        (source === `${difference}correspondence-frame.ts` &&
+        ((source === `${difference}correspondence-frame.ts` ||
+          source === statedAuthority) &&
           resolved === `${shadow}compile.ts` &&
           typeOnly),
       `${source} imports shadow execution`,

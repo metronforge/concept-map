@@ -89,3 +89,70 @@ test("verification rejection or changed engine dimensions leaves the established
   expect(seen.legacy - rerun).toBe(2);
   expect(seen.scope.length).toBe(before);
 });
+
+test("measured exact admission refuses structural copies, another profile and a closed request", async () => {
+  const { exactSource } = await import("./exact-source-fixture.js");
+  const { buildProblem } = await import("../../../src/layout/build-problem.js");
+  const { fontTableMeasurer } = await import("../../../src/layout/measure.js");
+  const { prepareStatedSource } =
+    await import("../../../src/layout/stated-source-authority.js");
+  const { prepareMeasuredExact } =
+    await import("../../../src/layout/exact/placement.js");
+  const { prepareMeasuredDifference } =
+    await import("../../../src/layout/difference/placement.js");
+  const source = exactSource();
+  const attempt = prepareStatedSource(
+    source,
+    buildProblem(source, fontTableMeasurer.measure),
+    fontTableMeasurer,
+    "singleton",
+  )!;
+  expect(() => prepareMeasuredExact({ ...attempt.request })).toThrow(
+    /live qualified/,
+  );
+  expect(() => prepareMeasuredDifference(attempt.request)).toThrow(
+    /live qualified/,
+  );
+  expect(prepareMeasuredExact(attempt.request).kind).toBe("member");
+  attempt.release();
+  expect(() => prepareMeasuredExact(attempt.request)).toThrow(/live qualified/);
+  expect(attempt.budget.snapshot().storage.live).toBe(0);
+});
+
+test("selection predicates are prepared on demand and held only by the live measured authority", async () => {
+  const { buildProblem } = await import("../../../src/layout/build-problem.js");
+  const { fontTableMeasurer } = await import("../../../src/layout/measure.js");
+  const { prepareStatedSource } =
+    await import("../../../src/layout/stated-source-authority.js");
+  const source = exactSource(true);
+  source.layout!.hints[3]!.strength = "preferred";
+  const attempt = prepareStatedSource(
+    source,
+    buildProblem(source, fontTableMeasurer.measure),
+    fontTableMeasurer,
+  )!;
+  const before = attempt.budget.snapshot();
+  const selections = attempt.selections()!;
+  expect(selections).toHaveLength(1);
+  expect(selections[0]?.scope?.model).toBe(attempt.compiled.model);
+  expect(selections[0]?.scope?.domain).toBe(attempt.compiled.scope.domain);
+  const after = attempt.budget.snapshot();
+  expect(after.storage.live).toBeGreaterThan(before.storage.live);
+  expect(attempt.selections()).toBe(selections);
+  expect(attempt.budget.snapshot()).toEqual(after);
+  attempt.release();
+  expect(attempt.selections()).toBeUndefined();
+  expect(attempt.budget.snapshot().storage.live).toBe(0);
+  expect(attempt.budget.snapshot().settledSpent).toEqual(after.settledSpent);
+
+  const blocked = prepareStatedSource(
+    source,
+    buildProblem(source, fontTableMeasurer.measure),
+    fontTableMeasurer,
+  )!;
+  const work = blocked.budget.snapshot().available.work;
+  expect(blocked.budget.charge({ work }).kind).toBe("allowed");
+  expect(blocked.compiled.preferred).toHaveLength(1);
+  expect(blocked.selections()).toBeUndefined();
+  blocked.release();
+});

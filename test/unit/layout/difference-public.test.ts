@@ -7,7 +7,25 @@ const seen = vi.hoisted(() => ({
   accepted: 0,
   excluded: 0,
   legacy: 0,
+  compilations: 0,
+  exactModel: undefined as unknown,
+  fallbackModel: undefined as unknown,
+  exactBudget: undefined as unknown,
+  fallbackBudget: undefined as unknown,
 }));
+vi.mock("../../../src/layout/shadow/compile.js", async (original) => {
+  const real =
+    await original<typeof import("../../../src/layout/shadow/compile.js")>();
+  return {
+    ...real,
+    compileMeasuredSource(
+      ...args: Parameters<typeof real.compileMeasuredSource>
+    ) {
+      seen.compilations++;
+      return real.compileMeasuredSource(...args);
+    },
+  };
+});
 vi.mock("../../../src/layout/difference/placement.js", async (original) => {
   seen.loaded++;
   const real =
@@ -16,9 +34,13 @@ vi.mock("../../../src/layout/difference/placement.js", async (original) => {
     >();
   return {
     ...real,
-    prepareDifference(...args: Parameters<typeof real.prepareDifference>) {
+    prepareMeasuredDifference(
+      ...args: Parameters<typeof real.prepareMeasuredDifference>
+    ) {
       seen.prepared++;
-      const prepared = real.prepareDifference(...args);
+      seen.exactModel = args[0].compiled.model;
+      seen.exactBudget = args[0].budget;
+      const prepared = real.prepareMeasuredDifference(...args);
       if (prepared?.kind === "excluded") seen.excluded++;
       if (prepared?.kind !== "member") return prepared;
       return {
@@ -39,6 +61,8 @@ vi.mock("../../../src/layout/place-relations.js", async (original) => {
     ...real,
     placeRelations(...args: Parameters<typeof real.placeRelations>) {
       seen.legacy++;
+      seen.fallbackModel = args[5]?.compiled.model;
+      seen.fallbackBudget = args[5]?.budget;
       return real.placeRelations(...args);
     },
   };
@@ -129,6 +153,11 @@ test("engine-enlarged measurement and checked exclusion keep legacy dispatch and
   expect(enlarged.nodes.a.box[2]).toBe(72);
   expect(seen.accepted - before.accepted).toBe(0);
   expect(seen.legacy - before.legacy).toBe(1);
+  expect(seen.compilations - before.compilations).toBe(1);
+  expect(seen.exactModel).toBeDefined();
+  expect(seen.fallbackModel).toBe(seen.exactModel);
+  expect(seen.fallbackBudget).toBe(seen.exactBudget);
+
   expect(enlarged).toEqual(await layout(map(), proposal(12), { measureLabel }));
 
   const conflicting = map(true, 130);

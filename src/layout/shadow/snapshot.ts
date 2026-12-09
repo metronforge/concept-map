@@ -1,4 +1,5 @@
 import type { SourceMap } from "../../schema.js";
+import { snapshotSource } from "./snapshot-source.js";
 import { placedNodeText } from "../measured-node-text.js";
 import { occupiedNodeExtents } from "../occupied-extent.js";
 import type { Measurer } from "../ports.js";
@@ -96,33 +97,6 @@ export interface MeasuredRevision {
   readonly measurer: string;
   readonly widthEm: number | undefined;
   readonly nodes: readonly MeasuredNode[];
-}
-
-/** The observer receives an already parsed map. Copy the owned hint arrays
- * without running the source validator again inside the lazy exact path. */
-function snapshotSource(source: SourceMap): SourceMap {
-  const hints = source.layout?.hints.map((hint) =>
-    Object.freeze(
-      Object.fromEntries(
-        Object.entries(hint).map(([key, value]) => [
-          key,
-          Array.isArray(value) ? Object.freeze([...value]) : value,
-        ]),
-      ) as typeof hint,
-    ),
-  );
-  const layout = hints && { hints };
-  if (layout) {
-    Object.freeze(hints);
-    Object.freeze(layout);
-  }
-  return Object.freeze({
-    ...source,
-    layout,
-    nodes: Object.freeze({ ...source.nodes }),
-    edges: Object.freeze({ ...source.edges }),
-    lanes: Object.freeze({ ...source.lanes }),
-  });
 }
 
 const sources = new WeakMap<MeasuredRevision, SourceMap>();

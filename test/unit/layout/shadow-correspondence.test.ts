@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import { SourceMapSchema } from "../../../src/schema.js";
+import { hintPaths } from "../../../src/layout/hints.js";
 import { createBudget } from "../../../src/layout/math/budget.js";
 import { createInvocation } from "../../../src/layout/math/invocation.js";
 import { expectProof } from "../../../src/layout/math/proof-context.js";
@@ -214,4 +215,30 @@ test("grid and rational pin obligations are separate and unsupported paths are e
     "layout.hints[1]",
     "layout.hints[2]",
   ]);
+});
+
+test("freezing a retry owns the original occurrence paths through a source subset", () => {
+  const source = fixture([
+    fixed({ kind: "align", same: "x", nodes: ["a", "c"] }),
+  ]);
+  const paths = ["layout.hints[3]"];
+  Object.defineProperty(source, hintPaths, { value: paths });
+  const { budget, slots } = owner();
+  try {
+    const snapshot = freezeMeasurement(
+      source,
+      problem,
+      measured,
+      "retry",
+      30,
+      slots,
+    );
+    paths[0] = "layout.hints[0]";
+    const { model } = compileMeasuredSource(snapshot, slots);
+    assert.equal(model.ledger.groups[0]!.id, "layout.hints[3]");
+    assert.equal(model.ledger.occurrences[0]!.id, "layout.hints[3]#0");
+  } finally {
+    slots.release();
+    budget.finish();
+  }
 });

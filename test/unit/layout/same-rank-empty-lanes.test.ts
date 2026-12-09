@@ -62,6 +62,15 @@ function paddedEngine(axis: 0 | 1, empty: number): LayoutEngine {
 }
 
 for (const direction of ["down", "right"] as const) {
+  test(`${direction}: preserve a successful thin engine lane without applying retry policy`, async () => {
+    const axis = direction === "right" ? 0 : 1;
+    // The established graph can draw this custom engine's one-unit lane
+    // in a two-unit gap. It never enters the bounded 32-unit retry.
+    const last: [number, number] = axis === 0 ? [92, 18] : [30, 56];
+    const result = await layout(source(direction, last), paddedEngine(axis, 1));
+    expect(axis === 0 ? result.lanes.empty.w : result.lanes.empty.h).toBe(1);
+  });
+
   test(`${direction}: an engine empty extent can yield to the source minimum`, async () => {
     const axis = direction === "right" ? 0 : 1;
     const points: [number, number] = axis === 0 ? [150, 18] : [30, 138];

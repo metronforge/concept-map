@@ -72,10 +72,10 @@ test.each(["down", "right"] as const)(
       assert.equal(lane?.formula.kind, "and");
       expect(lane.formula.children).toHaveLength(2);
       const axis = direction === "right" ? 0 : 1;
-      // Node a's frozen attachment plus two 32-unit intervening lanes.
+      // The weak source projection has no assumed extent for empty lanes.
       const extent =
         axis === 0 ? problem.nodes[0]!.width : problem.nodes[0]!.height;
-      const bound = BigInt(-(extent + 64) * 64);
+      const bound = BigInt(-extent * 64);
       for (const [i, child] of lane.formula.children.entries()) {
         assert.equal(child.kind, "atom");
         const { row } = child.occurrence;

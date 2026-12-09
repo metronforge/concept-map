@@ -1,5 +1,4 @@
 import type { SourceMap } from "../../schema.js";
-import { EMPTY_LANE_EXTENT } from "../lane-policy.js";
 import type { Budget } from "../math/budget.js";
 import type { Formula, Occurrence } from "../math/formula.js";
 import { exactTicks } from "../relations/space.js";
@@ -38,7 +37,6 @@ function replayPair(
   pair: {
     earlier: readonly number[];
     later: readonly number[];
-    empty: number;
     origin: string;
   },
   replay: {
@@ -56,8 +54,7 @@ function replayPair(
       const child = children[index];
       const width = exactTicks(nodes[from]!.attachment[axis]);
       if (width === undefined || child?.kind !== "atom") return undefined;
-      const bound =
-        -width - BigInt(64 * EMPTY_LANE_EXTENT) * BigInt(pair.empty);
+      const bound = -width;
       if (
         !matches(
           child.occurrence,
@@ -93,16 +90,8 @@ function replayPairs(
     for (let i = 0; i < j; i++) {
       const earlier = members[i]!;
       if (!earlier.length || !later.length) continue;
-      admit(() => budget.charge({ work: j - i }));
-      const empty = members
-        .slice(i + 1, j)
-        .filter((list) => !list.length).length;
       const origin = `${laneGroupId}:${name}:lane-separation:${JSON.stringify([ids[i], ids[j]])}`;
-      const after = replayPair(
-        { earlier, later, empty, origin },
-        replay,
-        index,
-      );
+      const after = replayPair({ earlier, later, origin }, replay, index);
       if (after === undefined) return false;
       index = after;
     }

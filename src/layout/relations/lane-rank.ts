@@ -37,7 +37,7 @@ function laneBounds(
   const keepFloor = preserveEmptyPadding || !lane.empty;
   const keepGap = preserveEmptyPadding || (!lane.empty && !previous?.empty);
   const engineExtent = pinnedLane || !keepFloor ? 0 : lane.end - lane.start;
-  const extent = Math.max(lane.empty ? EMPTY_LANE_EXTENT : 0, engineExtent);
+  const extent = keepFloor ? engineExtent : EMPTY_LANE_EXTENT;
   return [
     ...(keepFloor
       ? [

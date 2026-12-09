@@ -1,5 +1,4 @@
 import type { SourceMap } from "../../schema.js";
-import { EMPTY_LANE_EXTENT } from "../lane-policy.js";
 import { exactTicks } from "../relations/space.js";
 import type { Row } from "./rows.js";
 import type { ShadowStorage } from "./work.js";
@@ -8,7 +7,6 @@ export const laneGroupId = "declared-lane-order";
 type Size = ReadonlyMap<string, readonly [number, number]>;
 interface Band {
   readonly nodes: string[];
-  readonly precedingEmpty: number;
   readonly id: string;
 }
 
@@ -18,16 +16,9 @@ function bands(source: SourceMap, owner: ShadowStorage): Band[] {
   const byLane = new Map(ids.map((id) => [id, [] as string[]]));
   for (const [id, node] of Object.entries(source.nodes))
     if (node.lane) byLane.get(node.lane)!.push(id);
-  const result: Band[] = [];
-  let precedingEmpty = 0;
-  for (const [id, nodes] of byLane) {
-    if (!nodes.length) {
-      precedingEmpty++;
-    } else {
-      result.push({ id, nodes, precedingEmpty });
-    }
-  }
-  return result;
+  return [...byLane].flatMap(([id, nodes]) =>
+    nodes.length ? [{ id, nodes }] : [],
+  );
 }
 
 function reservePairs(
@@ -47,7 +38,8 @@ function reservePairs(
   owner.reserve(Number(slots));
 }
 
-/** Only declared members and frozen attachment widths enter this layer. */
+/** The original lane projection requires ordered, nonoverlapping members.
+ * Empty-lane extents and titles still belong to drawing qualification. */
 export function declaredLaneRows(
   source: SourceMap,
   sizes: Size,
@@ -66,7 +58,6 @@ export function declaredLaneRows(
           const extent = exactTicks(sizes.get(from)![rank]);
           if (extent === undefined)
             throw new RangeError("Off-grid lane extent");
-          const empty = BigInt(later.precedingEmpty - earlier.precedingEmpty);
           rows.push({
             axis,
             role: `lane-separation:${JSON.stringify([earlier.id, later.id])}`,
@@ -75,7 +66,7 @@ export function declaredLaneRows(
               [from, 1n],
               [to, -1n],
             ],
-            bound: -extent - empty * BigInt(64 * EMPTY_LANE_EXTENT),
+            bound: -extent,
           });
         }
   return rows;

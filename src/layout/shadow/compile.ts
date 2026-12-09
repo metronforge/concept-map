@@ -1,0 +1,142 @@
+import type { SourceMap } from "../../schema.js";
+import { statedHints } from "../hints.js";
+import { createModel, type Model } from "../math/ledger.js";
+import { createScope, originalDomain, type Scope } from "../math/scope.js";
+import { coordinateSpace } from "../math/values.js";
+import { hintRows, rowCount, unsupportedPaths, type Row } from "./rows.js";
+import { sourceOfMeasurement, type MeasuredRevision } from "./snapshot.js";
+import type { ShadowStorage } from "./work.js";
+
+export type UnsupportedSource = Readonly<{
+  kind: "unsupported";
+  paths: readonly string[];
+}>;
+
+export interface CompiledSource {
+  readonly kind: "compiled";
+  readonly measurement: MeasuredRevision;
+  readonly model: Model;
+  readonly scope: Scope;
+  readonly preferred: readonly string[];
+}
+
+const q = (numerator: bigint) => ({ numerator, denominator: 1n });
+const slot = (id: string, axis: string) => JSON.stringify([id, axis]);
+
+function occurrence(
+  path: string,
+  item: Row,
+  i: number,
+  indices: ReadonlyMap<string, number>,
+) {
+  const coefficients = Array.from({ length: indices.size }, () => 0n);
+  for (const [id, weight] of item.terms) {
+    const at = indices.get(slot(id, item.axis));
+    if (at === undefined) throw new TypeError("Unmeasured constraint member");
+    coefficients[at]! += weight;
+  }
+  return {
+    id: `${path}#${i}`,
+    origin: `${path}:${item.axis}:${item.role}`,
+    row: {
+      relation: item.relation,
+      coefficients: coefficients.map(q),
+      bound: q(item.bound),
+    },
+  };
+}
+
+function fixedCoordinates(measured: MeasuredRevision) {
+  return measured.nodes.flatMap(({ id }) =>
+    ["x", "y"].map((axis) => ({ id: slot(id, axis), unit: "layout-tick" })),
+  );
+}
+
+function compileGroups(
+  map: SourceMap,
+  measured: MeasuredRevision,
+  owner: ShadowStorage,
+) {
+  const sizes = new Map(
+    measured.nodes.map(({ id, attachment }) => [id, attachment]),
+  );
+  const coordinates = fixedCoordinates(measured);
+  const indices = new Map(coordinates.map(({ id }, i) => [id, i]));
+  const groups = [];
+  const occurrences = [];
+  const preferred: string[] = [];
+  for (const hint of statedHints(map)) {
+    if (hint.strength !== "required") {
+      preferred.push(hint.path);
+      continue;
+    }
+    owner.reserve(rowCount(hint) * (coordinates.length * 2 + 7) + 2);
+    const rows = hintRows(map, hint, sizes).map((item, i) =>
+      occurrence(hint.path, item, i, indices),
+    );
+    for (const row of rows) occurrences.push(row);
+    groups.push({
+      id: hint.path,
+      formula: {
+        kind: "and",
+        children: rows.map(({ id }) => ({ kind: "atom", occurrence: id })),
+      },
+    });
+  }
+  return {
+    coordinates,
+    groups,
+    occurrences,
+    preferred: Object.freeze(preferred),
+  };
+}
+
+function requireUncompiled(measurement: MeasuredRevision): SourceMap {
+  const source = sourceOfMeasurement(measurement);
+  if (unsupportedPaths(source).length > 0)
+    throw new TypeError("Required source facts exceed the shadow envelope");
+  if (compiled.has(measurement))
+    throw new TypeError("Measurement already has a model");
+  return source;
+}
+
+const compiled = new WeakSet<MeasuredRevision>();
+
+export function compileMeasuredSource(
+  measurement: MeasuredRevision,
+  owner: ShadowStorage,
+): CompiledSource {
+  const source = requireUncompiled(measurement);
+  owner.reserve(
+    measurement.nodes.length * 4 + 5 + (source.layout?.hints.length ?? 0),
+  );
+  const { coordinates, groups, occurrences, preferred } = compileGroups(
+    source,
+    measurement,
+    owner,
+  );
+  const space = coordinateSpace({
+    id: measurement.label,
+    frame: "source-leading-edges",
+    coordinates,
+  });
+  const model = createModel({
+    revisionLabel: measurement.label,
+    measurement: measurement.label,
+    space,
+    groups,
+    occurrences,
+  });
+  const scope = createScope(
+    model,
+    originalDomain(space, { kind: "grid", step: q(1n) }),
+  );
+  compiled.add(measurement);
+  return Object.freeze({
+    kind: "compiled",
+    measurement,
+    model,
+    scope,
+    preferred,
+  });
+}

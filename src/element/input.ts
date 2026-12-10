@@ -1,6 +1,5 @@
 import { layoutLevel } from "../schema/level.js";
 import { selectMapInput } from "../model/input.js";
-import { layoutWithEngine } from "./layout.js";
 import {
   ResolvedMapSchema,
   SourceMapSchema,
@@ -47,11 +46,13 @@ export async function resolveInput(
   if (layoutLevel(input) === "resolved")
     return { map: ResolvedMapSchema.parse(input) };
   const source = SourceMapSchema.parse(input);
-  if (!layout && engine !== null)
+  if (!layout && engine !== null) {
+    const { layoutWithEngine } = await import("./layout.js");
     return {
       map: await layoutWithEngine(source, engine),
       narrowLayout: (widthEm) => layoutWithEngine(source, engine, widthEm),
     };
+  }
   if (!layout)
     throw new Error(
       "Source map needs layout: assign element.layout or provide a resolved map",

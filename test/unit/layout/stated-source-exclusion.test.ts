@@ -1,6 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { layout } from "../../../src/layout/index.js";
 import type { LayoutEngine } from "../../../src/layout/types.js";
+import * as grid from "../../../src/layout/math/grid-obstruction.js";
 import * as proof from "../../../src/layout/math/proof.js";
 import { exactSource } from "./exact-source-fixture.js";
 
@@ -116,3 +117,27 @@ test.each([false, true])(
     }
   },
 );
+
+test("the original grid checker must replay the midpoint obstruction", async () => {
+  const source = exactSource(false, true);
+  const midpoint = source.layout!.hints[2]!;
+  if (midpoint.kind !== "between") throw new Error("Expected midpoint");
+  midpoint.axes = ["x"];
+  // The midpoint has 23041/2 ticks on x, and is rationally feasible.
+  const check = vi.spyOn(grid, "checkGridObstruction");
+  try {
+    await expect(layout(source, engine)).rejects.toMatchObject({
+      data: { status: "grid" },
+    });
+    const [scope, terms] = check.mock.calls[0]!;
+    expect(scope.domain.kind).toBe("grid");
+    expect(scope.branch.kind).toBe("true");
+    expect(terms).toHaveLength(3);
+    check.mockReturnValue(false);
+    await expect(layout(source, engine)).rejects.toMatchObject({
+      data: { status: "undecided" },
+    });
+  } finally {
+    check.mockRestore();
+  }
+});

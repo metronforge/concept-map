@@ -37,13 +37,12 @@ async function prepareAuthority(
   measurer: Measurer,
   refinement?: RouteRefinement,
 ) {
-  if (refinement) return undefined;
   const { prepareStatedSource } = await import("./stated-source-authority.js");
   return prepareStatedSource(
     map,
     problem,
     measurer,
-    profileFor(map, problem, measurer),
+    refinement ? "stated" : profileFor(map, problem, measurer),
   );
 }
 
@@ -77,7 +76,7 @@ async function finishPlacement(
   const admitted =
     exact?.kind === "member" ? exact.accept(outcome.result) : undefined;
   if (admitted) return { ...outcome, result: admitted };
-  if (!exact && authority?.reuse(outcome.result)) return outcome;
+  if (!refinement && !exact && authority?.reuse(outcome.result)) return outcome;
   const { placeRelations } = await import("./place-relations.js");
   return placeRelations(map, problem, outcome, measurer, refinement, authority);
 }

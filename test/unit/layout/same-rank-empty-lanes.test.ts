@@ -1,5 +1,7 @@
-import { expect, test } from "vitest";
-import { layout } from "../../../src/layout/index.js";
+import { expect, test, vi } from "vitest";
+import { SourceMapSchema } from "../../../src/schema.js";
+import { check, layout } from "../../../src/layout/index.js";
+import * as proof from "../../../src/layout/math/proof.js";
 import type { LayoutBox, LayoutEngine } from "../../../src/layout/types.js";
 
 function source(direction: "down" | "right", last: [number, number]) {
@@ -82,8 +84,47 @@ for (const direction of ["down", "right"] as const) {
 
     const short: [number, number] =
       axis === 0 ? [122 - 1 / 64, 18] : [30, 86 - 1 / 64];
+    const shortMap = source(direction, short);
+    const valid = await layout(shortMap, paddedEngine(axis, 1), {
+      strict: true,
+    });
+    const parsed = SourceMapSchema.parse(shortMap);
+    expect(check(parsed, valid).hard).toBe(0);
+    expect(valid.nodes.v.box[axis]).toBe(short[axis] - (axis === 0 ? 30 : 18));
     await expect(
-      layout(source(direction, short), paddedEngine(axis, 200)),
-    ).rejects.toMatchObject({ kind: "same-rank-contradiction" });
+      layout(shortMap, paddedEngine(axis, 200)),
+    ).rejects.toMatchObject({
+      kind: "result-rejected",
+      constraint: "lanes",
+    });
   });
 }
+
+test("an original member overlap remains a contradiction only after independent replay", async () => {
+  const overlapping = source("down", [30, 36]);
+  const engine = paddedEngine(1, 32);
+  const real = proof.verify;
+  const replay = vi.spyOn(proof, "verify");
+  try {
+    await expect(layout(overlapping, engine)).rejects.toMatchObject({
+      kind: "same-rank-contradiction",
+      data: {
+        conflicts: expect.arrayContaining(["lanes.early", "lanes.late"]),
+      },
+    });
+    expect(
+      replay.mock.calls.some(([expected]) => expected.proposition === "empty"),
+    ).toBe(true);
+    replay.mockImplementation((expected, witness, budget) =>
+      expected.proposition === "empty"
+        ? { kind: "rejected" }
+        : real(expected, witness, budget),
+    );
+    await expect(layout(overlapping, engine)).rejects.toMatchObject({
+      kind: "result-rejected",
+      constraint: "lanes",
+    });
+  } finally {
+    replay.mockRestore();
+  }
+});

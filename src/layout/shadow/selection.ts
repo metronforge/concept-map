@@ -12,6 +12,7 @@ import {
   sourceOccurrence,
   type CompiledSource,
 } from "./compile.js";
+import type { MeasuredPlacement } from "./request.js";
 import { hintRows, rowCount } from "./rows.js";
 import { sourceOfMeasurement } from "./snapshot.js";
 import { admit } from "./work.js";
@@ -117,4 +118,32 @@ export function prepareSelectionPredicates(
     release();
     throw error;
   }
+}
+
+export function selectionOwner(
+  request: Pick<MeasuredPlacement, "compiled" | "budget" | "release">,
+) {
+  let prepared:
+    ReturnType<typeof prepareSelectionPredicates> | null | undefined;
+  return {
+    selections() {
+      if (request.budget.snapshot().closed) return undefined;
+      if (!request.compiled.preferred.length) return [];
+      if (prepared === undefined) {
+        try {
+          prepared = prepareSelectionPredicates(
+            request.compiled,
+            request.budget,
+          );
+        } catch {
+          prepared = null;
+        }
+      }
+      return prepared?.entries;
+    },
+    release() {
+      prepared?.release();
+      request.release();
+    },
+  };
 }

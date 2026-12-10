@@ -27,24 +27,28 @@ export async function placeSameRank(
   measurer: Measurer,
   refinement?: RouteRefinement,
 ) {
-  const authority =
-    !refinement && !problem.edges.length && !problem.groups.length
-      ? (await import("./stated-source-authority.js")).prepareStatedSource(
-          source,
-          problem,
-          measurer,
-        )
-      : undefined;
+  const { prepareStatedSource } = await import("./stated-source-authority.js");
+  const authority = prepareStatedSource(source, problem, measurer);
   try {
-    return await place(
-      source,
-      problem,
-      placer,
-      measurer,
-      refinement,
-      allPinned(problem) ? authority?.reuse : undefined,
-      authority?.reuse,
-    );
+    return await place(source, problem, placer, measurer, refinement, {
+      reuse: !refinement && allPinned(problem) ? authority?.reuse : undefined,
+      verifyPins:
+        !refinement && !problem.edges.length && !problem.groups.length
+          ? authority?.reuse
+          : undefined,
+      ...(authority
+        ? {
+            proveExclusion: async () => {
+              const { proveRankExclusion } =
+                await import("./rank-source-proof.js");
+              return proveRankExclusion(
+                authority.compiled.scope,
+                authority.budget,
+              );
+            },
+          }
+        : {}),
+    });
   } finally {
     authority?.release();
   }

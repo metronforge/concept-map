@@ -9,6 +9,8 @@ import { declaredLaneRows, laneGroupId } from "./lane-rows.js";
 import { sourceOfMeasurement, type MeasuredRevision } from "./snapshot.js";
 import type { ShadowStorage } from "./work.js";
 
+export { laneGroupId } from "./lane-rows.js";
+
 export type UnsupportedSource = Readonly<{
   kind: "unsupported";
   paths: readonly string[];

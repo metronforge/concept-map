@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type { LayoutEngine } from "../../../src/layout/types.js";
+import type { LabelMeasurer, LayoutEngine } from "../../../src/layout/types.js";
 import { exactSource } from "./exact-source-fixture.js";
 
 const calls = vi.hoisted(() => ({
@@ -58,6 +58,10 @@ vi.mock("../../../src/layout/place-relations.js", async (load) => {
   };
 });
 
+function untrustedFontTable(measure: LabelMeasurer) {
+  return { name: "font-table", measure };
+}
+
 function engine(enlarge = false, reverse = false): LayoutEngine {
   return {
     layout: vi.fn<LayoutEngine["layout"]>(async ({ nodes }) => ({
@@ -88,7 +92,9 @@ test("three-node sources take genuinely new checked grid and mixed admissions af
   between.axes = ["x", "y"];
   between.strength = "preferred";
   await layout(ineligible, engine());
-  await layout(exactSource(), engine(), { measureLabel });
+  await layout(exactSource(), engine(), {
+    measureLabel: untrustedFontTable(measureLabel),
+  });
   expect(calls.module).toBe(0);
   for (const minimum of [false, true]) {
     const slice = minimum ? "mixed" : "grid";
@@ -99,11 +105,15 @@ test("three-node sources take genuinely new checked grid and mixed admissions af
     expect(calls.general - before.general).toBe(0);
     expect(calls.legacy - before.legacy).toBe(0);
     expect(actual.nodes.m.box).toEqual([180, 140, 60, 36]);
-    expect(actual).toEqual(await layout(source, engine(), { measureLabel }));
+    expect(actual).toEqual(
+      await layout(source, engine(), {
+        measureLabel: untrustedFontTable(measureLabel),
+      }),
+    );
   }
 });
 
-test("an altered engine measurement or order still exercises the qualified legacy fallback", async () => {
+test("changed measurements are repaired and incompatible order still uses the fallback", async () => {
   const { layout, measureLabel } = await import("../../../src/layout/index.js");
   for (const [enlarge, reverse] of [
     [true, false],
@@ -115,9 +125,24 @@ test("an altered engine measurement or order still exercises the qualified legac
     const actual = await layout(source, engine(enlarge, reverse));
     expect(calls.mixed - before.mixed).toBe(0);
     expect(calls.legacy - before.legacy).toBe(1);
-    expect(actual).toEqual(
-      await layout(source, engine(enlarge, reverse), { measureLabel }),
-    );
+    if (enlarge) {
+      expect(actual.nodes.a.box[2]).toBe(60);
+      expect(actual.nodes.m.box).toEqual([180, 140, 60, 36]);
+      await expect(
+        layout(source, engine(enlarge, reverse), {
+          measureLabel: untrustedFontTable(measureLabel),
+        }),
+      ).rejects.toMatchObject({
+        kind: "stated-relations",
+        data: { status: "undecided" },
+      });
+    } else {
+      expect(actual).toEqual(
+        await layout(source, engine(enlarge, reverse), {
+          measureLabel: untrustedFontTable(measureLabel),
+        }),
+      );
+    }
   }
 });
 
@@ -128,13 +153,22 @@ test("a half-tick midpoint keeps the public grid error and the checked rational 
   const actual = await layout(source, engine()).catch(
     (error: unknown) => error,
   );
-  const prior = await layout(source, engine(), { measureLabel }).catch(
-    (error: unknown) => error,
-  );
-  expect(actual).toBeInstanceOf(Error);
-  expect(actual).toEqual(prior);
+  const prior = await layout(source, engine(), {
+    measureLabel: untrustedFontTable(measureLabel),
+  }).catch((error: unknown) => error);
+  expect(actual).toMatchObject({
+    kind: "stated-relations",
+    data: { status: "grid" },
+  });
+  expect(prior).toMatchObject({
+    kind: "stated-relations",
+    data: { status: "undecided" },
+  });
   expect(calls.offGrid - before.offGrid).toBe(1);
   expect(calls.grid - before.grid).toBe(0);
+  await expect(layout(source, engine(), { measureLabel })).rejects.toEqual(
+    actual,
+  );
 });
 
 test("Dagre and ELK keep legacy public output in natural and narrow modes", async () => {
@@ -157,7 +191,10 @@ test("Dagre and ELK keep legacy public output in natural and narrow modes", asyn
         );
         expect(calls.general - before.general).toBe(0);
         expect(result).toEqual(
-          await layout(source, placer, { ...options, measureLabel }),
+          await layout(source, placer, {
+            ...options,
+            measureLabel: untrustedFontTable(measureLabel),
+          }),
         );
       }
 });

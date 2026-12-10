@@ -1,3 +1,4 @@
+import { measurementWidth } from "./width-identity.js";
 import type { SourceMap } from "../schema.js";
 import { compatibleDeclaredLanes } from "./difference/lane-compatibility.js";
 import type { Budget } from "./math/budget.js";
@@ -16,10 +17,7 @@ import {
   type MeasuredPlacement,
   type PlacementProfile,
 } from "./shadow/request.js";
-import {
-  prepareSelectionPredicates,
-  type PreparedSelection,
-} from "./shadow/selection.js";
+import { selectionOwner, type PreparedSelection } from "./shadow/selection.js";
 import { compatibleProposal } from "./difference/compatibility.js";
 import { sourceOfMeasurement } from "./shadow/snapshot.js";
 import { admit } from "./shadow/work.js";
@@ -30,6 +28,7 @@ export interface StatedSourceAuthority extends MeasuredPlacement {
   /** Borrow only while this measured placement request is live. */
   readonly selections: () => readonly PreparedSelection[] | undefined;
   readonly reuse: (proposal: LayoutResult) => boolean;
+  readonly member: (boxes: LayoutResult["nodes"]) => boolean;
   readonly exclusion: (
     boxes: LayoutResult["nodes"],
   ) => StatedInput["verifySourceExclusion"];
@@ -86,16 +85,25 @@ function admitUnchanged(
   )
     return false;
   const nodes = compiled.measurement.nodes;
-  admit(() =>
-    budget.charge({ work: 2 * nodes.length ** 2 + 3 * nodes.length }),
-  );
+  admit(() => budget.charge({ work: 2 * nodes.length ** 2 }));
   if (!compatibleLanes(compiled, budget, proposal, rank)) return false;
+  return proveMember(compiled, budget, proposal.nodes);
+}
+
+function proveMember(
+  compiled: CompiledSource,
+  budget: Budget,
+  boxes: LayoutResult["nodes"],
+) {
+  if (!sourceDimensionsMatch(compiled, boxes)) return false;
+  const nodes = compiled.measurement.nodes;
+  admit(() => budget.charge({ work: 3 * nodes.length }));
   const lease = admit(() => budget.allocate(5 * nodes.length + 1));
   try {
     const point = [];
     for (const { id } of nodes) {
       for (const axis of [0, 1] as const) {
-        const numerator = exactTicks(proposal.nodes[id]![axis]);
+        const numerator = exactTicks(boxes[id]![axis]);
         if (numerator === undefined) return false;
         point.push({ numerator, denominator: 1n });
       }
@@ -122,7 +130,12 @@ export function prepareStatedSource(
   measurer: Measurer,
   profile: PlacementProfile = "stated",
 ): StatedSourceAuthority | undefined {
-  if (measurer !== fontTableMeasurer || measurer.measure !== measureLabel)
+  const widthEm = measurementWidth(measurer);
+  if (
+    fontTableMeasurer.measure !== measureLabel ||
+    (measurer !== fontTableMeasurer &&
+      (widthEm === undefined || profile !== "stated"))
+  )
     return undefined;
   let request: MeasuredPlacement | undefined;
   try {
@@ -158,36 +171,17 @@ function authority(
         return false;
       }
     },
+    member(boxes) {
+      try {
+        return proveMember(compiled, budget, boxes);
+      } catch {
+        return false;
+      }
+    },
     exclusion(boxes) {
       if (!sourceDimensionsMatch(compiled, boxes)) return undefined;
       return (axis, model, proof) =>
         verifySourceExclusion(compiled, budget, axis, model, proof);
-    },
-  };
-}
-
-function selectionOwner(request: MeasuredPlacement) {
-  let prepared:
-    ReturnType<typeof prepareSelectionPredicates> | null | undefined;
-  return {
-    selections() {
-      if (request.budget.snapshot().closed) return undefined;
-      if (!request.compiled.preferred.length) return [];
-      if (prepared === undefined) {
-        try {
-          prepared = prepareSelectionPredicates(
-            request.compiled,
-            request.budget,
-          );
-        } catch {
-          prepared = null;
-        }
-      }
-      return prepared?.entries;
-    },
-    release() {
-      prepared?.release();
-      request.release();
     },
   };
 }

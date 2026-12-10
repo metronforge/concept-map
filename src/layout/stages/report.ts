@@ -1,3 +1,4 @@
+import { LayoutDefectsError } from "../errors.js";
 import { viewport } from "../../schema/viewport.js";
 import type { ResolvedMap, SourceMap } from "../../schema.js";
 import { contactInputs } from "./contact-inputs.js";
@@ -71,4 +72,18 @@ function describeRoute(d: LayoutReport["routes"][number]): string {
   return d.kind === "empty"
     ? `arrow ${d.edge} draws no line`
     : `arrow ${d.edge} is drawn in pieces`;
+}
+
+/** Check the drawing for strict layout and preserve its structured exception. */
+export function assertDrawing(
+  source: SourceMap | ResolvedMap,
+  resolved: ResolvedMap,
+  options: CheckOptions,
+): void {
+  const report = check(source, resolved, options);
+  if (report.hard)
+    throw new LayoutDefectsError(
+      report,
+      `The layout has hard defects:\n${describeDefects(report).join("\n")}`,
+    );
 }

@@ -12,7 +12,15 @@ import { SourceMapSchema } from "../../../src/schema.js";
 import type { LayoutBox, LayoutEngine } from "../../../src/layout/types.js";
 import { laneSource } from "./lane-rank-fixture.js";
 
-const seen = vi.hoisted(() => ({ legacy: 0, accepted: 0 }));
+const seen = vi.hoisted(() => ({
+  legacy: 0,
+  accepted: 0,
+  revisions: [] as {
+    width: number | undefined;
+    model: object;
+    height: number;
+  }[],
+}));
 
 vi.mock("../../../src/layout/place-relations.js", async (original) => {
   const real =
@@ -36,6 +44,12 @@ vi.mock("../../../src/layout/stated-source-authority.js", async (original) => {
     prepareStatedSource(...args: Parameters<typeof real.prepareStatedSource>) {
       const authority = real.prepareStatedSource(...args);
       if (!authority) return authority;
+      const { model, measurement } = authority.compiled;
+      seen.revisions.push({
+        width: measurement.widthEm,
+        model,
+        height: measurement.nodes[0]!.attachment[1],
+      });
       return {
         ...authority,
         reuse(proposal: Parameters<typeof authority.reuse>[0]) {
@@ -240,6 +254,10 @@ test("a narrow lane request remeasures and does not reuse its natural receipt", 
   expect(engine.layout).toHaveBeenCalledTimes(2);
   const [natural, revised] = engine.layout.mock.calls.map(([graph]) => graph);
   expect(revised.nodes[0].height).toBeGreaterThan(natural.nodes[0].height);
+  const [first, second] = seen.revisions.slice(-2);
+  expect([first!.width, second!.width]).toEqual([undefined, 16]);
+  expect(first!.model).not.toBe(second!.model);
+  expect(second!.height).toBe(revised.nodes[0].height);
   expect(seen.accepted - before.accepted).toBe(1);
   expect(seen.legacy - before.legacy).toBe(1);
   expectOrdered(source, drawing);

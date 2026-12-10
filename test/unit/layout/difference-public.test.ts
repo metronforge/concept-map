@@ -120,6 +120,12 @@ function proposal(widthExtra = 0) {
   };
 }
 
+function untrustedFontTable(
+  measure: typeof import("../../../src/layout/measure.js").measureLabel,
+) {
+  return { name: "font-table", measure };
+}
+
 test("plain and ineligible public inputs do not load the exact path; a checked graph point is used", async () => {
   const { layout, measureLabel } = await import("../../../src/layout/index.js");
   const plain = map();
@@ -139,18 +145,20 @@ test("plain and ineligible public inputs do not load the exact path; a checked g
   expect(seen.legacy - before.legacy).toBe(0);
   expect(exact.nodes.b.box.slice(0, 2)).toEqual([180, 140]);
   expect(exact.nodes.b.box[0]).not.toBe(120);
-  const prior = await layout(map(), engine, { measureLabel });
+  const prior = await layout(map(), engine, {
+    measureLabel: untrustedFontTable(measureLabel),
+  });
   expect(seen.legacy - before.legacy).toBe(1);
   expect(prior).toEqual(exact);
 });
 
-test("engine-enlarged measurement and checked exclusion keep legacy dispatch and errors", async () => {
+test("engine-enlarged geometry is discarded and original contradiction is replayed", async () => {
   const { layout, measureLabel } = await import("../../../src/layout/index.js");
   const before = { ...seen };
   const engine = proposal(12);
   const enlarged = await layout(map(), engine);
   expect(engine.layout).toHaveBeenCalledTimes(1);
-  expect(enlarged.nodes.a.box[2]).toBe(72);
+  expect(enlarged.nodes.a.box[2]).toBe(60);
   expect(seen.accepted - before.accepted).toBe(0);
   expect(seen.legacy - before.legacy).toBe(1);
   expect(seen.compilations - before.compilations).toBe(1);
@@ -158,17 +166,20 @@ test("engine-enlarged measurement and checked exclusion keep legacy dispatch and
   expect(seen.fallbackModel).toBe(seen.exactModel);
   expect(seen.fallbackBudget).toBe(seen.exactBudget);
 
-  expect(enlarged).toEqual(await layout(map(), proposal(12), { measureLabel }));
+  await expect(
+    layout(map(), proposal(12), {
+      measureLabel: untrustedFontTable(measureLabel),
+    }),
+  ).rejects.toMatchObject({
+    kind: "stated-relations",
+    data: { status: "undecided" },
+  });
 
   const conflicting = map(true, 130);
-  const baseline = await layout(conflicting, proposal(), {
-    measureLabel,
-  }).catch((error: unknown) => error);
-  const actual = await layout(conflicting, proposal()).catch(
-    (error: unknown) => error,
-  );
-  expect(actual).toBeInstanceOf(Error);
-  expect(actual).toEqual(baseline);
+  await expect(layout(conflicting, proposal())).rejects.toMatchObject({
+    kind: "stated-relations",
+    data: { status: "contradiction" },
+  });
   expect(seen.excluded - before.excluded).toBe(1);
 });
 
@@ -180,13 +191,20 @@ test("Dagre and ELK keep identical drawing, including legacy width re-entry", as
     const before = { ...seen };
     const source = map();
     const natural = await layout(source, engine);
-    expect(natural).toEqual(await layout(source, engine, { measureLabel }));
+    expect(natural).toEqual(
+      await layout(source, engine, {
+        measureLabel: untrustedFontTable(measureLabel),
+      }),
+    );
     expect(seen.accepted - before.accepted).toBe(1);
     const beforeWidth = { ...seen };
     const options = { widthEm: 15 };
     const sized = await layout(source, engine, options);
     expect(sized).toEqual(
-      await layout(source, engine, { ...options, measureLabel }),
+      await layout(source, engine, {
+        ...options,
+        measureLabel: untrustedFontTable(measureLabel),
+      }),
     );
     expect(seen.accepted - beforeWidth.accepted).toBe(1);
     expect(seen.legacy - beforeWidth.legacy).toBeGreaterThanOrEqual(2);
@@ -212,8 +230,16 @@ test("an incompatible proposal order uses the old source-order retry and rotated
   const actual = await layout(rotated, layoutEngine);
   expect(seen.accepted - before.accepted).toBe(0);
   expect(seen.legacy - before.legacy).toBe(1);
-  expect(actual).toEqual(await layout(rotated, layoutEngine, { measureLabel }));
+  expect(actual).toEqual(
+    await layout(rotated, layoutEngine, {
+      measureLabel: untrustedFontTable(measureLabel),
+    }),
+  );
   const normal = await layout(rotated, proposal());
   expect(seen.accepted - before.accepted).toBe(1);
-  expect(normal).toEqual(await layout(rotated, proposal(), { measureLabel }));
+  expect(normal).toEqual(
+    await layout(rotated, proposal(), {
+      measureLabel: untrustedFontTable(measureLabel),
+    }),
+  );
 });

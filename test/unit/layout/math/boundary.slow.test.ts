@@ -18,8 +18,21 @@ const applicationCorrespondence =
   "src/layout/difference/correspondence-application.ts";
 const laneCorrespondence = "src/layout/difference/correspondence-lanes.ts";
 const sameRankRequest = "src/layout/rank-request.ts";
+const freeRankAuthority = "src/layout/free-rank-authority.ts";
+const rankSourceProof = "src/layout/rank-source-proof.ts";
 
 const internalAdapters = new Map([
+  [
+    rankSourceProof,
+    [
+      "affine-feasibility",
+      "affine-reduction",
+      "budget",
+      "proof",
+      "proof-context",
+      "scope",
+    ],
+  ],
   ["src/layout/policy/preference-route.ts", ["budget", "scope"]],
   [
     "src/layout/policy/preference-scope.ts",
@@ -59,7 +72,14 @@ const internalAdapters = new Map([
   [statedAuthority, ["budget", "invocation", "proof", "proof-context"]],
   [
     statedExclusion,
-    ["affine-account", "budget", "formula", "proof", "proof-context"],
+    [
+      "affine-account",
+      "budget",
+      "formula",
+      "grid-obstruction",
+      "proof",
+      "proof-context",
+    ],
   ],
 ]);
 
@@ -102,17 +122,33 @@ function privatePath(
     resolved.startsWith(foundation)
   )
     expect(typeOnly, `${source} imports foundation code at runtime`).toBe(true);
+  if (resolved === rankSourceProof)
+    expect(
+      (source === sameRankRequest || source === freeRankAuthority) &&
+        dynamic &&
+        !typeOnly,
+      `${source} imports same-rank source proof`,
+    ).toBe(true);
   if (resolved === sameRankRequest)
     expect(
       source === "src/layout/place-other-hints.ts" && dynamic && !typeOnly,
       `${source} imports the same-rank request adapter`,
     ).toBe(true);
+  if (resolved === freeRankAuthority)
+    expect(
+      source === "src/layout/place-free.ts" && !dynamic && !typeOnly,
+      `${source} imports the free-stage rank authority adapter`,
+    ).toBe(true);
   if (resolved === statedAuthority)
     expect(
-      ((source === composed || source === sameRankRequest) &&
+      ((source === composed ||
+        source === sameRankRequest ||
+        source === freeRankAuthority) &&
         dynamic &&
         !typeOnly) ||
-        (source === "src/layout/place-relations.ts" && typeOnly),
+        ((source === "src/layout/place-relations.ts" ||
+          source === freeRankAuthority) &&
+          typeOnly),
       `${source} imports the measured stated authority`,
     ).toBe(true);
   if (resolved === statedExclusion)

@@ -1,3 +1,4 @@
+import { measurementWidth } from "../width-identity.js";
 import type { SourceMap } from "../../schema.js";
 import {
   corresponds,
@@ -75,7 +76,7 @@ function qualify(
     problem,
     measurer,
     labels[profile],
-    undefined,
+    measurementWidth(measurer),
     owner,
   );
   const compiled = compileMeasuredSource(snapshot, owner);
@@ -86,6 +87,11 @@ function qualify(
   )
     throw noSourceCorrespondence;
   return { compiled, slice };
+}
+
+function issue<const T extends object>(value: T): Readonly<T> {
+  issued.add(value);
+  return Object.freeze(value);
 }
 
 /** Both exact and fallback producers borrow this one qualified measured request. */
@@ -113,7 +119,7 @@ export function openMeasuredPlacement(
       profile,
     );
     const rank = source.direction === "right" ? 0 : 1;
-    const request = Object.freeze({
+    return issue({
       compiled,
       budget,
       owner,
@@ -122,8 +128,6 @@ export function openMeasuredPlacement(
       rank,
       slice,
     });
-    issued.add(request);
-    return request;
   } catch (error) {
     release();
     throw error;

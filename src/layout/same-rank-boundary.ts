@@ -1,17 +1,32 @@
 import type { AlignmentOutcome } from "./same-rank-outcome.js";
 import type { UnsupportedHint } from "./types.js";
-import { SameRankContradictionError, SameRankRoutingError } from "./errors.js";
+import {
+  ResultRejectedError,
+  SameRankContradictionError,
+  SameRankRoutingError,
+} from "./errors.js";
 
 /** Internal boundary for the lazy alignment stage. Convert checked witnesses
  * to source references; expose stated-hint diagnostics to the callback.
  */
-export function acceptSameRank(outcome: AlignmentOutcome) {
+export function acceptSameRank(
+  outcome: AlignmentOutcome,
+  sourceConflicts?: readonly string[],
+) {
   if (outcome.status === "contradictory")
     throw new SameRankContradictionError({
       status: outcome.status,
-      hints: outcome.hints,
-      conflicts: [...new Set(outcome.cycle.map((source) => source.id))],
-      message: outcome.message,
+      hints: sourceConflicts
+        ? outcome.hints.filter(
+            ({ path }) => path && sourceConflicts.includes(path),
+          )
+        : outcome.hints,
+      conflicts: sourceConflicts ?? [
+        ...new Set(outcome.cycle.map((source) => source.id)),
+      ],
+      message: sourceConflicts
+        ? `Conflicting same-rank relations: ${sourceConflicts.join(", ")}`
+        : outcome.message,
     });
   if (outcome.status === "routing-failed")
     throw new SameRankRoutingError(outcome);
@@ -31,4 +46,22 @@ export function acceptSameRank(outcome: AlignmentOutcome) {
     },
   );
   return { result: outcome.result, unsupported };
+}
+
+/** Convert a candidate-local failure unless the issued source scope was proved empty. */
+export async function acceptScopedSameRank(
+  outcome: AlignmentOutcome,
+  placer: string,
+  proveExclusion?: () => Promise<readonly string[] | undefined>,
+  constraint = "lanes",
+) {
+  if (outcome.status !== "contradictory") return acceptSameRank(outcome);
+  const conflicts = await proveExclusion?.();
+  if (!conflicts)
+    throw new ResultRejectedError({
+      placer,
+      constraint,
+      message: "The proposed drawing left no checked same-rank placement",
+    });
+  return acceptSameRank(outcome, conflicts);
 }

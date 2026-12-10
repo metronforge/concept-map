@@ -59,7 +59,9 @@ function proposal(widen = false): LayoutEngine {
 
 test("verified full-source membership actually reuses the existing non-singleton proposal", async () => {
   const { layout, measureLabel } = await import("../../../src/layout/index.js");
-  const baseline = await layout(source(), proposal(), { measureLabel });
+  const baseline = await layout(source(), proposal(), {
+    measureLabel: { name: "font-table", measure: measureLabel },
+  });
   const start = seen.legacy;
   const checked = await layout(source(), proposal());
   expect(seen.legacy - start).toBe(0);
@@ -67,14 +69,16 @@ test("verified full-source membership actually reuses the existing non-singleton
   expect(checked).toEqual(baseline);
 });
 
-test("verification rejection or changed engine dimensions leaves the established reply", async () => {
+test("verification rejection leaves the established reply for unchanged dimensions", async () => {
   const { layout, measureLabel } = await import("../../../src/layout/index.js");
   const attempts = seen.scope.length;
   const start = seen.legacy;
   seen.reject = true;
   try {
     expect(await layout(source(), proposal())).toEqual(
-      await layout(source(), proposal(), { measureLabel }),
+      await layout(source(), proposal(), {
+        measureLabel: { name: "font-table", measure: measureLabel },
+      }),
     );
   } finally {
     seen.reject = false;
@@ -83,11 +87,18 @@ test("verification rejection or changed engine dimensions leaves the established
   expect(seen.scope.length - attempts).toBe(1);
   const before = seen.scope.length;
   const rerun = seen.legacy;
-  expect(await layout(source(), proposal(true))).toEqual(
-    await layout(source(), proposal(true), { measureLabel }),
-  );
+  const repaired = await layout(source(), proposal(true));
+  expect(repaired.nodes.a.box[2]).toBe(60);
+  await expect(
+    layout(source(), proposal(true), {
+      measureLabel: { name: "font-table", measure: measureLabel },
+    }),
+  ).rejects.toMatchObject({
+    kind: "stated-relations",
+    data: { status: "undecided" },
+  });
   expect(seen.legacy - rerun).toBe(2);
-  expect(seen.scope.length).toBe(before);
+  expect(seen.scope.length - before).toBe(1);
 });
 
 test("measured exact admission refuses structural copies, another profile and a closed request", async () => {

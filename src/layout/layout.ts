@@ -20,7 +20,6 @@ import type { RouteRefinement } from "./inspect-routes.js";
 import type { LayoutEngine, LayoutOptions, UnsupportedHint } from "./types.js";
 import {
   EngineFailedError,
-  LayoutDefectsError,
   ResultRejectedError,
   UnsupportedConstraintsError,
 } from "./errors.js";
@@ -46,15 +45,11 @@ export async function layout(
       ? map
       : await resolveAtWidth(map, engine, measurer, options);
   if (!options.strict) return resolved;
-  const { check, describeDefects } = await import("./stages/report.js");
-  const report = check(map, resolved, {
+  const { assertDrawing } = await import("./stages/report.js");
+  assertDrawing(map, resolved, {
     measureLabel: atWidth(measurer, resolved, options.widthEm).measure,
   });
-  if (!report.hard) return resolved;
-  throw new LayoutDefectsError(
-    report,
-    `The layout has hard defects:\n${describeDefects(report).join("\n")}`,
-  );
+  return resolved;
 }
 
 async function resolveAtWidth(
@@ -116,13 +111,14 @@ export async function resolveExistingAtWidth(
   let naturalHints: readonly UnsupportedHint[] | undefined;
   const widthEm = options.widthEm;
   if (widthEm !== undefined && needsWidthPass(resolved, widthEm)) {
+    const { atMeasuredWidth } = await import("./width-identity.js");
     naturalHints = hints;
     hints = [];
     resolved = (
       await resolveSource(
         map,
         engine,
-        atWidth(measurer, resolved, widthEm),
+        atMeasuredWidth(measurer, resolved, widthEm),
         collect,
         { measurer, widthEm },
       )

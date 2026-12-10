@@ -3,7 +3,7 @@ import type { LayoutProblem, Constraint } from "./problem.js";
 import type { Measurer, Placer } from "./ports.js";
 import type { PlacementOutcome } from "./outcomes.js";
 import type { LayoutGraph, LayoutResult } from "./types.js";
-import { ResultRejectedError } from "./errors.js";
+import { rejectedFree, statedFree } from "./free-rejection.js";
 import { place } from "./place.js";
 import { problemGraph } from "./build-problem.js";
 import { freeEdges } from "./route/free-edges.js";
@@ -12,10 +12,11 @@ import { routeFree } from "./route/channel-free.js";
 import { createRouteInspector } from "./inspect-routes.js";
 import type { RouteRefinement } from "./inspect-routes.js";
 import { alignSameRank } from "./same-rank.js";
-import { acceptSameRank } from "./same-rank-boundary.js";
-
-const statedFree = (c: Constraint) =>
-  c.kind === "free" && c.origin === "stated";
+import {
+  acceptFreeRank,
+  withFreeRankAuthority,
+  type FreeRankAuthority,
+} from "./free-rank-authority.js";
 
 function withoutExcluded(
   problem: LayoutProblem,
@@ -31,38 +32,6 @@ function withoutExcluded(
         (!placement || c.kind !== "sameRank") &&
         !("edge" in c && ids.has(c.edge)) &&
         !(c.kind === "mainPath" && c.edges.some((id) => ids.has(id))),
-    ),
-  };
-}
-
-function rejectedFree(
-  baseline: Extract<PlacementOutcome, { kind: "placed" }>,
-  problem: LayoutProblem,
-  placer: Placer,
-  conflicts: readonly string[],
-): Extract<PlacementOutcome, { kind: "placed" }> {
-  const hints = problem.constraints.filter(statedFree);
-  const required = hints.find((hint) => hint.strength === "required");
-  if (required)
-    throw new ResultRejectedError({
-      placer: placer.name,
-      constraint: "free",
-      message: `${required.path}: free routing failed for ${conflicts.join(", ")}`,
-    });
-  return {
-    ...baseline,
-    dropped: hints.flatMap((hint) =>
-      hint.kind === "free" && hint.path
-        ? [
-            {
-              ...hint,
-              origin: "stated" as const,
-              path: hint.path,
-              reason: "unsupported" as const,
-              conflicts,
-            },
-          ]
-        : [],
     ),
   };
 }
@@ -94,7 +63,7 @@ function routeBounds(result: LayoutResult): [number, number] {
   ];
 }
 
-function alignWithFree(
+async function alignWithFree(
   problem: LayoutProblem,
   graph: LayoutGraph,
   free: LayoutGraph,
@@ -102,7 +71,8 @@ function alignWithFree(
   chosen: Extract<PlacementOutcome, { kind: "placed" }>,
   routed: boolean,
   inspect: ReturnType<typeof createRouteInspector>,
-): Extract<PlacementOutcome, { kind: "placed" }> {
+  authority?: FreeRankAuthority,
+): Promise<Extract<PlacementOutcome, { kind: "placed" }>> {
   const alignment = routed
     ? withoutExcluded(problem, ids)
     : {
@@ -115,16 +85,15 @@ function alignWithFree(
       : candidate;
     return complete ? inspect(complete) : [...ids];
   };
-  const aligned = acceptSameRank(
-    alignSameRank(
-      alignment,
-      routed ? problemGraph(alignment) : graph,
-      chosen.result,
-      64,
-      32,
-      check,
-    ),
+  const outcome = alignSameRank(
+    alignment,
+    routed ? problemGraph(alignment) : graph,
+    chosen.result,
+    64,
+    32,
+    check,
   );
+  const aligned = await acceptFreeRank(outcome, authority);
   const result = routed
     ? routeOmitted(free, aligned.result, problem.constraints)
     : aligned.result;
@@ -143,7 +112,20 @@ export async function placeFree(
   measurer: Measurer,
   refinement?: RouteRefinement,
 ): Promise<PlacementOutcome> {
-  const baseline = await place(
+  return withFreeRankAuthority(source, problem, measurer, (authority) =>
+    placeFreeCandidate(
+      source,
+      problem,
+      placer,
+      measurer,
+      refinement,
+      authority,
+    ),
+  );
+}
+
+function placeFreeBaseline(problem: LayoutProblem, placer: Placer) {
+  return place(
     {
       ...problem,
       constraints: problem.constraints.filter(
@@ -152,6 +134,17 @@ export async function placeFree(
     },
     placer,
   );
+}
+
+async function placeFreeCandidate(
+  source: SourceMap,
+  problem: LayoutProblem,
+  placer: Placer,
+  measurer: Measurer,
+  refinement?: RouteRefinement,
+  authority?: FreeRankAuthority,
+): Promise<PlacementOutcome> {
+  const baseline = await placeFreeBaseline(problem, placer);
   if (baseline.kind !== "placed") return baseline;
   const graph = problemGraph(problem);
   const free = freeEdges(graph, problem.constraints);
@@ -170,9 +163,17 @@ export async function placeFree(
   const chosen = accepted
     ? { ...baseline, result: routed, dropped: [] }
     : rejectedFree(baseline, problem, placer, conflicts);
-  return problem.constraints.some((c) => c.kind === "sameRank")
-    ? alignWithFree(problem, graph, free, ids, chosen, accepted, inspect)
-    : chosen;
+  if (!problem.constraints.some((c) => c.kind === "sameRank")) return chosen;
+  return alignWithFree(
+    problem,
+    graph,
+    free,
+    ids,
+    chosen,
+    accepted,
+    inspect,
+    authority,
+  );
 }
 
 export { restoreNarrowFree } from "./responsive-free.js";

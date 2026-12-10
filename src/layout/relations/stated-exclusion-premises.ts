@@ -19,24 +19,28 @@ function lowerBound(edge: RelationEdge, graph: RelationGraph): LinearRelation {
   };
 }
 
+type Append = (
+  row: LinearRelation,
+  origin: RowOrigin | undefined,
+  relation: "eq" | "le",
+  weight: Rational,
+) => boolean;
+
 export function visitProposalPremises(
   model: AxisModel,
-  proof: MixedFarkasWitness,
-  append: (
-    row: LinearRelation,
-    origin: RowOrigin | undefined,
-    relation: "eq" | "le",
-    weight: Rational,
-  ) => boolean,
+  proof: MixedFarkasWitness | Rational[],
+  append: Append,
 ) {
   const { graph, rows } = mixedInput(model.system, model.rows);
   const equalities = sourceEqualityEdges(model.system, graph);
+  const bounds = Array.isArray(proof) ? undefined : proof.bounds;
+  const weights = Array.isArray(proof) ? proof : proof.equalities;
   if (
-    proof.bounds.length !== graph.edges.length ||
-    proof.equalities.length !== rows.length
+    (bounds && bounds.length !== graph.edges.length) ||
+    weights.length !== rows.length
   )
     return false;
-  for (const [k, weight] of proof.bounds.entries()) {
+  for (const [k, weight] of (bounds ?? []).entries()) {
     const edge = graph.edges[k]!;
     if (weight.numerator === 0n || edge.source.id === ORIGIN) continue;
     if (
@@ -49,7 +53,7 @@ export function visitProposalPremises(
     )
       return false;
   }
-  for (const [k, weight] of proof.equalities.entries()) {
+  for (const [k, weight] of weights.entries()) {
     const edge = equalities[k];
     if (weight.numerator === 0n || edge?.source.id === ORIGIN) continue;
     const origin = edge

@@ -4,11 +4,13 @@ import {
   budgetedArithmetic,
   useBudget,
 } from "../math/affine-account.js";
+import { checkGridObstruction } from "../math/grid-obstruction.js";
 import type { Budget } from "../math/budget.js";
 import type { Occurrence } from "../math/formula.js";
 import { expectProof } from "../math/proof-context.js";
 import { verify } from "../math/proof.js";
 import {
+  laneGroupId,
   requireCompiledSource,
   type CompiledSource,
 } from "../shadow/compile.js";
@@ -36,13 +38,24 @@ function matchingScale(
   relation: "eq" | "le",
   coefficients: readonly bigint[],
   bound: bigint,
+  weaken = false,
 ) {
   const row = occurrence.row;
+  // Weakening selects an actual lane inequality, with its original bound.
+  if (
+    weaken &&
+    (row.relation !== "le" ||
+      row.bound.denominator !== 1n ||
+      row.bound.numerator < bound)
+  )
+    return undefined;
+  const right = weaken ? row.bound.numerator : bound;
   if (row.relation === "le" && relation === "eq") return undefined;
   return scales.find(
     ({ numerator, denominator }) =>
+      (!weaken || (numerator === 1n && denominator === 1n)) &&
       (row.relation === "eq" || numerator > 0n) &&
-      bound * denominator * row.bound.denominator ===
+      right * denominator * row.bound.denominator ===
         row.bound.numerator * numerator &&
       row.coefficients.every(
         (cell, i) =>
@@ -81,31 +94,34 @@ function lift(
   origin: RowOrigin | undefined,
   relation: "eq" | "le",
 ) {
+  if (!origin || origin.strength !== "required" || origin.axis !== axis)
+    return undefined;
+  const lane = origin.origin === "structural";
   if (
-    !origin ||
-    origin.origin !== "authored" ||
-    origin.strength !== "required" ||
-    origin.axis !== axis
+    origin.origin === "engine" ||
+    (lane && (origin.role !== "separation" || relation !== "le"))
   )
     return undefined;
   const { space, ledger } = scope.model;
-  useBudget(() =>
-    budget.charge({
-      work: scratch.length * (1 + row.terms.length) + ledger.groups.length,
-    }),
-  );
+  const work = scratch.length * (1 + row.terms.length) + ledger.groups.length;
+  useBudget(() => budget.charge({ work }));
   if (!embed(axis, scratch, row, space)) return undefined;
-  const group = ledger.groups.find(({ id }) => id === origin.path);
+  const path = lane ? laneGroupId : origin.path;
+  const group = ledger.groups.find(({ id }) => id === path);
   if (group?.formula.kind !== "and") return undefined;
   const bound = BigInt(row.constant);
+  const identity = `${origin.path}:${axis}:${origin.role}`;
   for (const atom of group.formula.children) {
-    if (
-      atom.kind !== "atom" ||
-      atom.occurrence.origin !== `${origin.path}:${axis}:${origin.role}`
-    )
+    if (atom.kind !== "atom" || (!lane && atom.occurrence.origin !== identity))
       continue;
     useBudget(() => budget.charge({ work: 4 * (1 + scratch.length) }));
-    const scale = matchingScale(atom.occurrence, relation, scratch, bound);
+    const scale = matchingScale(
+      atom.occurrence,
+      relation,
+      scratch,
+      bound,
+      lane,
+    );
     if (scale) return { occurrence: atom.occurrence, scale };
   }
 }
@@ -115,7 +131,7 @@ function transport(
   budget: Budget,
   axis: Axis,
   model: AxisModel,
-  proof: MixedFarkasWitness,
+  proof: MixedFarkasWitness | Rational[],
 ) {
   const dimension = scope.model.space.coordinates.length;
   const { anchors, relations } = model.system;
@@ -134,7 +150,7 @@ function replayAxisProof(
   budget: Budget,
   axis: Axis,
   model: AxisModel,
-  proof: MixedFarkasWitness,
+  proof: MixedFarkasWitness | Rational[],
 ) {
   const scratch = Array<bigint>(scope.model.space.coordinates.length).fill(0n);
   const terms: Term[] = [];
@@ -149,6 +165,7 @@ function replayAxisProof(
     })
   )
     return false;
+  if (Array.isArray(proof)) return checkGridObstruction(scope, terms, budget);
   const checked = verify(
     expectProof(scope, "empty"),
     { scope, rule: "linear", terms },
@@ -166,7 +183,7 @@ export function verifySourceExclusion(
   budget: Budget,
   axis: Axis,
   model: AxisModel,
-  proof: MixedFarkasWitness,
+  proof: MixedFarkasWitness | Rational[],
 ): boolean {
   requireCompiledSource(compilation);
   return (

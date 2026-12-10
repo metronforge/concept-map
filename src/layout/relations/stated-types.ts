@@ -1,5 +1,6 @@
 import type { RelationSystem } from "./types.js";
 import type { LinearRelation } from "./linear.js";
+import type { Rational } from "./rational.js";
 import type { MixedFarkasWitness } from "./mixed-rows.js";
 import type { Axis, RowOrigin } from "./stated-rows.js";
 import type { StatedRelation } from "../problem.js";
@@ -70,6 +71,8 @@ export interface AxisModel {
 export interface StatedInput {
   /** A solver using this proposal order cannot cite those lane edges as source facts. */
   proposalReorderedLanes?: boolean;
+  /** Public layout may publish a global exclusion only with original evidence. */
+  requireOriginalExclusion?: boolean;
   boxes: Readonly<Record<string, Box>>;
   direction: StatedProofSource["direction"];
   /** Lanes in order along the rank axis with members and engine padding. */
@@ -89,7 +92,7 @@ export interface StatedInput {
   verifySourceExclusion?: (
     axis: Axis,
     model: AxisModel,
-    proof: MixedFarkasWitness,
+    proof: MixedFarkasWitness | Rational[],
   ) => boolean;
   maxRows?: number;
   maxNodes?: number;

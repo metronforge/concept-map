@@ -1,10 +1,9 @@
 import type { ResolvedMap, SourceMap } from "../schema.js";
-import type { LayoutProblem } from "./problem.js";
+import type { PlacementOutcome } from "./outcomes.js";
 import { checkHints } from "./stages/hints.js";
 import { statedHints } from "./hints.js";
 import { isStatedRelation } from "./problem.js";
 import type { UnsupportedHint } from "./types.js";
-import type { LayoutResult } from "./types.js";
 import type { Measurer } from "./ports.js";
 import { selectSketch } from "./select-sketch.js";
 import { sketchConflicts } from "./sketch-conflicts.js";
@@ -17,15 +16,40 @@ export const sketchChoices = new WeakMap<
   ReturnType<typeof selectSketch>["choice"]
 >();
 
+type Sketch = NonNullable<
+  Extract<PlacementOutcome, { kind: "placed" }>["sketch"]
+>;
+
+function matchesPublishedAttachments(start: Sketch, existing: ResolvedMap) {
+  const nodes = Object.entries(start.original.nodes);
+  return (
+    nodes.length === Object.keys(existing.nodes).length &&
+    nodes.every(([id, [, , width, height]]) => {
+      const box = existing.nodes[id]?.box;
+      return box?.[2] === width && box[3] === height;
+    })
+  );
+}
+
 /** Loaded only for the preferred-sketch path, after all existing width passes. */
 export function finishSketch(
   source: SourceMap,
-  start: { problem: LayoutProblem; original: LayoutResult },
+  start: Sketch,
   existing: ResolvedMap,
   measurer: Measurer,
   widthEm?: number,
   rejected: readonly UnsupportedHint[] = [],
+  naturalHints?: readonly UnsupportedHint[],
 ) {
+  // The joint solver retains the dimensions of its engine start. A stale or
+  // unrepaired start cannot replace the current measured relation drawing.
+  if (
+    start.preserveAttachments &&
+    (naturalHints ||
+      start.repairedAttachments ||
+      !matchesPublishedAttachments(start, existing))
+  )
+    return { resolved: existing, hints: [] };
   const diagnostics = sketchConflicts(start.problem);
   const selected = selectSketch(
     source,

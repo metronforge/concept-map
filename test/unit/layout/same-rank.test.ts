@@ -8,6 +8,7 @@ import {
   fontTableMeasurer,
 } from "../../../src/layout/index";
 import { buildProblem } from "../../../src/layout/build-problem";
+import type { LayoutProblem } from "../../../src/layout/problem";
 import { place } from "../../../src/layout/place";
 import { measureLabel } from "../../../src/layout/measure";
 import { dagreEngine } from "../../../src/layout/dagre";
@@ -162,8 +163,13 @@ test("the pipeline aligns a custom placer's result without trusting its support 
     name: "misaligned",
     capabilities: { sameRank: "required" as const },
     layout: dagreEngine.layout,
-    place: async () => ({
-      nodes: { a: [0, 0, 100, 100], b: [200, 200, 100, 100] },
+    place: async ({ nodes }: LayoutProblem) => ({
+      nodes: Object.fromEntries(
+        nodes.map(({ id, width, height }, i) => [
+          id,
+          [200 * i, 200 * i, width, height],
+        ]),
+      ),
       lanes: {},
       edges: {},
     }),

@@ -102,6 +102,7 @@ export async function placeComposed(
       measurer,
       refinement,
       sizingWidthEm,
+      true,
     );
     return await finishPlacement(
       map,

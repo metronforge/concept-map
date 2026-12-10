@@ -134,7 +134,10 @@ export function placeRelations(
   };
   const route = router(source, problem, input, outcome, measurer, refinement);
   const chosen = routeRelations(input, hints, route);
-  if (proposal.changed && authority?.member(chosen.result.nodes) !== true)
+  if (
+    (proposal.changed || outcome.sketch?.repairedAttachments) &&
+    authority?.member(chosen.result.nodes) !== true
+  )
     return unresolvedGeometry(paths());
   return mergeDropped(outcome, chosen.result, chosen.unsupported);
 }
@@ -178,5 +181,6 @@ function mergeDropped(
     ...outcome,
     result,
     dropped: [...(outcome.dropped ?? []), ...unsupported],
+    sketch: outcome.sketch && { ...outcome.sketch, preserveAttachments: true },
   };
 }

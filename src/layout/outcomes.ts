@@ -23,7 +23,12 @@ export type PlacementOutcome =
       unsupported: readonly Constraint[];
       dropped?: readonly UnsupportedHint[];
       /** Natural engine start, retained only by preferred-sketch placement. */
-      sketch?: { problem: LayoutProblem; original: LayoutResult };
+      sketch?: {
+        problem: LayoutProblem;
+        original: LayoutResult;
+        preserveAttachments?: true;
+        repairedAttachments?: true;
+      };
     };
 const hasKind = (value: unknown, kind: string): boolean =>
   typeof value === "object" &&

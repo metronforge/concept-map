@@ -104,7 +104,7 @@ test("actual measured geometry freezes before proposal, without changing legacy 
   const calls: string[] = [];
   const legacy = await resolveExistingAtWidth(
     map,
-    engine(20),
+    engine(),
     measured(calls),
     {},
   );
@@ -112,7 +112,7 @@ test("actual measured geometry freezes before proposal, without changing legacy 
   const owner = budget();
   const shadow = await resolveSourceWithShadow(
     map,
-    engine(20),
+    engine(),
     measured(shadowCalls),
     {},
     owner,
@@ -125,7 +125,7 @@ test("actual measured geometry freezes before proposal, without changing legacy 
   const node = result.measurement.nodes[0]!;
   assert.deepEqual(node.attachment, [62, 36]); // 37.5 + 24 rounds up.
   assert.deepEqual(node.occupied, [-15, 0, 77, 36]); // x=10-25 from the shared positioned label.
-  assert.equal(legacy.resolved.nodes.a.box[2], 82);
+  assert.equal(legacy.resolved.nodes.a.box[2], 62);
   assert.equal(result.scope.model, result.model);
   assert.equal(result.model.measurement, result.measurement.label);
   assert.equal(result.scope.model.space.frame, "source-leading-edges");
@@ -133,6 +133,22 @@ test("actual measured geometry freezes before proposal, without changing legacy 
   assert.equal(Object.isFrozen(node.occupied), true);
   shadow.release();
   shadow.release();
+  assert.equal(owner.snapshot().storage.live, 0);
+  assert.ok(owner.snapshot().settledSpent.work > 0);
+});
+
+test("shadow observation does not allow an enlarged rank proposal or leak its snapshot", async () => {
+  const map = source();
+  const owner = budget();
+  const expected = { name: "ResultRejectedError", constraint: "sameRank" };
+  await assert.rejects(
+    resolveExistingAtWidth(map, engine(20), measured(), {}),
+    expected,
+  );
+  await assert.rejects(
+    resolveSourceWithShadow(map, engine(20), measured(), {}, owner),
+    expected,
+  );
   assert.equal(owner.snapshot().storage.live, 0);
   assert.ok(owner.snapshot().settledSpent.work > 0);
 });

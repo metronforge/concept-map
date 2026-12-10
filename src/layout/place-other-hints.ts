@@ -15,6 +15,7 @@ export async function placeOthers(
   measurer: Measurer,
   refinement?: RouteRefinement,
   sizingWidthEm?: number,
+  deferIncompatibleSketch?: boolean,
 ) {
   const free = has(problem, stated("free"));
   const args = [map, problem, placer, measurer, refinement] as const;
@@ -33,6 +34,7 @@ export async function placeOthers(
     return (await import("./place-sketch.js")).placeSketch(
       ...args,
       sizingWidthEm,
+      deferIncompatibleSketch,
     );
   if (free) return (await import("./place-free.js")).placeFree(...args);
   return place(problem, placer);

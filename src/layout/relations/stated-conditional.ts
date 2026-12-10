@@ -141,6 +141,31 @@ function tryAttempt(attempt: Attempt, result: MixedPlacement) {
   }
 }
 
+/** Bound both graph normalizations, equality rows and sparse scratch before
+ * visiting any computational premise. The dense scope has a separate lease. */
+function withReplayGraph(
+  attempt: Omit<Attempt, "graph">,
+  result: MixedPlacement,
+) {
+  const { system, rows } = attempt.model;
+  const bounds =
+    BigInt(system.anchors.length) + BigInt(system.relations.length);
+  const slots =
+    40n * bounds +
+    16n * BigInt(system.variables.length) +
+    2n * BigInt(rows.length) +
+    8n;
+  const { budget } = attempt;
+  const lease = allocation(budget, slots);
+  try {
+    useBudget(() => budget.charge({ work: Number(slots) }));
+    const { graph } = mixedInput(system, rows);
+    return tryAttempt({ ...attempt, graph }, result);
+  } finally {
+    lease.release();
+  }
+}
+
 /** Qualify a failed engine retry at its actual conditional scope. Unresolved
  * evidence retains the candidate-local retry and contributes no paths. */
 export function conditionalAxis(
@@ -151,10 +176,9 @@ export function conditionalAxis(
   return (axis, model, frame, result) => {
     const shift = exactTicks(frame?.[axis === "x" ? 0 : 1] ?? 0);
     if (shift === undefined) return false;
-    const { graph } = mixedInput(model.system, model.rows);
     const attempt = account(() =>
-      tryAttempt(
-        { parent, budget, axis, graph, model, shift, selection },
+      withReplayGraph(
+        { parent, budget, axis, model, shift, selection },
         result,
       ),
     );

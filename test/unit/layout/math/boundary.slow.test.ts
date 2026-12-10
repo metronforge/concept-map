@@ -13,6 +13,7 @@ interface Module {
 const foundation = "src/layout/math/";
 const rational = "src/layout/relations/rational.ts";
 const statedAuthority = "src/layout/stated-source-authority.ts";
+const premiseLift = "src/layout/relations/stated-premise-lift.ts";
 const statedExclusion = "src/layout/relations/stated-source-exclusion.ts";
 const applicationCorrespondence =
   "src/layout/difference/correspondence-application.ts";
@@ -20,6 +21,9 @@ const laneCorrespondence = "src/layout/difference/correspondence-lanes.ts";
 const sameRankRequest = "src/layout/rank-request.ts";
 const freeRankAuthority = "src/layout/free-rank-authority.ts";
 const rankSourceProof = "src/layout/rank-source-proof.ts";
+
+const statedPreferences = "src/layout/stated-preferences.ts";
+const statedCandidate = "src/layout/stated-preference-candidate.ts";
 
 const internalAdapters = new Map([
   [
@@ -61,7 +65,10 @@ const internalAdapters = new Map([
   [laneCorrespondence, ["budget", "formula"]],
   [applicationCorrespondence, ["budget"]],
   ["src/layout/difference/correspondence-predicate.ts", ["formula"]],
-  ["src/layout/difference/correspondence-selection.ts", ["budget", "scope"]],
+  [
+    "src/layout/difference/correspondence-selection.ts",
+    ["affine-account", "budget", "formula", "scope"],
+  ],
   ["src/layout/difference/fixed.ts", ["budget", "scope", "singleton"]],
   ["src/layout/difference/graph.ts", ["budget", "formula", "scope"]],
   ["src/layout/difference/rows.ts", ["budget", "formula", "scope"]],
@@ -69,7 +76,13 @@ const internalAdapters = new Map([
     "src/layout/difference/placement.ts",
     ["invocation", "proof", "proof-context"],
   ],
-  [statedAuthority, ["budget", "invocation", "proof", "proof-context"]],
+  [
+    statedAuthority,
+    ["budget", "invocation", "proof", "proof-context", "scope"],
+  ],
+  [statedPreferences, ["revision-trial", "scope"]],
+  [statedCandidate, ["proof", "scope"]],
+  [premiseLift, ["affine-account", "budget", "formula"]],
   [
     statedExclusion,
     [
@@ -79,6 +92,8 @@ const internalAdapters = new Map([
       "grid-obstruction",
       "proof",
       "proof-context",
+      "proof-work",
+      "scope",
     ],
   ],
 ]);
@@ -105,6 +120,7 @@ const shadowImports = new Map([
   [laneCorrespondence, ["lane-rows.ts", "work.ts"]],
   [applicationCorrespondence, ["snapshot.ts", "work.ts"]],
   [statedExclusion, ["compile.ts"]],
+  [premiseLift, ["compile.ts"]],
 ]);
 
 function privatePath(
@@ -147,13 +163,31 @@ function privatePath(
         dynamic &&
         !typeOnly) ||
         ((source === "src/layout/place-relations.ts" ||
-          source === freeRankAuthority) &&
+          source === freeRankAuthority ||
+          source === statedPreferences ||
+          source === statedCandidate) &&
           typeOnly),
       `${source} imports the measured stated authority`,
     ).toBe(true);
+  if (resolved === statedPreferences)
+    expect(
+      (source === composed && dynamic && !typeOnly) ||
+        (source === "src/layout/place-relations.ts" && typeOnly),
+      `${source} imports scoped preference selection`,
+    ).toBe(true);
+  if (resolved === statedCandidate)
+    expect(source === statedPreferences && !dynamic && !typeOnly, source).toBe(
+      true,
+    );
+  if (resolved === premiseLift)
+    expect(source === statedExclusion && !dynamic && !typeOnly, source).toBe(
+      true,
+    );
   if (resolved === statedExclusion)
     expect(
-      source === statedAuthority && !dynamic && !typeOnly,
+      (source === statedAuthority || source === statedPreferences) &&
+        !dynamic &&
+        !typeOnly,
       `${source} imports stated source exclusion replay`,
     ).toBe(true);
   if (resolved === `${shadow}selection.ts`)
@@ -190,7 +224,7 @@ function privatePath(
           (resolved === `${difference}compatibility.ts` ||
             resolved === `${difference}correspondence.ts` ||
             resolved === `${difference}lane-compatibility.ts`)) ||
-        (source === `${shadow}selection.ts` &&
+        ((source === `${shadow}selection.ts` || source === statedExclusion) &&
           resolved === `${difference}correspondence-selection.ts`) ||
         (source === `${shadow}request.ts` &&
           (resolved === `${difference}correspondence.ts` ||
@@ -273,12 +307,20 @@ test("foundation stays neutral; preference and shadow adapters stay isolated", (
   for (const { source, dependencies } of modules) {
     for (const dependency of dependencies) privatePath(source, dependency);
     if (!source.startsWith("src/layout/policy/"))
-      expect(
-        dependencies.some(({ resolved }) =>
-          resolved.startsWith("src/layout/policy/"),
-        ),
-        source,
-      ).toBe(false);
+      for (const { resolved, dynamic, dependencyTypes } of dependencies) {
+        if (!resolved.startsWith("src/layout/policy/")) continue;
+        const typeOnly = dependencyTypes.includes("type-only");
+        expect(
+          ((source === statedPreferences || source === statedCandidate) &&
+            resolved === "src/layout/policy/relation-port.ts" &&
+            typeOnly) ||
+            (source === statedPreferences &&
+              resolved === "src/layout/policy/relation-preferences.ts" &&
+              !dynamic &&
+              !typeOnly),
+          `${source} imports ${resolved}`,
+        ).toBe(true);
+      }
     for (const { resolved } of dependencies) {
       const kernel =
         source.startsWith(relations) &&

@@ -94,6 +94,7 @@ export interface StatedInput {
     model: AxisModel,
     proof: MixedFarkasWitness | Rational[],
   ) => boolean;
+  verifySelectionExclusion?: StatedInput["verifySourceExclusion"];
   maxRows?: number;
   maxNodes?: number;
 }
@@ -137,6 +138,7 @@ export type StatedOutcome =
       paths: string[];
       /** A checked conflict using preferences but no engine rows. */
       preferenceConflict: boolean;
+      selectionExcluded?: true;
       /** Coordinates on this axis of a checked placement of the source rows
        * alone, when one was found: an order to try instead of the engine's. */
       source?: ReadonlyMap<string, number>;

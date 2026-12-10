@@ -91,11 +91,12 @@ export function matchesSourceRow(
   nodeIds: readonly string[],
   path: string,
   i: number,
+  checkId = true,
 ): boolean {
   const { axis, role, op, right, terms } = description;
   const axisName = axis ? "y" : "x";
   if (
-    row.id !== `${path}#${i}` ||
+    (checkId && row.id !== `${path}#${i}`) ||
     row.origin !== `${path}:${axisName}:${role}` ||
     row.row.relation !== op ||
     row.row.bound.denominator !== 1n ||

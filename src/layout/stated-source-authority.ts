@@ -1,6 +1,7 @@
 import { measurementWidth } from "./width-identity.js";
 import type { SourceMap } from "../schema.js";
 import { compatibleDeclaredLanes } from "./difference/lane-compatibility.js";
+import type { Scope } from "./math/scope.js";
 import type { Budget } from "./math/budget.js";
 import { createInvocation } from "./math/invocation.js";
 import { expectProof } from "./math/proof-context.js";
@@ -28,7 +29,10 @@ export interface StatedSourceAuthority extends MeasuredPlacement {
   /** Borrow only while this measured placement request is live. */
   readonly selections: () => readonly PreparedSelection[] | undefined;
   readonly reuse: (proposal: LayoutResult) => boolean;
-  readonly member: (boxes: LayoutResult["nodes"]) => boolean;
+  readonly membership: (
+    scope: Scope,
+    boxes: LayoutResult["nodes"],
+  ) => ReturnType<typeof proveMembership>;
   readonly exclusion: (
     boxes: LayoutResult["nodes"],
   ) => StatedInput["verifySourceExclusion"];
@@ -84,18 +88,23 @@ function admitUnchanged(
     !sourceDimensionsMatch(compiled, proposal.nodes)
   )
     return false;
-  const nodes = compiled.measurement.nodes;
-  admit(() => budget.charge({ work: 2 * nodes.length ** 2 }));
+  const { length } = compiled.measurement.nodes;
+  admit(() => budget.charge({ work: 2 * length ** 2 }));
   if (!compatibleLanes(compiled, budget, proposal, rank)) return false;
-  return proveMember(compiled, budget, proposal.nodes);
+  const receipt = proveMembership(compiled, budget, proposal.nodes);
+  receipt?.release();
+  return receipt !== undefined;
 }
 
-function proveMember(
+function proveMembership(
   compiled: CompiledSource,
   budget: Budget,
   boxes: LayoutResult["nodes"],
+  scope = compiled.scope,
 ) {
-  if (!sourceDimensionsMatch(compiled, boxes)) return false;
+  if (scope.model !== compiled.model || scope.domain !== compiled.scope.domain)
+    return;
+  if (!sourceDimensionsMatch(compiled, boxes)) return;
   const nodes = compiled.measurement.nodes;
   admit(() => budget.charge({ work: 3 * nodes.length }));
   const lease = admit(() => budget.allocate(5 * nodes.length + 1));
@@ -104,19 +113,16 @@ function proveMember(
     for (const { id } of nodes) {
       for (const axis of [0, 1] as const) {
         const numerator = exactTicks(boxes[id]![axis]);
-        if (numerator === undefined) return false;
+        if (numerator === undefined) return;
         point.push({ numerator, denominator: 1n });
       }
     }
-    const { scope } = compiled;
     const checked = verify(
       expectProof(scope, "nonempty"),
       { scope, rule: "membership", point },
       budget,
     );
-    if (checked.kind !== "checked") return false;
-    checked.claim.release();
-    return true;
+    if (checked.kind === "checked") return checked.claim;
   } finally {
     lease.release();
   }
@@ -171,11 +177,11 @@ function authority(
         return false;
       }
     },
-    member(boxes) {
+    membership(scope, boxes) {
       try {
-        return proveMember(compiled, budget, boxes);
+        return proveMembership(compiled, budget, boxes, scope);
       } catch {
-        return false;
+        return undefined;
       }
     },
     exclusion(boxes) {

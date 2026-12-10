@@ -46,12 +46,35 @@ function positions(
   return moved;
 }
 
+function selectionFailure(search: AxisSearch): Failure | undefined {
+  const { input, axis } = search.options;
+  if (!input.verifySelectionExclusion) return;
+  const model = axisModel({
+    ...search.options,
+    engine: false,
+    authoredSelection: true,
+  });
+  if (typeof model === "string") return;
+  const result = solve(input, model);
+  if (!result || result.status === "feasible") return;
+  if (!input.verifySelectionExclusion(axis, model, result.proof)) return;
+  return {
+    status: "branch",
+    axis,
+    paths: [...new Set(supportOf(model, result.proof).map(({ path }) => path))],
+    preferenceConflict: true,
+    selectionExcluded: true,
+  };
+}
+
 /** Without conditional rows, a remaining contradiction belongs to the map. */
 function classify(
   search: AxisSearch,
   model: AxisModel,
   result: Contradictory,
 ): Failure {
+  const selected = selectionFailure(search);
+  if (selected) return selected;
   const axis = search.options.axis;
   const pure = axisModel({ ...search.options, engine: false });
   if (typeof pure === "string")

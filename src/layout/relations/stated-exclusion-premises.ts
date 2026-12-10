@@ -1,7 +1,7 @@
 import type { LinearRelation } from "./linear.js";
 import { mixedInput, sourceEqualityEdges } from "./mixed-input.js";
 import type { MixedFarkasWitness } from "./mixed-rows.js";
-import type { Rational } from "./rational.js";
+import { negate, type Rational } from "./rational.js";
 import { ORIGIN, type AxisModel } from "./stated-model.js";
 import type { RowOrigin } from "./stated-rows.js";
 import type { RelationGraph, RelationEdge } from "./types.js";
@@ -59,7 +59,10 @@ export function visitProposalPremises(
     const origin = edge
       ? model.relationOrigins.get(edge.source.id)
       : model.rowOrigins[k - equalities.length];
-    if (!append(rows[k]!, origin, "eq", weight)) return false;
+    // The mixed witness sums >= rows to 0 >= a positive constant. The
+    // bounds were flipped above; flip signed equality weights as well.
+    const oriented = bounds ? negate(weight) : weight;
+    if (!append(rows[k]!, origin, "eq", oriented)) return false;
   }
   return true;
 }

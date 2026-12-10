@@ -10,7 +10,8 @@ import { createRouteInspector } from "./inspect-routes.js";
 import { problemGraph } from "./build-problem.js";
 import { routeAligned } from "./same-rank.js";
 import { lanesOf, grownLanes } from "./relation-lanes.js";
-import type { RelationHint } from "./relation-selection.js";
+import type { RelationHint, Route } from "./relation-selection.js";
+import type { selectMeasuredPreferences } from "./stated-preferences.js";
 import { selectRelations } from "./relation-selection.js";
 import type { StatedSourceAuthority } from "./stated-source-authority.js";
 import type { StatedInput } from "./relations/stated-solve.js";
@@ -45,11 +46,6 @@ function statedInput(
     crossGap: 32,
   };
 }
-
-type Route = (boxes: Record<string, Box>) => {
-  result: LayoutResult;
-  conflicts: readonly string[];
-};
 
 /** Reroute the arrows of moved boxes from the drawing before this stage. */
 function router(
@@ -116,6 +112,7 @@ export function placeRelations(
   measurer: Measurer,
   refinement?: RouteRefinement,
   authority?: StatedSourceAuthority,
+  preferences?: typeof selectMeasuredPreferences,
 ): Placed {
   const hints = relationHints(problem, outcome);
   const proposal = statedProposal(
@@ -133,12 +130,17 @@ export function placeRelations(
     verifySourceExclusion: authority?.exclusion(proposal.boxes),
   };
   const route = router(source, problem, input, outcome, measurer, refinement);
-  const chosen = routeRelations(input, hints, route);
-  if (
-    (proposal.changed || outcome.sketch?.repairedAttachments) &&
-    authority?.member(chosen.result.nodes) !== true
-  )
-    return unresolvedGeometry(paths());
+  const chosen =
+    (authority && preferences?.(authority, input, hints, route)) ??
+    routeRelations(input, hints, route);
+  if (proposal.changed || outcome.sketch?.repairedAttachments) {
+    const checked = authority?.membership(
+      authority.compiled.scope,
+      chosen.result.nodes,
+    );
+    if (!checked) return unresolvedGeometry(paths());
+    checked.release();
+  }
   return mergeDropped(outcome, chosen.result, chosen.unsupported);
 }
 

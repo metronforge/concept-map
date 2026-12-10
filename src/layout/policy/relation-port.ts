@@ -8,7 +8,7 @@ export interface PreferredHint {
   readonly path: string;
   readonly kind: StatedHint["kind"];
   readonly mandatory: Model;
-  readonly predicate?: Model;
+  readonly predicate?: Model | Scope;
 }
 
 export interface Feasible<T extends object> {
@@ -24,7 +24,12 @@ export type Feasibility<T extends object> =
     };
 
 export interface Ports<T extends object> {
-  readonly feasible: (scope: Scope, budget: Budget) => Feasibility<T>;
+  readonly discard?: (candidate: T) => void;
+  readonly feasible: (
+    scope: Scope,
+    budget: Budget,
+    paths: readonly string[],
+  ) => Feasibility<T>;
   readonly route: (
     candidate: Feasible<T>,
     budget: Budget,

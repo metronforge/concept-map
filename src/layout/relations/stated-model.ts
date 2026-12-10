@@ -15,7 +15,8 @@ const floorGrid = (value: number) => units(ticksDown(value));
 function addAuthored(parts: Parts, o: ModelOptions): void {
   for (const row of o.authored) {
     if (row.origin.axis !== o.axis) continue;
-    if (!o.engine && row.origin.strength !== "required") continue;
+    if (!o.engine && !o.authoredSelection && row.origin.strength !== "required")
+      continue;
     if (row.kind === "difference") add(parts, row.relation, row.origin);
     else {
       parts.rows.push(row.row);

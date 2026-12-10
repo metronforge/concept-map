@@ -65,8 +65,10 @@ function authoredRows(
   return accepted.flatMap((hint) => statedRows(hint, sizes, gapOf));
 }
 
-const conclusive = ({ status }: StatedOutcome) =>
-  status === "placed" || status === "contradiction";
+const conclusive = (outcome: StatedOutcome) =>
+  outcome.status === "placed" ||
+  outcome.status === "contradiction" ||
+  (outcome.status === "branch" && outcome.selectionExcluded === true);
 
 /** A source point can put unequal boxes in an incompatible edge order.
  * Try both axis orders so either axis can defer separation to the other. */

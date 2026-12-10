@@ -6,7 +6,7 @@ import {
   requireAllowance,
   scratch,
 } from "../math/revision-meter.js";
-import { createScope, type Scope } from "../math/scope.js";
+import { createScope, requireScope, type Scope } from "../math/scope.js";
 
 function appendAtoms(
   formula: Formula,
@@ -26,22 +26,37 @@ function appendAtoms(
   return true;
 }
 
+function preferenceFormula(current: Scope, predicate: Model | Scope) {
+  if ("selection" in predicate) {
+    const scope = requireScope(predicate);
+    return scope.model === current.model &&
+      scope.domain === current.domain &&
+      scope.branch.kind === "true"
+      ? scope.selection
+      : undefined;
+  }
+  const model = requireModel(predicate);
+  return model.space === current.model.space &&
+    model.measurement === current.model.measurement &&
+    model.ledger.groups.length === 1
+    ? model.ledger.groups[0]!.formula
+    : undefined;
+}
+
 /** Build a selection-only conjunction from immutable compiled occurrences.
  * Return the new scope's leases so a dropped trial can discard its storage. */
 export function appendPreference(
   current: Scope,
-  group: Model,
+  group: Model | Scope,
   budget: Budget,
   leases: StorageLease[],
 ): Scope | undefined {
-  requireModel(group);
-  if (
-    group.space !== current.model.space ||
-    group.measurement !== current.model.measurement ||
-    group.ledger.groups.length !== 1
-  )
-    return undefined;
-  requireAllowance(budget.checkDimension(group.space.coordinates.length));
+  if (current.branch.kind !== "true") return undefined;
+  const formula = preferenceFormula(current, group);
+  if (!formula) return undefined;
+  requireAllowance(
+    budget.checkDimension(current.model.space.coordinates.length),
+  );
   const meter = scratch(budget, leases);
   meter(4, 1);
   const occurrences: Pick<Occurrence, "id" | "row" | "origin">[] = [];
@@ -55,7 +70,7 @@ export function appendPreference(
     children.push({ kind: "atom", occurrence: id });
   };
   if (!appendAtoms(current.selection, append)) return undefined;
-  if (!appendAtoms(group.ledger.groups[0]!.formula, append)) return undefined;
+  if (!appendAtoms(formula, append)) return undefined;
   return createScope(current.model, current.domain, undefined, {
     occurrences,
     formula: { kind: "and", children },

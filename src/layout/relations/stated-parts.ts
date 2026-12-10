@@ -14,6 +14,7 @@ export interface ModelOptions {
   deferred: ReadonlySet<string>;
   /** False drops every engine-derived row. */
   engine: boolean;
+  authoredSelection?: true;
   /** Released nodes held at their engine coordinate plus these ticks. */
   offsets?: ReadonlyMap<string, number>;
 }

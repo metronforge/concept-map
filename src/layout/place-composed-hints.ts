@@ -78,7 +78,25 @@ async function finishPlacement(
   if (admitted) return { ...outcome, result: admitted };
   if (!refinement && !exact && authority?.reuse(outcome.result)) return outcome;
   const { placeRelations } = await import("./place-relations.js");
-  return placeRelations(map, problem, outcome, measurer, refinement, authority);
+  const preferences =
+    authority &&
+    problem.constraints.some(
+      (c) =>
+        c.origin === "stated" &&
+        c.strength === "preferred" &&
+        (c.kind === "sameRank" || isStatedRelation(c)),
+    )
+      ? (await import("./stated-preferences.js")).selectMeasuredPreferences
+      : undefined;
+  return placeRelations(
+    map,
+    problem,
+    outcome,
+    measurer,
+    refinement,
+    authority,
+    preferences,
+  );
 }
 
 /** Comparison happens under the original stage proposal. The exact path

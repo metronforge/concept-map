@@ -3,12 +3,11 @@ import { stoppedEdit } from "../math/revision-meter.js";
 import type { createRevisionSlot } from "../math/revision-trial.js";
 import { requireScope, type Scope } from "../math/scope.js";
 import type { StatedHint } from "../types.js";
-import { checkRoute } from "./preference-route.js";
+import { candidateFor, checkRoute, checkpoint } from "./preference-route.js";
 import { appendPreference } from "./preference-scope.js";
 import type {
   Decision,
   Feasible,
-  Feasibility,
   Ports,
   PreferredHint,
   Result,
@@ -36,21 +35,12 @@ function release(leases: readonly StorageLease[]): void {
   for (const lease of leases) lease.release();
 }
 
-function candidateFor<T extends object>(
-  ports: Ports<T>,
-  scope: Scope,
-  budget: Budget,
-): Feasibility<T> {
-  const result = Object.freeze({ ...ports.feasible(scope, budget) });
-  if (result.scope !== scope) return { kind: "unresolved", scope };
-  return result;
-}
-
 function tryHint<T extends object>(
   hint: PreferredHint,
   trial: Trial,
   ports: Ports<T>,
   budget: Budget,
+  paths: readonly string[],
 ): Prefix<T> | Decision | Stop {
   const attempt = budget.charge({ work: 1 });
   if (attempt.kind !== "allowed") return attempt;
@@ -69,8 +59,8 @@ function tryHint<T extends object>(
     if (!scope) return { kind: "unsupported", path: hint.path };
     const staged = trial.selectScope(scope);
     if (staged.kind !== "allowed") return staged;
-    const result = candidateFor(ports, scope, budget);
-    const status = budget.checkpoint();
+    const result = candidateFor(ports, scope, budget, paths);
+    const status = checkpoint(ports, budget, result);
     if (status.kind !== "allowed") return status;
     if (result.kind === "feasible") {
       kept = true;
@@ -113,6 +103,7 @@ function chooseRoute<T extends object>(
       };
     prefixes.pop();
     trial.rollback();
+    ports.discard?.(active.candidate.candidate);
     release(active.leases);
     decisions.push({
       kind: "dropped",
@@ -131,12 +122,15 @@ function prefer<T extends object>(
   decisions: Decision[],
 ): Result<T> {
   const base = candidateFor(ports, trial.current(), budget);
-  const after = budget.checkpoint();
+  const after = checkpoint(ports, budget, base);
   if (after.kind !== "allowed") return { ...after, decisions };
   if (base.kind !== "feasible")
     return { kind: "mandatory", result: base, decisions };
   for (const hint of preferences) {
-    const result = tryHint(hint, trial, ports, budget);
+    const result = tryHint(hint, trial, ports, budget, [
+      ...prefixes.map(({ path }) => path),
+      hint.path,
+    ]);
     if ("candidate" in result) {
       prefixes.push(result);
     } else if ("path" in result) {
@@ -182,6 +176,9 @@ export function selectRelationPreferences<T extends object>(
     };
   } finally {
     trial?.discard();
-    for (const prefix of prefixes) release(prefix.leases);
+    for (const prefix of prefixes) {
+      ports.discard?.(prefix.candidate.candidate);
+      release(prefix.leases);
+    }
   }
 }

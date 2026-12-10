@@ -20,40 +20,58 @@ export function checkedCandidate(
   scope: Scope,
   boxes: Readonly<Record<string, Readonly<LayoutBox>>>,
   path: string | undefined,
+  lifted?: Receipt,
 ) {
   const slots = 5 * Object.keys(boxes).length + 2;
-  const work = authority.budget.charge({ work: slots });
-  if (work.kind !== "allowed") return;
-  const storage = authority.budget.allocate(slots);
-  if (storage.kind !== "allowed") return;
-  let receipt: Receipt | undefined;
+  let receipt: Receipt | undefined = lifted;
+  let storage:
+    ReturnType<StatedSourceAuthority["budget"]["allocate"]> | undefined;
+  let completed = false;
   try {
-    const owned: LayoutResult["nodes"] = Object.fromEntries(
-      Object.entries(boxes).map(([id, box]) => {
-        const copy = [...box] as LayoutBox;
-        Object.freeze(copy);
-        return [id, copy];
-      }),
-    );
-    Object.freeze(owned);
-    receipt = authority.membership(scope, owned);
+    if (authority.budget.charge({ work: slots }).kind !== "allowed") return;
+    storage = authority.budget.allocate(slots);
+    if (storage.kind !== "allowed") return;
+    const owned = freezeBoxes(boxes);
+    receipt ??= authority.membership(scope, owned);
     if (!receipt) return;
     const claim = receipt;
+    const lease = storage.value;
+    completed = true;
     return Object.freeze({
       boxes: owned,
       receipt: claim,
       path,
       release() {
         claim.release();
-        storage.value.release();
+        lease.release();
       },
     });
   } finally {
-    if (!receipt) storage.value.release();
+    if (!completed) {
+      receipt?.release();
+      if (storage?.kind === "allowed") storage.value.release();
+    }
   }
 }
 
-function sameBoxes(a: LayoutResult["nodes"], b: LayoutResult["nodes"]) {
+function freezeBoxes(
+  boxes: Readonly<Record<string, Readonly<LayoutBox>>>,
+): LayoutResult["nodes"] {
+  return Object.freeze(
+    Object.fromEntries(
+      Object.entries(boxes).map(([id, box]) => {
+        const copy = [...box] as LayoutBox;
+        Object.freeze(copy);
+        return [id, copy];
+      }),
+    ),
+  );
+}
+
+export function sameBoxes(
+  a: Readonly<Record<string, Readonly<LayoutBox>>>,
+  b: Readonly<Record<string, Readonly<LayoutBox>>>,
+) {
   const entries = Object.entries(a);
   return (
     entries.length === Object.keys(b).length &&

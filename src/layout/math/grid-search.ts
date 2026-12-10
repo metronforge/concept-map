@@ -64,6 +64,35 @@ type GridSearch =
   | NonNullable<ReturnType<typeof replayStop>>
   | { readonly kind: "stale" | "search-miss" | "excluded-layer" };
 
+function checkLift(
+  scope: Scope,
+  layer: Extract<GridLayer, { kind: "lattice" }>,
+  parameters: unknown,
+  budget: Budget,
+  closed: () => boolean,
+  evidenceBudget = budget,
+): Verdict | { readonly kind: "closed" } {
+  if (closed()) return { kind: "closed" };
+  const scratch = gridStorage(
+    budget,
+    1n + BigInt(layer.point.length + layer.basis.length),
+  );
+  try {
+    const point = lift(layer, parameters, budget);
+    if (closed()) return { kind: "closed" };
+    const result = verify(
+      expectProof(scope, "nonempty"),
+      { scope, rule: "membership", point },
+      evidenceBudget,
+    );
+    if (!closed()) return result;
+    if (result.kind === "checked") result.claim.release();
+    return { kind: "closed" };
+  } finally {
+    scratch.release();
+  }
+}
+
 function search(
   scope: Scope,
   layer: Extract<GridLayer, { kind: "lattice" }>,
@@ -73,32 +102,71 @@ function search(
 ): GridSearch {
   const candidates = array(choices);
   const length = arrayLength(candidates);
-  const expected = expectProof(scope, "nonempty");
   for (let i = 0; i < length; i++) {
     if (closed()) return { kind: "closed" };
     admit(() => budget.charge({ branchVisits: 1, work: 1 }));
-    const scratch = gridStorage(
+    const result = checkLift(
+      scope,
+      layer,
+      field(candidates, i),
       budget,
-      1n + BigInt(layer.point.length + layer.basis.length),
+      closed,
     );
-    try {
-      const point = lift(layer, field(candidates, i), budget);
-      if (closed()) return { kind: "closed" };
-      const result = verify(
-        expected,
-        { scope, rule: "membership", point },
-        budget,
-      );
-      if (closed()) {
-        if (result.kind === "checked") result.claim.release();
-        return { kind: "closed" };
-      }
-      if (result.kind !== "rejected") return result;
-    } finally {
-      scratch.release();
-    }
+    if (result.kind !== "rejected") return result;
   }
   return { kind: closed() ? "closed" : "search-miss" };
+}
+
+type Admission<T> = (
+  layer: Extract<GridLayer, { kind: "lattice" }>,
+  closed: () => boolean,
+) => T;
+
+function withApplicableLayer<
+  T extends GridSearch | { readonly kind: "rejected" },
+>(
+  view: GridView,
+  target: Scope,
+  budget: Budget,
+  run: Admission<T>,
+): T | Exclude<GridSearch, Verdict> {
+  requireScope(target);
+  requireBudget(budget);
+  try {
+    return (
+      borrowGrid<T | Exclude<GridSearch, Verdict>>(
+        view,
+        budget,
+        ({ premises, layer }, closed) => {
+          if (!matches(view.scope, target, budget, premises))
+            return { kind: "stale" };
+          if (closed()) return { kind: "closed" };
+          if (layer.kind === "excluded") return { kind: "excluded-layer" };
+          return run(layer, closed);
+        },
+      ) ?? { kind: "stale" }
+    );
+  } catch (error) {
+    const stop = replayStop(error);
+    if (stop) return stop;
+    throw error;
+  }
+}
+
+/** Check the lift of one already determined parameter vector. This performs
+ * no candidate enumeration or parameter search and authorizes no exclusion. */
+export function checkGridPoint(
+  view: GridView,
+  target: Scope,
+  parameters: unknown,
+  budget: Budget,
+  evidenceBudget = budget,
+): GridSearch | { readonly kind: "rejected" } {
+  requireBudget(evidenceBudget);
+  if (evidenceBudget.invocation !== budget.invocation) return { kind: "stale" };
+  return withApplicableLayer(view, target, budget, (layer, closed) =>
+    checkLift(target, layer, parameters, budget, closed, evidenceBudget),
+  );
 }
 
 /** Explicit reuse in one invocation. Lift declared finite integer parameters
@@ -109,21 +177,7 @@ export function searchGridView(
   choices: unknown,
   budget: Budget,
 ): GridSearch {
-  requireScope(target);
-  requireBudget(budget);
-  try {
-    return (
-      borrowGrid<GridSearch>(view, budget, ({ premises, layer }, closed) => {
-        if (!matches(view.scope, target, budget, premises))
-          return { kind: "stale" };
-        if (closed()) return { kind: "closed" };
-        if (layer.kind === "excluded") return { kind: "excluded-layer" }; // Only view.scope has checked exclusion.
-        return search(target, layer, choices, budget, closed);
-      }) ?? { kind: "stale" }
-    );
-  } catch (error) {
-    const stop = replayStop(error);
-    if (stop) return stop;
-    throw error;
-  }
+  return withApplicableLayer(view, target, budget, (layer, closed) =>
+    search(target, layer, choices, budget, closed),
+  );
 }

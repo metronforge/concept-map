@@ -29,6 +29,9 @@ const sameRankRequest = "src/layout/rank-request.ts";
 const freeRankAuthority = "src/layout/free-rank-authority.ts";
 const rankSourceProof = "src/layout/rank-source-proof.ts";
 
+const statedGrid = "src/layout/stated-grid.ts";
+const gridOwner = "src/layout/stated-grid-owner.ts";
+const selectedProposal = "src/layout/stated-selection-proposal.ts";
 const statedPreferences = "src/layout/stated-preferences.ts";
 const statedCandidate = "src/layout/stated-preference-candidate.ts";
 
@@ -104,6 +107,19 @@ const internalAdapters = new Map([
   [projectionItem, ["formula"]],
   [statedTypes, ["formula"]],
   [statedPreferences, ["revision-trial", "scope"]],
+  [selectedProposal, ["scope"]],
+  [
+    statedGrid,
+    [
+      "budget",
+      "grid-arithmetic",
+      "grid-lattice",
+      "grid-search",
+      "proof",
+      "scope",
+    ],
+  ],
+  [gridOwner, ["budget", "grid-lattice", "scope"]],
   [statedCandidate, ["proof", "scope"]],
   [
     conditional,
@@ -132,6 +148,8 @@ const exact = "src/layout/exact/";
 const composed = "src/layout/place-composed-hints.ts";
 const shadow = "src/layout/shadow/";
 const shadowImports = new Map([
+  [statedGrid, ["work.ts"]],
+  [gridOwner, ["work.ts"]],
   [`${difference}admission.ts`, ["snapshot.ts", "work.ts"]],
   [`${exact}singleton.ts`, ["work.ts"]],
   [`${exact}placement.ts`, ["request.ts"]],
@@ -188,7 +206,10 @@ function privatePath(
       `${source} imports the free-stage rank authority adapter`,
     ).toBe(true);
   if (resolved === statedAuthorityTypes)
-    expect(source === statedAuthority && typeOnly, source).toBe(true);
+    expect(
+      (source === statedAuthority || source === statedGrid) && typeOnly,
+      source,
+    ).toBe(true);
   if (resolved === statedAuthority)
     expect(
       ((source === composed ||
@@ -199,6 +220,7 @@ function privatePath(
         ((source === "src/layout/place-relations.ts" ||
           source === freeRankAuthority ||
           source === statedPreferences ||
+          source === selectedProposal ||
           source === statedCandidate ||
           source === sameRankRequest ||
           source === rankPreferenceRequest ||
@@ -213,10 +235,18 @@ function privatePath(
         (source === "src/layout/place-relations.ts" && typeOnly),
       `${source} imports scoped preference selection`,
     ).toBe(true);
-  if (resolved === statedCandidate)
+  if (resolved === statedGrid || resolved === selectedProposal)
     expect(source === statedPreferences && !dynamic && !typeOnly, source).toBe(
       true,
     );
+  if (resolved === gridOwner)
+    expect(source === statedGrid && !dynamic && !typeOnly, source).toBe(true);
+  if (resolved === statedCandidate)
+    expect(
+      (source === statedPreferences && !dynamic && !typeOnly) ||
+        (source === selectedProposal && typeOnly),
+      source,
+    ).toBe(true);
   if (resolved === rankPreferenceRequest)
     expect(
       (source === sameRankRequest || source === freeRankAuthority) &&
@@ -250,14 +280,14 @@ function privatePath(
     ).toBe(true);
   if (resolved === conditional || resolved === winningAxes)
     expect(
-      (source === statedAuthority || source === statedPreferences) &&
+      (source === statedAuthority || source === selectedProposal) &&
         !dynamic &&
         !typeOnly,
       `${source} imports scoped stated checks`,
     ).toBe(true);
   if (resolved === statedExclusion)
     expect(
-      (source === statedAuthority || source === statedPreferences) &&
+      (source === statedAuthority || source === selectedProposal) &&
         !dynamic &&
         !typeOnly,
       `${source} imports stated source exclusion replay`,
@@ -299,7 +329,7 @@ function privatePath(
             resolved === `${difference}lane-compatibility.ts`)) ||
         ((source === `${shadow}selection.ts` ||
           source === statedExclusion ||
-          source === statedPreferences) &&
+          source === selectedProposal) &&
           resolved === `${difference}correspondence-selection.ts`) ||
         (source === `${shadow}request.ts` &&
           (resolved === `${difference}correspondence.ts` ||
@@ -390,7 +420,9 @@ test("foundation stays neutral; preference and shadow adapters stay isolated", (
             resolved === "src/layout/policy/preference-scope.ts" &&
             !dynamic &&
             !typeOnly) ||
-            ((source === statedPreferences || source === statedCandidate) &&
+            ((source === statedPreferences ||
+              source === statedCandidate ||
+              source === selectedProposal) &&
               resolved === "src/layout/policy/relation-port.ts" &&
               typeOnly) ||
             (source === statedPreferences &&

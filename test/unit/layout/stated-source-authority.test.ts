@@ -69,22 +69,25 @@ test("verified full-source membership actually reuses the existing non-singleton
   expect(checked).toEqual(baseline);
 });
 
-test("verification rejection leaves the established reply for unchanged dimensions", async () => {
+test("verification rejection blocks an unchanged proposal only when source authority was issued", async () => {
   const { layout, measureLabel } = await import("../../../src/layout/index.js");
   const attempts = seen.scope.length;
   const start = seen.legacy;
   seen.reject = true;
   try {
-    expect(await layout(source(), proposal())).toEqual(
-      await layout(source(), proposal(), {
-        measureLabel: { name: "font-table", measure: measureLabel },
-      }),
-    );
+    await expect(layout(source(), proposal())).rejects.toMatchObject({
+      kind: "stated-relations",
+      data: { status: "undecided", paths: ["layout.hints[2]"] },
+    });
+    const legacy = await layout(source(), proposal(), {
+      measureLabel: { name: "font-table", measure: measureLabel },
+    });
+    expect(legacy.nodes.a.box[2]).toBe(60);
   } finally {
     seen.reject = false;
   }
   expect(seen.legacy - start).toBe(2);
-  expect(seen.scope.length - attempts).toBe(1);
+  expect(seen.scope.length - attempts).toBe(2);
   const before = seen.scope.length;
   const rerun = seen.legacy;
   const repaired = await layout(source(), proposal(true));

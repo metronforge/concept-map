@@ -32,6 +32,20 @@ function originOf(
   strength: RowOrigin["strength"],
 ): RowOrigin {
   const [path, axis, role] = occurrence.origin.split(":");
+  if (
+    path === laneGroupId &&
+    (axis === "x" || axis === "y") &&
+    role === "lane-separation" &&
+    strength === "required"
+  )
+    return {
+      path,
+      axis,
+      role: "separation",
+      strength,
+      origin: "structural",
+      tier: "contractual",
+    };
   if (!path || (axis !== "x" && axis !== "y") || !role || !roles.has(role))
     throw new TypeError("Unsupported axis row provenance");
   return {
@@ -91,7 +105,6 @@ export function projectStatedSource(
   const { groups } = model.ledger;
   const width = model.space.coordinates.length;
   admit(() => budget.charge({ work: groups.length + width }));
-  if (groups.some(({ id }) => id === laneGroupId)) return;
   const count = groups.reduce(
     (total, { formula }) => total + arity(formula),
     arity(selection),

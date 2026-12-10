@@ -1,3 +1,4 @@
+import { EMPTY_LANE_EXTENT } from "./lane-policy.js";
 import { fitEmptyLanes } from "./empty-lane-boundaries.js";
 import type { LayoutProblem } from "./problem.js";
 import type { LayoutResult } from "./types.js";
@@ -109,4 +110,49 @@ export function grownLanes(
   trimPadding(next, lanes, boxes, along);
   fitEmptyLanes(next, lanes, boxes, along);
   return next;
+}
+
+/** The solver may try a proposal's order. Published lane geometry uses the
+ * declaration, retaining only the proposal's local padding information. */
+export function declaredDrawingOrder(
+  problem: LayoutProblem,
+  input: StatedInput,
+): StatedInput["lanes"] {
+  if (!input.proposalReorderedLanes) return input.lanes;
+  const from = new Map(input.lanes.map((lane) => [lane.id, lane]));
+  return problem.groups.map(({ id }) => from.get(id)!);
+}
+
+/** When a compact proposal already contains the moved members, its empty
+ * bands need no geometry reconstruction or assumed minimum extent. */
+export function retainedCompactLanes(
+  result: LayoutResult,
+  order: StatedInput["lanes"],
+  boxes: LayoutResult["nodes"],
+  axis: 0 | 1,
+): LayoutResult["lanes"] | undefined {
+  if (
+    !order.some(
+      ({ id, nodes }) =>
+        !nodes.length && result.lanes[id][axis + 2] < EMPTY_LANE_EXTENT,
+    )
+  )
+    return;
+  let end = -Infinity;
+  for (const { id, nodes } of order) {
+    const lane = result.lanes[id];
+    if (!(lane[2] > 0 && lane[3] > 0 && lane[axis] >= end)) return;
+    end = lane[axis] + lane[axis + 2];
+    if (!nodes.every((node) => contained(boxes[node], lane))) return;
+  }
+  return result.lanes;
+}
+
+function contained(box: Box, lane: Box): boolean {
+  return (
+    box[0] >= lane[0] &&
+    box[1] >= lane[1] &&
+    box[0] + box[2] <= lane[0] + lane[2] &&
+    box[1] + box[3] <= lane[1] + lane[3]
+  );
 }

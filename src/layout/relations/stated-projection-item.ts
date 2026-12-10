@@ -31,7 +31,8 @@ export function projectedItem(
     origin.strength === "required"
       ? occurrence.id
       : `selection:${occurrence.id}`;
-  if (role === "pin") return anchor(origin, row.relation, terms, constant);
+  if (role === "pin" && constant % 2 === 0)
+    return anchor(origin, row.relation, terms, constant);
   if (row.relation === "le" || role === "relation" || role === "same-rank")
     return difference(origin, row.relation, id, terms, constant);
   return {
@@ -50,12 +51,7 @@ function anchor(
 ): Item {
   const { path, axis } = origin;
   const term = terms[0];
-  if (
-    relation !== "eq" ||
-    terms.length !== 1 ||
-    term?.coefficient !== 2 ||
-    constant % 2
-  )
+  if (relation !== "eq" || terms.length !== 1 || term?.coefficient !== 2)
     throw new RangeError("Unsupported axis pin");
   return {
     kind: "anchor",

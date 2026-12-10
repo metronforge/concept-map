@@ -178,7 +178,7 @@ test("a required centre pin is preserved after size normalization", () => {
   expect([x + w / 2, y + h / 2]).toEqual([100 + 1 / 128, 100 + 1 / 128]);
 });
 
-test("an off-grid required pin remains an undecided refusal", async () => {
+test("an odd half-tick required pin proves a grid-only exclusion", async () => {
   const map = source([
     { kind: "pin", node: "a", at: [100 + 1 / 128, 100], strength: "required" },
     {
@@ -194,8 +194,11 @@ test("an off-grid required pin remains an undecided refusal", async () => {
     engine({ a: [0, 0, 60, 36], b: [0, 200, 60, 36] }),
   ).catch((e: unknown) => e);
   expect(isStatedRelationsError(error)).toBe(true);
-  if (isStatedRelationsError(error))
-    expect(error.data.status).toBe("undecided");
+  if (isStatedRelationsError(error)) {
+    expect(error.data.status).toBe("grid");
+    expect(error.data.paths).toContain("layout.hints[0]");
+    expect(error.data.certificate).toBeUndefined();
+  }
 });
 
 for (const [name, base] of [

@@ -1,3 +1,4 @@
+import * as axisModel from "../../../src/layout/relations/stated-model.js";
 import { expect, test, vi } from "vitest";
 import type { ResolvedMap, SourceMap } from "../../../src/schema.js";
 import { dagreEngine } from "../../../src/layout/dagre.js";
@@ -230,12 +231,40 @@ test("reversed engine order cannot establish source infeasibility", async () => 
   const source = relationSource("down");
   const before = { ...seen };
   const engine = laneEngine(true);
+  const models = vi.spyOn(axisModel, "axisModel");
   try {
     const drawing = await layout(source, engine, { intent: false });
     expectOrdered(source, drawing);
   } catch (error) {
     if (!isStatedRelationsError(error)) throw error;
     expect(error.data.status).toBe("undecided");
+  } finally {
+    const views = models.mock.results.flatMap(({ value }, i) => {
+      const options = models.mock.calls[i]![0];
+      return options.axis === "y" && value?.sourceOccurrences
+        ? [{ model: value, engine: options.engine }]
+        : [];
+    });
+    models.mockRestore();
+    expect(views.length).toBeGreaterThan(0);
+    for (const { model: view, engine } of views) {
+      expect(view.system.relations).toEqual(
+        expect.arrayContaining([
+          {
+            id: "declared-lane-order#0",
+            from: "a",
+            to: "b",
+            kind: "minimum",
+            gap: 36,
+          },
+        ]),
+      );
+      for (const { id } of view.system.relations) {
+        if (!id.startsWith("lane:")) continue;
+        expect(engine).toBe(true);
+        expect(view.relationOrigins.get(id)?.origin).toBe("engine");
+      }
+    }
   }
   expect(engine.layout).toHaveBeenCalledTimes(1);
   expect(seen.accepted - before.accepted).toBe(0);

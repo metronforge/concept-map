@@ -9,7 +9,12 @@ import type { RouteRefinement } from "./inspect-routes.js";
 import { createRouteInspector } from "./inspect-routes.js";
 import { problemGraph } from "./build-problem.js";
 import { routeAligned } from "./same-rank.js";
-import { lanesOf, grownLanes } from "./relation-lanes.js";
+import {
+  lanesOf,
+  grownLanes,
+  declaredDrawingOrder,
+  retainedCompactLanes,
+} from "./relation-lanes.js";
 import type { RelationHint, Route } from "./relation-selection.js";
 import type { selectMeasuredPreferences } from "./stated-preferences.js";
 import { selectRelations } from "./relation-selection.js";
@@ -47,7 +52,6 @@ function statedInput(
   };
 }
 
-/** Reroute the arrows of moved boxes from the drawing before this stage. */
 function router(
   source: SourceMap,
   problem: LayoutProblem,
@@ -58,6 +62,7 @@ function router(
 ): Route {
   const graph = problemGraph(problem);
   const along = input.direction === "right" ? 0 : 1;
+  const order = declaredDrawingOrder(problem, input);
   const inspect = createRouteInspector(
     source,
     graph,
@@ -69,12 +74,18 @@ function router(
     const moved = Object.keys(boxes).some((id) =>
       boxes[id].some((v, i) => v !== result.nodes[id][i]),
     );
-    if (!moved) return { result, conflicts: [] };
+    if (!moved && !input.proposalReorderedLanes)
+      return { result, conflicts: [] };
+    const lanes =
+      retainedCompactLanes(result, order, boxes, along) ??
+      grownLanes(result, order, boxes, along);
+    if (Object.values(lanes).some(([, , w, h]) => !(w > 0 && h > 0)))
+      return unresolvedGeometry([]);
     return routeAligned(
       graph,
       result,
       boxes,
-      grownLanes(result, input.lanes, boxes, along),
+      lanes,
       [...problem.constraints],
       inspect,
     );

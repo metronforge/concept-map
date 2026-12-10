@@ -1,7 +1,10 @@
 import type { RelationSystem } from "./types.js";
 import type { AxisModel, ModelOptions, Parts } from "./stated-parts.js";
 import { add } from "./stated-parts.js";
-import { addStructure } from "./stated-structure.js";
+import {
+  addStructure,
+  addProjectedLaneConditions,
+} from "./stated-structure.js";
 import { axisIndex, rankAxisOf } from "./stated-types.js";
 import { exactTicks, gridNearest, ticksDown, units } from "./space.js";
 
@@ -166,6 +169,7 @@ export function axisModel(o: ModelOptions): AxisModel | string {
   };
   if (o.input.projected) {
     if (!addProjection(parts, o)) return "the source projection closed";
+    addProjectedLaneConditions(parts, o);
   } else {
     addAuthored(parts, o);
     const pinError = addPins(parts, o);

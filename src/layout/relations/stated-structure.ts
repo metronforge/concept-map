@@ -61,7 +61,9 @@ function addLanePair(
   for (const u of lane.nodes)
     for (const v of next.nodes) {
       const id = `lane:${lane.id}:${u}:${next.id}:${v}`;
-      const conditional = padded && !o.deferred.has(id);
+      const insertion = laneBoundMode(o, id, padded);
+      if (insertion === undefined) continue;
+      const gap = insertion === "padded" ? margin : minimum;
       add(
         parts,
         {
@@ -69,10 +71,10 @@ function addLanePair(
           from: u,
           to: v,
           kind: "minimum",
-          gap: conditional ? margin : minimum,
+          gap,
           size: u,
         },
-        conditional
+        insertion !== "legacy"
           ? {
               ...structural(o, path, "separation"),
               origin: "engine",
@@ -82,6 +84,20 @@ function addLanePair(
           : structural(o, path, "separation"),
       );
     }
+}
+
+/** A legacy lane proposal is candidate-local once its true source rows
+ * are already supplied by the original ledger. */
+function laneBoundMode(o: ModelOptions, id: string, padded: boolean) {
+  if (o.deferred.has(id)) return o.input.projected ? undefined : "legacy";
+  return padded ? "padded" : o.input.projected ? "proposal" : "legacy";
+}
+
+export function addProjectedLaneConditions(
+  parts: Parts,
+  o: ModelOptions,
+): void {
+  if (o.engine && o.axis === rankAxisOf(o.input)) addLanes(parts, o);
 }
 
 function addLanes(parts: Parts, o: ModelOptions): void {

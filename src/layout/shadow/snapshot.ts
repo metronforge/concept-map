@@ -127,11 +127,13 @@ function checkSize(value: number) {
 }
 
 function sourceSlots(source: SourceMap): number {
+  const lanes = Object.keys(source.lanes).length;
+  const membership = Object.keys(source.nodes).length;
   return (
     (source.layout?.hints.length ?? 0) +
-    Object.keys(source.nodes).length +
+    membership * (lanes ? 2 : 1) +
     Object.keys(source.edges).length +
-    Object.keys(source.lanes).length
+    lanes
   );
 }
 

@@ -1,6 +1,16 @@
 import type { SourceMap } from "../../schema.js";
 import { hintPaths } from "../hints.js";
 
+function snapshotNodes(source: SourceMap) {
+  if (!Object.keys(source.lanes).length) return { ...source.nodes };
+  return Object.fromEntries(
+    Object.entries(source.nodes).map(([id, node]) => [
+      id,
+      Object.freeze({ ...node }),
+    ]),
+  );
+}
+
 /** The observer receives an already parsed map. Copy the owned hint arrays
  * without running the source validator again inside the lazy exact path. */
 export function snapshotSource(source: SourceMap): SourceMap {
@@ -22,7 +32,7 @@ export function snapshotSource(source: SourceMap): SourceMap {
   const copy = {
     ...source,
     layout,
-    nodes: Object.freeze({ ...source.nodes }),
+    nodes: Object.freeze(snapshotNodes(source)),
     edges: Object.freeze({ ...source.edges }),
     lanes: Object.freeze({ ...source.lanes }),
   };

@@ -1,5 +1,5 @@
 import type { SourceMap } from "../schema.js";
-import { compatibleProposal } from "./difference/compatibility.js";
+import { compatibleDeclaredLanes } from "./difference/lane-compatibility.js";
 import type { Budget } from "./math/budget.js";
 import { createInvocation } from "./math/invocation.js";
 import { expectProof } from "./math/proof-context.js";
@@ -20,6 +20,8 @@ import {
   prepareSelectionPredicates,
   type PreparedSelection,
 } from "./shadow/selection.js";
+import { compatibleProposal } from "./difference/compatibility.js";
+import { sourceOfMeasurement } from "./shadow/snapshot.js";
 import { admit } from "./shadow/work.js";
 import type { LayoutResult } from "./types.js";
 
@@ -52,6 +54,25 @@ function sourceDimensionsMatch(
   );
 }
 
+function compatibleLanes(
+  compiled: CompiledSource,
+  budget: Budget,
+  proposal: LayoutResult,
+  rank: 0 | 1,
+) {
+  const source = sourceOfMeasurement(compiled.measurement);
+  admit(() =>
+    budget.charge({
+      work:
+        Object.keys(source.lanes).length + compiled.measurement.nodes.length,
+    }),
+  );
+  return (
+    compatibleDeclaredLanes(source, proposal, rank) &&
+    compatibleProposal(proposal.nodes, proposal, rank)
+  );
+}
+
 function admitUnchanged(
   compiled: CompiledSource,
   budget: Budget,
@@ -67,7 +88,7 @@ function admitUnchanged(
   admit(() =>
     budget.charge({ work: 2 * nodes.length ** 2 + 3 * nodes.length }),
   );
-  if (!compatibleProposal(proposal.nodes, proposal, rank)) return false;
+  if (!compatibleLanes(compiled, budget, proposal, rank)) return false;
   const lease = admit(() => budget.allocate(5 * nodes.length + 1));
   try {
     const point = [];
@@ -137,7 +158,11 @@ function authority(
       }
     },
     exclusion(boxes) {
-      if (!sourceDimensionsMatch(compiled, boxes)) return undefined;
+      if (
+        Object.keys(sourceOfMeasurement(compiled.measurement).lanes).length ||
+        !sourceDimensionsMatch(compiled, boxes)
+      )
+        return undefined;
       return (axis, model, proof) =>
         verifySourceExclusion(compiled, budget, axis, model, proof);
     },

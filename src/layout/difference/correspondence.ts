@@ -6,6 +6,7 @@ import {
 } from "../shadow/compile.js";
 import { sourceOfMeasurement } from "../shadow/snapshot.js";
 import { admit } from "../shadow/work.js";
+import { correspondsLaneTail } from "./correspondence-lanes.js";
 import { correspondsFrame } from "./correspondence-frame.js";
 import {
   matchesSourceRow,
@@ -41,6 +42,18 @@ function correspondsGroup(
   );
 }
 
+function exactShape(
+  source: ReturnType<typeof sourceOfMeasurement>,
+  groups: number,
+  hints: number,
+) {
+  return (
+    !Object.keys(source.edges).length &&
+    !Object.keys(source.lanes).length &&
+    groups === hints
+  );
+}
+
 function correspondsToHints(
   compilation: CompiledSource,
   budget: Budget,
@@ -51,11 +64,8 @@ function correspondsToHints(
   const hints = source.layout?.hints ?? [];
   const ids = compilation.measurement.nodes.map(({ id }) => id);
   const { groups } = compilation.model.ledger;
-  if (
-    !correspondsFrame(compilation, source, ids) ||
-    (!requiredOnly &&
-      (Object.keys(source.edges).length || groups.length !== hints.length))
-  )
+  if (!correspondsFrame(compilation, source, ids)) return false;
+  if (!requiredOnly && !exactShape(source, groups.length, hints.length))
     return false;
   const size: Size = (id, axis) =>
     scaled(compilation.measurement.nodes[ids.indexOf(id)]!.attachment[axis]);
@@ -79,7 +89,7 @@ function correspondsToHints(
     )
       return false;
   }
-  return position === groups.length;
+  return correspondsLaneTail(source, compilation, position, budget);
 }
 
 /** Independently replay the exact envelope, including its source shape. */

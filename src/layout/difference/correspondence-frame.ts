@@ -32,7 +32,6 @@ export function correspondsFrame(
 ) {
   return (
     originalFrame(compilation, ids) &&
-    Object.keys(source.lanes).length === 0 &&
     ids.length === Object.keys(source.nodes).length &&
     ids.every((id) => Object.hasOwn(source.nodes, id))
   );

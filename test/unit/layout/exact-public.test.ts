@@ -16,8 +16,10 @@ vi.mock("../../../src/layout/exact/placement.js", async (load) => {
   const real =
     await load<typeof import("../../../src/layout/exact/placement.js")>();
   return {
-    prepareExact(...args: Parameters<typeof real.prepareExact>) {
-      const result = real.prepareExact(...args);
+    prepareMeasuredExact(
+      ...args: Parameters<typeof real.prepareMeasuredExact>
+    ) {
+      const result = real.prepareMeasuredExact(...args);
       if (result.kind === "off-grid") calls.offGrid++;
       if (result.kind !== "member") return result;
       return {

@@ -1,7 +1,6 @@
 import type { SourceMap } from "../schema.js";
 import { compatibleProposal } from "./difference/compatibility.js";
-import { correspondsRequired } from "./difference/correspondence.js";
-import { createBudget, type Budget } from "./math/budget.js";
+import type { Budget } from "./math/budget.js";
 import { createInvocation } from "./math/invocation.js";
 import { expectProof } from "./math/proof-context.js";
 import { verify } from "./math/proof.js";
@@ -11,37 +10,28 @@ import type { LayoutProblem } from "./problem.js";
 import type { StatedInput } from "./relations/stated-types.js";
 import { verifySourceExclusion } from "./relations/stated-source-exclusion.js";
 import { exactTicks } from "./relations/space.js";
+import type { CompiledSource } from "./shadow/compile.js";
 import {
-  compileMeasuredSource,
-  type CompiledSource,
-} from "./shadow/compile.js";
-import { freezeMeasurement } from "./shadow/snapshot.js";
-import { admit, storage } from "./shadow/work.js";
+  openMeasuredPlacement,
+  type MeasuredPlacement,
+  type PlacementProfile,
+} from "./shadow/request.js";
+import {
+  prepareSelectionPredicates,
+  type PreparedSelection,
+} from "./shadow/selection.js";
+import { admit } from "./shadow/work.js";
 import type { LayoutResult } from "./types.js";
 
-export interface StatedSourceAuthority {
-  readonly compiled: CompiledSource;
-  readonly budget: Budget;
+export interface StatedSourceAuthority extends MeasuredPlacement {
+  readonly request: MeasuredPlacement;
+  /** Borrow only while this measured placement request is live. */
+  readonly selections: () => readonly PreparedSelection[] | undefined;
   readonly reuse: (proposal: LayoutResult) => boolean;
   readonly exclusion: (
     boxes: LayoutResult["nodes"],
   ) => StatedInput["verifySourceExclusion"];
-  readonly release: () => void;
 }
-
-const limits = {
-  maxBits: 128,
-  maxDimension: 24,
-  storage: 12000,
-  counters: {
-    work: 45000,
-    arithmetic: 18000,
-    proofSteps: 3000,
-    booleanNodes: 3000,
-    allocatedSlots: 32000,
-    admissionSteps: 100,
-  },
-};
 
 function sourceDimensionsMatch(
   compiled: CompiledSource,
@@ -108,53 +98,37 @@ export function prepareStatedSource(
   source: SourceMap,
   problem: LayoutProblem,
   measurer: Measurer,
+  profile: PlacementProfile = "stated",
 ): StatedSourceAuthority | undefined {
   if (measurer !== fontTableMeasurer || measurer.measure !== measureLabel)
     return undefined;
-  const budget = createBudget(limits, createInvocation().invocation);
-  const owner = storage(budget);
-  const release = () => {
-    owner.release();
-    budget.finish();
-  };
+  let request: MeasuredPlacement | undefined;
   try {
-    admit(() => budget.checkDimension(2 * problem.nodes.length));
-    admit(() => budget.charge({ work: source.layout?.hints.length ?? 0 }));
-    const snapshot = freezeMeasurement(
+    request = openMeasuredPlacement(
       source,
       problem,
       measurer,
-      "stated-source",
-      undefined,
-      owner,
+      createInvocation().invocation,
+      profile,
     );
-    const compiled = compileMeasuredSource(snapshot, owner);
-    if (correspondsRequired(compiled, budget))
-      return authority(
-        compiled,
-        budget,
-        release,
-        source.direction === "right" ? 0 : 1,
-        problem.edges.length === 0,
-      );
+    return authority(request, problem.edges.length === 0);
   } catch {
     // The established stage owns public fallback and diagnostics.
   }
-  release();
+  request?.release();
   return undefined;
 }
 
 function authority(
-  compiled: CompiledSource,
-  budget: Budget,
-  release: () => void,
-  rank: 0 | 1,
+  request: MeasuredPlacement,
   routeFree: boolean,
 ): StatedSourceAuthority {
+  const { compiled, budget, rank } = request;
+  const selections = selectionOwner(request);
   return {
-    compiled,
-    budget,
-    release,
+    ...request,
+    request,
+    ...selections,
     reuse(proposal) {
       try {
         return routeFree && admitUnchanged(compiled, budget, proposal, rank);
@@ -166,6 +140,32 @@ function authority(
       if (!sourceDimensionsMatch(compiled, boxes)) return undefined;
       return (axis, model, proof) =>
         verifySourceExclusion(compiled, budget, axis, model, proof);
+    },
+  };
+}
+
+function selectionOwner(request: MeasuredPlacement) {
+  let prepared:
+    ReturnType<typeof prepareSelectionPredicates> | null | undefined;
+  return {
+    selections() {
+      if (request.budget.snapshot().closed) return undefined;
+      if (!request.compiled.preferred.length) return [];
+      if (prepared === undefined) {
+        try {
+          prepared = prepareSelectionPredicates(
+            request.compiled,
+            request.budget,
+          );
+        } catch {
+          prepared = null;
+        }
+      }
+      return prepared?.entries;
+    },
+    release() {
+      prepared?.release();
+      request.release();
     },
   };
 }

@@ -2,6 +2,7 @@ import type { SourceMap } from "../schema.js";
 import type { LayoutProblem } from "./problem.js";
 import type { Placer, Measurer } from "./ports.js";
 import type { PlacementOutcome } from "./outcomes.js";
+import type { LayoutResult } from "./types.js";
 import { place } from "./place.js";
 import { problemGraph } from "./build-problem.js";
 import { alignSameRank } from "./same-rank.js";
@@ -18,8 +19,15 @@ export async function placeSameRank(
   placer: Placer,
   measurer: Measurer,
   refinement?: RouteRefinement,
+  reuse?: (proposal: LayoutResult) => boolean,
 ): Promise<PlacementOutcome> {
-  const outcome = await place(
+  const outcome = await propose(problem, placer);
+  if (outcome.kind !== "placed" || reuse?.(outcome.result)) return outcome;
+  return align(source, problem, outcome, measurer, refinement);
+}
+
+function propose(problem: LayoutProblem, placer: Placer) {
+  return place(
     {
       ...problem,
       constraints: problem.constraints.filter(
@@ -30,7 +38,15 @@ export async function placeSameRank(
     },
     placer,
   );
-  if (outcome.kind !== "placed") return outcome;
+}
+
+function align(
+  source: SourceMap,
+  problem: LayoutProblem,
+  outcome: Extract<PlacementOutcome, { kind: "placed" }>,
+  measurer: Measurer,
+  refinement?: RouteRefinement,
+): PlacementOutcome {
   const graph = problemGraph(problem);
   const aligned = acceptSameRank(
     alignSameRank(

@@ -23,7 +23,7 @@ export interface CompiledSource {
 const q = (numerator: bigint) => ({ numerator, denominator: 1n });
 const slot = (id: string, axis: string) => JSON.stringify([id, axis]);
 
-function occurrence(
+export function sourceOccurrence(
   path: string,
   item: Row,
   i: number,
@@ -72,7 +72,7 @@ function compileGroups(
     }
     owner.reserve(rowCount(hint) * (coordinates.length * 2 + 7) + 2);
     const rows = hintRows(map, hint, sizes).map((item, i) =>
-      occurrence(hint.path, item, i, indices),
+      sourceOccurrence(hint.path, item, i, indices),
     );
     for (const row of rows) occurrences.push(row);
     groups.push({

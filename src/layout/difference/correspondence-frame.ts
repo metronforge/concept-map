@@ -1,3 +1,4 @@
+import type { SourceMap } from "../../schema.js";
 import type { CompiledSource } from "../shadow/compile.js";
 
 export function originalFrame(
@@ -21,5 +22,18 @@ export function originalFrame(
         unit === "layout-tick" &&
         id === JSON.stringify([ids[Math.floor(i / 2)], i % 2 ? "y" : "x"]),
     )
+  );
+}
+
+export function correspondsFrame(
+  compilation: CompiledSource,
+  source: SourceMap,
+  ids: readonly string[],
+) {
+  return (
+    originalFrame(compilation, ids) &&
+    Object.keys(source.lanes).length === 0 &&
+    ids.length === Object.keys(source.nodes).length &&
+    ids.every((id) => Object.hasOwn(source.nodes, id))
   );
 }

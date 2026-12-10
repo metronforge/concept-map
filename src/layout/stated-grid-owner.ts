@@ -3,7 +3,7 @@ import { deriveGrid, type GridView } from "./math/grid-lattice.js";
 import type { Scope } from "./math/scope.js";
 import { admit } from "./shadow/work.js";
 
-function optionalBudget(parent: Budget) {
+export function optionalBudget(parent: Budget) {
   const { available, storage } = parent.snapshot();
   // Leave at least two thirds of the available logical capacity for the
   // ordinary proposal and routing. Settle denied optional work immediately.

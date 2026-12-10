@@ -1,5 +1,7 @@
+import { statedAffine } from "./stated-affine.js";
 import {
   diagnostics,
+  preferenceInputs,
   proposeSelection,
   stopped,
 } from "./stated-selection-proposal.js";
@@ -8,7 +10,7 @@ import { createRevisionSlot } from "./math/revision-trial.js";
 import type { Scope } from "./math/scope.js";
 import type { Route } from "./relation-selection.js";
 import { selectRelationPreferences } from "./policy/relation-preferences.js";
-import type { Ports, PreferredHint } from "./policy/relation-port.js";
+import type { Ports } from "./policy/relation-port.js";
 import { restore, type RelationHint } from "./relation-selection.js";
 import type { StatedInput } from "./relations/stated-types.js";
 import type { StatedSourceAuthority } from "./stated-source-authority.js";
@@ -22,26 +24,6 @@ import {
   type Candidate,
 } from "./stated-preference-candidate.js";
 
-function preferenceInputs(
-  authority: StatedSourceAuthority,
-  hints: readonly RelationHint[],
-): PreferredHint[] | undefined {
-  if (!hints.length) return;
-  const entries = authority.selections() ?? [];
-  const result: PreferredHint[] = [];
-  for (const hint of hints) {
-    const entry = entries.find(({ path }) => path === hint.path);
-
-    result.push({
-      path: hint.path,
-      kind: hint.kind,
-      mandatory: authority.compiled.model,
-      predicate: entry?.kind === hint.kind ? entry.scope : undefined,
-    });
-  }
-  return result;
-}
-
 interface Attempt {
   authority: StatedSourceAuthority;
   input: StatedInput;
@@ -49,6 +31,7 @@ interface Attempt {
   preferred: readonly RelationHint[];
   base: ReturnType<typeof restore>;
   grid: ReturnType<typeof statedGrid>;
+  affine: ReturnType<typeof statedAffine>;
   conflicts: Map<string, readonly string[]>;
   owner: ReturnType<typeof candidateOwner>;
   unchanged: boolean;
@@ -66,13 +49,19 @@ function assembleProposal(
 }
 
 function tryCandidate(attempt: Attempt): Ports<Candidate>["feasible"] {
-  const { authority, base, grid, conflicts, owner, unchanged } = attempt;
+  const { authority, base, grid, affine, conflicts, owner, unchanged } =
+    attempt;
   return (scope, _budget, paths) => {
     const path = paths.at(-1);
     // The unchanged engine seed already won the mandatory solve. If it
     // survives the stronger scope, no anchor needs release or settlement.
     const lifted =
       path && unchanged ? grid.check(scope, base.boxes) : undefined;
+    const excluded = path && !lifted ? affine.exclude(scope) : undefined;
+    if (path && excluded) {
+      conflicts.set(path, excluded);
+      return { kind: "excluded", scope };
+    }
     const proposal =
       path && !lifted ? assembleProposal(attempt, scope, paths) : base;
     if (proposal.status === "branch" && proposal.selectionExcluded) {
@@ -93,6 +82,34 @@ function tryCandidate(attempt: Attempt): Ports<Candidate>["feasible"] {
   };
 }
 
+type Analysis = Pick<Attempt, "grid" | "affine">;
+
+function releaseAnalysis(analysis: Analysis) {
+  analysis.grid.release();
+  analysis.affine.release();
+}
+
+function releaseTrial(
+  owner: ReturnType<typeof candidateOwner>,
+  analysis: Analysis,
+) {
+  try {
+    owner.release();
+  } finally {
+    releaseAnalysis(analysis);
+  }
+}
+
+function routeAfterAnalysis(
+  route: Ports<Candidate>["route"],
+  analysis: Analysis,
+): Ports<Candidate>["route"] {
+  return (candidate, budget) => {
+    releaseAnalysis(analysis);
+    return route(candidate, budget);
+  };
+}
+
 function transactionPorts(
   authority: StatedSourceAuthority,
   input: StatedInput,
@@ -102,7 +119,10 @@ function transactionPorts(
 ) {
   const base = restore(input, required);
   const owner = candidateOwner();
-  const grid = statedGrid(authority);
+  const analysis = {
+    grid: statedGrid(authority),
+    affine: statedAffine(authority),
+  };
   const unchanged = sameBoxes(base.boxes, input.boxes);
   const conflicts = new Map<string, readonly string[]>();
   const routed = new Map<Candidate, LayoutResult>();
@@ -113,22 +133,19 @@ function transactionPorts(
       required,
       preferred,
       base,
-      grid,
+      ...analysis,
       conflicts,
       owner,
       unchanged,
     }),
-    route: recordRoute(route, conflicts, routed),
+    route: routeAfterAnalysis(recordRoute(route, conflicts, routed), analysis),
     discard: owner.discard,
   };
   return {
     ports,
     conflicts,
     routed,
-    release() {
-      owner.release();
-      grid.release();
-    },
+    release: () => releaseTrial(owner, analysis),
   };
 }
 

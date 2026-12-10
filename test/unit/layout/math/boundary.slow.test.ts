@@ -29,6 +29,7 @@ const sameRankRequest = "src/layout/rank-request.ts";
 const freeRankAuthority = "src/layout/free-rank-authority.ts";
 const rankSourceProof = "src/layout/rank-source-proof.ts";
 
+const statedAffine = "src/layout/stated-affine.ts";
 const statedGrid = "src/layout/stated-grid.ts";
 const gridOwner = "src/layout/stated-grid-owner.ts";
 const selectedProposal = "src/layout/stated-selection-proposal.ts";
@@ -120,6 +121,18 @@ const internalAdapters = new Map([
     ],
   ],
   [gridOwner, ["budget", "grid-lattice", "scope"]],
+  [
+    statedAffine,
+    [
+      "affine-feasibility",
+      "affine-reduction",
+      "affine-view",
+      "budget",
+      "proof",
+      "proof-context",
+      "scope",
+    ],
+  ],
   [statedCandidate, ["proof", "scope"]],
   [
     conditional,
@@ -207,7 +220,10 @@ function privatePath(
     ).toBe(true);
   if (resolved === statedAuthorityTypes)
     expect(
-      (source === statedAuthority || source === statedGrid) && typeOnly,
+      (source === statedAuthority ||
+        source === statedGrid ||
+        source === statedAffine) &&
+        typeOnly,
       source,
     ).toBe(true);
   if (resolved === statedAuthority)
@@ -235,12 +251,21 @@ function privatePath(
         (source === "src/layout/place-relations.ts" && typeOnly),
       `${source} imports scoped preference selection`,
     ).toBe(true);
-  if (resolved === statedGrid || resolved === selectedProposal)
+  if (
+    resolved === statedGrid ||
+    resolved === statedAffine ||
+    resolved === selectedProposal
+  )
     expect(source === statedPreferences && !dynamic && !typeOnly, source).toBe(
       true,
     );
   if (resolved === gridOwner)
-    expect(source === statedGrid && !dynamic && !typeOnly, source).toBe(true);
+    expect(
+      (source === statedGrid || source === statedAffine) &&
+        !dynamic &&
+        !typeOnly,
+      source,
+    ).toBe(true);
   if (resolved === statedCandidate)
     expect(
       (source === statedPreferences && !dynamic && !typeOnly) ||

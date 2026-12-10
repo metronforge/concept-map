@@ -79,3 +79,83 @@ test.each([false, true])(
     }
   },
 );
+
+test("the non-singleton affine basis is reused to refute two distinct live selections", async () => {
+  const affine = await import("../../../src/layout/math/affine-reduction.js");
+  const checkProof = await import("../../../src/layout/math/proof.js");
+  const reduce = vi.spyOn(affine, "reduceAffine");
+  const rebound = vi.spyOn(affine, "rebindAffineSelection");
+  const verify = vi.spyOn(checkProof, "verify");
+  const legacy = vi.spyOn(state, "placeStated");
+  try {
+    const map = exactSource();
+    const middle = map.layout!.hints[2]!;
+    if (middle.kind !== "between") throw new TypeError("Missing midpoint");
+    middle.axes = ["x"];
+    map.layout!.hints.push(
+      {
+        kind: "relation",
+        node: "m",
+        of: "a",
+        side: "below",
+        gap: 16,
+        exact: false,
+        strength: "required",
+      },
+      {
+        kind: "relation",
+        node: "m",
+        of: "a",
+        side: "above",
+        gap: 8,
+        exact: false,
+        strength: "preferred",
+      },
+      {
+        kind: "relation",
+        node: "a",
+        of: "m",
+        side: "below",
+        gap: 12,
+        exact: false,
+        strength: "preferred",
+      },
+    );
+    const engine: LayoutEngine = {
+      async layout() {
+        return {
+          nodes: {
+            a: [0, 0, 60, 36],
+            m: [180, 20, 60, 36],
+            z: [360, 280, 60, 36],
+          },
+          lanes: {},
+          edges: {},
+        };
+      },
+    };
+    const result = await layout(map, engine);
+    expect(
+      result.nodes.m!.box[1] - result.nodes.a!.box[1],
+    ).toBeGreaterThanOrEqual(52);
+    expect(legacy).toHaveBeenCalledTimes(1);
+    expect(reduce).toHaveBeenCalledTimes(1);
+    expect(rebound).toHaveBeenCalledTimes(2);
+    const [first, second] = rebound.mock.calls;
+    expect(first![0]).toBe(second![0]);
+    expect(first![0].kernel).toHaveLength(1);
+    expect(first![1]).not.toBe(second![1]);
+    for (const [call, args] of verify.mock.calls.entries()) {
+      if (args[0].proposition !== "empty") continue;
+      expect(args[0].scope.selection.kind).toBe("and");
+      expect(verify.mock.results[call]!.value).toMatchObject({
+        kind: "checked",
+      });
+    }
+  } finally {
+    reduce.mockRestore();
+    rebound.mockRestore();
+    verify.mockRestore();
+    legacy.mockRestore();
+  }
+});

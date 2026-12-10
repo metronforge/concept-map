@@ -10,8 +10,14 @@ import {
   budgetedArithmetic,
   useBudget,
   type Unfinished,
+  type ExecutionBudget,
 } from "./affine-account.js";
-import { issueView, type AffineView } from "./affine-view.js";
+import {
+  belongsToBudget,
+  issueView,
+  withAffineBorrow,
+  type AffineView,
+} from "./affine-view.js";
 import { scopeRows } from "./affine-scope-rows.js";
 import { requireBudget, type Budget, type StorageLease } from "./budget.js";
 import type { Occurrence } from "./formula.js";
@@ -106,16 +112,66 @@ export function reduceAffine(scope: Scope, budget: Budget): AffineReduction {
     useBudget(() => budget.checkDimension(dimension));
     const rows = scopeRows(budget, scope);
     try {
-      const d = BigInt(dimension);
-      // Both a retained view and a linear candidate may escape the walk.
-      const retained = 6n * (d + 1n) * (d + 1n);
-      rows.leases.push(
-        allocation(budget, retained + BigInt(retainedBranchSlots(scope))),
-      );
+      retainView(budget, scope, rows);
       return build(budget, scope, rows);
     } catch (error) {
       releaseAll(rows.leases);
       throw error;
     }
   });
+}
+
+function retainView(
+  budget: ExecutionBudget,
+  scope: Scope,
+  rows: ReturnType<typeof scopeRows>,
+): void {
+  const d = BigInt(scope.model.space.coordinates.length);
+  rows.leases.push(
+    allocation(
+      budget,
+      6n * (d + 1n) * (d + 1n) + BigInt(retainedBranchSlots(scope)),
+    ),
+  );
+}
+
+/** Keep only the established equality reduction across a changed selection.
+ * Re-extract all residual predicates and compare exact original equalities
+ * before copying the immutable basis into a separately owned target view. */
+export function rebindAffineSelection(
+  prior: AffineView,
+  target: Scope,
+  budget: Budget,
+): Extract<AffineReduction, { kind: "view" }> | Unfinished | { kind: "stale" } {
+  requireScope(target);
+  requireBudget(budget);
+  const source = prior.scope;
+  if (
+    !belongsToBudget(prior, budget) ||
+    source.model !== target.model ||
+    source.domain !== target.domain ||
+    source.branch.kind !== "true" ||
+    target.branch.kind !== "true"
+  )
+    return { kind: "stale" };
+  return withAffineBorrow(prior, ({ budget: guarded, state }) =>
+    account(() => {
+      const rows = scopeRows(guarded, target);
+      let transferred = false;
+      try {
+        useBudget(() => guarded.charge({ work: rows.equalities.length }));
+        if (
+          rows.equalities.length !== prior.equalities.length ||
+          rows.equalities.some((row, i) => row !== prior.equalities[i])
+        )
+          return { kind: "stale" } as const;
+        retainView(guarded, target, rows);
+        const view = issueView(budget, target, state, rows);
+        transferred = true;
+        return { kind: "view", view } as const;
+      } finally {
+        if (!transferred) releaseAll(rows.leases);
+      }
+    }),
+  );
 }

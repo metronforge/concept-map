@@ -1,4 +1,4 @@
-import type { Result } from "./policy/relation-port.js";
+import type { PreferredHint, Result } from "./policy/relation-port.js";
 import type { Candidate } from "./stated-preference-candidate.js";
 import type { UnsupportedHint } from "./types.js";
 import { StatedRelationsError } from "./stated-errors.js";
@@ -86,4 +86,24 @@ export function stopped(
       ? `arrows could not be routed: ${conflicts.get(result.preference ?? "") ?? []}`
       : "the preference trial did not produce a checked placement",
   });
+}
+
+export function preferenceInputs(
+  authority: StatedSourceAuthority,
+  hints: readonly RelationHint[],
+): PreferredHint[] | undefined {
+  if (!hints.length) return;
+  const entries = authority.selections() ?? [];
+  const result: PreferredHint[] = [];
+  for (const hint of hints) {
+    const entry = entries.find(({ path }) => path === hint.path);
+
+    result.push({
+      path: hint.path,
+      kind: hint.kind,
+      mandatory: authority.compiled.model,
+      predicate: entry?.kind === hint.kind ? entry.scope : undefined,
+    });
+  }
+  return result;
 }

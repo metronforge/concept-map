@@ -1,6 +1,6 @@
-import type { Budget, StorageLease } from "./budget.js";
+import type { StorageLease } from "./budget.js";
 import type { Formula, Occurrence } from "./formula.js";
-import { useBudget } from "./affine-account.js";
+import { useBudget, type ExecutionBudget } from "./affine-account.js";
 import type { Scope } from "./scope.js";
 
 type Rows = {
@@ -10,7 +10,7 @@ type Rows = {
   complete: boolean;
 };
 
-function visit(budget: Budget, rows: Rows, root: Formula) {
+function visit(budget: ExecutionBudget, rows: Rows, root: Formula) {
   const pending: { formula: Formula; lease: StorageLease }[] = [];
   let next: Formula | undefined = root;
   try {
@@ -36,7 +36,7 @@ function visit(budget: Budget, rows: Rows, root: Formula) {
 }
 
 /** Only rows entailed by a conjunctive path are materialized. */
-export function scopeRows(budget: Budget, scope: Scope): Rows {
+export function scopeRows(budget: ExecutionBudget, scope: Scope): Rows {
   const rows: Rows = {
     complete: true,
     equalities: [],

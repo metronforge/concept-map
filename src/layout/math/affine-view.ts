@@ -44,6 +44,10 @@ export interface BorrowedAffineView {
 // A tombstone retains validation without retaining the closed view's runtime state.
 const views = new WeakMap<AffineView, LiveView | null>();
 
+export function belongsToBudget(view: AffineView, budget: Budget): boolean {
+  return views.get(view)?.budget === budget;
+}
+
 export function withAffineBorrow<T>(
   view: AffineView,
   run: (input: BorrowedAffineView) => T,

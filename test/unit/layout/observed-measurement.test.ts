@@ -110,8 +110,16 @@ test("an observed graph cannot be claimed by a substituted problem or twice", as
     const issued = intake.prepareStatedSource(source, raw, measurer);
     expect(issued?.compiled.measurement.widthEm).toBe(30);
     expect(intake.prepareStatedSource(source, raw, measurer)).toBeUndefined();
-    issued?.release();
-    expect(issued?.budget.snapshot()).toMatchObject({
+    expect(issued).toBeDefined();
+    const live = issued!.budget.snapshot();
+    expect(live.closed).toBe(false);
+    expect(live.storage.live).toBeGreaterThan(0);
+    observer.release();
+    observer.release();
+    expect(issued!.budget.snapshot()).toEqual(live);
+    issued!.release();
+    issued!.release();
+    expect(issued!.budget.snapshot()).toMatchObject({
       closed: true,
       storage: { live: 0 },
     });
@@ -147,6 +155,42 @@ test("a throwing host releases partially captured measurements before any engine
     expect(retired.settledSpent.work).toBeGreaterThan(0);
     expect(retired.settledSpent.allocatedSlots).toBeGreaterThan(0);
   } finally {
+    opened.mockRestore();
+  }
+});
+
+test("discarding an unclaimed graph releases its observed storage exactly once", async () => {
+  const { measuredSourceProblem } =
+    await import("../../../src/layout/build-problem.js");
+  const { measureLabel } = await import("../../../src/layout/measure.js");
+  const { observeLiveSource } =
+    await import("../../../src/layout/shadow/observed-measurement.js");
+  const budgets = await import("../../../src/layout/math/budget.js");
+  const opened = vi.spyOn(budgets, "createBudget");
+  const source = exactSource();
+  const measurer = { name: "custom", measure: measureLabel };
+  const observer = observeLiveSource();
+  try {
+    const problem = measuredSourceProblem(
+      source,
+      measurer,
+      true,
+      30,
+      observer.observe,
+    );
+    const budget = opened.mock.results[0]!.value;
+    expect(budget.snapshot().storage.live).toBeGreaterThan(0);
+    observer.release();
+    const closed = budget.snapshot();
+    expect(closed).toMatchObject({ closed: true, storage: { live: 0 } });
+    expect(closed.settledSpent.allocatedSlots).toBeGreaterThan(0);
+    observer.release();
+    expect(budget.snapshot()).toEqual(closed);
+    expect(
+      intake.prepareStatedSource(source, problem, measurer),
+    ).toBeUndefined();
+  } finally {
+    observer.release();
     opened.mockRestore();
   }
 });

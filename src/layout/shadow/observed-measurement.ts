@@ -115,9 +115,13 @@ export function observeLiveSource() {
       observed.set(problem, sample);
     }),
     release() {
-      if (ingress) observed.delete(ingress);
-      active?.releaseSamples();
-      active?.budget.finish();
+      // Taking the observation transfers its budget and samples to the
+      // measured request. Dispose only an observation nobody acquired.
+      if (ingress && observed.get(ingress) === active) {
+        observed.delete(ingress);
+        active?.releaseSamples();
+        active?.budget.finish();
+      }
       active = undefined;
       ingress = undefined;
     },
@@ -142,15 +146,23 @@ export function consumeObservation(
   problem: LayoutProblem,
   measurer: Measurer,
 ): void {
-  if (
-    taken.get(observation) !== problem ||
-    observation.source !== source ||
-    observation.measurer !== measurer ||
-    observation.budget.snapshot().closed ||
-    !sameAttachments(observation, problem)
-  )
-    throw new TypeError("Expected the live observation of this source graph");
+  const expected = taken.get(observation);
+  if (!expected) throw new TypeError("Expected an unclaimed measurement");
   taken.delete(observation);
+  try {
+    if (
+      expected !== problem ||
+      observation.source !== source ||
+      observation.measurer !== measurer ||
+      observation.budget.snapshot().closed ||
+      !sameAttachments(observation, problem)
+    )
+      throw new TypeError("Expected the live observation of this source graph");
+  } catch (error) {
+    observation.releaseSamples();
+    observation.budget.finish();
+    throw error;
+  }
 }
 
 function sameAttachments(observation: Observation, { nodes }: LayoutProblem) {

@@ -1,5 +1,5 @@
 import type { Occurrence } from "../math/formula.js";
-import type { Projection } from "./stated-projection.js";
+import type { Projection, ProjectionAttempt } from "./stated-projection.js";
 import type { RelationSystem } from "./types.js";
 import type { LinearRelation } from "./linear.js";
 import type { Rational } from "./rational.js";
@@ -73,7 +73,7 @@ export interface AxisModel {
 }
 
 export interface StatedInput {
-  readonly sourceRows?: () => Projection | undefined;
+  readonly sourceRows?: () => ProjectionAttempt;
   readonly projected?: Projection;
   /** A solver using this proposal order cannot cite those lane edges as source facts. */
   proposalReorderedLanes?: boolean;

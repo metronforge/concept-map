@@ -134,7 +134,7 @@ export function placeRelations(
   const chosen =
     (authority && preferences?.(authority, input, hints, route)) ??
     routeRelations(input, hints, route);
-  if (proposal.changed || outcome.sketch?.repairedAttachments) {
+  if (authority || proposal.changed || outcome.sketch?.repairedAttachments) {
     const checked = authority?.membership(
       authority.compiled.scope,
       chosen.result.nodes,

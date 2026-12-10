@@ -104,14 +104,25 @@ export const placeStated = (
       !input.sameRank.some(({ strength }) => strength === "preferred"))
       ? input.sourceRows?.()
       : undefined;
+  if (projected === "unresolved" || (projected && !projected.rows))
+    return projectionStopped(input);
   try {
-    return inEngineFrame({ ...input, projected }, (framed) =>
+    const outcome = inEngineFrame({ ...input, projected }, (framed) =>
       placeAt(framed, accepted),
     );
+    return projected && !projected.rows ? projectionStopped(input) : outcome;
   } finally {
     projected?.release();
   }
 };
+
+function projectionStopped(input: StatedInput): StatedOutcome {
+  return {
+    status: "undecided",
+    axis: rankAxisOf(input),
+    reason: "the issued source projection did not complete",
+  };
+}
 
 function placeAt(
   input: StatedInput,

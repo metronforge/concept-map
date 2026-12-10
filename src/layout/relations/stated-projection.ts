@@ -12,7 +12,7 @@ import type { Axis, RowOrigin } from "./stated-rows.js";
 
 type SourceItem = Item & { readonly occurrence: Occurrence };
 export interface Projection {
-  readonly rows: readonly SourceItem[];
+  readonly rows: readonly SourceItem[] | undefined;
   release(): void;
 }
 
@@ -72,6 +72,8 @@ function projectFormula(
   }
 }
 
+export type ProjectionAttempt = Projection | "unresolved" | undefined;
+
 export function projectStatedSource(
   compilation: CompiledSource,
   scope: Scope,
@@ -99,7 +101,13 @@ export function projectStatedSource(
   const lease = admit(() => budget.allocate(slots));
   try {
     const rows = compileProjection(compilation, selection);
-    return { rows, release: () => lease.release() };
+    const live = lease.hold(rows);
+    return Object.freeze({
+      get rows() {
+        return live();
+      },
+      release: () => lease.release(),
+    });
   } catch {
     lease.release();
     return undefined;
@@ -112,11 +120,11 @@ const arity = (formula: Formula) =>
 /** Existing legacy proposal fallback remains available when this view cannot be issued. */
 export const borrowStatedSource =
   (compilation: CompiledSource, scope: Scope, budget: Budget) =>
-  (): Projection | undefined => {
+  (): ProjectionAttempt => {
     try {
       return projectStatedSource(compilation, scope, budget);
     } catch {
-      return undefined;
+      return "unresolved";
     }
   };
 

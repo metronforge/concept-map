@@ -35,7 +35,26 @@ test("public stated placement projects issued pins, facing bounds and mixed rows
       throw new Error("Recompiled authored rows after proposal");
     return original(...args);
   });
+  const built = model.axisModel;
   const intake = vi.spyOn(model, "axisModel");
+  let observed: ReturnType<typeof built> | undefined;
+  let released: { readonly rows: unknown } | undefined;
+  intake.mockImplementation((options) => {
+    const result = built(options);
+    if (
+      typeof result === "object" &&
+      result.sourceOccurrences?.has("layout.hints[2]#0")
+    ) {
+      observed = result;
+      released = options.input.projected;
+      expect(result.sourceOccurrences.get("layout.hints[2]#0")).toBe(
+        options.input.projected?.rows?.find(
+          ({ occurrence }) => occurrence.id === "layout.hints[2]#0",
+        )?.occurrence,
+      );
+    }
+    return result;
+  });
   try {
     const result = await layout(
       source,
@@ -48,12 +67,9 @@ test("public stated placement projects issued pins, facing bounds and mixed rows
     expect(
       intake.mock.calls.every(([options]) => options.input.projected),
     ).toBe(true);
-    const x = intake.mock.results.flatMap(({ value }) =>
-      typeof value === "object" &&
-      value?.sourceOccurrences?.has("layout.hints[2]#0")
-        ? [value]
-        : [],
-    )[0]!;
+    if (!observed || typeof observed === "string")
+      throw new Error("No projected axis");
+    const x = observed;
     expect(x.system.relations).toEqual(
       expect.arrayContaining([
         {
@@ -79,11 +95,8 @@ test("public stated placement projects issued pins, facing bounds and mixed rows
       ],
       constant: 0,
     });
-    const projected = intake.mock.calls[0]![0].input.projected!;
-    const occurrence = projected.rows.find(
-      ({ occurrence }) => occurrence.id === "layout.hints[2]#0",
-    )!.occurrence;
-    expect(x.sourceOccurrences.get(occurrence.id)).toBe(occurrence);
+    expect(released).toBeDefined();
+    expect(released?.rows).toBeUndefined();
   } finally {
     raw.mockRestore();
     intake.mockRestore();
@@ -117,5 +130,48 @@ test("a preferred rank equality reaches the actual axis from an issued selection
     ).toBe(true);
   } finally {
     intake.mockRestore();
+  }
+});
+
+test("closing a source projection stops new work instead of recompiling original hints", async () => {
+  const { buildProblem } = await import("../../../src/layout/build-problem.js");
+  const { fontTableMeasurer } = await import("../../../src/layout/measure.js");
+  const { placeStated } =
+    await import("../../../src/layout/relations/stated-solve.js");
+  const { prepareStatedSource } =
+    await import("../../../src/layout/stated-source-authority.js");
+  const source = exactSource(true);
+  const problem = buildProblem(source, fontTableMeasurer.measure);
+  const authority = prepareStatedSource(source, problem, fontTableMeasurer);
+  if (!authority) throw new Error("No measured authority");
+  const projection = authority.projection()();
+  if (!projection || projection === "unresolved")
+    throw new Error("No source projection");
+  expect(projection.rows).toBeDefined();
+  authority.release();
+  expect(projection.rows).toBeUndefined();
+  const modelIntake = vi.spyOn(model, "axisModel");
+  try {
+    for (const sourceRows of [() => projection, authority.projection()]) {
+      expect(
+        placeStated(
+          {
+            sourceRows,
+            boxes: {},
+            direction: "down",
+            lanes: [],
+            pins: [],
+            sameRank: [],
+            rankGap: 64,
+            crossGap: 32,
+          },
+          [],
+        ),
+      ).toMatchObject({ status: "undecided" });
+    }
+    expect(modelIntake).not.toHaveBeenCalled();
+  } finally {
+    modelIntake.mockRestore();
+    projection.release();
   }
 });

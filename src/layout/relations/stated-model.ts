@@ -44,8 +44,9 @@ function addPins(parts: Parts, o: ModelOptions): string | undefined {
   }
 }
 
-function addProjection(parts: Parts, o: ModelOptions): void {
+function addProjection(parts: Parts, o: ModelOptions): boolean {
   const rows = o.input.projected!.rows;
+  if (!rows) return false;
   const occurrences = new Map();
   for (const row of rows) {
     const { origin } = row;
@@ -74,6 +75,7 @@ function addProjection(parts: Parts, o: ModelOptions): void {
     }
   }
   parts.sourceOccurrences = occurrences;
+  return true;
 }
 
 /** Engine order of boxes that overlap across this axis, never tighter than drawn. */
@@ -162,8 +164,9 @@ export function axisModel(o: ModelOptions): AxisModel | string {
     rowOrigins: [],
     rowIds: [],
   };
-  if (o.input.projected) addProjection(parts, o);
-  else {
+  if (o.input.projected) {
+    if (!addProjection(parts, o)) return "the source projection closed";
+  } else {
     addAuthored(parts, o);
     const pinError = addPins(parts, o);
     if (pinError) return pinError;

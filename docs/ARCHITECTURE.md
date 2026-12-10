@@ -9,13 +9,14 @@ as a decision. A rule that is neither is not a rule.
 
 ## Accepted exact placement target
 
-[ADR 0033](adr/0033-authoritative-exact-placement.md) records the adopted
-target. The [implementation inventory](placement-architecture/migration.md)
-distinguishes current code from target integration. One immutable logical
-ledger defines each model revision. Independent verification binds trusted
-expectations and replayable evidence. Layout owns source meaning, approved
-measurement, policy and drawing publication. Exact placement owns neutral
-mathematical semantics. Presentation owns frames and selected display variants.
+[ADR 0034](adr/0034-one-placement-component.md) records the target: one
+placement component in `src/layout/math` holds one state per axis and branch
+([ADR 0032](adr/0032-shared-exact-placement-state.md)). Every operation reads
+that state; hint kinds only translate hints into rows. The authority design of
+[ADR 0033](adr/0033-authoritative-exact-placement.md) survives only as the
+explanation of a failed placement. Layout owns source meaning, approved
+measurement, policy and drawing publication. Presentation owns frames and
+selected display variants.
 
 The [browser component view](placement-architecture/browser-views.md)
 clarifies the dependency rule below. DOM refinement may import named pure

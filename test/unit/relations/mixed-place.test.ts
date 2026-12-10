@@ -4,7 +4,7 @@ import { classifyMixed } from "../../../src/layout/relations/mixed-classify.js";
 import { checkMixedGrid } from "../../../src/layout/relations/check-mixed-grid.js";
 import { checkMixedContradiction } from "../../../src/layout/relations/check-mixed-contradiction.js";
 import { checkGridContradiction } from "../../../src/layout/relations/check-grid-contradiction.js";
-import type { LinearRelation } from "../../../src/layout/relations/linear.js";
+import type { LinearRelation } from "../../../src/layout/math/linear.js";
 
 const graph = {
   variables: ["a", "b"],

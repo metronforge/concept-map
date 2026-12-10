@@ -1,9 +1,5 @@
-import {
-  emptyState,
-  insertRow,
-  type AffineState,
-} from "../relations/affine-state.js";
-import { ratio, type Rational } from "../relations/rational.js";
+import { emptyState, insertRow, type AffineState } from "./affine-state.js";
+import { ratio, type Rational } from "./rational.js";
 import {
   account,
   allocation,

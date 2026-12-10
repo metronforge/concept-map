@@ -1,4 +1,4 @@
-import type { Rational } from "../relations/rational.js";
+import type { Rational } from "./rational.js";
 import { integerDot, type GridArithmetic } from "./grid-arithmetic.js";
 import type { IntegerEquation } from "./grid-equalities.js";
 import type { GridTransform } from "./grid-hermite.js";

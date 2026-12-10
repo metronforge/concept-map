@@ -1,4 +1,4 @@
-import { add, multiply, negate, type Rational } from "../relations/rational.js";
+import { add, multiply, negate, type Rational } from "./rational.js";
 import { requireBudget, type Budget } from "./budget.js";
 import { field, record } from "./input.js";
 import { requireMinimum, type AffineMinimum } from "./objective-context.js";

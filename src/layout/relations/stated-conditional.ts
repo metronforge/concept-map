@@ -12,7 +12,7 @@ import { verify } from "../math/proof.js";
 import { withConditionalAssumptions, type Scope } from "../math/scope.js";
 import { mixedInput } from "./mixed-input.js";
 import type { MixedPlacement } from "./mixed-place.js";
-import { ratio } from "./rational.js";
+import { ratio } from "../math/rational.js";
 import { exactTicks } from "./space.js";
 import { visitProposalPremises } from "./stated-exclusion-premises.js";
 import type { AxisModel } from "./stated-model.js";

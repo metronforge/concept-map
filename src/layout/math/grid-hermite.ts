@@ -1,7 +1,4 @@
-import {
-  integerHermite,
-  type IntegerHermite,
-} from "../relations/integer-hermite.js";
+import { integerHermite, type IntegerHermite } from "./integer-hermite.js";
 import { integerDot, type GridArithmetic } from "./grid-arithmetic.js";
 import type { IntegerEquation } from "./grid-equalities.js";
 

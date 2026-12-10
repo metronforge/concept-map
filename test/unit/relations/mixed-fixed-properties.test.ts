@@ -2,8 +2,8 @@ import { expect, it } from "vitest";
 import fc from "fast-check";
 import { projectMixedFixed } from "../../../src/layout/relations/mixed-fixed.js";
 import { checkMixedFixed } from "../../../src/layout/relations/check-mixed-fixed.js";
-import { zero } from "../../../src/layout/relations/rational.js";
-import type { LinearRelation } from "../../../src/layout/relations/linear.js";
+import { zero } from "../../../src/layout/math/rational.js";
+import type { LinearRelation } from "../../../src/layout/math/linear.js";
 
 it("matches fixedness of a signed linear form on the nonnegative quadrant", () => {
   fc.assert(

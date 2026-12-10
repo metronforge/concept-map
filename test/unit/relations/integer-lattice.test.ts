@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
 import { integerLattice } from "../../../src/layout/relations/integer-lattice.js";
 import { checkGridContradiction } from "../../../src/layout/relations/check-grid-contradiction.js";
-import { ratio } from "../../../src/layout/relations/rational.js";
-import type { LinearRelation } from "../../../src/layout/relations/linear.js";
+import { ratio } from "../../../src/layout/math/rational.js";
+import type { LinearRelation } from "../../../src/layout/math/linear.js";
 
 const variables = ["a", "b", "c"];
 const row = (

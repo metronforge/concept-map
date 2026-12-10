@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import fc from "fast-check";
 import { projectMixedContradiction } from "../../../src/layout/relations/mixed-contradiction.js";
 import { checkMixedContradiction } from "../../../src/layout/relations/check-mixed-contradiction.js";
-import type { LinearRelation } from "../../../src/layout/relations/linear.js";
+import type { LinearRelation } from "../../../src/layout/math/linear.js";
 
 it("agrees with the exact range of a linear form over a two-variable box", () => {
   fc.assert(

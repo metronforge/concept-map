@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ratio } from "../../../src/layout/relations/rational.js";
+import { ratio } from "../../../src/layout/math/rational.js";
 import {
   exactTicks,
   quantize,

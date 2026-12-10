@@ -1,6 +1,6 @@
-import { add, multiply, negate, ratio, zero } from "./rational.js";
-import type { Rational } from "./rational.js";
-import type { LinearRelation } from "./linear.js";
+import { add, multiply, negate, ratio, zero } from "../math/rational.js";
+import type { Rational } from "../math/rational.js";
+import type { LinearRelation } from "../math/linear.js";
 import type { MixedGraph } from "./mixed-rows.js";
 
 function integer(value: number | bigint): bigint {

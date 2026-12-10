@@ -5,11 +5,11 @@ import {
 import type { StatedRelation } from "../problem.js";
 import { checkMeasurements } from "./stated-measurements.js";
 import type { RowOrigin } from "./stated-rows.js";
-import type { LinearRelation } from "./linear.js";
+import type { LinearRelation } from "../math/linear.js";
 import { normalizeRelations } from "./normalize.js";
 import { checkMixedContradiction } from "./check-mixed-contradiction.js";
-import { ratio, zero } from "./rational.js";
-import type { Rational } from "./rational.js";
+import { ratio, zero } from "../math/rational.js";
+import type { Rational } from "../math/rational.js";
 import { statedRows } from "./stated-rows.js";
 import type { Axis } from "./stated-rows.js";
 import { axisModel } from "./stated-model.js";

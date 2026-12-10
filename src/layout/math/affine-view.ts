@@ -1,5 +1,5 @@
-import type { AffineState } from "../relations/affine-state.js";
-import type { Rational } from "../relations/rational.js";
+import type { AffineState } from "./affine-state.js";
+import type { Rational } from "./rational.js";
 import type { ExecutionBudget } from "./affine-account.js";
 import { affineLifetime, guardAffineBudget } from "./affine-lifetime.js";
 import type { scopeRows } from "./affine-scope-rows.js";

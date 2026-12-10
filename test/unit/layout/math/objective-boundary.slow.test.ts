@@ -30,7 +30,7 @@ test("affine objective verification has no producer in its dependency closure", 
     expect(dependencies.has(source), source).toBe(true);
     for (const { resolved } of dependencies.get(source)!) {
       expect(
-        resolved === "src/layout/relations/rational.ts" ||
+        resolved === "src/layout/math/rational.ts" ||
           (resolved.startsWith("src/layout/math/") &&
             !resolved.includes("/affine-")),
         `${source} imports ${resolved}`,

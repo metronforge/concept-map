@@ -1,4 +1,4 @@
-import type { LinearRelation } from "./linear.js";
+import type { LinearRelation } from "../math/linear.js";
 import type { MixedGraph } from "./mixed-rows.js";
 import type { MixedResult } from "./mixed-result.js";
 import { checkMixedFeasible } from "./check-mixed-feasible.js";

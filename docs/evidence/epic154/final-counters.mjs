@@ -112,7 +112,7 @@ function install() {
         inside ? `$1 ${hook}.hit("${field}");` : `${hook}.hit("${field}"); $1`,
       ),
     );
-  patch("dist/layout/relations/rational.js", (input) => {
+  patch("dist/layout/math/rational.js", (input) => {
     let text = input;
     for (const op of ["add", "negate", "multiply", "divide"])
       text = replaceOnce(

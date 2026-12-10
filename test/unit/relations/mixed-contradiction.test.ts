@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
 import { projectMixedContradiction } from "../../../src/layout/relations/mixed-contradiction.js";
 import { checkMixedContradiction } from "../../../src/layout/relations/check-mixed-contradiction.js";
-import type { LinearRelation } from "../../../src/layout/relations/linear.js";
-import { ratio, zero } from "../../../src/layout/relations/rational.js";
+import type { LinearRelation } from "../../../src/layout/math/linear.js";
+import { ratio, zero } from "../../../src/layout/math/rational.js";
 
 const graph = {
   variables: ["a", "b"],

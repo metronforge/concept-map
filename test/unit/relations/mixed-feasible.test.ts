@@ -4,8 +4,8 @@ import {
   projectAffineFeasible,
 } from "../../../src/layout/relations/mixed-feasible.js";
 import { checkMixedFeasible } from "../../../src/layout/relations/check-mixed-feasible.js";
-import { ratio, zero } from "../../../src/layout/relations/rational.js";
-import type { LinearRelation } from "../../../src/layout/relations/linear.js";
+import { ratio, zero } from "../../../src/layout/math/rational.js";
+import type { LinearRelation } from "../../../src/layout/math/linear.js";
 
 const graph = {
   variables: ["a", "b"],

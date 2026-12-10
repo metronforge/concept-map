@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import fc from "fast-check";
 import { classifyMixed } from "../../../src/layout/relations/mixed-classify.js";
 import { checkMixedResult } from "../../../src/layout/relations/check-mixed-result.js";
-import type { LinearRelation } from "../../../src/layout/relations/linear.js";
+import type { LinearRelation } from "../../../src/layout/math/linear.js";
 
 it("classifies positive weighted sums on translated nonnegative quadrants", () => {
   fc.assert(

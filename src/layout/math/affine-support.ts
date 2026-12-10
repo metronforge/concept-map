@@ -1,5 +1,5 @@
-import { zero, type Rational } from "../relations/rational.js";
-import type { RationalOperations } from "../relations/rational-operations.js";
+import { zero, type Rational } from "./rational.js";
+import type { RationalOperations } from "./rational-operations.js";
 import { exactDot } from "./affine-lift.js";
 import type { BorrowedAffineView } from "./affine-view.js";
 import type { WeightedOccurrence } from "./affine-reduction.js";

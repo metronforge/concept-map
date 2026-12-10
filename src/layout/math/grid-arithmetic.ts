@@ -1,5 +1,5 @@
-import type { HermiteArithmetic } from "../relations/integer-hermite.js";
-import { add, multiply, ratio, type Rational } from "../relations/rational.js";
+import type { HermiteArithmetic } from "./integer-hermite.js";
+import { add, multiply, ratio, type Rational } from "./rational.js";
 import type { Budget, StorageLease } from "./budget.js";
 import { admit, arithmetic } from "./proof-work.js";
 import { exhausted } from "./resource-values.js";

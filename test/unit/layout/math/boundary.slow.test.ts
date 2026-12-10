@@ -11,7 +11,7 @@ interface Module {
 }
 
 const foundation = "src/layout/math/";
-const rational = "src/layout/relations/rational.ts";
+const rational = "src/layout/math/rational.ts";
 const projection = "src/layout/relations/stated-projection.ts";
 const projectionItem = "src/layout/relations/stated-projection-item.ts";
 const statedTypes = "src/layout/relations/stated-types.ts";
@@ -447,20 +447,8 @@ function privatePath(
     ).toBe(true);
 }
 
-const relations = "src/layout/relations/";
-// Exact producer seams and their audited neutral transitive closure.
-const producerEdges = new Map([
-  ["affine-account.ts", ["rational-operations.ts"]],
-  ["affine-feasibility.ts", ["rational-operations.ts"]],
-  ["affine-program.ts", ["exact-simplex.ts", "rational-operations.ts"]],
-  ["affine-support.ts", ["rational-operations.ts"]],
-  ["affine-fixedness.ts", ["affine-state.ts"]],
-  ["affine-lift.ts", ["rational-operations.ts"]],
-  ["affine-reduction.ts", ["affine-state.ts"]],
-  ["affine-view.ts", ["affine-state.ts"]],
-  ["grid-hermite.ts", ["integer-hermite.ts"]],
-  ["grid-arithmetic.ts", ["integer-hermite.ts"]],
-]);
+// The exact kernel moved from relations into the foundation. Every layer may
+// use it, and its own edges stay as audited.
 const kernelEdges = new Map([
   ["integer-hermite.ts", []],
   ["affine-state.ts", ["linear.ts", "rational.ts", "rational-operations.ts"]],
@@ -471,9 +459,12 @@ const kernelEdges = new Map([
   ],
   ["simplex-tableau.ts", ["rational.ts", "rational-operations.ts"]],
   ["rational-operations.ts", ["rational.ts"]],
+  ["rational.ts", []],
 ]);
 const namedEdge = (edges: readonly string[] | undefined, target: string) =>
-  edges?.some((file) => target === relations + file) ?? false;
+  edges?.some((file) => target === foundation + file) ?? false;
+const kernelFile = (path: string) =>
+  path.startsWith(foundation) && kernelEdges.has(path.slice(foundation.length));
 
 test("foundation stays neutral; preference and shadow adapters stay isolated", () => {
   const graph = execFileSync(
@@ -529,27 +520,20 @@ test("foundation stays neutral; preference and shadow adapters stay isolated", (
         ).toBe(true);
       }
     for (const { resolved } of dependencies) {
-      const kernel =
-        source.startsWith(relations) &&
-        kernelEdges.get(source.slice(relations.length));
-      if (kernel)
+      if (kernelFile(source))
         expect(
-          namedEdge(kernel, resolved),
+          namedEdge(kernelEdges.get(source.slice(foundation.length)), resolved),
           `${source} imports ${resolved}`,
         ).toBe(true);
       if (source.startsWith(foundation))
         expect(
-          resolved.startsWith(foundation) ||
-            resolved === rational ||
-            namedEdge(
-              producerEdges.get(source.slice(foundation.length)),
-              resolved,
-            ),
+          resolved.startsWith(foundation),
           `${source} imports ${resolved}`,
         ).toBe(true);
       else
         expect(
           resolved.startsWith(foundation) &&
+            !kernelFile(resolved) &&
             !internalAdapters
               .get(source)
               ?.some((name) => resolved === `${foundation}${name}.ts`),

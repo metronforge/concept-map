@@ -1,6 +1,6 @@
 import type { StatedRelation } from "../problem.js";
 import type { DifferenceRelation } from "./types.js";
-import type { LinearRelation } from "./linear.js";
+import type { LinearRelation } from "../math/linear.js";
 import { ticks } from "./stated-measurements.js";
 export { ticks } from "./stated-measurements.js";
 export type Axis = "x" | "y";

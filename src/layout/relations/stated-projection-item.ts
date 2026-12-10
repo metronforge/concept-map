@@ -1,6 +1,6 @@
 import type { Occurrence } from "../math/formula.js";
 import { units } from "./space.js";
-import type { LinearRelation } from "./linear.js";
+import type { LinearRelation } from "../math/linear.js";
 import type { RelationSystem, DifferenceRelation } from "./types.js";
 import type { Axis, RowOrigin, StatedRow } from "./stated-rows.js";
 

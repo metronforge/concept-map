@@ -21,7 +21,7 @@ import {
   type CompiledSource,
 } from "../shadow/compile.js";
 import type { MixedFarkasWitness } from "./mixed-rows.js";
-import type { Rational } from "./rational.js";
+import type { Rational } from "../math/rational.js";
 import { visitProposalPremises } from "./stated-exclusion-premises.js";
 import type { AxisModel } from "./stated-model.js";
 import type { Axis } from "./stated-rows.js";

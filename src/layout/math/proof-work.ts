@@ -1,4 +1,4 @@
-import type { Rational } from "../relations/rational.js";
+import type { Rational } from "./rational.js";
 import type { Budget } from "./budget.js";
 import { type Control } from "./resource-values.js";
 

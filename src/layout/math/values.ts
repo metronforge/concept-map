@@ -1,4 +1,4 @@
-import { ratio, type Rational } from "../relations/rational.js";
+import { ratio, type Rational } from "./rational.js";
 import { array, copyArray, field, identifier, record } from "./input.js";
 
 export type ExactRational = Readonly<Rational>;

@@ -1,4 +1,4 @@
-import { zero } from "../relations/rational.js";
+import { zero } from "./rational.js";
 import { requireBudget, type Budget } from "./budget.js";
 import { gridArithmetic, gridStorage } from "./grid-arithmetic.js";
 import { array, arrayLength, field, record } from "./input.js";

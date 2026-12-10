@@ -1,13 +1,13 @@
-import { add, multiply, negate, one, ratio, zero } from "./rational.js";
-import type { Rational } from "./rational.js";
-import type { LinearRelation } from "./linear.js";
+import { add, multiply, negate, one, ratio, zero } from "../math/rational.js";
+import type { Rational } from "../math/rational.js";
+import type { LinearRelation } from "../math/linear.js";
 import type { MixedGraph, MixedFarkasWitness, MixedRow } from "./mixed-rows.js";
 import { compact, leastPairs, project } from "./mixed-projection.js";
 import { checkMixedFeasible } from "./check-mixed-feasible.js";
 import { projectMixedContradiction } from "./mixed-contradiction.js";
-import { emptyState, equalityRows, insertRow } from "./affine-state.js";
+import { emptyState, equalityRows, insertRow } from "../math/affine-state.js";
 import { dot, edgeVectors, witnessOnRows } from "./affine-rows.js";
-import type { AffineState } from "./affine-state.js";
+import type { AffineState } from "../math/affine-state.js";
 
 function cone(
   graph: MixedGraph,

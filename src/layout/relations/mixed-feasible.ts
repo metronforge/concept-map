@@ -1,7 +1,14 @@
-import { add, divide, multiply, negate, ratio, zero } from "./rational.js";
-import type { Rational } from "./rational.js";
-import { solveLinearEqualities } from "./linear.js";
-import type { LinearRelation } from "./linear.js";
+import {
+  add,
+  divide,
+  multiply,
+  negate,
+  ratio,
+  zero,
+} from "../math/rational.js";
+import type { Rational } from "../math/rational.js";
+import { solveLinearEqualities } from "../math/linear.js";
+import type { LinearRelation } from "../math/linear.js";
 import type { MixedGraph, MixedRow } from "./mixed-rows.js";
 import { compact, leastPairs, project } from "./mixed-projection.js";
 

@@ -1,4 +1,4 @@
-import { add, multiply, ratio } from "../relations/rational.js";
+import { add, multiply, ratio } from "./rational.js";
 import type { Budget, StorageLease } from "./budget.js";
 import type { Formula, Occurrence } from "./formula.js";
 import { array, arrayLength, field, record } from "./input.js";

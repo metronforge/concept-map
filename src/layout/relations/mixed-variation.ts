@@ -1,7 +1,15 @@
-import { add, divide, multiply, negate, one, ratio, zero } from "./rational.js";
-import type { Rational } from "./rational.js";
-import { solveLinearEqualities } from "./linear.js";
-import type { LinearRelation } from "./linear.js";
+import {
+  add,
+  divide,
+  multiply,
+  negate,
+  one,
+  ratio,
+  zero,
+} from "../math/rational.js";
+import type { Rational } from "../math/rational.js";
+import { solveLinearEqualities } from "../math/linear.js";
+import type { LinearRelation } from "../math/linear.js";
 import type { MixedGraph } from "./mixed-rows.js";
 import { projectAffineFeasible } from "./mixed-feasible.js";
 import { checkMixedFeasible } from "./check-mixed-feasible.js";

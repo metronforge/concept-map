@@ -5,14 +5,14 @@ import {
   equalityRows,
   fixedByEqualities,
   insertRow,
-} from "../../../src/layout/relations/affine-state.js";
+} from "../../../src/layout/math/affine-state.js";
 import type {
   AffineState,
   Combination,
   EqualityRow,
-} from "../../../src/layout/relations/affine-state.js";
-import { solveLinearEqualities } from "../../../src/layout/relations/linear.js";
-import { ratio } from "../../../src/layout/relations/rational.js";
+} from "../../../src/layout/math/affine-state.js";
+import { solveLinearEqualities } from "../../../src/layout/math/linear.js";
+import { ratio } from "../../../src/layout/math/rational.js";
 
 // Independent arithmetic: numerator/denominator pairs, no shared helpers.
 type Q = [bigint, bigint];

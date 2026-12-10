@@ -1,6 +1,6 @@
 import { classifyByBounds } from "./affine-bounds.js";
-import { fixedByEqualities } from "../relations/affine-state.js";
-import type { Rational } from "../relations/rational.js";
+import { fixedByEqualities } from "./affine-state.js";
+import type { Rational } from "./rational.js";
 import {
   account,
   retain,

@@ -6,15 +6,15 @@
  * the original rows through the dual vectors of the state. Not connected to
  * placement; callers check every result with the independent checkers.
  */
-import { add, multiply, negate, one, ratio, zero } from "./rational.js";
-import type { Rational } from "./rational.js";
-import type { LinearRelation } from "./linear.js";
+import { add, multiply, negate, one, ratio, zero } from "../math/rational.js";
+import type { Rational } from "../math/rational.js";
+import type { LinearRelation } from "../math/linear.js";
 import type { MixedFarkasWitness, MixedGraph } from "./mixed-rows.js";
-import { emptyState, equalityRows, insertRow } from "./affine-state.js";
-import type { AffineState } from "./affine-state.js";
+import { emptyState, equalityRows, insertRow } from "../math/affine-state.js";
+import type { AffineState } from "../math/affine-state.js";
 import { dot, edgeVectors, witnessOnRows } from "./affine-rows.js";
-import { solveLp } from "./exact-simplex.js";
-import type { LpRow } from "./exact-simplex.js";
+import { solveLp } from "../math/exact-simplex.js";
+import type { LpRow } from "../math/exact-simplex.js";
 
 /** weight · |cells·x − offset|, with weight >= 0. */
 export interface L1Term {

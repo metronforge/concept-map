@@ -1,5 +1,5 @@
-import { ratio } from "./rational.js";
-import type { Rational } from "./rational.js";
+import { ratio } from "../math/rational.js";
+import type { Rational } from "../math/rational.js";
 
 export interface GridConstraint {
   terms: [number, bigint][];

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { solveLinearEqualities } from "../../../src/layout/relations/linear.js";
+import { solveLinearEqualities } from "../../../src/layout/math/linear.js";
 import { checkLinearEqualities } from "../../../src/layout/relations/check-linear.js";
 
 it("finds exact values when every variable is fixed by equalities", () => {

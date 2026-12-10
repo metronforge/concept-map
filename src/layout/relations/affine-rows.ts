@@ -3,9 +3,9 @@
  * Farkas vector found in the free parameters of an affine state back onto the
  * original rows. Shared by the searches that work in those parameters.
  */
-import { add, multiply, negate, one, zero } from "./rational.js";
-import type { Rational } from "./rational.js";
-import type { AffineState } from "./affine-state.js";
+import { add, multiply, negate, one, zero } from "../math/rational.js";
+import type { Rational } from "../math/rational.js";
+import type { AffineState } from "../math/affine-state.js";
 import type { MixedFarkasWitness, MixedGraph } from "./mixed-rows.js";
 
 export const dot = (a: readonly Rational[], b: readonly Rational[]) =>

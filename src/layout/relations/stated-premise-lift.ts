@@ -2,7 +2,7 @@ import { useBudget } from "../math/affine-account.js";
 import type { Budget } from "../math/budget.js";
 import type { Formula, Occurrence } from "../math/formula.js";
 import { laneGroupId, type CompiledSource } from "../shadow/compile.js";
-import type { LinearRelation } from "./linear.js";
+import type { LinearRelation } from "../math/linear.js";
 import { ORIGIN } from "./stated-model.js";
 import type { Axis, RowOrigin } from "./stated-rows.js";
 

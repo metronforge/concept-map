@@ -1,4 +1,4 @@
-import { add, divide, negate, one } from "./rational.js";
+import { add, divide, negate, one } from "../math/rational.js";
 import { scaleRow } from "./mixed-rows.js";
 import type { MixedRow } from "./mixed-rows.js";
 

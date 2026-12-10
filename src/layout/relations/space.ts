@@ -6,7 +6,7 @@
  * With `rational.ts` this module is the trusted kernel shared by the solver
  * and its checkers. The brands below exist only for the compiler.
  */
-import type { Rational } from "./rational.js";
+import type { Rational } from "../math/rational.js";
 
 declare const space: unique symbol;
 type In<Space extends string> = number & { readonly [space]: Space };

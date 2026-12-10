@@ -1,8 +1,16 @@
-import { equalityRows } from "./affine-state.js";
-import { integerHermite } from "./integer-hermite.js";
-import { add, divide, multiply, negate, one, ratio, zero } from "./rational.js";
-import type { Rational } from "./rational.js";
-import type { LinearRelation } from "./linear.js";
+import { equalityRows } from "../math/affine-state.js";
+import { integerHermite } from "../math/integer-hermite.js";
+import {
+  add,
+  divide,
+  multiply,
+  negate,
+  one,
+  ratio,
+  zero,
+} from "../math/rational.js";
+import type { Rational } from "../math/rational.js";
+import type { LinearRelation } from "../math/linear.js";
 
 export interface IntegerLattice {
   status: "feasible";

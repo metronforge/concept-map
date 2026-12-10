@@ -1,8 +1,5 @@
 import assert from "node:assert/strict";
-import {
-  solveLp,
-  type LpRow,
-} from "../../../src/layout/relations/exact-simplex.js";
+import { solveLp, type LpRow } from "../../../src/layout/math/exact-simplex.js";
 import type { ArrowTerm } from "../../../src/layout/relations/objective.js";
 import { optimiseArrows } from "../../../src/layout/relations/optimise.js";
 import {
@@ -11,8 +8,8 @@ import {
   negate,
   ratio,
   type Rational,
-} from "../../../src/layout/relations/rational.js";
-import { exactOperations } from "../../../src/layout/relations/rational-operations.js";
+} from "../../../src/layout/math/rational.js";
+import { exactOperations } from "../../../src/layout/math/rational-operations.js";
 import type { RelationGraph } from "../../../src/layout/relations/types.js";
 
 type Edge = { from: number; to: number; weight: number };

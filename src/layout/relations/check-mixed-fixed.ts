@@ -1,6 +1,6 @@
-import { add, negate, zero } from "./rational.js";
-import type { Rational } from "./rational.js";
-import type { LinearRelation } from "./linear.js";
+import { add, negate, zero } from "../math/rational.js";
+import type { Rational } from "../math/rational.js";
+import type { LinearRelation } from "../math/linear.js";
 import type { MixedGraph, MixedFarkasWitness } from "./mixed-rows.js";
 import { checkMixedFeasible } from "./check-mixed-feasible.js";
 import { checkMixedContradiction } from "./check-mixed-contradiction.js";

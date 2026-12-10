@@ -1,7 +1,7 @@
-import { add, multiply, zero } from "./rational.js";
-import { integer } from "./linear.js";
-import type { Rational } from "./rational.js";
-import type { LinearRelation } from "./linear.js";
+import { add, multiply, zero } from "../math/rational.js";
+import { integer } from "../math/linear.js";
+import type { Rational } from "../math/rational.js";
+import type { LinearRelation } from "../math/linear.js";
 
 /** Check only the original equalities, never a solver transform or lattice.
  * Integral yᵀA and nonintegral yᵀb exclude every integer solution. */

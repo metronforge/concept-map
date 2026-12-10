@@ -1,4 +1,4 @@
-import type { Rational } from "./rational.js";
+import type { Rational } from "../math/rational.js";
 import type { MixedFarkasWitness } from "./mixed-rows.js";
 
 export type MixedResult =

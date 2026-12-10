@@ -1,9 +1,9 @@
-import { emptyState, insertRow } from "./affine-state.js";
+import { emptyState, insertRow } from "../math/affine-state.js";
 import { integerLattice } from "./integer-lattice.js";
 import type { IntegerLattice } from "./integer-lattice.js";
-import { add, multiply, ratio } from "./rational.js";
-import type { Rational } from "./rational.js";
-import type { LinearRelation } from "./linear.js";
+import { add, multiply, ratio } from "../math/rational.js";
+import type { Rational } from "../math/rational.js";
+import type { LinearRelation } from "../math/linear.js";
 import type { MixedGraph } from "./mixed-rows.js";
 import { nearbyIntegers, searchGrid } from "./grid-search.js";
 import type { GridConstraint } from "./grid-search.js";

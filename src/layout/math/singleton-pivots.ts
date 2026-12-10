@@ -1,4 +1,4 @@
-import { ratio, type divide, type Rational } from "../relations/rational.js";
+import { ratio, type divide, type Rational } from "./rational.js";
 import { budgetedArithmetic, useBudget } from "./affine-account.js";
 import type { Budget } from "./budget.js";
 import type { Occurrence } from "./formula.js";

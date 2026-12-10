@@ -11,7 +11,7 @@ import type { Scope } from "../math/scope.js";
 import type { StatedSourceAuthority } from "../stated-source-authority.js";
 import type { LayoutResult } from "../types.js";
 import type { ObjectiveCertificate } from "./check-objective.js";
-import { ratio } from "./rational.js";
+import { ratio } from "../math/rational.js";
 import {
   liftedGraphPoint,
   lowerScope,

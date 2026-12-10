@@ -1,4 +1,4 @@
-import type { LinearRelation } from "./linear.js";
+import type { LinearRelation } from "../math/linear.js";
 import { mixedRows } from "./mixed-rows.js";
 import type { MixedGraph, MixedFarkasWitness } from "./mixed-rows.js";
 import { compact, leastPairs, project } from "./mixed-projection.js";

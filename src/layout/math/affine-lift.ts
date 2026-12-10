@@ -1,6 +1,6 @@
-import type { Rational } from "../relations/rational.js";
-import { zero } from "../relations/rational.js";
-import type { RationalOperations } from "../relations/rational-operations.js";
+import type { Rational } from "./rational.js";
+import { zero } from "./rational.js";
+import type { RationalOperations } from "./rational-operations.js";
 
 export function exactDot(
   op: RationalOperations,

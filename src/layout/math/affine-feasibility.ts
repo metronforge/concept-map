@@ -1,7 +1,7 @@
 import { withAffineProgram } from "./affine-program.js";
 import { liftWeights, ownTerms } from "./affine-support.js";
-import { type Rational } from "../relations/rational.js";
-import type { RationalOperations } from "../relations/rational-operations.js";
+import { type Rational } from "./rational.js";
+import type { RationalOperations } from "./rational-operations.js";
 import {
   account,
   retain,

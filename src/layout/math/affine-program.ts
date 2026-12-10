@@ -1,6 +1,6 @@
-import { solveLp, type LpResult } from "../relations/exact-simplex.js";
-import type { Rational } from "../relations/rational.js";
-import type { RationalOperations } from "../relations/rational-operations.js";
+import { solveLp, type LpResult } from "./exact-simplex.js";
+import type { Rational } from "./rational.js";
+import type { RationalOperations } from "./rational-operations.js";
 import {
   allocation,
   budgetedArithmetic,

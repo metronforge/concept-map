@@ -1,5 +1,5 @@
 import type { RelationGraph, RelationSystem } from "./types.js";
-import type { LinearRelation } from "./linear.js";
+import type { LinearRelation } from "../math/linear.js";
 import { normalizeRelations } from "./normalize.js";
 
 /** Source equality order shared by the solver input and proof support. */

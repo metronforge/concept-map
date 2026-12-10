@@ -1,5 +1,5 @@
 import type { MixedFarkasWitness } from "./mixed-rows.js";
-import type { Rational } from "./rational.js";
+import type { Rational } from "../math/rational.js";
 import { normalizeRelations } from "./normalize.js";
 import { sourceEqualityEdges } from "./mixed-input.js";
 import type { AxisModel } from "./stated-model.js";

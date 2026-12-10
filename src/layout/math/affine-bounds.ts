@@ -1,4 +1,4 @@
-import { one, zero, type Rational } from "../relations/rational.js";
+import { one, zero, type Rational } from "./rational.js";
 import { retain, useBudget, type ExecutionBudget } from "./affine-account.js";
 import type { AffineWitness } from "./affine-feasibility.js";
 import { withAffineProgram } from "./affine-program.js";

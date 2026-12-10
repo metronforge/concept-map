@@ -1,4 +1,4 @@
-import { multiply } from "../relations/rational.js";
+import { multiply } from "./rational.js";
 import type { Budget } from "./budget.js";
 import type { Occurrence } from "./formula.js";
 import { field, record } from "./input.js";

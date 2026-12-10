@@ -1,7 +1,7 @@
-import type { LinearRelation } from "./linear.js";
+import type { LinearRelation } from "../math/linear.js";
 import { mixedInput, sourceEqualityEdges } from "./mixed-input.js";
 import type { MixedFarkasWitness } from "./mixed-rows.js";
-import { negate, type Rational } from "./rational.js";
+import { negate, type Rational } from "../math/rational.js";
 import { ORIGIN, type AxisModel } from "./stated-model.js";
 import type { RowOrigin } from "./stated-rows.js";
 import type { RelationGraph, RelationEdge } from "./types.js";

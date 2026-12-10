@@ -1,5 +1,5 @@
-import * as exact from "../relations/rational.js";
-import type { RationalOperations } from "../relations/rational-operations.js";
+import * as exact from "./rational.js";
+import type { RationalOperations } from "./rational-operations.js";
 import type { Budget } from "./budget.js";
 import { type Control } from "./resource-values.js";
 

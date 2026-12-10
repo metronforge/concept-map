@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
 import { nearbyMixedGrid } from "../../../src/layout/relations/mixed-grid.js";
 import { checkMixedGrid } from "../../../src/layout/relations/check-mixed-grid.js";
-import { ratio } from "../../../src/layout/relations/rational.js";
-import type { LinearRelation } from "../../../src/layout/relations/linear.js";
+import { ratio } from "../../../src/layout/math/rational.js";
+import type { LinearRelation } from "../../../src/layout/math/linear.js";
 
 const graph = { variables: ["a", "b"], edges: [] };
 const row = (

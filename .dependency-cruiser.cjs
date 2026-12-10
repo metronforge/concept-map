@@ -96,6 +96,14 @@ module.exports = {
       from: { path: "^src/schema([.]ts$|/)" },
       to: { path: "^src/", pathNot: "^src/schema([.]ts$|/)" },
     },
+    {
+      name: "math-is-the-core",
+      comment:
+        "One placement component: the exact mathematics imports only itself.",
+      severity: "error",
+      from: { path: "^src/layout/math/" },
+      to: { path: "^src/", pathNot: "^src/layout/math/" },
+    },
     { name: "no-cycles", severity: "error", from: {}, to: { circular: true } },
     {
       name: "schema-only-zod",

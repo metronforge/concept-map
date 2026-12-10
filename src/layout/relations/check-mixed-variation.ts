@@ -1,5 +1,5 @@
-import type { Rational } from "./rational.js";
-import type { LinearRelation } from "./linear.js";
+import type { Rational } from "../math/rational.js";
+import type { LinearRelation } from "../math/linear.js";
 import type { MixedGraph } from "./mixed-rows.js";
 import { checkMixedFeasible } from "./check-mixed-feasible.js";
 

@@ -2,9 +2,9 @@ import { expect, it } from "vitest";
 import fc from "fast-check";
 import { projectMixedFixed } from "../../../src/layout/relations/mixed-fixed.js";
 import { checkMixedFixed } from "../../../src/layout/relations/check-mixed-fixed.js";
-import { ratio } from "../../../src/layout/relations/rational.js";
-import type { LinearRelation } from "../../../src/layout/relations/linear.js";
-import { solveLinearEqualities } from "../../../src/layout/relations/linear.js";
+import { ratio } from "../../../src/layout/math/rational.js";
+import type { LinearRelation } from "../../../src/layout/math/linear.js";
+import { solveLinearEqualities } from "../../../src/layout/math/linear.js";
 import { classifyMixed } from "../../../src/layout/relations/mixed-classify.js";
 import { checkMixedResult } from "../../../src/layout/relations/check-mixed-result.js";
 

@@ -9,7 +9,7 @@ import {
   type Scope,
 } from "../math/scope.js";
 import type { RelationGraph, RelationSystem } from "./types.js";
-import { ratio } from "./rational.js";
+import { ratio } from "../math/rational.js";
 
 function zeroAnchor(
   { id, variable, position }: RelationSystem["anchors"][number],

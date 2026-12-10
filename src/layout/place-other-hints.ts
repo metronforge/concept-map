@@ -36,6 +36,10 @@ export async function placeOthers(
       sizingWidthEm,
       deferIncompatibleSketch,
     );
-  if (free) return (await import("./place-free.js")).placeFree(...args);
+  if (free)
+    return (await import("./place-free.js")).placeFree(
+      ...args,
+      deferIncompatibleSketch,
+    );
   return place(problem, placer);
 }

@@ -25,6 +25,10 @@ const rankSourceProof = "src/layout/rank-source-proof.ts";
 const statedPreferences = "src/layout/stated-preferences.ts";
 const statedCandidate = "src/layout/stated-preference-candidate.ts";
 
+const rankPreferenceRequest = "src/layout/rank-preference-request.ts";
+const rankPreferences = "src/layout/rank-preferences.ts";
+const rankPreferenceWitness = "src/layout/rank-preference-witness.ts";
+
 const internalAdapters = new Map([
   [
     rankSourceProof,
@@ -36,6 +40,14 @@ const internalAdapters = new Map([
       "proof-context",
       "scope",
     ],
+  ],
+  [
+    rankPreferences,
+    ["budget", "proof-receipt", "revision-meter", "revision-trial", "scope"],
+  ],
+  [
+    rankPreferenceWitness,
+    ["budget", "proof", "proof-context", "proof-receipt", "scope"],
   ],
   ["src/layout/policy/preference-route.ts", ["budget", "scope"]],
   [
@@ -140,9 +152,10 @@ function privatePath(
     expect(typeOnly, `${source} imports foundation code at runtime`).toBe(true);
   if (resolved === rankSourceProof)
     expect(
-      (source === sameRankRequest || source === freeRankAuthority) &&
+      ((source === sameRankRequest || source === freeRankAuthority) &&
         dynamic &&
-        !typeOnly,
+        !typeOnly) ||
+        (source === rankPreferences && !dynamic && !typeOnly),
       `${source} imports same-rank source proof`,
     ).toBe(true);
   if (resolved === sameRankRequest)
@@ -165,7 +178,11 @@ function privatePath(
         ((source === "src/layout/place-relations.ts" ||
           source === freeRankAuthority ||
           source === statedPreferences ||
-          source === statedCandidate) &&
+          source === statedCandidate ||
+          source === sameRankRequest ||
+          source === rankPreferenceRequest ||
+          source === rankPreferences ||
+          source === rankPreferenceWitness) &&
           typeOnly),
       `${source} imports the measured stated authority`,
     ).toBe(true);
@@ -177,6 +194,22 @@ function privatePath(
     ).toBe(true);
   if (resolved === statedCandidate)
     expect(source === statedPreferences && !dynamic && !typeOnly, source).toBe(
+      true,
+    );
+  if (resolved === rankPreferenceRequest)
+    expect(
+      (source === sameRankRequest || source === freeRankAuthority) &&
+        !dynamic &&
+        !typeOnly,
+      source,
+    ).toBe(true);
+  if (resolved === rankPreferences)
+    expect(
+      source === rankPreferenceRequest && dynamic && !typeOnly,
+      source,
+    ).toBe(true);
+  if (resolved === rankPreferenceWitness)
+    expect(source === rankPreferences && !dynamic && !typeOnly, source).toBe(
       true,
     );
   if (resolved === premiseLift)
@@ -311,9 +344,13 @@ test("foundation stays neutral; preference and shadow adapters stay isolated", (
         if (!resolved.startsWith("src/layout/policy/")) continue;
         const typeOnly = dependencyTypes.includes("type-only");
         expect(
-          ((source === statedPreferences || source === statedCandidate) &&
-            resolved === "src/layout/policy/relation-port.ts" &&
-            typeOnly) ||
+          (source === rankPreferences &&
+            resolved === "src/layout/policy/preference-scope.ts" &&
+            !dynamic &&
+            !typeOnly) ||
+            ((source === statedPreferences || source === statedCandidate) &&
+              resolved === "src/layout/policy/relation-port.ts" &&
+              typeOnly) ||
             (source === statedPreferences &&
               resolved === "src/layout/policy/relation-preferences.ts" &&
               !dynamic &&

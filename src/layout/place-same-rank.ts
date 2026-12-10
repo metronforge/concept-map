@@ -6,39 +6,38 @@ import type { LayoutResult } from "./types.js";
 import { place } from "./place.js";
 import { problemGraph } from "./build-problem.js";
 import { alignSameRank } from "./same-rank.js";
-import { acceptScopedSameRank } from "./same-rank-boundary.js";
+import type { acceptScopedSameRank } from "./same-rank-boundary.js";
 import { createRouteInspector } from "./inspect-routes.js";
+import type {
+  AlignmentOutcome,
+  RankPreferenceChecks,
+} from "./same-rank-outcome.js";
 import type { RouteRefinement } from "./inspect-routes.js";
 
 interface RankChecks {
+  readonly selection?: RankPreferenceChecks;
   readonly reuse?: (proposal: LayoutResult) => boolean;
   readonly verifyPins?: (candidate: LayoutResult) => boolean;
-  readonly proveExclusion?: () => Promise<readonly string[] | undefined>;
+  readonly accept: (
+    candidate: AlignmentOutcome,
+  ) => ReturnType<typeof acceptScopedSameRank>;
 }
 
 /** Same-rank is a pipeline capability, not an engine rank option. Keep the
- * solver, inspection and error conversion behind this on-demand entry.
+ * solver and route inspection behind this on-demand entry.
  */
 export async function placeSameRank(
   source: SourceMap,
   problem: LayoutProblem,
   placer: Placer,
   measurer: Measurer,
-  refinement?: RouteRefinement,
-  checks: RankChecks = {},
+  refinement: RouteRefinement | undefined,
+  checks: RankChecks,
 ): Promise<PlacementOutcome> {
   const outcome = await propose(problem, placer);
   if (outcome.kind !== "placed" || checks.reuse?.(outcome.result))
     return outcome;
-  return align(
-    source,
-    problem,
-    outcome,
-    measurer,
-    refinement,
-    checks,
-    placer.name,
-  );
+  return align(source, problem, outcome, measurer, refinement, checks);
 }
 
 function propose(problem: LayoutProblem, placer: Placer) {
@@ -62,7 +61,6 @@ async function align(
   measurer: Measurer,
   refinement: RouteRefinement | undefined,
   checks: RankChecks,
-  placer: string,
 ): Promise<PlacementOutcome> {
   const graph = problemGraph(problem);
   const candidate = alignSameRank(
@@ -80,12 +78,8 @@ async function align(
       problem.constraints,
       checks.verifyPins,
     ),
+    checks.selection,
   );
-  const aligned = await acceptScopedSameRank(
-    candidate,
-    placer,
-    checks.proveExclusion,
-    problem.groups.length ? "lanes" : "sameRank",
-  );
+  const aligned = await checks.accept(candidate);
   return { ...outcome, result: aligned.result, dropped: aligned.unsupported };
 }

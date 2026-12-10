@@ -3,47 +3,21 @@ import type { LayoutGraph, LayoutResult } from "./types.js";
 import { alignLayout } from "./relations/align-layout.js";
 import { rerouteMovedEdges } from "./moved-routes.js";
 import { routeMoved } from "./route/channel-moved.js";
+import { selectRankHints } from "./rank-trial-selection.js";
 import { chooseRoute } from "./route/choose-route.js";
 import type {
   AlignmentCandidate,
   AlignmentOutcome,
-  DroppedHint,
   InspectRoutes,
+  RankPreferenceChecks,
 } from "./same-rank-outcome.js";
 
-/** Required groups take priority; compatible preferences follow source order.
- * Every retry starts at engine coordinates, so rejected hints leave no moves.
- */
-function selectHints(
-  constraints: Constraint[],
-  attempt: (accepted: Constraint[]) => AlignmentCandidate,
-): AlignmentOutcome {
-  const accepted = constraints.filter(
-    (c) => c.kind !== "sameRank" || c.strength === "required",
+function identifiedConstraints(problem: LayoutProblem) {
+  return problem.constraints.map((c, i) =>
+    c.kind === "sameRank" || c.kind === "pin"
+      ? { ...c, path: c.path ?? `constraints[${i}]` }
+      : c,
   );
-  let aligned = attempt(accepted);
-  const dropped: DroppedHint[] = [];
-  if (aligned.status !== "determined") return aligned;
-  for (const hint of constraints) {
-    if (hint.kind !== "sameRank" || hint.strength !== "preferred") continue;
-    accepted.push(hint);
-    const candidate = attempt(accepted);
-    if (candidate.status === "determined") aligned = candidate;
-    else {
-      accepted.pop();
-      dropped.push(
-        candidate.status === "contradictory"
-          ? {
-              hint,
-              reason: "contradiction",
-              conflicts: candidate.cycle.map((source) => source.id),
-              witness: candidate,
-            }
-          : { hint, reason: "unsupported", conflicts: candidate.conflicts },
-      );
-    }
-  }
-  return { ...aligned, dropped };
 }
 
 /** Internal entry for on-demand alignment. The caller supplies independent
@@ -57,13 +31,9 @@ export function alignSameRank(
   rankGap: number,
   nodeGap: number,
   inspectRoutes: InspectRoutes,
+  trial?: RankPreferenceChecks,
 ): AlignmentOutcome {
-  const constraints = problem.constraints.map((c, i) =>
-    c.kind === "sameRank" || c.kind === "pin"
-      ? { ...c, path: c.path ?? `constraints[${i}]` }
-      : c,
-  );
-  return selectHints(constraints, (accepted) => {
+  const attempt = (accepted: Constraint[]): AlignmentCandidate => {
     const aligned = alignLayout(
       { ...problem, constraints: accepted },
       original,
@@ -87,7 +57,43 @@ export function alignSameRank(
       inspectRoutes,
     );
     return inspectCandidate(result, accepted, conflicts, original);
-  });
+  };
+  return selectRankHints(
+    identifiedConstraints(problem),
+    attempt,
+    trial && { trial, repair: baseRepair(trial, graph, inspectRoutes) },
+  );
+}
+
+function baseRepair(
+  trial: RankPreferenceChecks,
+  graph: LayoutGraph,
+  inspect: InspectRoutes,
+) {
+  return (base: LayoutResult, constraints: Constraint[]) => {
+    const nodes = trial.project(base.nodes);
+    const candidate =
+      nodes === base.nodes
+        ? { status: "determined" as const, result: base }
+        : (() => {
+            const routed = routeAligned(
+              graph,
+              base,
+              nodes,
+              base.lanes,
+              constraints,
+              inspect,
+            );
+            return inspectCandidate(
+              routed.result,
+              constraints,
+              routed.conflicts,
+              base,
+            );
+          })();
+    if (candidate.status === "determined") trial.admitBase(candidate.result);
+    return candidate;
+  };
 }
 
 /** Reroute arrows of moved boxes; shared with stated-relation placement. */

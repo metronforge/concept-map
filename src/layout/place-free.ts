@@ -8,6 +8,7 @@ import { place } from "./place.js";
 import { problemGraph } from "./build-problem.js";
 import { freeEdges } from "./route/free-edges.js";
 import { excludeRankEdges } from "./route/exclude-rank-edges.js";
+import { routeBounds } from "./route/channel-layout.js";
 import { routeFree } from "./route/channel-free.js";
 import { createRouteInspector } from "./inspect-routes.js";
 import type { RouteRefinement } from "./inspect-routes.js";
@@ -15,8 +16,9 @@ import { requireRankAttachments } from "./rank-attachments.js";
 import { alignSameRank } from "./same-rank.js";
 import {
   acceptFreeRank,
+  alignRanks,
   withFreeRankAuthority,
-  type FreeRankAuthority,
+  type FreeRankContext,
 } from "./free-rank-authority.js";
 
 function withoutExcluded(
@@ -53,15 +55,7 @@ function routeOmitted(
   result: LayoutResult,
   constraints: readonly Constraint[],
 ) {
-  return routeFree(free, result, routeBounds(result), constraints);
-}
-
-function routeBounds(result: LayoutResult): [number, number] {
-  const boxes = Object.values(result.nodes);
-  return [
-    Math.max(...boxes.map((b) => b[0] + b[2])) + 20,
-    Math.max(...boxes.map((b) => b[1] + b[3])) + 20,
-  ];
+  return routeFree(free, result, routeBounds(result.nodes), constraints);
 }
 
 function freeRankProblem(
@@ -86,7 +80,7 @@ async function alignWithFree(
   routed: boolean,
   inspect: ReturnType<typeof createRouteInspector>,
   placerName: string,
-  authority?: FreeRankAuthority,
+  context?: FreeRankContext,
 ): Promise<Extract<PlacementOutcome, { kind: "placed" }>> {
   requireRankAttachments(problem, chosen.result, placerName);
   const alignment = freeRankProblem(problem, ids, routed);
@@ -103,8 +97,9 @@ async function alignWithFree(
     64,
     32,
     check,
+    context?.transaction,
   );
-  const aligned = await acceptFreeRank(outcome, authority);
+  const aligned = await acceptFreeRank(outcome, context?.authority);
   requireRankAttachments(problem, aligned.result, placerName);
   const result = routed
     ? routeOmitted(free, aligned.result, problem.constraints)
@@ -123,16 +118,23 @@ export async function placeFree(
   placer: Placer,
   measurer: Measurer,
   refinement?: RouteRefinement,
+  deferred?: boolean,
 ): Promise<PlacementOutcome> {
-  return withFreeRankAuthority(source, problem, measurer, (authority) =>
-    placeFreeCandidate(
-      source,
-      problem,
-      placer,
-      measurer,
-      refinement,
-      authority,
-    ),
+  return withFreeRankAuthority(
+    source,
+    problem,
+    measurer,
+    placer.name,
+    deferred,
+    (context) =>
+      placeFreeCandidate(
+        source,
+        problem,
+        placer,
+        measurer,
+        refinement,
+        context,
+      ),
   );
 }
 
@@ -154,7 +156,7 @@ async function placeFreeCandidate(
   placer: Placer,
   measurer: Measurer,
   refinement?: RouteRefinement,
-  authority?: FreeRankAuthority,
+  context?: FreeRankContext,
 ): Promise<PlacementOutcome> {
   const baseline = await placeFreeBaseline(problem, placer);
   if (baseline.kind !== "placed") return baseline;
@@ -175,7 +177,7 @@ async function placeFreeCandidate(
   const chosen = accepted
     ? { ...baseline, result: routed, dropped: [] }
     : rejectedFree(baseline, problem, placer, conflicts);
-  if (!problem.constraints.some((c) => c.kind === "sameRank")) return chosen;
+  if (!alignRanks(problem, context)) return chosen;
   return alignWithFree(
     problem,
     graph,
@@ -185,7 +187,7 @@ async function placeFreeCandidate(
     accepted,
     inspect,
     placer.name,
-    authority,
+    context,
   );
 }
 

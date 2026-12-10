@@ -6,11 +6,9 @@ type Contradiction = Extract<RelationSolution, { status: "contradictory" }>;
 export type SameRankHint = Extract<Constraint, { kind: "sameRank" }>;
 export type DroppedHint = {
   hint: SameRankHint;
+  reason: "contradiction" | "unsupported";
   conflicts: readonly string[];
-} & (
-  | { reason: "contradiction"; witness: Contradiction }
-  | { reason: "unsupported" }
-);
+};
 export type AlignmentCandidate =
   | (Contradiction & { hints: readonly SameRankHint[]; message: string })
   | {
@@ -23,6 +21,22 @@ export type AlignmentCandidate =
 export type AlignmentOutcome =
   | Exclude<AlignmentCandidate, { status: "determined" }>
   | { status: "determined"; result: LayoutResult; dropped: DroppedHint[] };
+
+/** Allow an application owner to stage and admit a route-checked prefix. */
+export type TryRankPreference = (
+  hint: SameRankHint,
+  candidate: () => AlignmentCandidate,
+) =>
+  | AlignmentCandidate
+  | { status: "selection-excluded"; conflicts: readonly string[] }
+  | undefined;
+
+export interface RankPreferenceChecks {
+  readonly attempt: TryRankPreference;
+  readonly restoreUnselected: boolean;
+  readonly project: (nodes: LayoutResult["nodes"]) => LayoutResult["nodes"];
+  readonly admitBase: (base: LayoutResult) => void;
+}
 
 /** Resolve and independently inspect a rerouted candidate against the engine
  * drawing. Return arrow ids for contacts or sides, and node ids prefixed

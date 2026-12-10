@@ -2,7 +2,10 @@ import type { SourceMap } from "../schema.js";
 import type { RouteRefinement } from "./inspect-routes.js";
 import { placeSameRank as place } from "./place-same-rank.js";
 import type { Measurer, Placer } from "./ports.js";
+import { acceptScopedSameRank } from "./same-rank-boundary.js";
 import { requireRankAttachments } from "./rank-attachments.js";
+import { prepareRankPreferences } from "./rank-preference-request.js";
+import type { StatedSourceAuthority } from "./stated-source-authority.js";
 import type { LayoutProblem } from "./problem.js";
 
 /** The graph objective has no alternative representative when every box
@@ -20,6 +23,44 @@ function allPinned(problem: LayoutProblem): boolean {
   return problem.nodes.every(({ id }) => pinned.has(id));
 }
 
+function rankChecks(
+  problem: LayoutProblem,
+  authority: StatedSourceAuthority | undefined,
+  refinement: RouteRefinement | undefined,
+  placer: Placer,
+  transaction: Awaited<ReturnType<typeof prepareRankPreferences>>,
+): NonNullable<Parameters<typeof place>[5]> {
+  const reuse = !refinement && allPinned(problem);
+  return {
+    selection: transaction,
+    reuse(proposal) {
+      requireRankAttachments(problem, proposal, placer.name);
+      if (!reuse || authority?.reuse(proposal) !== true) return false;
+      transaction?.admitBase(proposal);
+      return true;
+    },
+    verifyPins:
+      !refinement && !problem.edges.length && !problem.groups.length
+        ? authority?.reuse
+        : undefined,
+    accept: (candidate) =>
+      acceptScopedSameRank(
+        candidate,
+        placer.name,
+        authority &&
+          (async () => {
+            const { proveRankExclusion } =
+              await import("./rank-source-proof.js");
+            return proveRankExclusion(
+              authority.compiled.scope,
+              authority.budget,
+            );
+          }),
+        problem.groups.length ? "lanes" : "sameRank",
+      ),
+  };
+}
+
 /** Own an eligible exact request outside the standalone graph stage. */
 export async function placeSameRank(
   source: SourceMap,
@@ -30,34 +71,24 @@ export async function placeSameRank(
 ) {
   const { prepareStatedSource } = await import("./stated-source-authority.js");
   const authority = prepareStatedSource(source, problem, measurer);
+  let transaction: Awaited<ReturnType<typeof prepareRankPreferences>>;
   try {
-    const reuse = !refinement && allPinned(problem);
-    const outcome = await place(source, problem, placer, measurer, refinement, {
-      reuse(proposal) {
-        requireRankAttachments(problem, proposal, placer.name);
-        return reuse && authority?.reuse(proposal) === true;
-      },
-      verifyPins:
-        !refinement && !problem.edges.length && !problem.groups.length
-          ? authority?.reuse
-          : undefined,
-      ...(authority
-        ? {
-            proveExclusion: async () => {
-              const { proveRankExclusion } =
-                await import("./rank-source-proof.js");
-              return proveRankExclusion(
-                authority.compiled.scope,
-                authority.budget,
-              );
-            },
-          }
-        : {}),
-    });
-    if (outcome.kind === "placed")
+    transaction = await prepareRankPreferences(authority, problem, placer.name);
+    const outcome = await place(
+      source,
+      problem,
+      placer,
+      measurer,
+      refinement,
+      rankChecks(problem, authority, refinement, placer, transaction),
+    );
+    if (outcome.kind === "placed") {
       requireRankAttachments(problem, outcome.result, placer.name);
+      transaction?.publish(outcome.result);
+    }
     return outcome;
   } finally {
+    transaction?.release();
     authority?.release();
   }
 }

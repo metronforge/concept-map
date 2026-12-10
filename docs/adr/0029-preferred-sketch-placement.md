@@ -131,3 +131,49 @@ bands and public contracts remain unchanged; no run-time gain is claimed.
 
 Joint placement and routing with an objective that models drawing acceptance
 is a separate research idea. It is not authorized or implemented by this task.
+
+## Amendment: bounded proposal retry on the current responsive measurement
+
+Status: approved by the author for the integration branch. Implementation
+and qualification are pending.
+[Author decision in issue #363](https://github.com/metronforge/concept-map/issues/363#issuecomment-7601839862).
+
+This amendment adds one exception to the earlier joint-proposal limit. In
+responsive preferred-sketch placement, keep the existing joint attempt and the
+existing fallback. When the first joint proposal on the current narrow measured
+revision is rejected, or fails to provide a guarded improvement over an eligible
+incumbent on that revision, the caller may evaluate one additional deterministic
+placement proposal. The additional placement must differ in coordinates from the
+first when the first produced a point. Consider at most two joint proposals,
+with at most one route per proposal. Natural-width, plain and authored paths retain their
+existing behavior. Other retry limits and policies remain in force.
+
+Both proposals borrow the same issued measured model, original required scope and
+domain, with the approved attachment dimensions and the 1/64 output grid. Keep
+explicit conditional branch and selection scopes as applicable. The natural
+start may advise proposal construction. Its dimensions, receipts and bounds
+belong to its own revision. The established responsive measurement reference,
+required-before-preferred ordering, objective, weights, and proposal algorithms
+remain in force. The implementation evidence identifies the deterministic
+construction and its trigger, including why it proposes different coordinates
+and how it preserves the same measured authority.
+
+Before admitting each candidate, independently check membership in the applicable
+original scope and any claimed conditional objective or certificate. Use the
+existing mathematical operations and charge additional work and storage to the
+applicable budget. Cancellation or an expired owner ends admission. A rejected
+proposal establishes a proposal-local failure.
+
+Check the actual routed drawing separately for raw and refined contacts and
+crossings, rank and within-rank order, bends, source constraints and references.
+Use the existing guarded comparison in the order already defined in this ADR.
+Keep an eligible incumbent on an exact tie or when the additional proposal fails.
+If no drawing on the current revision qualifies, retain the applicable refusal
+or unresolved outcome.
+
+Qualification compares the two engines at natural and 39-em widths over all 23
+book maps with the existing score guards. It also exercises the trigger,
+distinct placement, proposal and route limits, current dimensions, unchanged
+natural/plain/authored behavior, stale proof, cancellation, cleanup, and
+incumbent preservation. Existing resource, size, runtime and CI gates apply.
+Issue #162 retains responsibility for whole-layout cumulative accounting.

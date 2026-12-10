@@ -1,3 +1,4 @@
+import { worthAffineAttempt } from "./stated-affine-preflight.js";
 import { affineFeasibility } from "./math/affine-feasibility.js";
 import {
   reduceAffine,
@@ -63,10 +64,11 @@ export function statedAffine(authority: StatedSourceAuthority) {
   };
   return {
     release,
-    exclude(scope: Scope) {
+    exclude(scope: Scope, path: string) {
       let excluded: readonly string[] | undefined;
       try {
         budget ??= optionalBudget(authority.budget);
+        if (!worthAffineAttempt(scope, path, budget)) return;
         if (!base) {
           const reference = reduceAffine(authority.compiled.scope, budget);
           if (reference.kind !== "view") {

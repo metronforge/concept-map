@@ -57,7 +57,7 @@ function tryCandidate(attempt: Attempt): Ports<Candidate>["feasible"] {
     // survives the stronger scope, no anchor needs release or settlement.
     const lifted =
       path && unchanged ? grid.check(scope, base.boxes) : undefined;
-    const excluded = path && !lifted ? affine.exclude(scope) : undefined;
+    const excluded = path && !lifted ? affine.exclude(scope, path) : undefined;
     if (path && excluded) {
       conflicts.set(path, excluded);
       return { kind: "excluded", scope };

@@ -159,3 +159,37 @@ test("the non-singleton affine basis is reused to refute two distinct live selec
     legacy.mockRestore();
   }
 });
+
+test("the optional preflight leaves an equality-implied conflict to scoped legacy replay", async () => {
+  const affine = await import("../../../src/layout/math/affine-reduction.js");
+  const reduce = vi.spyOn(affine, "reduceAffine");
+  try {
+    const map = preferred();
+    map.layout!.hints.splice(3, 2, {
+      kind: "relation",
+      node: "m",
+      of: "a",
+      side: "right",
+      gap: 130,
+      exact: false,
+      strength: "preferred",
+    });
+    // Two endpoint pins and the midpoint fix m.x − a.x = 180. This
+    // selection requires ≥ 60 + 130 and has no opposing inequality.
+    const dropped: [string, string | undefined][] = [];
+    const result = await layout(map, proposal, {
+      onUnsupportedHints: (hints) =>
+        dropped.push(
+          ...hints.map(({ path, reason }): [string, string | undefined] => [
+            path,
+            reason,
+          ]),
+        ),
+    });
+    expect(result.nodes.m!.box[0] - result.nodes.a!.box[0]).toBe(180);
+    expect(dropped).toEqual([["layout.hints[3]", "contradiction"]]);
+    expect(reduce).not.toHaveBeenCalled();
+  } finally {
+    reduce.mockRestore();
+  }
+});

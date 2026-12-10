@@ -34,6 +34,7 @@ const sameRankRequest = "src/layout/rank-request.ts";
 const freeRankAuthority = "src/layout/free-rank-authority.ts";
 const rankSourceProof = "src/layout/rank-source-proof.ts";
 
+const affinePreflight = "src/layout/stated-affine-preflight.ts";
 const statedAffine = "src/layout/stated-affine.ts";
 const statedGrid = "src/layout/stated-grid.ts";
 const gridOwner = "src/layout/stated-grid-owner.ts";
@@ -143,6 +144,7 @@ const internalAdapters = new Map([
     ],
   ],
   [gridOwner, ["budget", "grid-lattice", "scope"]],
+  [affinePreflight, ["budget", "formula", "scope"]],
   [
     statedAffine,
     [
@@ -183,6 +185,7 @@ const exact = "src/layout/exact/";
 const composed = "src/layout/place-composed-hints.ts";
 const shadow = "src/layout/shadow/";
 const shadowImports = new Map([
+  [affinePreflight, ["work.ts"]],
   [statedGrid, ["work.ts"]],
   [gridOwner, ["work.ts"]],
   [sketchCheck, ["request.ts"]],
@@ -302,6 +305,8 @@ function privatePath(
     expect(source === statedPreferences && !dynamic && !typeOnly, source).toBe(
       true,
     );
+  if (resolved === affinePreflight)
+    expect(source === statedAffine && !dynamic && !typeOnly, source).toBe(true);
   if (resolved === gridOwner)
     expect(
       (source === statedGrid || source === statedAffine) &&

@@ -28,9 +28,18 @@ function requiredPinNodes(source: SourceMap): Set<string> {
   );
 }
 
+function routeMeasurer(measurer: Measurer, refinement?: RouteRefinement) {
+  return (map: ResolvedMap) =>
+    refinement
+      ? atWidth(refinement.measurer, map, refinement.widthEm)
+      : measurer;
+}
+
 /** Resolve every attempt like layout, comparing it to the engine drawing,
  * never to a previous retry. The checker remeasures labels independently.
  * Stage constraints defer hints that a later placement stage will apply.
+ * On an edgeless stage, independently proven exact pins replace the
+ * tolerant pin check; contact comparison still uses resolved drawings.
  */
 export function createRouteInspector(
   source: SourceMap,
@@ -39,11 +48,9 @@ export function createRouteInspector(
   measurer: Measurer,
   refinement?: RouteRefinement,
   constraints?: readonly Constraint[],
+  verifyPins?: (candidate: LayoutResult) => boolean,
 ): InspectRoutes {
-  const measuredAt = (map: ResolvedMap) =>
-    refinement
-      ? atWidth(refinement.measurer, map, refinement.widthEm)
-      : measurer;
+  const measuredAt = routeMeasurer(measurer, refinement);
   const resolve = (result: LayoutResult) =>
     placeAnnotations(resolveMeasured(source, graph, result, measurer));
   const pinned = requiredPinNodes(source);
@@ -64,7 +71,9 @@ export function createRouteInspector(
     const after = resolve(candidate);
     const rawConflicts = unique([
       ...compare(before, after),
-      ...requiredGeometryConflicts(source, after, constraints),
+      ...(verifyPins?.(candidate)
+        ? []
+        : requiredGeometryConflicts(source, after, constraints)),
     ]);
     if (!refinedBefore) return rawConflicts;
     const refinedAfter = refine(after, measuredAt(after));

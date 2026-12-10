@@ -28,7 +28,7 @@ export async function placeSameRank(
   refinement?: RouteRefinement,
 ) {
   const authority =
-    !refinement && allPinned(problem)
+    !refinement && !problem.edges.length && !problem.groups.length
       ? (await import("./stated-source-authority.js")).prepareStatedSource(
           source,
           problem,
@@ -42,6 +42,7 @@ export async function placeSameRank(
       placer,
       measurer,
       refinement,
+      allPinned(problem) ? authority?.reuse : undefined,
       authority?.reuse,
     );
   } finally {

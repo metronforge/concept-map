@@ -20,10 +20,11 @@ export async function placeSameRank(
   measurer: Measurer,
   refinement?: RouteRefinement,
   reuse?: (proposal: LayoutResult) => boolean,
+  verifyPins?: (candidate: LayoutResult) => boolean,
 ): Promise<PlacementOutcome> {
   const outcome = await propose(problem, placer);
   if (outcome.kind !== "placed" || reuse?.(outcome.result)) return outcome;
-  return align(source, problem, outcome, measurer, refinement);
+  return align(source, problem, outcome, measurer, refinement, verifyPins);
 }
 
 function propose(problem: LayoutProblem, placer: Placer) {
@@ -46,6 +47,7 @@ function align(
   outcome: Extract<PlacementOutcome, { kind: "placed" }>,
   measurer: Measurer,
   refinement?: RouteRefinement,
+  verifyPins?: (candidate: LayoutResult) => boolean,
 ): PlacementOutcome {
   const graph = problemGraph(problem);
   const aligned = acceptSameRank(
@@ -62,6 +64,7 @@ function align(
         measurer,
         refinement,
         problem.constraints,
+        verifyPins,
       ),
     ),
   );

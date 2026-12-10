@@ -13,8 +13,10 @@ import type { LayoutProblem } from "../problem.js";
 import { compileMeasuredSource } from "./compile.js";
 import { freezeMeasurement } from "./snapshot.js";
 import {
+  measuredStorage,
   snapshotObjectiveInput,
   type ObjectiveInput,
+  type ObjectiveLease,
 } from "./objective-input.js";
 import { admit, storage } from "./work.js";
 
@@ -56,10 +58,7 @@ const labels: Readonly<Record<PlacementProfile, string>> = {
   singleton: "exact-natural",
   stated: "stated-source",
 };
-const issued = new WeakMap<
-  object,
-  { problem: LayoutProblem; objective?: ObjectiveInput }
->();
+const issued = new WeakMap<object, ObjectiveLease>();
 export const noSourceCorrespondence = Object.freeze({
   kind: "no-correspondence",
 } as const);
@@ -101,12 +100,16 @@ function issue<
     profile: PlacementProfile;
     owner: ReturnType<typeof storage>;
   },
->(value: T, problem: LayoutProblem): Readonly<T> {
-  const objective =
-    value.profile === "stated"
-      ? snapshotObjectiveInput(problem, value.owner)
-      : undefined;
-  issued.set(value, { problem, objective });
+>(
+  value: T,
+  { problem, lease }: { problem: LayoutProblem; lease: ObjectiveLease },
+): Readonly<T> {
+  if (value.profile === "stated")
+    lease.ingress = {
+      problem,
+      objective: snapshotObjectiveInput(problem, value.owner),
+    };
+  issued.set(value, lease);
   return Object.freeze(value);
 }
 
@@ -120,7 +123,7 @@ export function openMeasuredPlacement(
   limits = profile === "singleton" ? singletonLimits : differenceLimits,
 ) {
   const budget = createBudget(limits, invocation);
-  const owner = storage(budget);
+  const { lease, owner } = measuredStorage(budget);
   const release = () => {
     owner.release();
     budget.finish();
@@ -144,7 +147,7 @@ export function openMeasuredPlacement(
         rank: source.direction === "right" ? 0 : 1,
         slice,
       },
-      problem,
+      { problem, lease },
     );
   } catch (error) {
     release();
@@ -168,17 +171,22 @@ export function requireMeasuredPlacement(
     );
 }
 
+function liveObjectiveIngress(request: MeasuredPlacement) {
+  const lease = issued.get(request);
+  if (!lease) return;
+  if (request.budget.snapshot().closed) lease.ingress = undefined;
+  return lease.ingress;
+}
+
+export function hasMeasuredObjective(request: MeasuredPlacement): boolean {
+  return liveObjectiveIngress(request) !== undefined;
+}
+
 /** Match the measured ingress, not a structurally similar or stale problem. */
 export function measuredObjectiveInput(
   request: MeasuredPlacement,
   problem: LayoutProblem,
 ): ObjectiveInput | undefined {
-  const ingress = issued.get(request);
-  if (
-    !ingress ||
-    ingress.problem !== problem ||
-    request.budget.snapshot().closed
-  )
-    return;
-  return ingress.objective;
+  const ingress = liveObjectiveIngress(request);
+  return ingress?.problem === problem ? ingress.objective : undefined;
 }

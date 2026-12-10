@@ -1,3 +1,4 @@
+import type { Formula } from "../math/formula.js";
 import type { LayoutResult } from "../types.js";
 import { useBudget } from "../math/affine-account.js";
 import type { Budget } from "../math/budget.js";
@@ -119,4 +120,16 @@ export function liftedGraphPoint(
           ] ?? NaN) * 64,
     ),
   ];
+}
+
+export function lowerTerms(
+  branch: Formula,
+  weights: ReturnType<typeof ratio>[],
+) {
+  const restriction = branch.kind === "and" && branch.children[1];
+  if (!restriction || restriction.kind !== "and") return [];
+  return restriction.children.map((atom, index) => ({
+    occurrence: (atom as Extract<Formula, { kind: "atom" }>).occurrence,
+    weight: weights[index],
+  }));
 }

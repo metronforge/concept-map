@@ -1,5 +1,6 @@
 import type { Constraint, LayoutProblem } from "../problem.js";
-import type { ShadowStorage } from "./work.js";
+import type { Budget } from "../math/budget.js";
+import { storage, type ShadowStorage } from "./work.js";
 
 export type ObjectiveInput = Pick<LayoutProblem, "edges" | "constraints">;
 
@@ -43,4 +44,23 @@ function objectiveConstraint(
       position: Object.freeze([...entry.position] as [number, number]),
     });
   }
+}
+
+export type ObjectiveLease = {
+  ingress?: { problem: LayoutProblem; objective: ObjectiveInput };
+};
+
+export function measuredStorage(budget: Budget) {
+  const lease: ObjectiveLease = {};
+  const storageOwner = storage(budget);
+  return {
+    lease,
+    owner: Object.freeze({
+      reserve: storageOwner.reserve,
+      release() {
+        lease.ingress = undefined;
+        storageOwner.release();
+      },
+    }),
+  };
 }

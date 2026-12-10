@@ -1,8 +1,10 @@
-import { measuredObjectiveInput } from "../shadow/request.js";
+import {
+  hasMeasuredObjective,
+  measuredObjectiveInput,
+} from "../shadow/request.js";
 import { matchesDeclaration } from "./sketch-declaration.js";
 import type { LayoutProblem } from "../problem.js";
 import { account, allocation, useBudget } from "../math/affine-account.js";
-import type { Formula } from "../math/formula.js";
 import { expectAffineMinimum } from "../math/objective-context.js";
 import { verifyObjectiveLower } from "../math/objective-verifier.js";
 import {
@@ -17,6 +19,7 @@ import type { ObjectiveCertificate } from "./check-objective.js";
 import { ratio } from "./rational.js";
 import {
   liftedGraphPoint,
+  lowerTerms,
   sketchCoordinates,
   sketchLowerRows,
   supportVector,
@@ -53,9 +56,11 @@ export function prepareSketchMinimum(
     ) === true;
   return (boxes, certificate) =>
     live &&
+    hasMeasuredObjective(authority.request) &&
     account(() =>
       replay(authority, parent, boxes, { ...program, certificate }),
-    ) === true;
+    ) === true &&
+    hasMeasuredObjective(authority.request);
 }
 
 function replay(
@@ -187,13 +192,4 @@ function lowerScope(
     },
     rowSlots,
   );
-}
-
-function lowerTerms(branch: Formula, weights: ReturnType<typeof ratio>[]) {
-  const restriction = branch.kind === "and" && branch.children[1];
-  if (!restriction || restriction.kind !== "and") return [];
-  return restriction.children.map((atom, index) => ({
-    occurrence: (atom as Extract<Formula, { kind: "atom" }>).occurrence,
-    weight: weights[index],
-  }));
 }

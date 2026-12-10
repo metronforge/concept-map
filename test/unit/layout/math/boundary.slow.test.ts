@@ -48,21 +48,16 @@ const rankPreferenceWitness = "src/layout/rank-preference-witness.ts";
 
 const internalAdapters = new Map([
   [sketchDeclaration, ["affine-account"]],
+  ["src/layout/shadow/objective-input.ts", ["budget"]],
   [sketchProgram, ["affine-account", "budget"]],
   [
     sketchCheck,
-    [
-      "affine-account",
-      "formula",
-      "objective-context",
-      "objective-verifier",
-      "scope",
-    ],
+    ["affine-account", "objective-context", "objective-verifier", "scope"],
   ],
   ["src/layout/relations/sketch-support.ts", ["affine-account", "budget"]],
   [
     "src/layout/relations/sketch-lower-rows.ts",
-    ["affine-account", "budget", "scope"],
+    ["affine-account", "budget", "formula", "scope"],
   ],
   [statedAuthorityTypes, ["proof-receipt", "scope"]],
   [

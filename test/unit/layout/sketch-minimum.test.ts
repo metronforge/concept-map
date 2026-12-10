@@ -1,3 +1,4 @@
+import { measuredObjectiveInput } from "../../../src/layout/shadow/request.js";
 import { expect, test } from "vitest";
 import { buildProblem } from "../../../src/layout/build-problem.js";
 import { fontTableMeasurer } from "../../../src/layout/measure.js";
@@ -151,6 +152,30 @@ test("independently bound weighted L1 checks the actual routed coordinates and d
     expect(bind({ ...point, b: [201, 110, 60, 36] }, certificate)).toBe(false);
     expect(bind({ ...point, b: [200, 110, 61, 36] }, certificate)).toBe(false);
     expect(authority.budget.snapshot().storage.live).toBe(baseline);
+    expect(measuredObjectiveInput(authority.request, problem)).toBeDefined();
+    const interrupted = prepareSketchMinimum(
+      {
+        ...authority,
+        membership(scope, boxes) {
+          const claim = authority.membership(scope, boxes);
+          authority.request.owner.release();
+          return claim;
+        },
+      },
+      problem,
+      { start: initial },
+      program,
+    );
+    expect(interrupted(point, certificate)).toBe(false);
+    // The budget is open here, but the objective lease has already ended.
+    expect(authority.budget.snapshot()).toMatchObject({
+      closed: false,
+      storage: { live: 0 },
+    });
+    expect(measuredObjectiveInput(authority.request, problem)).toBeUndefined();
+    expect(bind(point, certificate)).toBe(false);
+    authority.request.owner.release();
+    expect(authority.budget.snapshot().storage.live).toBe(0);
   } finally {
     authority.release();
   }

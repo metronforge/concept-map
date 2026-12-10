@@ -1,6 +1,8 @@
 import type { Occurrence } from "../math/formula.js";
 import { units } from "./space.js";
-import type { RowOrigin, StatedRow } from "./stated-rows.js";
+import type { LinearRelation } from "./linear.js";
+import type { RelationSystem, DifferenceRelation } from "./types.js";
+import type { Axis, RowOrigin, StatedRow } from "./stated-rows.js";
 
 export type Item =
   | StatedRow
@@ -89,4 +91,48 @@ function difference(
       gap: units(role === "same-rank" ? constant : -constant),
     },
   };
+}
+
+export type SourceItem = Item & { readonly occurrence: Occurrence };
+export interface AxisDestination {
+  readonly anchors: RelationSystem["anchors"];
+  readonly relationOrigins: Map<string, RowOrigin>;
+  readonly rows: LinearRelation[];
+  readonly rowOrigins: RowOrigin[];
+  readonly rowIds: string[];
+  sourceOccurrences?: ReadonlyMap<string, Occurrence>;
+}
+
+/** Transfer the live view's rows into one derived axis, preserving premises. */
+export function appendItems(
+  rows: readonly SourceItem[],
+  dst: AxisDestination,
+  axis: Axis,
+  includePreferred: boolean,
+  addRelation: (relation: DifferenceRelation, origin: RowOrigin) => void,
+): void {
+  const occurrences = new Map<string, Occurrence>();
+  for (const row of rows) {
+    const { origin } = row;
+    if (
+      origin.axis !== axis ||
+      (origin.strength === "preferred" && !includePreferred)
+    )
+      continue;
+    occurrences.set(
+      row.kind === "difference" ? row.relation.id : row.id,
+      row.occurrence,
+    );
+    if (row.kind === "anchor") {
+      const { id, variable, position } = row;
+      dst.anchors.push({ id, variable, position });
+      dst.relationOrigins.set(id, origin);
+    } else if (row.kind === "difference") addRelation(row.relation, origin);
+    else {
+      dst.rows.push(row.row);
+      dst.rowOrigins.push(origin);
+      dst.rowIds.push(row.id);
+    }
+  }
+  dst.sourceOccurrences = occurrences;
 }

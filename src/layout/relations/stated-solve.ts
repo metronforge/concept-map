@@ -5,7 +5,12 @@ import { solveAxis } from "./stated-axis.js";
 import type { AxisSearch } from "./stated-axis.js";
 import { movedBoxes, solveFromSource } from "./stated-source-order.js";
 import { checkStatedCertificate } from "./stated-certificate.js";
-import type { Box, StatedInput, StatedOutcome } from "./stated-types.js";
+import type {
+  Box,
+  StatedInput,
+  StatedOutcome,
+  WinningAxis,
+} from "./stated-types.js";
 import { rankAxisOf } from "./stated-types.js";
 import { requiredPlacement } from "./stated-branch.js";
 import { inEngineFrame } from "./stated-frame.js";
@@ -28,6 +33,9 @@ function placeInOrder(
   fromSource = false,
 ): StatedOutcome {
   let boxes: Record<string, Box> = { ...input.boxes };
+  const winning: WinningAxis[] | undefined = input.acceptWinning
+    ? []
+    : undefined;
   const authored = input.projected ? [] : authoredRows(input, accepted);
   for (const [k, axis] of order.entries()) {
     const search: AxisSearch = {
@@ -48,9 +56,12 @@ function placeInOrder(
     const first = solveAxis(search);
     const outcome = fromSource ? solveFromSource(search, first) : first;
     if (outcome.status !== "placed") return outcome;
+    winning?.push({ axis, model: outcome.model });
     boxes = movedBoxes(boxes, axis, outcome.positions);
   }
-  return { status: "placed", boxes };
+  return winning
+    ? { status: "placed", boxes, winning, frame: input.conditionalShift }
+    : { status: "placed", boxes };
 }
 
 function authoredRows(
@@ -110,7 +121,11 @@ export const placeStated = (
     const outcome = inEngineFrame({ ...input, projected }, (framed) =>
       placeAt(framed, accepted),
     );
-    return projected && !projected.rows ? projectionStopped(input) : outcome;
+    return projected && !projected.rows
+      ? projectionStopped(input)
+      : outcome.status === "placed"
+        ? (input.acceptWinning?.(outcome, rankAxisOf(input)) ?? outcome)
+        : outcome;
   } finally {
     projected?.release();
   }

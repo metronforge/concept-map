@@ -10,7 +10,8 @@ import { verify } from "./math/proof.js";
 import { fontTableMeasurer, measureLabel } from "./measure.js";
 import type { Measurer } from "./ports.js";
 import type { LayoutProblem } from "./problem.js";
-import type { StatedInput } from "./relations/stated-types.js";
+import { conditionalAxis } from "./relations/stated-conditional.js";
+import { acceptWinning } from "./relations/stated-winning.js";
 import { verifySourceExclusion } from "./relations/stated-source-exclusion.js";
 import { exactTicks } from "./relations/space.js";
 import type { CompiledSource } from "./shadow/compile.js";
@@ -19,28 +20,13 @@ import {
   type MeasuredPlacement,
   type PlacementProfile,
 } from "./shadow/request.js";
-import { selectionOwner, type PreparedSelection } from "./shadow/selection.js";
+import { selectionOwner } from "./shadow/selection.js";
 import { compatibleProposal } from "./difference/compatibility.js";
 import { sourceOfMeasurement } from "./shadow/snapshot.js";
 import { admit } from "./shadow/work.js";
 import type { LayoutResult } from "./types.js";
-
-export interface StatedSourceAuthority extends MeasuredPlacement {
-  readonly request: MeasuredPlacement;
-  /** Borrow only while this measured placement request is live. */
-  readonly selections: () => readonly PreparedSelection[] | undefined;
-  readonly reuse: (proposal: LayoutResult) => boolean;
-  readonly membership: (
-    scope: Scope,
-    boxes: LayoutResult["nodes"],
-  ) => ReturnType<typeof proveMembership>;
-  readonly projection: (
-    scope?: Scope,
-  ) => NonNullable<StatedInput["sourceRows"]>;
-  readonly exclusion: (
-    boxes: LayoutResult["nodes"],
-  ) => StatedInput["verifySourceExclusion"];
-}
+import type { StatedSourceAuthority } from "./stated-authority-types.js";
+export type { StatedSourceAuthority } from "./stated-authority-types.js";
 
 function sourceDimensionsMatch(
   compiled: CompiledSource,
@@ -164,12 +150,26 @@ export function prepareStatedSource(
   return undefined;
 }
 
+function sourceMembership(
+  compiled: CompiledSource,
+  budget: Budget,
+): StatedSourceAuthority["membership"] {
+  return (scope, boxes) => {
+    try {
+      return proveMembership(compiled, budget, boxes, scope);
+    } catch {
+      return undefined;
+    }
+  };
+}
+
 function authority(
   request: MeasuredPlacement,
   routeFree: boolean,
 ): StatedSourceAuthority {
   const { compiled, budget, rank } = request;
   const selections = selectionOwner(request);
+  const membership = sourceMembership(compiled, budget);
   return {
     ...request,
     request,
@@ -181,13 +181,14 @@ function authority(
         return false;
       }
     },
-    membership(scope, boxes) {
-      try {
-        return proveMembership(compiled, budget, boxes, scope);
-      } catch {
-        return undefined;
-      }
+    membership,
+    admitsDrawing(boxes) {
+      const checked = membership(compiled.scope, boxes);
+      checked?.release();
+      return checked !== undefined;
     },
+    conditionalAxis: conditionalAxis(compiled.scope, budget),
+    acceptWinning: acceptWinning({ budget, membership }, compiled.scope),
     projection: (scope = compiled.scope) =>
       borrowStatedSource(compiled, scope, budget),
     exclusion(boxes) {

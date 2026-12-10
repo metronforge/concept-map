@@ -1,12 +1,13 @@
 import type { SourceMap } from "../schema.js";
-import type { LayoutProblem } from "./problem.js";
-import { isStatedRelation } from "./problem.js";
+import { isStatedRelation, type LayoutProblem } from "./problem.js";
 import { statedProposal } from "./stated-proposal.js";
 import type { Measurer } from "./ports.js";
 import type { PlacementOutcome } from "./outcomes.js";
 import type { LayoutResult, UnsupportedHint } from "./types.js";
-import type { RouteRefinement } from "./inspect-routes.js";
-import { createRouteInspector } from "./inspect-routes.js";
+import {
+  createRouteInspector,
+  type RouteRefinement,
+} from "./inspect-routes.js";
 import { problemGraph } from "./build-problem.js";
 import { routeAligned } from "./same-rank.js";
 import {
@@ -30,12 +31,17 @@ function statedInput(
   problem: LayoutProblem,
   outcome: Placed,
   proposal: NonNullable<ReturnType<typeof statedProposal>>,
+  authority?: StatedSourceAuthority,
 ): StatedInput {
   const direction = source.direction ?? "down";
   const lanes = lanesOf(problem, outcome.result, direction === "right" ? 0 : 1);
   return {
     boxes: proposal.boxes,
     requireOriginalExclusion: true,
+    verifySourceExclusion: authority?.exclusion(proposal.boxes),
+    sourceRows: authority?.projection(),
+    conditionalAxis: authority?.conditionalAxis,
+    acceptWinning: authority?.acceptWinning,
     direction,
     lanes,
     proposalReorderedLanes: lanes.some(
@@ -136,23 +142,16 @@ export function placeRelations(
       .filter(({ strength }) => strength === "required")
       .map(({ path }) => path);
   if (!proposal) return unresolvedGeometry(paths());
-  const input = {
-    ...statedInput(source, problem, outcome, proposal),
-    verifySourceExclusion: authority?.exclusion(proposal.boxes),
-    sourceRows: authority?.projection(),
-  };
+  const input = statedInput(source, problem, outcome, proposal, authority);
   const route = router(source, problem, input, outcome, measurer, refinement);
   const chosen =
     (authority && preferences?.(authority, input, hints, route)) ??
     routeRelations(input, hints, route);
-  if (authority || proposal.changed || outcome.sketch?.repairedAttachments) {
-    const checked = authority?.membership(
-      authority.compiled.scope,
-      chosen.result.nodes,
-    );
-    if (!checked) return unresolvedGeometry(paths());
-    checked.release();
-  }
+  if (
+    (authority || proposal.changed || outcome.sketch?.repairedAttachments) &&
+    !authority?.admitsDrawing(chosen.result.nodes)
+  )
+    return unresolvedGeometry(paths());
   return mergeDropped(outcome, chosen.result, chosen.unsupported);
 }
 

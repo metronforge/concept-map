@@ -15,8 +15,12 @@ const rational = "src/layout/relations/rational.ts";
 const projection = "src/layout/relations/stated-projection.ts";
 const projectionItem = "src/layout/relations/stated-projection-item.ts";
 const statedTypes = "src/layout/relations/stated-types.ts";
+const statedAuthorityTypes = "src/layout/stated-authority-types.ts";
 const statedAuthority = "src/layout/stated-source-authority.ts";
 const premiseLift = "src/layout/relations/stated-premise-lift.ts";
+const conditional = "src/layout/relations/stated-conditional.ts";
+const conditionalRows = "src/layout/relations/stated-conditional-rows.ts";
+const winningAxes = "src/layout/relations/stated-winning.ts";
 const statedExclusion = "src/layout/relations/stated-source-exclusion.ts";
 const applicationCorrespondence =
   "src/layout/difference/correspondence-application.ts";
@@ -33,6 +37,7 @@ const rankPreferences = "src/layout/rank-preferences.ts";
 const rankPreferenceWitness = "src/layout/rank-preference-witness.ts";
 
 const internalAdapters = new Map([
+  [statedAuthorityTypes, ["proof-receipt", "scope"]],
   [
     rankSourceProof,
     [
@@ -100,6 +105,12 @@ const internalAdapters = new Map([
   [statedTypes, ["formula"]],
   [statedPreferences, ["revision-trial", "scope"]],
   [statedCandidate, ["proof", "scope"]],
+  [
+    conditional,
+    ["affine-account", "budget", "formula", "proof-context", "proof", "scope"],
+  ],
+  [conditionalRows, ["affine-account", "budget", "formula", "scope"]],
+  [winningAxes, ["affine-account", "budget", "scope"]],
   [premiseLift, ["affine-account", "budget", "formula"]],
   [
     statedExclusion,
@@ -135,6 +146,7 @@ const shadowImports = new Map([
   [`${difference}rows.ts`, ["work.ts"]],
   [`${difference}placement.ts`, ["request.ts"]],
   [statedAuthority, ["request.ts", "selection.ts", "snapshot.ts", "work.ts"]],
+  [statedAuthorityTypes, ["request.ts", "selection.ts"]],
   [laneCorrespondence, ["lane-rows.ts", "work.ts"]],
   [applicationCorrespondence, ["snapshot.ts", "work.ts"]],
   [statedExclusion, ["compile.ts"]],
@@ -175,6 +187,8 @@ function privatePath(
       source === "src/layout/place-free.ts" && !dynamic && !typeOnly,
       `${source} imports the free-stage rank authority adapter`,
     ).toBe(true);
+  if (resolved === statedAuthorityTypes)
+    expect(source === statedAuthority && typeOnly, source).toBe(true);
   if (resolved === statedAuthority)
     expect(
       ((source === composed ||
@@ -228,9 +242,19 @@ function privatePath(
   if (resolved === projectionItem)
     expect(source === projection && !dynamic && !typeOnly, source).toBe(true);
   if (resolved === premiseLift)
-    expect(source === statedExclusion && !dynamic && !typeOnly, source).toBe(
-      true,
-    );
+    expect(
+      (source === statedExclusion || source === conditional) &&
+        !dynamic &&
+        !typeOnly,
+      source,
+    ).toBe(true);
+  if (resolved === conditional || resolved === winningAxes)
+    expect(
+      (source === statedAuthority || source === statedPreferences) &&
+        !dynamic &&
+        !typeOnly,
+      `${source} imports scoped stated checks`,
+    ).toBe(true);
   if (resolved === statedExclusion)
     expect(
       (source === statedAuthority || source === statedPreferences) &&
@@ -240,7 +264,8 @@ function privatePath(
     ).toBe(true);
   if (resolved === `${shadow}selection.ts`)
     expect(
-      source === statedAuthority && !dynamic && !typeOnly,
+      (source === statedAuthority && !dynamic && !typeOnly) ||
+        (source === statedAuthorityTypes && typeOnly),
       `${source} imports measured source selection`,
     ).toBe(true);
   if (resolved === composed)
@@ -272,7 +297,9 @@ function privatePath(
           (resolved === `${difference}compatibility.ts` ||
             resolved === `${difference}correspondence.ts` ||
             resolved === `${difference}lane-compatibility.ts`)) ||
-        ((source === `${shadow}selection.ts` || source === statedExclusion) &&
+        ((source === `${shadow}selection.ts` ||
+          source === statedExclusion ||
+          source === statedPreferences) &&
           resolved === `${difference}correspondence-selection.ts`) ||
         (source === `${shadow}request.ts` &&
           (resolved === `${difference}correspondence.ts` ||

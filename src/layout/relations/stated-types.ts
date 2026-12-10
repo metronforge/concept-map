@@ -3,6 +3,7 @@ import type { Projection, ProjectionAttempt } from "./stated-projection.js";
 import type { RelationSystem } from "./types.js";
 import type { LinearRelation } from "./linear.js";
 import type { Rational } from "./rational.js";
+import type { MixedPlacement } from "./mixed-place.js";
 import type { MixedFarkasWitness } from "./mixed-rows.js";
 import type { Axis, RowOrigin } from "./stated-rows.js";
 import type { StatedRelation } from "../problem.js";
@@ -72,6 +73,12 @@ export interface AxisModel {
   sourceOccurrences?: ReadonlyMap<string, Occurrence>;
 }
 
+/** Call-local references to condition sources of the two winning axes. */
+export interface WinningAxis {
+  axis: Axis;
+  model: AxisModel;
+}
+
 export interface StatedInput {
   readonly sourceRows?: () => ProjectionAttempt;
   readonly projected?: Projection;
@@ -101,6 +108,17 @@ export interface StatedInput {
     proof: MixedFarkasWitness | Rational[],
   ) => boolean;
   verifySelectionExclusion?: StatedInput["verifySourceExclusion"];
+  conditionalAxis?: (
+    axis: Axis,
+    model: AxisModel,
+    shift: readonly [number, number] | undefined,
+    result: MixedPlacement,
+  ) => boolean;
+  acceptWinning?: (
+    candidate: Extract<StatedOutcome, { status: "placed" }>,
+    axis: Axis,
+  ) => StatedOutcome;
+  conditionalShift?: readonly [number, number];
   maxRows?: number;
   maxNodes?: number;
 }
@@ -131,7 +149,12 @@ export interface StatedCertificate {
   rows: CertificateRow[];
 }
 export type StatedOutcome =
-  | { status: "placed"; boxes: Record<string, Box> }
+  | {
+      status: "placed";
+      boxes: Record<string, Box>;
+      winning?: readonly WinningAxis[];
+      frame?: readonly [number, number];
+    }
   | { status: "grid"; axis: Axis; paths: string[] }
   | {
       status: "contradiction";

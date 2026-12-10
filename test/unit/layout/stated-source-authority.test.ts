@@ -6,6 +6,7 @@ const seen = vi.hoisted(() => ({
   legacy: 0,
   scope: [] as number[],
   reject: false,
+  rejectAt: 0,
 }));
 
 vi.mock("../../../src/layout/math/proof.js", async (load) => {
@@ -15,7 +16,9 @@ vi.mock("../../../src/layout/math/proof.js", async (load) => {
     ...actual,
     verify(...args: Parameters<typeof actual.verify>) {
       seen.scope.push(args[0].scope.model.space.coordinates.length);
-      return seen.reject ? { kind: "rejected" } : actual.verify(...args);
+      return seen.reject || seen.scope.length === seen.rejectAt
+        ? { kind: "rejected" }
+        : actual.verify(...args);
     },
   };
 });
@@ -77,7 +80,7 @@ test("verification rejection blocks an unchanged proposal only when source autho
   try {
     await expect(layout(source(), proposal())).rejects.toMatchObject({
       kind: "stated-relations",
-      data: { status: "undecided", paths: ["layout.hints[2]"] },
+      data: { status: "undecided", paths: [] },
     });
     const legacy = await layout(source(), proposal(), {
       measureLabel: { name: "font-table", measure: measureLabel },
@@ -101,7 +104,22 @@ test("verification rejection blocks an unchanged proposal only when source autho
     data: { status: "undecided" },
   });
   expect(seen.legacy - rerun).toBe(2);
-  expect(seen.scope.length - before).toBe(1);
+  expect(seen.scope.length - before).toBe(2);
+});
+
+test("a checked winning branch does not substitute for final original membership", async () => {
+  const { layout } = await import("../../../src/layout/index.js");
+  const start = seen.scope.length;
+  seen.rejectAt = start + 2;
+  try {
+    await expect(layout(source(), proposal(true))).rejects.toMatchObject({
+      kind: "stated-relations",
+      data: { status: "undecided", paths: ["layout.hints[2]"] },
+    });
+  } finally {
+    seen.rejectAt = 0;
+  }
+  expect(seen.scope.slice(start)).toEqual([6, 6]);
 });
 
 test("measured exact admission refuses structural copies, another profile and a closed request", async () => {

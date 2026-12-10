@@ -42,7 +42,7 @@ export function solveFromSource(search: AxisSearch, first: Outcome): Outcome {
   });
   if (retry.status !== "placed") return first;
   return {
-    status: "placed",
+    ...retry,
     positions: new Map([...source, ...retry.positions]),
   };
 }

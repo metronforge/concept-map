@@ -6,7 +6,10 @@ import { ORIGIN, type AxisModel } from "./stated-model.js";
 import type { RowOrigin } from "./stated-rows.js";
 import type { RelationGraph, RelationEdge } from "./types.js";
 
-function lowerBound(edge: RelationEdge, graph: RelationGraph): LinearRelation {
+export function lowerBound(
+  edge: RelationEdge,
+  graph: RelationGraph,
+): LinearRelation {
   const from = graph.variables[edge.from - 1];
   const to = graph.variables[edge.to - 1];
   return {
@@ -24,6 +27,7 @@ type Append = (
   origin: RowOrigin | undefined,
   relation: "eq" | "le",
   weight: Rational,
+  id: string | undefined,
 ) => boolean;
 
 export function visitProposalPremises(
@@ -49,10 +53,29 @@ export function visitProposalPremises(
         model.relationOrigins.get(edge.source.id),
         "le",
         weight,
+        edge.source.id,
       )
     )
       return false;
   }
+  return appendEqualities(
+    model,
+    equalities,
+    rows,
+    weights,
+    Boolean(bounds),
+    append,
+  );
+}
+
+function appendEqualities(
+  model: AxisModel,
+  equalities: ReturnType<typeof sourceEqualityEdges>,
+  rows: readonly LinearRelation[],
+  weights: readonly Rational[],
+  flip: boolean,
+  append: Append,
+) {
   for (const [k, weight] of weights.entries()) {
     const edge = equalities[k];
     if (weight.numerator === 0n || edge?.source.id === ORIGIN) continue;
@@ -61,8 +84,9 @@ export function visitProposalPremises(
       : model.rowOrigins[k - equalities.length];
     // The mixed witness sums >= rows to 0 >= a positive constant. The
     // bounds were flipped above; flip signed equality weights as well.
-    const oriented = bounds ? negate(weight) : weight;
-    if (!append(rows[k]!, origin, "eq", oriented)) return false;
+    const oriented = flip ? negate(weight) : weight;
+    const id = edge?.source.id ?? model.rowIds[k - equalities.length];
+    if (!append(rows[k]!, origin, "eq", oriented, id)) return false;
   }
   return true;
 }

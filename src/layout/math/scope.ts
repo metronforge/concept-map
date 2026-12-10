@@ -3,16 +3,8 @@ import { allowed, quantity, type Control } from "./resource-values.js";
 import type { Formula } from "./formula.js";
 import { array, arrayLength, field, record } from "./input.js";
 import { requireModel, scopePredicate, type Model } from "./ledger.js";
-import {
-  exactRational,
-  requireCoordinateSpace,
-  type CoordinateSpace,
-  type ExactRational,
-} from "./values.js";
-
-export type OriginalDomain =
-  | Readonly<{ kind: "rational"; space: CoordinateSpace }>
-  | Readonly<{ kind: "grid"; space: CoordinateSpace; step: ExactRational }>;
+import { requireDomain, type OriginalDomain } from "./original-domain.js";
+export { originalDomain, type OriginalDomain } from "./original-domain.js";
 
 export interface Scope {
   readonly model: Model;
@@ -21,33 +13,7 @@ export interface Scope {
   readonly domain: OriginalDomain;
 }
 
-const domains = new WeakSet<OriginalDomain>();
 const scopes = new WeakSet<Scope>();
-
-/** Construct the full rational space or the zero-origin grid (step Z)^d. */
-export function originalDomain(
-  space: CoordinateSpace,
-  input: unknown,
-): OriginalDomain {
-  requireCoordinateSpace(space);
-  const value = record(input);
-  const kind = field(value, "kind");
-  if (kind !== "rational" && kind !== "grid")
-    throw new TypeError("Unsupported original domain");
-  const domain = Object.freeze(
-    kind === "rational"
-      ? { kind, space }
-      : { kind, space, step: gridStep(value) },
-  );
-  domains.add(domain);
-  return domain;
-}
-
-function gridStep(value: object) {
-  const step = exactRational(field(value, "step"));
-  if (step.numerator <= 0n) throw new RangeError("Grid step must be positive");
-  return step;
-}
 
 /** Branch and selection inputs use local occurrence names, each in its own namespace. */
 export function createScope(
@@ -57,8 +23,7 @@ export function createScope(
   selection?: unknown,
 ): Scope {
   requireModel(model);
-  if (!domains.has(domain) || domain.space !== model.space)
-    throw new TypeError("Unvalidated or foreign original domain");
+  requireDomain(domain, model.space);
   const scope = Object.freeze({
     model,
     domain,
@@ -87,8 +52,38 @@ const choices = new WeakMap<Scope, BranchChoice>();
 /** Logical slots for a branch scope, its new AND node, child tuple and ancestry. */
 export const branchScopeSlots = 4;
 
+const conditionalSlots = new WeakMap<Scope, number>();
+
 export function retainedBranchSlots(scope: Scope): number {
-  return choices.get(scope)?.slots ?? 0;
+  return conditionalSlots.get(scope) ?? choices.get(scope)?.slots ?? 0;
+}
+
+function addBranch(scope: Scope, restriction: Formula): Scope {
+  const branch = Object.freeze({
+    kind: "and",
+    children: Object.freeze([scope.branch, restriction]),
+  } as const);
+  const result = Object.freeze({ ...scope, branch });
+  scopes.add(result);
+  return result;
+}
+
+/** Add metered assumptions, preserving scope identity dependencies and ancestry. */
+export function withConditionalAssumptions(
+  parent: Scope,
+  assumptions: unknown,
+  slots: number,
+): Scope {
+  requireScope(parent);
+  const total = quantity(retainedBranchSlots(parent) + quantity(slots));
+  const result = addBranch(
+    parent,
+    scopePredicate(parent.model.space, assumptions),
+  );
+  conditionalSlots.set(result, total);
+  const chosen = choices.get(parent);
+  if (chosen) choices.set(result, chosen);
+  return result;
 }
 
 /** Install one exact alternative of an independently located conjunct.
@@ -104,12 +99,7 @@ export function withAlternative(
   const alternative = node.children[index];
   if (!Number.isSafeInteger(index) || index < 0 || !alternative)
     throw new RangeError("Unknown disjunction alternative");
-  const branch: Formula = Object.freeze({
-    kind: "and",
-    children: Object.freeze([scope.branch, alternative]),
-  });
-  const result = Object.freeze({ ...scope, branch });
-  scopes.add(result);
+  const result = addBranch(scope, alternative);
   choices.set(result, {
     parent: scope,
     disjunction: node,

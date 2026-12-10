@@ -7,12 +7,17 @@ import type { AxisModel, ModelOptions } from "./stated-model.js";
 import { supportOf, deferChoices } from "./stated-support.js";
 import type { StatedInput, StatedOutcome } from "./stated-types.js";
 import { sourceFailure } from "./stated-source-failure.js";
-import { branchFailure, requiredPlacement } from "./stated-branch.js";
+import {
+  branchFailure,
+  requiredPlacement,
+  verifiedBranch,
+} from "./stated-branch.js";
 import type { StatedRelation } from "../problem.js";
 
 type Failure = Exclude<StatedOutcome, { status: "placed" }>;
 type AxisOutcome =
-  { status: "placed"; positions: Map<string, number> } | Failure;
+  | { status: "placed"; positions: Map<string, number>; model: AxisModel }
+  | Failure;
 type Solved = MixedPlacement;
 type Contradictory = Exclude<Solved, { status: "feasible" }>;
 export interface AxisSearch {
@@ -23,8 +28,6 @@ export interface AxisSearch {
   deferrable: boolean;
 }
 
-/** One checked grid point is enough to place: no second point and no
- * classification of the whole set. Contradictions keep the solver's proof. */
 const solve = (input: StatedInput, model: AxisModel): Solved | null => {
   const { graph, rows } = mixedInput(model.system, model.rows);
   const { maxRows = 20_000, maxNodes = 2_000 } = input;
@@ -93,6 +96,7 @@ function classify(
       axis,
       positions(pure, exact, new Set(pure.system.variables.map((v) => v.id))),
       requiredPlacement(search.options.input, search.accepted),
+      verifiedBranch(search.options.input, axis, model, result),
     );
   return sourceFailure(search.options, search.accepted, pure, exact);
 }
@@ -142,7 +146,7 @@ const OFFSETS = [0].concat(
 /** Hold each released box at the nearest tried offset from its engine
  * coordinate that keeps the axis feasible, so moved boxes stay close to the
  * engine drawing and the result does not depend on the solver's choice. */
-function settle(search: AxisSearch): Map<string, number> | null {
+function settle(search: AxisSearch) {
   const { input, released } = search.options;
   const offsets = new Map<string, number>();
   const order = [...released].sort(
@@ -161,10 +165,13 @@ function settle(search: AxisSearch): Map<string, number> | null {
       offsets.delete(id);
     }
   if (!last || last.result.status !== "feasible") return null;
-  return positions(last.model, last.result, released);
+  return {
+    status: "placed" as const,
+    positions: positions(last.model, last.result, released),
+    model: last.model,
+  };
 }
 
-/** Release engine rows a certificate names until the axis is feasible. */
 export function solveAxis(search: AxisSearch): AxisOutcome {
   const { axis, input } = search.options;
   for (;;) {
@@ -181,11 +188,13 @@ export function solveAxis(search: AxisSearch): AxisOutcome {
       };
     }
     if (result.status === "feasible")
-      return {
-        status: "placed",
-        positions:
-          settle(search) ?? positions(model, result, search.options.released),
-      };
+      return (
+        settle(search) ?? {
+          status: "placed",
+          positions: positions(model, result, search.options.released),
+          model,
+        }
+      );
     if (!relax(search, model, result)) return classify(search, model, result);
   }
 }

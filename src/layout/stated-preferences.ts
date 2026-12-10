@@ -4,6 +4,9 @@ import type { Route } from "./relation-selection.js";
 import { selectRelationPreferences } from "./policy/relation-preferences.js";
 import type { Ports, PreferredHint, Result } from "./policy/relation-port.js";
 import { restore, solve, type RelationHint } from "./relation-selection.js";
+import { conditionalAxis } from "./relations/stated-conditional.js";
+import { acceptWinning } from "./relations/stated-winning.js";
+import { correspondsSelectionPremise } from "./difference/correspondence-selection.js";
 import { verifySelectionExclusion } from "./relations/stated-source-exclusion.js";
 import type { StatedInput } from "./relations/stated-types.js";
 import { StatedRelationsError } from "./stated-errors.js";
@@ -88,6 +91,18 @@ function proposeSelection(
       ...input,
       sourceRows: authority.projection(scope),
       requireOriginalExclusion: true,
+      acceptWinning: acceptWinning(authority, scope),
+      conditionalAxis: conditionalAxis(
+        scope,
+        authority.budget,
+        (occurrence, path) =>
+          correspondsSelectionPremise(
+            authority.compiled,
+            occurrence,
+            path,
+            authority.budget,
+          ),
+      ),
       verifySelectionExclusion: (axis, model, proof) =>
         verifySelectionExclusion(
           authority.compiled,

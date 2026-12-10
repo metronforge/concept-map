@@ -7,12 +7,24 @@ import {
   type CompiledSource,
 } from "../shadow/compile.js";
 import { admit } from "../shadow/work.js";
-import { integer, projectedItem, type Item } from "./stated-projection-item.js";
+import {
+  appendItems,
+  integer,
+  projectedItem,
+  type AxisDestination,
+  type SourceItem,
+} from "./stated-projection-item.js";
+import type { DifferenceRelation } from "./types.js";
 import type { Axis, RowOrigin } from "./stated-rows.js";
 
-type SourceItem = Item & { readonly occurrence: Occurrence };
 export interface Projection {
   readonly rows: readonly SourceItem[] | undefined;
+  appendTo(
+    dst: AxisDestination,
+    axis: Axis,
+    includePreferred: boolean,
+    addRelation: (relation: DifferenceRelation, origin: RowOrigin) => void,
+  ): boolean;
   release(): void;
 }
 
@@ -86,6 +98,24 @@ function projectFormula(
   }
 }
 
+function liveProjection(
+  live: () => readonly SourceItem[] | undefined,
+  release: () => void,
+): Projection {
+  return Object.freeze<Projection>({
+    get rows() {
+      return live();
+    },
+    appendTo(dst, axis, includePreferred, addRelation) {
+      const rows = live();
+      if (!rows) return false;
+      appendItems(rows, dst, axis, includePreferred, addRelation);
+      return true;
+    },
+    release,
+  });
+}
+
 export type ProjectionAttempt = Projection | "unresolved" | undefined;
 
 export function projectStatedSource(
@@ -114,13 +144,7 @@ export function projectStatedSource(
   const lease = admit(() => budget.allocate(slots));
   try {
     const rows = compileProjection(compilation, selection);
-    const live = lease.hold(rows);
-    return Object.freeze({
-      get rows() {
-        return live();
-      },
-      release: () => lease.release(),
-    });
+    return liveProjection(lease.hold(rows), () => lease.release());
   } catch {
     lease.release();
     return undefined;

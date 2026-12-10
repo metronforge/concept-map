@@ -21,18 +21,30 @@ export function branchFailure(
   axis: "x" | "y",
   source: ReadonlyMap<string, number>,
   required: boolean,
+  verified?: boolean,
 ): Extract<StatedOutcome, { status: "branch" }> {
   const support = supportOf(model, result.proof);
   const retry = result.status === "contradictory" || required;
   return {
     status: "branch",
     axis,
-    paths: [...new Set(support.map((r) => r.path))],
+    paths: verified === false ? [] : [...new Set(support.map((r) => r.path))],
     preferenceConflict:
+      verified !== false &&
       support.every((r) => r.origin !== "engine") &&
       support.some((r) => r.strength === "preferred"),
     // Rescue required hints from off-grid engine anchors; keep the existing
     // policy for preferences that were dropped without moving their ends.
     ...(retry ? { source } : {}),
   };
+}
+
+export function verifiedBranch(
+  input: StatedInput,
+  axis: "x" | "y",
+  model: AxisModel,
+  result: Exclude<MixedPlacement, { status: "feasible" }>,
+) {
+  if (!input.conditionalAxis || result.status !== "contradictory") return;
+  return input.conditionalAxis(axis, model, input.conditionalShift, result);
 }

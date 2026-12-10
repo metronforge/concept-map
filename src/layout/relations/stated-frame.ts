@@ -28,7 +28,11 @@ export function inEngineFrame(
   const dy = gridNearest(Math.min(...boxes.map((b) => b[1])));
   if (dx === 0 && dy === 0) return solve(input);
   const framed = shifted(input.boxes, -dx, -dy);
-  const outcome = solve({ ...input, boxes: framed });
+  const outcome = solve({
+    ...input,
+    boxes: framed,
+    conditionalShift: [dx, dy],
+  });
   if (outcome.status !== "placed") return outcome;
   // Unmoved coordinates keep their exact input value (signed zero included).
   const back = (id: string, k: 0 | 1, d: number) =>

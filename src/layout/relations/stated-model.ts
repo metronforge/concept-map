@@ -47,40 +47,6 @@ function addPins(parts: Parts, o: ModelOptions): string | undefined {
   }
 }
 
-function addProjection(parts: Parts, o: ModelOptions): boolean {
-  const rows = o.input.projected!.rows;
-  if (!rows) return false;
-  const occurrences = new Map();
-  for (const row of rows) {
-    const { origin } = row;
-    if (
-      origin.axis !== o.axis ||
-      (origin.strength === "preferred" && !o.engine && !o.authoredSelection)
-    )
-      continue;
-    occurrences.set(
-      row.kind === "difference" ? row.relation.id : row.id,
-      row.occurrence,
-    );
-    if (row.kind === "anchor") {
-      parts.anchors.push({
-        id: row.id,
-        variable: row.variable,
-        position: row.position,
-      });
-      parts.relationOrigins.set(row.id, origin);
-    } else if (row.kind === "difference") {
-      add(parts, row.relation, origin);
-    } else {
-      parts.rows.push(row.row);
-      parts.rowOrigins.push(origin);
-      parts.rowIds.push(row.id);
-    }
-  }
-  parts.sourceOccurrences = occurrences;
-  return true;
-}
-
 /** Engine order of boxes that overlap across this axis, never tighter than drawn. */
 function addSeparations(parts: Parts, o: ModelOptions): void {
   const i = axisIndex(o.axis);
@@ -146,6 +112,15 @@ function addEngineAnchors(parts: Parts, o: ModelOptions): void {
   }
 }
 
+function appendProjection(parts: Parts, o: ModelOptions) {
+  return o.input.projected!.appendTo(
+    parts,
+    o.axis,
+    o.engine || o.authoredSelection === true,
+    (relation, origin) => add(parts, relation, origin),
+  );
+}
+
 /** Build one axis: authored rows, pins, structure, then engine rows. */
 export function axisModel(o: ModelOptions): AxisModel | string {
   const i = axisIndex(o.axis);
@@ -168,7 +143,7 @@ export function axisModel(o: ModelOptions): AxisModel | string {
     rowIds: [],
   };
   if (o.input.projected) {
-    if (!addProjection(parts, o)) return "the source projection closed";
+    if (!appendProjection(parts, o)) return "the source projection closed";
     addProjectedLaneConditions(parts, o);
   } else {
     addAuthored(parts, o);

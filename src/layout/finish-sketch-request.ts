@@ -8,8 +8,8 @@ export async function finishMeasuredSketch(
   start: Sketch,
   existing: ResolvedMap,
   measurer: Measurer,
-  widthEm?: number,
-  remeasured = false,
+  widthEm: number | undefined,
+  remeasured: boolean,
 ) {
   const authority =
     remeasured || start.preserveAttachments

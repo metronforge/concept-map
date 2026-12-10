@@ -7,11 +7,6 @@ import type { LayoutProblem } from "../problem.js";
 import { account, allocation, useBudget } from "../math/affine-account.js";
 import { expectAffineMinimum } from "../math/objective-context.js";
 import { verifyObjectiveLower } from "../math/objective-verifier.js";
-import {
-  createScope,
-  originalDomain,
-  withConditionalAssumptions,
-} from "../math/scope.js";
 import type { Scope } from "../math/scope.js";
 import type { StatedSourceAuthority } from "../stated-source-authority.js";
 import type { LayoutResult } from "../types.js";
@@ -19,6 +14,7 @@ import type { ObjectiveCertificate } from "./check-objective.js";
 import { ratio } from "./rational.js";
 import {
   liftedGraphPoint,
+  lowerScope,
   lowerTerms,
   sketchCoordinates,
   sketchLowerRows,
@@ -40,12 +36,17 @@ export function prepareSketchMinimum(
   expected: { start?: LayoutResult; parent?: Scope },
   program: SketchProgram,
 ): SketchCheck {
-  const parent = expected.parent ?? authority.compiled.scope;
-  const input = measuredObjectiveInput(authority.request, problem);
+  const { request } = authority;
+  const parent = expected.parent ?? request.compiled.scope;
+  const input = measuredObjectiveInput(request, problem);
+  const matchesRequest = () =>
+    authority.request === request &&
+    authority.compiled === request.compiled &&
+    authority.budget === request.budget &&
+    hasMeasuredObjective(request);
   const live =
     input !== undefined &&
-    authority.compiled === authority.request.compiled &&
-    authority.budget === authority.request.budget &&
+    matchesRequest() &&
     expected.start === program.initial &&
     parent.model === authority.compiled.model &&
     parent.domain === authority.compiled.scope.domain &&
@@ -56,11 +57,17 @@ export function prepareSketchMinimum(
     ) === true;
   return (boxes, certificate) =>
     live &&
-    hasMeasuredObjective(authority.request) &&
-    account(() =>
-      replay(authority, parent, boxes, { ...program, certificate }),
-    ) === true &&
-    hasMeasuredObjective(authority.request);
+    matchesRequest() &&
+    account(() => {
+      const checked = replay(authority, parent, boxes, {
+        ...program,
+        certificate,
+      });
+      // A callback may have cancelled the invocation after membership replay.
+      if (checked) useBudget(request.budget.checkpoint);
+      return checked;
+    }) === true &&
+    matchesRequest();
 }
 
 function replay(
@@ -116,8 +123,7 @@ function proveLower(
   const positions = liftedGraphPoint(graph, vertices, boxes, axis);
   const support = sketchSupport(budget, graph, terms, positions, certificate);
   if (!support) return;
-  const { space } = compiled.model;
-  const dimension = space.coordinates.length;
+  const dimension = compiled.model.space.coordinates.length;
   const rows = sketchLowerRows(
     budget,
     dimension,
@@ -165,31 +171,4 @@ function replayLower(
     budget,
   );
   if (checked.kind === "checked") return checked.claim;
-}
-
-function lowerScope(
-  parent: StatedSourceAuthority["compiled"]["scope"],
-  rows: NonNullable<ReturnType<typeof sketchLowerRows>>,
-) {
-  const { space } = parent.model;
-  const dimension = space.coordinates.length;
-  const rational = createScope(
-    parent.model,
-    originalDomain(space, { kind: "rational" }),
-  );
-  const rowSlots = rows.occurrences.length * (dimension + 6) + 4;
-  return withConditionalAssumptions(
-    rational,
-    {
-      occurrences: rows.occurrences,
-      formula: {
-        kind: "and",
-        children: rows.occurrences.map(({ id }) => ({
-          kind: "atom",
-          occurrence: id,
-        })),
-      },
-    },
-    rowSlots,
-  );
 }

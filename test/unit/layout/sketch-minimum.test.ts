@@ -1,5 +1,12 @@
-import { measuredObjectiveInput } from "../../../src/layout/shadow/request.js";
+import {
+  measuredObjectiveInput,
+  openMeasuredPlacement,
+} from "../../../src/layout/shadow/request.js";
 import { expect, test } from "vitest";
+import { createInvocation } from "../../../src/layout/math/invocation.js";
+import { expectProof } from "../../../src/layout/math/proof-context.js";
+import { claimEvidenceState, verify } from "../../../src/layout/math/proof.js";
+import type { CheckedClaim } from "../../../src/layout/math/proof-receipt.js";
 import { buildProblem } from "../../../src/layout/build-problem.js";
 import { fontTableMeasurer } from "../../../src/layout/measure.js";
 import { prepareSketchMinimum } from "../../../src/layout/relations/check-sketch-minimum.js";
@@ -153,6 +160,66 @@ test("independently bound weighted L1 checks the actual routed coordinates and d
     expect(bind({ ...point, b: [200, 110, 61, 36] }, certificate)).toBe(false);
     expect(authority.budget.snapshot().storage.live).toBe(baseline);
     expect(measuredObjectiveInput(authority.request, problem)).toBeDefined();
+    const { invocation, cancel } = createInvocation();
+    const freshProblem = buildProblem(source, fontTableMeasurer.measure);
+    const request = openMeasuredPlacement(
+      source,
+      freshProblem,
+      fontTableMeasurer,
+      invocation,
+      "stated",
+    );
+    try {
+      let historical: CheckedClaim | undefined;
+      const cancelled = prepareSketchMinimum(
+        {
+          ...authority,
+          ...request,
+          request,
+          membership(scope) {
+            const witness = request.compiled.measurement.nodes.flatMap(
+              ({ id }) =>
+                point[id as keyof typeof point]
+                  .slice(0, 2)
+                  .map((coordinate) => ({
+                    numerator: BigInt(coordinate * 64),
+                    denominator: 1n,
+                  })),
+            );
+            const checked = verify(
+              expectProof(scope, "nonempty"),
+              { scope, rule: "membership", point: witness },
+              request.budget,
+            );
+            if (checked.kind !== "checked") throw new Error(checked.kind);
+            historical = checked.claim;
+            expect(claimEvidenceState(historical)?.kind).toBe("live");
+            cancel();
+            return historical;
+          },
+        },
+        freshProblem,
+        { start: initial },
+        program,
+      );
+      const before = request.budget.snapshot();
+      expect(cancelled(point, certificate)).toBe(false);
+      const after = request.budget.snapshot();
+      expect(after.closed).toBe(false);
+      expect(after.settledSpent.work).toBeGreaterThan(before.settledSpent.work);
+      expect(after.storage.live).toBe(before.storage.live);
+      expect(claimEvidenceState(historical!)).toMatchObject({
+        kind: "unavailable",
+        reason: "released",
+      });
+      expect(measuredObjectiveInput(request, freshProblem)).toBeDefined();
+      expect(cancelled(point, certificate)).toBe(false);
+      expect(request.budget.snapshot().settledSpent).toEqual(
+        after.settledSpent,
+      );
+    } finally {
+      request.release();
+    }
     const interrupted = prepareSketchMinimum(
       {
         ...authority,

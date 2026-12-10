@@ -2,7 +2,12 @@ import type { Formula } from "../math/formula.js";
 import type { LayoutResult } from "../types.js";
 import { useBudget } from "../math/affine-account.js";
 import type { Budget } from "../math/budget.js";
-import type { Scope } from "../math/scope.js";
+import {
+  createScope,
+  originalDomain,
+  withConditionalAssumptions,
+  type Scope,
+} from "../math/scope.js";
 import type { RelationGraph, RelationSystem } from "./types.js";
 import { ratio } from "./rational.js";
 
@@ -132,4 +137,31 @@ export function lowerTerms(
     occurrence: (atom as Extract<Formula, { kind: "atom" }>).occurrence,
     weight: weights[index],
   }));
+}
+
+/** Read only the original coordinates and graph premises of the lower bound. */
+export function lowerScope(
+  parent: Scope,
+  rows: NonNullable<ReturnType<typeof sketchLowerRows>>,
+) {
+  const { space } = parent.model;
+  const rational = createScope(
+    parent.model,
+    originalDomain(space, { kind: "rational" }),
+  );
+  const rowSlots = rows.occurrences.length * (space.coordinates.length + 6) + 4;
+  return withConditionalAssumptions(
+    rational,
+    {
+      occurrences: rows.occurrences,
+      formula: {
+        kind: "and",
+        children: rows.occurrences.map(({ id }) => ({
+          kind: "atom",
+          occurrence: id,
+        })),
+      },
+    },
+    rowSlots,
+  );
 }

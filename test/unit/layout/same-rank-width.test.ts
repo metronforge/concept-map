@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { layout, measureLabel } from "../../../src/layout/index.js";
+import { check, layout, measureLabel } from "../../../src/layout/index.js";
 import type {
   LayoutResult,
   UnsupportedHint,
@@ -44,10 +44,27 @@ for (const finalConflict of [false, true]) {
     );
     expect(passes).toBe(2);
     expect(calls).toHaveLength(finalConflict ? 1 : 0);
-    if (finalConflict)
+    if (finalConflict) {
       expect(calls[0]).toEqual([
-        expect.objectContaining({ reason: "contradiction" }),
+        expect.objectContaining({
+          reason: "unsupported",
+          conflicts: ["layout.hints[0].nodes[1]", "edges.ab"],
+        }),
       ]);
+      const witness = {
+        ...f.before,
+        nodes: {
+          ...f.before.nodes,
+          a: { ...f.before.nodes.a, box: [16, 16, 60, 36] },
+          b: { ...f.before.nodes.b, box: [16, 140, 60, 36] },
+        },
+        edges: { ab: { ...f.before.edges.ab, path: "M46 52 V140" } },
+      } satisfies typeof f.before;
+      expect(
+        check(f.source, witness).constraints.map(({ holds }) => holds),
+      ).toEqual([true]);
+      expect(check(f.source, witness).routes).toEqual([]);
+    }
     expect(resolved.nodes.a.box[0] === resolved.nodes.b.box[0]).toBe(
       !finalConflict,
     );

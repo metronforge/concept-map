@@ -12,6 +12,7 @@ import {
 export function acceptSameRank(
   outcome: AlignmentOutcome,
   sourceConflicts?: readonly string[],
+  sourceOnly = false,
 ) {
   if (outcome.status === "contradictory")
     throw new SameRankContradictionError({
@@ -31,7 +32,7 @@ export function acceptSameRank(
   if (outcome.status === "routing-failed")
     throw new SameRankRoutingError(outcome);
   const unsupported = outcome.dropped.flatMap(
-    ({ hint, reason, conflicts }): UnsupportedHint[] => {
+    ({ hint, reason, conflicts, sourceChecked }): UnsupportedHint[] => {
       if (hint.origin !== "stated" || hint.path === undefined) return [];
       return [
         {
@@ -39,7 +40,7 @@ export function acceptSameRank(
           origin: "stated",
           path: hint.path,
           nodes: [...hint.nodes],
-          reason,
+          reason: sourceOnly && !sourceChecked ? "unsupported" : reason,
           conflicts: [...conflicts],
         },
       ];
@@ -55,7 +56,8 @@ export async function acceptScopedSameRank(
   proveExclusion?: () => Promise<readonly string[] | undefined>,
   constraint = "lanes",
 ) {
-  if (outcome.status !== "contradictory") return acceptSameRank(outcome);
+  if (outcome.status !== "contradictory")
+    return acceptSameRank(outcome, undefined, true);
   const conflicts = await proveExclusion?.();
   if (!conflicts)
     throw new ResultRejectedError({

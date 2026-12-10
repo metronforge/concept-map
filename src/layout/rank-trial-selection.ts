@@ -51,15 +51,19 @@ function dropRankHint(
   hint: DroppedHint["hint"],
   candidate: Exclude<ReturnType<TryRankPreference>, { status: "determined" }>,
 ): DroppedHint {
-  const contradictory = candidate?.status === "contradictory";
-  return {
-    hint,
-    reason:
-      contradictory || candidate?.status === "selection-excluded"
-        ? "contradiction"
-        : "unsupported",
-    conflicts: contradictory
-      ? candidate.cycle.map(({ id }) => id)
-      : (candidate?.conflicts ?? []),
-  };
+  if (candidate?.status === "contradictory")
+    return {
+      hint,
+      reason: "contradiction",
+      conflicts: candidate.cycle.map(({ id }) => id),
+      witness: candidate,
+    };
+  if (candidate?.status === "selection-excluded")
+    return {
+      hint,
+      reason: "contradiction",
+      conflicts: candidate.conflicts,
+      sourceChecked: true,
+    };
+  return { hint, reason: "unsupported", conflicts: candidate?.conflicts ?? [] };
 }

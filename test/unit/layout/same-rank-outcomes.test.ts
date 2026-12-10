@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { acceptScopedSameRank } from "../../../src/layout/same-rank-boundary.js";
 import { alignSameRank } from "../../../src/layout/same-rank.js";
 import { problemGraph } from "../../../src/layout/build-problem.js";
 import type { Constraint, LayoutProblem } from "../../../src/layout/problem.js";
@@ -105,6 +106,30 @@ test("dropping a conflicting preferred hint retains the exact engine result and 
       outcome.dropped[0].witness,
     ),
   ).toBe(true);
+});
+
+test("a graph-local preferred conflict is reported as unsupported without a source proof", async () => {
+  const { problem, placed, graph } = fixture([
+    hint(["a", "b"], "preferred", 2),
+  ]);
+  const outcome = alignSameRank(
+    problem,
+    graph,
+    placed,
+    64,
+    32,
+    inspectRelationsOnly,
+  );
+  const published = await acceptScopedSameRank(outcome, "fixture");
+  expect(published.result).toBe(placed);
+  expect(published.unsupported).toEqual([
+    expect.objectContaining({
+      path: "layout.hints[2]",
+      reason: "unsupported",
+      conflicts: ["layout.hints[2].nodes[1]", "edges.ab"],
+    }),
+  ]);
+  expect(published.unsupported[0]).not.toHaveProperty("witness");
 });
 
 test("a later required hint wins over an incompatible earlier preference", () => {

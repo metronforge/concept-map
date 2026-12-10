@@ -6,9 +6,12 @@ type Contradiction = Extract<RelationSolution, { status: "contradictory" }>;
 export type SameRankHint = Extract<Constraint, { kind: "sameRank" }>;
 export type DroppedHint = {
   hint: SameRankHint;
-  reason: "contradiction" | "unsupported";
   conflicts: readonly string[];
-};
+} & (
+  | { reason: "contradiction"; witness: Contradiction; sourceChecked?: never }
+  | { reason: "contradiction"; witness?: never; sourceChecked: true }
+  | { reason: "unsupported"; witness?: never; sourceChecked?: never }
+);
 export type AlignmentCandidate =
   | (Contradiction & { hints: readonly SameRankHint[]; message: string })
   | {

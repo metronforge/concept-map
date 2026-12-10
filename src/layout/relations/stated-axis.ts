@@ -1,7 +1,6 @@
 import { units } from "./space.js";
 import { mixedInput } from "./mixed-input.js";
-import { placeMixed } from "./mixed-place.js";
-import type { MixedPlacement } from "./mixed-place.js";
+import { placeMixed, type MixedPlacement } from "./mixed-place.js";
 import { axisModel, ORIGIN } from "./stated-model.js";
 import type { AxisModel, ModelOptions } from "./stated-model.js";
 import { supportOf, deferChoices } from "./stated-support.js";
@@ -16,10 +15,9 @@ import type { StatedRelation } from "../problem.js";
 
 type Failure = Exclude<StatedOutcome, { status: "placed" }>;
 type AxisOutcome =
-  | { status: "placed"; positions: Map<string, number>; model: AxisModel }
+  | { status: "placed"; positions: Map<string, number>; model?: AxisModel }
   | Failure;
-type Solved = MixedPlacement;
-type Contradictory = Exclude<Solved, { status: "feasible" }>;
+type Contradictory = Exclude<MixedPlacement, { status: "feasible" }>;
 export interface AxisSearch {
   accepted: readonly StatedRelation[];
   options: ModelOptions & { released: Set<string>; deferred: Set<string> };
@@ -28,7 +26,7 @@ export interface AxisSearch {
   deferrable: boolean;
 }
 
-const solve = (input: StatedInput, model: AxisModel): Solved | null => {
+const solve = (input: StatedInput, model: AxisModel): MixedPlacement | null => {
   const { graph, rows } = mixedInput(model.system, model.rows);
   const { maxRows = 20_000, maxNodes = 2_000 } = input;
   return placeMixed(graph, rows, maxRows, maxNodes);
@@ -36,7 +34,7 @@ const solve = (input: StatedInput, model: AxisModel): Solved | null => {
 
 function positions(
   model: AxisModel,
-  result: Extract<Solved, { status: "feasible" }>,
+  result: Extract<MixedPlacement, { status: "feasible" }>,
   released: ReadonlySet<string>,
 ): Map<string, number> {
   const point = result.point;
@@ -152,7 +150,7 @@ function settle(search: AxisSearch) {
   const order = [...released].sort(
     (a, b) => search.subjects.indexOf(b) - search.subjects.indexOf(a),
   );
-  let last: { model: AxisModel; result: Solved } | null = null;
+  let last: { model: AxisModel; result: MixedPlacement } | null = null;
   for (const id of order)
     for (const d of OFFSETS) {
       offsets.set(id, d);
@@ -187,14 +185,16 @@ export function solveAxis(search: AxisSearch): AxisOutcome {
         reason: "no checked grid placement found",
       };
     }
-    if (result.status === "feasible")
-      return (
-        settle(search) ?? {
-          status: "placed",
-          positions: positions(model, result, search.options.released),
-          model,
-        }
-      );
+    if (result.status === "feasible") {
+      const placed: AxisOutcome = settle(search) ?? {
+        status: "placed",
+        positions: positions(model, result, search.options.released),
+        model,
+      };
+      return input.acceptWinning
+        ? placed
+        : { status: "placed", positions: placed.positions };
+    }
     if (!relax(search, model, result)) return classify(search, model, result);
   }
 }

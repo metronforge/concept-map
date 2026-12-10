@@ -56,7 +56,7 @@ function placeInOrder(
     const first = solveAxis(search);
     const outcome = fromSource ? solveFromSource(search, first) : first;
     if (outcome.status !== "placed") return outcome;
-    winning?.push({ axis, model: outcome.model });
+    winning?.push({ axis, model: outcome.model! });
     boxes = movedBoxes(boxes, axis, outcome.positions);
   }
   return winning
@@ -135,7 +135,7 @@ function projectionStopped(input: StatedInput): StatedOutcome {
   return {
     status: "undecided",
     axis: rankAxisOf(input),
-    reason: "the issued source projection did not complete",
+    reason: "source projection interrupted",
   };
 }
 

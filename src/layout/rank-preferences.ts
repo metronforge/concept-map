@@ -1,3 +1,6 @@
+import { prepareSketchMinimum } from "./relations/check-sketch-minimum.js";
+import type { LayoutProblem } from "./problem.js";
+import type { BindSketch } from "./relations/sketch-program.js";
 import type { StorageLease } from "./math/budget.js";
 import type { CheckedClaim } from "./math/proof-receipt.js";
 import { stoppedEdit } from "./math/revision-meter.js";
@@ -130,12 +133,32 @@ function openRankTrial(
   return opened.kind === "allowed" ? opened.value : rejectRankSelection(placer);
 }
 
+function checkRankBase(
+  authority: StatedSourceAuthority,
+  scope: Scope,
+  result: LayoutResult,
+  placer: string,
+): BorrowedPrefix {
+  const receipt = checkedPoint(authority, scope, result);
+  return receipt ? { receipt, leases: [] } : rejectRankSelection(placer);
+}
+
+function rankObjective(
+  authority: StatedSourceAuthority,
+  problem: LayoutProblem,
+  current: () => Scope,
+): BindSketch {
+  return (program) =>
+    prepareSketchMinimum(authority, problem, { parent: current() }, program);
+}
+
 /** A standalone rank attempt routes before accepting each hint. Its checked
  * scope follows that existing policy, including rollback of failed attempts. */
 export function beginRankPreferences(
   authority: StatedSourceAuthority,
   placer: string,
   withPreferences = true,
+  problem?: LayoutProblem,
 ) {
   const { budget } = authority;
   const scope = authority.compiled.scope;
@@ -144,14 +167,14 @@ export function beginRankPreferences(
   let trial: Trial | undefined;
   let apply: TryRankPreference | undefined;
   let base: BorrowedPrefix | undefined;
-  const restoreUnselected = scope.model.ledger.groups.length === 0;
   return {
-    restoreUnselected,
+    restoreUnselected: scope.model.ledger.groups.length === 0,
+    bindObjective:
+      problem &&
+      rankObjective(authority, problem, () => trial?.current() ?? scope),
     project: gridBase(budget, storage, placer),
     admitBase(result: LayoutResult) {
-      const receipt = checkedPoint(authority, scope, result);
-      if (!receipt) return rejectRankSelection(placer);
-      base = { receipt, leases: [] };
+      base = checkRankBase(authority, scope, result, placer);
       if (!withPreferences) return;
       trial = openRankTrial(scope, budget, placer);
       apply = attemptPrefix(authority, trial, prefixes);
@@ -160,7 +183,7 @@ export function beginRankPreferences(
       return apply ? apply(...args) : rejectRankSelection(placer);
     },
     publish(result: LayoutResult) {
-      if (restoreUnselected && !prefixes.length) return;
+      if (scope.model.ledger.groups.length === 0 && !prefixes.length) return;
       publishRankPreference(authority, trial, prefixes, base, result, placer);
     },
     release() {

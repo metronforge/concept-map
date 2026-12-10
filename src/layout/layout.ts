@@ -71,15 +71,14 @@ async function resolveAtWidth(
     ));
   }
   if (existing.sketch) {
-    const { finishSketch } = await import("./finish-sketch.js");
-    const selected = finishSketch(
+    const { finishMeasuredSketch } = await import("./finish-sketch-request.js");
+    const selected = await finishMeasuredSketch(
       map,
       existing.sketch,
       resolved,
       measurer,
       options.widthEm,
-      hints,
-      existing.naturalHints,
+      existing.naturalHints !== undefined,
     );
     resolved = selected.resolved;
     hints = mergeUnsupportedHints(hints, selected.hints);

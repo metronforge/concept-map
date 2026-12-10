@@ -10,6 +10,7 @@ import { measureLabel } from "../../../src/layout/measure.js";
 import { dagreEngine } from "../../../src/layout/dagre.js";
 import { sketchChoices } from "../../../src/layout/finish-sketch.js";
 import * as joint from "../../../src/layout/relations/joint-placement.js";
+import * as objectives from "../../../src/layout/math/objective-verifier.js";
 import * as proof from "../../../src/layout/math/proof.js";
 import { exactSource } from "./exact-source-fixture.js";
 
@@ -72,6 +73,26 @@ test("an uncomposed sketch refuses changed attachments before joint solving", as
     expect(sketchChoices.get(ordinary)?.variant).toBe("joint");
   } finally {
     solve.mockRestore();
+  }
+});
+
+test("an issued sketch requires D's conditional lower bound before publishing the joint drawing", async () => {
+  const lower = vi.spyOn(objectives, "verifyObjectiveLower");
+  try {
+    const source = sample();
+    const qualified = await layout(source, dagreEngine);
+    expect(sketchChoices.get(qualified)?.variant).toBe("joint");
+    expect(lower.mock.calls).toHaveLength(1);
+    const [[expected]] = lower.mock.calls;
+    expect(expected.scope.domain.kind).toBe("rational");
+    expect(expected.scope.branch.kind).toBe("and");
+    expect(expected.stage).toBe("joint-sketch");
+    lower.mockReturnValue({ kind: "rejected" });
+    const refused = await layout(source, dagreEngine);
+    expect(sketchChoices.get(refused)?.variant).toBe("existing");
+    expect(lower.mock.calls).toHaveLength(2);
+  } finally {
+    lower.mockRestore();
   }
 });
 

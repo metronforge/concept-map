@@ -11,7 +11,7 @@ export interface SketchWeights {
 
 /** One L1 objective over both axes, using the existing centre rounding policy. */
 export function jointSketchObjective(
-  problem: LayoutProblem,
+  problem: Pick<LayoutProblem, "edges" | "constraints">,
   graph: RelationGraph,
   weights: SketchWeights,
 ): ArrowTerm[] {

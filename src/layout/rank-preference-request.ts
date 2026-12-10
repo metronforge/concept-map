@@ -16,7 +16,7 @@ export async function prepareRankPreferences(
   );
   if (!preferences && !authority.compiled.model.ledger.groups.length) return;
   const { beginRankPreferences } = await import("./rank-preferences.js");
-  return beginRankPreferences(authority, placer, preferences);
+  return beginRankPreferences(authority, placer, preferences, problem);
 }
 
 export type RankPreferenceTrial = Awaited<

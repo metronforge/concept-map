@@ -39,15 +39,10 @@ export function alignSameRank(
       original,
       rankGap,
       nodeGap,
+      trial?.bindObjective,
     );
-    if (aligned.status === "contradictory") {
-      const ids = [...new Set(aligned.cycle.map((source) => source.id))];
-      return {
-        ...aligned,
-        hints: accepted.filter((c) => c.kind === "sameRank"),
-        message: `Conflicting same-rank relations: ${ids.join(", ")}`,
-      };
-    }
+    if (aligned.status === "contradictory")
+      return failedAlignment(aligned, accepted);
     const { result, conflicts } = routeAligned(
       graph,
       original,
@@ -63,6 +58,18 @@ export function alignSameRank(
     attempt,
     trial && { trial, repair: baseRepair(trial, graph, inspectRoutes) },
   );
+}
+
+function failedAlignment(
+  aligned: Extract<ReturnType<typeof alignLayout>, { status: "contradictory" }>,
+  accepted: readonly Constraint[],
+): AlignmentCandidate {
+  const ids = [...new Set(aligned.cycle.map((source) => source.id))];
+  return {
+    ...aligned,
+    hints: accepted.filter((c) => c.kind === "sameRank"),
+    message: `Conflicting same-rank relations: ${ids.join(", ")}`,
+  };
 }
 
 function baseRepair(

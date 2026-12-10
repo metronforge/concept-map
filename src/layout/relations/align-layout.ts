@@ -1,3 +1,4 @@
+import type { BindSketch } from "./sketch-program.js";
 import type { LayoutProblem } from "../problem.js";
 import type { LayoutResult } from "../types.js";
 import { alignLaneRanks } from "./align-lanes.js";
@@ -91,6 +92,7 @@ function alignCross(
   ranked: Ranked,
   nodeGap: number,
   cross: 0 | 1,
+  bind?: BindSketch,
 ) {
   for (const order of crossOrders(problem, ranked.nodes, cross)) {
     const system = crossRelations(
@@ -110,6 +112,7 @@ function alignCross(
       solution,
       aligned.nodes,
       cross,
+      bind,
     );
     return {
       ...aligned,
@@ -127,6 +130,7 @@ export function alignLayout(
   original: LayoutResult,
   rankGap: number,
   nodeGap: number,
+  bind?: BindSketch,
 ) {
   const ranked = alignLaneRanks(problem, original, rankGap);
   if (ranked.status === "contradictory") return ranked;
@@ -140,5 +144,5 @@ export function alignLayout(
     return ranked;
   const direction = problem.constraints.find((c) => c.kind === "direction");
   const cross = direction?.direction === "right" ? 1 : 0;
-  return alignCross(problem, original, ranked, nodeGap, cross);
+  return alignCross(problem, original, ranked, nodeGap, cross, bind);
 }

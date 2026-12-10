@@ -11,7 +11,7 @@ export interface ArrowTerm {
 
 /** Main-path arrows matter most; free return arrows matter least. */
 export function arrowObjective(
-  problem: LayoutProblem,
+  problem: Pick<LayoutProblem, "edges" | "constraints">,
   graph: RelationGraph,
 ): ArrowTerm[] {
   const vertices = new Map(graph.variables.map((id, i) => [id, i + 1]));

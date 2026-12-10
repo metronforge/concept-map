@@ -1,3 +1,4 @@
+import type { BindSketch } from "./relations/sketch-program.js";
 import type { SourceMap } from "../schema.js";
 import type { LayoutProblem } from "./problem.js";
 import type { LayoutResult } from "./types.js";
@@ -22,6 +23,7 @@ export function proposeJointSketch(
   measurer: Measurer,
   widthEm?: number,
   record?: RecordSketchConflict,
+  bind?: BindSketch,
 ) {
   const graph = problemGraph(problem);
   const draw = (result: LayoutResult) =>
@@ -31,7 +33,7 @@ export function proposeJointSketch(
     resolved: draw(original),
     placement: null,
   };
-  const placement = jointSketchPlacement(problem, original, record);
+  const placement = jointSketchPlacement(problem, original, record, bind);
   if (!placement) return fallback;
   const result = routeJointSketch(
     graph,
@@ -43,15 +45,11 @@ export function proposeJointSketch(
   if (!result || !certifiedRoute(placement, result)) return fallback;
   const resolved = draw(result);
   const refinement = widthEm === undefined ? undefined : { measurer, widthEm };
-  return safeJointSketch(
-    source,
-    fallback.resolved,
-    resolved,
-    measurer,
-    refinement,
+  if (
+    !safeJointSketch(source, fallback.resolved, resolved, measurer, refinement)
   )
-    ? { result, resolved, placement }
-    : fallback;
+    return fallback;
+  return { result, resolved, placement };
 }
 
 /** Certify the routed boxes, rather than a placement saved before routing. */
@@ -59,6 +57,8 @@ function certifiedRoute(
   placement: NonNullable<ReturnType<typeof jointSketchPlacement>>,
   result: LayoutResult,
 ) {
+  if (placement.verifyObjective)
+    return placement.verifyObjective(result.nodes, placement.certificate);
   const graph = normalizeRelations(placement.system);
   const positions = [
     0,

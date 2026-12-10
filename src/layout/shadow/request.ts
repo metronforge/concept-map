@@ -12,6 +12,10 @@ import type { Measurer } from "../ports.js";
 import type { LayoutProblem } from "../problem.js";
 import { compileMeasuredSource } from "./compile.js";
 import { freezeMeasurement } from "./snapshot.js";
+import {
+  snapshotObjectiveInput,
+  type ObjectiveInput,
+} from "./objective-input.js";
 import { admit, storage } from "./work.js";
 
 export type PlacementLimits = Parameters<typeof createBudget>[0];
@@ -52,7 +56,10 @@ const labels: Readonly<Record<PlacementProfile, string>> = {
   singleton: "exact-natural",
   stated: "stated-source",
 };
-const issued = new WeakSet<object>();
+const issued = new WeakMap<
+  object,
+  { problem: LayoutProblem; objective?: ObjectiveInput }
+>();
 export const noSourceCorrespondence = Object.freeze({
   kind: "no-correspondence",
 } as const);
@@ -89,8 +96,17 @@ function qualify(
   return { compiled, slice };
 }
 
-function issue<const T extends object>(value: T): Readonly<T> {
-  issued.add(value);
+function issue<
+  const T extends {
+    profile: PlacementProfile;
+    owner: ReturnType<typeof storage>;
+  },
+>(value: T, problem: LayoutProblem): Readonly<T> {
+  const objective =
+    value.profile === "stated"
+      ? snapshotObjectiveInput(problem, value.owner)
+      : undefined;
+  issued.set(value, { problem, objective });
   return Object.freeze(value);
 }
 
@@ -118,16 +134,18 @@ export function openMeasuredPlacement(
       owner,
       profile,
     );
-    const rank = source.direction === "right" ? 0 : 1;
-    return issue({
-      compiled,
-      budget,
-      owner,
-      release,
-      profile,
-      rank,
-      slice,
-    });
+    return issue(
+      {
+        compiled,
+        budget,
+        owner,
+        release,
+        profile,
+        rank: source.direction === "right" ? 0 : 1,
+        slice,
+      },
+      problem,
+    );
   } catch (error) {
     release();
     throw error;
@@ -148,4 +166,19 @@ export function requireMeasuredPlacement(
     throw new TypeError(
       "Expected a live qualified measured placement for this profile",
     );
+}
+
+/** Match the measured ingress, not a structurally similar or stale problem. */
+export function measuredObjectiveInput(
+  request: MeasuredPlacement,
+  problem: LayoutProblem,
+): ObjectiveInput | undefined {
+  const ingress = issued.get(request);
+  if (
+    !ingress ||
+    ingress.problem !== problem ||
+    request.budget.snapshot().closed
+  )
+    return;
+  return ingress.objective;
 }

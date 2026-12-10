@@ -1,3 +1,4 @@
+import type { BindSketch } from "./sketch-program.js";
 import {
   checkObjectiveCertificate,
   type ObjectiveCertificate,
@@ -72,6 +73,7 @@ export function optimiseAligned(
   solution: RelationSolution,
   nodes: LayoutResult["nodes"],
   axis: 0 | 1,
+  bind?: BindSketch,
 ): LayoutResult["nodes"] {
   if (solution.status !== "determined") return nodes;
   if (
@@ -92,7 +94,9 @@ export function optimiseAligned(
           solution.placements.find((p) => p.variable === id)!.position) * 64,
     ),
   ];
+  const verify = bind?.({ system, graph, terms, axis });
   const improved = optimiseArrows(graph, terms, positions);
   if (!improved) return nodes;
-  return placedNodes(graph, nodes, positions, improved.positions, axis);
+  const next = placedNodes(graph, nodes, positions, improved.positions, axis);
+  return verify && !verify(next, improved.certificate) ? nodes : next;
 }

@@ -1,5 +1,6 @@
 import type { Constraint } from "./problem.js";
 import type { LayoutResult } from "./types.js";
+import type { BindSketch } from "./relations/sketch-program.js";
 import type { RelationSolution } from "./relations/result.js";
 
 type Contradiction = Extract<RelationSolution, { status: "contradictory" }>;
@@ -35,6 +36,7 @@ export type TryRankPreference = (
   | undefined;
 
 export interface RankPreferenceChecks {
+  readonly bindObjective?: BindSketch;
   readonly attempt: TryRankPreference;
   readonly restoreUnselected: boolean;
   readonly project: (nodes: LayoutResult["nodes"]) => LayoutResult["nodes"];

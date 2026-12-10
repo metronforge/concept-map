@@ -20,6 +20,11 @@ const statedAuthority = "src/layout/stated-source-authority.ts";
 const premiseLift = "src/layout/relations/stated-premise-lift.ts";
 const conditional = "src/layout/relations/stated-conditional.ts";
 const conditionalRows = "src/layout/relations/stated-conditional-rows.ts";
+const sketchDeclaration = "src/layout/relations/sketch-declaration.ts";
+const sketchProgram = "src/layout/relations/sketch-program.ts";
+const sketchCheck = "src/layout/relations/check-sketch-minimum.ts";
+const finishSketch = "src/layout/finish-sketch.ts";
+const sketchRequest = "src/layout/finish-sketch-request.ts";
 const winningAxes = "src/layout/relations/stated-winning.ts";
 const statedExclusion = "src/layout/relations/stated-source-exclusion.ts";
 const applicationCorrespondence =
@@ -41,6 +46,23 @@ const rankPreferences = "src/layout/rank-preferences.ts";
 const rankPreferenceWitness = "src/layout/rank-preference-witness.ts";
 
 const internalAdapters = new Map([
+  [sketchDeclaration, ["affine-account"]],
+  [sketchProgram, ["affine-account", "budget"]],
+  [
+    sketchCheck,
+    [
+      "affine-account",
+      "formula",
+      "objective-context",
+      "objective-verifier",
+      "scope",
+    ],
+  ],
+  ["src/layout/relations/sketch-support.ts", ["affine-account", "budget"]],
+  [
+    "src/layout/relations/sketch-lower-rows.ts",
+    ["affine-account", "budget", "scope"],
+  ],
   [statedAuthorityTypes, ["proof-receipt", "scope"]],
   [
     rankSourceProof,
@@ -163,6 +185,8 @@ const shadow = "src/layout/shadow/";
 const shadowImports = new Map([
   [statedGrid, ["work.ts"]],
   [gridOwner, ["work.ts"]],
+  [sketchCheck, ["request.ts"]],
+  [sketchDeclaration, ["objective-input.ts"]],
   [`${difference}admission.ts`, ["snapshot.ts", "work.ts"]],
   [`${exact}singleton.ts`, ["work.ts"]],
   [`${exact}placement.ts`, ["request.ts"]],
@@ -233,7 +257,10 @@ function privatePath(
         source === freeRankAuthority) &&
         dynamic &&
         !typeOnly) ||
-        ((source === "src/layout/place-relations.ts" ||
+        (source === sketchRequest && dynamic && !typeOnly) ||
+        ((source === sketchCheck ||
+          source === sketchDeclaration ||
+          source === "src/layout/place-relations.ts" ||
           source === freeRankAuthority ||
           source === statedPreferences ||
           source === selectedProposal ||
@@ -244,6 +271,22 @@ function privatePath(
           source === rankPreferenceWitness) &&
           typeOnly),
       `${source} imports the measured stated authority`,
+    ).toBe(true);
+  if (resolved === sketchRequest)
+    expect(
+      source === "src/layout/layout.ts" && dynamic && !typeOnly,
+      `${source} imports the measured sketch request`,
+    ).toBe(true);
+  if (resolved === finishSketch)
+    expect(source === sketchRequest && !dynamic && !typeOnly, source).toBe(
+      true,
+    );
+  if (resolved === sketchCheck)
+    expect(
+      ((source === sketchRequest && dynamic) ||
+        (source === rankPreferences && !dynamic)) &&
+        !typeOnly,
+      source,
     ).toBe(true);
   if (resolved === statedPreferences)
     expect(

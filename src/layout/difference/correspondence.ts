@@ -6,6 +6,7 @@ import {
 } from "../shadow/compile.js";
 import { sourceOfMeasurement } from "../shadow/snapshot.js";
 import { admit } from "../shadow/work.js";
+import { correspondsApplication } from "./correspondence-application.js";
 import { correspondsLaneTail } from "./correspondence-lanes.js";
 import { correspondsFrame } from "./correspondence-frame.js";
 import {
@@ -54,6 +55,13 @@ function exactShape(
   );
 }
 
+function requiredCoordinateHint(hint: Hint, budget: Budget) {
+  admit(() => budget.charge({ work: 1 }));
+  return (
+    hint.strength === "required" && hint.kind !== "free" && hint.kind !== "side"
+  );
+}
+
 function correspondsToHints(
   compilation: CompiledSource,
   budget: Budget,
@@ -72,10 +80,7 @@ function correspondsToHints(
   const rank = source.direction === "right" ? 0 : 1;
   let position = 0;
   for (const [i, hint] of hints.entries()) {
-    if (requiredOnly) {
-      admit(() => budget.charge({ work: 1 }));
-      if (hint.strength !== "required") continue;
-    }
+    if (requiredOnly && !requiredCoordinateHint(hint, budget)) continue;
     if (
       !correspondsGroup(
         groups[position++],
@@ -106,5 +111,8 @@ export function correspondsRequired(
   compilation: CompiledSource,
   budget: Budget,
 ): boolean {
-  return correspondsToHints(compilation, budget, true);
+  return (
+    correspondsToHints(compilation, budget, true) &&
+    correspondsApplication(compilation, budget)
+  );
 }

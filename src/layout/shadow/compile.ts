@@ -1,4 +1,5 @@
 import type { SourceMap } from "../../schema.js";
+import { sourceApplication, type SourceApplication } from "./application.js";
 import { statedHints } from "../hints.js";
 import { createModel, type Model } from "../math/ledger.js";
 import { createScope, originalDomain, type Scope } from "../math/scope.js";
@@ -19,6 +20,7 @@ export interface CompiledSource {
   readonly model: Model;
   readonly scope: Scope;
   readonly preferred: readonly string[];
+  readonly applications: readonly SourceApplication[];
 }
 
 const q = (numerator: bigint) => ({ numerator, denominator: 1n });
@@ -63,6 +65,38 @@ function group(id: string, rows: readonly { id: string }[]) {
   };
 }
 
+function compileHints(
+  map: SourceMap,
+  sizes: ReadonlyMap<string, readonly [number, number]>,
+  indices: ReadonlyMap<string, number>,
+  owner: ShadowStorage,
+) {
+  const groups = [];
+  const occurrences = [];
+  const preferred: string[] = [];
+  const applications: SourceApplication[] = [];
+  for (const hint of statedHints(map)) {
+    if (hint.strength !== "required") {
+      preferred.push(hint.path);
+    } else if (hint.kind === "free" || hint.kind === "side") {
+      applications.push(sourceApplication(map, hint, owner));
+    } else {
+      owner.reserve(rowCount(hint) * (indices.size * 2 + 7) + 2);
+      const rows = hintRows(map, hint, sizes).map((item, i) =>
+        sourceOccurrence(hint.path, item, i, indices),
+      );
+      for (const row of rows) occurrences.push(row);
+      groups.push(group(hint.path, rows));
+    }
+  }
+  return {
+    groups,
+    occurrences,
+    preferred: Object.freeze(preferred),
+    applications: Object.freeze(applications),
+  };
+}
+
 function compileGroups(
   map: SourceMap,
   measured: MeasuredRevision,
@@ -73,21 +107,12 @@ function compileGroups(
   );
   const coordinates = fixedCoordinates(measured);
   const indices = new Map(coordinates.map(({ id }, i) => [id, i]));
-  const groups = [];
-  const occurrences = [];
-  const preferred: string[] = [];
-  for (const hint of statedHints(map)) {
-    if (hint.strength !== "required") {
-      preferred.push(hint.path);
-      continue;
-    }
-    owner.reserve(rowCount(hint) * (coordinates.length * 2 + 7) + 2);
-    const rows = hintRows(map, hint, sizes).map((item, i) =>
-      sourceOccurrence(hint.path, item, i, indices),
-    );
-    for (const row of rows) occurrences.push(row);
-    groups.push(group(hint.path, rows));
-  }
+  const { groups, occurrences, preferred, applications } = compileHints(
+    map,
+    sizes,
+    indices,
+    owner,
+  );
   if (Object.keys(map.lanes).length) {
     const rows = declaredLaneRows(map, sizes, coordinates.length, owner).map(
       (item, i) => sourceOccurrence(laneGroupId, item, i, indices),
@@ -99,7 +124,8 @@ function compileGroups(
     coordinates,
     groups,
     occurrences,
-    preferred: Object.freeze(preferred),
+    preferred,
+    applications,
   };
 }
 
@@ -123,11 +149,8 @@ export function compileMeasuredSource(
   owner.reserve(
     measurement.nodes.length * 4 + 5 + (source.layout?.hints.length ?? 0),
   );
-  const { coordinates, groups, occurrences, preferred } = compileGroups(
-    source,
-    measurement,
-    owner,
-  );
+  const { coordinates, groups, occurrences, preferred, applications } =
+    compileGroups(source, measurement, owner);
   const space = coordinateSpace({
     id: measurement.label,
     frame: "source-leading-edges",
@@ -150,6 +173,7 @@ export function compileMeasuredSource(
     model,
     scope,
     preferred,
+    applications,
   } as const);
   compiled.add(measurement);
   issued.add(result);

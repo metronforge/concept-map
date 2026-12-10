@@ -81,6 +81,7 @@ function admitUnchanged(
 ): boolean {
   if (
     compiled.preferred.length ||
+    compiled.applications.length ||
     !sourceDimensionsMatch(compiled, proposal.nodes)
   )
     return false;

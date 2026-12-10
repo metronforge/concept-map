@@ -33,7 +33,7 @@ export function correspondsSelection(
   const source = sourceOfMeasurement(compilation.measurement);
   const hint = source.layout?.hints[index];
   const path = originalHintPath(source, index);
-  if (hint?.strength !== "preferred") return false;
+  if (hint?.strength !== "preferred" || hint.kind === "pin") return false;
   const { nodes } = compilation.measurement;
   const ids = nodes.map(({ id }) => id);
   if (!correspondsFrame(compilation, source, ids)) return false;

@@ -170,3 +170,39 @@ test("exhausted preparation leaves only diagnostic entries and preserves mandato
     owner.release();
   }
 });
+
+test("a preferred pin stays an application policy input rather than an equality", () => {
+  const source = exactSource(false);
+  const first = source.layout!.hints[0]!;
+  assert.equal(first.kind, "pin");
+  source.layout!.hints = [{ ...first, strength: "preferred" }];
+  const budget = createBudget(
+    {
+      maxBits: 128,
+      maxDimension: 24,
+      storage: 12000,
+      counters: { work: 45000, allocatedSlots: 32000 },
+    },
+    createInvocation().invocation,
+  );
+  const owner = storage(budget);
+  const snapshot = freezeMeasurement(
+    source,
+    buildProblem(source, measureLabel),
+    fontTableMeasurer,
+    "snapshot",
+    undefined,
+    owner,
+  );
+  const compiled = compileMeasuredSource(snapshot, owner);
+  const prepared = prepareSelectionPredicates(compiled, budget);
+  try {
+    expect(prepared.entries).toEqual([
+      { path: "layout.hints[0]", kind: "pin", reason: "application-policy" },
+    ]);
+    expect(compiled.scope.model.ledger.groups).toEqual([]);
+  } finally {
+    prepared.release();
+    owner.release();
+  }
+});

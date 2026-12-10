@@ -6,7 +6,6 @@ import {
   type StorageLease,
 } from "../math/budget.js";
 import { createScope, type Scope } from "../math/scope.js";
-import { exactTicks } from "../relations/space.js";
 import type { StatedHint } from "../types.js";
 import {
   requireCompiledSource,
@@ -23,21 +22,15 @@ export type PreparedSelection = Readonly<{
 }> &
   (
     | Readonly<{ scope: Scope; reason?: never }>
-    | Readonly<{ scope?: never; reason: "unsupported" | "unresolved" }>
+    | Readonly<{
+        scope?: never;
+        reason: "unsupported" | "unresolved" | "application-policy";
+      }>
   );
 
 interface SelectionPredicates {
   readonly entries: readonly PreparedSelection[];
   readonly release: () => void;
-}
-
-function supported(hint: StatedHint): boolean {
-  return (
-    hint.kind !== "free" &&
-    hint.kind !== "side" &&
-    (hint.kind !== "pin" ||
-      hint.at.every((value) => exactTicks(2 * value) !== undefined))
-  );
 }
 
 function prepare(
@@ -48,7 +41,9 @@ function prepare(
   leaseOwners: StorageLease[],
 ): PreparedSelection {
   const { path, kind } = hint;
-  if (!supported(hint))
+  if (kind === "pin")
+    return Object.freeze({ path, kind, reason: "application-policy" });
+  if (kind === "free" || kind === "side")
     return Object.freeze({ path, kind, reason: "unsupported" });
   let lease: StorageLease | undefined;
   try {

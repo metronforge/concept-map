@@ -1,5 +1,5 @@
 import type { SourceMap } from "../../schema.js";
-import { snapshotSource } from "./snapshot-source.js";
+import { hasRequiredEdgeHints, snapshotSource } from "./snapshot-source.js";
 import { placedNodeText } from "../measured-node-text.js";
 import { occupiedNodeExtents } from "../occupied-extent.js";
 import type { Measurer } from "../ports.js";
@@ -132,7 +132,7 @@ function sourceSlots(source: SourceMap): number {
   return (
     (source.layout?.hints.length ?? 0) +
     membership * (lanes ? 2 : 1) +
-    Object.keys(source.edges).length +
+    Object.keys(source.edges).length * (hasRequiredEdgeHints(source) ? 2 : 1) +
     lanes
   );
 }

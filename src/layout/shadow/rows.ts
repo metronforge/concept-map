@@ -105,7 +105,8 @@ export function unsupportedPaths(
     shadowEnvelopes && Object.keys(map.lanes).length ? ["lanes"] : [];
   for (const hint of statedHints(map)) {
     if (hint.strength !== "required") continue;
-    if (hint.kind === "free" || hint.kind === "side") paths.push(hint.path);
+    if (shadowEnvelopes && (hint.kind === "free" || hint.kind === "side"))
+      paths.push(hint.path);
     if (
       hint.kind === "pin" &&
       hint.at.some((value) => exactTicks(2 * value) === undefined)

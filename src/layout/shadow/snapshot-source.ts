@@ -11,6 +11,24 @@ function snapshotNodes(source: SourceMap) {
   );
 }
 
+function snapshotEdges(source: SourceMap) {
+  if (!hasRequiredEdgeHints(source)) return { ...source.edges };
+  return Object.fromEntries(
+    Object.entries(source.edges).map(([id, edge]) => [
+      id,
+      Object.freeze({ ...edge }),
+    ]),
+  );
+}
+
+export function hasRequiredEdgeHints(source: SourceMap) {
+  return source.layout?.hints.some(
+    (hint) =>
+      hint.strength === "required" &&
+      (hint.kind === "free" || hint.kind === "side"),
+  );
+}
+
 /** The observer receives an already parsed map. Copy the owned hint arrays
  * without running the source validator again inside the lazy exact path. */
 export function snapshotSource(source: SourceMap): SourceMap {
@@ -33,7 +51,7 @@ export function snapshotSource(source: SourceMap): SourceMap {
     ...source,
     layout,
     nodes: Object.freeze(snapshotNodes(source)),
-    edges: Object.freeze({ ...source.edges }),
+    edges: Object.freeze(snapshotEdges(source)),
     lanes: Object.freeze({ ...source.lanes }),
   };
   // A responsive retry retains the original source path at each surviving index.

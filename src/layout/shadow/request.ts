@@ -3,6 +3,7 @@ import {
   corresponds,
   correspondsRequired,
 } from "../difference/correspondence.js";
+import { appliesToProblem } from "../difference/correspondence-application.js";
 import { exactSlice } from "../exact/envelope.js";
 import { createBudget } from "../math/budget.js";
 import type { Invocation } from "../math/invocation.js";
@@ -79,7 +80,11 @@ function qualify(
   );
   const compiled = compileMeasuredSource(snapshot, owner);
   const matches = profile === "stated" ? correspondsRequired : corresponds;
-  if (!matches(compiled, budget)) throw noSourceCorrespondence;
+  if (
+    !matches(compiled, budget) ||
+    !appliesToProblem(compiled, problem, budget)
+  )
+    throw noSourceCorrespondence;
   return { compiled, slice };
 }
 

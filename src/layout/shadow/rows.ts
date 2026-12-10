@@ -7,7 +7,7 @@ import {
   type Axis,
   type StatedRow,
 } from "../relations/stated-rows.js";
-import { axisGap } from "../stages/relation-check.js";
+import { axisGap } from "../relation-spacing.js";
 import type { StatedHint } from "../types.js";
 
 type Term = readonly [id: string, weight: bigint];

@@ -42,13 +42,12 @@ export function finishSketch(
   measurer: Measurer,
   { widthEm, remeasured, bind }: FinishSketchOptions,
 ) {
-  // The joint solver retains the dimensions of its engine start. A stale or
-  // unrepaired start cannot replace the current measured relation drawing.
+  // The old sketch may suggest geometry at an unchanged width. It cannot
+  // replace the attachments measured by a different responsive pass.
   if (
-    start.preserveAttachments &&
-    (remeasured ||
-      start.repairedAttachments ||
-      !matchesPublishedAttachments(start, existing))
+    (start.preserveAttachments && remeasured) ||
+    start.repairedAttachments ||
+    !matchesPublishedAttachments(start, existing)
   )
     return { resolved: existing, hints: [] };
   const diagnostics = sketchConflicts(start.problem);

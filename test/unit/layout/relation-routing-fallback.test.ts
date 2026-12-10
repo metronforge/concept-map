@@ -1,3 +1,4 @@
+import { routeStatedFallback } from "../../../src/layout/stated-fallback.js";
 import { expect, test, vi } from "vitest";
 import { layout } from "../../../src/layout/index.js";
 import * as proof from "../../../src/layout/math/proof.js";
@@ -99,16 +100,15 @@ for (const unsafeLast of [true, false])
       buildProblem(source, fontTableMeasurer.measure),
       { kind: "placed", result: original, unsupported: [] },
       fontTableMeasurer,
+      routeStatedFallback,
     );
     expect(placed.result.nodes.c[0]).toBe(unsafeLast ? 580 : 200);
     expect(placed.result.nodes.b).toEqual(original.nodes.b);
     expect(placed.dropped?.[0]).toMatchObject({
       path: "layout.hints[4]",
-      reason: "contradiction",
-      conflicts: expect.arrayContaining([
-        "layout.hints[4]",
-        unsafeLast ? "layout.hints[2]" : "layout.hints[3]",
-      ]),
+      // These direct fallback calls have no issued measured scope.
+      reason: "undecided",
+      conflicts: [],
     });
     expect(placed.dropped?.slice(1).map((h) => h.path)).toEqual(
       unsafeLast ? ["layout.hints[3]"] : ["layout.hints[3]", "layout.hints[2]"],
@@ -133,6 +133,7 @@ test("unroutable required geometry remains a routing failure after preferences a
       buildProblem(source, fontTableMeasurer.measure),
       { kind: "placed", result: original, unsupported: [] },
       fontTableMeasurer,
+      routeStatedFallback,
     ),
   ).toThrow(
     expect.objectContaining({
@@ -160,6 +161,7 @@ test("a new measured revision cannot restore an earlier route checkpoint", () =>
       buildProblem(source, measure),
       { kind: "placed", result, unsupported: [] },
       { name: "width control", measure },
+      routeStatedFallback,
     );
   };
   const natural = run(original, 60);

@@ -77,7 +77,8 @@ async function finishPlacement(
     exact?.kind === "member" ? exact.accept(outcome.result) : undefined;
   if (admitted) return { ...outcome, result: admitted };
   if (!refinement && !exact && authority?.reuse(outcome.result)) return outcome;
-  const { placeRelations } = await import("./place-relations.js");
+  const { placeRelations, routeStatedFallback } =
+    await import("./place-stated-request.js");
   const preferences =
     authority &&
     problem.constraints.some(
@@ -93,6 +94,7 @@ async function finishPlacement(
     problem,
     outcome,
     measurer,
+    routeStatedFallback,
     refinement,
     authority,
     preferences,

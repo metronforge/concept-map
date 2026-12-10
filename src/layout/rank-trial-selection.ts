@@ -49,7 +49,10 @@ export function selectRankHints(
 
 function dropRankHint(
   hint: DroppedHint["hint"],
-  candidate: Exclude<ReturnType<TryRankPreference>, { status: "determined" }>,
+  candidate: Exclude<
+    AlignmentCandidate | ReturnType<TryRankPreference>,
+    { status: "determined" }
+  >,
 ): DroppedHint {
   if (candidate?.status === "contradictory")
     return {

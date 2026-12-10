@@ -61,3 +61,18 @@ export function proveRankExclusion(scope: Scope, budget: Budget) {
     reduced.view.release();
   }
 }
+
+/** Preserve a candidate-local conflict when original selection exclusion does not check. */
+export function rankExclusion(
+  scope: Scope,
+  budget: Budget,
+  cycle: readonly { id: string }[],
+) {
+  const conflicts = proveRankExclusion(scope, budget);
+  return conflicts
+    ? { status: "selection-excluded" as const, conflicts }
+    : {
+        status: "candidate-refused" as const,
+        conflicts: cycle.map(({ id }) => id),
+      };
+}

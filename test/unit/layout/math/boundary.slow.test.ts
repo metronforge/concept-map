@@ -16,6 +16,8 @@ const projection = "src/layout/relations/stated-projection.ts";
 const projectionItem = "src/layout/relations/stated-projection-item.ts";
 const statedTypes = "src/layout/relations/stated-types.ts";
 const statedAuthorityTypes = "src/layout/stated-authority-types.ts";
+const statedMeasuredRequest = "src/layout/stated-measured-request.ts";
+const observedMeasurement = "src/layout/shadow/observed-measurement.ts";
 const statedAuthority = "src/layout/stated-source-authority.ts";
 const premiseLift = "src/layout/relations/stated-premise-lift.ts";
 const conditional = "src/layout/relations/stated-conditional.ts";
@@ -39,6 +41,9 @@ const statedAffine = "src/layout/stated-affine.ts";
 const statedGrid = "src/layout/stated-grid.ts";
 const gridOwner = "src/layout/stated-grid-owner.ts";
 const selectedProposal = "src/layout/stated-selection-proposal.ts";
+const statedRequest = "src/layout/place-stated-request.ts";
+const statedStage = "src/layout/place-relations.ts";
+const statedFallback = "src/layout/stated-fallback.ts";
 const statedPreferences = "src/layout/stated-preferences.ts";
 const statedCandidate = "src/layout/stated-preference-candidate.ts";
 
@@ -93,6 +98,9 @@ const internalAdapters = new Map([
     ["budget", "revision-meter", "revision-trial", "scope"],
   ],
   ["src/layout/shadow/compile.ts", ["ledger", "scope", "values"]],
+  [observedMeasurement, ["budget", "invocation"]],
+  ["src/layout/shadow/placement-limits.ts", ["budget"]],
+  [statedMeasuredRequest, ["invocation"]],
   ["src/layout/shadow/request.ts", ["budget", "invocation"]],
   ["src/layout/shadow/selection.ts", ["budget", "scope"]],
   ["src/layout/shadow/source.ts", ["budget"]],
@@ -180,6 +188,7 @@ const exact = "src/layout/exact/";
 const composed = "src/layout/place-composed-hints.ts";
 const shadow = "src/layout/shadow/";
 const shadowImports = new Map([
+  [statedMeasuredRequest, ["observed-measurement.ts", "request.ts"]],
   [affinePreflight, ["work.ts"]],
   [statedGrid, ["work.ts"]],
   [gridOwner, ["work.ts"]],
@@ -285,6 +294,18 @@ function privatePath(
         (source === rankPreferences && !dynamic)) &&
         !typeOnly,
       source,
+    ).toBe(true);
+  if (resolved === statedRequest)
+    expect(source === composed && dynamic && !typeOnly, source).toBe(true);
+  if (resolved === statedStage)
+    expect(source === statedRequest && !dynamic && !typeOnly, source).toBe(
+      true,
+    );
+  if (resolved === statedFallback)
+    expect(
+      (source === statedRequest && !dynamic && !typeOnly) ||
+        (source === statedStage && typeOnly),
+      `${source} imports fallback selection policy`,
     ).toBe(true);
   if (resolved === statedPreferences)
     expect(
@@ -406,9 +427,16 @@ function privatePath(
           !typeOnly),
       `${source} imports exact placement`,
     ).toBe(true);
+  if (resolved === statedMeasuredRequest)
+    expect(source === statedAuthority && !dynamic && !typeOnly, source).toBe(
+      true,
+    );
   if (resolved.startsWith(shadow) && !source.startsWith(shadow))
     expect(
       shadowImports.get(source)?.includes(resolved.slice(shadow.length)) ||
+        (source === "src/layout/width-identity.ts" &&
+          resolved === observedMeasurement &&
+          dynamic) ||
         ((source === `${difference}correspondence-frame.ts` ||
           source === statedAuthority ||
           source === laneCorrespondence ||

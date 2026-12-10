@@ -1,5 +1,7 @@
-import { expect, test } from "vitest";
-import { layout } from "../../../src/layout/index.js";
+import { ResolvedMapSchema, SourceMapSchema } from "../../../src/schema.js";
+import * as joint from "../../../src/layout/relations/joint-preferences.js";
+import { expect, test, vi } from "vitest";
+import { check, layout } from "../../../src/layout/index.js";
 import type {
   LayoutEngine,
   UnsupportedHint,
@@ -31,21 +33,45 @@ const engine: LayoutEngine = {
   },
 };
 
-test("a rank-group contradiction reports both pins and the forward arrow", async () => {
+test("a sketch rank conflict reports proposal-local pins and the forward arrow", async () => {
   const map = {
     ...source(),
     edges: { ab: { from: "a", to: "b" } },
     layout: {
       hints: [
         { kind: "pin", node: "a", at: [40, 100] },
-        { kind: "pin", node: "b", at: [90, 100] },
+        { kind: "pin", node: "b", at: [170, 100] },
       ],
     },
   };
-  const calls: (readonly UnsupportedHint[])[] = [];
-  await layout(map, engine, {
-    onUnsupportedHints: (hints) => calls.push(hints),
+  const original = SourceMapSchema.parse(map);
+  // Both centres are attained on the declared tick grid at a common top y
+  // with disjoint boxes. The arrow can run horizontally; source does not
+  // require the engine's conditional forward rank gap.
+  const witness = ResolvedMapSchema.parse({
+    ...original,
+    viewBox: [230, 160],
+    nodes: {
+      a: { ...original.nodes.a, box: [10, 82, 60, 36] },
+      b: { ...original.nodes.b, box: [140, 82, 60, 36] },
+    },
+    edges: {
+      ab: { ...original.edges.ab, path: "M70,100 L140,100", badge: [100, 100] },
+    },
   });
+  const report = check(original, witness);
+  expect(report.hard).toBe(0);
+  expect(report.constraints.map(({ holds }) => holds)).toEqual([null, null]);
+  const calls: (readonly UnsupportedHint[])[] = [];
+  const propose = vi.spyOn(joint, "jointSketchProblem");
+  try {
+    await layout(map, engine, {
+      onUnsupportedHints: (hints) => calls.push(hints),
+    });
+    expect(propose).toHaveBeenCalled();
+  } finally {
+    propose.mockRestore();
+  }
   expect(calls).toHaveLength(1);
   expect(calls[0]).toHaveLength(2);
   for (const [i, hint] of calls[0].entries()) {
@@ -53,7 +79,8 @@ test("a rank-group contradiction reports both pins and the forward arrow", async
       kind: "pin",
       node: i ? "b" : "a",
       path: `layout.hints[${i}]`,
-      reason: "contradiction",
+      reason: "unsupported",
+      message: expect.stringContaining("sketch proposal"),
     });
     expect(hint.conflicts).toEqual(
       expect.arrayContaining([
@@ -65,7 +92,7 @@ test("a rank-group contradiction reports both pins and the forward arrow", async
   }
 });
 
-test("an order contradiction reports its pins and lane boundaries", async () => {
+test("a sketch order conflict reports its pins and proposed lane boundaries", async () => {
   const map = {
     ...source(),
     lanes: {
@@ -96,10 +123,10 @@ test("an order contradiction reports its pins and lane boundaries", async () => 
     onUnsupportedHints: (hints) => calls.push(hints),
   });
   expect(calls).toHaveLength(1);
-  // Separate lane bounds also contradict the requested shared rank.
+  // The checked proposal cycles name both generated lane bounds.
   expect(calls[0]).toHaveLength(4);
   for (const hint of calls[0]) {
-    expect(hint.reason).toBe("contradiction");
+    expect(hint.reason).toBe("unsupported");
     expect(hint.conflicts).toEqual(
       expect.arrayContaining([
         "layout.hints[0]",

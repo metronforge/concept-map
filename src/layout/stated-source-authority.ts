@@ -1,13 +1,11 @@
+import { openStatedRequest } from "./stated-measured-request.js";
 import { borrowStatedSource } from "./relations/stated-projection.js";
-import { measurementWidth } from "./width-identity.js";
 import type { SourceMap } from "../schema.js";
 import { compatibleDeclaredLanes } from "./difference/lane-compatibility.js";
 import type { Scope } from "./math/scope.js";
 import type { Budget } from "./math/budget.js";
-import { createInvocation } from "./math/invocation.js";
 import { expectProof } from "./math/proof-context.js";
 import { verify } from "./math/proof.js";
-import { fontTableMeasurer, measureLabel } from "./measure.js";
 import type { Measurer } from "./ports.js";
 import type { LayoutProblem } from "./problem.js";
 import { conditionalAxis } from "./relations/stated-conditional.js";
@@ -16,7 +14,6 @@ import { verifySourceExclusion } from "./relations/stated-source-exclusion.js";
 import { exactTicks } from "./relations/space.js";
 import type { CompiledSource } from "./shadow/compile.js";
 import {
-  openMeasuredPlacement,
   type MeasuredPlacement,
   type PlacementProfile,
 } from "./shadow/request.js";
@@ -118,36 +115,15 @@ function proveMembership(
   }
 }
 
-/** Freeze approved facts before the engine can return a different geometry.
- * Unsupported source capabilities continue through the established path. */
+/** Freeze the observed source before proposal admission. */
 export function prepareStatedSource(
   source: SourceMap,
   problem: LayoutProblem,
   measurer: Measurer,
   profile: PlacementProfile = "stated",
 ): StatedSourceAuthority | undefined {
-  const widthEm = measurementWidth(measurer);
-  if (
-    fontTableMeasurer.measure !== measureLabel ||
-    (measurer !== fontTableMeasurer &&
-      (widthEm === undefined || profile !== "stated"))
-  )
-    return undefined;
-  let request: MeasuredPlacement | undefined;
-  try {
-    request = openMeasuredPlacement(
-      source,
-      problem,
-      measurer,
-      createInvocation().invocation,
-      profile,
-    );
-    return authority(request, problem.edges.length === 0);
-  } catch {
-    // The established stage owns public fallback and diagnostics.
-  }
-  request?.release();
-  return undefined;
+  const request = openStatedRequest(source, problem, measurer, profile);
+  return request && authority(request, problem.edges.length === 0);
 }
 
 function sourceMembership(

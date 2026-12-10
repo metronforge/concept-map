@@ -12,7 +12,7 @@ import {
   rejectRankSelection,
   matchesRankPoint,
 } from "./rank-preference-witness.js";
-import { proveRankExclusion } from "./rank-source-proof.js";
+import { rankExclusion } from "./rank-source-proof.js";
 import { appendPreference } from "./policy/preference-scope.js";
 import type { TryRankPreference } from "./same-rank-outcome.js";
 import type { StatedSourceAuthority } from "./stated-source-authority.js";
@@ -33,11 +33,6 @@ function releasePrefix({ receipt, leases }: BorrowedPrefix) {
   for (const lease of leases) lease.release();
 }
 
-function provedExclusion(scope: Scope, authority: StatedSourceAuthority) {
-  const conflicts = proveRankExclusion(scope, authority.budget);
-  return conflicts && { status: "selection-excluded" as const, conflicts };
-}
-
 function evaluateRankPreference(
   authority: StatedSourceAuthority,
   scope: Scope,
@@ -47,7 +42,7 @@ function evaluateRankPreference(
 ): ReturnType<TryRankPreference> {
   const candidate = propose();
   if (candidate.status === "contradictory")
-    return provedExclusion(scope, authority);
+    return rankExclusion(scope, authority.budget, candidate.cycle);
   if (candidate.status !== "determined") return candidate;
   const receipt = checkedPoint(authority, scope, candidate.result);
   if (!receipt) return;

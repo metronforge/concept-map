@@ -1,3 +1,4 @@
+import { routeStatedFallback } from "../../../src/layout/stated-fallback.js";
 import { expect, test } from "vitest";
 import { dagreEngine } from "../../../src/layout/dagre";
 import { elkEngine } from "../../../src/layout/elk";
@@ -60,6 +61,7 @@ function measuredCandidate(
       unsupported: [],
     },
     fontTableMeasurer,
+    routeStatedFallback,
   );
 }
 

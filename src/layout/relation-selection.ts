@@ -63,19 +63,25 @@ export function selectRelations(input: StatedInput, hints: RelationHint[]) {
       accepted.push(hint);
       previous = placed;
       placed = candidate;
-    } else
-      unsupported.push({
-        ...hint,
-        reason:
-          candidate.status === "contradiction" ||
-          candidate.status === "grid" ||
-          (candidate.status === "branch" && candidate.preferenceConflict)
-            ? "contradiction"
-            : "undecided",
-        conflicts: candidate.status === "undecided" ? [] : candidate.paths,
-      });
+    } else unsupported.push({ ...hint, ...failedPreference(input, candidate) });
   }
   return checkpointed(input, accepted, unsupported, placed, previous);
+}
+
+function failedPreference(input: StatedInput, candidate: Failure) {
+  if (
+    input.requireOriginalExclusion &&
+    (candidate.status !== "branch" || !candidate.selectionExcluded)
+  )
+    return { reason: "undecided", conflicts: [] } as const;
+  const proved =
+    candidate.status === "contradiction" ||
+    candidate.status === "grid" ||
+    (candidate.status === "branch" && candidate.preferenceConflict);
+  return {
+    reason: proved ? ("contradiction" as const) : ("undecided" as const),
+    conflicts: candidate.status === "undecided" ? [] : candidate.paths,
+  };
 }
 
 function checkpointed(

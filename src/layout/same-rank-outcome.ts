@@ -31,8 +31,11 @@ export type TryRankPreference = (
   hint: SameRankHint,
   candidate: () => AlignmentCandidate,
 ) =>
-  | AlignmentCandidate
-  | { status: "selection-excluded"; conflicts: readonly string[] }
+  | Exclude<AlignmentCandidate, Contradiction>
+  | {
+      status: "selection-excluded" | "candidate-refused";
+      conflicts: readonly string[];
+    }
   | undefined;
 
 export interface RankPreferenceChecks {

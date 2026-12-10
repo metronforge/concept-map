@@ -19,3 +19,8 @@ export function atMeasuredWidth(
   if (measurer === fontTableMeasurer) widths.set(wrapped, widthEm);
   return wrapped;
 }
+
+/** A custom natural/narrow graph observation crosses only this lazy boundary. */
+export async function observeSource() {
+  return (await import("./shadow/observed-measurement.js")).observeLiveSource();
+}

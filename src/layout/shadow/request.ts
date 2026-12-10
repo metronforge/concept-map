@@ -1,3 +1,17 @@
+import {
+  consumeObservation,
+  type takeObservedMeasurement,
+} from "./observed-measurement.js";
+import {
+  differenceLimits,
+  singletonLimits,
+  type PlacementLimits,
+} from "./placement-limits.js";
+export {
+  differenceLimits,
+  singletonLimits,
+  type PlacementLimits,
+} from "./placement-limits.js";
 import { measurementWidth } from "../width-identity.js";
 import type { SourceMap } from "../../schema.js";
 import {
@@ -20,37 +34,6 @@ import {
 } from "./objective-input.js";
 import { admit, storage } from "./work.js";
 
-export type PlacementLimits = Parameters<typeof createBudget>[0];
-
-export const differenceLimits: PlacementLimits = {
-  maxBits: 128,
-  maxDimension: 24,
-  storage: 12000,
-  counters: {
-    work: 45000,
-    arithmetic: 18000,
-    proofSteps: 3000,
-    booleanNodes: 3000,
-    allocatedSlots: 32000,
-    admissionSteps: 100,
-  },
-};
-
-export const singletonLimits: PlacementLimits = {
-  maxBits: 256,
-  maxDimension: 12,
-  storage: 12000,
-  counters: {
-    work: 60000,
-    arithmetic: 15000,
-    proofSteps: 1000,
-    booleanNodes: 1000,
-    allocatedSlots: 22000,
-    admissionSteps: 100,
-    branchVisits: 1,
-  },
-};
-
 export type PlacementProfile = "difference" | "singleton" | "stated";
 
 const labels: Readonly<Record<PlacementProfile, string>> = {
@@ -70,6 +53,7 @@ function qualify(
   budget: ReturnType<typeof createBudget>,
   owner: ReturnType<typeof storage>,
   profile: PlacementProfile,
+  observed?: ReturnType<typeof takeObservedMeasurement>,
 ) {
   const slice =
     profile === "singleton" ? exactSlice(source, problem, measurer) : undefined;
@@ -80,11 +64,12 @@ function qualify(
   const snapshot = freezeMeasurement(
     source,
     problem,
-    measurer,
+    observed?.replay() ?? measurer,
     labels[profile],
-    measurementWidth(measurer),
+    observed ? observed.widthEm : measurementWidth(measurer),
     owner,
   );
+  observed?.releaseSamples();
   const compiled = compileMeasuredSource(snapshot, owner);
   const matches = profile === "stated" ? correspondsRequired : corresponds;
   if (
@@ -113,6 +98,16 @@ function issue<
   return Object.freeze(value);
 }
 
+function releaseMeasuredRequest(
+  owner: ReturnType<typeof storage>,
+  budget: ReturnType<typeof createBudget>,
+  observed?: ReturnType<typeof takeObservedMeasurement>,
+) {
+  observed?.releaseSamples();
+  owner.release();
+  budget.finish();
+}
+
 /** Both exact and fallback producers borrow this one qualified measured request. */
 export function openMeasuredPlacement(
   source: SourceMap,
@@ -121,13 +116,12 @@ export function openMeasuredPlacement(
   invocation: Invocation,
   profile: PlacementProfile,
   limits = profile === "singleton" ? singletonLimits : differenceLimits,
+  observed?: ReturnType<typeof takeObservedMeasurement>,
 ) {
-  const budget = createBudget(limits, invocation);
+  if (observed) consumeObservation(observed, source, problem, measurer);
+  const budget = observed?.budget ?? createBudget(limits, invocation);
   const { lease, owner } = measuredStorage(budget);
-  const release = () => {
-    owner.release();
-    budget.finish();
-  };
+  const release = () => releaseMeasuredRequest(owner, budget, observed);
   try {
     const { compiled, slice } = qualify(
       source,
@@ -136,6 +130,7 @@ export function openMeasuredPlacement(
       budget,
       owner,
       profile,
+      observed,
     );
     return issue(
       {

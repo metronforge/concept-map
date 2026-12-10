@@ -1,25 +1,17 @@
 import type { SourceMap, ResolvedMap } from "../../schema.js";
 import type { ConstraintVerdict, StatedRelation } from "../problem.js";
 import { constraintName } from "../hints.js";
+import { axisGap } from "../relation-spacing.js";
 
 /** Half a grid step: hand drawings off the 1/64 grid may still pass. */
 export const RELATION_TOLERANCE = 1 / 128;
-/** Spacing used when a stated relation gives no gap, per physical axis. */
-export const RANK_GAP = 64;
-export const CROSS_GAP = 32;
-
 type Box = readonly [number, number, number, number];
+export type DrawnBoxes = { nodes: Readonly<Record<string, { box: Box }>> };
 type Axis = "x" | "y";
 const index = (axis: Axis) => (axis === "x" ? 0 : 1);
 // Grid values are exact binary fractions; allow only floating-point roundoff.
 const within = (value: number, limit: number) =>
   value <= limit + Number.EPSILON * 64 * Math.max(1, Math.abs(limit));
-
-/** The layout's spacing on an axis: along the rank direction or across it. */
-export function axisGap(source: SourceMap | ResolvedMap, axis: Axis): number {
-  const rank: Axis = source.direction === "right" ? "x" : "y";
-  return axis === rank ? RANK_GAP : CROSS_GAP;
-}
 
 function anchor(box: Box, axis: Axis, at: "start" | "centre" | "end") {
   const i = index(axis);
@@ -114,7 +106,7 @@ const members = (hint: StatedRelation): readonly string[] =>
 export function statedRelationVerdict(
   hint: StatedRelation,
   source: SourceMap | ResolvedMap,
-  resolved: ResolvedMap,
+  resolved: DrawnBoxes,
 ): ConstraintVerdict {
   const ids = members(hint);
   const missing = ids.filter((id) => !resolved.nodes[id]?.box);

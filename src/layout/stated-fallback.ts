@@ -1,0 +1,86 @@
+import type { SourceMap } from "../schema.js";
+import { statedHints } from "./hints.js";
+import { isStatedRelation } from "./problem.js";
+import type { RelationHint, Route } from "./relation-selection.js";
+import { selectRelations } from "./relation-selection.js";
+import type { StatedInput } from "./relations/stated-solve.js";
+import { sameRankHolds } from "./stages/hints.js";
+import { statedRelationVerdict } from "./stages/relation-check.js";
+import { StatedRelationsError } from "./stated-errors.js";
+import type { LayoutResult } from "./types.js";
+
+type CheckPreferences = (
+  result: LayoutResult,
+  accepted: readonly RelationHint[],
+) => readonly string[];
+
+export function fallbackPreferences(source: SourceMap): CheckPreferences {
+  const hints = new Map(statedHints(source).map((hint) => [hint.path, hint]));
+  const axis = source.direction === "right" ? 0 : 1;
+  return (result, accepted) => {
+    const selected = accepted.filter(
+      ({ strength }) => strength === "preferred",
+    );
+    if (!selected.length) return [];
+    const drawn = {
+      nodes: Object.fromEntries(
+        Object.entries(result.nodes).map(([id, box]) => [id, { box }]),
+      ),
+    };
+    return selected.flatMap(({ path }) => {
+      const hint = hints.get(path);
+      const holds =
+        hint &&
+        (hint.kind === "sameRank"
+          ? sameRankHolds(hint.nodes, drawn, axis)
+          : isStatedRelation(hint) &&
+            statedRelationVerdict(hint, source, drawn).holds === true);
+      return holds ? [] : [path];
+    });
+  };
+}
+
+export function routeStatedFallback(
+  source: SourceMap,
+  input: StatedInput,
+  hints: RelationHint[],
+  route: Route,
+) {
+  return routeRelations(input, hints, route, fallbackPreferences(source));
+}
+
+/** The fallback may offer geometry. Its local retries and drops issue no
+ * mathematical evidence or changes to the measured source model. */
+export function routeRelations(
+  input: StatedInput,
+  hints: RelationHint[],
+  route: Route,
+  checkPreferences?: CheckPreferences,
+) {
+  const selection = selectRelations(input, hints);
+  const unsupported = selection.unsupported;
+  for (;;) {
+    const chosen = route(selection.boxes);
+    const { accepted } = selection;
+    const failed = chosen.conflicts.length
+      ? []
+      : (checkPreferences?.(chosen.result, accepted) ?? []);
+    if (!chosen.conflicts.length && !failed.length)
+      return { result: chosen.result, unsupported };
+    const hint = selection.rollback();
+    if (!hint)
+      throw new StatedRelationsError({
+        status: "routing",
+        paths: accepted.map((h) => h.path),
+        message: `arrows could not be routed: ${chosen.conflicts}`,
+      });
+    unsupported.push({
+      ...hint,
+      reason: failed.length ? "undecided" : "unsupported",
+      message: failed.length
+        ? "the proposed drawing did not honour the selected preferences"
+        : "arrows could not be routed",
+      conflicts: failed.length ? failed : chosen.conflicts,
+    });
+  }
+}

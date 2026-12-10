@@ -4,7 +4,7 @@ import { sketchRanks } from "./relations/sketch-ranks.js";
 import { hintRelations } from "./relations/rank.js";
 import type { RecordSketchConflict } from "./relations/sketch-order.js";
 
-/** Translate checked solver cycles to the author's pin and lane paths. */
+/** Attribute checked proposal cycles to pin and lane paths. */
 function conflictPaths(
   problem: LayoutProblem,
   pins: ReadonlyMap<string, { path?: string }>,
@@ -56,7 +56,8 @@ export function sketchConflicts(problem: LayoutProblem) {
         strength: pin.strength,
         origin: "stated",
         path: pin.path!,
-        reason: "contradiction",
+        reason: "unsupported",
+        message: "the preferred pin conflicts with this sketch proposal",
         conflicts,
       };
       const key = JSON.stringify(hint);

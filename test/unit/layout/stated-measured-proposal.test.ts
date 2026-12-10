@@ -84,7 +84,12 @@ test("a real contradiction is replayed with measured rather than proposed extent
 test("without qualified original geometry the enlarged proposal stays undecided", async () => {
   await expect(
     layout(source(), enlarged, {
-      measureLabel: { name: "font-table", measure: measureLabel },
+      measureLabel: {
+        get name() {
+          return "font-table";
+        },
+        measure: measureLabel,
+      },
     }),
   ).rejects.toMatchObject({
     kind: "stated-relations",

@@ -2,7 +2,11 @@ import type { SourceMap, ResolvedMap } from "../../schema.js";
 import { statedHints, constraintName } from "../hints.js";
 import type { ConstraintVerdict } from "../problem.js";
 import { isStatedRelation } from "../problem.js";
-import { RELATION_TOLERANCE, statedRelationVerdict } from "./relation-check.js";
+import {
+  RELATION_TOLERANCE,
+  statedRelationVerdict,
+  type DrawnBoxes,
+} from "./relation-check.js";
 import type { StatedHint } from "../types.js";
 import { polylines } from "./paths.js";
 
@@ -70,9 +74,9 @@ function pinVerdict(
   };
 }
 
-function sameRankHolds(
-  nodes: string[],
-  resolved: ResolvedMap,
+export function sameRankHolds(
+  nodes: readonly string[],
+  resolved: DrawnBoxes,
   axis: number,
 ): boolean {
   const positions = nodes.flatMap((id) => resolved.nodes[id]?.box[axis] ?? []);

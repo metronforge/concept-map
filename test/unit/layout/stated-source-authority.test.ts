@@ -63,7 +63,12 @@ function proposal(widen = false): LayoutEngine {
 test("verified full-source membership actually reuses the existing non-singleton proposal", async () => {
   const { layout, measureLabel } = await import("../../../src/layout/index.js");
   const baseline = await layout(source(), proposal(), {
-    measureLabel: { name: "font-table", measure: measureLabel },
+    measureLabel: {
+      get name() {
+        return "font-table";
+      },
+      measure: measureLabel,
+    },
   });
   const start = seen.legacy;
   const checked = await layout(source(), proposal());
@@ -83,7 +88,12 @@ test("verification rejection blocks an unchanged proposal only when source autho
       data: { status: "undecided", paths: [] },
     });
     const legacy = await layout(source(), proposal(), {
-      measureLabel: { name: "font-table", measure: measureLabel },
+      measureLabel: {
+        get name() {
+          return "font-table";
+        },
+        measure: measureLabel,
+      },
     });
     expect(legacy.nodes.a.box[2]).toBe(60);
   } finally {
@@ -97,7 +107,12 @@ test("verification rejection blocks an unchanged proposal only when source autho
   expect(repaired.nodes.a.box[2]).toBe(60);
   await expect(
     layout(source(), proposal(true), {
-      measureLabel: { name: "font-table", measure: measureLabel },
+      measureLabel: {
+        get name() {
+          return "font-table";
+        },
+        measure: measureLabel,
+      },
     }),
   ).rejects.toMatchObject({
     kind: "stated-relations",

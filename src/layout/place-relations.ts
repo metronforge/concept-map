@@ -18,7 +18,7 @@ import {
 } from "./relation-lanes.js";
 import type { RelationHint, Route } from "./relation-selection.js";
 import type { selectMeasuredPreferences } from "./stated-preferences.js";
-import { selectRelations } from "./relation-selection.js";
+import type { routeStatedFallback } from "./stated-fallback.js";
 import type { StatedSourceAuthority } from "./stated-source-authority.js";
 import type { StatedInput } from "./relations/stated-solve.js";
 import { StatedRelationsError } from "./stated-errors.js";
@@ -127,6 +127,7 @@ export function placeRelations(
   problem: LayoutProblem,
   outcome: Placed,
   measurer: Measurer,
+  fallback: typeof routeStatedFallback,
   refinement?: RouteRefinement,
   authority?: StatedSourceAuthority,
   preferences?: typeof selectMeasuredPreferences,
@@ -146,43 +147,13 @@ export function placeRelations(
   const route = router(source, problem, input, outcome, measurer, refinement);
   const chosen =
     (authority && preferences?.(authority, input, hints, route)) ??
-    routeRelations(input, hints, route);
+    fallback(source, input, hints, route);
   if (
     (authority || proposal.changed || outcome.sketch?.repairedAttachments) &&
     !authority?.admitsDrawing(chosen.result.nodes)
   )
     return unresolvedGeometry(paths());
   return mergeDropped(outcome, chosen.result, chosen.unsupported);
-}
-
-/** Retry only accepted hints; preserve earlier placement diagnostics. Each
- * failed attempt drops at least one preference, so retries are bounded. */
-function routeRelations(
-  input: StatedInput,
-  hints: RelationHint[],
-  route: Route,
-) {
-  const selection = selectRelations(input, hints);
-  const unsupported = selection.unsupported;
-  for (;;) {
-    const chosen = route(selection.boxes);
-    if (!chosen.conflicts.length) return { result: chosen.result, unsupported };
-    // Selection puts required hints first, then preferences in source order.
-    const { accepted } = selection;
-    const hint = selection.rollback();
-    if (!hint)
-      throw new StatedRelationsError({
-        status: "routing",
-        paths: accepted.map((h) => h.path),
-        message: `arrows could not be routed: ${chosen.conflicts}`,
-      });
-    unsupported.push({
-      ...hint,
-      reason: "unsupported",
-      message: "arrows could not be routed",
-      conflicts: chosen.conflicts,
-    });
-  }
 }
 
 function mergeDropped(

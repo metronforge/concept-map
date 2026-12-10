@@ -1,29 +1,15 @@
 import type { ResolvedMap, SourceMap } from "../schema.js";
 import { validateReferences } from "../schema/references.js";
 import { parseMap } from "./check.js";
-import { asMeasurer } from "./measure.js";
 import type { Measurer } from "./ports.js";
-import { atWidth, needsWidthPass } from "./width.js";
 import { refineMeasuredAnnotations } from "./refine-measured-annotations.js";
-import {
-  measuredSourceProblem,
-  problemGraph,
-  type ObserveSourceMeasurement,
-} from "./build-problem.js";
-import { reportUnsupportedHints, mergeUnsupportedHints } from "./hints.js";
+import { atWidth, needsWidthPass } from "./width.js";
+import type { ObserveSourceMeasurement } from "./build-problem.js";
 import { asPlacer } from "./legacy.js";
-import { placeWithHints } from "./place-with-hints.js";
-import { checkConstraints } from "./stages/constraints.js";
-import { resolveMeasured } from "./resolve-measured.js";
-import { placedNodeText } from "./measured-node-text.js";
-import type { RouteRefinement } from "./inspect-routes.js";
 import type { LayoutEngine, LayoutOptions, UnsupportedHint } from "./types.js";
-import {
-  EngineFailedError,
-  ResultRejectedError,
-  UnsupportedConstraintsError,
-} from "./errors.js";
-import { placeMeasuredAnnotations } from "./place-measured-annotations.js";
+import { asMeasurer } from "./measure.js";
+import { mergeUnsupportedHints } from "./hints.js";
+import { validateDrawing, resolveSource } from "./resolve-source.js";
 /** Validate first, then measure and lay out; complete hand geometry is retained.
  * `layout` proposes a drawing; `check` judges it. Success here does not mean
  * the drawing was checked unless `strict` is set. */
@@ -34,20 +20,23 @@ export async function layout(
 ): Promise<ResolvedMap> {
   const map = parseMap(input);
   validateReferences(map);
-  if (
-    options.widthEm !== undefined &&
-    (!Number.isFinite(options.widthEm) || options.widthEm <= 0)
-  )
+  const { widthEm } = options;
+  if (widthEm !== undefined && (!Number.isFinite(widthEm) || widthEm <= 0))
     throw new Error("widthEm must be a finite positive number");
-  const measurer = asMeasurer(options.measureLabel);
+  const { strict, measureLabel } = options;
+  const measurer = asMeasurer(measureLabel);
   const resolved =
     "viewBox" in map
       ? map
-      : await resolveAtWidth(map, engine, measurer, options);
-  if (!options.strict) return resolved;
+      : await resolveAtWidth(map, engine, measurer, {
+          widthEm,
+          intent: options.intent,
+          onUnsupportedHints: options.onUnsupportedHints,
+        });
+  if (!strict) return resolved;
   const { assertDrawing } = await import("./stages/report.js");
   assertDrawing(map, resolved, {
-    measureLabel: atWidth(measurer, resolved, options.widthEm).measure,
+    measureLabel: atWidth(measurer, resolved, widthEm).measure,
   });
   return resolved;
 }
@@ -82,8 +71,7 @@ async function resolveAtWidth(
     );
     resolved = selected.resolved;
     hints = mergeUnsupportedHints(hints, selected.hints);
-    checkRequired(map, resolved, asPlacer(engine).name);
-    validateReferences(resolved);
+    validateDrawing(map, resolved, asPlacer(engine).name);
   }
   if (hints.length) options.onUnsupportedHints?.(hints);
   return resolved;
@@ -129,55 +117,4 @@ export async function resolveExistingAtWidth(
     );
   }
   return { resolved, hints, sketch: natural.sketch, naturalHints };
-}
-
-async function resolveSource(
-  map: SourceMap,
-  engine: LayoutEngine,
-  measurer: Measurer,
-  options: LayoutOptions & { observe?: ObserveSourceMeasurement },
-  refinement?: RouteRefinement,
-) {
-  const { intent, observe } = options;
-  const width = refinement?.widthEm;
-  const problem = measuredSourceProblem(map, measurer, intent, width, observe);
-  const graph = problemGraph(problem);
-  const placer = asPlacer(engine);
-  const outcome = await placeWithHints(
-    map,
-    problem,
-    placer,
-    measurer,
-    refinement,
-    refinement ? undefined : options.widthEm,
-  );
-  if (outcome.kind === "engine-failed") throw new EngineFailedError(outcome);
-  if (outcome.kind === "unsupported-constraints")
-    throw new UnsupportedConstraintsError(outcome);
-  reportUnsupportedHints(
-    outcome.unsupported,
-    options.onUnsupportedHints,
-    outcome.dropped,
-  );
-  const { result } = outcome;
-  const text = placedNodeText(map, result.nodes, measurer);
-  const resolved = resolveMeasured(map, graph, result, measurer, text);
-  checkRequired(map, resolved, placer.name);
-  validateReferences(resolved);
-  return {
-    resolved: placeMeasuredAnnotations(resolved, measurer),
-    sketch: outcome.sketch,
-  };
-}
-
-function checkRequired(map: SourceMap, resolved: ResolvedMap, placer: string) {
-  const rejected = checkConstraints(map, resolved).find(
-    (c) => c.strength === "required" && c.holds === false,
-  );
-  if (rejected)
-    throw new ResultRejectedError({
-      placer,
-      constraint: rejected.kind,
-      message: rejected.message,
-    });
 }

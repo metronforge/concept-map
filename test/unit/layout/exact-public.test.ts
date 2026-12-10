@@ -59,7 +59,12 @@ vi.mock("../../../src/layout/place-relations.js", async (load) => {
 });
 
 function untrustedFontTable(measure: LabelMeasurer) {
-  return { name: "font-table", measure };
+  return {
+    get name() {
+      return "font-table";
+    },
+    measure,
+  };
 }
 
 function engine(enlarge = false, reverse = false): LayoutEngine {

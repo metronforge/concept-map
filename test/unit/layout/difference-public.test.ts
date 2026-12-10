@@ -61,8 +61,8 @@ vi.mock("../../../src/layout/place-relations.js", async (original) => {
     ...real,
     placeRelations(...args: Parameters<typeof real.placeRelations>) {
       seen.legacy++;
-      seen.fallbackModel = args[5]?.compiled.model;
-      seen.fallbackBudget = args[5]?.budget;
+      seen.fallbackModel = args[6]?.compiled.model;
+      seen.fallbackBudget = args[6]?.budget;
       return real.placeRelations(...args);
     },
   };
@@ -123,7 +123,18 @@ function proposal(widthExtra = 0) {
 function untrustedFontTable(
   measure: typeof import("../../../src/layout/measure.js").measureLabel,
 ) {
-  return { name: "font-table", measure };
+  return {
+    name: "font-table",
+    measure(...args: Parameters<typeof measure>) {
+      const size = measure(...args);
+      return {
+        ...size,
+        get width() {
+          return size.width;
+        },
+      };
+    },
+  };
 }
 
 test("plain and ineligible public inputs do not load the exact path; a checked graph point is used", async () => {

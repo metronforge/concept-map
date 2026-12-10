@@ -159,11 +159,7 @@ function authority(
       }
     },
     exclusion(boxes) {
-      if (
-        Object.keys(sourceOfMeasurement(compiled.measurement).lanes).length ||
-        !sourceDimensionsMatch(compiled, boxes)
-      )
-        return undefined;
+      if (!sourceDimensionsMatch(compiled, boxes)) return undefined;
       return (axis, model, proof) =>
         verifySourceExclusion(compiled, budget, axis, model, proof);
     },

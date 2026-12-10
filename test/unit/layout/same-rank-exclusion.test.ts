@@ -142,7 +142,7 @@ test("a later width may prove a new original rank contradiction", async () => {
   }
 });
 
-test("an unavailable source owner cannot authorize a global graph exclusion", async () => {
+test("only a captured custom measurement can authorize original rank exclusion", async () => {
   const source = fixture();
   source.layout!.hints.push(
     { kind: "pin", node: "a", at: [30, 18], strength: "required" },
@@ -150,7 +150,42 @@ test("an unavailable source owner cannot authorize a global graph exclusion", as
   );
   const measure: typeof measureLabel = (text, style) =>
     measureLabel(text, style);
-  await expect(
-    layout(source, dagreEngine, { measureLabel: measure }),
-  ).rejects.toMatchObject({ kind: "result-rejected", constraint: "sameRank" });
+  const unobserved: typeof measureLabel = (text, style) => {
+    const size = measure(text, style);
+    return {
+      ...size,
+      get width() {
+        return size.width;
+      },
+    };
+  };
+  const replay = vi.spyOn(proof, "verify");
+  try {
+    await expect(
+      layout(source, dagreEngine, { measureLabel: measure }),
+    ).rejects.toMatchObject({
+      kind: "same-rank-contradiction",
+      data: {
+        conflicts: expect.arrayContaining([
+          "layout.hints[0]",
+          "layout.hints[1]",
+          "layout.hints[2]",
+        ]),
+      },
+    });
+    expect(replay.mock.calls.map(([expected]) => expected.proposition)).toEqual(
+      ["empty"],
+    );
+    expect(replay.mock.results[0]?.value).toMatchObject({ kind: "checked" });
+    replay.mockClear();
+    await expect(
+      layout(source, dagreEngine, { measureLabel: unobserved }),
+    ).rejects.toMatchObject({
+      kind: "result-rejected",
+      constraint: "sameRank",
+    });
+    expect(replay).not.toHaveBeenCalled();
+  } finally {
+    replay.mockRestore();
+  }
 });

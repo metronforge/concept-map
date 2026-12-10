@@ -192,7 +192,7 @@ test("a true lane overlap certifies the original hull order without charging spa
           rows: expect.arrayContaining([
             expect.objectContaining({
               id: "declared-lane-order#0",
-              path: "declared-lane-order",
+              path: "lanes.last",
             }),
           ]),
         },

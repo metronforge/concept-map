@@ -4,7 +4,8 @@ import { rankAxisOf } from "./stated-types.js";
 
 const group = "declared-lane-order";
 
-export const weakLaneCertificate = (row: CertificateRow) => row.path === group;
+export const weakLaneCertificate = (row: CertificateRow) =>
+  row.id.startsWith(group + "#");
 
 /** Independently replay the source hull order. The empty bands and the
  * engine's margins do not appear in these detached certificate rows. */
@@ -29,7 +30,7 @@ export function declaredLaneCertificate(
             size: from,
           });
           model.relationOrigins.set(id, {
-            path: group,
+            path: `lanes.${later.id}`,
             axis,
             role: "separation",
             origin: "structural",

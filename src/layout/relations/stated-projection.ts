@@ -39,7 +39,7 @@ function originOf(
     strength === "required"
   )
     return {
-      path,
+      path: `lanes.${JSON.parse(occurrence.origin.slice(occurrence.origin.indexOf("[")))[1]}`,
       axis,
       role: "separation",
       strength,

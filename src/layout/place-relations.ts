@@ -128,6 +128,7 @@ export function placeRelations(
   const input = {
     ...statedInput(source, problem, outcome, proposal),
     verifySourceExclusion: authority?.exclusion(proposal.boxes),
+    sourceRows: authority?.projection(),
   };
   const route = router(source, problem, input, outcome, measurer, refinement);
   const chosen =

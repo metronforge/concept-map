@@ -1,3 +1,5 @@
+import type { Occurrence } from "../math/formula.js";
+import type { Projection } from "./stated-projection.js";
 import type { RelationSystem } from "./types.js";
 import type { LinearRelation } from "./linear.js";
 import type { Rational } from "./rational.js";
@@ -66,9 +68,13 @@ export interface AxisModel {
   rowOrigins: RowOrigin[];
   /** Stable ids of the caller rows, in order. */
   rowIds: string[];
+  /** Original occurrence identity of each projected axis premise. */
+  sourceOccurrences?: ReadonlyMap<string, Occurrence>;
 }
 
 export interface StatedInput {
+  readonly sourceRows?: () => Projection | undefined;
+  readonly projected?: Projection;
   /** A solver using this proposal order cannot cite those lane edges as source facts. */
   proposalReorderedLanes?: boolean;
   /** Public layout may publish a global exclusion only with original evidence. */

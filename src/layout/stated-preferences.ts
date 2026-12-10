@@ -86,6 +86,7 @@ function proposeSelection(
   return solve(
     {
       ...input,
+      sourceRows: authority.projection(scope),
       requireOriginalExclusion: true,
       verifySelectionExclusion: (axis, model, proof) =>
         verifySelectionExclusion(

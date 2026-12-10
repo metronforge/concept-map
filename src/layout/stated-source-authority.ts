@@ -1,3 +1,4 @@
+import { borrowStatedSource } from "./relations/stated-projection.js";
 import { measurementWidth } from "./width-identity.js";
 import type { SourceMap } from "../schema.js";
 import { compatibleDeclaredLanes } from "./difference/lane-compatibility.js";
@@ -33,6 +34,9 @@ export interface StatedSourceAuthority extends MeasuredPlacement {
     scope: Scope,
     boxes: LayoutResult["nodes"],
   ) => ReturnType<typeof proveMembership>;
+  readonly projection: (
+    scope?: Scope,
+  ) => NonNullable<StatedInput["sourceRows"]>;
   readonly exclusion: (
     boxes: LayoutResult["nodes"],
   ) => StatedInput["verifySourceExclusion"];
@@ -184,6 +188,8 @@ function authority(
         return undefined;
       }
     },
+    projection: (scope = compiled.scope) =>
+      borrowStatedSource(compiled, scope, budget),
     exclusion(boxes) {
       if (!sourceDimensionsMatch(compiled, boxes)) return undefined;
       return (axis, model, proof) =>

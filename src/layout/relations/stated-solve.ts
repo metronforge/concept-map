@@ -28,7 +28,7 @@ function placeInOrder(
   fromSource = false,
 ): StatedOutcome {
   let boxes: Record<string, Box> = { ...input.boxes };
-  const authored = authoredRows(input, accepted);
+  const authored = input.projected ? [] : authoredRows(input, accepted);
   for (const [k, axis] of order.entries()) {
     const search: AxisSearch = {
       accepted,
@@ -95,7 +95,23 @@ function placeFromSource(
 export const placeStated = (
   input: StatedInput,
   accepted: readonly StatedRelation[],
-): StatedOutcome => inEngineFrame(input, (framed) => placeAt(framed, accepted));
+): StatedOutcome => {
+  // Established legacy fallback may try preferences for which no source
+  // selection was issued. The base view cannot stand in for those trials.
+  const projected =
+    input.verifySelectionExclusion ||
+    (!accepted.some(({ strength }) => strength === "preferred") &&
+      !input.sameRank.some(({ strength }) => strength === "preferred"))
+      ? input.sourceRows?.()
+      : undefined;
+  try {
+    return inEngineFrame({ ...input, projected }, (framed) =>
+      placeAt(framed, accepted),
+    );
+  } finally {
+    projected?.release();
+  }
+};
 
 function placeAt(
   input: StatedInput,

@@ -12,6 +12,9 @@ interface Module {
 
 const foundation = "src/layout/math/";
 const rational = "src/layout/relations/rational.ts";
+const projection = "src/layout/relations/stated-projection.ts";
+const projectionItem = "src/layout/relations/stated-projection-item.ts";
+const statedTypes = "src/layout/relations/stated-types.ts";
 const statedAuthority = "src/layout/stated-source-authority.ts";
 const premiseLift = "src/layout/relations/stated-premise-lift.ts";
 const statedExclusion = "src/layout/relations/stated-source-exclusion.ts";
@@ -92,6 +95,9 @@ const internalAdapters = new Map([
     statedAuthority,
     ["budget", "invocation", "proof", "proof-context", "scope"],
   ],
+  [projection, ["budget", "formula", "scope"]],
+  [projectionItem, ["formula"]],
+  [statedTypes, ["formula"]],
   [statedPreferences, ["revision-trial", "scope"]],
   [statedCandidate, ["proof", "scope"]],
   [premiseLift, ["affine-account", "budget", "formula"]],
@@ -133,6 +139,7 @@ const shadowImports = new Map([
   [applicationCorrespondence, ["snapshot.ts", "work.ts"]],
   [statedExclusion, ["compile.ts"]],
   [premiseLift, ["compile.ts"]],
+  [projection, ["compile.ts", "work.ts"]],
 ]);
 
 function privatePath(
@@ -212,6 +219,14 @@ function privatePath(
     expect(source === rankPreferences && !dynamic && !typeOnly, source).toBe(
       true,
     );
+  if (resolved === projection)
+    expect(
+      (source === statedAuthority && !dynamic && !typeOnly) ||
+        (source === statedTypes && typeOnly),
+      source,
+    ).toBe(true);
+  if (resolved === projectionItem)
+    expect(source === projection && !dynamic && !typeOnly, source).toBe(true);
   if (resolved === premiseLift)
     expect(source === statedExclusion && !dynamic && !typeOnly, source).toBe(
       true,

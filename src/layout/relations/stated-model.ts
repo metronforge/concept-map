@@ -44,6 +44,38 @@ function addPins(parts: Parts, o: ModelOptions): string | undefined {
   }
 }
 
+function addProjection(parts: Parts, o: ModelOptions): void {
+  const rows = o.input.projected!.rows;
+  const occurrences = new Map();
+  for (const row of rows) {
+    const { origin } = row;
+    if (
+      origin.axis !== o.axis ||
+      (origin.strength === "preferred" && !o.engine && !o.authoredSelection)
+    )
+      continue;
+    occurrences.set(
+      row.kind === "difference" ? row.relation.id : row.id,
+      row.occurrence,
+    );
+    if (row.kind === "anchor") {
+      parts.anchors.push({
+        id: row.id,
+        variable: row.variable,
+        position: row.position,
+      });
+      parts.relationOrigins.set(row.id, origin);
+    } else if (row.kind === "difference") {
+      add(parts, row.relation, origin);
+    } else {
+      parts.rows.push(row.row);
+      parts.rowOrigins.push(origin);
+      parts.rowIds.push(row.id);
+    }
+  }
+  parts.sourceOccurrences = occurrences;
+}
+
 /** Engine order of boxes that overlap across this axis, never tighter than drawn. */
 function addSeparations(parts: Parts, o: ModelOptions): void {
   const i = axisIndex(o.axis);
@@ -130,10 +162,13 @@ export function axisModel(o: ModelOptions): AxisModel | string {
     rowOrigins: [],
     rowIds: [],
   };
-  addAuthored(parts, o);
-  const pinError = addPins(parts, o);
-  if (pinError) return pinError;
-  addStructure(parts, o);
+  if (o.input.projected) addProjection(parts, o);
+  else {
+    addAuthored(parts, o);
+    const pinError = addPins(parts, o);
+    if (pinError) return pinError;
+    addStructure(parts, o);
+  }
   if (o.engine) {
     addSeparations(parts, o);
     addEngineAnchors(parts, o);

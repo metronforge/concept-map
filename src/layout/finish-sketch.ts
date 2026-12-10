@@ -10,7 +10,8 @@ import { resolvedBends } from "./sketch-bends.js";
  * or exposed through the package API. Weak keys do not retain past layouts. */
 export const sketchChoices = new WeakMap<
   ResolvedMap,
-  ReturnType<typeof selectSketch>["choice"]
+  | ReturnType<typeof selectSketch>["choice"]
+  | { variant: "existing"; reason: "measurement-boundary" }
 >();
 
 export type Sketch = NonNullable<
@@ -26,6 +27,14 @@ function matchesPublishedAttachments(start: Sketch, existing: ResolvedMap) {
       return box?.[2] === width && box[3] === height;
     })
   );
+}
+
+function keepMeasuredDrawing(resolved: ResolvedMap) {
+  sketchChoices.set(resolved, {
+    variant: "existing",
+    reason: "measurement-boundary",
+  });
+  return { resolved, hints: [] };
 }
 
 interface FinishSketchOptions {
@@ -49,7 +58,7 @@ export function finishSketch(
     start.repairedAttachments ||
     !matchesPublishedAttachments(start, existing)
   )
-    return { resolved: existing, hints: [] };
+    return keepMeasuredDrawing(existing);
   const diagnostics = sketchConflicts(start.problem);
   const selected = selectSketch(
     source,

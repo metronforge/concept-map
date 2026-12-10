@@ -58,7 +58,10 @@ test("preferred sketch cannot restore pre-verification inflated geometry in a co
     .filter((node) => node.width !== candidate.nodes[node.id].box[2])
     .map((n) => n.id);
   expect(changed).toEqual([]);
-  expect(sketchChoices.has(candidate)).toBe(false);
+  expect(sketchChoices.get(candidate)).toEqual({
+    variant: "existing",
+    reason: "measurement-boundary",
+  });
 });
 
 test("an uncomposed sketch refuses changed attachments before joint solving", async () => {
@@ -117,6 +120,9 @@ test("the composed narrow drawing does not replay a natural sketch start", async
   const resolved = await layout(source, placer, { widthEm: 30 });
   expect(measured).toHaveLength(2);
   expect(measured[0]).not.toEqual(measured[1]);
-  expect(sketchChoices.has(resolved)).toBe(false);
+  expect(sketchChoices.get(resolved)).toEqual({
+    variant: "existing",
+    reason: "measurement-boundary",
+  });
   expect(check(source, resolved).constraints.at(-1)?.holds).toBe(true);
 });

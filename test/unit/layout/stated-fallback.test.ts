@@ -108,7 +108,11 @@ test("a standalone sketch cannot replace a new measured width using its old atta
     expect(Object.values(drawing.nodes).map(({ box }) => box[2])).toEqual(
       measured[1],
     );
-    expect(produce).not.toHaveBeenCalled();
+    expect(produce).toHaveBeenCalledTimes(1);
+    const [[, start]] = produce.mock.calls;
+    expect(Object.values(start.nodes).map((box) => box[2])).toEqual(
+      measured[1],
+    );
   } finally {
     produce.mockRestore();
   }

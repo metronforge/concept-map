@@ -77,8 +77,7 @@ async function resolveAtWidth(
   return resolved;
 }
 
-/** Existing placement and width passes, before guarded joint selection.
- * Keep the natural engine start even when the final width needs another pass. */
+/** Keep the sketch start from the current measured engine pass. */
 export async function resolveExistingAtWidth(
   map: SourceMap,
   engine: LayoutEngine,
@@ -94,27 +93,25 @@ export async function resolveExistingAtWidth(
       hints = items;
     },
   };
-  const natural = await resolveSource(map, engine, measurer, collect);
-  let resolved = natural.resolved;
+  let current = await resolveSource(map, engine, measurer, collect);
+  let resolved = current.resolved;
   let naturalHints: readonly UnsupportedHint[] | undefined;
   const widthEm = options.widthEm;
   if (widthEm !== undefined && needsWidthPass(resolved, widthEm)) {
     const { atMeasuredWidth } = await import("./width-identity.js");
     naturalHints = hints;
     hints = [];
-    resolved = (
-      await resolveSource(
-        map,
-        engine,
-        atMeasuredWidth(measurer, resolved, widthEm),
-        collect,
-        { measurer, widthEm },
-      )
-    ).resolved;
+    current = await resolveSource(
+      map,
+      engine,
+      atMeasuredWidth(measurer, resolved, widthEm),
+      collect,
+      { measurer, widthEm },
+    );
     resolved = refineMeasuredAnnotations(
-      resolved,
-      atWidth(measurer, resolved, widthEm),
+      current.resolved,
+      atWidth(measurer, current.resolved, widthEm),
     );
   }
-  return { resolved, hints, sketch: natural.sketch, naturalHints };
+  return { resolved, hints, sketch: current.sketch, naturalHints };
 }

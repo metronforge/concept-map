@@ -2,6 +2,7 @@ import type { SourceMap } from "../schema.js";
 import type { RouteRefinement } from "./inspect-routes.js";
 import { placeSameRank as place } from "./place-same-rank.js";
 import type { Measurer, Placer } from "./ports.js";
+import { requireRankAttachments } from "./rank-attachments.js";
 import type { LayoutProblem } from "./problem.js";
 
 /** The graph objective has no alternative representative when every box
@@ -30,8 +31,12 @@ export async function placeSameRank(
   const { prepareStatedSource } = await import("./stated-source-authority.js");
   const authority = prepareStatedSource(source, problem, measurer);
   try {
-    return await place(source, problem, placer, measurer, refinement, {
-      reuse: !refinement && allPinned(problem) ? authority?.reuse : undefined,
+    const reuse = !refinement && allPinned(problem);
+    const outcome = await place(source, problem, placer, measurer, refinement, {
+      reuse(proposal) {
+        requireRankAttachments(problem, proposal, placer.name);
+        return reuse && authority?.reuse(proposal) === true;
+      },
       verifyPins:
         !refinement && !problem.edges.length && !problem.groups.length
           ? authority?.reuse
@@ -49,6 +54,9 @@ export async function placeSameRank(
           }
         : {}),
     });
+    if (outcome.kind === "placed")
+      requireRankAttachments(problem, outcome.result, placer.name);
+    return outcome;
   } finally {
     authority?.release();
   }

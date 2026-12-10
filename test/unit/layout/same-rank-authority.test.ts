@@ -117,14 +117,15 @@ test("an exactly pinned same-rank proposal consumes the pre-engine source author
   expect(check(source, drawing).hard).toBe(0);
 });
 
-test("a changed engine width keeps the established same-rank fallback", async () => {
+test("a changed engine width is rejected before same-rank solving", async () => {
   const { layout } = await import("../../../src/layout/index.js");
   const before = { ...seen };
-  const drawing = await layout(map(), proposer(2));
+  await expect(layout(map(), proposer(2))).rejects.toMatchObject({
+    kind: "result-rejected",
+    constraint: "sameRank",
+  });
   expect(seen.prepared - before.prepared).toBe(1);
-  expect(seen.legacy - before.legacy).toBe(1);
-  expect(drawing.nodes.a.box).toEqual([-1, 0, 62, 36]);
-  expect(drawing.nodes.b.box).toEqual([127, 0, 62, 36]);
+  expect(seen.legacy - before.legacy).toBe(0);
 });
 
 test("a valid same-rank proposal with an unpinned coordinate keeps graph selection", async () => {

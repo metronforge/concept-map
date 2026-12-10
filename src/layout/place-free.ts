@@ -11,6 +11,7 @@ import { excludeRankEdges } from "./route/exclude-rank-edges.js";
 import { routeFree } from "./route/channel-free.js";
 import { createRouteInspector } from "./inspect-routes.js";
 import type { RouteRefinement } from "./inspect-routes.js";
+import { requireRankAttachments } from "./rank-attachments.js";
 import { alignSameRank } from "./same-rank.js";
 import {
   acceptFreeRank,
@@ -63,6 +64,19 @@ function routeBounds(result: LayoutResult): [number, number] {
   ];
 }
 
+function freeRankProblem(
+  problem: LayoutProblem,
+  ids: ReadonlySet<string>,
+  routed: boolean,
+) {
+  return routed
+    ? withoutExcluded(problem, ids)
+    : {
+        ...problem,
+        constraints: problem.constraints.filter((c) => !statedFree(c)),
+      };
+}
+
 async function alignWithFree(
   problem: LayoutProblem,
   graph: LayoutGraph,
@@ -71,14 +85,11 @@ async function alignWithFree(
   chosen: Extract<PlacementOutcome, { kind: "placed" }>,
   routed: boolean,
   inspect: ReturnType<typeof createRouteInspector>,
+  placerName: string,
   authority?: FreeRankAuthority,
 ): Promise<Extract<PlacementOutcome, { kind: "placed" }>> {
-  const alignment = routed
-    ? withoutExcluded(problem, ids)
-    : {
-        ...problem,
-        constraints: problem.constraints.filter((c) => !statedFree(c)),
-      };
+  requireRankAttachments(problem, chosen.result, placerName);
+  const alignment = freeRankProblem(problem, ids, routed);
   const check = (candidate: LayoutResult) => {
     const complete = routed
       ? routeOmitted(free, candidate, problem.constraints)
@@ -94,6 +105,7 @@ async function alignWithFree(
     check,
   );
   const aligned = await acceptFreeRank(outcome, authority);
+  requireRankAttachments(problem, aligned.result, placerName);
   const result = routed
     ? routeOmitted(free, aligned.result, problem.constraints)
     : aligned.result;
@@ -172,6 +184,7 @@ async function placeFreeCandidate(
     chosen,
     accepted,
     inspect,
+    placer.name,
     authority,
   );
 }

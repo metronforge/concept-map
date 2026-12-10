@@ -6,7 +6,9 @@ checkers, without changing placement callers, public exports, drawings or
 acceptance bands. The complete historical reports are preserved on
 `archive/mixed-relations-94` at `0d92b63f`; generated reports stay off this branch.
 All counts below can be reproduced with the named scripts under
-`scripts/mixed-relations/`. Raw historical data for every row is on that archive
+`scripts/mixed-relations/` at commit `92626df1` of #367; the scripts and the
+unused whole-system solvers they exercised were removed when placement moved to
+one component (ADR 0034). Check out that commit to rerun them. Raw historical data for every row is on that archive
 branch; current reproductions write to git-ignored `.cache/mixed-relations/`.
 
 ## Corpus and counted patterns
@@ -67,7 +69,8 @@ These counts describe the corpus, not a general integer-solving guarantee.
 
 ## Reproduction
 
-Run from the repository root with locked dependencies installed:
+At commit `92626df1`, run from the repository root with locked dependencies
+installed:
 
 ```sh
 npm run build

@@ -1,4 +1,4 @@
-import { ticksNearest, units } from "../math/space.js";
+import { exactTicks, ticksNearest, units } from "../math/space.js";
 import type { Rational } from "../math/rational.js";
 import type { Target } from "../math/placement-state.js";
 import { placeInState } from "../math/state-place.js";
@@ -12,17 +12,12 @@ import type { AxisModel, ModelOptions } from "./stated-model.js";
 import { supportOf, deferChoices } from "./stated-support.js";
 import type { StatedInput, StatedOutcome } from "./stated-types.js";
 import { sourceFailure } from "./stated-source-failure.js";
-import {
-  branchFailure,
-  requiredPlacement,
-  verifiedBranch,
-} from "./stated-branch.js";
+import { branchFailure, requiredPlacement } from "./stated-branch.js";
 import type { StatedRelation } from "../problem.js";
 
 type Failure = Exclude<StatedOutcome, { status: "placed" }>;
 type AxisOutcome =
-  | { status: "placed"; positions: Map<string, number>; model?: AxisModel }
-  | Failure;
+  { status: "placed"; positions: Map<string, number> } | Failure;
 type Contradictory = Exclude<MixedPlacement, { status: "feasible" }>;
 /** The source rows alone (or a selection of them), nearest the engine
  * drawing: used to classify a refusal, never to place. */
@@ -54,16 +49,11 @@ function positions(
 
 /** A trial that includes preferences fails on the selection itself when the
  * source rows of the required hints and the tried preferences contradict
- * each other in the placement state (ADR 0034), or when the issued
- * authority replays the exclusion. */
+ * each other in the placement state (ADR 0034). */
 function selectionFailure(search: AxisSearch): Failure | undefined {
   const { input, axis } = search.options;
   const preferred = triedPreferences(input, search.accepted);
-  if (
-    !input.verifySelectionExclusion &&
-    !(input.sourceExclusion && preferred.length)
-  )
-    return;
+  if (!input.sourceExclusion || !preferred.length) return;
   const model = axisModel({
     ...search.options,
     engine: false,
@@ -72,10 +62,7 @@ function selectionFailure(search: AxisSearch): Failure | undefined {
   if (typeof model === "string") return;
   const result = solve(search, model);
   if (!result || result.status === "feasible") return;
-  const excluded = input.verifySelectionExclusion
-    ? input.verifySelectionExclusion(axis, model, result.proof)
-    : input.sourceExclusion!(preferred) !== undefined;
-  if (!excluded) return;
+  if (input.sourceExclusion(preferred) === undefined) return;
   return {
     status: "branch",
     axis,
@@ -111,7 +98,6 @@ function classify(
       axis,
       positions(pure, exact, new Set(pure.system.variables.map((v) => v.id))),
       requiredPlacement(search.options.input, search.accepted),
-      verifiedBranch(search.options.input, axis, model, result),
     );
   return sourceFailure(search.options, search.accepted, pure, exact);
 }
@@ -154,6 +140,16 @@ function moved(
  * replaces the trial of offsets (ADR 0032). An engine separation the rows
  * contradict is reversed first; the first axis may then leave it to the
  * other. Anything else is classified. */
+/** A required pin whose leading edge is off the 1/64 grid cannot be drawn
+ * by the source alone: a grid obstruction of the map. */
+function offGridPin({ options: { axis, input, boxes } }: AxisSearch) {
+  const i = axisIndex(axis);
+  return input.pins.find(
+    (pin) =>
+      exactTicks(pin.at[i]! - boxes[pin.node]![i + 2]! / 2) === undefined,
+  )?.path;
+}
+
 export function solveAxis(search: AxisSearch): AxisOutcome {
   const { axis, input, boxes } = search.options;
   // A grid conflict alone never moves the boxes no hint places while a
@@ -163,6 +159,8 @@ export function solveAxis(search: AxisSearch): AxisOutcome {
       ? Object.keys(boxes).filter((id) => !search.subjects.includes(id))
       : [],
   );
+  const off = offGridPin(search);
+  if (off) return { status: "grid", axis, paths: [off] };
   for (;;) {
     const model = axisModel(search.options);
     if (typeof model === "string")
@@ -185,9 +183,7 @@ export function solveAxis(search: AxisSearch): AxisOutcome {
     }
     if (result.status === "feasible") {
       const positions = moved(search, result.point, model);
-      return input.acceptWinning
-        ? { status: "placed", positions, model }
-        : { status: "placed", positions };
+      return { status: "placed", positions };
     }
     if (!relax(search, model, result)) return classify(search, model, result);
   }

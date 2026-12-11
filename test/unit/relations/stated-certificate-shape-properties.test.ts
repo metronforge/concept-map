@@ -50,7 +50,7 @@ function fixture(f: Facts, axis: "x" | "y") {
     weight: `${i === 0 ? -f.numerator : f.numerator}/${f.denominator}`,
   }));
   const certificate: StatedCertificate = {
-    model: "concept-map/stated-relations/grid-1-64/v2",
+    model: "concept-map/stated-relations/grid-1-64/v3",
     axis,
     rows,
     sizes: { a: [f.width, f.height] },
@@ -69,7 +69,7 @@ function fixture(f: Facts, axis: "x" | "y") {
         sameRankAnchor: "leading-edge",
         centreEncoding: "doubled",
         laneGap: 0,
-        emptyLaneExtent: 32,
+        emptyLaneExtent: 0,
       },
     },
   };

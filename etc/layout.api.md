@@ -452,7 +452,7 @@ export interface StatedProofSource {
         sameRankAnchor: "leading-edge";
         centreEncoding: "doubled";
         laneGap: 0;
-        emptyLaneExtent: 32;
+        emptyLaneExtent: 0;
     };
     rankGap: number;
     sameRank: readonly {

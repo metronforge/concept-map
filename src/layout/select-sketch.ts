@@ -1,4 +1,3 @@
-import type { BindSketch } from "./relations/sketch-program.js";
 import type { ResolvedMap, SourceMap } from "../schema.js";
 import type { LayoutProblem } from "./problem.js";
 import type { LayoutResult } from "./types.js";
@@ -14,7 +13,6 @@ interface SketchSelectionOptions {
   /** Preserve the natural-size bend guard when the caller needs it. */
   maxBends?: number;
   record?: RecordSketchConflict;
-  bind?: BindSketch;
 }
 
 /** Compare actual final drawings and retain the chosen reserved geometry.
@@ -34,7 +32,6 @@ export function selectSketch(
     measurer,
     options.widthEm,
     options.record,
-    options.bind,
   );
   const before = measureSketch(source, existing, measurer, options.widthEm);
   const after = measureSketch(

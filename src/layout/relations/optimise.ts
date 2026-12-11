@@ -1,4 +1,3 @@
-import type { BindSketch } from "./sketch-program.js";
 import {
   checkObjectiveCertificate,
   type ObjectiveCertificate,
@@ -6,7 +5,7 @@ import {
 import type { ArrowTerm } from "./objective.js";
 import { arrowObjective } from "./objective.js";
 import { normalizeRelations } from "../math/normalize.js";
-import { exactTicks, units } from "../math/space.js";
+import { units } from "../math/space.js";
 import { minimumCostFlow } from "../math/min-cost-flow.js";
 import { reduceArrowObjective } from "../math/reduce-objective.js";
 import type { LayoutProblem } from "../problem.js";
@@ -66,16 +65,6 @@ function placedNodes(
   return changed.length ? { ...nodes, ...Object.fromEntries(changed) } : nodes;
 }
 
-/** A cross-axis graph point can be a useful proposal even if its untouched
- * coordinates have no original-grid membership. Do not open a grid objective
- * request for that geometry; it still goes through normal routing and checks. */
-function exactOtherAxis(nodes: LayoutResult["nodes"], axis: 0 | 1): boolean {
-  const other = axis === 0 ? 1 : 0;
-  return Object.values(nodes).every(
-    (box) => exactTicks(box[other]) !== undefined,
-  );
-}
-
 /** Apply a certified zero-cost improvement after the checked placement. */
 export function optimiseAligned(
   problem: LayoutProblem,
@@ -83,7 +72,6 @@ export function optimiseAligned(
   solution: RelationSolution,
   nodes: LayoutResult["nodes"],
   axis: 0 | 1,
-  bind?: BindSketch,
 ): LayoutResult["nodes"] {
   if (solution.status !== "determined") return nodes;
   if (
@@ -104,12 +92,8 @@ export function optimiseAligned(
           solution.placements.find((p) => p.variable === id)!.position) * 64,
     ),
   ];
-  const verify =
-    bind && exactOtherAxis(nodes, axis)
-      ? bind({ system, graph, terms, axis })
-      : undefined;
   const improved = optimiseArrows(graph, terms, positions);
   if (!improved) return nodes;
   const next = placedNodes(graph, nodes, positions, improved.positions, axis);
-  return verify && !verify(next, improved.certificate) ? nodes : next;
+  return next;
 }

@@ -9,7 +9,6 @@ import type {
   AlignmentCandidate,
   AlignmentOutcome,
   InspectRoutes,
-  RankPreferenceChecks,
 } from "./same-rank-outcome.js";
 
 function identifiedConstraints(problem: LayoutProblem) {
@@ -31,7 +30,6 @@ export function alignSameRank(
   rankGap: number,
   nodeGap: number,
   inspectRoutes: InspectRoutes,
-  trial?: RankPreferenceChecks,
 ): AlignmentOutcome {
   const attempt = (accepted: Constraint[]): AlignmentCandidate => {
     const aligned = alignLayout(
@@ -39,7 +37,6 @@ export function alignSameRank(
       original,
       rankGap,
       nodeGap,
-      trial?.bindObjective,
     );
     if (aligned.status === "contradictory")
       return failedAlignment(aligned, accepted);
@@ -53,11 +50,7 @@ export function alignSameRank(
     );
     return inspectCandidate(result, accepted, conflicts, original);
   };
-  return selectRankHints(
-    identifiedConstraints(problem),
-    attempt,
-    trial && { trial, repair: baseRepair(trial, graph, inspectRoutes) },
-  );
+  return selectRankHints(identifiedConstraints(problem), attempt);
 }
 
 function failedAlignment(
@@ -69,37 +62,6 @@ function failedAlignment(
     ...aligned,
     hints: accepted.filter((c) => c.kind === "sameRank"),
     message: `Conflicting same-rank relations: ${ids.join(", ")}`,
-  };
-}
-
-function baseRepair(
-  trial: RankPreferenceChecks,
-  graph: LayoutGraph,
-  inspect: InspectRoutes,
-) {
-  return (base: LayoutResult, constraints: Constraint[]) => {
-    const nodes = trial.project(base.nodes);
-    const candidate =
-      nodes === base.nodes
-        ? { status: "determined" as const, result: base }
-        : (() => {
-            const routed = routeAligned(
-              graph,
-              base,
-              nodes,
-              base.lanes,
-              constraints,
-              inspect,
-            );
-            return inspectCandidate(
-              routed.result,
-              constraints,
-              routed.conflicts,
-              base,
-            );
-          })();
-    if (candidate.status === "determined") trial.admitBase(candidate.result);
-    return candidate;
   };
 }
 

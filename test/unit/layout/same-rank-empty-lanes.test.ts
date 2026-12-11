@@ -1,7 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { SourceMapSchema } from "../../../src/schema.js";
 import { check, layout } from "../../../src/layout/index.js";
-import * as proof from "../../../src/layout/math/proof.js";
 import type { LayoutBox, LayoutEngine } from "../../../src/layout/types.js";
 
 function source(direction: "down" | "right", last: [number, number]) {

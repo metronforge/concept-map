@@ -46,7 +46,9 @@ function addSameRank(parts: Parts, o: ModelOptions): void {
   }
 }
 
-/** Source lanes cannot overlap; engine padding is a conditional choice. */
+/** Source lanes cannot overlap, and may touch: like the source rows of the
+ * placement state (ADR 0034), the source model charges no room for empty
+ * lanes. Engine padding and empty-lane room are conditional choices. */
 function addLanePair(
   parts: Parts,
   o: ModelOptions,
@@ -54,16 +56,16 @@ function addLanePair(
   next: ModelOptions["input"]["lanes"][number],
   empty: ModelOptions["input"]["lanes"],
 ): void {
-  const minimum = empty.length * EMPTY_LANE_EXTENT;
   const path = `lanes.${empty.at(-1)?.id ?? next.id}`;
-  const margin = gridUp(lane.trail + next.lead);
-  const padded = o.engine && margin > minimum;
+  const room = Math.max(
+    empty.length * EMPTY_LANE_EXTENT,
+    gridUp(lane.trail + next.lead),
+  );
   for (const u of lane.nodes)
     for (const v of next.nodes) {
       const id = `lane:${lane.id}:${u}:${next.id}:${v}`;
-      const insertion = laneBoundMode(o, id, padded);
-      if (insertion === undefined) continue;
-      const gap = insertion === "padded" ? margin : minimum;
+      // A deferred lane edge falls back to the source row.
+      const conditional = o.engine && room > 0 && !o.deferred.has(id);
       add(
         parts,
         {
@@ -71,10 +73,10 @@ function addLanePair(
           from: u,
           to: v,
           kind: "minimum",
-          gap,
+          gap: conditional ? room : 0,
           size: u,
         },
-        insertion !== "legacy"
+        conditional
           ? {
               ...structural(o, path, "separation"),
               origin: "engine",
@@ -84,20 +86,6 @@ function addLanePair(
           : structural(o, path, "separation"),
       );
     }
-}
-
-/** A legacy lane proposal is candidate-local once its true source rows
- * are already supplied by the original ledger. */
-function laneBoundMode(o: ModelOptions, id: string, padded: boolean) {
-  if (o.deferred.has(id)) return o.input.projected ? undefined : "legacy";
-  return padded ? "padded" : o.input.projected ? "proposal" : "legacy";
-}
-
-export function addProjectedLaneConditions(
-  parts: Parts,
-  o: ModelOptions,
-): void {
-  if (o.engine && o.axis === rankAxisOf(o.input)) addLanes(parts, o);
 }
 
 function addLanes(parts: Parts, o: ModelOptions): void {

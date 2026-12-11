@@ -14,9 +14,12 @@ function sourceExcluded(
   exact: Exclude<MixedPlacement, { status: "feasible" }>,
 ): boolean | undefined {
   const preferred = triedPreferences(input, accepted);
-  return exact.status === "contradictory" && input.sourceExclusion
-    ? input.sourceExclusion(preferred) !== undefined
-    : input.verifySourceExclusion?.(axis, pure, exact.proof);
+  if (!input.sourceExclusion) return undefined;
+  // A grid obstruction was found on the engine-free model's equalities.
+  return (
+    exact.status === "gridContradictory" ||
+    input.sourceExclusion(preferred) !== undefined
+  );
 }
 
 export function sourceFailure(

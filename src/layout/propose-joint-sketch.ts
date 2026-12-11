@@ -1,4 +1,3 @@
-import type { BindSketch } from "./relations/sketch-program.js";
 import type { SourceMap } from "../schema.js";
 import type { LayoutProblem } from "./problem.js";
 import type { LayoutResult } from "./types.js";
@@ -23,7 +22,6 @@ export function proposeJointSketch(
   measurer: Measurer,
   widthEm?: number,
   record?: RecordSketchConflict,
-  bind?: BindSketch,
 ) {
   const graph = problemGraph(problem);
   const draw = (result: LayoutResult) =>
@@ -33,7 +31,7 @@ export function proposeJointSketch(
     resolved: draw(original),
     placement: null,
   };
-  const placement = jointSketchPlacement(problem, original, record, bind);
+  const placement = jointSketchPlacement(problem, original, record);
   if (!placement) return fallback;
   const result = routeJointSketch(
     graph,
@@ -57,8 +55,6 @@ function certifiedRoute(
   placement: NonNullable<ReturnType<typeof jointSketchPlacement>>,
   result: LayoutResult,
 ) {
-  if (placement.verifyObjective)
-    return placement.verifyObjective(result.nodes, placement.certificate);
   const graph = normalizeRelations(placement.system);
   const positions = [
     0,

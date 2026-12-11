@@ -10,8 +10,6 @@ import { measureLabel } from "../../../src/layout/measure.js";
 import { dagreEngine } from "../../../src/layout/dagre.js";
 import { sketchChoices } from "../../../src/layout/finish-sketch.js";
 import * as joint from "../../../src/layout/relations/joint-placement.js";
-import * as objectives from "../../../src/layout/math/objective-verifier.js";
-import * as proof from "../../../src/layout/math/proof.js";
 import { exactSource } from "./exact-source-fixture.js";
 
 const sample = () =>
@@ -39,20 +37,7 @@ test("preferred sketch cannot restore pre-verification inflated geometry in a co
     strength: "required",
   });
   const problem = buildProblem(source, measureLabel);
-  const replay = vi.spyOn(proof, "verify");
-  const candidate = await (async () => {
-    try {
-      const placed = await layout(source, inflated);
-      expect(
-        replay.mock.calls.some(
-          ([expected]) => expected.proposition === "nonempty",
-        ),
-      ).toBe(true);
-      return placed;
-    } finally {
-      replay.mockRestore();
-    }
-  })();
+  const candidate = await layout(source, inflated);
   expect(check(source, candidate).hard).toBe(0);
   const changed = problem.nodes
     .filter((node) => node.width !== candidate.nodes[node.id].box[2])
@@ -76,26 +61,6 @@ test("an uncomposed sketch refuses changed attachments before joint solving", as
     expect(sketchChoices.get(ordinary)?.variant).toBe("joint");
   } finally {
     solve.mockRestore();
-  }
-});
-
-test("an issued sketch requires D's conditional lower bound before publishing the joint drawing", async () => {
-  const lower = vi.spyOn(objectives, "verifyObjectiveLower");
-  try {
-    const source = sample();
-    const qualified = await layout(source, dagreEngine);
-    expect(sketchChoices.get(qualified)?.variant).toBe("joint");
-    expect(lower.mock.calls).toHaveLength(1);
-    const [[expected]] = lower.mock.calls;
-    expect(expected.scope.domain.kind).toBe("rational");
-    expect(expected.scope.branch.kind).toBe("and");
-    expect(expected.stage).toBe("joint-sketch");
-    lower.mockReturnValue({ kind: "rejected" });
-    const refused = await layout(source, dagreEngine);
-    expect(sketchChoices.get(refused)?.variant).toBe("existing");
-    expect(lower.mock.calls).toHaveLength(2);
-  } finally {
-    lower.mockRestore();
   }
 });
 

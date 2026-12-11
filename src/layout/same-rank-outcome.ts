@@ -1,6 +1,5 @@
 import type { Constraint } from "./problem.js";
 import type { LayoutResult } from "./types.js";
-import type { BindSketch } from "./relations/sketch-program.js";
 import type { RelationSolution } from "./math/result.js";
 
 type Contradiction = Extract<RelationSolution, { status: "contradictory" }>;
@@ -25,26 +24,6 @@ export type AlignmentCandidate =
 export type AlignmentOutcome =
   | Exclude<AlignmentCandidate, { status: "determined" }>
   | { status: "determined"; result: LayoutResult; dropped: DroppedHint[] };
-
-/** Allow an application owner to stage and admit a route-checked prefix. */
-export type TryRankPreference = (
-  hint: SameRankHint,
-  candidate: () => AlignmentCandidate,
-) =>
-  | Exclude<AlignmentCandidate, Contradiction>
-  | {
-      status: "selection-excluded" | "candidate-refused";
-      conflicts: readonly string[];
-    }
-  | undefined;
-
-export interface RankPreferenceChecks {
-  readonly bindObjective?: BindSketch;
-  readonly attempt: TryRankPreference;
-  readonly restoreUnselected: boolean;
-  readonly project: (nodes: LayoutResult["nodes"]) => LayoutResult["nodes"];
-  readonly admitBase: (base: LayoutResult) => void;
-}
 
 /** Resolve and independently inspect a rerouted candidate against the engine
  * drawing. Return arrow ids for contacts or sides, and node ids prefixed

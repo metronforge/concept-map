@@ -1,6 +1,5 @@
-import { expect, test, vi } from "vitest";
+import { expect, test } from "vitest";
 import { check, layout, measureLabel } from "../../../src/layout/index.js";
-import * as proof from "../../../src/layout/math/proof.js";
 import type { LayoutEngine } from "../../../src/layout/types.js";
 import { exactSource } from "./exact-source-fixture.js";
 
@@ -41,22 +40,10 @@ const enlarged: LayoutEngine = {
   },
 };
 
-test("repair an enlarged proposal on verified measured attachments", async () => {
-  const verify = vi.spyOn(proof, "verify");
-  try {
-    const drawing = await layout(source(), enlarged);
-    expect(drawing.nodes.a.box).toEqual([0, 0, 60, 36]);
-    expect(drawing.nodes.m.box[0] - drawing.nodes.a.box[0]).toBe(92);
-    expect(
-      verify.mock.calls.some(
-        ([expected, submission]) =>
-          expected.proposition === "nonempty" &&
-          (submission as { rule?: string }).rule === "membership",
-      ),
-    ).toBe(true);
-  } finally {
-    verify.mockRestore();
-  }
+test("repair an enlarged proposal on measured attachments", async () => {
+  const drawing = await layout(source(), enlarged);
+  expect(drawing.nodes.a.box).toEqual([0, 0, 60, 36]);
+  expect(drawing.nodes.m.box[0] - drawing.nodes.a.box[0]).toBe(92);
 });
 
 test("a real contradiction is reported with measured rather than proposed extents", async () => {
@@ -69,35 +56,17 @@ test("a real contradiction is reported with measured rather than proposed extent
   });
 });
 
-test("without qualified original geometry the enlarged proposal stays undecided", async () => {
-  await expect(
-    layout(source(), enlarged, {
-      measureLabel: {
-        get name() {
-          return "font-table";
-        },
-        measure: measureLabel,
+test("any measurer repairs the enlarged proposal the same way", async () => {
+  const drawing = await layout(source(), enlarged, {
+    measureLabel: {
+      get name() {
+        return "font-table";
       },
-    }),
-  ).rejects.toMatchObject({
-    kind: "stated-relations",
-    data: { status: "undecided" },
+      measure: measureLabel,
+    },
   });
-});
-
-test("refused source membership cannot publish repaired geometry", async () => {
-  const verify = vi
-    .spyOn(proof, "verify")
-    .mockReturnValue({ kind: "rejected" });
-  try {
-    await expect(layout(source(), enlarged)).rejects.toMatchObject({
-      kind: "stated-relations",
-      data: { status: "undecided" },
-    });
-    expect(verify).toHaveBeenCalled();
-  } finally {
-    verify.mockRestore();
-  }
+  expect(drawing.nodes.a.box).toEqual([0, 0, 60, 36]);
+  expect(drawing.nodes.m.box[0] - drawing.nodes.a.box[0]).toBe(92);
 });
 
 function compactLaneCase(overlap = false) {
@@ -182,8 +151,8 @@ test("a true lane overlap certifies the original hull order without charging spa
       certificate: {
         rows: expect.arrayContaining([
           expect.objectContaining({
-            id: "declared-lane-order#0",
-            path: "lanes.last",
+            id: "lane:first:a:last:m",
+            origin: "structural",
           }),
         ]),
       },

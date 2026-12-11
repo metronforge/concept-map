@@ -49,13 +49,50 @@ export function acceptSameRank(
   return { result: outcome.result, unsupported };
 }
 
-/** Convert a candidate-local failure unless the issued source scope was proved empty. */
+/** A dropped preference is a contradiction of the map when the source rows,
+ * with that preference required, contradict each other (ADR 0034). */
+async function checkDropped(
+  outcome: Extract<AlignmentOutcome, { status: "determined" }>,
+  explain?: SourceExplanation,
+): Promise<AlignmentOutcome> {
+  if (!explain) return outcome;
+  const dropped = await Promise.all(
+    outcome.dropped.map(async (d) =>
+      d.reason === "contradiction" &&
+      !d.sourceChecked &&
+      d.hint.path !== undefined &&
+      (await explain([d.hint.path]))
+        ? {
+            hint: d.hint,
+            conflicts: d.conflicts,
+            reason: "contradiction" as const,
+            sourceChecked: true as const,
+          }
+        : d,
+    ),
+  );
+  return { ...outcome, dropped };
+}
+
+/** Source paths that contradict each other, with the given preferences
+ * counted as required, or undefined when the source can be placed. */
+export type SourceExplanation = (
+  preferred?: readonly string[],
+) => Promise<readonly string[] | undefined>;
+
+/** Convert a candidate-local failure unless the source rows alone contradict. */
 export async function acceptScopedSameRank(
   outcome: AlignmentOutcome,
   placer: string,
-  proveExclusion?: () => Promise<readonly string[] | undefined>,
+  proveExclusion?: SourceExplanation,
   constraint = "lanes",
 ) {
+  if (outcome.status === "determined")
+    return acceptSameRank(
+      await checkDropped(outcome, proveExclusion),
+      undefined,
+      true,
+    );
   if (outcome.status !== "contradictory")
     return acceptSameRank(outcome, undefined, true);
   const conflicts = await proveExclusion?.();

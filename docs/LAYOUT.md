@@ -521,11 +521,13 @@ They stay in the engine placement model but are excluded from the source
 model used to classify and independently check contradiction certificates.
 Engine lane padding is conditional too. Source lane rows require only that
 members of earlier lanes end before members of later lanes start (gap ≥ 0).
-Each empty lane between them adds a contractual minimum of **32 drawing
-units** along the rank axis (`EMPTY_LANE_EXTENT`), independent of engine
-measurements. With two empty lanes the minimum gap is 64. These required
-separation rows name the last intervening empty lane and include the total
-reserved space. Proof inputs preserve the 32-unit policy so it can be replayed.
+Empty lanes between them add no source minimum: the placement model first
+keeps **32 drawing units** along the rank axis for each of them
+(`EMPTY_LANE_EXTENT`), or the engine padding if larger, as a conditional row
+that yields when the source rows need the space. These separation rows name
+the last intervening empty lane. The certificate policy records
+`emptyLaneExtent: 0`. Whether the empty lanes can then be drawn is checked
+with the drawing.
 For example, a required gap of 24 is source-feasible even when the engine
 reserved 20 units on each side of the boundary. When that padding prevents
 placement, layout drops the padded margin while retaining member non-overlap.
@@ -544,7 +546,7 @@ When its checked proof uses no engine rows, a dropped preference still reports
 `reason: "contradiction"`; that diagnostic describes the preference conflict
 and does not certify a source contradiction.
 
-Certificate model `concept-map/stated-relations/grid-1-64/v2` records each
+Certificate model `concept-map/stated-relations/grid-1-64/v3` records each
 row's strength, origin, axis and tier: authored required relations,
 contractual pins/same-rank groups/lane structure, or conditional choices.
 Source certificates admit only the first two tiers. They also record every

@@ -71,13 +71,13 @@ test("candidate lane padding and group origins follow source strength and deferr
       const empties = Array.from({ length: facts.emptyCount }, (_, i) =>
         lane(`empty-${i}`, [], facts.exteriorPadding, facts.exteriorPadding),
       );
-      // Half-tick numerators: below rounds UP to the minimum; equality must
-      // still be structural. The positive odd delta requires grid rounding.
+      // Half-tick numerators around the empty-lane room. The positive odd
+      // delta requires grid rounding.
       const margins = [
-        { halves: 0, padded: false },
-        { halves: minimum * 128, padded: false },
-        { halves: Math.max(0, minimum * 128 - 1), padded: false },
-        { halves: minimum * 128 + facts.extraTicks * 2 - 1, padded: true },
+        { halves: 0 },
+        { halves: minimum * 128 },
+        { halves: Math.max(0, minimum * 128 - 1) },
+        { halves: minimum * 128 + facts.extraTicks * 2 - 1 },
       ];
       for (const direction of ["down", "right"] as const)
         for (const axis of ["x", "y"] as const)
@@ -147,19 +147,22 @@ test("candidate lane padding and group origins follow source strength and deferr
                     },
                   });
                 const laneRows = ["a", "b", "c"].map((from) => {
+                  // Integer division on generated half-ticks, independent of
+                  // the compiler's floating point ceil-to-grid expression.
+                  const room = Math.max(
+                    minimum,
+                    Math.floor((margin.halves + 1) / 2) / 64,
+                  );
                   const usePadding =
-                    engine && margin.padded && !(deferred && from === "a");
+                    engine && room > 0 && !(deferred && from === "a");
                   return {
                     id: `lane:first:${from}:last:d`,
                     from,
                     to: "d",
                     kind: "minimum",
                     size: from,
-                    // Integer division on generated half-ticks, independent of
-                    // the compiler's floating point ceil-to-grid expression.
-                    gap: usePadding
-                      ? Math.floor((margin.halves + 1) / 2) / 64
-                      : minimum,
+                    // The source charges no room for empty lanes (ADR 0034).
+                    gap: usePadding ? room : 0,
                     metadata: {
                       path: facts.emptyCount
                         ? `lanes.empty-${facts.emptyCount - 1}`
@@ -187,9 +190,9 @@ test("candidate lane padding and group origins follow source strength and deferr
   );
 });
 
-// An occupied middle band contributes no empty-lane space; exterior empty
-// bands contribute none to these three pairs. Check nonadjacent rows directly.
-test("structural lane rows count only empty bands between their occupied endpoints", () => {
+// Structural lane rows only order members: the source charges no room for
+// empty bands between them (ADR 0034). Check nonadjacent rows directly.
+test("structural lane rows order members without charging empty bands", () => {
   fc.assert(
     fc.property(scene, (facts) => {
       for (const direction of ["down", "right"] as const) {
@@ -209,8 +212,8 @@ test("structural lane rows count only empty bands between their occupied endpoin
           : "lanes.last";
         const expected = [
           ["first", "a", "middle", "b", 0, "lanes.middle"],
-          ["first", "a", "last", "c", 32 * facts.emptyCount, path],
-          ["middle", "b", "last", "c", 32 * facts.emptyCount, path],
+          ["first", "a", "last", "c", 0, path],
+          ["middle", "b", "last", "c", 0, path],
         ].map(([first, from, last, to, gap, path]) => ({
           id: `lane:${first}:${from}:${last}:${to}`,
           from,

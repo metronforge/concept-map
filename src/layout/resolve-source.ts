@@ -1,12 +1,7 @@
 import type { ResolvedMap, SourceMap } from "../schema.js";
 import { validateReferences } from "../schema/references.js";
-import { fontTableMeasurer } from "./measure.js";
 import type { Measurer } from "./ports.js";
-import {
-  measuredSourceProblem,
-  problemGraph,
-  type ObserveSourceMeasurement,
-} from "./build-problem.js";
+import { measuredSourceProblem, problemGraph } from "./build-problem.js";
 import { reportUnsupportedHints } from "./hints.js";
 import { asPlacer } from "./legacy.js";
 import { placeWithHints } from "./place-with-hints.js";
@@ -26,37 +21,20 @@ export async function resolveSource(
   map: SourceMap,
   engine: LayoutEngine,
   measurer: Measurer,
-  options: LayoutOptions & { observe?: ObserveSourceMeasurement },
+  options: LayoutOptions,
   refinement?: RouteRefinement,
 ) {
   const placer = asPlacer(engine);
-  const capture =
-    !options.observe &&
-    measurer !== fontTableMeasurer &&
-    (map.layout?.hints.length || Object.keys(map.lanes).length)
-      ? await (await import("./width-identity.js")).observeSource()
-      : undefined;
-  const problem = measuredSourceProblem(
-    map,
-    measurer,
-    options.intent,
-    refinement?.widthEm,
-    options.observe ?? capture?.observe,
-  );
+  const problem = measuredSourceProblem(map, measurer, options.intent);
   const graph = problemGraph(problem);
-  let outcome: Awaited<ReturnType<typeof placeWithHints>>;
-  try {
-    outcome = await placeWithHints(
-      map,
-      problem,
-      placer,
-      measurer,
-      refinement,
-      refinement ? undefined : options.widthEm,
-    );
-  } finally {
-    capture?.release();
-  }
+  const outcome = await placeWithHints(
+    map,
+    problem,
+    placer,
+    measurer,
+    refinement,
+    refinement ? undefined : options.widthEm,
+  );
   return finishSource(map, graph, placer.name, measurer, options, outcome);
 }
 

@@ -70,3 +70,8 @@ The result on 10 Dec 2026, measured on the integration branch of #367
   limits the state needs are explicit and global per layout call.
 - Recalibrating the quality thresholds, which were recorded on drawings
   with stale box sizes, is a separate author decision.
+- The stated model and the source rows of the state follow one lane policy:
+  the source charges no room for empty lanes, and the room the engine keeps
+  for them is a conditional row (certificate model v3, policy
+  `emptyLaneExtent: 0`). This matches the placements the authority accepted;
+  the author confirms it in the review of #367.

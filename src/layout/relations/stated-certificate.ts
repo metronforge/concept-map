@@ -71,7 +71,7 @@ function rebuild(
   const gapOf = (a: Axis) =>
     a === rankAxisOf(input) ? input.rankGap : input.crossGap;
   const model = axisModel({
-    input: { ...input, projected: undefined, lanes: weak ? [] : input.lanes },
+    input: { ...input, lanes: weak ? [] : input.lanes },
     boxes: input.boxes,
     axis,
     authored: accepted.flatMap((h) => statedRows(h, sizes, gapOf)),

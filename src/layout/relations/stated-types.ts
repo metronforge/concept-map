@@ -1,16 +1,11 @@
-import type { Occurrence } from "../math/formula.js";
-import type { Projection, ProjectionAttempt } from "./stated-projection.js";
 import type { RelationSystem } from "../math/types.js";
 import type { LinearRelation } from "../math/linear.js";
-import type { Rational } from "../math/rational.js";
-import type { MixedPlacement } from "../math/state-place.js";
-import type { MixedFarkasWitness } from "../math/mixed-rows.js";
 import type { Axis, RowOrigin } from "./stated-rows.js";
 import type { StatedRelation } from "../problem.js";
 
 export type Box = readonly [number, number, number, number];
 /** Exact model the certificates speak about. */
-export const STATED_MODEL = "concept-map/stated-relations/grid-1-64/v2";
+export const STATED_MODEL = "concept-map/stated-relations/grid-1-64/v3";
 
 /** Source-hard inputs only; engine coordinates and search limits are not facts. */
 export interface StatedProofSource {
@@ -56,8 +51,9 @@ export interface StatedProofSource {
     centreEncoding: "doubled";
     /** Members of neighbouring lanes may touch. */
     laneGap: 0;
-    /** Space each empty lane keeps along the rank axis, in drawing units. */
-    emptyLaneExtent: 32;
+    /** Space the source keeps for each empty lane along the rank axis, in
+     * drawing units. Room for empty lanes is a conditional engine choice. */
+    emptyLaneExtent: 0;
   };
 }
 
@@ -69,19 +65,9 @@ export interface AxisModel {
   rowOrigins: RowOrigin[];
   /** Stable ids of the caller rows, in order. */
   rowIds: string[];
-  /** Original occurrence identity of each projected axis premise. */
-  sourceOccurrences?: ReadonlyMap<string, Occurrence>;
-}
-
-/** Call-local references to condition sources of the two winning axes. */
-export interface WinningAxis {
-  axis: Axis;
-  model: AxisModel;
 }
 
 export interface StatedInput {
-  readonly sourceRows?: () => ProjectionAttempt;
-  readonly projected?: Projection;
   /** A solver using this proposal order cannot cite those lane edges as source facts. */
   proposalReorderedLanes?: boolean;
   /** Public layout may publish a global exclusion only with original evidence. */
@@ -101,29 +87,11 @@ export interface StatedInput {
   sameRank: StatedProofSource["sameRank"];
   rankGap: number;
   crossGap: number;
-  /** Request-local replay against frozen original data, when qualified. */
-  verifySourceExclusion?: (
-    axis: Axis,
-    model: AxisModel,
-    proof: MixedFarkasWitness | Rational[],
-  ) => boolean;
-  verifySelectionExclusion?: StatedInput["verifySourceExclusion"];
   /** Source paths that contradict each other when the required hints and
    * these preferred hint paths alone enter the placement state (ADR 0034). */
   sourceExclusion?: (
     preferred: readonly string[],
   ) => readonly string[] | undefined;
-  conditionalAxis?: (
-    axis: Axis,
-    model: AxisModel,
-    shift: readonly [number, number] | undefined,
-    result: MixedPlacement,
-  ) => boolean;
-  acceptWinning?: (
-    candidate: Extract<StatedOutcome, { status: "placed" }>,
-    axis: Axis,
-  ) => StatedOutcome;
-  conditionalShift?: readonly [number, number];
   maxRows?: number;
   maxNodes?: number;
 }
@@ -157,8 +125,6 @@ export type StatedOutcome =
   | {
       status: "placed";
       boxes: Record<string, Box>;
-      winning?: readonly WinningAxis[];
-      frame?: readonly [number, number];
     }
   | { status: "grid"; axis: Axis; paths: string[] }
   | {

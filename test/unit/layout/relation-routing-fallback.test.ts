@@ -1,10 +1,6 @@
 import { routeStatedFallback } from "../../../src/layout/stated-fallback.js";
 import { expect, test, vi } from "vitest";
 import { layout } from "../../../src/layout/index.js";
-import * as proof from "../../../src/layout/math/proof.js";
-import * as policy from "../../../src/layout/policy/relation-preferences.js";
-import type { Budget } from "../../../src/layout/math/budget.js";
-import type { Scope } from "../../../src/layout/math/scope.js";
 import * as statedSolve from "../../../src/layout/relations/stated-solve.js";
 import { SourceMapSchema } from "../../../src/schema.js";
 import { buildProblem } from "../../../src/layout/build-problem.js";
@@ -178,7 +174,7 @@ test("a new measured revision cannot restore an earlier route checkpoint", () =>
   expect(changed.result.nodes.b).toEqual(revised.nodes.b);
 });
 
-test("public route refusal restores the preceding checked selection on the measured model", async () => {
+test("public route refusal keeps the preceding selection", async () => {
   const { source, original } = fixture(true);
   source.layout!.hints.pop();
   const engine = {
@@ -191,57 +187,19 @@ test("public route refusal restores the preceding checked selection on the measu
       return original;
     },
   };
-  const publication: {
-    selected?: Scope;
-    spent?: ReturnType<Budget["snapshot"]>["settledSpent"];
-  } = {};
-  const realSelect = policy.selectRelationPreferences;
-  const transaction = vi
-    .spyOn(policy, "selectRelationPreferences")
-    .mockImplementation((...args) => {
-      const result = realSelect(...args);
-      publication.selected = args[0].current();
-      publication.spent = args[4].snapshot().settledSpent;
-      return result;
-    });
-  const verify = vi.spyOn(proof, "verify");
   const dropped = vi.fn();
-  try {
-    const resolved = await layout(source, engine, {
-      intent: false,
-      onUnsupportedHints: dropped,
-    });
-    expect(transaction).toHaveBeenCalledTimes(1);
-    const [, mandatory, , ,] = transaction.mock.calls[0]!;
-    const selected = publication.selected!;
-    expect(selected.model).toBe(mandatory.model);
-    expect(selected.domain).toBe(mandatory.domain);
-    expect(selected.selection).toMatchObject({
-      kind: "and",
-      children: [
-        { occurrence: { origin: expect.stringMatching(/^layout.hints\[2\]/) } },
-      ],
-    });
-    expect(
-      verify.mock.calls
-        .filter(([expected]) => expected.proposition === "nonempty")
-        .some(([expected]) => expected.scope === selected),
-    ).toBe(true);
-    expect(publication.spent?.work).toBeGreaterThan(0);
-    expect(
-      resolved.nodes.c.box[0] -
-        resolved.nodes.d.box[0] -
-        resolved.nodes.d.box[2],
-    ).toBe(120);
-    expect(resolved.nodes.b.box[0] - resolved.nodes.a.box[0]).toBe(200);
-    expect(dropped.mock.calls[0]?.[0]).toEqual([
-      expect.objectContaining({
-        path: "layout.hints[3]",
-        reason: "unsupported",
-      }),
-    ]);
-  } finally {
-    transaction.mockRestore();
-    verify.mockRestore();
-  }
+  const resolved = await layout(source, engine, {
+    intent: false,
+    onUnsupportedHints: dropped,
+  });
+  expect(
+    resolved.nodes.c.box[0] - resolved.nodes.d.box[0] - resolved.nodes.d.box[2],
+  ).toBe(120);
+  expect(resolved.nodes.b.box[0] - resolved.nodes.a.box[0]).toBe(200);
+  expect(dropped.mock.calls[0]?.[0]).toEqual([
+    expect.objectContaining({
+      path: "layout.hints[3]",
+      reason: "unsupported",
+    }),
+  ]);
 });

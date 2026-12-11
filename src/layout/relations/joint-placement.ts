@@ -1,4 +1,3 @@
-import type { BindSketch } from "./sketch-program.js";
 import type { LayoutProblem } from "../problem.js";
 import type { LayoutResult } from "../types.js";
 import { jointSketchProblem } from "./joint-preferences.js";
@@ -13,13 +12,11 @@ export function jointSketchPlacement(
   problem: LayoutProblem,
   original: LayoutResult,
   record?: RecordSketchConflict,
-  bind?: BindSketch,
 ) {
   const system = jointSketchProblem(problem, original, record);
   if (!system) return null;
   const graph = normalizeRelations(system);
   const terms = jointSketchObjective(problem, graph, { pin: 1, arrow: 1 });
-  const verifyObjective = bind?.({ system, graph, terms, initial: original });
   const optimum = optimiseJointSketch(
     system,
     terms,
@@ -38,5 +35,5 @@ export function jointSketchPlacement(
       ] as LayoutResult["nodes"][string],
     ]),
   );
-  return { ...optimum, nodes, system, terms, verifyObjective };
+  return { ...optimum, nodes, system, terms };
 }

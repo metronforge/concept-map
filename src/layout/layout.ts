@@ -4,7 +4,6 @@ import { parseMap } from "./check.js";
 import type { Measurer } from "./ports.js";
 import { refineMeasuredAnnotations } from "./refine-measured-annotations.js";
 import { atWidth, needsWidthPass } from "./width.js";
-import type { ObserveSourceMeasurement } from "./build-problem.js";
 import { asPlacer } from "./legacy.js";
 import type { LayoutEngine, LayoutOptions, UnsupportedHint } from "./types.js";
 import { asMeasurer } from "./measure.js";
@@ -83,12 +82,10 @@ export async function resolveExistingAtWidth(
   engine: LayoutEngine,
   measurer: Measurer,
   options: LayoutOptions,
-  observe?: ObserveSourceMeasurement,
 ) {
   let hints: readonly UnsupportedHint[] = [];
   const collect = {
     ...options,
-    observe,
     onUnsupportedHints: (items: readonly UnsupportedHint[]) => {
       hints = items;
     },

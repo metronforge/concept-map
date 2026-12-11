@@ -8,7 +8,6 @@ import { dagreEngine } from "../../../src/layout/dagre.js";
 import { elkEngine } from "../../../src/layout/elk.js";
 import { buildProblem } from "../../../src/layout/build-problem.js";
 import { measureLabel } from "../../../src/layout/measure.js";
-import * as proof from "../../../src/layout/math/proof.js";
 import type { LayoutEngine } from "../../../src/layout/types.js";
 import { SourceMapSchema, ResolvedMapSchema } from "../../../src/schema.js";
 

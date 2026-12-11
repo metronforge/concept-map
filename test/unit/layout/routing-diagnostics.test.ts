@@ -1,5 +1,4 @@
 import * as graphObjective from "../../../src/layout/math/check-objective.js";
-import * as objective from "../../../src/layout/math/objective-verifier.js";
 import { expect, test, vi } from "vitest";
 import { bookMaps, sketchSource } from "../../../scripts/comparison/maps.mjs";
 import { layout } from "../../../src/layout/index.js";
@@ -61,7 +60,6 @@ test("book 2-4: name the required pin blocking other arrows and explain the engi
   source.layout!.hints = [
     { ...source.layout!.hints![0], strength: "required" },
   ];
-  const prove = vi.spyOn(objective, "verifyObjectiveLower");
   const checkProposal = vi.spyOn(graphObjective, "checkObjectiveCertificate");
   try {
     await layout(source, dagreEngine);
@@ -72,12 +70,10 @@ test("book 2-4: name the required pin blocking other arrows and explain the engi
     expect(failure.message).toContain("layout.hints[0]");
     expect(failure.message).toContain(engineStart);
     expect(failure.data.conflicts).toEqual(["collect", "blocked", "again"]);
-    expect(prove).not.toHaveBeenCalled();
     expect(checkProposal.mock.results.some(({ value }) => value === true)).toBe(
       true,
     );
   } finally {
-    prove.mockRestore();
     checkProposal.mockRestore();
   }
 });

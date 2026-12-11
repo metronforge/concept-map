@@ -5,12 +5,7 @@ import { solveAxis } from "./stated-axis.js";
 import type { AxisSearch } from "./stated-axis.js";
 import { movedBoxes, solveFromSource } from "./stated-source-order.js";
 import { checkStatedCertificate } from "./stated-certificate.js";
-import type {
-  Box,
-  StatedInput,
-  StatedOutcome,
-  WinningAxis,
-} from "./stated-types.js";
+import type { Box, StatedInput, StatedOutcome } from "./stated-types.js";
 import { rankAxisOf } from "./stated-types.js";
 import { requiredPlacement } from "./stated-branch.js";
 import { inEngineFrame } from "./stated-frame.js";
@@ -33,10 +28,7 @@ function placeInOrder(
   fromSource = false,
 ): StatedOutcome {
   let boxes: Record<string, Box> = { ...input.boxes };
-  const winning: WinningAxis[] | undefined = input.acceptWinning
-    ? []
-    : undefined;
-  const authored = input.projected ? [] : authoredRows(input, accepted);
+  const authored = authoredRows(input, accepted);
   for (const [k, axis] of order.entries()) {
     const search: AxisSearch = {
       accepted,
@@ -56,12 +48,9 @@ function placeInOrder(
     const first = solveAxis(search);
     const outcome = fromSource ? solveFromSource(search, first) : first;
     if (outcome.status !== "placed") return outcome;
-    winning?.push({ axis, model: outcome.model! });
     boxes = movedBoxes(boxes, axis, outcome.positions);
   }
-  return winning
-    ? { status: "placed", boxes, winning, frame: input.conditionalShift }
-    : { status: "placed", boxes };
+  return { status: "placed", boxes };
 }
 
 function authoredRows(
@@ -107,37 +96,8 @@ export const placeStated = (
   input: StatedInput,
   accepted: readonly StatedRelation[],
 ): StatedOutcome => {
-  // Established legacy fallback may try preferences for which no source
-  // selection was issued. The base view cannot stand in for those trials.
-  const projected =
-    input.verifySelectionExclusion ||
-    (!accepted.some(({ strength }) => strength === "preferred") &&
-      !input.sameRank.some(({ strength }) => strength === "preferred"))
-      ? input.sourceRows?.()
-      : undefined;
-  if (projected === "unresolved" || (projected && !projected.rows))
-    return projectionStopped(input);
-  try {
-    const outcome = inEngineFrame({ ...input, projected }, (framed) =>
-      placeAt(framed, accepted),
-    );
-    return projected && !projected.rows
-      ? projectionStopped(input)
-      : outcome.status === "placed"
-        ? (input.acceptWinning?.(outcome, rankAxisOf(input)) ?? outcome)
-        : outcome;
-  } finally {
-    projected?.release();
-  }
+  return inEngineFrame(input, (framed) => placeAt(framed, accepted));
 };
-
-function projectionStopped(input: StatedInput): StatedOutcome {
-  return {
-    status: "undecided",
-    axis: rankAxisOf(input),
-    reason: "source projection interrupted",
-  };
-}
 
 function placeAt(
   input: StatedInput,

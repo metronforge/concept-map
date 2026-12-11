@@ -8,16 +8,11 @@ import { problemGraph } from "./build-problem.js";
 import { alignSameRank } from "./same-rank.js";
 import type { acceptScopedSameRank } from "./same-rank-boundary.js";
 import { createRouteInspector } from "./inspect-routes.js";
-import type {
-  AlignmentOutcome,
-  RankPreferenceChecks,
-} from "./same-rank-outcome.js";
+import type { AlignmentOutcome } from "./same-rank-outcome.js";
 import type { RouteRefinement } from "./inspect-routes.js";
 
 interface RankChecks {
-  readonly selection?: RankPreferenceChecks;
   readonly reuse?: (proposal: LayoutResult) => boolean;
-  readonly verifyPins?: (candidate: LayoutResult) => boolean;
   readonly accept: (
     candidate: AlignmentOutcome,
   ) => ReturnType<typeof acceptScopedSameRank>;
@@ -76,9 +71,7 @@ async function align(
       measurer,
       refinement,
       problem.constraints,
-      checks.verifyPins,
     ),
-    checks.selection,
   );
   const aligned = await checks.accept(candidate);
   return { ...outcome, result: aligned.result, dropped: aligned.unsupported };

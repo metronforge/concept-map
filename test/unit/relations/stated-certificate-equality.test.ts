@@ -92,7 +92,7 @@ function fixture(f: Facts, axis: Axis, sign: 1 | -1, exact: boolean) {
     })),
   ];
   const certificate: StatedCertificate = {
-    model: "concept-map/stated-relations/grid-1-64/v2",
+    model: "concept-map/stated-relations/grid-1-64/v3",
     axis,
     sizes: { a: [f.width, f.height], b: [f.width + 2, f.height + 4] },
     source: {
@@ -110,7 +110,7 @@ function fixture(f: Facts, axis: Axis, sign: 1 | -1, exact: boolean) {
         sameRankAnchor: "leading-edge",
         centreEncoding: "doubled",
         laneGap: 0,
-        emptyLaneExtent: 32,
+        emptyLaneExtent: 0,
       },
     },
     rows,

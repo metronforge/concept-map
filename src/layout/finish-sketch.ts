@@ -1,5 +1,4 @@
 import type { ResolvedMap, SourceMap } from "../schema.js";
-import type { BindSketch } from "./relations/sketch-program.js";
 import type { PlacementOutcome } from "./outcomes.js";
 import type { Measurer } from "./ports.js";
 import { selectSketch } from "./select-sketch.js";
@@ -40,7 +39,6 @@ function keepMeasuredDrawing(resolved: ResolvedMap) {
 interface FinishSketchOptions {
   widthEm?: number;
   remeasured: boolean;
-  bind?: BindSketch;
 }
 
 /** Loaded only for the preferred-sketch path, after all existing width passes. */
@@ -49,7 +47,7 @@ export function finishSketch(
   start: Sketch,
   existing: ResolvedMap,
   measurer: Measurer,
-  { widthEm, remeasured, bind }: FinishSketchOptions,
+  { widthEm, remeasured }: FinishSketchOptions,
 ) {
   // The old sketch may suggest geometry at an unchanged width. It cannot
   // replace the attachments measured by a different responsive pass.
@@ -70,7 +68,6 @@ export function finishSketch(
       widthEm,
       maxBends: widthEm === undefined ? resolvedBends(existing) : undefined,
       record: diagnostics.record,
-      bind,
     },
   );
   sketchChoices.set(selected.resolved, selected.choice);

@@ -97,7 +97,6 @@ async function alignWithFree(
     64,
     32,
     check,
-    context?.transaction,
   );
   const aligned = await acceptFreeRank(outcome, context);
   requireRankAttachments(problem, aligned.result, placerName);
@@ -120,21 +119,8 @@ export async function placeFree(
   refinement?: RouteRefinement,
   deferred?: boolean,
 ): Promise<PlacementOutcome> {
-  return withFreeRankAuthority(
-    source,
-    problem,
-    measurer,
-    placer.name,
-    deferred,
-    (context) =>
-      placeFreeCandidate(
-        source,
-        problem,
-        placer,
-        measurer,
-        refinement,
-        context,
-      ),
+  return withFreeRankAuthority(source, problem, deferred, (context) =>
+    placeFreeCandidate(source, problem, placer, measurer, refinement, context),
   );
 }
 
@@ -177,7 +163,7 @@ async function placeFreeCandidate(
   const chosen = accepted
     ? { ...baseline, result: routed, dropped: [] }
     : rejectedFree(baseline, problem, placer, conflicts);
-  if (!alignRanks(problem, context)) return chosen;
+  if (!alignRanks(problem)) return chosen;
   return alignWithFree(
     problem,
     graph,

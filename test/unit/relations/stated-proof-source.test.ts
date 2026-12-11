@@ -67,7 +67,7 @@ test("recorded proof sources preserve populated lanes, groups and pins after rep
           sameRankAnchor: "leading-edge",
           centreEncoding: "doubled",
           laneGap: 0,
-          emptyLaneExtent: 32,
+          emptyLaneExtent: 0,
         },
       };
       const certificate = sourceCertificate(input, [], "x", []);

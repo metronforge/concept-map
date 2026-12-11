@@ -17,9 +17,7 @@ import {
   retainedCompactLanes,
 } from "./relation-lanes.js";
 import type { RelationHint, Route } from "./relation-selection.js";
-import type { selectMeasuredPreferences } from "./stated-preferences.js";
 import type { routeStatedFallback } from "./stated-fallback.js";
-import type { StatedSourceAuthority } from "./stated-source-authority.js";
 import type { StatedInput } from "./relations/stated-solve.js";
 import { StatedRelationsError } from "./stated-errors.js";
 import { explainSourceExclusion } from "./source-exclusion.js";
@@ -32,19 +30,14 @@ function statedInput(
   problem: LayoutProblem,
   outcome: Placed,
   proposal: NonNullable<ReturnType<typeof statedProposal>>,
-  authority?: StatedSourceAuthority,
 ): StatedInput {
   const direction = source.direction ?? "down";
   const lanes = lanesOf(problem, outcome.result, direction === "right" ? 0 : 1);
   return {
     boxes: proposal.boxes,
     requireOriginalExclusion: true,
-    verifySourceExclusion: authority?.exclusion(proposal.boxes),
     sourceExclusion: (preferred) =>
       explainSourceExclusion(source, problem, preferred),
-    sourceRows: authority?.projection(),
-    conditionalAxis: authority?.conditionalAxis,
-    acceptWinning: authority?.acceptWinning,
     direction,
     lanes,
     proposalReorderedLanes: lanes.some(
@@ -132,30 +125,25 @@ export function placeRelations(
   measurer: Measurer,
   fallback: typeof routeStatedFallback,
   refinement?: RouteRefinement,
-  authority?: StatedSourceAuthority,
-  preferences?: typeof selectMeasuredPreferences,
 ): Placed {
   const hints = relationHints(problem, outcome);
+  // The approved box sizes are the measured problem's, never the engine's.
   const proposal = statedProposal(
     problem,
     outcome.result.nodes,
-    authority?.compiled.measurement.nodes,
+    problem.nodes.map(({ id, width, height }) => ({
+      id,
+      attachment: [width, height] as const,
+    })),
   );
   const paths = () =>
     hints
       .filter(({ strength }) => strength === "required")
       .map(({ path }) => path);
   if (!proposal) return unresolvedGeometry(paths());
-  const input = statedInput(source, problem, outcome, proposal, authority);
+  const input = statedInput(source, problem, outcome, proposal);
   const route = router(source, problem, input, outcome, measurer, refinement);
-  const chosen =
-    (authority && preferences?.(authority, input, hints, route)) ??
-    fallback(source, input, hints, route);
-  if (
-    (authority || proposal.changed || outcome.sketch?.repairedAttachments) &&
-    !authority?.admitsDrawing(chosen.result.nodes)
-  )
-    return unresolvedGeometry(paths());
+  const chosen = fallback(source, input, hints, route);
   return mergeDropped(outcome, chosen.result, chosen.unsupported);
 }
 

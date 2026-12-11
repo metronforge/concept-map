@@ -1,10 +1,7 @@
 import type { RelationSystem } from "../math/types.js";
 import type { AxisModel, ModelOptions, Parts } from "./stated-parts.js";
 import { add } from "./stated-parts.js";
-import {
-  addStructure,
-  addProjectedLaneConditions,
-} from "./stated-structure.js";
+import { addStructure } from "./stated-structure.js";
 import { axisIndex, rankAxisOf } from "./stated-types.js";
 import { exactTicks, gridNearest, ticksDown, units } from "../math/space.js";
 
@@ -124,15 +121,6 @@ function addEngineAnchors(parts: Parts, o: ModelOptions): void {
   }
 }
 
-function appendProjection(parts: Parts, o: ModelOptions) {
-  return o.input.projected!.appendTo(
-    parts,
-    o.axis,
-    o.engine || o.authoredSelection === true,
-    (relation, origin) => add(parts, relation, origin),
-  );
-}
-
 /** Build one axis: authored rows, pins, structure, then engine rows. */
 export function axisModel(o: ModelOptions): AxisModel | string {
   const i = axisIndex(o.axis);
@@ -154,15 +142,10 @@ export function axisModel(o: ModelOptions): AxisModel | string {
     rowOrigins: [],
     rowIds: [],
   };
-  if (o.input.projected) {
-    if (!appendProjection(parts, o)) return "the source projection closed";
-    addProjectedLaneConditions(parts, o);
-  } else {
-    addAuthored(parts, o);
-    const pinError = addPins(parts, o);
-    if (pinError) return pinError;
-    addStructure(parts, o);
-  }
+  addAuthored(parts, o);
+  const pinError = addPins(parts, o);
+  if (pinError) return pinError;
+  addStructure(parts, o);
   if (o.engine) {
     addSeparations(parts, o);
     addEngineAnchors(parts, o);

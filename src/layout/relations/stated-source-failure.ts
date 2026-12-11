@@ -1,5 +1,5 @@
 import type { StatedRelation } from "../problem.js";
-import type { MixedPlacement } from "./mixed-place.js";
+import type { MixedPlacement } from "./state-place.js";
 import type { AxisModel, ModelOptions } from "./stated-model.js";
 import type { StatedOutcome } from "./stated-types.js";
 import { sourceCertificate } from "./stated-proof-source.js";

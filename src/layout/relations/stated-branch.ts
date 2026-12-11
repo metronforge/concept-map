@@ -1,6 +1,6 @@
 import type { StatedRelation } from "../problem.js";
 import type { AxisModel } from "./stated-model.js";
-import type { MixedPlacement } from "./mixed-place.js";
+import type { MixedPlacement } from "./state-place.js";
 import type { StatedInput, StatedOutcome } from "./stated-types.js";
 import { supportOf } from "./stated-support.js";
 

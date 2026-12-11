@@ -1,6 +1,11 @@
-import { add, multiply, ratio, zero } from "../math/rational.js";
-import type { Rational } from "../math/rational.js";
-import type { LinearRelation } from "../math/linear.js";
+import {
+  add,
+  multiply,
+  ratio,
+  zero,
+} from "../../../src/layout/math/rational.js";
+import type { Rational } from "../../../src/layout/math/rational.js";
+import type { LinearRelation } from "../../../src/layout/math/linear.js";
 
 type Claim =
   | { status: "contradictory"; witness: Rational[] }

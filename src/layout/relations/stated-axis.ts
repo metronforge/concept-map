@@ -6,7 +6,7 @@ import { freeNextSubject, relax, type AxisSearch } from "./stated-relax.js";
 export type { AxisSearch } from "./stated-relax.js";
 import { axisIndex } from "./stated-types.js";
 import { mixedInput } from "./mixed-input.js";
-import { placeMixed, type MixedPlacement } from "./mixed-place.js";
+import type { MixedPlacement } from "./state-place.js";
 import { axisModel, ORIGIN } from "./stated-model.js";
 import type { AxisModel, ModelOptions } from "./stated-model.js";
 import { supportOf, deferChoices } from "./stated-support.js";
@@ -24,10 +24,17 @@ type AxisOutcome =
   | { status: "placed"; positions: Map<string, number>; model?: AxisModel }
   | Failure;
 type Contradictory = Exclude<MixedPlacement, { status: "feasible" }>;
-const solve = (input: StatedInput, model: AxisModel): MixedPlacement | null => {
+/** The source rows alone (or a selection of them), nearest the engine
+ * drawing: used to classify a refusal, never to place. */
+const solve = (search: AxisSearch, model: AxisModel): MixedPlacement | null => {
   const { graph, rows } = mixedInput(model.system, model.rows);
-  const { maxRows = 20_000, maxNodes = 2_000 } = input;
-  return placeMixed(graph, rows, maxRows, maxNodes);
+  return placeInState(
+    graph,
+    rows,
+    targets(search),
+    new Set(),
+    search.options.input.maxNodes ?? 2_000,
+  );
 };
 
 function positions(
@@ -54,7 +61,7 @@ function selectionFailure(search: AxisSearch): Failure | undefined {
     authoredSelection: true,
   });
   if (typeof model === "string") return;
-  const result = solve(input, model);
+  const result = solve(search, model);
   if (!result || result.status === "feasible") return;
   if (!input.verifySelectionExclusion(axis, model, result.proof)) return;
   return {
@@ -78,7 +85,7 @@ function classify(
   const pure = axisModel({ ...search.options, engine: false });
   if (typeof pure === "string")
     return { status: "undecided", axis, reason: pure };
-  const exact = solve(search.options.input, pure);
+  const exact = solve(search, pure);
   if (!exact)
     return {
       status: "undecided",

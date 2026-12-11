@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { buildProblem } from "../../../src/layout/build-problem.js";
 import { fontTableMeasurer } from "../../../src/layout/measure.js";
 import { mixedInput } from "../../../src/layout/relations/mixed-input.js";
-import { placeMixed } from "../../../src/layout/relations/mixed-place.js";
+import { placeInState } from "../../../src/layout/relations/state-place.js";
 import { conditionalAxis } from "../../../src/layout/relations/stated-conditional.js";
 import type { AxisModel } from "../../../src/layout/relations/stated-types.js";
 import { prepareStatedSource } from "../../../src/layout/stated-source-authority.js";
@@ -61,7 +61,7 @@ test("conditional replay owns computational scratch before normalizing and never
     return 60;
   });
   const { graph, rows } = mixedInput(model.system, model.rows);
-  const conflict = placeMixed(graph, rows, 1000, 20);
+  const conflict = placeInState(graph, rows, [], new Set(), 20);
   expect(conflict?.status).toBe("contradictory");
   if (!conflict) throw new Error("Expected contradictory anchors");
   during.length = 0;

@@ -3,7 +3,7 @@ import type { Projection, ProjectionAttempt } from "./stated-projection.js";
 import type { RelationSystem } from "./types.js";
 import type { LinearRelation } from "../math/linear.js";
 import type { Rational } from "../math/rational.js";
-import type { MixedPlacement } from "./mixed-place.js";
+import type { MixedPlacement } from "./state-place.js";
 import type { MixedFarkasWitness } from "./mixed-rows.js";
 import type { Axis, RowOrigin } from "./stated-rows.js";
 import type { StatedRelation } from "../problem.js";

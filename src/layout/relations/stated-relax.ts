@@ -2,7 +2,7 @@
  * a held box, reverse an engine separation, or leave it to the other axis. */
 import type { AxisModel, ModelOptions } from "./stated-model.js";
 import type { StatedRelation } from "../problem.js";
-import type { MixedPlacement } from "./mixed-place.js";
+import type { MixedPlacement } from "./state-place.js";
 import { supportOf, deferChoices } from "./stated-support.js";
 
 export interface AxisSearch {

@@ -18,12 +18,17 @@ import { solve } from "../math/placement-solve.js";
 import { quantize, satisfies } from "../math/placement-grid.js";
 import { minimalExplanation } from "../math/placement-explanation.js";
 import type { MixedFarkasWitness, MixedGraph } from "./mixed-rows.js";
-import type { MixedPlacement } from "./mixed-place.js";
+import type { GridContradiction } from "./grid-contradiction.js";
+import type { MixedResult } from "./mixed-result.js";
 import { checkMixedContradiction } from "./check-mixed-contradiction.js";
 import { gridContradiction } from "./grid-contradiction.js";
 import { round } from "./state-round.js";
 import { latticeMixedGrid } from "./lattice-grid.js";
 import { nearbyMixedGrid } from "./mixed-grid.js";
+
+type Contradictory = Extract<MixedResult, { status: "contradictory" }>;
+export type MixedPlacement =
+  Contradictory | GridContradiction | { status: "feasible"; point: Rational[] };
 
 const ORIGIN_ROW = "origin";
 

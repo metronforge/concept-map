@@ -182,3 +182,13 @@ export type StatedOutcome =
 export const rankAxisOf = (input: StatedInput): Axis =>
   input.direction === "right" ? "x" : "y";
 export const axisIndex = (axis: Axis) => (axis === "x" ? 0 : 1);
+
+/** Paths of the preferences a trial includes: relations and same-rank groups. */
+export function triedPreferences(
+  input: StatedInput,
+  accepted: readonly { strength: string; path: string }[],
+): string[] {
+  return [...accepted, ...input.sameRank]
+    .filter(({ strength }) => strength === "preferred")
+    .map(({ path }) => path);
+}

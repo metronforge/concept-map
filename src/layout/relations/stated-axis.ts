@@ -4,7 +4,7 @@ import type { Target } from "../math/placement-state.js";
 import { placeInState } from "../math/state-place.js";
 import { freeNextSubject, relax, type AxisSearch } from "./stated-relax.js";
 export type { AxisSearch } from "./stated-relax.js";
-import { axisIndex } from "./stated-types.js";
+import { axisIndex, triedPreferences } from "./stated-types.js";
 import { mixedInput } from "../math/mixed-input.js";
 import type { MixedPlacement } from "../math/state-place.js";
 import { axisModel, ORIGIN } from "./stated-model.js";
@@ -52,9 +52,18 @@ function positions(
   return moved;
 }
 
+/** A trial that includes preferences fails on the selection itself when the
+ * source rows of the required hints and the tried preferences contradict
+ * each other in the placement state (ADR 0034), or when the issued
+ * authority replays the exclusion. */
 function selectionFailure(search: AxisSearch): Failure | undefined {
   const { input, axis } = search.options;
-  if (!input.verifySelectionExclusion) return;
+  const preferred = triedPreferences(input, search.accepted);
+  if (
+    !input.verifySelectionExclusion &&
+    !(input.sourceExclusion && preferred.length)
+  )
+    return;
   const model = axisModel({
     ...search.options,
     engine: false,
@@ -63,7 +72,10 @@ function selectionFailure(search: AxisSearch): Failure | undefined {
   if (typeof model === "string") return;
   const result = solve(search, model);
   if (!result || result.status === "feasible") return;
-  if (!input.verifySelectionExclusion(axis, model, result.proof)) return;
+  const excluded = input.verifySelectionExclusion
+    ? input.verifySelectionExclusion(axis, model, result.proof)
+    : input.sourceExclusion!(preferred) !== undefined;
+  if (!excluded) return;
   return {
     status: "branch",
     axis,

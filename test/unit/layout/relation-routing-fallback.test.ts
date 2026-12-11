@@ -106,9 +106,13 @@ for (const unsafeLast of [true, false])
     expect(placed.result.nodes.b).toEqual(original.nodes.b);
     expect(placed.dropped?.[0]).toMatchObject({
       path: "layout.hints[4]",
-      // These direct fallback calls have no issued measured scope.
-      reason: "undecided",
-      conflicts: [],
+      // ADR 0034: the source rows of the required hints and the two
+      // preferences alone contradict each other in the placement state.
+      reason: "contradiction",
+      conflicts: [
+        unsafeLast ? "layout.hints[2]" : "layout.hints[3]",
+        "layout.hints[4]",
+      ],
     });
     expect(placed.dropped?.slice(1).map((h) => h.path)).toEqual(
       unsafeLast ? ["layout.hints[3]"] : ["layout.hints[3]", "layout.hints[2]"],

@@ -19,7 +19,9 @@ const unobservedHost = {
   },
 };
 
-test("an unqualified fallback preserves the required drawing without claiming a preference exclusion", async () => {
+// ADR 0034: whichever measurer produced the problem, the refused preference
+// and the required relation contradict each other in the source rows alone.
+test("an unqualified fallback preserves the required drawing and explains the refused preference", async () => {
   const source = exactSource(true);
   const relation = source.layout!.hints[3]!;
   if (relation.kind !== "relation") throw new Error("Expected a relation hint");
@@ -37,8 +39,8 @@ test("an unqualified fallback preserves the required drawing without claiming a 
   expect(dropped).toEqual([
     expect.objectContaining({
       path: "layout.hints[1]",
-      reason: "undecided",
-      conflicts: [],
+      reason: "contradiction",
+      conflicts: ["layout.hints[0]", "layout.hints[1]"],
     }),
   ]);
 });

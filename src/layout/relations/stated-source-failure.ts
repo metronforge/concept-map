@@ -1,7 +1,7 @@
 import type { StatedRelation } from "../problem.js";
 import type { MixedPlacement } from "../math/state-place.js";
 import type { AxisModel, ModelOptions } from "./stated-model.js";
-import type { StatedOutcome } from "./stated-types.js";
+import { triedPreferences, type StatedOutcome } from "./stated-types.js";
 import { sourceCertificate } from "./stated-proof-source.js";
 import { supportOf } from "./stated-support.js";
 
@@ -13,9 +13,7 @@ function sourceExcluded(
   pure: AxisModel,
   exact: Exclude<MixedPlacement, { status: "feasible" }>,
 ): boolean | undefined {
-  const preferred = accepted
-    .filter(({ strength }) => strength === "preferred")
-    .map(({ path }) => path);
+  const preferred = triedPreferences(input, accepted);
   return exact.status === "contradictory" && input.sourceExclusion
     ? input.sourceExclusion(preferred) !== undefined
     : input.verifySourceExclusion?.(axis, pure, exact.proof);

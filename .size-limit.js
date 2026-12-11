@@ -71,9 +71,9 @@ const cases = [
     name: "stated relations (standalone on-demand entry)",
     path: "dist/layout/place-relations.js",
     gzip: true,
-    // Measured 40073 B + 1000 B margin (required between hints retried from
-    // the source order, solved in the drawing's frame).
-    limit: "41073 B",
+    // Measured 33778 B + 1000 B margin (the source authority left the
+    // placement path).
+    limit: "34778 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",
@@ -93,8 +93,8 @@ const cases = [
     name: "channel routing (standalone on-demand entry)",
     path: "dist/layout/route/channel-layout.js",
     gzip: true,
-    // Measured 4459 B + 133 B margin.
-    limit: "4592 B",
+    // Measured 4436 B + 130 B margin.
+    limit: "4566 B",
   },
   {
     name: "layout check (quality report with font tables, without Zod)",

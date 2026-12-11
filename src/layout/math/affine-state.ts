@@ -3,8 +3,8 @@
  * rational arithmetic: a kernel-and-dual update that pivots one kernel column
  * out per new row. This is not the author's orthogonal-normal insertion;
  * the two were compared on the solver's workload in
- * docs/evidence/solver-state/insertion-and-grid.md. The solutions
- * of the accepted rows are x = p + N t. Each accepted row i also keeps a dual
+ * docs/evidence/solver-state/insertion-and-grid.md at commit 022bff7. The
+ * solutions of the accepted rows are x = p + N t. Each accepted row i also keeps a dual
  * vector m_i with a_jᵀ m_i = δ_ij and a_jᵀ N = 0, so a row that adds no
  * direction (aᵀN = 0) is the combination Σ (aᵀ m_i) a_i of accepted rows.
  * That combination is the certificate for a redundant or a contradictory row.

@@ -185,7 +185,7 @@ measured score and only goes up (ADR 0008).
 port by stages — validate, measure, intent, place, route, label, shape,
 report — over one `LayoutProblem` with typed constraints, with three ports
 (`Measurer`, `Placer`, `Router`) and invariants I11–I16. Until it is built, the module table above describes the code;
-[tasks/0.3.0.md](tasks/0.3.0.md) orders the work.
+[tasks/0.3.0.md](https://github.com/metronforge/concept-map/blob/022bff7/docs/tasks/0.3.0.md) orders the work.
 
 The measured `LayoutProblem` and internal `Placer` port now share the input
 between dagre and ELK. Direction is preferred; lane containment and order are

@@ -208,6 +208,16 @@ files with one subject each.
 - Keep the README of the folder in step: what each file is and how to
   reproduce it.
 
+## Documentation budget
+
+`scripts/docs-budget.mjs` (part of `npm run contracts:check`) limits the
+lines of `docs/` and of `docs/evidence/`. Keep the documentation small:
+update the document that covers a subject instead of adding a new one, and
+remove what a change makes outdated. `docs/evidence/` holds only what tests,
+guards or CI read and the short summaries the documents link to; one-off
+measurements go into the pull request description. A budget rises only with
+the author's approval, written in the pull request.
+
 ## Size limits
 
 `.size-limit.js` holds one gzip budget per way of using the package.

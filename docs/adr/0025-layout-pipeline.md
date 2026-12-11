@@ -48,7 +48,7 @@ is part of the input.
 ## Evidence
 
 Hints derived from the first scenario were tried on the three examples
-([experiment](../evidence/layout-hints/README.md)). They repair the one wrong
+([experiment](https://github.com/metronforge/concept-map/blob/022bff7/docs/evidence/layout-hints/README.md)). They repair the one wrong
 reading order (ELK placed the barista before the guest) and give the most
 compact drawing; with hints Graphviz draws the coffee shop as one straight
 row. So intent has to reach the engine, and the scenarios already contain it.

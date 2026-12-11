@@ -131,60 +131,60 @@ numbers drawn on boxes.
 
 ## Where preferred sketch order is lost
 
-[The pair trace](overlapping-pairs.md) follows each within-rank miss whose
+[The pair trace](https://github.com/metronforge/concept-map/blob/022bff7/docs/evidence/sketches/overlapping-pairs.md) follows each within-rank miss whose
 drawn boxes still overlap on the rank axis. The first table records the trace
 before port selection changed (commit `0769597`). To reproduce the second table,
 use commit `0f47e1c` and run
 `npm run build` and then `node scripts/sketches/trace-order.mjs` from the
 repository root. The script uses the same server measurements as the scorer.
 
-[The separate-rank trace](disjoint-pairs.md) covers the other 17 misses.
+[The separate-rank trace](https://github.com/metronforge/concept-map/blob/022bff7/docs/evidence/sketches/disjoint-pairs.md) covers the other 17 misses.
 It records whether the rank-group proposal aligns each pair and which forward
 arrows require a gap between the boxes. After building commit `0f47e1c`, run
 `node scripts/sketches/trace-order.mjs --disjoint` to reproduce the table.
 
 ## Pin distance and arrow straightness
 
-[The weight comparison](weights.md) scores three ratios on the 23 book sketches
+[The weight comparison](https://github.com/metronforge/concept-map/blob/022bff7/docs/evidence/sketches/weights.md) scores three ratios on the 23 book sketches
 with both engines, at the original size and at 39 em. It records the weights
 selected for preferred pins and how to reproduce the measurements.
 
 ## Dagre routes on sketch 4-4
 
-The [route trace for 4-4](dagre-4-4.md) records which box placements could be
+The [route trace for 4-4](https://github.com/metronforge/concept-map/blob/022bff7/docs/evidence/sketches/dagre-4-4.md) records which box placements could be
 routed and compares a single-arrow repair at two widths. After building, run
 `node scripts/sketches/trace-dagre-routes.mjs` to reproduce it.
 
 ## Dagre order across all sketches
 
-The [dagre order trace](dagre-order.md) measures the best within-rank agreement
+The [dagre order trace](https://github.com/metronforge/concept-map/blob/022bff7/docs/evidence/sketches/dagre-order.md) measures the best within-rank agreement
 at each placement and routing check for the 23 original-size maps. To reproduce
 the table, build the layout from commit `1a0e0a7` and run
 `node scripts/sketches/trace-dagre-order.mjs` with that build.
 
-The [return-arrow trace for 2-1](dagre-2-1.md) compares aligned ports on two
+The [return-arrow trace for 2-1](https://github.com/metronforge/concept-map/blob/022bff7/docs/evidence/sketches/dagre-2-1.md) compares aligned ports on two
 arrows separately and together, at the original size and at 39 em. Run
 `node scripts/sketches/trace-dagre-2-1.mjs` after building commit `a6f6671`.
 
-The [bend trace for 4-3 and 6-1](dagre-bends.md) identifies the individual arrows
+The [bend trace for 4-3 and 6-1](https://github.com/metronforge/concept-map/blob/022bff7/docs/evidence/sketches/dagre-bends.md) identifies the individual arrows
 that can recover sketch order within the engine bend count. Build the layout
 at `0e6345b` and run `node scripts/sketches/trace-dagre-order.mjs --bends`.
 
 ## Dropped sketch relations
 
-The [contradiction reports](contradictions/README.md) list every dropped order
+The [contradiction reports](https://github.com/metronforge/concept-map/blob/022bff7/docs/evidence/sketches/contradictions/README.md) list every dropped order
 pair and rank-group relation by map for both engines at original size, with
 the checked cycles and the affected pins reported through `onUnsupportedHints`.
 They include reproduction commands and a summary of the counts.
 
 ## Why a joint drawing is not selected
 
-[The selection trace](selection/README.md) records every retained existing
+[The selection trace](https://github.com/metronforge/concept-map/blob/022bff7/docs/evidence/sketches/selection/README.md) records every retained existing
 book drawing at both widths with both engines. It separates placement,
 routing and safety rejections from losses in the final guarded comparison,
 and lists the checks or measures that decide each case.
 
-The [acceptance automaton](automaton/README.md) names the ordered guards and
+The [acceptance automaton](https://github.com/metronforge/concept-map/blob/022bff7/docs/evidence/sketches/automaton/README.md) names the ordered guards and
 accounts for all 92 outcomes, including selected joint drawings. It separates
 crossing losses at proposal safety from crossing losses in final comparison,
 and records the unobserved rejection paths before certificate mapping.

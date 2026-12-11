@@ -45,6 +45,6 @@ The optimiser and equality solver need no general linear-programming dependency.
 Their proofs use exact arithmetic; browser contact checks still use the
 measurement bands of ADR 0025. Exact equality intermediates do not change the
 coordinate grid, map format or public API. The recorded
-[equality comparison](../evidence/solver-2/linear-equalities-layout.json)
+[equality comparison](https://github.com/metronforge/concept-map/blob/022bff7/docs/evidence/solver-2/linear-equalities-layout.json)
 found identical derived drawings and quality reports before and after the
 equality change. General mixed linear systems remain separate work.

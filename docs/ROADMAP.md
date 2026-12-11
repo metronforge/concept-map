@@ -10,7 +10,7 @@ gets an ADR before work starts.
 
 ## 0.2.0 — usable outside the book (in progress)
 
-[docs/tasks/0.2.0.md](tasks/0.2.0.md): release automation, format 3,
+[docs/tasks/0.2.0.md](https://github.com/metronforge/concept-map/blob/022bff7/docs/tasks/0.2.0.md): release automation, format 3,
 automatic layout, engine choice, custom element, examples in three domains
 (process, state machine, algorithm).
 

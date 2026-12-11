@@ -27,7 +27,7 @@ required lanes, pins and forward-arrow gaps take precedence.
 
 Combine L1 distance to pin centres with weighted arrow straightness through
 the certified objective of ADR 0028, separately on each axis. The
-[weight comparison](../evidence/sketches/weights.md) records the choice.
+[weight comparison](https://github.com/metronforge/concept-map/blob/022bff7/docs/evidence/sketches/weights.md) records the choice.
 Choose among certified axis proposals and the engine fallback after checking
 routes for raw and refined hard contacts, crossings and the bend cap. An
 optimal axis objective alone does not promise acceptance of a drawing.
@@ -107,7 +107,7 @@ claimed to be a joint optimum, and this is not a new weight-grid comparison.
 
 Status: accepted by the author after the sketch acceptance investigation.
 
-The [acceptance automaton and certificate mappings](../evidence/sketches/automaton/README.md)
+The [acceptance automaton and certificate mappings](https://github.com/metronforge/concept-map/blob/022bff7/docs/evidence/sketches/automaton/README.md)
 cover 92 map, engine and width cases. Checked cycles explain dropped sketch
 relations, but a dropped relation does not imply a net loss of order against
 the existing drawing. The weighted L1 objective's dual bound does not bound

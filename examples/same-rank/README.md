@@ -23,6 +23,6 @@ arrows or lanes. A preferred contradiction is dropped and reported through
 with moved boxes. If that adds a hard defect, a required hint throws a routing
 error; a preferred hint is dropped with `reason: "unsupported"` and arrow ids.
 
-See [the evidence](../../docs/evidence/same-rank/README.md) for server and
+See [the evidence](https://github.com/metronforge/concept-map/blob/022bff7/docs/evidence/same-rank/README.md) for server and
 real-font browser checks. This example needs the version that adds same-rank
 alignment; the published 0.2.1 validator does not support `layout.hints`.

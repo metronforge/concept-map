@@ -1,6 +1,6 @@
 # Layout for format 3
 
-The [proposed exact placement specification](exact-placement/README.md)
+The [proposed exact placement specification](https://github.com/metronforge/concept-map/blob/022bff7/docs/exact-placement/README.md)
 defines the mathematical contracts under review in issue #318.
 
 Layout is an explicit asynchronous step before rendering. Install the engine

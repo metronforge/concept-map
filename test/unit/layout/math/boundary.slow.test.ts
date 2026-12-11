@@ -219,7 +219,7 @@ const shadowImports = new Map([
 // Algorithms that moved from relations into the component (ADR 0034); the
 // correspondence adapters already used them at runtime.
 const movedAlgorithms = new Set(
-  "arrow-terms check-objective min-cost-flow reduce-objective affine-rows bounds check check-grid-contradiction check-mixed-contradiction check-mixed-feasible check-mixed-grid check-mixed-variation check-witness explain free-witness grid-contradiction grid-neighbourhood implication integer-lattice joint-reduction lattice-grid mixed-grid mixed-input mixed-result mixed-rows normalize paths result solve space state-place state-round stated-measurements types"
+  "arrow-terms check-objective min-cost-flow reduce-objective bounds check check-grid-contradiction check-mixed-contradiction check-mixed-feasible check-mixed-grid check-mixed-variation check-witness explain free-witness grid-contradiction grid-neighbourhood implication integer-lattice joint-reduction lattice-grid mixed-grid mixed-input mixed-result mixed-rows normalize paths result solve space state-place state-round stated-measurements types"
     .split(" ")
     .map((name) => `${name}.ts`),
 );

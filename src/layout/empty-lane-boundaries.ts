@@ -4,7 +4,8 @@ import type { LayoutResult } from "./types.js";
 
 type Boxes = LayoutResult["lanes"];
 
-/** Centre a minimum-size empty block in the space reserved between members. */
+/** Centre the empty block in the space between members: the policy extent
+ * per lane where it fits, else an equal share of that space. */
 function between(
   next: Boxes,
   lanes: StatedInput["lanes"],
@@ -19,11 +20,17 @@ function between(
     ...left.nodes.map((id) => boxes[id][axis] + boxes[id][axis + 2]),
   );
   const start = Math.min(...right.nodes.map((id) => boxes[id][axis]));
-  const extent = (last - first) * EMPTY_LANE_EXTENT;
+  // The room for empty lanes is not a source fact: when the members leave
+  // less than the policy extent, the empty lanes share the space there is.
+  const each = Math.min(
+    EMPTY_LANE_EXTENT,
+    Math.max(0, start - end) / (last - first),
+  );
+  const extent = (last - first) * each;
   const from = (end + start - extent) / 2;
   for (let k = first; k < last; k++) {
-    next[lanes[k].id][axis] = from + (k - first) * EMPTY_LANE_EXTENT;
-    next[lanes[k].id][axis + 2] = EMPTY_LANE_EXTENT;
+    next[lanes[k].id][axis] = from + (k - first) * each;
+    next[lanes[k].id][axis + 2] = each;
   }
   const a = next[left.id],
     b = next[right.id];

@@ -534,7 +534,8 @@ placement, layout drops the padded margin while retaining member non-overlap.
 If the fitted lane padding then overlaps, the shared boundary is halfway
 between the trailing member of the earlier lane and the leading member of
 the next lane. Interior empty lanes form a centred block in that free space,
-with each lane exactly 32 units wide along the rank axis. Neighbouring member
+with each lane 32 units wide along the rank axis, or an equal share of the
+space when the members leave less. Neighbouring member
 lanes trim their padding to leave that block clear. Exterior empty lanes keep
 their engine positions and extents (at least 32 units) unless a moved member
 lane requires them to move outwards. Nodes without a lane are not moved by

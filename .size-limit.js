@@ -64,11 +64,13 @@ const cases = [
     // Same-rank groups and required pins go through this entry too; their
     // separate alignment entry was removed with the old same-rank stage.
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",
-    path: "dist/layout/place-relations.js",
+    path: "dist/layout/place-stated-request.js",
     gzip: true,
-    // Measured 33778 B + 1000 B margin (the source authority left the
-    // placement path).
-    limit: "34778 B",
+    // The entry layout loads on demand, with the solver and its fallback.
+    // The old path, place-relations.js, left the solver out (33794 B).
+    // Measured 42104 B + 1000 B margin; it was 42418 B before the refusal
+    // explanation moved onto the shared row compiler.
+    limit: "43104 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",

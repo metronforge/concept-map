@@ -1,76 +1,99 @@
 /**
  * Whether the source alone, without any engine row, leaves no placement
- * (ADR 0034): the required hints and the declared lane order become rows of
- * the placement state on each axis, and a contradiction comes back as the
- * source paths of rows that contradict each other with none to spare. This
- * is the explanation of a refusal; it runs only when placement failed.
+ * (ADR 0034): the required hints, pins, same-rank groups and the declared
+ * lane order go through the same row compiler as placement, without engine
+ * rows, and a contradiction comes back as the source paths of rows that
+ * contradict each other with none to spare. This is the explanation of a
+ * refusal; it runs only when placement failed.
  */
 import type { SourceMap } from "../schema.js";
 import { statedHints } from "./hints.js";
-import { exactTicks } from "./math/space.js";
-import {
-  createPlacementState,
-  insertGroup,
-  type Explanation,
-  type PlacementRow,
-  type PlacementState,
-  type RowGroup,
-} from "./math/placement-state.js";
-import { solve } from "./math/placement-solve.js";
-import { minimalExplanation } from "./math/placement-explanation.js";
-import { placementGroups } from "./placement-rows.js";
-import type { LayoutProblem } from "./problem.js";
+import { axisGap } from "./relation-spacing.js";
+import { isStatedRelation, type LayoutProblem } from "./problem.js";
+import type { StatedHint } from "./types.js";
+import { mixedInput } from "./math/mixed-input.js";
+import { explainInState } from "./math/state-place.js";
+import { axisModel } from "./relations/stated-model.js";
+import { statedRows, type Axis } from "./relations/stated-rows.js";
+import { supportOf } from "./relations/stated-support.js";
+import type { Box, StatedInput } from "./relations/stated-types.js";
 
-type Sizes = ReadonlyMap<string, readonly [number, number]>;
+type Chosen = (hint: StatedHint) => boolean;
 
-/** Members of an earlier lane end before members of a later lane begin. */
-function laneGroups(map: SourceMap, sizes: Sizes): RowGroup[] {
-  const rank = map.direction === "right" ? 0 : 1;
-  const lanes = Object.keys(map.lanes).flatMap((lane) => {
-    const nodes = Object.entries(map.nodes)
-      .filter(([, node]) => node.lane === lane)
-      .map(([id]) => id);
-    return nodes.length ? [{ lane, nodes }] : [];
-  });
-  return lanes.flatMap((later, j) =>
-    lanes.slice(0, j).map((earlier) => ({
-      id: `lanes.${earlier.lane}|lanes.${later.lane}`,
-      strength: "required" as const,
-      rows: earlier.nodes.flatMap((from) =>
-        later.nodes.map((to): PlacementRow => ({
-          id: `lanes.${earlier.lane}|lanes.${later.lane}#${from}:${to}`,
-          relation: "ge",
-          terms: [
-            [to, 1n],
-            [from, -1n],
-          ],
-          bound: exactTicks(sizes.get(from)![rank]) ?? 0n,
-        })),
-      ),
+function sourceInput(
+  map: SourceMap,
+  problem: LayoutProblem,
+  hints: readonly StatedHint[],
+): StatedInput {
+  return {
+    boxes: Object.fromEntries(
+      problem.nodes.map(({ id, width, height }) => [
+        id,
+        [0, 0, width, height] as Box,
+      ]),
+    ),
+    direction: map.direction ?? "down",
+    lanes: Object.keys(map.lanes).map((id) => ({
+      id,
+      nodes: problem.nodes.filter((n) => n.lane === id).map((n) => n.id),
+      lead: 0,
+      trail: 0,
     })),
-  );
+    pins: hints.flatMap((h) =>
+      h.kind === "pin" ? [{ node: h.node, at: h.at, path: h.path }] : [],
+    ),
+    sameRank: hints.flatMap((h) =>
+      h.kind === "sameRank"
+        ? [{ nodes: h.nodes, path: h.path, strength: "required" as const }]
+        : [],
+    ),
+    rankGap: axisGap(map, map.direction === "right" ? "x" : "y"),
+    crossGap: axisGap(map, map.direction === "right" ? "y" : "x"),
+  };
 }
 
-const paths = (explanation: Explanation) => [
-  ...new Set(explanation.flatMap(({ row }) => row.split("#")[0]!.split("|"))),
-];
+/** A lane row names both lanes it orders: `lane:<a>:<u>:<b>:<v>`. */
+function sourcePaths(id: string, path: string): string[] {
+  if (!id.startsWith("lane:")) return [path];
+  const [, first, , second] = id.split(":");
+  return [`lanes.${first}`, `lanes.${second}`];
+}
 
-function contradiction(
-  coordinates: readonly string[],
-  groups: readonly RowGroup[],
+function axisExclusion(
+  input: StatedInput,
+  hints: readonly StatedHint[],
+  map: SourceMap,
+  axis: Axis,
 ): string[] | undefined {
-  let state: PlacementState = createPlacementState(coordinates);
-  const rows = groups.flatMap(({ rows }) => rows);
-  for (const group of groups) {
-    const step = insertGroup(state, group);
-    if (step.kind === "contradiction")
-      return paths(minimalExplanation(coordinates, rows, step.explanation));
-    state = step.state;
-  }
-  const solution = solve(state);
-  return solution.kind === "contradiction"
-    ? paths(minimalExplanation(coordinates, rows, solution.explanation))
-    : undefined;
+  const sizes = new Map(
+    Object.entries(input.boxes).map(([id, b]) => [id, [b[2], b[3]] as const]),
+  );
+  const authored = hints
+    .filter(isStatedRelation)
+    .flatMap((hint) =>
+      statedRows({ ...hint, strength: "required" }, sizes, (a) =>
+        axisGap(map, a),
+      ),
+    );
+  const model = axisModel({
+    input,
+    boxes: input.boxes,
+    axis,
+    authored,
+    released: new Set(Object.keys(input.boxes)),
+    deferred: new Set(),
+    engine: false,
+  });
+  // An off-grid pin is a grid question, not a contradiction of the rows.
+  if (typeof model === "string") return undefined;
+  const { graph, rows } = mixedInput(model.system, model.rows);
+  const proof = explainInState(graph, rows);
+  if (!proof) return undefined;
+  return [
+    ...new Set(
+      supportOf(model, proof).flatMap(({ id, path }) => sourcePaths(id, path)),
+    ),
+  ];
 }
 
 /** Source paths of required hints and lanes that contradict each other, or
@@ -81,20 +104,12 @@ export function explainSourceExclusion(
   problem: LayoutProblem,
   preferred: readonly string[] = [],
 ): readonly string[] | undefined {
-  const sizes: Sizes = new Map(
-    problem.nodes.map(({ id, width, height }) => [id, [width, height]]),
-  );
-  const required = statedHints(map).filter(
-    ({ strength, path }) => strength === "required" || preferred.includes(path),
-  );
-  const groups = placementGroups(map, required, sizes);
-  const rank = map.direction === "right" ? "x" : "y";
-  const coordinates = problem.nodes.map(({ id }) => id);
+  const chosen: Chosen = ({ strength, path }) =>
+    strength === "required" || preferred.includes(path);
+  const hints = statedHints(map).filter(chosen);
+  const input = sourceInput(map, problem, hints);
   for (const axis of ["x", "y"] as const) {
-    const found = contradiction(coordinates, [
-      ...groups[axis],
-      ...(axis === rank ? laneGroups(map, sizes) : []),
-    ]);
+    const found = axisExclusion(input, hints, map, axis);
     if (found) return found;
   }
   return undefined;

@@ -94,6 +94,31 @@ function heldRows(
   });
 }
 
+/** The rows that contradict each other with none to spare, as a checked
+ * witness, or undefined when the rows have a rational point. Used to explain
+ * a refusal; it never places. */
+export function explainInState(
+  graph: MixedGraph,
+  rows: LinearRelation[],
+): MixedFarkasWitness | undefined {
+  const all = stateRows(graph, rows);
+  const inserted = insertGroup(createPlacementState(graph.variables), {
+    id: ORIGIN_ROW,
+    strength: "required",
+    rows: all,
+  });
+  const solution =
+    inserted.kind === "accepted" ? solve(inserted.state) : inserted;
+  if (solution.kind !== "contradiction") return undefined;
+  const explanation = minimalExplanation(
+    graph.variables,
+    all,
+    solution.explanation,
+  );
+  const proof = witness(graph, rows, explanation);
+  return checkMixedContradiction(graph, rows, proof) ? proof : undefined;
+}
+
 /** One point nearest the targets, on the grid, or a checked contradiction.
  * Rounding does not move steady coordinates that the rational point kept.
  * Null when neither a grid point nor a checked explanation was found. */

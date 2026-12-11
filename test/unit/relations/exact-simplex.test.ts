@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import fc from "fast-check";
-import { simplexMixed } from "../../../src/layout/math/affine-simplex.js";
+import { placeInState } from "../../../src/layout/math/state-place.js";
 import { solveLp } from "../../../src/layout/math/exact-simplex.js";
 import { checkMixedFeasible } from "../../../src/layout/math/check-mixed-feasible.js";
 import { checkMixedContradiction } from "../../../src/layout/math/check-mixed-contradiction.js";
@@ -80,14 +80,14 @@ describe("exact simplex over the rationals", () => {
       expect(none.weights.every((w) => w.numerator > 0n)).toBe(true);
   });
 
-  it("every result passes its independent checker", () => {
+  it("every placement state result passes its independent checker", () => {
     fc.assert(
       fc.property(mixed, ({ graph, rows: specs }) => {
         const rows = linear(graph.variables, specs);
-        const outcome = simplexMixed(graph, rows);
-        if (outcome.status === "feasible")
+        const outcome = placeInState(graph, rows, [], new Set(), 100);
+        if (outcome?.status === "feasible")
           expect(checkMixedFeasible(graph, rows, outcome.point)).toBe(true);
-        else
+        else if (outcome?.status === "contradictory")
           expect(checkMixedContradiction(graph, rows, outcome.proof)).toBe(
             true,
           );

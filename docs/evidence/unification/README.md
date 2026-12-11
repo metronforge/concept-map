@@ -72,9 +72,10 @@ Imported only by their own tests or by research scripts:
   `relations/derived-input`, `relations/mixed-system`,
   `relations/check-mixed-system`, `relations/mixed-grid-system`,
   `relations/check-mixed-grid-system`, `relations/linear-differences`.
-- Kept for now: `relations/affine-simplex` is the exact simplex over the
-  parameters that ADR 0032 planned for feasibility and was never connected;
-  `relations/explain` (verdicts of redundant or contradicting relations with
+- `relations/affine-simplex`, the exact simplex over the parameters that ADR
+  0032 planned for feasibility and that was never connected, became the
+  placement state and was then removed as a duplicate.
+- Kept for now: `relations/explain` (verdicts of redundant or contradicting relations with
   exact bounds) is the candidate for the failure explanation.
 - Leave with the admission layer: `math/affine-fixedness`,
   `math/affine-objective`, `math/logical-walk`, `shadow/source`.

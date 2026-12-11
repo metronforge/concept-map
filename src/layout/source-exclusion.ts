@@ -74,16 +74,18 @@ function contradiction(
 }
 
 /** Source paths of required hints and lanes that contradict each other, or
- * undefined when the source alone can be placed. */
+ * undefined when the source alone can be placed. Preferred hints named in
+ * `preferred` count as required, to explain a refused preference. */
 export function explainSourceExclusion(
   map: SourceMap,
   problem: LayoutProblem,
+  preferred: readonly string[] = [],
 ): readonly string[] | undefined {
   const sizes: Sizes = new Map(
     problem.nodes.map(({ id, width, height }) => [id, [width, height]]),
   );
   const required = statedHints(map).filter(
-    ({ strength }) => strength === "required",
+    ({ strength, path }) => strength === "required" || preferred.includes(path),
   );
   const groups = placementGroups(map, required, sizes);
   const rank = map.direction === "right" ? "x" : "y";

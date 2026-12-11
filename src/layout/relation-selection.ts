@@ -71,6 +71,7 @@ export function selectRelations(input: StatedInput, hints: RelationHint[]) {
 function failedPreference(input: StatedInput, candidate: Failure) {
   if (
     input.requireOriginalExclusion &&
+    candidate.status !== "contradiction" &&
     (candidate.status !== "branch" || !candidate.selectionExcluded)
   )
     return { reason: "undecided", conflicts: [] } as const;

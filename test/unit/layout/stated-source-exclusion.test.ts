@@ -42,81 +42,9 @@ const engine: LayoutEngine = {
   },
 };
 
-test.each([false, true])(
-  "authored contradiction replays on the full original scope, lanes=%s",
-  async (lanes) => {
-    const verify = vi.spyOn(proof, "verify");
-    try {
-      await expect(
-        layout(incompatibleGaps(lanes), engine),
-      ).rejects.toMatchObject({
-        kind: "stated-relations",
-        data: {
-          status: "contradiction",
-          paths: expect.arrayContaining(["layout.hints[0]", "layout.hints[1]"]),
-        },
-      });
-      const call = verify.mock.calls.find(
-        ([expected, candidate]) =>
-          expected.proposition === "empty" &&
-          (candidate as { rule?: string }).rule === "linear",
-      );
-      expect(call).toBeDefined();
-      const [expected, candidate] = call!;
-      expect(expected.scope.model.space.coordinates).toHaveLength(6);
-      expect(expected.scope.branch.kind).toBe("true");
-      expect(expected.scope.selection.kind).toBe("true");
-      expect(
-        expected.scope.model.ledger.groups.some(
-          ({ id }) => id === "declared-lane-order",
-        ),
-      ).toBe(lanes);
-      if (lanes) {
-        const { terms } = candidate as {
-          terms: readonly { occurrence: { origin: string } }[];
-        };
-        expect(terms.length).toBeGreaterThan(0);
-        expect(
-          terms.every(({ occurrence }) =>
-            occurrence.origin.startsWith("layout.hints["),
-          ),
-        ).toBe(true);
-      }
-      expect(candidate).toMatchObject({ scope: expected.scope });
-    } finally {
-      verify.mockRestore();
-    }
-  },
-);
-
-test.each([false, true])(
-  "a refused original replay cannot become a contradiction, lanes=%s",
-  async (lanes) => {
-    const original = proof.verify;
-    const verify = vi
-      .spyOn(proof, "verify")
-      .mockImplementation((expected, candidate, budget) =>
-        expected.proposition === "empty"
-          ? { kind: "rejected" }
-          : original(expected, candidate, budget),
-      );
-    try {
-      await expect(
-        layout(incompatibleGaps(lanes), engine),
-      ).rejects.toMatchObject({
-        kind: "stated-relations",
-        data: { status: "undecided" },
-      });
-      expect(
-        verify.mock.calls.some(
-          ([expected]) => expected.proposition === "empty",
-        ),
-      ).toBe(true);
-    } finally {
-      verify.mockRestore();
-    }
-  },
-);
+// ADR 0034: whether an authored contradiction belongs to the map is decided
+// by the source rows alone in the placement state (source-exclusion tests);
+// the replay of a proof on the issued scope is no longer consulted.
 
 test("the original grid checker must replay the midpoint obstruction", async () => {
   const source = exactSource(false, true);

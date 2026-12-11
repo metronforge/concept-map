@@ -59,26 +59,14 @@ test("repair an enlarged proposal on verified measured attachments", async () =>
   }
 });
 
-test("a real contradiction is replayed with measured rather than proposed extents", async () => {
-  const verify = vi.spyOn(proof, "verify");
-  try {
-    await expect(layout(source(1), enlarged)).rejects.toMatchObject({
-      kind: "stated-relations",
-      data: {
-        status: "contradiction",
-        certificate: { sizes: { a: [3840, 2304] } },
-      },
-    });
-    expect(
-      verify.mock.calls.some(
-        ([expected, submission]) =>
-          expected.proposition === "empty" &&
-          (submission as { rule?: string }).rule === "linear",
-      ),
-    ).toBe(true);
-  } finally {
-    verify.mockRestore();
-  }
+test("a real contradiction is reported with measured rather than proposed extents", async () => {
+  await expect(layout(source(1), enlarged)).rejects.toMatchObject({
+    kind: "stated-relations",
+    data: {
+      status: "contradiction",
+      certificate: { sizes: { a: [3840, 2304] } },
+    },
+  });
 });
 
 test("without qualified original geometry the enlarged proposal stays undecided", async () => {
@@ -187,38 +175,18 @@ test("a thin empty lane stays valid through a checked cross-axis pin move", asyn
 test("a true lane overlap certifies the original hull order without charging space for the empty lane", async () => {
   const { map, engine } = compactLaneCase(true);
   // a bottom 56 > m top 54, so weak containment already refutes the two pins.
-  const verify = vi.spyOn(proof, "verify");
-  try {
-    await expect(layout(map, engine, { intent: false })).rejects.toMatchObject({
-      kind: "stated-relations",
-      data: {
-        status: "contradiction",
-        certificate: {
-          rows: expect.arrayContaining([
-            expect.objectContaining({
-              id: "declared-lane-order#0",
-              path: "lanes.last",
-            }),
-          ]),
-        },
+  await expect(layout(map, engine, { intent: false })).rejects.toMatchObject({
+    kind: "stated-relations",
+    data: {
+      status: "contradiction",
+      certificate: {
+        rows: expect.arrayContaining([
+          expect.objectContaining({
+            id: "declared-lane-order#0",
+            path: "lanes.last",
+          }),
+        ]),
       },
-    });
-    const check = verify.mock.calls.findIndex(
-      ([expected]) => expected.proposition === "empty",
-    );
-    expect(verify.mock.results[check]?.value).toMatchObject({
-      kind: "checked",
-    });
-    const submission = verify.mock.calls[check]![1] as {
-      terms: {
-        occurrence: { origin: string; row: { bound: { numerator: bigint } } };
-      }[];
-    };
-    const lane = submission.terms.find(({ occurrence }) =>
-      occurrence.origin.includes("lane-separation"),
-    );
-    expect(lane?.occurrence.row.bound.numerator).toBe(-36n * 64n);
-  } finally {
-    verify.mockRestore();
-  }
+    },
+  });
 });

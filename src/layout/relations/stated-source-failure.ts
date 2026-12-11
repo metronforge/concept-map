@@ -5,6 +5,22 @@ import type { StatedOutcome } from "./stated-types.js";
 import { sourceCertificate } from "./stated-proof-source.js";
 import { supportOf } from "./stated-support.js";
 
+/** ADR 0034: a contradiction belongs to the map only when the source rows
+ * alone contradict each other in the placement state. */
+function sourceExcluded(
+  { axis, input }: ModelOptions,
+  accepted: readonly StatedRelation[],
+  pure: AxisModel,
+  exact: Exclude<MixedPlacement, { status: "feasible" }>,
+): boolean | undefined {
+  const preferred = accepted
+    .filter(({ strength }) => strength === "preferred")
+    .map(({ path }) => path);
+  return exact.status === "contradictory" && input.sourceExclusion
+    ? input.sourceExclusion(preferred) !== undefined
+    : input.verifySourceExclusion?.(axis, pure, exact.proof);
+}
+
 export function sourceFailure(
   options: ModelOptions,
   accepted: readonly StatedRelation[],
@@ -22,8 +38,8 @@ export function sourceFailure(
       axis,
       reason: "the engine lane order differs from the source order",
     };
-  const replay = input.verifySourceExclusion?.(axis, pure, exact.proof);
-  if (replay === false || (input.requireOriginalExclusion && replay !== true))
+  const excluded = sourceExcluded(options, accepted, pure, exact);
+  if (excluded === false || (input.requireOriginalExclusion && !excluded))
     return {
       status: "undecided",
       axis,

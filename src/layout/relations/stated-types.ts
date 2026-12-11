@@ -108,6 +108,11 @@ export interface StatedInput {
     proof: MixedFarkasWitness | Rational[],
   ) => boolean;
   verifySelectionExclusion?: StatedInput["verifySourceExclusion"];
+  /** Source paths that contradict each other when the required hints and
+   * these preferred hint paths alone enter the placement state (ADR 0034). */
+  sourceExclusion?: (
+    preferred: readonly string[],
+  ) => readonly string[] | undefined;
   conditionalAxis?: (
     axis: Axis,
     model: AxisModel,

@@ -22,6 +22,7 @@ import type { routeStatedFallback } from "./stated-fallback.js";
 import type { StatedSourceAuthority } from "./stated-source-authority.js";
 import type { StatedInput } from "./relations/stated-solve.js";
 import { StatedRelationsError } from "./stated-errors.js";
+import { explainSourceExclusion } from "./source-exclusion.js";
 
 type Box = [number, number, number, number];
 type Placed = Extract<PlacementOutcome, { kind: "placed" }>;
@@ -39,6 +40,8 @@ function statedInput(
     boxes: proposal.boxes,
     requireOriginalExclusion: true,
     verifySourceExclusion: authority?.exclusion(proposal.boxes),
+    sourceExclusion: (preferred) =>
+      explainSourceExclusion(source, problem, preferred),
     sourceRows: authority?.projection(),
     conditionalAxis: authority?.conditionalAxis,
     acceptWinning: authority?.acceptWinning,

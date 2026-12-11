@@ -54,8 +54,8 @@ the element, a layout entry or engine provider.
 
 In the proposed target, preserve these loading and adapter boundaries.
 The layout facade can dispatch eligible exact work through the
-[separate mathematical entry](views.md#component-and-dependency-view).
-Its dispatcher and [verifier](views.md#composition-and-verifier-views)
+[separate mathematical entry](https://github.com/metronforge/concept-map/blob/022bff7/docs/placement-architecture/views.md#component-and-dependency-view).
+Its dispatcher and [verifier](https://github.com/metronforge/concept-map/blob/022bff7/docs/placement-architecture/views.md#composition-and-verifier-views)
 are independent of providers and DOM. Pure drawing code may use shared
 occupied-extent semantics but its transitive closure must not reach exact
 execution or engines. A suggested module ownership rule cannot make an

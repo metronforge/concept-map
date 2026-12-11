@@ -71,10 +71,10 @@ model revisions.
 
 ## Adoption and qualification
 
-Use the accepted [mathematical contracts](../exact-placement/README.md)
-and [architecture](../placement-architecture/README.md). The historical
+Use the accepted [mathematical contracts](https://github.com/metronforge/concept-map/blob/022bff7/docs/exact-placement/README.md)
+and [architecture](https://github.com/metronforge/concept-map/blob/022bff7/docs/placement-architecture/README.md). The historical
 audit and proposed-amendment text record the rationale at review time.
-The [production admission gates](../placement-architecture/migration.md#production-admission-gates)
+The [production admission gates](https://github.com/metronforge/concept-map/blob/022bff7/docs/placement-architecture/migration.md#production-admission-gates)
 apply per slice. Require independent evidence before enablement, preserve
 public behavior, no-hint lazy loading and package budgets, and retain
 qualified specialist paths. Do not infer acceptance from a producer's

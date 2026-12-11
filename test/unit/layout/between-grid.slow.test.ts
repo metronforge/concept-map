@@ -65,8 +65,9 @@ async function sweep(engine: LayoutEngine) {
   return counts;
 }
 
-// Missing partitions: sparse n > 6 grids in solver-state/insertion-and-grid.md,
-// and the remaining 1/n refusals in solver-state/integer-grid/README.md.
+// Missing partitions (docs/evidence/solver-state at commit 022bff7): sparse
+// n > 6 grids in insertion-and-grid.md, and the remaining 1/n refusals in
+// integer-grid/README.md.
 // Every ratio has a non-overlapping witness; no refusal is allowed.
 for (const [name, engine] of [
   ["dagre", dagreEngine],

@@ -21,7 +21,7 @@ the grid is searched in a window of four values.
 The checkers are sound, but completeness suffers: a system decided by its
 equalities alone is reported undecided (#199), and three-node maps whose
 more constrained variant is placed are refused (#275). Evidence and
-measurements: `docs/evidence/solver-state/README.md`.
+measurements: [solver-state evidence](https://github.com/metronforge/concept-map/blob/022bff7/docs/evidence/solver-state/README.md).
 
 ## Decision
 

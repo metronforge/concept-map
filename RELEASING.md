@@ -97,4 +97,4 @@ version, branch SHA, proposed version/files and validation results in the
 implementation PR. This verifies release planning, not OIDC publication; the
 first real publish is verified after the author merges a release PR.
 
-Implementation evidence: [release automation dry run](docs/evidence/release-automation.md).
+Implementation evidence: [release automation dry run](https://github.com/metronforge/concept-map/blob/022bff7/docs/evidence/release-automation.md).

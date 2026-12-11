@@ -54,6 +54,8 @@ function selectionFailure(search: AxisSearch): Failure | undefined {
   const { input, axis } = search.options;
   const preferred = triedPreferences(input, search.accepted);
   if (!input.sourceExclusion || !preferred.length) return;
+  // The engine-free model is a cheap first test; the explanation comes from
+  // the source rows.
   const model = axisModel({
     ...search.options,
     engine: false,
@@ -62,11 +64,12 @@ function selectionFailure(search: AxisSearch): Failure | undefined {
   if (typeof model === "string") return;
   const result = solve(search, model);
   if (!result || result.status === "feasible") return;
-  if (input.sourceExclusion(preferred) === undefined) return;
+  const paths = input.sourceExclusion(preferred);
+  if (paths === undefined) return;
   return {
     status: "branch",
     axis,
-    paths: [...new Set(supportOf(model, result.proof).map(({ path }) => path))],
+    paths: [...paths],
     preferenceConflict: true,
     selectionExcluded: true,
   };

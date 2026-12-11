@@ -61,6 +61,7 @@ export function relax(
     return true;
   }
   if (reverseOne(support, deferred)) return true;
+  if (!search.deferrable && dropPinnedOverlap(search, support)) return true;
   return deferChoices(
     support.map((r) =>
       r.id.startsWith("separation:")
@@ -70,6 +71,23 @@ export function relax(
     deferred,
     search.deferrable,
   );
+}
+
+/** Two boxes whose required pins overlap them cannot be kept apart on
+ * either axis: on the last axis their engine separation yields, and the
+ * drawing checks report the overlap the pins ask for. */
+function dropPinnedOverlap(
+  search: AxisSearch,
+  support: ReturnType<typeof supportOf>,
+): boolean {
+  const pinned = new Set(search.options.input.pins.map((p) => p.node));
+  const rows = support.filter((r) => {
+    const [kind, u, v] = r.id.split(":");
+    return kind === "separation" && pinned.has(u!) && pinned.has(v!);
+  });
+  for (const row of rows)
+    search.options.deferred.add(engineOrder(row.id, search.options.deferred));
+  return rows.length > 0;
 }
 
 /** No certificate names a culprit: free the next subject, as a fraction

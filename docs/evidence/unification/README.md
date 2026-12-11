@@ -83,7 +83,8 @@ Imported only by their own tests or by research scripts:
 ## Layout time
 
 Baseline of layout time before and after the stated relations moved to the
-placement state: [timing.md](timing.md).
+placement state: [timing.md](timing.md). How the state scales towards 100
+nodes: [state-scaling.md](state-scaling.md).
 
 ## Reproduce
 

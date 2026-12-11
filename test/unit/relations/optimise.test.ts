@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { checkObjectiveCertificate } from "../../../src/layout/relations/check-objective.js";
+import { checkObjectiveCertificate } from "../../../src/layout/math/check-objective.js";
 import {
   optimiseArrows,
   optimiseSingleArrow,
@@ -7,8 +7,8 @@ import {
 import {
   reduceArrowObjective,
   reducedCost,
-} from "../../../src/layout/relations/reduce-objective.js";
-import type { RelationGraph } from "../../../src/layout/relations/types.js";
+} from "../../../src/layout/math/reduce-objective.js";
+import type { RelationGraph } from "../../../src/layout/math/types.js";
 
 it("straightens one free endpoint and certifies the optimum", () => {
   const graph: RelationGraph = {

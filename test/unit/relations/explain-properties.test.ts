@@ -1,13 +1,13 @@
 import { expect, it } from "vitest";
 import fc from "fast-check";
-import { explainRelations } from "../../../src/layout/relations/explain.js";
-import { checkRelations } from "../../../src/layout/relations/check.js";
-import { checkRelationBoundStatus } from "../../../src/layout/relations/check-witness.js";
-import { normalizeRelations } from "../../../src/layout/relations/normalize.js";
+import { explainRelations } from "../../../src/layout/math/explain.js";
+import { checkRelations } from "../../../src/layout/math/check.js";
+import { checkRelationBoundStatus } from "../../../src/layout/math/check-witness.js";
+import { normalizeRelations } from "../../../src/layout/math/normalize.js";
 import type {
   RelationGraph,
   RelationSystem,
-} from "../../../src/layout/relations/types.js";
+} from "../../../src/layout/math/types.js";
 import { enumerate, systems } from "./systems.js";
 
 /** Enumerate every simple path, without relaxation or the solver's state. */

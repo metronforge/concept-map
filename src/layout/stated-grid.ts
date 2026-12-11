@@ -5,7 +5,7 @@ import { inspectGrid, type GridView } from "./math/grid-lattice.js";
 import { checkGridPoint } from "./math/grid-search.js";
 import { inspectClaim } from "./math/proof.js";
 import type { Scope } from "./math/scope.js";
-import { exactTicks } from "./relations/space.js";
+import { exactTicks } from "./math/space.js";
 import { admit } from "./shadow/work.js";
 import type { StatedSourceAuthority } from "./stated-authority-types.js";
 import type { LayoutBox } from "./types.js";

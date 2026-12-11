@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { checkRelations } from "../../../src/layout/relations/check.js";
-import type { RelationSystem } from "../../../src/layout/relations/types.js";
+import { checkRelations } from "../../../src/layout/math/check.js";
+import type { RelationSystem } from "../../../src/layout/math/types.js";
 import {
   determined,
   freeSystem,

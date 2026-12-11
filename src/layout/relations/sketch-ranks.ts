@@ -1,5 +1,5 @@
 import type { Constraint, LayoutProblem } from "../problem.js";
-import { ticksNearest } from "./space.js";
+import { ticksNearest } from "../math/space.js";
 
 export const rankTick = ticksNearest;
 

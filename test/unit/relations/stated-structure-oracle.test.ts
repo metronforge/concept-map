@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { axisModel } from "../../../src/layout/relations/stated-model.js";
-import { normalizeRelations } from "../../../src/layout/relations/normalize.js";
+import { normalizeRelations } from "../../../src/layout/math/normalize.js";
 import type { StatedInput } from "../../../src/layout/relations/stated-types.js";
 
 const ids = ["a", "b", "c", "d"];

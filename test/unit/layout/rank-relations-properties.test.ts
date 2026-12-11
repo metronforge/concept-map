@@ -3,8 +3,8 @@ import fc from "fast-check";
 import type { LayoutProblem } from "../../../src/layout/problem.js";
 import type { LayoutResult } from "../../../src/layout/types.js";
 import { rankRelations } from "../../../src/layout/relations/rank.js";
-import { solveRelations } from "../../../src/layout/relations/solve.js";
-import { checkRelations } from "../../../src/layout/relations/check.js";
+import { solveRelations } from "../../../src/layout/math/solve.js";
+import { checkRelations } from "../../../src/layout/math/check.js";
 
 const cases = fc.integer({ min: 2, max: 8 }).chain((count) =>
   fc.record({

@@ -1,12 +1,12 @@
 import { expect, it } from "vitest";
-import { checkRelationBoundPaths } from "../../../src/layout/relations/check-witness.js";
-import { normalizeRelations } from "../../../src/layout/relations/normalize.js";
-import { explainRelations } from "../../../src/layout/relations/explain.js";
-import { checkRelations } from "../../../src/layout/relations/check.js";
+import { checkRelationBoundPaths } from "../../../src/layout/math/check-witness.js";
+import { normalizeRelations } from "../../../src/layout/math/normalize.js";
+import { explainRelations } from "../../../src/layout/math/explain.js";
+import { checkRelations } from "../../../src/layout/math/check.js";
 import type {
   DifferenceRelation,
   RelationSystem,
-} from "../../../src/layout/relations/types.js";
+} from "../../../src/layout/math/types.js";
 
 function relation(
   id: string,

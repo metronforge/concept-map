@@ -4,7 +4,7 @@ import { expectProof } from "./math/proof-context.js";
 import { inspectClaim, verify } from "./math/proof.js";
 import type { CheckedClaim } from "./math/proof-receipt.js";
 import type { Scope } from "./math/scope.js";
-import { exactTicks, gridNearest } from "./relations/space.js";
+import { exactTicks, gridNearest } from "./math/space.js";
 import type { StatedSourceAuthority } from "./stated-source-authority.js";
 import type { LayoutResult } from "./types.js";
 

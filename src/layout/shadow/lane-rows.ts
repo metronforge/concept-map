@@ -1,5 +1,5 @@
 import type { SourceMap } from "../../schema.js";
-import { exactTicks } from "../relations/space.js";
+import { exactTicks } from "../math/space.js";
 import type { Row } from "./rows.js";
 import type { ShadowStorage } from "./work.js";
 

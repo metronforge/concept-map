@@ -1,7 +1,7 @@
 import type { Constraint } from "./problem.js";
 import type { LayoutResult } from "./types.js";
 import type { BindSketch } from "./relations/sketch-program.js";
-import type { RelationSolution } from "./relations/result.js";
+import type { RelationSolution } from "./math/result.js";
 
 type Contradiction = Extract<RelationSolution, { status: "contradictory" }>;
 export type SameRankHint = Extract<Constraint, { kind: "sameRank" }>;

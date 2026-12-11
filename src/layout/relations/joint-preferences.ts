@@ -8,7 +8,7 @@ import { hintRelations } from "./rank.js";
 import { rankTick, sketchRanks } from "./sketch-ranks.js";
 import { restoreConflicts } from "./sketch-order.js";
 import type { RecordSketchConflict } from "./sketch-order.js";
-import type { DifferenceRelation, RelationSystem } from "./types.js";
+import type { DifferenceRelation, RelationSystem } from "../math/types.js";
 
 /** Strict sketch order within a rank and between distinct ranks. */
 function orders(problem: LayoutProblem, rank: 0 | 1, axis: 0 | 1) {

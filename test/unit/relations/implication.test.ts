@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { trackImplication } from "../../../src/layout/relations/implication.js";
-import { normalizeRelations } from "../../../src/layout/relations/normalize.js";
+import { trackImplication } from "../../../src/layout/math/implication.js";
+import { normalizeRelations } from "../../../src/layout/math/normalize.js";
 
 it("updates a cached implication path when later bounds strengthen it", () => {
   const graph = normalizeRelations({

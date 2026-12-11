@@ -1,7 +1,7 @@
 import type { SourceMap } from "../../schema.js";
 import type { Budget } from "../math/budget.js";
 import type { Formula, Occurrence } from "../math/formula.js";
-import { exactTicks } from "../relations/space.js";
+import { exactTicks } from "../math/space.js";
 import type { CompiledSource } from "../shadow/compile.js";
 import { laneGroupId } from "../shadow/lane-rows.js";
 import { admit } from "../shadow/work.js";

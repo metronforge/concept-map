@@ -4,7 +4,7 @@ import { applyRelations } from "./apply.js";
 import type { AlignedBoxes } from "./apply.js";
 import { crossRelations } from "./cross.js";
 import { rankRelations } from "./rank.js";
-import { solveRelations } from "./solve.js";
+import { solveRelations } from "../math/solve.js";
 
 /** Align boxes only. The caller must reroute moved endpoints before resolving
  * geometry, and handle any checked rank contradiction according to strength.

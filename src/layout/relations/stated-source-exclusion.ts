@@ -20,7 +20,7 @@ import {
   requireCompiledSource,
   type CompiledSource,
 } from "../shadow/compile.js";
-import type { MixedFarkasWitness } from "./mixed-rows.js";
+import type { MixedFarkasWitness } from "../math/mixed-rows.js";
 import type { Rational } from "../math/rational.js";
 import { visitProposalPremises } from "./stated-exclusion-premises.js";
 import type { AxisModel } from "./stated-model.js";

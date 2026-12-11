@@ -10,10 +10,10 @@ import type { Occurrence } from "../math/formula.js";
 import { expectProof } from "../math/proof-context.js";
 import { verify } from "../math/proof.js";
 import { withConditionalAssumptions, type Scope } from "../math/scope.js";
-import { mixedInput } from "./mixed-input.js";
-import type { MixedPlacement } from "./state-place.js";
+import { mixedInput } from "../math/mixed-input.js";
+import type { MixedPlacement } from "../math/state-place.js";
 import { ratio } from "../math/rational.js";
-import { exactTicks } from "./space.js";
+import { exactTicks } from "../math/space.js";
 import { visitProposalPremises } from "./stated-exclusion-premises.js";
 import type { AxisModel } from "./stated-model.js";
 import {
@@ -21,7 +21,7 @@ import {
   type SelectionPremiseCheck,
 } from "./stated-premise-lift.js";
 import type { Axis } from "./stated-rows.js";
-import type { RelationGraph } from "./types.js";
+import type { RelationGraph } from "../math/types.js";
 import {
   branchRows,
   conditional,

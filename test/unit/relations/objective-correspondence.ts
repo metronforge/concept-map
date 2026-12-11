@@ -10,7 +10,7 @@ import {
   type Rational,
 } from "../../../src/layout/math/rational.js";
 import { exactOperations } from "../../../src/layout/math/rational-operations.js";
-import type { RelationGraph } from "../../../src/layout/relations/types.js";
+import type { RelationGraph } from "../../../src/layout/math/types.js";
 
 type Edge = { from: number; to: number; weight: number };
 

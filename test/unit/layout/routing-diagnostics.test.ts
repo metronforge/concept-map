@@ -1,4 +1,4 @@
-import * as graphObjective from "../../../src/layout/relations/check-objective.js";
+import * as graphObjective from "../../../src/layout/math/check-objective.js";
 import * as objective from "../../../src/layout/math/objective-verifier.js";
 import { expect, test, vi } from "vitest";
 import { bookMaps, sketchSource } from "../../../scripts/comparison/maps.mjs";

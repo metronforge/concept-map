@@ -1,9 +1,9 @@
 import { useBudget } from "../math/affine-account.js";
 import type { Budget } from "../math/budget.js";
 import type { LayoutResult } from "../types.js";
-import type { ObjectiveCertificate } from "./check-objective.js";
+import type { ObjectiveCertificate } from "../math/check-objective.js";
 import type { ArrowTerm } from "./objective.js";
-import type { RelationGraph, RelationSystem } from "./types.js";
+import type { RelationGraph, RelationSystem } from "../math/types.js";
 
 export interface SketchProgram {
   system: RelationSystem;

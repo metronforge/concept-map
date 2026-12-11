@@ -4,8 +4,8 @@
  * target, and the state returns one point or the rows that contradict each
  * other. A fractional optimum is rounded one coordinate at a time.
  */
-import { ratio, zero, type Rational } from "../math/rational.js";
-import type { LinearRelation } from "../math/linear.js";
+import { ratio, zero, type Rational } from "./rational.js";
+import type { LinearRelation } from "./linear.js";
 import {
   createPlacementState,
   insertGroup,
@@ -13,10 +13,10 @@ import {
   type PlacementRow,
   type PlacementState,
   type Target,
-} from "../math/placement-state.js";
-import { solve } from "../math/placement-solve.js";
-import { quantize, satisfies } from "../math/placement-grid.js";
-import { minimalExplanation } from "../math/placement-explanation.js";
+} from "./placement-state.js";
+import { solve } from "./placement-solve.js";
+import { quantize, satisfies } from "./placement-grid.js";
+import { minimalExplanation } from "./placement-explanation.js";
 import type { MixedFarkasWitness, MixedGraph } from "./mixed-rows.js";
 import type { GridContradiction } from "./grid-contradiction.js";
 import type { MixedResult } from "./mixed-result.js";

@@ -1,8 +1,8 @@
 import { useBudget } from "../math/affine-account.js";
 import type { Budget } from "../math/budget.js";
-import type { ObjectiveCertificate } from "./check-objective.js";
+import type { ObjectiveCertificate } from "../math/check-objective.js";
 import type { ArrowTerm } from "./objective.js";
-import type { RelationGraph } from "./types.js";
+import type { RelationGraph } from "../math/types.js";
 
 const integer = (n: number) => Number.isSafeInteger(n);
 const magnitude = (n: bigint) => (n < 0n ? -n : n);

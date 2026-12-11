@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
 import { buildProblem } from "../../../src/layout/build-problem.js";
 import { fontTableMeasurer } from "../../../src/layout/measure.js";
-import { mixedInput } from "../../../src/layout/relations/mixed-input.js";
-import { placeInState } from "../../../src/layout/relations/state-place.js";
+import { mixedInput } from "../../../src/layout/math/mixed-input.js";
+import { placeInState } from "../../../src/layout/math/state-place.js";
 import { conditionalAxis } from "../../../src/layout/relations/stated-conditional.js";
 import type { AxisModel } from "../../../src/layout/relations/stated-types.js";
 import { prepareStatedSource } from "../../../src/layout/stated-source-authority.js";

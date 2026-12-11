@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
 import fc from "fast-check";
-import { checkRelations } from "../../../src/layout/relations/check.js";
-import type { RelationSolution } from "../../../src/layout/relations/result.js";
-import { solveRelations } from "../../../src/layout/relations/solve.js";
+import { checkRelations } from "../../../src/layout/math/check.js";
+import type { RelationSolution } from "../../../src/layout/math/result.js";
+import { solveRelations } from "../../../src/layout/math/solve.js";
 import {
   determined,
   freeSystem,

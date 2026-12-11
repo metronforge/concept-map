@@ -11,7 +11,7 @@ import type { LayoutProblem } from "./problem.js";
 import { conditionalAxis } from "./relations/stated-conditional.js";
 import { acceptWinning } from "./relations/stated-winning.js";
 import { verifySourceExclusion } from "./relations/stated-source-exclusion.js";
-import { exactTicks } from "./relations/space.js";
+import { exactTicks } from "./math/space.js";
 import type { CompiledSource } from "./shadow/compile.js";
 import {
   type MeasuredPlacement,

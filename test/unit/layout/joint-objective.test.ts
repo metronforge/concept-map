@@ -3,11 +3,11 @@ import type { LayoutProblem } from "../../../src/layout/problem";
 import { jointSketchObjective } from "../../../src/layout/relations/joint-objective";
 import { jointSketchProblem } from "../../../src/layout/relations/joint-preferences";
 import { optimiseJointSketch } from "../../../src/layout/relations/joint-optimise";
-import { checkObjectiveCertificate } from "../../../src/layout/relations/check-objective";
-import { normalizeRelations } from "../../../src/layout/relations/normalize";
+import { checkObjectiveCertificate } from "../../../src/layout/math/check-objective";
+import { normalizeRelations } from "../../../src/layout/math/normalize";
 import { objectiveCost } from "../../../src/layout/relations/objective";
 import type { ArrowTerm } from "../../../src/layout/relations/objective";
-import type { RelationSystem } from "../../../src/layout/relations/types";
+import type { RelationSystem } from "../../../src/layout/math/types";
 
 function fixture(): RelationSystem {
   return {

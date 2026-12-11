@@ -1,5 +1,5 @@
 import type { LayoutResult } from "../types.js";
-import type { DifferenceRelation } from "./types.js";
+import type { DifferenceRelation } from "../math/types.js";
 
 export function separationRelations(
   ids: string[],

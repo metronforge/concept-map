@@ -1,5 +1,5 @@
 import type { LayoutProblem } from "../problem.js";
-import type { RelationGraph } from "./types.js";
+import type { RelationGraph } from "../math/types.js";
 
 /** Measure centre-to-pin distance against the graph's fixed zero vertex. */
 export function pinObjective(

@@ -2,8 +2,8 @@ import type { LayoutProblem } from "../problem.js";
 import type { LayoutBox, LayoutResult } from "../types.js";
 import { applyRelations } from "./apply.js";
 import { laneRankRelations } from "./lane-rank.js";
-import { solveRelations } from "./solve.js";
-import type { RelationSystem } from "./types.js";
+import { solveRelations } from "../math/solve.js";
+import type { RelationSystem } from "../math/types.js";
 
 /** Prefer a lane-path witness when lane order itself forbids the hint.
  * applyRelations checks the selected witness against the complete system.

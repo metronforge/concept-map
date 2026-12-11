@@ -5,7 +5,7 @@ import { problemGraph } from "../../../src/layout/build-problem.js";
 import type { Constraint, LayoutProblem } from "../../../src/layout/problem.js";
 import type { LayoutResult } from "../../../src/layout/types.js";
 import { rankRelations } from "../../../src/layout/relations/rank.js";
-import { checkRelations } from "../../../src/layout/relations/check.js";
+import { checkRelations } from "../../../src/layout/math/check.js";
 import { routeMoved } from "../../../src/layout/route/channel-moved.js";
 import {
   hint as routingHint,

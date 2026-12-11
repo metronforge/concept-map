@@ -1,13 +1,7 @@
 import type { LayoutProblem } from "../problem.js";
-import type { RelationGraph } from "./types.js";
-
-/** Center difference is x_from - x_to + offset, in grid ticks. */
-export interface ArrowTerm {
-  from: number;
-  to: number;
-  weight: number;
-  offset: number;
-}
+import type { RelationGraph } from "../math/types.js";
+import type { ArrowTerm } from "../math/arrow-terms.js";
+export type { ArrowTerm } from "../math/arrow-terms.js";
 
 /** Main-path arrows matter most; free return arrows matter least. */
 export function arrowObjective(

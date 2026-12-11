@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { nearbyMixedGrid } from "../../../src/layout/relations/mixed-grid.js";
-import { checkMixedGrid } from "../../../src/layout/relations/check-mixed-grid.js";
+import { nearbyMixedGrid } from "../../../src/layout/math/mixed-grid.js";
+import { checkMixedGrid } from "../../../src/layout/math/check-mixed-grid.js";
 import { ratio } from "../../../src/layout/math/rational.js";
 import type { LinearRelation } from "../../../src/layout/math/linear.js";
 

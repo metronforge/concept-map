@@ -9,8 +9,8 @@ import { elkEngine } from "../../../src/layout/elk.js";
 import { measureLabel } from "../../../src/layout/measure.js";
 import { rankRelations } from "../../../src/layout/relations/rank.js";
 import { alignBoxes } from "../../../src/layout/relations/align.js";
-import { solveRelations } from "../../../src/layout/relations/solve.js";
-import { checkRelations } from "../../../src/layout/relations/check.js";
+import { solveRelations } from "../../../src/layout/math/solve.js";
+import { checkRelations } from "../../../src/layout/math/check.js";
 
 const source = SourceMapSchema.parse({
   format: 3,

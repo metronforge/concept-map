@@ -1,5 +1,5 @@
 import type { LayoutProblem } from "./problem.js";
-import { gridNearest, gridUp } from "./relations/space.js";
+import { gridNearest, gridUp } from "./math/space.js";
 import type { LayoutBox, LayoutResult } from "./types.js";
 
 type Extent = readonly [number, number];

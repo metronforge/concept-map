@@ -6,7 +6,7 @@ import {
   isLayoutError,
   isSameRankContradictionError,
 } from "../../../src/layout/index.js";
-import { checkRelations } from "../../../src/layout/relations/check.js";
+import { checkRelations } from "../../../src/layout/math/check.js";
 import { rankRelations } from "../../../src/layout/relations/rank.js";
 import { hint, routingFixture } from "./same-rank-routing-fixture.js";
 

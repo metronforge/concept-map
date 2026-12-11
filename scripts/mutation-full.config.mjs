@@ -9,6 +9,7 @@ export default {
   mutate: [
     "src/layout/stages/**/*.ts",
     "src/layout/relations/**/*.ts",
+    "src/layout/math/**/*.ts",
     "src/layout/routing-defects.ts",
     "src/layout/inspect-routes.ts",
     "src/schema/references.ts",

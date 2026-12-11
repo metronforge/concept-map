@@ -3,7 +3,7 @@ import type { Occurrence } from "../math/formula.js";
 import { originalHintPath } from "./hint-path.js";
 import type { Budget } from "../math/budget.js";
 import { requireScope, type Scope } from "../math/scope.js";
-import { exactTicks } from "../relations/space.js";
+import { exactTicks } from "../math/space.js";
 import {
   requireCompiledSource,
   type CompiledSource,

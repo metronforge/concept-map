@@ -8,7 +8,7 @@ import { elkEngine } from "../../../src/layout/elk.js";
 import { measureLabel } from "../../../src/layout/measure.js";
 import { alignLaneRanks } from "../../../src/layout/relations/align-lanes.js";
 import { laneRankRelations } from "../../../src/layout/relations/lane-rank.js";
-import { checkRelations } from "../../../src/layout/relations/check.js";
+import { checkRelations } from "../../../src/layout/math/check.js";
 import { laneSource } from "./lane-rank-fixture.js";
 
 for (const [name, engine] of [

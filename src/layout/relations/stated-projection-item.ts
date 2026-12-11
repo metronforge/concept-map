@@ -1,7 +1,7 @@
 import type { Occurrence } from "../math/formula.js";
-import { units } from "./space.js";
+import { units } from "../math/space.js";
 import type { LinearRelation } from "../math/linear.js";
-import type { RelationSystem, DifferenceRelation } from "./types.js";
+import type { RelationSystem, DifferenceRelation } from "../math/types.js";
 import type { Axis, RowOrigin, StatedRow } from "./stated-rows.js";
 
 export type Item =

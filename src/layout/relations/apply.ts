@@ -1,7 +1,7 @@
 import type { LayoutBox, LayoutResult } from "../types.js";
-import { checkRelations } from "./check.js";
-import type { RelationSolution } from "./result.js";
-import type { RelationSystem } from "./types.js";
+import { checkRelations } from "../math/check.js";
+import type { RelationSolution } from "../math/result.js";
+import type { RelationSystem } from "../math/types.js";
 
 export type AlignedBoxes =
   | { status: "determined"; nodes: LayoutResult["nodes"] }

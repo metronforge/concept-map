@@ -1,14 +1,14 @@
-import { checkObjectiveCertificate } from "./check-objective.js";
-import type { ObjectiveCertificate } from "./check-objective.js";
+import { checkObjectiveCertificate } from "../math/check-objective.js";
+import type { ObjectiveCertificate } from "../math/check-objective.js";
 import {
   reduceJointSketch,
   restoreJointCoordinates,
-} from "./joint-reduction.js";
-import type { ReducedJointSketch } from "./joint-reduction.js";
-import { normalizeRelations } from "./normalize.js";
+} from "../math/joint-reduction.js";
+import type { ReducedJointSketch } from "../math/joint-reduction.js";
+import { normalizeRelations } from "../math/normalize.js";
 import type { ArrowTerm } from "./objective.js";
 import { optimiseArrows } from "./optimise.js";
-import type { RelationGraph, RelationSystem } from "./types.js";
+import type { RelationGraph, RelationSystem } from "../math/types.js";
 
 function substituteTerms(terms: ArrowTerm[], reduced: ReducedJointSketch) {
   return terms.map((term) => {

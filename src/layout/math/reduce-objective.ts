@@ -1,4 +1,4 @@
-import type { ArrowTerm } from "./objective.js";
+import type { ArrowTerm } from "./arrow-terms.js";
 import type { RelationEdge, RelationGraph } from "./types.js";
 
 export interface ReducedObjective {

@@ -8,8 +8,8 @@ import { elkEngine } from "../../../src/layout/elk.js";
 import { measureLabel } from "../../../src/layout/measure.js";
 import { laneRankRelations } from "../../../src/layout/relations/lane-rank.js";
 import { rankRelations } from "../../../src/layout/relations/rank.js";
-import { solveRelations } from "../../../src/layout/relations/solve.js";
-import { checkRelations } from "../../../src/layout/relations/check.js";
+import { solveRelations } from "../../../src/layout/math/solve.js";
+import { checkRelations } from "../../../src/layout/math/check.js";
 import { laneFixture, laneSource } from "./lane-rank-fixture.js";
 
 for (const right of [false, true]) {

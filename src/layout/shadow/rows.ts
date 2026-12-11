@@ -1,6 +1,6 @@
 import type { SourceMap } from "../../schema.js";
 import { statedHints } from "../hints.js";
-import { exactTicks } from "../relations/space.js";
+import { exactTicks } from "../math/space.js";
 import type { StatedHint } from "../types.js";
 export { hintRows, type Row } from "../placement-rows.js";
 

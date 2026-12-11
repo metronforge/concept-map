@@ -8,7 +8,7 @@ import {
   withConditionalAssumptions,
   type Scope,
 } from "../math/scope.js";
-import type { RelationGraph, RelationSystem } from "./types.js";
+import type { RelationGraph, RelationSystem } from "../math/types.js";
 import { ratio } from "../math/rational.js";
 
 function zeroAnchor(

@@ -1,4 +1,4 @@
-import type { RelationSystem } from "./types.js";
+import type { RelationSystem } from "../math/types.js";
 import type { AxisModel, ModelOptions, Parts } from "./stated-parts.js";
 import { add } from "./stated-parts.js";
 import {
@@ -6,7 +6,7 @@ import {
   addProjectedLaneConditions,
 } from "./stated-structure.js";
 import { axisIndex, rankAxisOf } from "./stated-types.js";
-import { exactTicks, gridNearest, ticksDown, units } from "./space.js";
+import { exactTicks, gridNearest, ticksDown, units } from "../math/space.js";
 
 export type { AxisModel, ModelOptions } from "./stated-parts.js";
 

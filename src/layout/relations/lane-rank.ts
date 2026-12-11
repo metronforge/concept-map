@@ -3,7 +3,7 @@ import type { LayoutProblem } from "../problem.js";
 import type { LayoutResult } from "../types.js";
 import { rankRelations } from "./rank.js";
 import { hasPinnedMember, pinBounds } from "./lane-pins.js";
-import type { DifferenceRelation, RelationSystem } from "./types.js";
+import type { DifferenceRelation, RelationSystem } from "../math/types.js";
 
 interface LaneExtent {
   id: string;

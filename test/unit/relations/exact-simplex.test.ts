@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import fc from "fast-check";
-import { simplexMixed } from "../../../src/layout/relations/affine-simplex.js";
+import { simplexMixed } from "../../../src/layout/math/affine-simplex.js";
 import { solveLp } from "../../../src/layout/math/exact-simplex.js";
-import { checkMixedFeasible } from "../../../src/layout/relations/check-mixed-feasible.js";
-import { checkMixedContradiction } from "../../../src/layout/relations/check-mixed-contradiction.js";
+import { checkMixedFeasible } from "../../../src/layout/math/check-mixed-feasible.js";
+import { checkMixedContradiction } from "../../../src/layout/math/check-mixed-contradiction.js";
 import { ratio, zero } from "../../../src/layout/math/rational.js";
 import type { LinearRelation } from "../../../src/layout/math/linear.js";
 import {

@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { checkMixedGridVariation } from "../../../src/layout/relations/check-mixed-grid.js";
-import { nearbyMixedGrid } from "../../../src/layout/relations/mixed-grid.js";
+import { checkMixedGridVariation } from "../../../src/layout/math/check-mixed-grid.js";
+import { nearbyMixedGrid } from "../../../src/layout/math/mixed-grid.js";
 import { ratio } from "../../../src/layout/math/rational.js";
 
 const graph = { variables: ["a", "b"], edges: [{ from: 0, to: 1, weight: 0 }] };

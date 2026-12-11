@@ -1,4 +1,4 @@
-import type { ArrowTerm } from "./objective.js";
+import type { ArrowTerm } from "./arrow-terms.js";
 import type { RelationGraph } from "./types.js";
 
 /** A flow on each bound and a signed slope for each absolute-value term. */

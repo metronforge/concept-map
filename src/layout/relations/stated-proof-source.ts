@@ -8,8 +8,8 @@ import type {
 } from "./stated-types.js";
 import type { Axis } from "./stated-rows.js";
 import { STATED_MODEL } from "./stated-types.js";
-import { TICKS_PER_UNIT } from "./space.js";
-import { measuredSizes } from "./stated-measurements.js";
+import { TICKS_PER_UNIT } from "../math/space.js";
+import { measuredSizes } from "../math/stated-measurements.js";
 
 /** Preserve the exact source model alongside the weighted original rows. */
 export function sourceCertificate(

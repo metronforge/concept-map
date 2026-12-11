@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { solveRelations } from "../../../src/layout/relations/solve.js";
-import type { RelationSystem } from "../../../src/layout/relations/types.js";
+import { solveRelations } from "../../../src/layout/math/solve.js";
+import type { RelationSystem } from "../../../src/layout/math/types.js";
 
 function input(): RelationSystem {
   return {

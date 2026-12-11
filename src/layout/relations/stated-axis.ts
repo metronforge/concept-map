@@ -1,12 +1,12 @@
-import { ticksNearest, units } from "./space.js";
+import { ticksNearest, units } from "../math/space.js";
 import type { Rational } from "../math/rational.js";
 import type { Target } from "../math/placement-state.js";
-import { placeInState } from "./state-place.js";
+import { placeInState } from "../math/state-place.js";
 import { freeNextSubject, relax, type AxisSearch } from "./stated-relax.js";
 export type { AxisSearch } from "./stated-relax.js";
 import { axisIndex } from "./stated-types.js";
-import { mixedInput } from "./mixed-input.js";
-import type { MixedPlacement } from "./state-place.js";
+import { mixedInput } from "../math/mixed-input.js";
+import type { MixedPlacement } from "../math/state-place.js";
 import { axisModel, ORIGIN } from "./stated-model.js";
 import type { AxisModel, ModelOptions } from "./stated-model.js";
 import { supportOf, deferChoices } from "./stated-support.js";

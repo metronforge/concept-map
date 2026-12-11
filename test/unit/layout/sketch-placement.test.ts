@@ -1,4 +1,4 @@
-import { solveRelations } from "../../../src/layout/relations/solve";
+import { solveRelations } from "../../../src/layout/math/solve";
 import { crossRelations } from "../../../src/layout/relations/cross";
 import { followSketchOrder } from "../../../src/layout/relations/sketch-order";
 import { expect, test } from "vitest";

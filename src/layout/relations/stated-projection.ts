@@ -14,7 +14,7 @@ import {
   type AxisDestination,
   type SourceItem,
 } from "./stated-projection-item.js";
-import type { DifferenceRelation } from "./types.js";
+import type { DifferenceRelation } from "../math/types.js";
 import type { Axis, RowOrigin } from "./stated-rows.js";
 
 export interface Projection {

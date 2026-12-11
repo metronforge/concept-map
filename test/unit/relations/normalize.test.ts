@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { normalizeRelations } from "../../../src/layout/relations/normalize.js";
-import type { RelationSystem } from "../../../src/layout/relations/types.js";
+import { normalizeRelations } from "../../../src/layout/math/normalize.js";
+import type { RelationSystem } from "../../../src/layout/math/types.js";
 
 const system: RelationSystem = {
   variables: [

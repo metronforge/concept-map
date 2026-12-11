@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import fc from "fast-check";
-import { checkRelations } from "../../../src/layout/relations/check.js";
-import { solveRelations } from "../../../src/layout/relations/solve.js";
+import { checkRelations } from "../../../src/layout/math/check.js";
+import { solveRelations } from "../../../src/layout/math/solve.js";
 import { systems } from "./systems.js";
 
 it("accepts every solver witness across all three statuses", () => {

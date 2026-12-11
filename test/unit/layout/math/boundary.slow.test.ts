@@ -216,6 +216,14 @@ const shadowImports = new Map([
   [projection, ["compile.ts", "work.ts"]],
 ]);
 
+// Algorithms that moved from relations into the component (ADR 0034); the
+// correspondence adapters already used them at runtime.
+const movedAlgorithms = new Set(
+  "arrow-terms check-objective min-cost-flow reduce-objective affine-rows affine-simplex bounds check check-grid-contradiction check-mixed-contradiction check-mixed-feasible check-mixed-grid check-mixed-variation check-witness explain free-witness grid-contradiction grid-neighbourhood implication integer-lattice joint-reduction lattice-grid mixed-grid mixed-input mixed-result mixed-rows normalize paths result solve space state-place state-round stated-measurements types"
+    .split(" ")
+    .map((name) => `${name}.ts`),
+);
+
 function privatePath(
   source: string,
   { resolved, dynamic, dependencyTypes }: Module["dependencies"][number],
@@ -228,7 +236,8 @@ function privatePath(
     expect(typeOnly, `${source} imports formula at runtime`).toBe(true);
   if (
     (source === laneCorrespondence || source === applicationCorrespondence) &&
-    resolved.startsWith(foundation)
+    resolved.startsWith(foundation) &&
+    !movedAlgorithms.has(resolved.slice(foundation.length))
   )
     expect(typeOnly, `${source} imports foundation code at runtime`).toBe(true);
   if (resolved === rankSourceProof)
@@ -537,15 +546,9 @@ test("foundation stays neutral; preference and shadow adapters stay isolated", (
           resolved.startsWith(foundation),
           `${source} imports ${resolved}`,
         ).toBe(true);
-      else
-        expect(
-          resolved.startsWith(foundation) &&
-            !kernelFile(resolved) &&
-            !internalAdapters
-              .get(source)
-              ?.some((name) => resolved === `${foundation}${name}.ts`),
-          `${source} imports new foundation code`,
-        ).toBe(false);
+      // ADR 0034: every layer may use the one placement component; the
+      // component itself imports only itself (checked above and by the
+      // dependency rule).
     }
   }
 });

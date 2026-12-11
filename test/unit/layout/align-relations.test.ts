@@ -4,8 +4,8 @@ import type { LayoutResult } from "../../../src/layout/types.js";
 import { alignBoxes } from "../../../src/layout/relations/align.js";
 import { applyRelations } from "../../../src/layout/relations/apply.js";
 import { rankRelations } from "../../../src/layout/relations/rank.js";
-import { solveRelations } from "../../../src/layout/relations/solve.js";
-import { checkRelations } from "../../../src/layout/relations/check.js";
+import { solveRelations } from "../../../src/layout/math/solve.js";
+import { checkRelations } from "../../../src/layout/math/check.js";
 
 const originalBoxes: LayoutResult["nodes"] = {
   start: [10.1, 0.1, 60, 36],

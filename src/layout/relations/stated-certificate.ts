@@ -3,11 +3,11 @@ import {
   weakLaneCertificate,
 } from "./stated-certificate-lanes.js";
 import type { StatedRelation } from "../problem.js";
-import { checkMeasurements } from "./stated-measurements.js";
+import { checkMeasurements } from "../math/stated-measurements.js";
 import type { RowOrigin } from "./stated-rows.js";
 import type { LinearRelation } from "../math/linear.js";
-import { normalizeRelations } from "./normalize.js";
-import { checkMixedContradiction } from "./check-mixed-contradiction.js";
+import { normalizeRelations } from "../math/normalize.js";
+import { checkMixedContradiction } from "../math/check-mixed-contradiction.js";
 import { ratio, zero } from "../math/rational.js";
 import type { Rational } from "../math/rational.js";
 import { statedRows } from "./stated-rows.js";

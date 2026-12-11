@@ -2,7 +2,7 @@ import type { LayoutProblem } from "../problem.js";
 import { arrowObjective } from "./objective.js";
 import type { ArrowTerm } from "./objective.js";
 import { pinObjective } from "./pin-objective.js";
-import type { RelationGraph } from "./types.js";
+import type { RelationGraph } from "../math/types.js";
 
 export interface SketchWeights {
   pin: number;

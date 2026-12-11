@@ -11,7 +11,7 @@ import {
 } from "../../../src/layout/measure.js";
 import { alignSameRank } from "../../../src/layout/same-rank.js";
 import { acceptSameRank } from "../../../src/layout/same-rank-boundary.js";
-import { checkRelations } from "../../../src/layout/relations/check.js";
+import { checkRelations } from "../../../src/layout/math/check.js";
 import { laneRankRelations } from "../../../src/layout/relations/lane-rank.js";
 import { createRouteInspector } from "../../../src/layout/inspect-routes.js";
 import { resolveMeasured } from "../../../src/layout/resolve-measured.js";

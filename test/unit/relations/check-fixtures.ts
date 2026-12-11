@@ -1,8 +1,8 @@
 import type {
   RelationSystem,
   RelationSource,
-} from "../../../src/layout/relations/types.js";
-import type { RelationSolution } from "../../../src/layout/relations/result.js";
+} from "../../../src/layout/math/types.js";
+import type { RelationSolution } from "../../../src/layout/math/result.js";
 
 export const system: RelationSystem = {
   variables: ["a", "b", "c"].map((id) => ({ id, size: 0 })),

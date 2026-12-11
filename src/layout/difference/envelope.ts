@@ -3,7 +3,7 @@ import type { RouteRefinement } from "../inspect-routes.js";
 import { fontTableMeasurer, measureLabel } from "../measure.js";
 import type { Measurer } from "../ports.js";
 import type { LayoutProblem } from "../problem.js";
-import { exactTicks } from "../relations/space.js";
+import { exactTicks } from "../math/space.js";
 
 const maxNodes = 12;
 const maxHints = 32;

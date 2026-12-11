@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { ResolvedMapSchema } from "../../../src/schema.js";
 import { occupiedExtents } from "../../../src/layout/occupied-extent.js";
 import { crossRelations } from "../../../src/layout/relations/cross.js";
-import { solveRelations } from "../../../src/layout/relations/solve.js";
+import { solveRelations } from "../../../src/layout/math/solve.js";
 import { applyRelations } from "../../../src/layout/relations/apply.js";
 import fixture from "../../fixtures/map.json" with { type: "json" };
 

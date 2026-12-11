@@ -50,6 +50,10 @@ lines: `rational`, `rational-operations`, `linear`, `affine-state`,
 `exact-simplex`, `simplex-tableau`, `integer-hermite`), and `relations/`
 imported `math/` in 22 module edges. The first unification change moves these
 seven modules into `math/` and adds the dependency rule `math-is-the-core`.
+A later change moves the 31 algorithm modules of `relations/` that use no
+hint or map vocabulary (difference graphs, longest paths, the lattice and grid
+searches, the checkers, the explanation of relation verdicts) into `math/`;
+`relations/` keeps the hint models and the stage logic.
 
 ## Admission limit
 

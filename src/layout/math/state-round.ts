@@ -1,13 +1,13 @@
 /** Rounding a rational point of the placement state to whole ticks. */
-import type { Rational } from "../math/rational.js";
+import type { Rational } from "./rational.js";
 import {
   insertGroup,
   type PlacementRow,
   type PlacementState,
   type Target,
-} from "../math/placement-state.js";
-import { solve } from "../math/placement-solve.js";
-import { quantize, satisfies } from "../math/placement-grid.js";
+} from "./placement-state.js";
+import { solve } from "./placement-solve.js";
+import { quantize, satisfies } from "./placement-grid.js";
 
 const floorOf = ({ numerator, denominator }: Rational) =>
   numerator >= 0n

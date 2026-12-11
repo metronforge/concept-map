@@ -3,7 +3,7 @@ import type { RowOrigin } from "./stated-rows.js";
 import type { ModelOptions, Parts } from "./stated-parts.js";
 import { add } from "./stated-parts.js";
 import { rankAxisOf } from "./stated-types.js";
-import { gridUp } from "./space.js";
+import { gridUp } from "../math/space.js";
 
 const structural = (
   o: ModelOptions,

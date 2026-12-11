@@ -11,7 +11,7 @@ import {
   originalDomain,
 } from "../../../dist/layout/math/scope.js";
 import { coordinateSpace } from "../../../dist/layout/math/values.js";
-import { solveRelations } from "../../../dist/layout/relations/solve.js";
+import { solveRelations } from "../../../dist/layout/math/solve.js";
 
 const q = (numerator) => ({ numerator, denominator: 1n });
 const row = (n, coefficients, bound = 0n, relation = "eq") => ({

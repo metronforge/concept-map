@@ -1,12 +1,12 @@
 import { expect, it } from "vitest";
 import fc from "fast-check";
-import { relationBounds } from "../../../src/layout/relations/bounds.js";
+import { relationBounds } from "../../../src/layout/math/bounds.js";
 import {
   checkRelationBoundPaths,
   checkRelationBoundStatus,
-} from "../../../src/layout/relations/check-witness.js";
-import { explainRelations } from "../../../src/layout/relations/explain.js";
-import { normalizeRelations } from "../../../src/layout/relations/normalize.js";
+} from "../../../src/layout/math/check-witness.js";
+import { explainRelations } from "../../../src/layout/math/explain.js";
+import { normalizeRelations } from "../../../src/layout/math/normalize.js";
 import { enumerate, systems } from "./systems.js";
 
 it("rejects an explanation status that disagrees with checked bounds", () => {

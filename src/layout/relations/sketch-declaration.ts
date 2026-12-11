@@ -4,7 +4,7 @@ import type { StatedSourceAuthority } from "../stated-source-authority.js";
 import { jointSketchObjective } from "./joint-objective.js";
 import { arrowObjective, type ArrowTerm } from "./objective.js";
 import type { SketchProgram } from "./sketch-program.js";
-import { ticksUp } from "./space.js";
+import { ticksUp } from "../math/space.js";
 
 export function matchesDeclaration(
   authority: StatedSourceAuthority,

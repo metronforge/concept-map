@@ -1,8 +1,8 @@
 import { rankTick } from "./sketch-ranks.js";
 import type { LayoutProblem } from "../problem.js";
-import { checkRelations } from "./check.js";
-import { solveRelations } from "./solve.js";
-import type { DifferenceRelation, RelationSystem } from "./types.js";
+import { checkRelations } from "../math/check.js";
+import { solveRelations } from "../math/solve.js";
+import type { DifferenceRelation, RelationSystem } from "../math/types.js";
 
 export type RecordSketchConflict = (
   relation: DifferenceRelation,

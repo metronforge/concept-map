@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { integerLattice } from "../../../src/layout/relations/integer-lattice.js";
-import { checkGridContradiction } from "../../../src/layout/relations/check-grid-contradiction.js";
+import { integerLattice } from "../../../src/layout/math/integer-lattice.js";
+import { checkGridContradiction } from "../../../src/layout/math/check-grid-contradiction.js";
 import { ratio } from "../../../src/layout/math/rational.js";
 import type { LinearRelation } from "../../../src/layout/math/linear.js";
 

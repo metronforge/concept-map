@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import fc from "fast-check";
-import { integerLattice } from "../../../src/layout/relations/integer-lattice.js";
-import { checkGridContradiction } from "../../../src/layout/relations/check-grid-contradiction.js";
+import { integerLattice } from "../../../src/layout/math/integer-lattice.js";
+import { checkGridContradiction } from "../../../src/layout/math/check-grid-contradiction.js";
 import type { LinearRelation } from "../../../src/layout/math/linear.js";
 
 // Independent small-matrix oracle: cofactors and minors, no row reduction.

@@ -1,8 +1,8 @@
 import type { Budget } from "../math/budget.js";
 import type { Occurrence } from "../math/formula.js";
 import type { Scope } from "../math/scope.js";
-import { longestPaths, positiveCycle } from "../relations/paths.js";
-import type { RelationEdge, RelationGraph } from "../relations/types.js";
+import { longestPaths, positiveCycle } from "../math/paths.js";
+import type { RelationEdge, RelationGraph } from "../math/types.js";
 import { admit, type ShadowStorage } from "../shadow/work.js";
 import { admitDifferenceScope, difference } from "./rows.js";
 

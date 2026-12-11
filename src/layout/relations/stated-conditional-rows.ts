@@ -7,7 +7,7 @@ import { ratio } from "../math/rational.js";
 import { lowerBound } from "./stated-exclusion-premises.js";
 import { ORIGIN, type AxisModel } from "./stated-model.js";
 import type { Axis, RowOrigin } from "./stated-rows.js";
-import type { RelationGraph } from "./types.js";
+import type { RelationGraph } from "../math/types.js";
 
 export const conditional = (
   model: AxisModel,

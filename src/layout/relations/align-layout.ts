@@ -5,8 +5,8 @@ import { alignLaneRanks } from "./align-lanes.js";
 import { applyRelations } from "./apply.js";
 import { crossRelations } from "./cross.js";
 import { optimiseAligned } from "./optimise.js";
-import { solveRelations } from "./solve.js";
-import { gridUp } from "./space.js";
+import { solveRelations } from "../math/solve.js";
+import { gridUp } from "../math/space.js";
 import { pinAnchors } from "./pin-anchors.js";
 
 /** Grow only the trailing cross boundary, retaining the engine's padding.

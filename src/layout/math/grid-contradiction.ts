@@ -1,7 +1,7 @@
 import { integerLattice } from "./integer-lattice.js";
 import { checkGridContradiction } from "./check-grid-contradiction.js";
 import type { IntegerLatticeResult } from "./integer-lattice.js";
-import type { LinearRelation } from "../math/linear.js";
+import type { LinearRelation } from "./linear.js";
 
 export type GridContradiction = Extract<
   IntegerLatticeResult,

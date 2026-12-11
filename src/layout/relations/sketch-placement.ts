@@ -1,11 +1,11 @@
 import type { LayoutProblem } from "../problem.js";
 import type { LayoutResult } from "../types.js";
 import { crossRelations } from "./cross.js";
-import { normalizeRelations } from "./normalize.js";
+import { normalizeRelations } from "../math/normalize.js";
 import { sketchRanks } from "./sketch-ranks.js";
 import { hintRelations, rankRelations } from "./rank.js";
-import { solveRelations } from "./solve.js";
-import type { RelationGraph } from "./types.js";
+import { solveRelations } from "../math/solve.js";
+import type { RelationGraph } from "../math/types.js";
 import { containMembers } from "./sketch-lanes.js";
 import { arrowObjective } from "./objective.js";
 import { pinObjective } from "./pin-objective.js";

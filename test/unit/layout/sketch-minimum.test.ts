@@ -11,8 +11,8 @@ import { buildProblem } from "../../../src/layout/build-problem.js";
 import { fontTableMeasurer } from "../../../src/layout/measure.js";
 import { prepareSketchMinimum } from "../../../src/layout/relations/check-sketch-minimum.js";
 import { jointSketchObjective } from "../../../src/layout/relations/joint-objective.js";
-import { normalizeRelations } from "../../../src/layout/relations/normalize.js";
-import type { RelationSystem } from "../../../src/layout/relations/types.js";
+import { normalizeRelations } from "../../../src/layout/math/normalize.js";
+import type { RelationSystem } from "../../../src/layout/math/types.js";
 import { prepareStatedSource } from "../../../src/layout/stated-source-authority.js";
 import { SourceMapSchema } from "../../../src/schema.js";
 

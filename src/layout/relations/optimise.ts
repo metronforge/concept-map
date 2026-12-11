@@ -2,18 +2,18 @@ import type { BindSketch } from "./sketch-program.js";
 import {
   checkObjectiveCertificate,
   type ObjectiveCertificate,
-} from "./check-objective.js";
+} from "../math/check-objective.js";
 import type { ArrowTerm } from "./objective.js";
 import { arrowObjective } from "./objective.js";
-import { normalizeRelations } from "./normalize.js";
-import { exactTicks, units } from "./space.js";
-import { minimumCostFlow } from "./min-cost-flow.js";
-import { reduceArrowObjective } from "./reduce-objective.js";
+import { normalizeRelations } from "../math/normalize.js";
+import { exactTicks, units } from "../math/space.js";
+import { minimumCostFlow } from "../math/min-cost-flow.js";
+import { reduceArrowObjective } from "../math/reduce-objective.js";
 import type { LayoutProblem } from "../problem.js";
 import type { LayoutResult } from "../types.js";
-import type { RelationSolution } from "./result.js";
-import type { RelationSystem } from "./types.js";
-import type { RelationGraph } from "./types.js";
+import type { RelationSolution } from "../math/result.js";
+import type { RelationSystem } from "../math/types.js";
+import type { RelationGraph } from "../math/types.js";
 
 /** A feasible zero-cost arrow is globally optimal with the zero dual flow. */
 export function optimiseSingleArrow(

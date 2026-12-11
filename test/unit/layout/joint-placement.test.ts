@@ -2,8 +2,8 @@ import { expect, test } from "vitest";
 import type { LayoutProblem } from "../../../src/layout/problem";
 import type { LayoutResult } from "../../../src/layout/types";
 import { jointSketchPlacement } from "../../../src/layout/relations/joint-placement";
-import { checkObjectiveCertificate } from "../../../src/layout/relations/check-objective";
-import { normalizeRelations } from "../../../src/layout/relations/normalize";
+import { checkObjectiveCertificate } from "../../../src/layout/math/check-objective";
+import { normalizeRelations } from "../../../src/layout/math/normalize";
 
 import { buildProblem } from "../../../src/layout/build-problem";
 import { elkEngine } from "../../../src/layout/elk";

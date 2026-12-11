@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { alignLaneRanks } from "../../../src/layout/relations/align-lanes.js";
 import { laneRankRelations } from "../../../src/layout/relations/lane-rank.js";
-import { checkRelations } from "../../../src/layout/relations/check.js";
+import { checkRelations } from "../../../src/layout/math/check.js";
 import { laneFixture } from "./lane-rank-fixture.js";
 
 for (const right of [false, true]) {

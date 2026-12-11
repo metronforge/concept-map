@@ -5,7 +5,7 @@
  */
 import type { SourceMap } from "../schema.js";
 import { isStatedRelation } from "./problem.js";
-import { TICKS_PER_UNIT } from "./relations/space.js";
+import { TICKS_PER_UNIT } from "./math/space.js";
 import {
   statedRows,
   type Axis,

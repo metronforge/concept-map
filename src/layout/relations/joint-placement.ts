@@ -4,8 +4,8 @@ import type { LayoutResult } from "../types.js";
 import { jointSketchProblem } from "./joint-preferences.js";
 import { jointSketchObjective } from "./joint-objective.js";
 import { optimiseJointSketch } from "./joint-optimise.js";
-import { normalizeRelations } from "./normalize.js";
-import { units } from "./space.js";
+import { normalizeRelations } from "../math/normalize.js";
+import { units } from "../math/space.js";
 import type { RecordSketchConflict } from "./sketch-order.js";
 
 /** One certified placement of both box coordinates, before routing. */

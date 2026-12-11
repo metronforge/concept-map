@@ -1,6 +1,6 @@
 import type { LayoutBox, LayoutResult } from "../types.js";
 import type { MeasuredRevision } from "../shadow/snapshot.js";
-import { exactTicks, gridNearest } from "../relations/space.js";
+import { exactTicks, gridNearest } from "../math/space.js";
 
 type Boxes = LayoutResult["nodes"];
 type Axis = 0 | 1;

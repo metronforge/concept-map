@@ -1,10 +1,10 @@
 import type { Occurrence } from "../math/formula.js";
 import type { Projection, ProjectionAttempt } from "./stated-projection.js";
-import type { RelationSystem } from "./types.js";
+import type { RelationSystem } from "../math/types.js";
 import type { LinearRelation } from "../math/linear.js";
 import type { Rational } from "../math/rational.js";
-import type { MixedPlacement } from "./state-place.js";
-import type { MixedFarkasWitness } from "./mixed-rows.js";
+import type { MixedPlacement } from "../math/state-place.js";
+import type { MixedFarkasWitness } from "../math/mixed-rows.js";
 import type { Axis, RowOrigin } from "./stated-rows.js";
 import type { StatedRelation } from "../problem.js";
 

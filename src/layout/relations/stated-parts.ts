@@ -1,4 +1,4 @@
-import type { RelationSystem, DifferenceRelation } from "./types.js";
+import type { RelationSystem, DifferenceRelation } from "../math/types.js";
 import type { Axis, RowOrigin, StatedRow } from "./stated-rows.js";
 import type { AxisModel, Box, StatedInput } from "./stated-types.js";
 

@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { latticeMixedGrid } from "../../../src/layout/relations/lattice-grid.js";
-import { checkMixedGrid } from "../../../src/layout/relations/check-mixed-grid.js";
+import { latticeMixedGrid } from "../../../src/layout/math/lattice-grid.js";
+import { checkMixedGrid } from "../../../src/layout/math/check-mixed-grid.js";
 import { ratio } from "../../../src/layout/math/rational.js";
 import type { LinearRelation } from "../../../src/layout/math/linear.js";
 

@@ -4,7 +4,7 @@ import type { LayoutProblem } from "../../../src/layout/problem.js";
 import type { LayoutResult } from "../../../src/layout/types.js";
 import { alignBoxes } from "../../../src/layout/relations/align.js";
 import { rankRelations } from "../../../src/layout/relations/rank.js";
-import { checkRelations } from "../../../src/layout/relations/check.js";
+import { checkRelations } from "../../../src/layout/math/check.js";
 
 const cases = fc.record({
   sizes: fc.array(fc.integer({ min: 40, max: 90 }), {

@@ -4,6 +4,11 @@ import type { Axis, RowOrigin } from "./stated-rows.js";
 import type { StatedRelation } from "../problem.js";
 
 export type Box = readonly [number, number, number, number];
+/** One side of a pair of boxes: separated on `axis`, `first` before. */
+export interface Side {
+  axis: Axis;
+  first: string;
+}
 /** Exact model the certificates speak about. */
 export const STATED_MODEL = "concept-map/stated-relations/grid-1-64/v3";
 
@@ -92,6 +97,9 @@ export interface StatedInput {
   sourceExclusion?: (
     preferred: readonly string[],
   ) => readonly string[] | undefined;
+  /** Sides chosen by the joint search: the pair key `u|v` (sorted) keeps its
+   * boxes apart on this axis, in this order, and on no other. */
+  sides?: ReadonlyMap<string, Side>;
   maxRows?: number;
   maxNodes?: number;
 }
@@ -139,6 +147,8 @@ export type StatedOutcome =
       /** A checked conflict using preferences but no engine rows. */
       preferenceConflict: boolean;
       selectionExcluded?: true;
+      /** Keys `u|v` of the engine-ordered pairs in the conflict. */
+      pairs?: string[];
       /** Coordinates on this axis of a checked placement of the source rows
        * alone, when one was found: an order to try instead of the engine's. */
       source?: ReadonlyMap<string, number>;

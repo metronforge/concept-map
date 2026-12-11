@@ -342,8 +342,10 @@ point nearest the engine drawing; moving a box that no hint names costs far
 more than moving a group member. Box sizes are always the measured ones, even
 when the engine proposes larger boxes. Arrows of moved boxes route through
 channels first; stretching their engine routes is checked as a fallback.
-When an arrow cannot be routed, only the rank coordinate is reconsidered:
-other cross-axis orders are not tried. Custom engines use the same shared gap
+When required hints are placed but an arrow cannot be routed, a box in the
+corridor between the arrow's ends is kept apart from one of its ends on a
+chosen axis and side, and the placement is tried again; single changes come
+before pairs of changes, within a small fixed number of tries. Custom engines use the same shared gap
 policy. See [hint support and refusals](FORMAT.md#layout-hints). Maps without
 same-rank groups, required pins or stated relations do not load this stage.
 

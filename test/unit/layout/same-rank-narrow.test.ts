@@ -67,12 +67,15 @@ test("preferred groups are dropped when final narrow refinement adds a hard cont
   ).toBe(0);
 });
 
-test("required groups report routing failure after final narrow refinement", async () => {
-  await expect(
-    layout(source("required"), dagreEngine, { widthEm: 8, intent: false }),
-  ).rejects.toMatchObject({
-    kind: "same-rank-routing",
-    data: { conflicts: ["quick"] },
-    message: expect.stringContaining("layout.hints[0]"),
+// The arrow blocked after narrow refinement makes the box in its corridor
+// a pair for the joint search, which keeps the required group.
+test("required groups survive final narrow refinement by choosing a side", async () => {
+  const map = source("required");
+  const after = await layout(map, dagreEngine, { widthEm: 8, intent: false });
+  expect(after.nodes.quick.box[0]).toBe(after.nodes.finish.box[0]);
+  const report = check(map, after, {
+    measureLabel: atWidth(fontTableMeasurer, after, 8),
   });
+  expect(report.hard).toBe(0);
+  expect(report.constraints.every(({ holds }) => holds)).toBe(true);
 });

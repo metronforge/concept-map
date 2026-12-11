@@ -1,0 +1,87 @@
+# ADR 0035: the mathematics of the placement state
+
+Status: proposed. Decisions taken by the author on 11 Dec 2026 in the review
+of the mathematics that followed the unification of #367. Builds on
+[ADR 0034](0034-one-placement-component.md).
+
+## Context
+
+After #367, stated relations, same-rank groups and required pins go through
+one placement state per axis: an affine state x = p + N·t for the
+equalities, an exact rational simplex for the point nearest the engine
+drawing in L1, then rounding to the 1/64 grid with a lattice or
+neighbourhood search when rounding fails. The preferred-pin sketch keeps its
+own longest-path and min-cost-flow optimisation.
+
+Three problems remain:
+
+- Non-overlap is a disjunction (separate a pair on x or on y). It is decided
+  by a heuristic: take the engine's order, reverse a pair or defer it to the
+  other axis when it conflicts. A bad first choice cannot be repaired by the
+  second axis, so a map can be refused although a drawing exists.
+- The objective is a weighted L1 distance to the engine drawing, with hint
+  boxes 16 times cheaper to move than other boxes. It does not say what a
+  good drawing is.
+- Exact rational arithmetic on a dense simplex takes about 4 s per axis on a
+  100-node map.
+
+## Decision
+
+1. **What must never happen.** Boxes never merge: no two boxes overlap, and
+   a placement that cannot avoid it is refused with the hints that force it.
+   How this is achieved is secondary.
+2. **A lexicographic objective.** In order of priority:
+   1. hard hints, non-overlap and lane containment;
+   2. the logical structure: connections, alignments and order are kept, and
+      nothing leaves its container;
+   3. sketch pins;
+   4. straight arrows;
+   5. closeness to the engine drawing.
+
+   Each level is optimal given the levels before it. Where a solver needs a
+   single objective, dominating weights reproduce this order exactly, since
+   all quantities are bounded integers in ticks.
+
+3. **Two axes: solve separately, search jointly only on conflict.** Each
+   axis is solved on its own, which is fast and covers almost every map.
+   When that fails, a bounded search branches only on the pairs named in the
+   explanation of the conflict, over the four sides of each pair. A box that
+   blocks an arrow is such a pair too. The search finds a placement without
+   merged boxes if one exists, or names the hints that force a merge.
+4. **Two modes, chosen by the rows of the map.**
+   - _Flow mode._ When every row is a difference `x_v - x_u ≥ g` or `= g`
+     (rank gaps, separations, lanes, pins, edge alignment, the sketch and
+     its straight-arrow terms), the problem is the dual of a min-cost flow.
+     Its matrix is totally unimodular, so the optimum is integral in ticks:
+     no rounding and no lattice search. The existing min-cost flow moves
+     inside the component and serves both stated hints and the sketch.
+   - _General mode._ Rows with three or more coordinates (`between`,
+     `equalSpacing`) keep the current exact path until issue #368 makes it
+     fast: solve in floating point, round to the grid, check the rounded
+     point exactly against the original rows, and fall back to the exact
+     path only when the check fails.
+
+   The mode follows from the rows, so the same map always lays out the same
+   way. Comparing drawings by eye is part of acceptance, never a switch.
+
+5. **Exactness.** Every published point is checked exactly against the
+   original rows; a failed check never publishes. Floating point may find a
+   point, but never certifies one.
+6. **Speed.** A whole layout of a 100-node map takes under 1 s in Node.
+7. **Duplicates.** Procedures in `src/layout/math` that the state covers are
+   removed only after an audit and only when drawings and sketch scores stay
+   the same. A change of method is shown to the author first. The audit of
+   11 Dec 2026 removed the procedures that only tests called; the grid search
+   waits for #368, the longest paths of the sketch for flow mode, and the
+   retry with the source order for the joint search.
+
+## Consequences
+
+- The sketch stage stops being a second solver: it becomes flow mode of the
+  one state, and its scores are the acceptance measure for that change.
+- The refusal of one ELK case in #367 (an arrow the old stage routed after
+  trying several cross-axis orders) is resolved by the joint search on
+  conflict.
+- The weights 1 and 16 of #367 are replaced by the lexicographic levels.
+- Exact certificates stay for refusals: the explanation names source paths
+  checked against the original rows.

@@ -20,8 +20,11 @@ nearest the engine drawing 4,981 ms. The cost is the dense exact simplex with
 two rows and one column per pulled box, not the equality state. Book maps have
 at most 20 nodes, where the state stays under 50 ms per axis.
 
-Open for the review: a sparse or graph representation for difference-only
-blocks (where the nearest point is a min-cost flow), and whether the pulled
-boxes can be limited to those the rows touch.
+Since 11 Dec 2026 an axis whose rows are all difference bounds takes the
+flow mode instead: the nearest point is the dual of a min-cost flow, whole
+ticks without rounding. On a difference-only variant of these rows (chain,
+alignments, pin and 2n further separations) it takes 9.5 ms at 100 boxes and
+72 ms at 200. Rows with three coordinates (the midpoints) keep the general
+path above until it is made fast.
 
 Reproduce: `npm run build && node docs/evidence/unification/state-scaling.mjs`.

@@ -1,7 +1,7 @@
-import { exactTicks, ticksNearest, units } from "../math/space.js";
+import { exactTicks, units } from "../math/space.js";
 import type { Rational } from "../math/rational.js";
-import type { Target } from "../math/placement-state.js";
 import { placeInState } from "../math/state-place.js";
+import { placeModel, targets } from "./axis-point.js";
 import { freeNextSubject, relax, type AxisSearch } from "./stated-relax.js";
 export type { AxisSearch } from "./stated-relax.js";
 import { axisIndex, triedPreferences } from "./stated-types.js";
@@ -103,23 +103,6 @@ function classify(
   return sourceFailure(search.options, search.accepted, pure, exact);
 }
 
-/** Engine leading edges as L1 targets. Subjects, the boxes a hint places
- * relative to others, cost far less to move than the other boxes: a hint
- * moves its own boxes before it moves anyone else's. */
-/** How much more a box outside every hint costs to move than a subject. */
-const FOREIGN_WEIGHT = 16n;
-
-function targets(search: AxisSearch): Target[] {
-  const { boxes, axis } = search.options;
-  const i = axisIndex(axis);
-  const subjects = new Set(search.subjects);
-  return Object.keys(boxes).map((id) => ({
-    coordinate: id,
-    target: BigInt(ticksNearest(boxes[id]![i]!)),
-    weight: subjects.has(id) ? 1n : FOREIGN_WEIGHT,
-  }));
-}
-
 /** Every box at its solved grid position: the rows were solved for grid
  * coordinates, so an off-grid engine coordinate would not satisfy them. */
 function moved(
@@ -156,7 +139,7 @@ function offGridPin({ options: { axis, input, boxes } }: AxisSearch) {
 }
 
 export function solveAxis(search: AxisSearch): AxisOutcome {
-  const { axis, input, boxes } = search.options;
+  const { axis, boxes } = search.options;
   // A grid conflict alone never moves the boxes no hint places while a
   // preference is on trial: a preference is dropped rather than moving them.
   const steady = new Set(
@@ -170,14 +153,7 @@ export function solveAxis(search: AxisSearch): AxisOutcome {
     const model = axisModel(search.options);
     if (typeof model === "string")
       return { status: "undecided", axis, reason: model };
-    const { graph, rows } = mixedInput(model.system, model.rows);
-    const result = placeInState(
-      graph,
-      rows,
-      targets(search),
-      steady,
-      input.maxNodes ?? 2_000,
-    );
+    const result = placeModel(search, model, steady);
     if (!result) {
       if (freeNextSubject(search)) continue;
       return {

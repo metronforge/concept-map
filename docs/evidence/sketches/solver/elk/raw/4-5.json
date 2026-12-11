@@ -8,10 +8,10 @@
     "bends": 12,
     "readingShare": 0.875,
     "pinDistance": {
-      "absolute": { "mean": 353.588496704652, "max": 707.1557714932758 },
+      "absolute": { "mean": 360.5005928321348, "max": 729.0454616525982 },
       "afterTranslation": {
-        "mean": 268.0411140936066,
-        "max": 510.26543482789674
+        "mean": 272.3538603821232,
+        "max": 521.5055742560213
       }
     },
     "sketchOrder": {
@@ -30,7 +30,7 @@
       "refinedCrossings": 0,
       "withinRank": 5,
       "rank": 84,
-      "pinDistance": 4288.657825497706,
+      "pinDistance": 4357.661766113971,
       "bends": 12
     },
     "joint": {

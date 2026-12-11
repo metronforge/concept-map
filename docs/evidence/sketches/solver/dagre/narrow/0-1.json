@@ -39,13 +39,13 @@
       "bends": 16
     },
     "joint": {
-      "rawHard": 2,
-      "refinedHard": 2,
+      "rawHard": 3,
+      "refinedHard": 3,
       "rawCrossings": 2,
       "refinedCrossings": 2,
       "withinRank": 3,
       "rank": 153,
-      "pinDistance": 8123.851609766481,
+      "pinDistance": 11189.788680280075,
       "bends": 16
     },
     "counts": null
@@ -54,7 +54,7 @@
     "status": "drawn",
     "exact": true,
     "withinHandDefects": true,
-    "hardDefects": 0,
+    "hardDefects": 2,
     "crossings": 3,
     "bends": 42,
     "readingShare": 0.643,
@@ -64,7 +64,7 @@
     "status": "drawn",
     "exact": true,
     "withinHandDefects": true,
-    "hardDefects": 0,
+    "hardDefects": 2,
     "crossings": 3,
     "bends": 42,
     "readingShare": 0.643,

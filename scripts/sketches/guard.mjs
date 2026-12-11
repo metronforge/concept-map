@@ -9,14 +9,21 @@
 // Narrow ELK pin distance reset on 7 Dec 2026 with author approval: building
 // the viewport from occupied node extents costs 0.08% (219.629445 -> 219.807599).
 // Order, hard defects, crossings and bends hold; per-map distance stays below 5%.
+// Narrow levels recalibrated once on 11 Dec 2026 with author approval: the
+// 39 em levels were recorded on drawings with stale box sizes. On the
+// corrected sizes, at the commit before the placement-state unification
+// and unchanged by it, narrow dagre reads 73 within-rank and 1293 rank pairs,
+// pin distance 339.775401 (was 226.395284), 13 hard defects (was 7), 8
+// crossings and 248 bends; narrow ELK reads 98 and 1433 pairs, distance
+// 233.942781 (was 219.807599), no defects or crossings and 602 bends.
 const levels = {
   elk: {
     natural: [103, 1442, 167.979903, 0, 0, 516],
-    narrow: [99, 1434, 219.807599, 0, 0, 558],
+    narrow: [98, 1433, 233.942781, 0, 0, 602],
   },
   dagre: {
     natural: [64, 1289, 220.797475, 8, 6, 154],
-    narrow: [79, 1293, 226.395284, 7, 8, 251],
+    narrow: [73, 1293, 339.775401, 13, 8, 248],
   },
 };
 

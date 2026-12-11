@@ -10,13 +10,13 @@
   "preferredDagre": {
     "hardDefects": 0,
     "crossings": 0,
-    "bends": 14,
+    "bends": 20,
     "readingShare": 0.556,
     "pinDistance": {
-      "absolute": { "mean": 506.27244119983635, "max": 1144.9521554438304 },
+      "absolute": { "mean": 1625.264603619412, "max": 3187.1604652902142 },
       "afterTranslation": {
-        "mean": 308.6261172482039,
-        "max": 646.6080415538664
+        "mean": 808.5371202832664,
+        "max": 1581.322694552456
       }
     },
     "sketchOrder": {
@@ -45,8 +45,8 @@
       "refinedCrossings": 0,
       "withinRank": 7,
       "rank": 70,
-      "pinDistance": 4629.391758723059,
-      "bends": 14
+      "pinDistance": 12128.056804248996,
+      "bends": 20
     },
     "counts": {
       "fixedCoordinates": 2,

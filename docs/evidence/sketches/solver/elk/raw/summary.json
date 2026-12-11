@@ -3,21 +3,21 @@
   "jointSelections": 2,
   "existingSelections": 21,
   "boxes": 283,
-  "handHardDefects": 14,
+  "handHardDefects": 15,
   "handCrossings": 19,
   "handBends": 260,
   "meanHandReadingShare": 0.6673913043478261,
   "preferredHardDefects": 0,
   "preferredCrossings": 0,
-  "preferredBends": 506,
+  "preferredBends": 516,
   "meanPreferredReadingShare": 0.852086956521739,
-  "meanAbsolutePinDistance": 250.608030200804,
+  "meanAbsolutePinDistance": 253.49873360500405,
   "maximumAbsolutePinDistance": 948.9707266296468,
-  "meanTranslatedPinDistance": 164.62537279903808,
+  "meanTranslatedPinDistance": 167.97990233359806,
   "preferredRankOrder": {
-    "matching": 1440,
+    "matching": 1442,
     "pairs": 1559,
-    "share": 0.9236690186016677
+    "share": 0.9249518922386145
   },
   "preferredWithinRankOrder": {
     "matching": 103,
@@ -28,6 +28,6 @@
   "requiredDagreDrawn": 23,
   "requiredElkExact": 23,
   "requiredDagreExact": 23,
-  "requiredElkWithinHandDefects": 23,
-  "requiredDagreWithinHandDefects": 23
+  "requiredElkWithinHandDefects": 22,
+  "requiredDagreWithinHandDefects": 22
 }

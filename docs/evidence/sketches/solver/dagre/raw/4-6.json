@@ -2,7 +2,7 @@
   "id": "4-6",
   "boxes": 10,
   "hand": {
-    "hardDefects": 0,
+    "hardDefects": 1,
     "crossings": 0,
     "bends": 27,
     "readingShare": 0.5

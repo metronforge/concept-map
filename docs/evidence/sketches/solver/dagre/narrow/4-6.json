@@ -2,7 +2,7 @@
   "id": "4-6",
   "boxes": 10,
   "hand": {
-    "hardDefects": 0,
+    "hardDefects": 1,
     "crossings": 0,
     "bends": 27,
     "readingShare": 0.5
@@ -39,13 +39,13 @@
       "bends": 12
     },
     "joint": {
-      "rawHard": 1,
-      "refinedHard": 1,
+      "rawHard": 0,
+      "refinedHard": 0,
       "rawCrossings": 2,
       "refinedCrossings": 2,
       "withinRank": 0,
       "rank": 33,
-      "pinDistance": 2129.2782674106197,
+      "pinDistance": 2990.9464714251435,
       "bends": 12
     },
     "counts": null

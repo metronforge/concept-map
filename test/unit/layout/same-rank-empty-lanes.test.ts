@@ -100,31 +100,15 @@ for (const direction of ["down", "right"] as const) {
   });
 }
 
-test("an original member overlap remains a contradiction only after independent replay", async () => {
+// ADR 0034: the source rows alone, in the placement state, explain the
+// refusal; there is no separate proof replay to reject.
+test("an original member overlap is a contradiction of the declared lanes", async () => {
   const overlapping = source("down", [30, 36]);
   const engine = paddedEngine(1, 32);
-  const real = proof.verify;
-  const replay = vi.spyOn(proof, "verify");
-  try {
-    await expect(layout(overlapping, engine)).rejects.toMatchObject({
-      kind: "same-rank-contradiction",
-      data: {
-        conflicts: expect.arrayContaining(["lanes.early", "lanes.late"]),
-      },
-    });
-    expect(
-      replay.mock.calls.some(([expected]) => expected.proposition === "empty"),
-    ).toBe(true);
-    replay.mockImplementation((expected, witness, budget) =>
-      expected.proposition === "empty"
-        ? { kind: "rejected" }
-        : real(expected, witness, budget),
-    );
-    await expect(layout(overlapping, engine)).rejects.toMatchObject({
-      kind: "result-rejected",
-      constraint: "lanes",
-    });
-  } finally {
-    replay.mockRestore();
-  }
+  await expect(layout(overlapping, engine)).rejects.toMatchObject({
+    kind: "same-rank-contradiction",
+    data: {
+      conflicts: expect.arrayContaining(["lanes.early", "lanes.late"]),
+    },
+  });
 });

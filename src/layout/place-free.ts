@@ -99,7 +99,7 @@ async function alignWithFree(
     check,
     context?.transaction,
   );
-  const aligned = await acceptFreeRank(outcome, context?.authority);
+  const aligned = await acceptFreeRank(outcome, context);
   requireRankAttachments(problem, aligned.result, placerName);
   const result = routed
     ? routeOmitted(free, aligned.result, problem.constraints)

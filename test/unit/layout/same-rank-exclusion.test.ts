@@ -109,40 +109,28 @@ test("a later width may prove a new original rank contradiction", async () => {
       };
     },
   };
-  const replay = vi.spyOn(proof, "verify");
-  try {
-    const wide = await layout(source, engine, { strict: true });
-    expect(wide.nodes.a.box[0]).toBe(wide.nodes.b.box[0]);
-    widths.length = 0;
-    await expect(layout(source, engine, { widthEm: 8 })).rejects.toMatchObject({
-      kind: "same-rank-contradiction",
-      data: {
-        conflicts: expect.arrayContaining([
-          "layout.hints[0]",
-          "layout.hints[1]",
-          "layout.hints[2]",
-        ]),
-      },
-    });
-    expect(widths).toHaveLength(2);
-    const [before, after] = widths;
-    expect(after![0]! - before![0]!).not.toBe(after![1]! - before![1]!);
-    const empty = replay.mock.calls.filter(
-      ([expected]) => expected.proposition === "empty",
-    );
-    expect(empty).toHaveLength(1);
-    const widthsInProof = empty[0]![0].scope.model.ledger.occurrences
-      .filter(({ origin }) => /:x:pin$/.test(origin))
-      .map(({ row }) => row.bound.numerator);
-    expect(widthsInProof).toEqual(
-      after!.map((size, i) => BigInt(64 * (before![i]! - size))),
-    );
-  } finally {
-    replay.mockRestore();
-  }
+  const wide = await layout(source, engine, { strict: true });
+  expect(wide.nodes.a.box[0]).toBe(wide.nodes.b.box[0]);
+  widths.length = 0;
+  await expect(layout(source, engine, { widthEm: 8 })).rejects.toMatchObject({
+    kind: "same-rank-contradiction",
+    data: {
+      conflicts: expect.arrayContaining([
+        "layout.hints[0]",
+        "layout.hints[1]",
+        "layout.hints[2]",
+      ]),
+    },
+  });
+  expect(widths).toHaveLength(2);
+  const [before, after] = widths;
+  expect(after![0]! - before![0]!).not.toBe(after![1]! - before![1]!);
+  // The contradiction is explained from the rows of the later width.
 });
 
-test("only a captured custom measurement can authorize original rank exclusion", async () => {
+// ADR 0034: the explanation uses the measured problem of this layout call,
+// whichever measurer produced it.
+test("a source same-rank contradiction is reported with any measurer", async () => {
   const source = fixture();
   source.layout!.hints.push(
     { kind: "pin", node: "a", at: [30, 18], strength: "required" },
@@ -159,10 +147,9 @@ test("only a captured custom measurement can authorize original rank exclusion",
       },
     };
   };
-  const replay = vi.spyOn(proof, "verify");
-  try {
+  for (const measurer of [measure, unobserved])
     await expect(
-      layout(source, dagreEngine, { measureLabel: measure }),
+      layout(source, dagreEngine, { measureLabel: measurer }),
     ).rejects.toMatchObject({
       kind: "same-rank-contradiction",
       data: {
@@ -173,19 +160,4 @@ test("only a captured custom measurement can authorize original rank exclusion",
         ]),
       },
     });
-    expect(replay.mock.calls.map(([expected]) => expected.proposition)).toEqual(
-      ["empty"],
-    );
-    expect(replay.mock.results[0]?.value).toMatchObject({ kind: "checked" });
-    replay.mockClear();
-    await expect(
-      layout(source, dagreEngine, { measureLabel: unobserved }),
-    ).rejects.toMatchObject({
-      kind: "result-rejected",
-      constraint: "sameRank",
-    });
-    expect(replay).not.toHaveBeenCalled();
-  } finally {
-    replay.mockRestore();
-  }
 });

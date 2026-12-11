@@ -7,6 +7,7 @@ import { requireRankAttachments } from "./rank-attachments.js";
 import { prepareRankPreferences } from "./rank-preference-request.js";
 import type { StatedSourceAuthority } from "./stated-source-authority.js";
 import type { LayoutProblem } from "./problem.js";
+import { explainSourceExclusion } from "./source-exclusion.js";
 
 /** The graph objective has no alternative representative when every box
  * is pinned. Edges and lanes still need their existing geometry stages. */
@@ -24,6 +25,7 @@ function allPinned(problem: LayoutProblem): boolean {
 }
 
 function rankChecks(
+  source: SourceMap,
   problem: LayoutProblem,
   authority: StatedSourceAuthority | undefined,
   refinement: RouteRefinement | undefined,
@@ -47,15 +49,9 @@ function rankChecks(
       acceptScopedSameRank(
         candidate,
         placer.name,
-        authority &&
-          (async () => {
-            const { proveRankExclusion } =
-              await import("./rank-source-proof.js");
-            return proveRankExclusion(
-              authority.compiled.scope,
-              authority.budget,
-            );
-          }),
+        // ADR 0034: a refusal is a source contradiction only when the source
+        // rows alone contradict each other in the placement state.
+        async () => explainSourceExclusion(source, problem),
         problem.groups.length ? "lanes" : "sameRank",
       ),
   };
@@ -80,7 +76,7 @@ export async function placeSameRank(
       placer,
       measurer,
       refinement,
-      rankChecks(problem, authority, refinement, placer, transaction),
+      rankChecks(source, problem, authority, refinement, placer, transaction),
     );
     if (outcome.kind === "placed") {
       requireRankAttachments(problem, outcome.result, placer.name);

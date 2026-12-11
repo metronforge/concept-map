@@ -9,10 +9,13 @@ import type { LayoutProblem } from "./problem.js";
 import { acceptScopedSameRank } from "./same-rank-boundary.js";
 import type { AlignmentOutcome } from "./same-rank-outcome.js";
 import type { StatedSourceAuthority } from "./stated-source-authority.js";
+import { explainSourceExclusion } from "./source-exclusion.js";
 
 export type FreeRankContext = {
   authority?: StatedSourceAuthority;
   transaction?: RankPreferenceTrial;
+  /** Source paths that contradict each other without engine rows. */
+  explain?: () => readonly string[] | undefined;
 };
 
 /** A composed call strips stated same-rank requirements from this stage.
@@ -38,7 +41,11 @@ export async function withFreeRankAuthority(
   let transaction: RankPreferenceTrial;
   try {
     transaction = await prepareRankPreferences(authority, problem, placer);
-    const result = await attempt({ authority, transaction });
+    const result = await attempt({
+      authority,
+      transaction,
+      explain: () => explainSourceExclusion(source, problem),
+    });
     if (result.kind === "placed") transaction?.publish(result.result);
     return result;
   } finally {
@@ -47,18 +54,17 @@ export async function withFreeRankAuthority(
   }
 }
 
+/** A refusal is a source contradiction only when the source rows alone,
+ * in the placement state, contradict each other (ADR 0034). */
 export function acceptFreeRank(
   outcome: AlignmentOutcome,
-  authority: StatedSourceAuthority | undefined,
+  context: FreeRankContext | undefined,
 ) {
+  const explain = context?.explain;
   return acceptScopedSameRank(
     outcome,
     "free alignment",
-    authority &&
-      (async () => {
-        const { proveRankExclusion } = await import("./rank-source-proof.js");
-        return proveRankExclusion(authority.compiled.scope, authority.budget);
-      }),
+    explain && (async () => explain()),
     "sameRank",
   );
 }

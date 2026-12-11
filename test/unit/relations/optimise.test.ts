@@ -1,9 +1,6 @@
 import { expect, it } from "vitest";
 import { checkObjectiveCertificate } from "../../../src/layout/math/check-objective.js";
-import {
-  optimiseArrows,
-  optimiseSingleArrow,
-} from "../../../src/layout/relations/optimise.js";
+import { optimiseFlow } from "../../../src/layout/math/flow-place.js";
 import type { RelationGraph } from "../../../src/layout/math/types.js";
 
 it("straightens one free endpoint and certifies the optimum", () => {
@@ -32,7 +29,7 @@ it("straightens one free endpoint and certifies the optimum", () => {
     ],
   };
   const term = { from: 1, to: 2, weight: 4, offset: 8 };
-  const result = optimiseSingleArrow(graph, term, [0, 0, 0]);
+  const result = optimiseFlow(graph, [term]);
   expect(result?.positions).toEqual([0, 0, 8]);
   expect(
     result &&
@@ -71,7 +68,7 @@ it("certifies the best feasible position when a floor prevents alignment", () =>
     ],
   };
   const term = { from: 1, to: 2, weight: 4, offset: 8 };
-  const result = optimiseSingleArrow(graph, term, [0, 0, 20]);
+  const result = optimiseFlow(graph, [term]);
   expect(result?.positions).toEqual([0, 0, 12]);
   expect(
     result &&
@@ -119,7 +116,7 @@ it("straightens two arrows from one fixed box with one certificate", () => {
     { from: 1, to: 2, weight: 4, offset: 8 },
     { from: 1, to: 3, weight: 2, offset: 12 },
   ];
-  const result = optimiseArrows(graph, terms, [0, 0, 0, 0]);
+  const result = optimiseFlow(graph, terms);
   expect(result?.positions).toEqual([0, 0, 8, 12]);
   expect(
     result &&

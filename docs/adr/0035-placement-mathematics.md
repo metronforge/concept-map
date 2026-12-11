@@ -34,13 +34,21 @@ Three problems remain:
    1. hard hints, non-overlap and lane containment;
    2. the logical structure: connections, alignments and order are kept, and
       nothing leaves its container;
-   3. sketch pins;
-   4. straight arrows;
-   5. closeness to the engine drawing.
+   3. the sketch: pins and straight arrows together, in one weighted sum;
+   4. closeness to the engine drawing.
 
    Each level is optimal given the levels before it. Where a solver needs a
    single objective, dominating weights reproduce this order exactly, since
    all quantities are bounded integers in ticks.
+
+   Amended on 12 Dec 2026: pins and straight arrows were two levels, pins
+   first. On the book maps that order made every sketch score worse,
+   including pin distance (Dagre natural: 220.8 → 241.3, bends 154 → 164,
+   crossings 6 → 9). After routing, a candidate is published only if it adds
+   no bends or crossings, so candidates pulled harder to the pins are
+   refused. The opposite strict order cuts bends (ELK natural 516 → 434) but
+   is mixed on the other measures. Level 3 therefore keeps the current
+   weights (pins 1; arrows 1, 2 or 4); tuning them is issue #372.
 
 3. **Two axes: solve separately, search jointly only on conflict.** Each
    axis is solved on its own, which is fast and covers almost every map.
@@ -82,6 +90,7 @@ Three problems remain:
 - The refusal of one ELK case in #367 (an arrow the old stage routed after
   trying several cross-axis orders) is resolved by the joint search on
   conflict.
-- The weights 1 and 16 of #367 are replaced by the lexicographic levels.
+- The weights 1 and 16 of #367 are replaced by the lexicographic levels;
+  the weights inside the sketch level stay until #372.
 - Exact certificates stay for refusals: the explanation names source paths
   checked against the original rows.

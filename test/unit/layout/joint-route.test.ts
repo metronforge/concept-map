@@ -10,8 +10,8 @@ import {
 import { elkEngine } from "../../../src/layout/elk.js";
 import { fontTableMeasurer } from "../../../src/layout/measure.js";
 import { jointSketchPlacement } from "../../../src/layout/relations/joint-placement.js";
-import { checkObjectiveCertificate } from "../../../src/layout/relations/check-objective.js";
-import { normalizeRelations } from "../../../src/layout/relations/normalize.js";
+import { checkObjectiveCertificate } from "../../../src/layout/math/check-objective.js";
+import { normalizeRelations } from "../../../src/layout/math/normalize.js";
 import { bookMaps, sketchSource } from "../../../scripts/comparison/maps.mjs";
 
 it.each(["top", "right", "bottom", "left"] as const)(

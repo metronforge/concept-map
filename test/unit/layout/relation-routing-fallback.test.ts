@@ -1,4 +1,6 @@
+import { routeStatedFallback } from "../../../src/layout/stated-fallback.js";
 import { expect, test, vi } from "vitest";
+import { layout } from "../../../src/layout/index.js";
 import * as statedSolve from "../../../src/layout/relations/stated-solve.js";
 import { SourceMapSchema } from "../../../src/schema.js";
 import { buildProblem } from "../../../src/layout/build-problem.js";
@@ -94,16 +96,19 @@ for (const unsafeLast of [true, false])
       buildProblem(source, fontTableMeasurer.measure),
       { kind: "placed", result: original, unsupported: [] },
       fontTableMeasurer,
+      routeStatedFallback,
     );
     expect(placed.result.nodes.c[0]).toBe(unsafeLast ? 580 : 200);
     expect(placed.result.nodes.b).toEqual(original.nodes.b);
     expect(placed.dropped?.[0]).toMatchObject({
       path: "layout.hints[4]",
+      // ADR 0034: the source rows of the required hints and the two
+      // preferences alone contradict each other in the placement state.
       reason: "contradiction",
-      conflicts: expect.arrayContaining([
-        "layout.hints[4]",
+      conflicts: [
         unsafeLast ? "layout.hints[2]" : "layout.hints[3]",
-      ]),
+        "layout.hints[4]",
+      ],
     });
     expect(placed.dropped?.slice(1).map((h) => h.path)).toEqual(
       unsafeLast ? ["layout.hints[3]"] : ["layout.hints[3]", "layout.hints[2]"],
@@ -128,6 +133,7 @@ test("unroutable required geometry remains a routing failure after preferences a
       buildProblem(source, fontTableMeasurer.measure),
       { kind: "placed", result: original, unsupported: [] },
       fontTableMeasurer,
+      routeStatedFallback,
     ),
   ).toThrow(
     expect.objectContaining({
@@ -155,6 +161,7 @@ test("a new measured revision cannot restore an earlier route checkpoint", () =>
       buildProblem(source, measure),
       { kind: "placed", result, unsupported: [] },
       { name: "width control", measure },
+      routeStatedFallback,
     );
   };
   const natural = run(original, 60);
@@ -165,4 +172,34 @@ test("a new measured revision cannot restore an earlier route checkpoint", () =>
   expect(changed.result.nodes.c[0]).toBe(400 + 80 + 120);
   expect(changed.dropped).toEqual(natural.dropped);
   expect(changed.result.nodes.b).toEqual(revised.nodes.b);
+});
+
+test("public route refusal keeps the preceding selection", async () => {
+  const { source, original } = fixture(true);
+  source.layout!.hints.pop();
+  const engine = {
+    name: "loop fixture",
+    capabilities: { direction: "preferred", side: "required" } as const,
+    async place() {
+      return original;
+    },
+    async layout() {
+      return original;
+    },
+  };
+  const dropped = vi.fn();
+  const resolved = await layout(source, engine, {
+    intent: false,
+    onUnsupportedHints: dropped,
+  });
+  expect(
+    resolved.nodes.c.box[0] - resolved.nodes.d.box[0] - resolved.nodes.d.box[2],
+  ).toBe(120);
+  expect(resolved.nodes.b.box[0] - resolved.nodes.a.box[0]).toBe(200);
+  expect(dropped.mock.calls[0]?.[0]).toEqual([
+    expect.objectContaining({
+      path: "layout.hints[3]",
+      reason: "unsupported",
+    }),
+  ]);
 });

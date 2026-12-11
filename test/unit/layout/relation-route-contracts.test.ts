@@ -1,3 +1,4 @@
+import { routeStatedFallback } from "../../../src/layout/stated-fallback.js";
 import { expect, test } from "vitest";
 import { SourceMapSchema } from "../../../src/schema.js";
 import {
@@ -84,6 +85,7 @@ test("relation rerouting preserves a required self-loop side when channels fail"
     problem,
     { kind: "placed", result: original, unsupported: [] },
     fontTableMeasurer,
+    routeStatedFallback,
   );
   expect(placed.dropped).toEqual([]);
   expect(placed.result.nodes).toEqual(nodes);

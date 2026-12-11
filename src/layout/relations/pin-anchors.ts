@@ -1,6 +1,6 @@
 import type { LayoutProblem } from "../problem.js";
 import type { LayoutResult } from "../types.js";
-import type { RelationSystem } from "./types.js";
+import type { RelationSystem } from "../math/types.js";
 
 /** A pin names a box centre; the solver fixes its leading edge on each axis. */
 export function pinAnchors(

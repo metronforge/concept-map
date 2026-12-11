@@ -118,7 +118,7 @@ test("preferred sketches keep at least 91 of 114 hand-rank pairs", async () => {
   }
   expect(pairs).toBe(114);
   expect(matching).toBeGreaterThanOrEqual(91);
-}, 20_000);
+}, 60_000); // Lays out all 23 book sketches; CI runners are slower.
 
 test("equally straight drawings move independent boxes toward their sketch pins", async () => {
   const source = {

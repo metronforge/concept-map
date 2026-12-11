@@ -1,6 +1,6 @@
 import type { Constraint } from "./problem.js";
 import type { LayoutResult } from "./types.js";
-import type { RelationSolution } from "./relations/result.js";
+import type { RelationSolution } from "./math/result.js";
 
 type Contradiction = Extract<RelationSolution, { status: "contradictory" }>;
 export type SameRankHint = Extract<Constraint, { kind: "sameRank" }>;
@@ -8,8 +8,9 @@ export type DroppedHint = {
   hint: SameRankHint;
   conflicts: readonly string[];
 } & (
-  | { reason: "contradiction"; witness: Contradiction }
-  | { reason: "unsupported" }
+  | { reason: "contradiction"; witness: Contradiction; sourceChecked?: never }
+  | { reason: "contradiction"; witness?: never; sourceChecked: true }
+  | { reason: "unsupported"; witness?: never; sourceChecked?: never }
 );
 export type AlignmentCandidate =
   | (Contradiction & { hints: readonly SameRankHint[]; message: string })

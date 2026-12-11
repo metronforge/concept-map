@@ -2,7 +2,7 @@ import type { LayoutProblem } from "../problem.js";
 import { arrowObjective } from "./objective.js";
 import type { ArrowTerm } from "./objective.js";
 import { pinObjective } from "./pin-objective.js";
-import type { RelationGraph } from "./types.js";
+import type { RelationGraph } from "../math/types.js";
 
 export interface SketchWeights {
   pin: number;
@@ -11,7 +11,7 @@ export interface SketchWeights {
 
 /** One L1 objective over both axes, using the existing centre rounding policy. */
 export function jointSketchObjective(
-  problem: LayoutProblem,
+  problem: Pick<LayoutProblem, "edges" | "constraints">,
   graph: RelationGraph,
   weights: SketchWeights,
 ): ArrowTerm[] {

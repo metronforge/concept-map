@@ -40,13 +40,12 @@ export function selectSketch(
     measurer,
     options.widthEm,
   );
-  const chosen = decideSketch(
-    before,
-    after,
-    proposal.placement !== null,
-    options.maxBends,
+  const decision = keepPreferences(
+    decideSketch(before, after, proposal.placement !== null, options.maxBends),
+    source,
+    existing,
+    proposal.resolved,
   );
-  const decision = keepPreferences(chosen, source, existing, proposal.resolved);
   return {
     resolved: decision.variant === "joint" ? proposal.resolved : existing,
     choice: {

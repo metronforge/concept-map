@@ -3,16 +3,15 @@ import fc from "fast-check";
 import {
   emptyState,
   equalityRows,
-  fixedByEqualities,
   insertRow,
-} from "../../../src/layout/relations/affine-state.js";
+} from "../../../src/layout/math/affine-state.js";
 import type {
   AffineState,
   Combination,
   EqualityRow,
-} from "../../../src/layout/relations/affine-state.js";
-import { solveLinearEqualities } from "../../../src/layout/relations/linear.js";
-import { ratio } from "../../../src/layout/relations/rational.js";
+} from "../../../src/layout/math/affine-state.js";
+import { solveLinearEqualities } from "./gauss-oracle.js";
+import { ratio } from "../../../src/layout/math/rational.js";
 
 // Independent arithmetic: numerator/denominator pairs, no shared helpers.
 type Q = [bigint, bigint];
@@ -178,64 +177,6 @@ describe("exact affine state of equality rows", () => {
         );
       }),
       { numRuns: 200, seed: 11 },
-    );
-  });
-
-  it("finds the coordinates the equalities fix, with their certificates", () => {
-    fc.assert(
-      fc.property(systems, (system) => {
-        const variables = Array.from(
-          { length: system.size },
-          (_, i) => `v${i}`,
-        );
-        const relations = system.rows.map(({ cells, constant }) => ({
-          kind: "linear" as const,
-          terms: cells.map((coefficient, i) => ({
-            variable: variables[i],
-            coefficient,
-          })),
-          constant,
-        }));
-        const reference = solveLinearEqualities(variables, relations);
-        if (reference.status === "contradictory") return;
-        let state = emptyState(system.size);
-        for (const row of equalityRows(variables, relations)) {
-          const step = insertRow(state, row);
-          if (step.kind === "contradictory") throw new Error("unexpected");
-          state = step.state;
-        }
-        for (let c = 0; c < system.size; c++) {
-          const fixed = fixedByEqualities(state, c);
-          const expected =
-            reference.status === "determined" ||
-            reference.basis.every((v) => v[c].numerator === 0n);
-          expect(fixed !== null).toBe(expected);
-          if (!fixed) continue;
-          const value =
-            reference.status === "determined"
-              ? reference.values[c]
-              : reference.particular[c];
-          expect(isZero(sum([q(fixed.value), times(q(value), -1n)]))).toBe(
-            true,
-          );
-          // Σ w·a_i = e_c and Σ w·β_i = value.
-          const unit = system.rows[0]?.cells.map((_, i) => (i === c ? 1n : 0n));
-          const check = reproduces(system, fixed.combination, {
-            cells: unit ?? [],
-            constant: 0n,
-          });
-          if (unit) expect(check.cells).toBe(true);
-          const constant = sum(
-            fixed.combination.map(({ row, weight }) =>
-              times(q(weight), system.rows[row].constant),
-            ),
-          );
-          expect(isZero(sum([constant, times(q(fixed.value), -1n)]))).toBe(
-            true,
-          );
-        }
-      }),
-      { numRuns: 400, seed: 5 },
     );
   });
 

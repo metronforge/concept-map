@@ -156,9 +156,8 @@ For a map with a stated `free` hint, `layout()` places the full graph as a
 baseline, then places it without the free arrow and routes that arrow around
 the boxes. It accepts the new drawing only when it adds no hard defect in the
 raw or refined check. Otherwise a preferred hint is listed as unsupported and
-a required hint fails. The same process applies when the map also states
-`sameRank`: alignment uses the placement without the free arrow when routing
-succeeds. Derived return-arrow reversal still applies; stated free hints do
+a required hint fails. When the map also states `sameRank`, the groups are
+placed afterwards from that drawing, like the other placement-state hints. Derived return-arrow reversal still applies; stated free hints do
 not reverse arrows.
 
 `side` names an edge, its `from` or `to` end, and the box side: `top`, `right`,
@@ -274,10 +273,10 @@ Support through `layout()`:
 | `pin`                                          | preferred and required, through the shared solver | preferred and required, through the shared solver |
 | `relation`, `align`, `between`, `equalSpacing` | preferred and required, through the shared solver | preferred and required, through the shared solver |
 
-Hints of different kinds combine. A map whose hints all belong to one stage
-uses that stage alone. A mixed map is placed in two steps: first preferred pins
-(the sketch stage), or else free arrows, or else the plain engine; then stated
-relations, same-rank groups and required pins together, from that drawing. A
+Hints of different kinds combine. Every map is placed in two steps: first
+preferred pins (the sketch stage), or else free arrows, or else the plain
+engine; then stated relations, same-rank groups and required pins together,
+from that drawing. A
 required hint that is supported alone stays supported next to preferred hints
 of other kinds, and a preferred hint that layout drops does not change how the
 others are treated. One exception: on a map with preferred pins, a `free` hint
@@ -285,13 +284,16 @@ goes to the engine, and an engine that cannot exclude an arrow from ranking
 reports it as unsupported. Such a dropped `free` hint has no effect on the
 drawing: the map is laid out as if the hint were absent.
 
-Same-rank alignment loads only when a source map states a `sameRank` hint.
-It follows engine placement, including for custom engines. Boxes move only
-forward along the rank axis, preserving forward-arrow gaps and lane order and
-containment. Overlapping rank intervals separate across the other axis. A group
-spanning different lanes, or members joined by a forward path, contradicts those
-constraints. Required groups fail with the hint path and checked conflict paths;
-preferred groups are dropped with `reason: "contradiction"`.
+The placement state loads only when a source map states a `sameRank` hint,
+a required pin or a stated relation. It follows engine placement, including
+for custom engines. Boxes move to the point nearest the engine drawing that
+keeps lane order and containment; a box that no hint names moves only when it
+must. The engine's arrow directions are a starting point, not a requirement:
+a group whose members the engine joined by a forward path is placed side by
+side when the arrows can be routed. A group spanning different lanes
+contradicts the lane order. Required groups fail with the hint path and the
+conflicting source paths; preferred groups are dropped with
+`reason: "contradiction"`.
 
 Arrows attached to moved boxes first route through channels around the placed
 boxes. If that adds a hard contact, layout tries stretching the engine routes.
@@ -307,7 +309,7 @@ is not a hard defect; a missed required geometric hint is. The checker does
 not compare all semantic content of the two maps, establish uniqueness or
 certify visual quality. Successful layout is also no proof of visual quality.
 `intent: false` disables derived scenario preferences, not stated hints.
-Raw placer capabilities describe engine placement alone; the shared solver
+Raw placer capabilities describe engine placement alone; the placement state
 provides same-rank support afterwards.
 
 To receive unsupported preferred hints through the public API, use

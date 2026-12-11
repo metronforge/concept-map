@@ -1,13 +1,13 @@
 import { expect, test } from "vitest";
 import { axisModel } from "../../../src/layout/relations/stated-model.js";
-import { normalizeRelations } from "../../../src/layout/relations/normalize.js";
+import { normalizeRelations } from "../../../src/layout/math/normalize.js";
 import type { StatedInput } from "../../../src/layout/relations/stated-types.js";
 
 const ids = ["a", "b", "c", "d"];
 const coordinates = [-2, -1, 0, 1, 2, 3, 4];
 const points = coordinates.flatMap((a) =>
   coordinates.flatMap((b) =>
-    coordinates.flatMap((c) => coordinates.map((d) => [a, b, c + 2048, d])),
+    coordinates.flatMap((c) => coordinates.map((d) => [a, b, c, d])),
   ),
 );
 
@@ -100,7 +100,8 @@ for (const direction of ["down", "right"] as const)
         if (kind === "no lanes" || kind === "only empty lanes") return true;
         const memberEnd =
           axis === "x" ? Math.max(a + 2, b + 3) : Math.max(a + 3, b + 1);
-        return c >= memberEnd + 2048 && (kind !== "required group" || a === b);
+        // The source charges no room for the empty lane (ADR 0034).
+        return c >= memberEnd && (kind !== "required group" || a === b);
       });
       expect(points.map(holds)).toEqual(expected);
       // Every case has witnesses: an accidental always-false oracle is visible.

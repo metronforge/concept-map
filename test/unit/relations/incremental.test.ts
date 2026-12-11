@@ -1,16 +1,16 @@
 import { expect, it } from "vitest";
 import fc from "fast-check";
-import { normalizeRelations } from "../../../src/layout/relations/normalize.js";
+import { normalizeRelations } from "../../../src/layout/math/normalize.js";
 import {
   extendLongestPaths,
   longestPaths,
-} from "../../../src/layout/relations/paths.js";
+} from "../../../src/layout/math/paths.js";
 import { systems } from "./systems.js";
-import { checkRelations } from "../../../src/layout/relations/check.js";
+import { checkRelations } from "../../../src/layout/math/check.js";
 import {
   solutionFromPaths,
   solveRelations,
-} from "../../../src/layout/relations/solve.js";
+} from "../../../src/layout/math/solve.js";
 
 it("matches full relaxation after each added relation", () => {
   fc.assert(

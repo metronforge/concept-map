@@ -1,6 +1,6 @@
 import type { LayoutProblem } from "../problem.js";
 import type { LayoutResult } from "../types.js";
-import type { DifferenceRelation, RelationSystem } from "./types.js";
+import type { DifferenceRelation, RelationSystem } from "../math/types.js";
 import { pinAnchors } from "./pin-anchors.js";
 
 // Source node ids cannot contain "$", so the fixed origin cannot collide.

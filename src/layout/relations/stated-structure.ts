@@ -3,7 +3,7 @@ import type { RowOrigin } from "./stated-rows.js";
 import type { ModelOptions, Parts } from "./stated-parts.js";
 import { add } from "./stated-parts.js";
 import { rankAxisOf } from "./stated-types.js";
-import { gridUp } from "./space.js";
+import { gridUp } from "../math/space.js";
 
 const structural = (
   o: ModelOptions,
@@ -21,7 +21,8 @@ const structural = (
 /** Same-rank groups keep equal leading edges on the rank axis. */
 function addSameRank(parts: Parts, o: ModelOptions): void {
   for (const group of o.input.sameRank) {
-    if (!o.engine && group.strength !== "required") continue;
+    if (!o.engine && !o.authoredSelection && group.strength !== "required")
+      continue;
     group.nodes.slice(1).forEach((node, k) =>
       add(
         parts,
@@ -45,7 +46,9 @@ function addSameRank(parts: Parts, o: ModelOptions): void {
   }
 }
 
-/** Source lanes cannot overlap; engine padding is a conditional choice. */
+/** Source lanes cannot overlap, and may touch: like the source rows of the
+ * placement state (ADR 0034), the source model charges no room for empty
+ * lanes. Engine padding and empty-lane room are conditional choices. */
 function addLanePair(
   parts: Parts,
   o: ModelOptions,
@@ -53,14 +56,16 @@ function addLanePair(
   next: ModelOptions["input"]["lanes"][number],
   empty: ModelOptions["input"]["lanes"],
 ): void {
-  const minimum = empty.length * EMPTY_LANE_EXTENT;
   const path = `lanes.${empty.at(-1)?.id ?? next.id}`;
-  const margin = gridUp(lane.trail + next.lead);
-  const padded = o.engine && margin > minimum;
+  const room = Math.max(
+    empty.length * EMPTY_LANE_EXTENT,
+    gridUp(lane.trail + next.lead),
+  );
   for (const u of lane.nodes)
     for (const v of next.nodes) {
       const id = `lane:${lane.id}:${u}:${next.id}:${v}`;
-      const conditional = padded && !o.deferred.has(id);
+      // A deferred lane edge falls back to the source row.
+      const conditional = o.engine && room > 0 && !o.deferred.has(id);
       add(
         parts,
         {
@@ -68,7 +73,7 @@ function addLanePair(
           from: u,
           to: v,
           kind: "minimum",
-          gap: conditional ? margin : minimum,
+          gap: conditional ? room : 0,
           size: u,
         },
         conditional

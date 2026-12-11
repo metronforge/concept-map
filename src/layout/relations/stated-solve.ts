@@ -65,8 +65,10 @@ function authoredRows(
   return accepted.flatMap((hint) => statedRows(hint, sizes, gapOf));
 }
 
-const conclusive = ({ status }: StatedOutcome) =>
-  status === "placed" || status === "contradiction";
+const conclusive = (outcome: StatedOutcome) =>
+  outcome.status === "placed" ||
+  outcome.status === "contradiction" ||
+  (outcome.status === "branch" && outcome.selectionExcluded === true);
 
 /** A source point can put unequal boxes in an incompatible edge order.
  * Try both axis orders so either axis can defer separation to the other. */
@@ -93,7 +95,9 @@ function placeFromSource(
 export const placeStated = (
   input: StatedInput,
   accepted: readonly StatedRelation[],
-): StatedOutcome => inEngineFrame(input, (framed) => placeAt(framed, accepted));
+): StatedOutcome => {
+  return inEngineFrame(input, (framed) => placeAt(framed, accepted));
+};
 
 function placeAt(
   input: StatedInput,
@@ -102,11 +106,14 @@ function placeAt(
   const rankAxis = rankAxisOf(input);
   const other: Axis = rankAxis === "x" ? "y" : "x";
   // Nodes a hint positions relative to others move first.
-  const subjects = accepted.flatMap((hint) =>
-    hint.kind === "relation" || hint.kind === "between"
-      ? [hint.node]
-      : hint.nodes.slice(1),
-  );
+  const subjects = [
+    ...accepted.flatMap((hint) =>
+      hint.kind === "relation" || hint.kind === "between"
+        ? [hint.node]
+        : hint.nodes.slice(1),
+    ),
+    ...input.sameRank.flatMap(({ nodes }) => nodes),
+  ];
   const first = placeInOrder(input, accepted, subjects, [rankAxis, other]);
   const second = conclusive(first)
     ? first

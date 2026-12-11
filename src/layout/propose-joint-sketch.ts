@@ -5,8 +5,8 @@ import type { Measurer } from "./ports.js";
 import type { RecordSketchConflict } from "./relations/sketch-order.js";
 import { problemGraph } from "./build-problem.js";
 import { jointSketchPlacement } from "./relations/joint-placement.js";
-import { normalizeRelations } from "./relations/normalize.js";
-import { checkObjectiveCertificate } from "./relations/check-objective.js";
+import { normalizeRelations } from "./math/normalize.js";
+import { checkObjectiveCertificate } from "./math/check-objective.js";
 import { routeJointSketch } from "./route/joint-route.js";
 import { routeBounds } from "./route/channel-layout.js";
 import { resolveJointSketch } from "./resolve-joint-sketch.js";
@@ -43,15 +43,11 @@ export function proposeJointSketch(
   if (!result || !certifiedRoute(placement, result)) return fallback;
   const resolved = draw(result);
   const refinement = widthEm === undefined ? undefined : { measurer, widthEm };
-  return safeJointSketch(
-    source,
-    fallback.resolved,
-    resolved,
-    measurer,
-    refinement,
+  if (
+    !safeJointSketch(source, fallback.resolved, resolved, measurer, refinement)
   )
-    ? { result, resolved, placement }
-    : fallback;
+    return fallback;
+  return { result, resolved, placement };
 }
 
 /** Certify the routed boxes, rather than a placement saved before routing. */

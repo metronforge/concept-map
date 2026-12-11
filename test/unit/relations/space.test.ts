@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ratio } from "../../../src/layout/relations/rational.js";
+import { ratio } from "../../../src/layout/math/rational.js";
 import {
   exactTicks,
   quantize,
@@ -10,7 +10,7 @@ import {
   ticksNearest,
   ticksUp,
   units,
-} from "../../../src/layout/relations/space.js";
+} from "../../../src/layout/math/space.js";
 
 const range = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => from + i);

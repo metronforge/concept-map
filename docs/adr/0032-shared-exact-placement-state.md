@@ -1,10 +1,12 @@
 # ADR 0032: one exact placement state per axis and branch
 
 Status: accepted with the author's amendments of 7 Dec 2026 (approved by
-merging the pull request that set this status); not implemented yet.
+merging the pull request that set this status). Implemented in #367 for
+stated relations, same-rank groups and required pins; the preferred-pin
+sketch stage is not on the state yet.
 
-The integration contract is superseded by [ADR 0033](0033-authoritative-exact-placement.md).
-This record retains its historical decision and rationale.
+[ADR 0034](0034-one-placement-component.md) makes this record the target
+again, after ADR 0033 had superseded it as the integration contract.
 
 ## Context
 

@@ -2,7 +2,7 @@ import fc from "fast-check";
 import type {
   RelationGraph,
   RelationSystem,
-} from "../../../src/layout/relations/types.js";
+} from "../../../src/layout/math/types.js";
 
 function rawSystems(count: number) {
   return fc.record({

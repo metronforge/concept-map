@@ -22,6 +22,8 @@ export const fontTableMeasurer: import("./ports.js").Measurer = {
 export function asMeasurer(
   input: LabelMeasurer | import("./ports.js").Measurer = fontTableMeasurer,
 ): import("./ports.js").Measurer {
+  if (input === measureLabel && fontTableMeasurer.measure === measureLabel)
+    return fontTableMeasurer;
   return typeof input === "function"
     ? { name: input === measureLabel ? "font-table" : "custom", measure: input }
     : input;

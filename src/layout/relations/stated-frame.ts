@@ -1,4 +1,4 @@
-import { gridNearest } from "./space.js";
+import { gridNearest } from "../math/space.js";
 import type { Box, StatedInput, StatedOutcome } from "./stated-types.js";
 
 const shifted = (

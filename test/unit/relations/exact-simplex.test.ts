@@ -1,13 +1,11 @@
 import { describe, expect, it } from "vitest";
 import fc from "fast-check";
-import { simplexMixed } from "../../../src/layout/relations/affine-simplex.js";
-import { solveLp } from "../../../src/layout/relations/exact-simplex.js";
-import { projectMixedFeasible } from "../../../src/layout/relations/mixed-feasible.js";
-import { projectMixedContradiction } from "../../../src/layout/relations/mixed-contradiction.js";
-import { checkMixedFeasible } from "../../../src/layout/relations/check-mixed-feasible.js";
-import { checkMixedContradiction } from "../../../src/layout/relations/check-mixed-contradiction.js";
-import { ratio, zero } from "../../../src/layout/relations/rational.js";
-import type { LinearRelation } from "../../../src/layout/relations/linear.js";
+import { placeInState } from "../../../src/layout/math/state-place.js";
+import { solveLp } from "../../../src/layout/math/exact-simplex.js";
+import { checkMixedFeasible } from "../../../src/layout/math/check-mixed-feasible.js";
+import { checkMixedContradiction } from "../../../src/layout/math/check-mixed-contradiction.js";
+import { ratio, zero } from "../../../src/layout/math/rational.js";
+import type { LinearRelation } from "../../../src/layout/math/linear.js";
 import {
   qualifyL1,
   sourceMember,
@@ -82,29 +80,20 @@ describe("exact simplex over the rationals", () => {
       expect(none.weights.every((w) => w.numerator > 0n)).toBe(true);
   });
 
-  it("agrees with Fourier–Motzkin and every result passes its checker", () => {
-    let compared = 0;
+  it("every placement state result passes its independent checker", () => {
     fc.assert(
       fc.property(mixed, ({ graph, rows: specs }) => {
         const rows = linear(graph.variables, specs);
-        const outcome = simplexMixed(graph, rows);
-        if (outcome.status === "feasible")
+        const outcome = placeInState(graph, rows, [], new Set(), 100);
+        if (outcome?.status === "feasible")
           expect(checkMixedFeasible(graph, rows, outcome.point)).toBe(true);
-        else
+        else if (outcome?.status === "contradictory")
           expect(checkMixedContradiction(graph, rows, outcome.proof)).toBe(
             true,
           );
-        const feasible = projectMixedFeasible(graph, rows, 4000);
-        const contradiction = feasible
-          ? null
-          : projectMixedContradiction(graph, rows, 4000);
-        if (!feasible && !contradiction) return;
-        compared++;
-        expect(outcome.status).toBe(feasible ? "feasible" : "contradictory");
       }),
       { numRuns: 500, seed: 307 },
     );
-    expect(compared).toBeGreaterThan(400);
   });
 
   it("certifies graph and affine equality on 300 seeded difference systems", () => {

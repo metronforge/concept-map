@@ -333,14 +333,19 @@ currently declare `free: {}`, supporting neither origin directly. The shared
 layout pipeline supports stated `free` hints by placing without those arrows
 and routing them afterward.
 
-`layout()` handles stated `sameRank` hints after placement through a shared,
-on-demand solver. This supports preferred and required groups with either engine
-without adding engine rank options. Rank and cross-axis minimum gaps use the
-built-in engines' 64 and 32 units. Required lane order and containment take
-precedence. Arrows of moved boxes route through channels first; stretching
-their engine routes is checked as a fallback. Custom engines use the same
-shared gap policy. See [hint support and refusals](FORMAT.md#layout-hints).
-Maps without same-rank hints do not load this stage.
+`layout()` places stated `sameRank` groups and required pins after the engine,
+in the same on-demand placement state as stated relations. This supports
+preferred and required groups with either engine without adding engine rank
+options. Rank and cross-axis minimum gaps use the built-in engines' 64 and 32
+units. Required lane order and containment take precedence. Boxes move to the
+point nearest the engine drawing; moving a box that no hint names costs far
+more than moving a group member. Box sizes are always the measured ones, even
+when the engine proposes larger boxes. Arrows of moved boxes route through
+channels first; stretching their engine routes is checked as a fallback.
+When an arrow cannot be routed, only the rank coordinate is reconsidered:
+other cross-axis orders are not tried. Custom engines use the same shared gap
+policy. See [hint support and refusals](FORMAT.md#layout-hints). Maps without
+same-rank groups, required pins or stated relations do not load this stage.
 
 For drawn rank equality, `check()` uses the same 1/128-unit tolerance as
 stated relations: the spread (maximum minus minimum leading edge) of a
@@ -363,8 +368,8 @@ priority. Required lane order takes precedence. Like dagre, it reverses return
 arrows for ranking and restores their travel direction afterwards. Both adapters
 keep this derived reversal preference; reversing an arrow still lets it
 influence ranks. For maps with stated `free` hints, `layout()` places again
-without the free arrows and routes them around the placed boxes, including when
-the map also states `sameRank`. It uses the routed drawing only if raw and
+without the free arrows and routes them around the placed boxes, then places
+any `sameRank` groups in the placement state. It uses the routed drawing only if raw and
 refined checks find no new hard defects. Otherwise preferred hints are listed
 as unsupported and required hints fail.
 
@@ -521,18 +526,21 @@ They stay in the engine placement model but are excluded from the source
 model used to classify and independently check contradiction certificates.
 Engine lane padding is conditional too. Source lane rows require only that
 members of earlier lanes end before members of later lanes start (gap ≥ 0).
-Each empty lane between them adds a contractual minimum of **32 drawing
-units** along the rank axis (`EMPTY_LANE_EXTENT`), independent of engine
-measurements. With two empty lanes the minimum gap is 64. These required
-separation rows name the last intervening empty lane and include the total
-reserved space. Proof inputs preserve the 32-unit policy so it can be replayed.
+Empty lanes between them add no source minimum: the placement model first
+keeps **32 drawing units** along the rank axis for each of them
+(`EMPTY_LANE_EXTENT`), or the engine padding if larger, as a conditional row
+that yields when the source rows need the space. These separation rows name
+the last intervening empty lane. The certificate policy records
+`emptyLaneExtent: 0`. Whether the empty lanes can then be drawn is checked
+with the drawing.
 For example, a required gap of 24 is source-feasible even when the engine
 reserved 20 units on each side of the boundary. When that padding prevents
 placement, layout drops the padded margin while retaining member non-overlap.
 If the fitted lane padding then overlaps, the shared boundary is halfway
 between the trailing member of the earlier lane and the leading member of
 the next lane. Interior empty lanes form a centred block in that free space,
-with each lane exactly 32 units wide along the rank axis. Neighbouring member
+with each lane 32 units wide along the rank axis, or an equal share of the
+space when the members leave less. Neighbouring member
 lanes trim their padding to leave that block clear. Exterior empty lanes keep
 their engine positions and extents (at least 32 units) unless a moved member
 lane requires them to move outwards. Nodes without a lane are not moved by
@@ -544,7 +552,7 @@ When its checked proof uses no engine rows, a dropped preference still reports
 `reason: "contradiction"`; that diagnostic describes the preference conflict
 and does not certify a source contradiction.
 
-Certificate model `concept-map/stated-relations/grid-1-64/v2` records each
+Certificate model `concept-map/stated-relations/grid-1-64/v3` records each
 row's strength, origin, axis and tier: authored required relations,
 contractual pins/same-rank groups/lane structure, or conditional choices.
 Source certificates admit only the first two tiers. They also record every
@@ -663,11 +671,11 @@ carries `placer` and `constraint` for a rejected proposed drawing, and
 `LayoutDefectsError` retains its name and full `report` for strict quality
 failures. `SameRankContradictionError` names the required hints and ordered
 source paths of hints and lanes, and arrow ids, in the checked conflict;
-`SameRankRoutingError` names required pins and same-rank groups whose boxes
-moved from the engine drawing, including pins blocking unrelated arrows,
-and lists the routing conflicts. These hints are contributors to the attempted
-placement, not a minimal cause of failure. If no moved hint can be attributed,
-the message omits the hint list. Every routing failure explains that no
+`SameRankRoutingError` names the hints of the attempted placement and lists
+the arrows that could not be routed. These hints are contributors to the
+attempted placement, not a minimal cause of failure. Maps without stated
+relations keep these two kinds; a refusal that is neither a source
+contradiction nor a routing failure is a `ResultRejectedError`. Every routing failure explains that no
 routable placement was found from the engine drawing; another starting drawing
 may succeed. Their `data` properties have
 the public types `SameRankContradictionData` and `SameRankRoutingData`.

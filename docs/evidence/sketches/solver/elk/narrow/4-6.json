@@ -2,7 +2,7 @@
   "id": "4-6",
   "boxes": 10,
   "hand": {
-    "hardDefects": 0,
+    "hardDefects": 1,
     "crossings": 0,
     "bends": 27,
     "readingShare": 0.5
@@ -13,10 +13,10 @@
     "bends": 28,
     "readingShare": 0.9,
     "pinDistance": {
-      "absolute": { "mean": 226.39148264557662, "max": 338.61357655233303 },
+      "absolute": { "mean": 261.2906506306671, "max": 392.69550644929404 },
       "afterTranslation": {
-        "mean": 125.66429217982288,
-        "max": 251.56850429558074
+        "mean": 135.73656747342648,
+        "max": 272.3666583882148
       }
     },
     "sketchOrder": {
@@ -45,7 +45,7 @@
       "refinedCrossings": 0,
       "withinRank": 4,
       "rank": 37,
-      "pinDistance": 1256.6429217982288,
+      "pinDistance": 1357.3656747342648,
       "bends": 28
     },
     "counts": {

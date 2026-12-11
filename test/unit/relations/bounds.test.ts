@@ -1,46 +1,12 @@
 import { expect, it } from "vitest";
 import fc from "fast-check";
-import { relationBounds } from "../../../src/layout/relations/bounds.js";
+import { relationBounds } from "../../../src/layout/math/bounds.js";
 import {
   checkRelationBoundPaths,
   checkRelationBoundStatus,
-} from "../../../src/layout/relations/check-witness.js";
-import { explainRelations } from "../../../src/layout/relations/explain.js";
-import { normalizeRelations } from "../../../src/layout/relations/normalize.js";
+} from "../../../src/layout/math/check-witness.js";
+import { normalizeRelations } from "../../../src/layout/math/normalize.js";
 import { enumerate, systems } from "./systems.js";
-
-it("rejects an explanation status that disagrees with checked bounds", () => {
-  const system = {
-    variables: [
-      { id: "a", size: 0 },
-      { id: "b", size: 0 },
-    ],
-    anchors: [{ id: "origin", variable: "a", position: 0 }],
-    relations: [
-      { id: "ab", from: "a", to: "b", kind: "minimum" as const, gap: 2 },
-    ],
-  };
-  const report = explainRelations(system);
-  const graph = normalizeRelations(system);
-  expect(checkRelationBoundStatus(graph, report.bounds!, report.status)).toBe(
-    true,
-  );
-  expect(checkRelationBoundStatus(graph, report.bounds!, "determined")).toBe(
-    false,
-  );
-  const fixed = {
-    ...system,
-    anchors: [...system.anchors, { id: "end", variable: "b", position: 2 }],
-  };
-  const fixedReport = explainRelations(fixed);
-  expect(
-    checkRelationBoundStatus(
-      normalizeRelations(fixed),
-      fixedReport.bounds!,
-      "underdetermined",
-    ),
-  ).toBe(false);
-});
 
 it("finds finite and unbounded ends of each feasible interval", () => {
   const graph = normalizeRelations({

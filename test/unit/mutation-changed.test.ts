@@ -6,7 +6,7 @@ import { selectCriticalFiles } from "../../scripts/mutation-changed.mjs";
 const critical = [
   "src/layout/stages/check.ts",
   "src/layout/stages/nested/check.ts",
-  "src/layout/relations/solve.ts",
+  "src/layout/math/solve.ts",
   "src/layout/routing-defects.ts",
   "src/layout/inspect-routes.ts",
   "src/schema/references.ts",

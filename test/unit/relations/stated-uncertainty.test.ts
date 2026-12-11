@@ -170,8 +170,10 @@ test("the same engine conflict is a branch when the source has a grid point", ()
   });
 });
 
+// Rounding in the placement state needs no grid search, so even a zero
+// search budget finds the source grid point and reports the branch.
 test.each([
-  [0, "undecided"],
+  [0, "branch"],
   [2_000, "branch"],
 ])(
   "a feasible source with %i grid search nodes reports %s",

@@ -1,11 +1,15 @@
+import {
+  declaredLaneCertificate,
+  weakLaneCertificate,
+} from "./stated-certificate-lanes.js";
 import type { StatedRelation } from "../problem.js";
-import { checkMeasurements } from "./stated-measurements.js";
+import { checkMeasurements } from "../math/stated-measurements.js";
 import type { RowOrigin } from "./stated-rows.js";
-import type { LinearRelation } from "./linear.js";
-import { normalizeRelations } from "./normalize.js";
-import { checkMixedContradiction } from "./check-mixed-contradiction.js";
-import { ratio, zero } from "./rational.js";
-import type { Rational } from "./rational.js";
+import type { LinearRelation } from "../math/linear.js";
+import { normalizeRelations } from "../math/normalize.js";
+import { checkMixedContradiction } from "../math/check-mixed-contradiction.js";
+import { ratio, zero } from "../math/rational.js";
+import type { Rational } from "../math/rational.js";
 import { statedRows } from "./stated-rows.js";
 import type { Axis } from "./stated-rows.js";
 import { axisModel } from "./stated-model.js";
@@ -59,14 +63,15 @@ function rebuild(
   input: StatedInput,
   accepted: readonly StatedRelation[],
   axis: Axis,
+  weak: boolean,
 ) {
   const sizes = new Map(
     Object.entries(input.boxes).map(([id, b]) => [id, [b[2], b[3]] as const]),
   );
   const gapOf = (a: Axis) =>
     a === rankAxisOf(input) ? input.rankGap : input.crossGap;
-  return axisModel({
-    input,
+  const model = axisModel({
+    input: { ...input, lanes: weak ? [] : input.lanes },
     boxes: input.boxes,
     axis,
     authored: accepted.flatMap((h) => statedRows(h, sizes, gapOf)),
@@ -74,6 +79,9 @@ function rebuild(
     deferred: new Set(),
     engine: false,
   });
+  if (weak && typeof model !== "string")
+    declaredLaneCertificate(model, input, axis);
+  return model;
 }
 
 /** Source equality rows (anchors and equalities) as the solver orders them. */
@@ -140,7 +148,9 @@ export function checkStatedCertificate(
     !checkMeasurements(input.boxes, certificate.sizes)
   )
     return false;
-  const model = rebuild(input, accepted, certificate.axis);
+  const weak = certificate.rows.some(weakLaneCertificate);
+  if (weak && input.proposalReorderedLanes) return false;
+  const model = rebuild(input, accepted, certificate.axis, weak);
   if (typeof model === "string") return false;
   const graph = normalizeRelations(model.system);
   const equal = new Set(

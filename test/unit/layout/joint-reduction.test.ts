@@ -2,10 +2,10 @@ import { expect, test } from "vitest";
 import {
   reduceJointSketch,
   restoreJointCoordinates,
-} from "../../../src/layout/relations/joint-reduction";
-import { normalizeRelations } from "../../../src/layout/relations/normalize";
-import { satisfies } from "../../../src/layout/relations/check-witness";
-import type { RelationSystem } from "../../../src/layout/relations/types";
+} from "../../../src/layout/math/joint-reduction";
+import { normalizeRelations } from "../../../src/layout/math/normalize";
+import { satisfies } from "../../../src/layout/math/check-witness";
+import type { RelationSystem } from "../../../src/layout/math/types";
 
 function fixture(): RelationSystem {
   return {

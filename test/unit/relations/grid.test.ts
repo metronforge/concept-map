@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import fc from "fast-check";
-import { normalizeRelations } from "../../../src/layout/relations/normalize.js";
+import { normalizeRelations } from "../../../src/layout/math/normalize.js";
 
 it("rounds random positive and negative gaps up by less than one grid cell", () => {
   fc.assert(

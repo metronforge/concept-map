@@ -61,19 +61,16 @@ const cases = [
     limit: "28819 B",
   },
   {
-    name: "same-rank alignment (standalone on-demand entry; includes shared Zod)",
-    path: "dist/layout/place-same-rank.js",
+    // Same-rank groups and required pins go through this entry too; their
+    // separate alignment entry was removed with the old same-rank stage.
+    name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",
+    path: "dist/layout/place-stated-request.js",
     gzip: true,
-    // Measured 33494 B + 1000 B margin (viewport origin).
-    limit: "34494 B",
-  },
-  {
-    name: "stated relations (standalone on-demand entry)",
-    path: "dist/layout/place-relations.js",
-    gzip: true,
-    // Measured 40073 B + 1000 B margin (required between hints retried from
-    // the source order, solved in the drawing's frame).
-    limit: "41073 B",
+    // The entry layout loads on demand, with the solver and its fallback.
+    // The old path, place-relations.js, left the solver out (33794 B).
+    // Measured 42104 B + 1000 B margin; it was 42418 B before the refusal
+    // explanation moved onto the shared row compiler.
+    limit: "43104 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",
@@ -93,8 +90,8 @@ const cases = [
     name: "channel routing (standalone on-demand entry)",
     path: "dist/layout/route/channel-layout.js",
     gzip: true,
-    // Measured 4459 B + 133 B margin.
-    limit: "4592 B",
+    // Measured 4436 B + 130 B margin.
+    limit: "4566 B",
   },
   {
     name: "layout check (quality report with font tables, without Zod)",

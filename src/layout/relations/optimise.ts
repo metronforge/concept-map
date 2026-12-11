@@ -1,18 +1,18 @@
 import {
   checkObjectiveCertificate,
   type ObjectiveCertificate,
-} from "./check-objective.js";
+} from "../math/check-objective.js";
 import type { ArrowTerm } from "./objective.js";
 import { arrowObjective } from "./objective.js";
-import { normalizeRelations } from "./normalize.js";
-import { units } from "./space.js";
-import { minimumCostFlow } from "./min-cost-flow.js";
-import { reduceArrowObjective } from "./reduce-objective.js";
+import { normalizeRelations } from "../math/normalize.js";
+import { units } from "../math/space.js";
+import { minimumCostFlow } from "../math/min-cost-flow.js";
+import { reduceArrowObjective } from "../math/reduce-objective.js";
 import type { LayoutProblem } from "../problem.js";
 import type { LayoutResult } from "../types.js";
-import type { RelationSolution } from "./result.js";
-import type { RelationSystem } from "./types.js";
-import type { RelationGraph } from "./types.js";
+import type { RelationSolution } from "../math/result.js";
+import type { RelationSystem } from "../math/types.js";
+import type { RelationGraph } from "../math/types.js";
 
 /** A feasible zero-cost arrow is globally optimal with the zero dual flow. */
 export function optimiseSingleArrow(
@@ -94,5 +94,6 @@ export function optimiseAligned(
   ];
   const improved = optimiseArrows(graph, terms, positions);
   if (!improved) return nodes;
-  return placedNodes(graph, nodes, positions, improved.positions, axis);
+  const next = placedNodes(graph, nodes, positions, improved.positions, axis);
+  return next;
 }

@@ -92,7 +92,7 @@ function fixture(f: Facts, axis: Axis, sign: 1 | -1, exact: boolean) {
     })),
   ];
   const certificate: StatedCertificate = {
-    model: "concept-map/stated-relations/grid-1-64/v2",
+    model: "concept-map/stated-relations/grid-1-64/v3",
     axis,
     sizes: { a: [f.width, f.height], b: [f.width + 2, f.height + 4] },
     source: {
@@ -110,7 +110,7 @@ function fixture(f: Facts, axis: Axis, sign: 1 | -1, exact: boolean) {
         sameRankAnchor: "leading-edge",
         centreEncoding: "doubled",
         laneGap: 0,
-        emptyLaneExtent: 32,
+        emptyLaneExtent: 0,
       },
     },
     rows,
@@ -140,21 +140,15 @@ test("independently rebuilt signed rows check only when the source allows their 
           const out = placeStated(input, hints);
           expect(out.status).toBe("contradiction");
           if (out.status !== "contradiction") throw new Error(out.status);
-          // Solver emits positive bounds; the hand proof uses signed equalities.
-          const expected = certificate.rows.map((row): CertificateRow => {
-            const { weight, ...metadata } = row;
-            const reverse = Number(weight.split("/")[0]) < 0;
-            return {
-              ...metadata,
-              kind: "bound",
-              weight: "1/1",
-              ...(reverse ? { reverse: true } : {}),
-            };
-          });
-          const byId = (a: CertificateRow, b: CertificateRow) =>
-            a.id.localeCompare(b.id);
-          expect([...out.certificate.rows].sort(byId)).toEqual(
-            expected.sort(byId),
+          // The placement state may weight equalities or their bounds; either
+          // way the certificate names the same source rows and checks.
+          expect(checkStatedCertificate(input, hints, out.certificate)).toBe(
+            true,
+          );
+          expect(
+            [...new Set(out.certificate.rows.map((row) => row.path))].sort(),
+          ).toEqual(
+            [...new Set(certificate.rows.map((row) => row.path))].sort(),
           );
           // Update both live and recorded source, leaving a negative equality
           // multiplier for what is now only a minimum. With surplus space the

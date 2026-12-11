@@ -2,8 +2,8 @@ import { expect, test } from "vitest";
 import type { LayoutProblem, Direction } from "../../../src/layout/problem.js";
 import type { LayoutResult } from "../../../src/layout/types.js";
 import { crossRelations } from "../../../src/layout/relations/cross.js";
-import { solveRelations } from "../../../src/layout/relations/solve.js";
-import { checkRelations } from "../../../src/layout/relations/check.js";
+import { solveRelations } from "../../../src/layout/math/solve.js";
+import { checkRelations } from "../../../src/layout/math/check.js";
 
 function input(
   boxes: LayoutResult["nodes"],

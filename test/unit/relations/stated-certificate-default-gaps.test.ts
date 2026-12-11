@@ -86,7 +86,7 @@ function fixture(
     })),
   ];
   const certificate: StatedCertificate = {
-    model: "concept-map/stated-relations/grid-1-64/v2",
+    model: "concept-map/stated-relations/grid-1-64/v3",
     axis,
     sizes: { a: [f.width, f.height], b: [f.width, f.height] },
     rows,
@@ -105,7 +105,7 @@ function fixture(
         sameRankAnchor: "leading-edge",
         centreEncoding: "doubled",
         laneGap: 0,
-        emptyLaneExtent: 32,
+        emptyLaneExtent: 0,
       },
     },
   };

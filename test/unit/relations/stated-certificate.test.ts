@@ -98,7 +98,7 @@ test("a certificate does not check against different hints", () => {
 
 test("source proofs retain row tiers and both measured sizes in ticks", () => {
   const cert = certificate();
-  expect(cert.model).toBe("concept-map/stated-relations/grid-1-64/v2");
+  expect(cert.model).toBe("concept-map/stated-relations/grid-1-64/v3");
   expect(cert.sizes).toEqual({
     a: [2560, 1280],
     b: [2560, 1280],

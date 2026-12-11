@@ -1,37 +1,11 @@
 import { expect, test } from "vitest";
 import { createRouteInspector } from "../../../src/layout/inspect-routes.js";
 import { fontTableMeasurer } from "../../../src/layout/measure.js";
-import { alignSameRank } from "../../../src/layout/same-rank.js";
 import { rerouteMovedEdges } from "../../../src/layout/moved-routes.js";
 import { resolveMeasured } from "../../../src/layout/resolve-measured.js";
 import { placeAnnotations } from "../../../src/layout/stages/placement.js";
 import { check } from "../../../src/layout/stages/report.js";
 import { hint, routingFixture } from "./same-rank-routing-fixture.js";
-
-for (const down of [false, true]) {
-  test(`${down ? "down" : "right"}: measured inspection accepts a channel around the source`, () => {
-    const f = routingFixture([hint(["a", "c"])], down);
-    const inspect = createRouteInspector(
-      f.source,
-      f.graph,
-      f.original,
-      fontTableMeasurer,
-    );
-    const outcome = alignSameRank(
-      f.problem,
-      f.graph,
-      f.original,
-      64,
-      32,
-      inspect,
-    );
-    expect(outcome.status).toBe("determined");
-    if (outcome.status !== "determined") throw new Error(outcome.status);
-    expect(outcome.dropped).toEqual([]);
-    expect(outcome.result.nodes.a).not.toEqual(f.original.nodes.a);
-    expect(inspect(outcome.result)).toEqual([]);
-  });
-}
 
 test("each retry compares against the original engine drawing", () => {
   const f = routingFixture([]);

@@ -2,8 +2,8 @@ import { expect, test } from "vitest";
 import type { LayoutProblem } from "../../../src/layout/problem";
 import type { LayoutResult } from "../../../src/layout/types";
 import { jointSketchProblem } from "../../../src/layout/relations/joint-preferences";
-import { checkRelations } from "../../../src/layout/relations/check";
-import { solveRelations } from "../../../src/layout/relations/solve";
+import { checkRelations } from "../../../src/layout/math/check";
+import { solveRelations } from "../../../src/layout/math/solve";
 import { sketchConflicts } from "../../../src/layout/sketch-conflicts";
 
 function fixture(direction: "down" | "right", sameRank = false) {

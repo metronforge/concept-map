@@ -1,4 +1,4 @@
-import type { LayoutReport } from "./stages/report.js";
+import type { LayoutReport } from "./stages/quality.js";
 
 /** Base for layout boundary exceptions; pipeline outcomes remain plain data. */
 export class LayoutError<K extends string = string, D = unknown> extends Error {

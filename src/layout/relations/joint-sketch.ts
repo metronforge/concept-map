@@ -3,7 +3,7 @@ import type { LayoutResult } from "../types.js";
 import { crossRelations } from "./cross.js";
 import { rankRelations } from "./rank.js";
 import { containMembers } from "./sketch-lanes.js";
-import type { RelationSystem } from "./types.js";
+import type { RelationSystem } from "../math/types.js";
 
 /** Qualify variables and source ids so both axes share one solver graph. */
 export function qualifySketchRelations(

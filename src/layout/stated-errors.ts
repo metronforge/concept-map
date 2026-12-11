@@ -12,6 +12,8 @@ export interface StatedRelationsData {
   paths: readonly string[];
   /** Present only for `contradiction`. */
   certificate?: StatedCertificate;
+  /** Present only for `routing`: ids of the arrows that could not be routed. */
+  arrows?: readonly string[];
   /** Plain-language summary. */
   message: string;
 }

@@ -65,7 +65,7 @@ export const monotoneCases: MonotoneCase[] = [
     nodes: four,
     base: [between("c", ["a", "d"], [1, 6])],
     extra: between("b", ["a", "c"], [1, 2]),
-    issue: 299,
+    // Fixed when the engine order became a reversible assumption (#299).
   },
   {
     name: "between and align on the same pair",
@@ -76,6 +76,6 @@ export const monotoneCases: MonotoneCase[] = [
       { kind: "align", nodes: ["d", "b"], same: "y" },
     ],
     extra: { kind: "pin", node: "c", at: [40, 40] },
-    issue: 299,
+    // Fixed when the engine order became a reversible assumption (#299).
   },
 ];

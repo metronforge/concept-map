@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { layout, measureLabel } from "../../../src/layout/index.js";
+import { check, layout, measureLabel } from "../../../src/layout/index.js";
 import type {
   LayoutResult,
   UnsupportedHint,
@@ -19,7 +19,7 @@ function placement(original: LayoutResult, conflict: boolean) {
 }
 
 for (const finalConflict of [false, true]) {
-  test(`width retries report only final refusals: conflict=${finalConflict}`, async () => {
+  test(`width retries keep the preferred group: final conflict=${finalConflict}`, async () => {
     const f = routingFixture([]);
     f.source.layout = {
       hints: [{ kind: "sameRank", nodes: ["a", "b"], strength: "preferred" }],
@@ -43,14 +43,11 @@ for (const finalConflict of [false, true]) {
       },
     );
     expect(passes).toBe(2);
-    expect(calls).toHaveLength(finalConflict ? 1 : 0);
-    if (finalConflict)
-      expect(calls[0]).toEqual([
-        expect.objectContaining({ reason: "contradiction" }),
-      ]);
-    expect(resolved.nodes.a.box[0] === resolved.nodes.b.box[0]).toBe(
-      !finalConflict,
-    );
+    // The placement state routes the group on the measured width pass
+    // whatever the engine's final proposal, so no width pass drops it.
+    expect(calls).toEqual([]);
+    expect(check(f.source, resolved).hard).toBe(0);
+    expect(resolved.nodes.a.box[0]).toBe(resolved.nodes.b.box[0]);
   });
 }
 

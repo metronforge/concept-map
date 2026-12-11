@@ -1,39 +1,38 @@
-import { units } from "./space.js";
-import { mixedInput } from "./mixed-input.js";
-import { placeMixed } from "./mixed-place.js";
-import type { MixedPlacement } from "./mixed-place.js";
+import { exactTicks, ticksNearest, units } from "../math/space.js";
+import type { Rational } from "../math/rational.js";
+import type { Target } from "../math/placement-state.js";
+import { placeInState } from "../math/state-place.js";
+import { freeNextSubject, relax, type AxisSearch } from "./stated-relax.js";
+export type { AxisSearch } from "./stated-relax.js";
+import { axisIndex, triedPreferences } from "./stated-types.js";
+import { mixedInput } from "../math/mixed-input.js";
+import type { MixedPlacement } from "../math/state-place.js";
 import { axisModel, ORIGIN } from "./stated-model.js";
-import type { AxisModel, ModelOptions } from "./stated-model.js";
-import { supportOf, deferChoices } from "./stated-support.js";
-import type { StatedInput, StatedOutcome } from "./stated-types.js";
-import { sourceCertificate } from "./stated-proof-source.js";
+import type { AxisModel } from "./stated-model.js";
+import type { StatedOutcome } from "./stated-types.js";
+import { sourceFailure } from "./stated-source-failure.js";
 import { branchFailure, requiredPlacement } from "./stated-branch.js";
-import type { StatedRelation } from "../problem.js";
 
 type Failure = Exclude<StatedOutcome, { status: "placed" }>;
 type AxisOutcome =
   { status: "placed"; positions: Map<string, number> } | Failure;
-type Solved = MixedPlacement;
-type Contradictory = Exclude<Solved, { status: "feasible" }>;
-export interface AxisSearch {
-  accepted: readonly StatedRelation[];
-  options: ModelOptions & { released: Set<string>; deferred: Set<string> };
-  subjects: readonly string[];
-  /** The first axis may leave separations to the second. */
-  deferrable: boolean;
-}
-
-/** One checked grid point is enough to place: no second point and no
- * classification of the whole set. Contradictions keep the solver's proof. */
-const solve = (input: StatedInput, model: AxisModel): Solved | null => {
+type Contradictory = Exclude<MixedPlacement, { status: "feasible" }>;
+/** The source rows alone (or a selection of them), nearest the engine
+ * drawing: used to classify a refusal, never to place. */
+const solve = (search: AxisSearch, model: AxisModel): MixedPlacement | null => {
   const { graph, rows } = mixedInput(model.system, model.rows);
-  const { maxRows = 20_000, maxNodes = 2_000 } = input;
-  return placeMixed(graph, rows, maxRows, maxNodes);
+  return placeInState(
+    graph,
+    rows,
+    targets(search),
+    new Set(),
+    search.options.input.maxNodes ?? 2_000,
+  );
 };
 
 function positions(
   model: AxisModel,
-  result: Extract<Solved, { status: "feasible" }>,
+  result: Extract<MixedPlacement, { status: "feasible" }>,
   released: ReadonlySet<string>,
 ): Map<string, number> {
   const point = result.point;
@@ -46,17 +45,47 @@ function positions(
   return moved;
 }
 
+/** A trial that includes preferences fails on the selection itself when the
+ * source rows of the required hints and the tried preferences contradict
+ * each other in the placement state (ADR 0034). */
+function selectionFailure(search: AxisSearch): Failure | undefined {
+  const { input, axis } = search.options;
+  const preferred = triedPreferences(input, search.accepted);
+  if (!input.sourceExclusion || !preferred.length) return;
+  // The engine-free model is a cheap first test; the explanation comes from
+  // the source rows.
+  const model = axisModel({
+    ...search.options,
+    engine: false,
+    authoredSelection: true,
+  });
+  if (typeof model === "string") return;
+  const result = solve(search, model);
+  if (!result || result.status === "feasible") return;
+  const paths = input.sourceExclusion(preferred);
+  if (paths === undefined) return;
+  return {
+    status: "branch",
+    axis,
+    paths: [...paths],
+    preferenceConflict: true,
+    selectionExcluded: true,
+  };
+}
+
 /** Without conditional rows, a remaining contradiction belongs to the map. */
 function classify(
   search: AxisSearch,
   model: AxisModel,
   result: Contradictory,
 ): Failure {
+  const selected = selectionFailure(search);
+  if (selected) return selected;
   const axis = search.options.axis;
   const pure = axisModel({ ...search.options, engine: false });
   if (typeof pure === "string")
     return { status: "undecided", axis, reason: pure };
-  const exact = solve(search.options.input, pure);
+  const exact = solve(search, pure);
   if (!exact)
     return {
       status: "undecided",
@@ -71,116 +100,84 @@ function classify(
       positions(pure, exact, new Set(pure.system.variables.map((v) => v.id))),
       requiredPlacement(search.options.input, search.accepted),
     );
-  return sourceFailure(search, pure, exact);
+  return sourceFailure(search.options, search.accepted, pure, exact);
 }
 
-function sourceFailure(
-  search: AxisSearch,
-  pure: AxisModel,
-  exact: Contradictory,
-): Failure {
-  const { axis, input } = search.options;
-  if (
-    exact.status === "contradictory" &&
-    input.verifySourceExclusion &&
-    !input.verifySourceExclusion(axis, pure, exact.proof)
-  )
-    return {
-      status: "undecided",
-      axis,
-      reason: "the original source exclusion did not check",
-    };
-  const support = supportOf(pure, exact.proof);
-  const paths = [...new Set(support.map((r) => r.path))];
-  if (exact.status === "gridContradictory")
-    return { status: "grid", axis, paths };
-  return {
-    status: "contradiction",
-    paths,
-    certificate: sourceCertificate(
-      search.options.input,
-      search.accepted,
-      axis,
-      support,
-    ),
-  };
+/** Engine leading edges as L1 targets. Subjects, the boxes a hint places
+ * relative to others, cost far less to move than the other boxes: a hint
+ * moves its own boxes before it moves anyone else's. */
+/** How much more a box outside every hint costs to move than a subject. */
+const FOREIGN_WEIGHT = 16n;
+
+function targets(search: AxisSearch): Target[] {
+  const { boxes, axis } = search.options;
+  const i = axisIndex(axis);
+  const subjects = new Set(search.subjects);
+  return Object.keys(boxes).map((id) => ({
+    coordinate: id,
+    target: BigInt(ticksNearest(boxes[id]![i]!)),
+    weight: subjects.has(id) ? 1n : FOREIGN_WEIGHT,
+  }));
 }
 
-/** Free what a certificate names: the subject anchor first, then (on the
- * first axis) separations the other axis can take over. */
-function relax(
+/** Every box at its solved grid position: the rows were solved for grid
+ * coordinates, so an off-grid engine coordinate would not satisfy them. */
+function moved(
   search: AxisSearch,
+  point: readonly Rational[],
   model: AxisModel,
-  result: Contradictory,
-): boolean {
-  if (result.status === "gridContradictory") return freeNextSubject(search);
-  const { released, deferred } = search.options;
-  const priority = (id: string) => {
-    const k = search.subjects.indexOf(id);
-    return k < 0 ? search.subjects.length : k;
-  };
-  const support = supportOf(model, result.proof);
-  const anchors = support
-    .filter((r) => r.id.startsWith("engine:"))
-    .map((r) => r.id.slice("engine:".length))
-    .sort((a, b) => priority(a) - priority(b));
-  if (anchors.length) {
-    released.add(anchors[0]);
-    return true;
-  }
-  return deferChoices(support, deferred, search.deferrable);
+) {
+  const { boxes, axis } = search.options;
+  const i = axisIndex(axis);
+  const result = new Map<string, number>();
+  model.system.variables.forEach(({ id }, k) => {
+    if (id === ORIGIN || !boxes[id]) return;
+    const { numerator, denominator } = point[k]!;
+    const at = units(Number(numerator) / Number(denominator));
+    if (at !== boxes[id]![i]) result.set(id, at);
+  });
+  return result;
 }
 
-/** No certificate names a culprit: free the next subject, as a fraction
- * between fixed boxes may have a grid point once one of them moves. */
-function freeNextSubject(search: AxisSearch): boolean {
-  const { input, released } = search.options;
-  const next = search.subjects.find(
-    (id) => !released.has(id) && !input.pins.some((p) => p.node === id),
-  );
-  if (next === undefined) return false;
-  released.add(next);
-  return true;
+/** Boxes no hint places keep their engine coordinates until a minimal
+ * contradiction names their anchor; subjects are released first. Released
+ * boxes are pulled towards the engine drawing in the placement state, which
+ * replaces the trial of offsets (ADR 0032). An engine separation the rows
+ * contradict is reversed first; the first axis may then leave it to the
+ * other. Anything else is classified. */
+/** A required pin whose leading edge is off the 1/64 grid cannot be drawn
+ * by the source alone: a grid obstruction of the map. */
+function offGridPin({ options: { axis, input, boxes } }: AxisSearch) {
+  const i = axisIndex(axis);
+  return input.pins.find(
+    (pin) =>
+      exactTicks(pin.at[i]! - boxes[pin.node]![i + 2]! / 2) === undefined,
+  )?.path;
 }
 
-// Offsets in ticks tried when holding a released box near its engine place.
-const OFFSETS = [0].concat(
-  ...Array.from({ length: 17 }, (_, k) => [2 ** k, -(2 ** k)]),
-);
-
-/** Hold each released box at the nearest tried offset from its engine
- * coordinate that keeps the axis feasible, so moved boxes stay close to the
- * engine drawing and the result does not depend on the solver's choice. */
-function settle(search: AxisSearch): Map<string, number> | null {
-  const { input, released } = search.options;
-  const offsets = new Map<string, number>();
-  const order = [...released].sort(
-    (a, b) => search.subjects.indexOf(b) - search.subjects.indexOf(a),
-  );
-  let last: { model: AxisModel; result: Solved } | null = null;
-  for (const id of order)
-    for (const d of OFFSETS) {
-      offsets.set(id, d);
-      const model = axisModel({ ...search.options, offsets });
-      const result = typeof model === "string" ? null : solve(input, model);
-      if (result && result.status === "feasible" && typeof model !== "string") {
-        last = { model, result };
-        break;
-      }
-      offsets.delete(id);
-    }
-  if (!last || last.result.status !== "feasible") return null;
-  return positions(last.model, last.result, released);
-}
-
-/** Release engine rows a certificate names until the axis is feasible. */
 export function solveAxis(search: AxisSearch): AxisOutcome {
-  const { axis, input } = search.options;
+  const { axis, input, boxes } = search.options;
+  // A grid conflict alone never moves the boxes no hint places while a
+  // preference is on trial: a preference is dropped rather than moving them.
+  const steady = new Set(
+    search.accepted.some(({ strength }) => strength === "preferred")
+      ? Object.keys(boxes).filter((id) => !search.subjects.includes(id))
+      : [],
+  );
+  const off = offGridPin(search);
+  if (off) return { status: "grid", axis, paths: [off] };
   for (;;) {
     const model = axisModel(search.options);
     if (typeof model === "string")
       return { status: "undecided", axis, reason: model };
-    const result = solve(input, model);
+    const { graph, rows } = mixedInput(model.system, model.rows);
+    const result = placeInState(
+      graph,
+      rows,
+      targets(search),
+      steady,
+      input.maxNodes ?? 2_000,
+    );
     if (!result) {
       if (freeNextSubject(search)) continue;
       return {
@@ -189,12 +186,10 @@ export function solveAxis(search: AxisSearch): AxisOutcome {
         reason: "no checked grid placement found",
       };
     }
-    if (result.status === "feasible")
-      return {
-        status: "placed",
-        positions:
-          settle(search) ?? positions(model, result, search.options.released),
-      };
+    if (result.status === "feasible") {
+      const positions = moved(search, result.point, model);
+      return { status: "placed", positions };
+    }
     if (!relax(search, model, result)) return classify(search, model, result);
   }
 }

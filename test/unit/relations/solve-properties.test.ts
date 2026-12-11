@@ -1,13 +1,13 @@
 import { expect, it } from "vitest";
 import fc from "fast-check";
-import { normalizeRelations } from "../../../src/layout/relations/normalize.js";
-import { solveRelations } from "../../../src/layout/relations/solve.js";
+import { normalizeRelations } from "../../../src/layout/math/normalize.js";
+import { solveRelations } from "../../../src/layout/math/solve.js";
 import type {
   RelationEdge,
   RelationGraph,
   RelationSource,
-} from "../../../src/layout/relations/types.js";
-import type { RelationSolution } from "../../../src/layout/relations/result.js";
+} from "../../../src/layout/math/types.js";
+import type { RelationSolution } from "../../../src/layout/math/result.js";
 import { enumerate, holds, systems } from "./systems.js";
 
 it("satisfies every relation and anchor in every feasible placement", () => {

@@ -1,5 +1,10 @@
 # Exact placement architecture
 
+> Since 11 Dec 2026 [ADR 0034](../adr/0034-one-placement-component.md) makes one
+> placement state the target. This design is no longer the integration
+> contract; it describes the authority that is being reduced to the
+> explanation of a failed placement.
+
 Phase B of [#318](https://github.com/metronforge/concept-map/issues/318)
 and [#154](https://github.com/metronforge/concept-map/issues/154).
 The [accepted mathematical specification](../exact-placement/README.md) at

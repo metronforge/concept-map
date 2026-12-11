@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
-import { latticeMixedGrid } from "../../../src/layout/relations/lattice-grid.js";
-import { checkMixedGrid } from "../../../src/layout/relations/check-mixed-grid.js";
-import { ratio } from "../../../src/layout/relations/rational.js";
-import type { LinearRelation } from "../../../src/layout/relations/linear.js";
+import { latticeMixedGrid } from "../../../src/layout/math/lattice-grid.js";
+import { checkMixedGrid } from "../../../src/layout/math/check-mixed-grid.js";
+import { ratio } from "../../../src/layout/math/rational.js";
+import type { LinearRelation } from "../../../src/layout/math/linear.js";
 
 const graph = { variables: ["x", "y"], edges: [] };
 const row = (a: bigint, b: bigint, constant = 0n): LinearRelation => ({

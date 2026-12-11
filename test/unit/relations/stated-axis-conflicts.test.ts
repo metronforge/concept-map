@@ -85,7 +85,7 @@ afterEach(() => vi.restoreAllMocks());
 // Reversing engine box order is source-feasible (a can move past pinned b),
 // but contradicts the engine separation even after releasing a's anchor.
 // Catch treating every branch as a preference conflict or admitting engine rows.
-test("real preference and engine conflicts carry different refusal flags", () => {
+test("a real preference conflict is refused; an engine order conflict is reversed", () => {
   fc.assert(
     fc.property(scene, (facts) => {
       for (const axis of ["x", "y"] as const) {
@@ -94,11 +94,14 @@ test("real preference and engine conflicts carry different refusal flags", () =>
           axis,
           preferenceConflict: true,
         });
-        expect(solveAxis(search(facts, axis, true))).toMatchObject({
-          status: "branch",
-          axis,
-          preferenceConflict: false,
-        });
+        // The engine order is an assumption: the placement state reverses
+        // the separation on this axis instead of refusing the branch.
+        const reversed = solveAxis(search(facts, axis, true));
+        expect(reversed.status).toBe("placed");
+        if (reversed.status === "placed")
+          expect(reversed.positions.get("a")! * 64).toBeGreaterThanOrEqual(
+            facts.start + 5 * facts.size + facts.gap,
+          );
       }
     }),
     { numRuns: 30, seed: 22809 },

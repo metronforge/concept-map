@@ -1,10 +1,5 @@
 import type { ResolvedMap, SourceMap } from "../schema.js";
-import type { LayoutProblem } from "./problem.js";
-import { checkHints } from "./stages/hints.js";
-import { statedHints } from "./hints.js";
-import { isStatedRelation } from "./problem.js";
-import type { UnsupportedHint } from "./types.js";
-import type { LayoutResult } from "./types.js";
+import type { PlacementOutcome } from "./outcomes.js";
 import type { Measurer } from "./ports.js";
 import { selectSketch } from "./select-sketch.js";
 import { sketchConflicts } from "./sketch-conflicts.js";
@@ -14,18 +9,54 @@ import { resolvedBends } from "./sketch-bends.js";
  * or exposed through the package API. Weak keys do not retain past layouts. */
 export const sketchChoices = new WeakMap<
   ResolvedMap,
-  ReturnType<typeof selectSketch>["choice"]
+  | ReturnType<typeof selectSketch>["choice"]
+  | { variant: "existing"; reason: "measurement-boundary" }
 >();
+
+export type Sketch = NonNullable<
+  Extract<PlacementOutcome, { kind: "placed" }>["sketch"]
+>;
+
+function matchesPublishedAttachments(start: Sketch, existing: ResolvedMap) {
+  const nodes = Object.entries(start.original.nodes);
+  return (
+    nodes.length === Object.keys(existing.nodes).length &&
+    nodes.every(([id, [, , width, height]]) => {
+      const box = existing.nodes[id]?.box;
+      return box?.[2] === width && box[3] === height;
+    })
+  );
+}
+
+function keepMeasuredDrawing(resolved: ResolvedMap) {
+  sketchChoices.set(resolved, {
+    variant: "existing",
+    reason: "measurement-boundary",
+  });
+  return { resolved, hints: [] };
+}
+
+interface FinishSketchOptions {
+  widthEm?: number;
+  remeasured: boolean;
+}
 
 /** Loaded only for the preferred-sketch path, after all existing width passes. */
 export function finishSketch(
   source: SourceMap,
-  start: { problem: LayoutProblem; original: LayoutResult },
+  start: Sketch,
   existing: ResolvedMap,
   measurer: Measurer,
-  widthEm?: number,
-  rejected: readonly UnsupportedHint[] = [],
+  { widthEm, remeasured }: FinishSketchOptions,
 ) {
+  // The old sketch may suggest geometry at an unchanged width. It cannot
+  // replace the attachments measured by a different responsive pass.
+  if (
+    (start.preserveAttachments && remeasured) ||
+    start.repairedAttachments ||
+    !matchesPublishedAttachments(start, existing)
+  )
+    return keepMeasuredDrawing(existing);
   const diagnostics = sketchConflicts(start.problem);
   const selected = selectSketch(
     source,
@@ -42,43 +73,8 @@ export function finishSketch(
   sketchChoices.set(selected.resolved, selected.choice);
   return {
     resolved: selected.resolved,
-    hints: [
-      ...diagnostics.hints,
-      ...undonePreferences(source, existing, selected.resolved, rejected),
-    ],
+    // The selector only publishes the joint drawing if it retains every
+    // preferred relation and same-rank group honoured by the existing one.
+    hints: diagnostics.hints,
   };
-}
-
-/** Judge the returned geometry without replacing earlier solver rejections. */
-function undonePreferences(
-  source: SourceMap,
-  before: ResolvedMap,
-  after: ResolvedMap,
-  rejected: readonly UnsupportedHint[],
-): UnsupportedHint[] {
-  const accepted = new Set(
-    checkHints(source, before).flatMap((hint) =>
-      hint.holds === true && "path" in hint ? [hint.path] : [],
-    ),
-  );
-  for (const hint of rejected) accepted.delete(hint.path);
-  const lost = new Set(
-    checkHints(source, after).flatMap((hint) =>
-      hint.holds === false && "path" in hint ? [hint.path] : [],
-    ),
-  );
-  return statedHints(source).flatMap((hint): UnsupportedHint[] =>
-    hint.strength === "preferred" &&
-    (hint.kind === "sameRank" || isStatedRelation(hint)) &&
-    accepted.has(hint.path) &&
-    lost.has(hint.path)
-      ? [
-          {
-            ...hint,
-            reason: "unsupported",
-            message: `${hint.path}: undone by sketch selection`,
-          },
-        ]
-      : [],
-  );
 }

@@ -1,33 +1,33 @@
 {
   "maps": 23,
-  "jointSelections": 15,
-  "existingSelections": 8,
+  "jointSelections": 13,
+  "existingSelections": 10,
   "boxes": 283,
-  "handHardDefects": 14,
+  "handHardDefects": 15,
   "handCrossings": 19,
   "handBends": 260,
   "meanHandReadingShare": 0.6673913043478261,
-  "preferredHardDefects": 7,
+  "preferredHardDefects": 13,
   "preferredCrossings": 8,
-  "preferredBends": 251,
+  "preferredBends": 248,
   "meanPreferredReadingShare": 0.852086956521739,
-  "meanAbsolutePinDistance": 375.8482846547213,
-  "maximumAbsolutePinDistance": 2467.615278286847,
-  "meanTranslatedPinDistance": 226.39528393519797,
+  "meanAbsolutePinDistance": 591.9351096041294,
+  "maximumAbsolutePinDistance": 3187.1604652902142,
+  "meanTranslatedPinDistance": 339.7754003298721,
   "preferredRankOrder": {
     "matching": 1293,
     "pairs": 1559,
     "share": 0.8293778062860808
   },
   "preferredWithinRankOrder": {
-    "matching": 79,
+    "matching": 73,
     "pairs": 114,
-    "share": 0.6929824561403509
+    "share": 0.6403508771929824
   },
   "requiredElkDrawn": 23,
   "requiredDagreDrawn": 23,
   "requiredElkExact": 23,
   "requiredDagreExact": 23,
-  "requiredElkWithinHandDefects": 23,
-  "requiredDagreWithinHandDefects": 23
+  "requiredElkWithinHandDefects": 22,
+  "requiredDagreWithinHandDefects": 22
 }

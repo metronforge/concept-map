@@ -11,73 +11,24 @@ interface Module {
 }
 
 const foundation = "src/layout/math/";
-const rational = "src/layout/relations/rational.ts";
-const statedAuthority = "src/layout/stated-source-authority.ts";
-const statedExclusion = "src/layout/relations/stated-source-exclusion.ts";
-const sameRankRequest = "src/layout/rank-request.ts";
-
-const internalAdapters = new Map([
-  ["src/layout/policy/preference-route.ts", ["budget", "scope"]],
-  [
-    "src/layout/policy/preference-scope.ts",
-    ["budget", "formula", "ledger", "revision-meter", "scope"],
-  ],
-  [
-    "src/layout/policy/relation-port.ts",
-    ["budget", "ledger", "resource-values", "scope"],
-  ],
-  [
-    "src/layout/policy/relation-preferences.ts",
-    ["budget", "revision-meter", "revision-trial", "scope"],
-  ],
-  ["src/layout/shadow/compile.ts", ["ledger", "scope", "values"]],
-  ["src/layout/shadow/request.ts", ["budget", "invocation"]],
-  ["src/layout/shadow/selection.ts", ["budget", "scope"]],
-  ["src/layout/shadow/source.ts", ["budget"]],
-  ["src/layout/shadow/work.ts", ["budget", "resource-values"]],
-  ["src/layout/difference/admission.ts", ["budget", "proof"]],
-  [
-    "src/layout/exact/singleton.ts",
-    ["budget", "proof", "proof-context", "scope", "singleton"],
-  ],
-  ["src/layout/exact/placement.ts", ["invocation"]],
-  ["src/layout/difference/correspondence.ts", ["budget"]],
-  ["src/layout/difference/correspondence-predicate.ts", ["formula"]],
-  ["src/layout/difference/correspondence-selection.ts", ["budget", "scope"]],
-  ["src/layout/difference/fixed.ts", ["budget", "scope", "singleton"]],
-  ["src/layout/difference/graph.ts", ["budget", "formula", "scope"]],
-  ["src/layout/difference/rows.ts", ["budget", "formula", "scope"]],
-  [
-    "src/layout/difference/placement.ts",
-    ["invocation", "proof", "proof-context"],
-  ],
-  [statedAuthority, ["budget", "invocation", "proof", "proof-context"]],
-  [
-    statedExclusion,
-    ["affine-account", "budget", "formula", "proof", "proof-context"],
-  ],
-]);
-
-const difference = "src/layout/difference/";
-const exact = "src/layout/exact/";
+const rational = "src/layout/math/rational.ts";
+const finishSketch = "src/layout/finish-sketch.ts";
+const sketchRequest = "src/layout/finish-sketch-request.ts";
+const rankErrors = "src/layout/rank-errors.ts";
+const sourceExclusion = "src/layout/source-exclusion.ts";
+const statedRequest = "src/layout/place-stated-request.ts";
+const statedStage = "src/layout/place-relations.ts";
+const statedFallback = "src/layout/stated-fallback.ts";
 const composed = "src/layout/place-composed-hints.ts";
-const shadow = "src/layout/shadow/";
-const shadowImports = new Map([
-  [`${difference}admission.ts`, ["snapshot.ts", "work.ts"]],
-  [`${exact}singleton.ts`, ["work.ts"]],
-  [`${exact}placement.ts`, ["request.ts"]],
-  [`${difference}compatibility.ts`, ["snapshot.ts"]],
-  [`${difference}correspondence.ts`, ["compile.ts", "snapshot.ts", "work.ts"]],
-  [
-    `${difference}correspondence-selection.ts`,
-    ["compile.ts", "snapshot.ts", "work.ts"],
-  ],
-  [`${difference}fixed.ts`, ["work.ts"]],
-  [`${difference}graph.ts`, ["work.ts"]],
-  [`${difference}rows.ts`, ["work.ts"]],
-  [`${difference}placement.ts`, ["request.ts"]],
-  [statedAuthority, ["request.ts", "selection.ts", "work.ts"]],
-  [statedExclusion, ["compile.ts"]],
+
+/** Optional stages load on demand; each has one audited entry. */
+const entries = new Map<string, (source: string, dynamic: boolean) => boolean>([
+  [rankErrors, (s, d) => s === composed && d],
+  [sketchRequest, (s, d) => s === "src/layout/layout.ts" && d],
+  [finishSketch, (s, d) => s === sketchRequest && !d],
+  [statedRequest, (s, d) => s === composed && d],
+  [statedStage, (s, d) => s === statedRequest && !d],
+  [composed, (s, d) => s === "src/layout/place-with-hints.ts" && d],
 ]);
 
 function privatePath(
@@ -85,95 +36,28 @@ function privatePath(
   { resolved, dynamic, dependencyTypes }: Module["dependencies"][number],
 ): void {
   const typeOnly = dependencyTypes.includes("type-only");
-  if (
-    source === `${difference}correspondence-predicate.ts` &&
-    resolved === `${foundation}formula.ts`
-  )
-    expect(typeOnly, `${source} imports formula at runtime`).toBe(true);
-  if (resolved === sameRankRequest)
+  const entry = entries.get(resolved);
+  if (entry)
     expect(
-      source === "src/layout/place-other-hints.ts" && dynamic && !typeOnly,
-      `${source} imports the same-rank request adapter`,
+      entry(source, dynamic) && !typeOnly,
+      `${source} imports ${resolved}`,
     ).toBe(true);
-  if (resolved === statedAuthority)
+  if (resolved === statedFallback)
     expect(
-      ((source === composed || source === sameRankRequest) &&
-        dynamic &&
-        !typeOnly) ||
-        (source === "src/layout/place-relations.ts" && typeOnly),
-      `${source} imports the measured stated authority`,
+      (source === statedRequest && !dynamic && !typeOnly) ||
+        (source === statedStage && typeOnly),
+      `${source} imports fallback selection policy`,
     ).toBe(true);
-  if (resolved === statedExclusion)
+  // The refusal explanation runs only after placement failed (ADR 0034).
+  if (resolved === sourceExclusion)
     expect(
-      source === statedAuthority && !dynamic && !typeOnly,
-      `${source} imports stated source exclusion replay`,
-    ).toBe(true);
-  if (resolved === `${shadow}selection.ts`)
-    expect(
-      source === statedAuthority && !dynamic && !typeOnly,
-      `${source} imports measured source selection`,
-    ).toBe(true);
-  if (resolved === composed)
-    expect(source === "src/layout/place-with-hints.ts" && dynamic, source).toBe(
-      true,
-    );
-  if (resolved.startsWith(exact) && !source.startsWith(exact))
-    expect(
-      (source === composed &&
-        (resolved === `${exact}envelope.ts` ||
-          (dynamic && resolved === `${exact}placement.ts`))) ||
-        (source === `${shadow}request.ts` &&
-          resolved === `${exact}envelope.ts` &&
-          !dynamic &&
-          !typeOnly),
-      source,
-    ).toBe(true);
-  if (resolved.startsWith(difference) && !source.startsWith(difference))
-    expect(
-      (source === composed &&
-        (resolved === `${difference}envelope.ts` ||
-          (dynamic && resolved === `${difference}placement.ts`))) ||
-        (source === `${exact}singleton.ts` &&
-          resolved === `${difference}rows.ts`) ||
-        (source === `${exact}placement.ts` &&
-          (resolved === `${difference}admission.ts` ||
-            resolved === `${difference}correspondence.ts`)) ||
-        (source === statedAuthority &&
-          (resolved === `${difference}compatibility.ts` ||
-            resolved === `${difference}correspondence.ts`)) ||
-        (source === `${shadow}selection.ts` &&
-          resolved === `${difference}correspondence-selection.ts`) ||
-        (source === `${shadow}request.ts` &&
-          resolved === `${difference}correspondence.ts` &&
-          !dynamic &&
-          !typeOnly),
-      `${source} imports exact placement`,
-    ).toBe(true);
-  if (resolved.startsWith(shadow) && !source.startsWith(shadow))
-    expect(
-      shadowImports.get(source)?.includes(resolved.slice(shadow.length)) ||
-        ((source === `${difference}correspondence-frame.ts` ||
-          source === statedAuthority) &&
-          resolved === `${shadow}compile.ts` &&
-          typeOnly),
-      `${source} imports shadow execution`,
+      [rankErrors, statedStage].includes(source),
+      `${source} imports the source exclusion`,
     ).toBe(true);
 }
 
-const relations = "src/layout/relations/";
-// Exact producer seams and their audited neutral transitive closure.
-const producerEdges = new Map([
-  ["affine-account.ts", ["rational-operations.ts"]],
-  ["affine-feasibility.ts", ["rational-operations.ts"]],
-  ["affine-program.ts", ["exact-simplex.ts", "rational-operations.ts"]],
-  ["affine-support.ts", ["rational-operations.ts"]],
-  ["affine-fixedness.ts", ["affine-state.ts"]],
-  ["affine-lift.ts", ["rational-operations.ts"]],
-  ["affine-reduction.ts", ["affine-state.ts"]],
-  ["affine-view.ts", ["affine-state.ts"]],
-  ["grid-hermite.ts", ["integer-hermite.ts"]],
-  ["grid-arithmetic.ts", ["integer-hermite.ts"]],
-]);
+// The exact kernel moved from relations into the foundation. Every layer may
+// use it, and its own edges stay as audited.
 const kernelEdges = new Map([
   ["integer-hermite.ts", []],
   ["affine-state.ts", ["linear.ts", "rational.ts", "rational-operations.ts"]],
@@ -184,11 +68,21 @@ const kernelEdges = new Map([
   ],
   ["simplex-tableau.ts", ["rational.ts", "rational-operations.ts"]],
   ["rational-operations.ts", ["rational.ts"]],
+  ["rational.ts", []],
+  ["placement-state.ts", ["rational.ts", "affine-state.ts"]],
+  [
+    "placement-solve.ts",
+    ["rational.ts", "exact-simplex.ts", "placement-state.ts"],
+  ],
+  ["placement-grid.ts", ["rational.ts", "placement-state.ts"]],
+  ["placement-explanation.ts", ["placement-state.ts", "placement-solve.ts"]],
 ]);
 const namedEdge = (edges: readonly string[] | undefined, target: string) =>
-  edges?.some((file) => target === relations + file) ?? false;
+  edges?.some((file) => target === foundation + file) ?? false;
+const kernelFile = (path: string) =>
+  path.startsWith(foundation) && kernelEdges.has(path.slice(foundation.length));
 
-test("foundation stays neutral; preference and shadow adapters stay isolated", () => {
+test("foundation stays neutral and optional stages keep their entries", () => {
   const graph = execFileSync(
     process.execPath,
     [
@@ -202,16 +96,6 @@ test("foundation stays neutral; preference and shadow adapters stay isolated", (
     { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 },
   );
   const { modules } = JSON.parse(graph) as { modules: Module[] };
-  // Both admitted source envelopes must reach the same original-row operation.
-  for (const adapter of [difference + "fixed.ts", exact + "singleton.ts"]) {
-    const imports = modules.find(
-      ({ source }) => source === adapter,
-    )?.dependencies;
-    expect(
-      imports?.map(({ resolved }) => resolved),
-      adapter,
-    ).toContain(foundation + "singleton.ts");
-  }
   expect(modules.some(({ source }) => source.startsWith(foundation))).toBe(
     true,
   );
@@ -220,40 +104,19 @@ test("foundation stays neutral; preference and shadow adapters stay isolated", (
   ).toEqual([]);
   for (const { source, dependencies } of modules) {
     for (const dependency of dependencies) privatePath(source, dependency);
-    if (!source.startsWith("src/layout/policy/"))
-      expect(
-        dependencies.some(({ resolved }) =>
-          resolved.startsWith("src/layout/policy/"),
-        ),
-        source,
-      ).toBe(false);
     for (const { resolved } of dependencies) {
-      const kernel =
-        source.startsWith(relations) &&
-        kernelEdges.get(source.slice(relations.length));
-      if (kernel)
+      if (kernelFile(source))
         expect(
-          namedEdge(kernel, resolved),
+          namedEdge(kernelEdges.get(source.slice(foundation.length)), resolved),
           `${source} imports ${resolved}`,
         ).toBe(true);
+      // ADR 0034: every layer may use the one placement component; the
+      // component itself imports only itself.
       if (source.startsWith(foundation))
         expect(
-          resolved.startsWith(foundation) ||
-            resolved === rational ||
-            namedEdge(
-              producerEdges.get(source.slice(foundation.length)),
-              resolved,
-            ),
+          resolved.startsWith(foundation),
           `${source} imports ${resolved}`,
         ).toBe(true);
-      else
-        expect(
-          resolved.startsWith(foundation) &&
-            !internalAdapters
-              .get(source)
-              ?.some((name) => resolved === `${foundation}${name}.ts`),
-          `${source} imports new foundation code`,
-        ).toBe(false);
     }
   }
 });

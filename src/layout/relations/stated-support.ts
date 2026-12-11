@@ -1,7 +1,7 @@
-import type { MixedFarkasWitness } from "./mixed-rows.js";
-import type { Rational } from "./rational.js";
-import { normalizeRelations } from "./normalize.js";
-import { sourceEqualityEdges } from "./mixed-input.js";
+import type { MixedFarkasWitness } from "../math/mixed-rows.js";
+import type { Rational } from "../math/rational.js";
+import { normalizeRelations } from "../math/normalize.js";
+import { sourceEqualityEdges } from "../math/mixed-input.js";
 import type { AxisModel } from "./stated-model.js";
 import { ORIGIN } from "./stated-model.js";
 import type { CertificateRow } from "./stated-types.js";

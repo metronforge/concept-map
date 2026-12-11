@@ -1,12 +1,11 @@
-import type { RelationSystem } from "./types.js";
-import type { LinearRelation } from "./linear.js";
-import type { MixedFarkasWitness } from "./mixed-rows.js";
+import type { RelationSystem } from "../math/types.js";
+import type { LinearRelation } from "../math/linear.js";
 import type { Axis, RowOrigin } from "./stated-rows.js";
 import type { StatedRelation } from "../problem.js";
 
 export type Box = readonly [number, number, number, number];
 /** Exact model the certificates speak about. */
-export const STATED_MODEL = "concept-map/stated-relations/grid-1-64/v2";
+export const STATED_MODEL = "concept-map/stated-relations/grid-1-64/v3";
 
 /** Source-hard inputs only; engine coordinates and search limits are not facts. */
 export interface StatedProofSource {
@@ -52,8 +51,9 @@ export interface StatedProofSource {
     centreEncoding: "doubled";
     /** Members of neighbouring lanes may touch. */
     laneGap: 0;
-    /** Space each empty lane keeps along the rank axis, in drawing units. */
-    emptyLaneExtent: 32;
+    /** Space the source keeps for each empty lane along the rank axis, in
+     * drawing units. Room for empty lanes is a conditional engine choice. */
+    emptyLaneExtent: 0;
   };
 }
 
@@ -68,6 +68,10 @@ export interface AxisModel {
 }
 
 export interface StatedInput {
+  /** A solver using this proposal order cannot cite those lane edges as source facts. */
+  proposalReorderedLanes?: boolean;
+  /** Public layout may publish a global exclusion only with original evidence. */
+  requireOriginalExclusion?: boolean;
   boxes: Readonly<Record<string, Box>>;
   direction: StatedProofSource["direction"];
   /** Lanes in order along the rank axis with members and engine padding. */
@@ -83,12 +87,11 @@ export interface StatedInput {
   sameRank: StatedProofSource["sameRank"];
   rankGap: number;
   crossGap: number;
-  /** Request-local replay against frozen original data, when qualified. */
-  verifySourceExclusion?: (
-    axis: Axis,
-    model: AxisModel,
-    proof: MixedFarkasWitness,
-  ) => boolean;
+  /** Source paths that contradict each other when the required hints and
+   * these preferred hint paths alone enter the placement state (ADR 0034). */
+  sourceExclusion?: (
+    preferred: readonly string[],
+  ) => readonly string[] | undefined;
   maxRows?: number;
   maxNodes?: number;
 }
@@ -119,7 +122,10 @@ export interface StatedCertificate {
   rows: CertificateRow[];
 }
 export type StatedOutcome =
-  | { status: "placed"; boxes: Record<string, Box> }
+  | {
+      status: "placed";
+      boxes: Record<string, Box>;
+    }
   | { status: "grid"; axis: Axis; paths: string[] }
   | {
       status: "contradiction";
@@ -132,6 +138,7 @@ export type StatedOutcome =
       paths: string[];
       /** A checked conflict using preferences but no engine rows. */
       preferenceConflict: boolean;
+      selectionExcluded?: true;
       /** Coordinates on this axis of a checked placement of the source rows
        * alone, when one was found: an order to try instead of the engine's. */
       source?: ReadonlyMap<string, number>;
@@ -141,3 +148,13 @@ export type StatedOutcome =
 export const rankAxisOf = (input: StatedInput): Axis =>
   input.direction === "right" ? "x" : "y";
 export const axisIndex = (axis: Axis) => (axis === "x" ? 0 : 1);
+
+/** Paths of the preferences a trial includes: relations and same-rank groups. */
+export function triedPreferences(
+  input: StatedInput,
+  accepted: readonly { strength: string; path: string }[],
+): string[] {
+  return [...accepted, ...input.sameRank]
+    .filter(({ strength }) => strength === "preferred")
+    .map(({ path }) => path);
+}

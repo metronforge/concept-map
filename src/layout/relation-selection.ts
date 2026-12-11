@@ -1,8 +1,13 @@
-import type { StatedHint, UnsupportedHint } from "./types.js";
+import type { LayoutResult, StatedHint, UnsupportedHint } from "./types.js";
 import { isStatedRelation } from "./problem.js";
 import type { StatedInput, StatedOutcome } from "./relations/stated-solve.js";
 import { placeStated } from "./relations/stated-solve.js";
 import { StatedRelationsError } from "./stated-errors.js";
+
+export type Route = (boxes: LayoutResult["nodes"]) => {
+  result: LayoutResult;
+  conflicts: readonly string[];
+};
 
 export type RelationHint = Extract<
   StatedHint,
@@ -19,7 +24,7 @@ const describe = (outcome: Failure) =>
         ? `Stated relations conflict with the engine's order on ${outcome.axis}: ${outcome.paths.join(", ")}`
         : `Stated relations were not placed on ${outcome.axis}: ${outcome.reason}`;
 
-function solve(input: StatedInput, hints: RelationHint[]) {
+export function solve(input: StatedInput, hints: RelationHint[]) {
   return placeStated(
     {
       ...input,
@@ -31,7 +36,7 @@ function solve(input: StatedInput, hints: RelationHint[]) {
 
 type Placed = Extract<StatedOutcome, { status: "placed" }>;
 
-function restore(input: StatedInput, accepted: RelationHint[]): Placed {
+export function restore(input: StatedInput, accepted: RelationHint[]): Placed {
   const placed = solve(input, accepted);
   if (placed.status === "placed") return placed;
   throw new StatedRelationsError({
@@ -58,19 +63,26 @@ export function selectRelations(input: StatedInput, hints: RelationHint[]) {
       accepted.push(hint);
       previous = placed;
       placed = candidate;
-    } else
-      unsupported.push({
-        ...hint,
-        reason:
-          candidate.status === "contradiction" ||
-          candidate.status === "grid" ||
-          (candidate.status === "branch" && candidate.preferenceConflict)
-            ? "contradiction"
-            : "undecided",
-        conflicts: candidate.status === "undecided" ? [] : candidate.paths,
-      });
+    } else unsupported.push({ ...hint, ...failedPreference(input, candidate) });
   }
   return checkpointed(input, accepted, unsupported, placed, previous);
+}
+
+function failedPreference(input: StatedInput, candidate: Failure) {
+  if (
+    input.requireOriginalExclusion &&
+    candidate.status !== "contradiction" &&
+    (candidate.status !== "branch" || !candidate.selectionExcluded)
+  )
+    return { reason: "undecided", conflicts: [] } as const;
+  const proved =
+    candidate.status === "contradiction" ||
+    candidate.status === "grid" ||
+    (candidate.status === "branch" && candidate.preferenceConflict);
+  return {
+    reason: proved ? ("contradiction" as const) : ("undecided" as const),
+    conflicts: candidate.status === "undecided" ? [] : candidate.paths,
+  };
 }
 
 function checkpointed(

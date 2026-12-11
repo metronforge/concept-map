@@ -28,6 +28,13 @@ function requiredPinNodes(source: SourceMap): Set<string> {
   );
 }
 
+function routeMeasurer(measurer: Measurer, refinement?: RouteRefinement) {
+  return (map: ResolvedMap) =>
+    refinement
+      ? atWidth(refinement.measurer, map, refinement.widthEm)
+      : measurer;
+}
+
 /** Resolve every attempt like layout, comparing it to the engine drawing,
  * never to a previous retry. The checker remeasures labels independently.
  * Stage constraints defer hints that a later placement stage will apply.
@@ -40,10 +47,7 @@ export function createRouteInspector(
   refinement?: RouteRefinement,
   constraints?: readonly Constraint[],
 ): InspectRoutes {
-  const measuredAt = (map: ResolvedMap) =>
-    refinement
-      ? atWidth(refinement.measurer, map, refinement.widthEm)
-      : measurer;
+  const measuredAt = routeMeasurer(measurer, refinement);
   const resolve = (result: LayoutResult) =>
     placeAnnotations(resolveMeasured(source, graph, result, measurer));
   const pinned = requiredPinNodes(source);

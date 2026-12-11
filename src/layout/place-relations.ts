@@ -1,20 +1,26 @@
 import type { SourceMap } from "../schema.js";
-import type { LayoutProblem } from "./problem.js";
-import { isStatedRelation } from "./problem.js";
-import { gridNearest, gridUp } from "./relations/space.js";
+import { isStatedRelation, type LayoutProblem } from "./problem.js";
+import { statedProposal } from "./stated-proposal.js";
 import type { Measurer } from "./ports.js";
 import type { PlacementOutcome } from "./outcomes.js";
 import type { LayoutResult, UnsupportedHint } from "./types.js";
-import type { RouteRefinement } from "./inspect-routes.js";
-import { createRouteInspector } from "./inspect-routes.js";
+import {
+  createRouteInspector,
+  type RouteRefinement,
+} from "./inspect-routes.js";
 import { problemGraph } from "./build-problem.js";
-import { routeAligned } from "./same-rank.js";
-import { lanesOf, grownLanes } from "./relation-lanes.js";
-import type { RelationHint } from "./relation-selection.js";
-import { selectRelations } from "./relation-selection.js";
-import type { StatedSourceAuthority } from "./stated-source-authority.js";
+import { routeAligned } from "./route-aligned.js";
+import {
+  lanesOf,
+  grownLanes,
+  declaredDrawingOrder,
+  retainedCompactLanes,
+} from "./relation-lanes.js";
+import type { RelationHint, Route } from "./relation-selection.js";
+import type { routeStatedFallback } from "./stated-fallback.js";
 import type { StatedInput } from "./relations/stated-solve.js";
 import { StatedRelationsError } from "./stated-errors.js";
+import { explainSourceExclusion } from "./source-exclusion.js";
 
 type Box = [number, number, number, number];
 type Placed = Extract<PlacementOutcome, { kind: "placed" }>;
@@ -23,19 +29,20 @@ function statedInput(
   source: SourceMap,
   problem: LayoutProblem,
   outcome: Placed,
+  proposal: NonNullable<ReturnType<typeof statedProposal>>,
 ): StatedInput {
   const direction = source.direction ?? "down";
+  const lanes = lanesOf(problem, outcome.result, direction === "right" ? 0 : 1);
   return {
-    // The exact solver and the emitted drawing must use the same boxes.
-    // Keep authored pins exact; only engine geometry is normalized here.
-    boxes: Object.fromEntries(
-      Object.entries(outcome.result.nodes).map(([id, [x, y, w, h]]) => [
-        id,
-        [gridNearest(x), gridNearest(y), gridUp(w), gridUp(h)] as Box,
-      ]),
-    ),
+    boxes: proposal.boxes,
+    requireOriginalExclusion: true,
+    sourceExclusion: (preferred) =>
+      explainSourceExclusion(source, problem, preferred),
     direction,
-    lanes: lanesOf(problem, outcome.result, direction === "right" ? 0 : 1),
+    lanes,
+    proposalReorderedLanes: lanes.some(
+      (lane, i) => lane.id !== problem.groups[i].id,
+    ),
     pins: problem.constraints.flatMap((c) =>
       c.kind === "pin" && c.strength === "required"
         ? [{ node: c.node, at: c.position, path: c.path ?? "pin" }]
@@ -47,12 +54,6 @@ function statedInput(
   };
 }
 
-type Route = (boxes: Record<string, Box>) => {
-  result: LayoutResult;
-  conflicts: readonly string[];
-};
-
-/** Reroute the arrows of moved boxes from the drawing before this stage. */
 function router(
   source: SourceMap,
   problem: LayoutProblem,
@@ -63,6 +64,7 @@ function router(
 ): Route {
   const graph = problemGraph(problem);
   const along = input.direction === "right" ? 0 : 1;
+  const order = declaredDrawingOrder(problem, input);
   const inspect = createRouteInspector(
     source,
     graph,
@@ -74,16 +76,43 @@ function router(
     const moved = Object.keys(boxes).some((id) =>
       boxes[id].some((v, i) => v !== result.nodes[id][i]),
     );
-    if (!moved) return { result, conflicts: [] };
+    if (!moved && !input.proposalReorderedLanes)
+      return { result, conflicts: [] };
+    const lanes =
+      retainedCompactLanes(result, order, boxes, along) ??
+      grownLanes(result, order, boxes, along);
+    if (Object.values(lanes).some(([, , w, h]) => !(w > 0 && h > 0)))
+      return unresolvedGeometry([]);
     return routeAligned(
       graph,
       result,
       boxes,
-      grownLanes(result, input.lanes, boxes, along),
+      lanes,
       [...problem.constraints],
       inspect,
     );
   };
+}
+
+function relationHints(problem: LayoutProblem, outcome: Placed) {
+  const dropped = new Set((outcome.dropped ?? []).map((h) => h.path));
+  return problem.constraints.flatMap<RelationHint>((c) => {
+    if (c.origin !== "stated" || c.path === undefined) return [];
+    if (c.kind === "sameRank" && !dropped.has(c.path))
+      return [{ ...c, nodes: [...c.nodes], origin: "stated", path: c.path }];
+    return isStatedRelation(c)
+      ? [{ ...c, origin: "stated", path: c.path }]
+      : [];
+  });
+}
+
+function unresolvedGeometry(paths: readonly string[]): never {
+  throw new StatedRelationsError({
+    status: "undecided",
+    paths,
+    message:
+      "the proposal dimensions did not produce a checked measured placement",
+  });
 }
 
 /** Place stated relations after the engine and the other hint stages, then
@@ -94,55 +123,28 @@ export function placeRelations(
   problem: LayoutProblem,
   outcome: Placed,
   measurer: Measurer,
+  fallback: typeof routeStatedFallback,
   refinement?: RouteRefinement,
-  authority?: StatedSourceAuthority,
 ): Placed {
-  const dropped = new Set((outcome.dropped ?? []).map((h) => h.path));
-  const hints = problem.constraints.flatMap<RelationHint>((c) => {
-    if (c.origin !== "stated" || c.path === undefined) return [];
-    if (c.kind === "sameRank" && !dropped.has(c.path))
-      return [{ ...c, nodes: [...c.nodes], origin: "stated", path: c.path }];
-    return isStatedRelation(c)
-      ? [{ ...c, origin: "stated", path: c.path }]
-      : [];
-  });
-  const input = {
-    ...statedInput(source, problem, outcome),
-    verifySourceExclusion: authority?.exclusion(outcome.result.nodes),
-  };
+  const hints = relationHints(problem, outcome);
+  // The approved box sizes are the measured problem's, never the engine's.
+  const proposal = statedProposal(
+    problem,
+    outcome.result.nodes,
+    problem.nodes.map(({ id, width, height }) => ({
+      id,
+      attachment: [width, height] as const,
+    })),
+  );
+  const paths = () =>
+    hints
+      .filter(({ strength }) => strength === "required")
+      .map(({ path }) => path);
+  if (!proposal) return unresolvedGeometry(paths());
+  const input = statedInput(source, problem, outcome, proposal);
   const route = router(source, problem, input, outcome, measurer, refinement);
-  const chosen = routeRelations(input, hints, route);
+  const chosen = fallback(source, input, hints, route);
   return mergeDropped(outcome, chosen.result, chosen.unsupported);
-}
-
-/** Retry only accepted hints; preserve earlier placement diagnostics. Each
- * failed attempt drops at least one preference, so retries are bounded. */
-function routeRelations(
-  input: StatedInput,
-  hints: RelationHint[],
-  route: Route,
-) {
-  const selection = selectRelations(input, hints);
-  const unsupported = selection.unsupported;
-  for (;;) {
-    const chosen = route(selection.boxes);
-    if (!chosen.conflicts.length) return { result: chosen.result, unsupported };
-    // Selection puts required hints first, then preferences in source order.
-    const { accepted } = selection;
-    const hint = selection.rollback();
-    if (!hint)
-      throw new StatedRelationsError({
-        status: "routing",
-        paths: accepted.map((h) => h.path),
-        message: `arrows could not be routed: ${chosen.conflicts}`,
-      });
-    unsupported.push({
-      ...hint,
-      reason: "unsupported",
-      message: "arrows could not be routed",
-      conflicts: chosen.conflicts,
-    });
-  }
 }
 
 function mergeDropped(
@@ -154,5 +156,6 @@ function mergeDropped(
     ...outcome,
     result,
     dropped: [...(outcome.dropped ?? []), ...unsupported],
+    sketch: outcome.sketch && { ...outcome.sketch, preserveAttachments: true },
   };
 }

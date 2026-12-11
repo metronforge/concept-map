@@ -3,9 +3,9 @@ import {
   arrowObjective,
   objectiveCost,
 } from "../../../src/layout/relations/objective.js";
-import { checkObjectiveCertificate } from "../../../src/layout/relations/check-objective.js";
+import { checkObjectiveCertificate } from "../../../src/layout/math/check-objective.js";
 import type { LayoutProblem } from "../../../src/layout/problem.js";
-import type { RelationGraph } from "../../../src/layout/relations/types.js";
+import type { RelationGraph } from "../../../src/layout/math/types.js";
 
 const graph: RelationGraph = {
   variables: ["a", "b", "c"],

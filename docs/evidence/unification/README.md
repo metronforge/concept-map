@@ -80,6 +80,11 @@ Imported only by their own tests or by research scripts:
 - Leave with the admission layer: `math/affine-fixedness`,
   `math/affine-objective`, `math/logical-walk`, `shadow/source`.
 
+## Layout time
+
+Baseline of layout time before and after the stated relations moved to the
+placement state: [timing.md](timing.md).
+
 ## Reproduce
 
 ```sh

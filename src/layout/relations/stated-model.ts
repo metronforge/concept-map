@@ -47,44 +47,56 @@ function addPins(parts: Parts, o: ModelOptions): string | undefined {
   }
 }
 
-/** Engine order of boxes that overlap across this axis, never tighter than drawn. */
-function addSeparations(parts: Parts, o: ModelOptions): void {
+/** One separation of an overlapping pair in the engine order, or reversed:
+ * the engine order is an assumption, not a source fact. */
+function addSeparation(parts: Parts, o: ModelOptions, u: string, v: string) {
   const i = axisIndex(o.axis);
-  const other = 1 - i;
   const gap =
     o.axis === rankAxisOf(o.input) ? o.input.rankGap : o.input.crossGap;
+  const [engineFirst, engineSecond] =
+    o.boxes[u][i] <= o.boxes[v][i] ? [u, v] : [v, u];
+  const engineId = `separation:${engineFirst}:${engineSecond}`;
+  if (o.deferred.has(engineId)) return;
+  const reversed = o.deferred.has(`reverse:${engineId}`);
+  const [first, second] = reversed
+    ? [engineSecond, engineFirst]
+    : [engineFirst, engineSecond];
+  const drawn = reversed
+    ? gap
+    : o.boxes[second][i] - o.boxes[first][i] - o.boxes[first][i + 2];
+  add(
+    parts,
+    {
+      id: `separation:${first}:${second}`,
+      from: first,
+      to: second,
+      kind: "minimum",
+      gap: Math.max(0, Math.min(gap, floorGrid(drawn))),
+      size: first,
+    },
+    {
+      path: `nodes.${second}`,
+      axis: o.axis,
+      role: "separation",
+      origin: "engine",
+      tier: "conditional",
+      strength: "preferred",
+    },
+  );
+}
+
+/** Engine order of boxes that overlap across this axis, never tighter than drawn. */
+function addSeparations(parts: Parts, o: ModelOptions): void {
+  const other = 1 - axisIndex(o.axis);
   const ids = Object.keys(o.boxes);
   for (const [n, u] of ids.entries())
     for (const v of ids.slice(n + 1)) {
       const [a, b] = [o.boxes[u], o.boxes[v]];
-      const across =
+      if (
         a[other] < b[other] + b[other + 2] &&
-        b[other] < a[other] + a[other + 2];
-      if (!across) continue;
-      const [first, second] = a[i] <= b[i] ? [u, v] : [v, u];
-      const drawn =
-        o.boxes[second][i] - o.boxes[first][i] - o.boxes[first][i + 2];
-      const id = `separation:${first}:${second}`;
-      if (o.deferred.has(id)) continue;
-      add(
-        parts,
-        {
-          id,
-          from: first,
-          to: second,
-          kind: "minimum",
-          gap: Math.max(0, Math.min(gap, floorGrid(drawn))),
-          size: first,
-        },
-        {
-          path: `nodes.${second}`,
-          axis: o.axis,
-          role: "separation",
-          origin: "engine",
-          tier: "conditional",
-          strength: "preferred",
-        },
-      );
+        b[other] < a[other] + a[other + 2]
+      )
+        addSeparation(parts, o, u, v);
     }
 }
 

@@ -54,7 +54,9 @@ for (const [name, engine] of [
   ["dagre", dagreEngine],
   ["elk", elkEngine],
 ] as const) {
-  test.each([undefined, 30])(
+  // 24 em is narrow enough that both engines need the width pass: the
+  // placement state draws this map more compactly than 30 em requires.
+  test.each([undefined, 24])(
     "%s width: " + name + " independently measures public hint outcomes",
     async (widthEm) => {
       const drops: string[] = [];

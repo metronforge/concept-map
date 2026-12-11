@@ -57,8 +57,8 @@ const cases = [
       "dist/layout/index.js": "{ layout, measureLabel }",
     },
     gzip: true,
-    // Measured 27980 B + 839 B margin (dropped free hints before staging).
-    limit: "28819 B",
+    // Measured 28838 B + 865 B margin (drawing shift on the 1/64 grid).
+    limit: "29703 B",
   },
   {
     name: "same-rank alignment (standalone on-demand entry; includes shared Zod)",

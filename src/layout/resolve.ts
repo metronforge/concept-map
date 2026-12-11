@@ -118,7 +118,9 @@ function drawingSpace(map: SourceMap, b: LayoutBox) {
   const requiredPin = map.layout?.hints.some(
     (hint) => hint.kind === "pin" && hint.strength === "required",
   );
-  const offset: LayoutPoint = requiredPin ? [0, 0] : [b[0] - 16, b[1] - 16];
+  // Shift by whole grid steps so that placed boxes stay on the 1/64 grid.
+  const step = (v: number) => Math.floor((v - 16) * 64) / 64;
+  const offset: LayoutPoint = requiredPin ? [0, 0] : [step(b[0]), step(b[1])];
   const x = Math.min(0, b[0] - 16),
     y = Math.min(0, b[1] - 16);
   const width = b[0] + b[2] + 16 - x,

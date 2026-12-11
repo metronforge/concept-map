@@ -3,13 +3,15 @@ import fc from "fast-check";
 import {
   createPlacementState,
   insertGroup,
-  quantize,
-  satisfies,
-  solve,
   type Explanation,
   type PlacementRow,
   type PlacementState,
 } from "../../../../src/layout/math/placement-state.js";
+import { solve } from "../../../../src/layout/math/placement-solve.js";
+import {
+  quantize,
+  satisfies,
+} from "../../../../src/layout/math/placement-grid.js";
 import {
   add,
   multiply,

@@ -8,7 +8,9 @@ Acceptance of this design does not mean that the implementation has landed.
 
 Amended by [ADR 0034](0034-one-placement-component.md) (11 Dec 2026): ADR
 0032 is the target again. This design leaves the placement path and survives
-only as the explanation of a failed placement.
+only as the explanation of a failed placement. Its implementation (measured
+request, admission, ledger, scopes, receipts and budgets) was removed in
+#367; a refusal is explained from the source rows in the placement state.
 
 ## Decision
 

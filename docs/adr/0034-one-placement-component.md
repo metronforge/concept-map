@@ -1,7 +1,9 @@
 # ADR 0034: one placement component, one state
 
-Status: accepted by the author on 11 Dec 2026, in the review of #367; in
-progress. Amends [ADR 0032](0032-shared-exact-placement-state.md) and
+Status: accepted by the author on 11 Dec 2026, in the review of #367.
+Implemented in #367 for stated relations, same-rank groups and required pins;
+the preferred-pin sketch stage keeps its own optimisation until the review of
+the mathematics. Amends [ADR 0032](0032-shared-exact-placement-state.md) and
 [ADR 0033](0033-authoritative-exact-placement.md).
 
 ## Context

@@ -14,7 +14,9 @@ placement component in `src/layout/math` holds one state per axis and branch
 ([ADR 0032](adr/0032-shared-exact-placement-state.md)). Every operation reads
 that state; hint kinds only translate hints into rows. The authority design of
 [ADR 0033](adr/0033-authoritative-exact-placement.md) survives only as the
-explanation of a failed placement. Layout owns source meaning, approved
+explanation of a failed placement. The preferred-pin sketch stage still
+optimises on its own until the review of the mathematics. Layout owns
+source meaning, approved
 measurement, policy and drawing publication. Presentation owns frames and
 selected display variants.
 

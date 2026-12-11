@@ -80,6 +80,34 @@ Imported only by their own tests or by research scripts:
 - Leave with the admission layer: `math/affine-fixedness`,
   `math/affine-objective`, `math/logical-walk`, `shadow/source`.
 
+## After unification
+
+State of the branch after the same-rank groups and required pins joined the
+placement state, 11 Dec 2026.
+
+| Layer                      | Files | Lines | Role now                                      |
+| -------------------------- | ----: | ----: | --------------------------------------------- |
+| `src/layout/relations`     |    34 | 2,861 | hint models, stated rows, sketch optimisation |
+| `src/layout/math`          |    44 | 3,344 | the placement component and pure algorithms   |
+| `src/layout/*.ts` (stages) |    88 | 5,859 | stages, sketch, routing, refusal explanation  |
+| `src/layout/stages`        |    34 | 2,547 | labels, numbers, checks (not placement math)  |
+
+`shadow/`, `difference/`, `exact/` and `policy/` are removed, with the proof,
+ledger, scope, budget and receipt modules of `math/`.
+
+Coordinate producers left:
+
+- The placement state (`math/placement-*`, `math/state-place`), used by
+  stated relations, same-rank groups and required pins (`relations/stated-*`)
+  and by the refusal explanation (`source-exclusion.ts`).
+- The preferred-pin sketch stage: longest paths (`math/solve`), min-cost
+  arrow optimisation (`relations/optimise`, `math/min-cost-flow`) and the
+  joint sketch (`relations/joint-optimise`). Moving it into the state would
+  replace these methods; the author left that to the review of the
+  mathematics.
+- The free-arrow stage places with the engine and routes the excluded
+  arrows; it has no solver of its own.
+
 ## Layout time
 
 Baseline of layout time before and after the stated relations moved to the

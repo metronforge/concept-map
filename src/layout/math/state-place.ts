@@ -11,11 +11,9 @@ import {
   insertGroup,
   type Explanation,
   type PlacementRow,
-  type PlacementState,
   type Target,
 } from "./placement-state.js";
 import { solve } from "./placement-solve.js";
-import { quantize, satisfies } from "./placement-grid.js";
 import { minimalExplanation } from "./placement-explanation.js";
 import type { MixedFarkasWitness, MixedGraph } from "./mixed-rows.js";
 import type { GridContradiction } from "./grid-contradiction.js";

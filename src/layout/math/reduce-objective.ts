@@ -39,22 +39,3 @@ export function reduceArrowObjective(
     constant,
   };
 }
-
-/** Evaluate the linear objective in exact grid-tick integers. */
-export function reducedCost(
-  reduced: ReducedObjective,
-  positions: number[],
-): bigint {
-  if (
-    positions.length !== reduced.graph.variables.length + 1 ||
-    !positions.every(Number.isSafeInteger)
-  )
-    throw new RangeError("Reduced positions must be exact grid ticks");
-  return reduced.graph.edges.reduce(
-    (sum, edge, i) =>
-      sum +
-      BigInt(reduced.costs[i]) *
-        (BigInt(positions[edge.to]) - BigInt(positions[edge.from])),
-    reduced.constant,
-  );
-}

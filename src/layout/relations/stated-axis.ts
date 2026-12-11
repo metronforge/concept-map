@@ -8,12 +8,10 @@ import { axisIndex, triedPreferences } from "./stated-types.js";
 import { mixedInput } from "../math/mixed-input.js";
 import type { MixedPlacement } from "../math/state-place.js";
 import { axisModel, ORIGIN } from "./stated-model.js";
-import type { AxisModel, ModelOptions } from "./stated-model.js";
-import { supportOf, deferChoices } from "./stated-support.js";
-import type { StatedInput, StatedOutcome } from "./stated-types.js";
+import type { AxisModel } from "./stated-model.js";
+import type { StatedOutcome } from "./stated-types.js";
 import { sourceFailure } from "./stated-source-failure.js";
 import { branchFailure, requiredPlacement } from "./stated-branch.js";
-import type { StatedRelation } from "../problem.js";
 
 type Failure = Exclude<StatedOutcome, { status: "placed" }>;
 type AxisOutcome =

@@ -132,24 +132,3 @@ export function equalityRows(
     return { id, cells, constant: integer(relation.constant) };
   });
 }
-
-/**
- * A coordinate fixed by the equalities alone: every free direction leaves it
- * unchanged. Then x_c = p_c, and e_c = Σ m_i[c] a_i over the accepted rows,
- * so the same weights applied to the constants give the value: the
- * certificate. Null when some direction moves the coordinate.
- */
-export function fixedByEqualities(
-  state: AffineState,
-  column: number,
-): { value: Rational; combination: Combination } | null {
-  if (state.kernel.some((direction) => direction[column].numerator !== 0n))
-    return null;
-  return {
-    value: state.point[column],
-    combination: state.rows.flatMap((row, i) => {
-      const weight = state.duals[i][column];
-      return weight.numerator === 0n ? [] : [{ row: row.id, weight }];
-    }),
-  };
-}

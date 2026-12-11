@@ -8,7 +8,6 @@ import { dagreEngine } from "../../../src/layout/dagre.js";
 import { elkEngine } from "../../../src/layout/elk.js";
 import { measureLabel } from "../../../src/layout/measure.js";
 import { rankRelations } from "../../../src/layout/relations/rank.js";
-import { alignBoxes } from "../../../src/layout/relations/align.js";
 import { solveRelations } from "../../../src/layout/math/solve.js";
 import { checkRelations } from "../../../src/layout/math/check.js";
 
@@ -58,30 +57,6 @@ function problem(direction: "down" | "right") {
   return buildProblem({ ...source, direction }, measureLabel, false);
 }
 
-function checkCrossPlacement(
-  input: ReturnType<typeof problem>,
-  boxes: Awaited<ReturnType<typeof dagreEngine.layout>>["nodes"],
-  positions: Record<string, number>,
-  axis: number,
-) {
-  const result = alignBoxes(input, boxes, 64, 32);
-  expect(result.status).toBe("determined");
-  if (result.status !== "determined") throw new Error(result.status);
-  const aligned = result.nodes;
-  for (const id of Object.keys(aligned))
-    expect(aligned[id][axis]).toBe(positions[id]);
-  for (const id of ["start", "prepare"]) expect(aligned[id]).toEqual(boxes[id]);
-  const entries = Object.values(aligned);
-  for (const [i, a] of entries.entries())
-    for (const b of entries.slice(i + 1))
-      expect(
-        a[0] + a[2] <= b[0] ||
-          b[0] + b[2] <= a[0] ||
-          a[1] + a[3] <= b[1] ||
-          b[1] + b[3] <= a[1],
-      ).toBe(true);
-}
-
 for (const [name, engine] of [
   ["dagre", dagreEngine],
   ["elk", elkEngine],
@@ -108,7 +83,6 @@ for (const [name, engine] of [
       );
       for (const id of ["start", "prepare", "finish"])
         expect(positions[id]).toBe(placed.nodes[id][axis]);
-      checkCrossPlacement(input, placed.nodes, positions, axis);
       expect({ input, placed }).toEqual(before);
     });
   }

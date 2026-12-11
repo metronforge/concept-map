@@ -2,22 +2,40 @@
  * Flow mode of the placement state. When every row is a difference bound
  * x_to - x_from >= w (an equality is two of them), the point nearest the
  * targets in weighted L1 is the dual of a minimum-cost flow. Its matrix is
- * totally unimodular, so the optimum is whole ticks without rounding. The
- * point is checked against every bound before it is returned.
+ * totally unimodular, so the optimum is whole ticks without rounding. Every
+ * point comes with a dual certificate, checked before it is returned.
  */
 import { longestPaths } from "./paths.js";
 import { minimumCostFlow } from "./min-cost-flow.js";
 import { reduceArrowObjective } from "./reduce-objective.js";
+import {
+  checkObjectiveCertificate,
+  type ObjectiveCertificate,
+} from "./check-objective.js";
 import { ratio, type Rational } from "./rational.js";
 import type { Target } from "./placement-state.js";
 import type { ArrowTerm } from "./arrow-terms.js";
 import type { RelationGraph } from "./types.js";
 
-function satisfied(graph: RelationGraph, at: readonly number[]): boolean {
-  return (
-    at[0] === 0 &&
-    graph.edges.every(({ from, to, weight }) => at[to]! - at[from]! >= weight)
-  );
+/** The minimum of a weighted L1 objective over difference bounds, in whole
+ * ticks, with an independently checked dual certificate; null when the
+ * certificate does not check. Positions start with the origin, vertex 0.
+ * The sketch and the placement state both use this one flow. */
+export function optimiseFlow(
+  graph: RelationGraph,
+  terms: ArrowTerm[],
+): { positions: number[]; certificate: ObjectiveCertificate } | null {
+  const optimum = minimumCostFlow(reduceArrowObjective(graph, terms));
+  const positions = optimum.positions.slice(0, graph.variables.length + 1);
+  const certificate = {
+    slopes: terms.map(
+      (term, i) => optimum.flow[graph.edges.length + 2 * i]! - term.weight,
+    ),
+    flows: optimum.flow.slice(0, graph.edges.length),
+  };
+  return checkObjectiveCertificate(graph, terms, positions, certificate)
+    ? { positions, certificate }
+    : null;
 }
 
 function terms(graph: RelationGraph, targets: readonly Target[]): ArrowTerm[] {
@@ -41,14 +59,12 @@ export function placeByFlow(
   const count = graph.variables.length + 1;
   if (longestPaths(graph, Array<number>(count).fill(0)).changed !== undefined)
     return null;
-  let at: number[];
   try {
-    at = minimumCostFlow(
-      reduceArrowObjective(graph, terms(graph, targets)),
-    ).positions.slice(0, count);
+    const optimum = optimiseFlow(graph, terms(graph, targets));
+    return optimum
+      ? optimum.positions.slice(1).map((value) => ratio(BigInt(value)))
+      : null;
   } catch {
     return null;
   }
-  if (!at.every(Number.isSafeInteger) || !satisfied(graph, at)) return null;
-  return at.slice(1).map((value) => ratio(BigInt(value)));
 }

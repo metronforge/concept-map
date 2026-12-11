@@ -9,7 +9,7 @@ import type { RelationGraph } from "../math/types.js";
 import { containMembers } from "./sketch-lanes.js";
 import { arrowObjective } from "./objective.js";
 import { pinObjective } from "./pin-objective.js";
-import { optimiseArrows } from "./optimise.js";
+import { optimiseFlow } from "../math/flow-place.js";
 import type { RecordSketchConflict } from "./sketch-order.js";
 import { followSketchOrder, restoreConflicts } from "./sketch-order.js";
 
@@ -79,10 +79,7 @@ function placeAxis(
 ) {
   if (!terms.length) return null;
   try {
-    const optimum = optimiseArrows(graph, terms, [
-      0,
-      ...graph.variables.map((id) => (original.nodes[id]?.[axis] ?? 0) * 64),
-    ]);
+    const optimum = optimiseFlow(graph, terms);
     if (!optimum) return null;
     return Object.fromEntries(
       graph.variables.slice(1).map((id, i) => {

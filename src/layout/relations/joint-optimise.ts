@@ -7,7 +7,7 @@ import {
 import type { ReducedJointSketch } from "../math/joint-reduction.js";
 import { normalizeRelations } from "../math/normalize.js";
 import type { ArrowTerm } from "./objective.js";
-import { optimiseArrows } from "./optimise.js";
+import { optimiseFlow } from "../math/flow-place.js";
 import type { RelationGraph, RelationSystem } from "../math/types.js";
 
 function substituteTerms(terms: ArrowTerm[], reduced: ReducedJointSketch) {
@@ -100,11 +100,7 @@ export function optimiseJointSketch(
   const reduced = reduceJointSketch(system, boxes);
   if (!reduced) return null;
   const graph = normalizeRelations(system);
-  const optimum = optimiseArrows(
-    reduced.graph,
-    substituteTerms(terms, reduced),
-    Array(reduced.graph.variables.length + 1).fill(0),
-  );
+  const optimum = optimiseFlow(reduced.graph, substituteTerms(terms, reduced));
   if (!optimum) return null;
   const positions = restoreJointCoordinates(reduced, optimum.positions);
   const certificate = liftCertificate(

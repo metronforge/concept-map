@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { solveLp, type LpRow } from "../../../src/layout/math/exact-simplex.js";
 import type { ArrowTerm } from "../../../src/layout/relations/objective.js";
-import { optimiseArrows } from "../../../src/layout/relations/optimise.js";
+import { optimiseFlow } from "../../../src/layout/math/flow-place.js";
 import {
   add,
   multiply,
@@ -121,7 +121,7 @@ export function qualifyL1(
       source: { kind: "relation", id: "e", reverse: false },
     })),
   };
-  const flow = optimiseArrows(graph, terms, feasibleSeed);
+  const flow = optimiseFlow(graph, terms);
   if (!flow)
     return {
       kind: "unsupported",

@@ -62,5 +62,12 @@ export async function placeComposed(
     sizingWidthEm,
     true,
   );
-  return finishPlacement(map, problem, outcome, measurer, refinement);
+  if (problem.constraints.some(isStatedRelation))
+    return finishPlacement(map, problem, outcome, measurer, refinement);
+  try {
+    return await finishPlacement(map, problem, outcome, measurer, refinement);
+  } catch (error) {
+    const { asRankError } = await import("./rank-errors.js");
+    throw asRankError(error, map, problem, placer.name);
+  }
 }

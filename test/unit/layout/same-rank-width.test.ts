@@ -19,7 +19,7 @@ function placement(original: LayoutResult, conflict: boolean) {
 }
 
 for (const finalConflict of [false, true]) {
-  test(`width retries report only final refusals: conflict=${finalConflict}`, async () => {
+  test(`width retries keep the preferred group: final conflict=${finalConflict}`, async () => {
     const f = routingFixture([]);
     f.source.layout = {
       hints: [{ kind: "sameRank", nodes: ["a", "b"], strength: "preferred" }],
@@ -43,31 +43,11 @@ for (const finalConflict of [false, true]) {
       },
     );
     expect(passes).toBe(2);
-    expect(calls).toHaveLength(finalConflict ? 1 : 0);
-    if (finalConflict) {
-      expect(calls[0]).toEqual([
-        expect.objectContaining({
-          reason: "unsupported",
-          conflicts: ["layout.hints[0].nodes[1]", "edges.ab"],
-        }),
-      ]);
-      const witness = {
-        ...f.before,
-        nodes: {
-          ...f.before.nodes,
-          a: { ...f.before.nodes.a, box: [16, 16, 60, 36] },
-          b: { ...f.before.nodes.b, box: [16, 140, 60, 36] },
-        },
-        edges: { ab: { ...f.before.edges.ab, path: "M46 52 V140" } },
-      } satisfies typeof f.before;
-      expect(
-        check(f.source, witness).constraints.map(({ holds }) => holds),
-      ).toEqual([true]);
-      expect(check(f.source, witness).routes).toEqual([]);
-    }
-    expect(resolved.nodes.a.box[0] === resolved.nodes.b.box[0]).toBe(
-      !finalConflict,
-    );
+    // The placement state routes the group on the measured width pass
+    // whatever the engine's final proposal, so no width pass drops it.
+    expect(calls).toEqual([]);
+    expect(check(f.source, resolved).hard).toBe(0);
+    expect(resolved.nodes.a.box[0]).toBe(resolved.nodes.b.box[0]);
   });
 }
 

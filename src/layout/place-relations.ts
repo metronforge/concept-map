@@ -9,7 +9,7 @@ import {
   type RouteRefinement,
 } from "./inspect-routes.js";
 import { problemGraph } from "./build-problem.js";
-import { routeAligned } from "./same-rank.js";
+import { routeAligned } from "./route-aligned.js";
 import {
   lanesOf,
   grownLanes,

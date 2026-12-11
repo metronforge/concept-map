@@ -63,13 +63,13 @@ function paddedEngine(axis: 0 | 1, empty: number): LayoutEngine {
 }
 
 for (const direction of ["down", "right"] as const) {
-  test(`${direction}: preserve a successful thin engine lane without applying retry policy`, async () => {
+  test(`${direction}: a thin empty lane takes the gap the pinned members leave`, async () => {
     const axis = direction === "right" ? 0 : 1;
-    // The established graph can draw this custom engine's one-unit lane
-    // in a two-unit gap. It never enters the bounded 32-unit retry.
+    // The source charges no room for the empty lane: it takes the two-unit
+    // gap between the pinned members instead of the 32-unit policy extent.
     const last: [number, number] = axis === 0 ? [92, 18] : [30, 56];
     const result = await layout(source(direction, last), paddedEngine(axis, 1));
-    expect(axis === 0 ? result.lanes.empty.w : result.lanes.empty.h).toBe(1);
+    expect(axis === 0 ? result.lanes.empty.w : result.lanes.empty.h).toBe(2);
   });
 
   test(`${direction}: an engine empty extent can yield to the source minimum`, async () => {
@@ -90,12 +90,12 @@ for (const direction of ["down", "right"] as const) {
     const parsed = SourceMapSchema.parse(shortMap);
     expect(check(parsed, valid).hard).toBe(0);
     expect(valid.nodes.v.box[axis]).toBe(short[axis] - (axis === 0 ? 30 : 18));
-    await expect(
-      layout(shortMap, paddedEngine(axis, 200)),
-    ).rejects.toMatchObject({
-      kind: "result-rejected",
-      constraint: "lanes",
+    // Room for the empty lane yields to the pins whatever the engine padding.
+    const padded = await layout(shortMap, paddedEngine(axis, 200), {
+      strict: true,
     });
+    expect(padded.nodes).toEqual(valid.nodes);
+    expect(check(parsed, padded).hard).toBe(0);
   });
 }
 

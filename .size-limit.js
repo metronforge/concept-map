@@ -61,14 +61,9 @@ const cases = [
     limit: "28819 B",
   },
   {
-    name: "same-rank alignment (standalone on-demand entry; includes shared Zod)",
-    path: "dist/layout/place-same-rank.js",
-    gzip: true,
-    // Measured 33494 B + 1000 B margin (viewport origin).
-    limit: "34494 B",
-  },
-  {
-    name: "stated relations (standalone on-demand entry)",
+    // Same-rank groups and required pins go through this entry too; their
+    // separate alignment entry was removed with the old same-rank stage.
+    name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",
     path: "dist/layout/place-relations.js",
     gzip: true,
     // Measured 33778 B + 1000 B margin (the source authority left the

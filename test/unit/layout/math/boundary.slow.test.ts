@@ -14,8 +14,7 @@ const foundation = "src/layout/math/";
 const rational = "src/layout/math/rational.ts";
 const finishSketch = "src/layout/finish-sketch.ts";
 const sketchRequest = "src/layout/finish-sketch-request.ts";
-const sameRankRequest = "src/layout/rank-request.ts";
-const freeRankAuthority = "src/layout/free-rank-authority.ts";
+const rankErrors = "src/layout/rank-errors.ts";
 const sourceExclusion = "src/layout/source-exclusion.ts";
 const statedRequest = "src/layout/place-stated-request.ts";
 const statedStage = "src/layout/place-relations.ts";
@@ -24,8 +23,7 @@ const composed = "src/layout/place-composed-hints.ts";
 
 /** Optional stages load on demand; each has one audited entry. */
 const entries = new Map<string, (source: string, dynamic: boolean) => boolean>([
-  [sameRankRequest, (s, d) => s === "src/layout/place-other-hints.ts" && d],
-  [freeRankAuthority, (s, d) => s === "src/layout/place-free.ts" && !d],
+  [rankErrors, (s, d) => s === composed && d],
   [sketchRequest, (s, d) => s === "src/layout/layout.ts" && d],
   [finishSketch, (s, d) => s === sketchRequest && !d],
   [statedRequest, (s, d) => s === composed && d],
@@ -53,7 +51,7 @@ function privatePath(
   // The refusal explanation runs only after placement failed (ADR 0034).
   if (resolved === sourceExclusion)
     expect(
-      [sameRankRequest, freeRankAuthority, statedStage].includes(source),
+      [rankErrors, statedStage].includes(source),
       `${source} imports the source exclusion`,
     ).toBe(true);
 }

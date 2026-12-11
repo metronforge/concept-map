@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import {
   check,
-  isResultRejectedError,
+  isSameRankRoutingError,
   layout,
 } from "../../../src/layout/index.js";
 import { dagreEngine } from "../../../src/layout/dagre.js";
@@ -66,7 +66,9 @@ test.each([dagreEngine, elkEngine])(
     const outcome = await layout(source, engine, { intent: false }).catch(
       (e: unknown) => e,
     );
-    expect(isResultRejectedError(outcome), JSON.stringify(outcome)).toBe(true);
+    // An engine forward edge is not a source fact: the refusal is a routing
+    // failure of the placed groups, never a same-rank contradiction.
+    expect(isSameRankRoutingError(outcome), JSON.stringify(outcome)).toBe(true);
   },
 );
 

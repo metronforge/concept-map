@@ -106,7 +106,11 @@ function classify(
 }
 
 /** Engine leading edges as L1 targets. Subjects, the boxes a hint places
- * relative to others, cost slightly less to move: they move first on a tie. */
+ * relative to others, cost far less to move than the other boxes: a hint
+ * moves its own boxes before it moves anyone else's. */
+/** How much more a box outside every hint costs to move than a subject. */
+const FOREIGN_WEIGHT = 16n;
+
 function targets(search: AxisSearch): Target[] {
   const { boxes, axis } = search.options;
   const i = axisIndex(axis);
@@ -114,7 +118,7 @@ function targets(search: AxisSearch): Target[] {
   return Object.keys(boxes).map((id) => ({
     coordinate: id,
     target: BigInt(ticksNearest(boxes[id]![i]!)),
-    weight: subjects.has(id) ? 64n : 65n,
+    weight: subjects.has(id) ? 1n : FOREIGN_WEIGHT,
   }));
 }
 

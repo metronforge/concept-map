@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { layout } from "../../../src/layout/index.js";
+import { check, layout } from "../../../src/layout/index.js";
 import type { LayoutEngine } from "../../../src/layout/types.js";
 import { SourceMapSchema } from "../../../src/schema.js";
 
@@ -42,22 +42,23 @@ function proposal(extra: number, changedAxis: 0 | 1): LayoutEngine {
   };
 }
 
+// The placement state takes box sizes from the measured problem, never from
+// the engine: an inflated proposal is placed with the measured attachments.
 test.each([0, 1] as const)(
-  "same-rank cannot admit inflated attachment axis %s",
+  "same-rank repairs inflated attachments on axis %s",
   async (axis) => {
-    const accepted = await layout(source, proposal(0, axis), { intent: false });
-    expect(accepted.nodes.a.box.slice(2)).toEqual([60, 36]);
-    expect(accepted.nodes.a.box[1]).toBe(accepted.nodes.b.box[1]);
-    await expect(
-      layout(source, proposal(12, axis), { intent: false }),
-    ).rejects.toMatchObject({
-      kind: "result-rejected",
-      constraint: "sameRank",
-    });
+    for (const extra of [0, 12]) {
+      const drawn = await layout(source, proposal(extra, axis), {
+        intent: false,
+      });
+      expect(drawn.nodes.a.box.slice(2)).toEqual([60, 36]);
+      expect(drawn.nodes.a.box[1]).toBe(drawn.nodes.b.box[1]);
+      expect(check(source, drawn).hard).toBe(0);
+    }
   },
 );
 
-test("free-edge rank placement also refuses unapproved attachment dimensions", async () => {
+test("free-edge rank placement also uses the measured attachments", async () => {
   const map = structuredClone(source);
   map.edges = { ab: { from: "a", to: "b" }, ba: { from: "b", to: "a" } };
   map.layout!.hints.unshift({ kind: "free", edge: "ba", strength: "required" });
@@ -92,8 +93,8 @@ test("free-edge rank placement also refuses unapproved attachment dimensions", a
       };
     },
   };
-  await expect(layout(map, engine, { intent: false })).rejects.toMatchObject({
-    kind: "result-rejected",
-    constraint: "sameRank",
-  });
+  const drawn = await layout(map, engine, { intent: false });
+  expect(drawn.nodes.a.box.slice(2)).toEqual([60, 36]);
+  expect(drawn.nodes.b.box.slice(2)).toEqual([60, 36]);
+  expect(drawn.nodes.a.box[1]).toBe(drawn.nodes.b.box[1]);
 });

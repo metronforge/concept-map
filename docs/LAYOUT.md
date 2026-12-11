@@ -333,14 +333,19 @@ currently declare `free: {}`, supporting neither origin directly. The shared
 layout pipeline supports stated `free` hints by placing without those arrows
 and routing them afterward.
 
-`layout()` handles stated `sameRank` hints after placement through a shared,
-on-demand solver. This supports preferred and required groups with either engine
-without adding engine rank options. Rank and cross-axis minimum gaps use the
-built-in engines' 64 and 32 units. Required lane order and containment take
-precedence. Arrows of moved boxes route through channels first; stretching
-their engine routes is checked as a fallback. Custom engines use the same
-shared gap policy. See [hint support and refusals](FORMAT.md#layout-hints).
-Maps without same-rank hints do not load this stage.
+`layout()` places stated `sameRank` groups and required pins after the engine,
+in the same on-demand placement state as stated relations. This supports
+preferred and required groups with either engine without adding engine rank
+options. Rank and cross-axis minimum gaps use the built-in engines' 64 and 32
+units. Required lane order and containment take precedence. Boxes move to the
+point nearest the engine drawing; moving a box that no hint names costs far
+more than moving a group member. Box sizes are always the measured ones, even
+when the engine proposes larger boxes. Arrows of moved boxes route through
+channels first; stretching their engine routes is checked as a fallback.
+When an arrow cannot be routed, only the rank coordinate is reconsidered:
+other cross-axis orders are not tried. Custom engines use the same shared gap
+policy. See [hint support and refusals](FORMAT.md#layout-hints). Maps without
+same-rank groups, required pins or stated relations do not load this stage.
 
 For drawn rank equality, `check()` uses the same 1/128-unit tolerance as
 stated relations: the spread (maximum minus minimum leading edge) of a
@@ -363,8 +368,8 @@ priority. Required lane order takes precedence. Like dagre, it reverses return
 arrows for ranking and restores their travel direction afterwards. Both adapters
 keep this derived reversal preference; reversing an arrow still lets it
 influence ranks. For maps with stated `free` hints, `layout()` places again
-without the free arrows and routes them around the placed boxes, including when
-the map also states `sameRank`. It uses the routed drawing only if raw and
+without the free arrows and routes them around the placed boxes, then places
+any `sameRank` groups in the placement state. It uses the routed drawing only if raw and
 refined checks find no new hard defects. Otherwise preferred hints are listed
 as unsupported and required hints fail.
 
@@ -666,11 +671,11 @@ carries `placer` and `constraint` for a rejected proposed drawing, and
 `LayoutDefectsError` retains its name and full `report` for strict quality
 failures. `SameRankContradictionError` names the required hints and ordered
 source paths of hints and lanes, and arrow ids, in the checked conflict;
-`SameRankRoutingError` names required pins and same-rank groups whose boxes
-moved from the engine drawing, including pins blocking unrelated arrows,
-and lists the routing conflicts. These hints are contributors to the attempted
-placement, not a minimal cause of failure. If no moved hint can be attributed,
-the message omits the hint list. Every routing failure explains that no
+`SameRankRoutingError` names the hints of the attempted placement and lists
+the arrows that could not be routed. These hints are contributors to the
+attempted placement, not a minimal cause of failure. Maps without stated
+relations keep these two kinds; a refusal that is neither a source
+contradiction nor a routing failure is a `ResultRejectedError`. Every routing failure explains that no
 routable placement was found from the engine drawing; another starting drawing
 may succeed. Their `data` properties have
 the public types `SameRankContradictionData` and `SameRankRoutingData`.

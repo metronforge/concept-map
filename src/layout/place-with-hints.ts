@@ -8,9 +8,9 @@ import { isStatedRelation } from "./problem.js";
 
 import { has, stated } from "./hints.js";
 
-/** One stage handles a map whose hints all belong to it; mixed maps are
- * composed: an engine, free or sketch stage first, then the relation stage
- * with stated relations, same-rank groups and required pins. */
+/** One stage handles a map whose hints all belong to it. Required pins,
+ * same-rank groups and stated relations always go through the placement
+ * state after the engine, free or sketch stage has drawn the rest. */
 function composed(problem: LayoutProblem): boolean {
   const requiredPin = has(problem, stated("pin", "required"));
   const preferredPin = has(problem, stated("pin", "preferred"));
@@ -18,8 +18,9 @@ function composed(problem: LayoutProblem): boolean {
   const sameRank = has(problem, stated("sameRank"));
   return (
     has(problem, isStatedRelation) ||
-    (requiredPin && (free || preferredPin)) ||
-    (preferredPin && (sameRank || free))
+    requiredPin ||
+    sameRank ||
+    (preferredPin && free)
   );
 }
 

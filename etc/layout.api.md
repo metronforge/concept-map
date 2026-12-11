@@ -464,6 +464,7 @@ export interface StatedProofSource {
 
 // @public
 export interface StatedRelationsData {
+    arrows?: readonly string[];
     certificate?: StatedCertificate;
     message: string;
     paths: readonly string[];

@@ -2,12 +2,12 @@ import { expect, test, vi } from "vitest";
 import { laneSource } from "./lane-rank-fixture.js";
 
 const evaluated = vi.hoisted(() => ({ count: 0 }));
-vi.mock("../../../src/layout/place-same-rank.js", async (original) => {
+vi.mock("../../../src/layout/place-composed-hints.js", async (original) => {
   evaluated.count++;
   return original();
 });
 
-test("plain, invalid and hand maps skip the lazy stage; stated same-rank loads it", async () => {
+test("plain, invalid and hand maps skip the lazy placement stage; stated same-rank loads it", async () => {
   const { layout } = await import("../../../src/layout/index.js");
   const { dagreEngine } = await import("../../../src/layout/dagre.js");
   const source = laneSource("down", false);

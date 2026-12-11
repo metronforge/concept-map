@@ -72,6 +72,7 @@ export function routeRelations(
       throw new StatedRelationsError({
         status: "routing",
         paths: accepted.map((h) => h.path),
+        arrows: [...chosen.conflicts],
         message: `arrows could not be routed: ${chosen.conflicts}`,
       });
     unsupported.push({

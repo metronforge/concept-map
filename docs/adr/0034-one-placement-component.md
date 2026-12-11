@@ -74,4 +74,4 @@ The result on 10 Dec 2026, measured on the integration branch of #367
   the source charges no room for empty lanes, and the room the engine keeps
   for them is a conditional row (certificate model v3, policy
   `emptyLaneExtent: 0`). This matches the placements the authority accepted;
-  the author confirms it in the review of #367.
+  the author confirmed it on 11 Dec 2026.

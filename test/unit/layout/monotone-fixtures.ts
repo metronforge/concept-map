@@ -78,4 +78,30 @@ export const monotoneCases: MonotoneCase[] = [
     extra: { kind: "pin", node: "c", at: [40, 40] },
     // Fixed when the engine order became a reversible assumption (#299).
   },
+  // The grid points of these fractions lie further than one lattice step from
+  // the rational optimum; fixed by branch and bound over the lattice (#286).
+  {
+    name: "a single between hint at 5/12",
+    engine: "dagre",
+    nodes: four,
+    base: [between("c", ["a", "d"], [5, 12])],
+    extra: between("b", ["a", "c"], [2, 9]),
+  },
+  {
+    name: "between at 3/10 with an alignment of its end",
+    engine: "dagre",
+    nodes: four,
+    base: [
+      { kind: "align", nodes: ["a", "c"], same: "y" },
+      between("a", ["d", "c"], [3, 10]),
+    ],
+    extra: { kind: "pin", node: "b", at: [750, 120] },
+  },
+  {
+    name: "a single between hint at 5/11",
+    engine: "elk",
+    nodes: four,
+    base: [between("d", ["a", "b"], [5, 11])],
+    extra: { kind: "pin", node: "a", at: [740, 120] },
+  },
 ];

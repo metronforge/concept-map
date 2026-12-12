@@ -77,9 +77,10 @@ function relationRows(
   });
 }
 
-/** Doubled anchors keep half-tick centres exact: 2x + anchor offset. An
- * even offset is the difference x_id − x_base = offset / 2 in whole ticks,
- * which the flow mode places; an odd one keeps the doubled row. */
+/** Anchors are doubled (2x + anchor offset) so a centre may sit half a tick
+ * off. Every alignment is the difference x_id − x_base = ⌊offset / 2⌋ in
+ * whole ticks, which the flow mode places: a centre is rounded down by at
+ * most half a tick (ADR 0035, amendment on simpler presentation rules). */
 function alignRows(hint: Of<"align">, add: Add, size: Size) {
   const axis = hint.same;
   const [base, ...rest] = hint.nodes;
@@ -87,18 +88,11 @@ function alignRows(hint: Of<"align">, add: Add, size: Size) {
   const anchor = (id: string) =>
     hint.anchor === "start" ? 0 : end * size(id, axis);
   for (const id of rest) {
-    const offset = anchor(base) - anchor(id);
-    const gap = offset / 128;
-    add(
-      axis,
-      "align",
-      offset % 2 === 0
-        ? {
-            kind: "difference",
-            relation: { from: base, to: id, kind: "equal", gap },
-          }
-        : linear([id, base], [2, -2], offset),
-    );
+    const gap = Math.floor((anchor(base) - anchor(id)) / 2) / 64;
+    add(axis, "align", {
+      kind: "difference",
+      relation: { from: base, to: id, kind: "equal", gap },
+    });
   }
 }
 

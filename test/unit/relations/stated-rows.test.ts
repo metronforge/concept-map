@@ -92,7 +92,7 @@ test("relation rows measure the facing-edge gap minus the stated gap", () => {
   );
 });
 
-test("align rows are the anchor difference, doubled only for half ticks", () => {
+test("align rows are the anchor difference rounded down to a whole tick", () => {
   fc.assert(
     fc.property(
       drawing,
@@ -111,19 +111,16 @@ test("align rows are the anchor difference, doubled only for half ticks", () => 
             : anchor === "end"
               ? len(d, same, id)
               : len(d, same, id) / 2);
-        // An even anchor offset is a difference in whole ticks; an odd one
-        // keeps the doubled row so the half-tick centre stays exact.
+        // A half-tick centre offset rounds down, so the slack grows by the
+        // half tick that was dropped and stays a whole-tick difference.
+        const dropped = (id: string) => {
+          const half =
+            at("a") - pos(d, same, "a") - (at(id) - pos(d, same, id));
+          return half - Math.floor(half);
+        };
+        expect(rows.map((r) => r.kind)).toEqual(["difference", "difference"]);
         expect(rows.map((r) => slack(r, d))).toEqual(
-          ["b", "c"].map((id, i) =>
-            rows[i]!.kind === "difference"
-              ? at(id) - at("a")
-              : 2 * (at(id) - at("a")),
-          ),
-        );
-        expect(rows.map((r) => r.kind)).toEqual(
-          ["b", "c"].map((id) =>
-            Number.isInteger(at(id) - at("a")) ? "difference" : "linear",
-          ),
+          ["b", "c"].map((id) => at(id) - at("a") + dropped(id)),
         );
       },
     ),

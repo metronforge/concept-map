@@ -110,8 +110,9 @@ for (const axis of ["x", "y"] as const) {
     },
   );
 
-  test(`${axis}: independently sum half-tick centre alignment proof`, () => {
-    // b is one tick wider or taller, so the centres differ by half a tick.
+  test(`${axis}: independently sum rounded centre alignment proof`, () => {
+    // b is one tick wider or taller, so the centres differ by half a tick;
+    // the alignment rounds that down to a whole-tick difference.
     const source = input(axis);
     const b = [...source.boxes.b] as [number, number, number, number];
     b[axis === "x" ? 2 : 3] += 1 / 64;
@@ -133,7 +134,7 @@ for (const axis of ["x", "y"] as const) {
           anchor: "centre",
         }),
       ],
-      { "hint#0": [-2, 2, 0, axis === "x" ? -129 : 127] },
+      { "hint#0": [-1, 1, 0, axis === "x" ? -65 : 63] },
     );
   });
 

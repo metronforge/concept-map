@@ -23,6 +23,9 @@ import { gridContradiction } from "./grid-contradiction.js";
 import { round } from "./state-round.js";
 import { latticeMixedGrid } from "./lattice-grid.js";
 import { nearbyMixedGrid } from "./mixed-grid.js";
+import { branchGrid } from "./branch-grid.js";
+import { integerLattice } from "./integer-lattice.js";
+import { checkMixedGrid } from "./check-mixed-grid.js";
 
 type Contradictory = Extract<MixedResult, { status: "contradictory" }>;
 export type MixedPlacement =
@@ -155,7 +158,36 @@ export function placeInState(
   const grid =
     latticeMixedGrid(graph, [...rows, ...held], seed, maxNodes) ??
     nearbyMixedGrid(graph, [...rows, ...held], seed, maxNodes);
-  return grid
-    ? { status: "feasible", point: grid }
+  if (grid) return { status: "feasible", point: grid };
+  return branchPlacement(graph, rows, targets, held);
+}
+
+/** Branch and bound over the lattice of the equalities, after rounding and
+ * the lattice neighbourhood found no grid point: a checked whole-tick point,
+ * a checked grid contradiction, or null. */
+function branchPlacement(
+  graph: MixedGraph,
+  rows: LinearRelation[],
+  targets: readonly Target[],
+  held: readonly LinearRelation[],
+): MixedPlacement | null {
+  const lattice = integerLattice(graph.variables, rows);
+  const branched =
+    lattice.status === "feasible"
+      ? branchGrid(
+          graph.variables,
+          stateRows(graph, rows),
+          lattice,
+          targets,
+          held.map((row, i) => ({
+            id: `held${i}`,
+            relation: "eq",
+            terms: [[row.terms[0]!.variable, 1n]],
+            bound: BigInt(row.constant),
+          })),
+        )
+      : undefined;
+  return branched && checkMixedGrid(graph, rows, branched)
+    ? { status: "feasible", point: branched }
     : gridContradiction(graph.variables, rows);
 }

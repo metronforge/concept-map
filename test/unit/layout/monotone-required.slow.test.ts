@@ -67,15 +67,6 @@ async function place(
   }
 }
 
-/** Failure classes that are open issues; anything else fails the property. */
-const knownFailures: Record<string, number> = {
-  // No grid placement found: the sparse `between` lattices and missing grid
-  // contradictions of #275, open until the decision on the lattice.
-  undecided: 275,
-  // The engine order still acts as a hard row for some `between` maps.
-  branch: 299,
-};
-
 const labels = { a: "Alpha", b: "Beta", c: "Middle node", d: "D" };
 const ids = Object.keys(labels);
 const pick = (k: number) =>
@@ -116,7 +107,6 @@ describe("removing a required hint keeps a map placeable", () => {
   for (const engine of ["dagre", "elk"] as const)
     for (const seed of [275, 276])
       it(`${engine}, seed ${seed}`, async () => {
-        const open: string[] = [];
         await fc.assert(
           fc.asyncProperty(
             fc.array(hint, { minLength: 1, maxLength: 3 }),
@@ -125,19 +115,15 @@ describe("removing a required hint keeps a map placeable", () => {
               const larger = await place(labels, [...base, extra], engine);
               if (!larger.placed) return true;
               const smaller = await place(labels, base, engine);
-              if (!smaller.placed) {
-                if (!(smaller.failure in knownFailures)) return false;
-                open.push(smaller.failure);
-                return true;
-              }
-              return smaller.hard === 0 && smaller.holding === smaller.required;
+              return (
+                smaller.placed &&
+                smaller.hard === 0 &&
+                smaller.holding === smaller.required
+              );
             },
           ),
           { numRuns: 100, seed },
         );
-        // Known failures are allowed only in the classes listed above.
-        for (const failure of open)
-          expect(knownFailures).toHaveProperty([failure]);
       }, 120_000);
 });
 

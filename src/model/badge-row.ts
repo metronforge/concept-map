@@ -13,3 +13,18 @@ export function badgeRowPoint(
     ? [x + w - 2 - index * 20, y + 2]
     : [x + 4 + index * 20, y + 4];
 }
+
+/** The place of each callout marker in its first target's row: markers that
+ * share a first target take places 0, 1, … in callout order. */
+export function calloutRows(
+  callouts: ResolvedMap["callouts"],
+): Map<string, number> {
+  const used = new Map<string, number>();
+  const rows = new Map<string, number>();
+  for (const [number, [node]] of Object.entries(callouts)) {
+    const place = used.get(node!) ?? 0;
+    used.set(node!, place + 1);
+    rows.set(number, place);
+  }
+  return rows;
+}

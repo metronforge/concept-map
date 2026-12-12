@@ -10,9 +10,30 @@ import {
   renderDeeper,
 } from "../../src/index";
 import type { PlayerState } from "../../src/index";
+import type { ResolvedMap } from "../../src/schema";
+
+// Callouts that share a node now form a row (#195); the oracle has them all in
+// the corner. Move the k-th marker back by its 20-unit row offset.
+function cornerCallouts(svg: string, map: ResolvedMap) {
+  const seen = new Map<string, number>();
+  for (const [number, [node]] of Object.entries(map.callouts)) {
+    const k = seen.get(node!) ?? 0;
+    seen.set(node!, k + 1);
+    if (k === 0) continue;
+    const at = (x: string) => String(Number(x) - 20 * k);
+    svg = svg.replace(
+      new RegExp(
+        `(data-callout="${number}"><circle cx=")([^"]+)("[^>]*></circle><text x=")([^"]+)"`,
+      ),
+      (_, a, cx, b, tx) => `${a}${at(cx)}${b}${at(tx)}"`,
+    );
+  }
+  return svg;
+}
 test("all 1050 book renders preserve the oracle apart from documented presentation attributes", () => {
   // Natural sizing adds only a root width presentation attribute; drawing stays unchanged.
-  // Namespace and layer-colour renames change only CSS references. Never regenerate the oracle.
+  // Namespace and layer-colour renames change only CSS references, and callout
+  // rows only move markers that shared a corner. Never regenerate the oracle.
   expect(golden).toHaveLength(1050);
   const maps = Object.fromEntries(
     resolvedMaps().map(({ id, map }) => [id, map]),
@@ -24,7 +45,7 @@ test("all 1050 book renders preserve the oracle apart from documented presentati
       createHash("sha256")
         .update(
           JSON.stringify([
-            renderSvg(map, { frame })
+            cornerCallouts(renderSvg(map, { frame }), map)
               .replace(`<svg width="${(map.viewBox[0] * 16) / 10.5}" `, "<svg ")
               .replace("var(--cmap-muted-fg)", "var(--muted-fg)")
               .replace(

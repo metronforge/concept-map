@@ -36,8 +36,8 @@ const cases = [
         "{ renderSvg, renderPanelParts, renderConcepts, derive, initialState }",
     },
     gzip: true,
-    // Measured 4546 B + 136 B margin (link URL policy).
-    limit: "4682 B",
+    // Measured 4729 B + 136 B margin (link URL policy); callout rows added 47 B.
+    limit: "4865 B",
   },
   {
     name: "source and resolved validation (with Zod)",
@@ -76,8 +76,8 @@ const cases = [
     name: "preferred sketch placement (standalone on-demand entry)",
     path: "dist/layout/place-sketch.js",
     gzip: true,
-    // Measured 34154 B + 1000 B margin (viewport origin).
-    limit: "36154 B",
+    // Measured 36163 B + 100 B margin; callout rows added 9 B.
+    limit: "36263 B",
   },
   {
     name: "joint sketch selection (standalone on-demand entry)",

@@ -42,22 +42,29 @@ export function nodeStepAnchors(
   });
 }
 
-/** Callout markers: always drawn, at the first target's top-left corner,
- * scaled with the text like step numbers. */
+/** Callout markers: always drawn, in a row rightwards from the first
+ * target's top-left corner, one row step per earlier marker on that target,
+ * scaled with the text like step numbers. The player places them by its own
+ * copy of this rule; the checker compares the two. */
 export function calloutAnchors(
   map: Pick<SourceMap, "callouts">,
   size: number,
   boxes: LayoutResult["nodes"],
 ) {
   const inset = (4 * size) / TEXT;
+  const step = (ROW_STEP * size) / TEXT;
+  const earlier = new Map<string, number>();
   return Object.entries(map.callouts).flatMap(([number, ids]) => {
-    const box = boxes[ids[0]!];
+    const node = ids[0]!;
+    const place = earlier.get(node) ?? 0;
+    earlier.set(node, place + 1);
+    const box = boxes[node];
     if (!box) return [];
     return [
       {
         id: `callout:${number}`,
-        node: ids[0]!,
-        at: [box[0] + inset, box[1] + inset] as Vec,
+        node,
+        at: [box[0] + inset + place * step, box[1] + inset] as Vec,
         radius: (CALLOUT_RADIUS * size) / TEXT,
       },
     ];

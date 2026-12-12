@@ -10,6 +10,7 @@ import { naturalMapWidth } from "../model/labels.js";
 import type { ResolvedMap } from "../schema.js";
 import { derive, type Frame, type Badge } from "../model/frame.js";
 import { initialState } from "../model/state.js";
+import { calloutRows } from "../model/badge-row.js";
 import { escapeHtml as esc } from "./inline.js";
 export function renderBadges(badges: Badge[]): string {
   return badges
@@ -47,10 +48,11 @@ export function renderSvg(
     if (e.label)
       html += `<text x="${e.label.at[0]}" y="${e.label.at[1]}" class="etext${frame.edgeLabels[id].revealed ? "" : " ghost"}" data-edge="${esc(id)}">${renderArrowLabel(map, id)}</text>`;
   html += `</g><g data-map-badges>${renderBadges(frame.badges)}</g><g data-map-token><circle r="11" class="token-glow" visibility="hidden"></circle><circle r="6" class="token" visibility="hidden"></circle></g><g data-map-callouts>`;
+  const rows = calloutRows(map.callouts);
   for (const [number, ids] of Object.entries(map.callouts)) {
     const n = map.nodes[ids[0]];
     if (!n) continue;
-    const [x, y] = calloutPoint(n.box);
+    const [x, y] = calloutPoint(n.box, rows.get(number));
     html += `<g class="callout" data-callout="${esc(number)}"><circle cx="${x}" cy="${y}" r="8"></circle><text x="${x}" y="${y + 0.5}">${esc(number)}</text></g>`;
   }
   return html + `</g></svg>`;

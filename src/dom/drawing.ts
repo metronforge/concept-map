@@ -6,6 +6,7 @@ import {
   frameText,
   calloutPoint,
 } from "../render/positions.js";
+import { calloutRows } from "../model/badge-row.js";
 
 function attributes(element: Element, values: Record<string, number | string>) {
   for (const [name, value] of Object.entries(values)) {
@@ -43,11 +44,13 @@ export function updateDrawing(svg: SVGSVGElement, map: ResolvedMap) {
     move(group.querySelector("text")!, frameText(frame.box));
   });
   updateEdges(svg, map);
+  const rows = calloutRows(map.callouts);
   svg
     .querySelectorAll<SVGGElement>(".callout[data-callout]")
     .forEach((group) => {
-      const node = map.nodes[map.callouts[group.dataset.callout!][0]];
-      const [cx, cy] = calloutPoint(node.box);
+      const number = group.dataset.callout!;
+      const node = map.nodes[map.callouts[number][0]];
+      const [cx, cy] = calloutPoint(node.box, rows.get(number));
       attributes(group.querySelector("circle")!, { cx, cy });
       move(group.querySelector("text")!, [cx, cy + 0.5]);
     });

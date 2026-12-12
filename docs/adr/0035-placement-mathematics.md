@@ -118,12 +118,11 @@ decision above.
   exact on difference rows, where moving a set of boxes by one tick is
   enough to reach the optimum. On rows with three coordinates the same
   weight is used without that proof.
-- **Flow mode.** Alignments whose anchors differ by a whole number of ticks
-  are differences; a narrowed set of them is checked by a positive-cycle
-  search instead of the simplex, with the same answers.
-- **Speed.** Decision 6 holds only on part of the maps. On random 100-node
-  maps with 1–3 required hints, layouts take 0.06–2.1 s, and some take over
-  60 s. The remaining causes are tracked in #368.
+- **Flow mode.** On difference rows, flow gives the point and a checked
+  positive cycle the contradiction, both while narrowing and on trial
+  placements (#403); the simplex runs only when neither checks.
+- **Speed.** Decision 6 holds on the median, not the maximum: random 100-node
+  maps take 0.3–0.5 s at the median and up to 9 s (#403, #368).
 
 ## Amendment of 12 Dec 2026: simpler presentation rules
 
@@ -142,7 +141,6 @@ narrow layout **converges** when page-sized text does; 849 of 1,488 did not.
   and the contact is reported. Boxes and arrows never move for them. No
   converged drawing had a visit-number or callout defect, so rank gaps do
   not follow the occupied extent (#264 item 1).
-- **The sketch** is to give discrete facts, not coordinates: each node's
-  rank, the order within a rank, the side of neighbours in other ranks and
-  the order of box sizes, as difference rows in flow mode. Proportions are a
-  weaker level below them. The sketch stage stays until this is measured.
+- **The sketch stage stays.** Ranks and order alone lost within-rank order;
+  with pins they gained it but added crossings (#397). Facts may join pins
+  later; preserving the sketch's crossings would come first.

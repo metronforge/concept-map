@@ -1,3 +1,4 @@
+import { placementHard } from "./stages/visit-contacts.js";
 import type { ResolvedMap, SourceMap } from "../schema.js";
 import type { Measurer } from "./ports.js";
 import type { SketchMeasures } from "./sketch-choice.js";
@@ -30,8 +31,8 @@ export function measureSketch(
       : [],
   );
   return {
-    rawHard: raw.hard,
-    refinedHard: final.hard,
+    rawHard: placementHard(raw),
+    refinedHard: placementHard(final),
     rawCrossings: raw.crossings.count,
     refinedCrossings: final.crossings.count,
     ...agreement(pins, source.direction === "right" ? 0 : 1),

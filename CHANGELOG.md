@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.6.13](https://github.com/metronforge/concept-map/compare/v0.6.12...v0.6.13) (2026-12-12)
+
+
+### Bug Fixes
+
+* choose sides of conflicting boxes over both axes before refusing ([5b4365e](https://github.com/metronforge/concept-map/commit/5b4365ef8ca4f885d05a013841971dbc27f405cf))
+* place same-rank groups and required pins through the placement state ([022bff7](https://github.com/metronforge/concept-map/commit/022bff71ba73ee82b26962adc9acdf23cb077ae1))
+* place stated relations through one placement state ([022bff7](https://github.com/metronforge/concept-map/commit/022bff71ba73ee82b26962adc9acdf23cb077ae1))
+* preserve narrow drawings when a preferred free arrow is dropped ([842b84a](https://github.com/metronforge/concept-map/commit/842b84a2b5363f6563da66ddc39c0660fa2c0cbb))
+
+
+### Performance Improvements
+
+* lay out maps whose stated hints conflict with the engine faster ([1d1c613](https://github.com/metronforge/concept-map/commit/1d1c613220f020666cda961b04a3b65b3d54835d))
+* lay out maps with conflicting preferred hints several times faster ([e1777cb](https://github.com/metronforge/concept-map/commit/e1777cb81045da2a1ed5744fb55edc8c56ef9dd8))
+* lay out maps with start, end and most centre alignments faster ([ec0672e](https://github.com/metronforge/concept-map/commit/ec0672e598329caa317928a29f306535b991a926))
+* place difference-only axes with a min-cost flow ([13fac88](https://github.com/metronforge/concept-map/commit/13fac88f02ccb74775b595c76bebb6b188d81ea9))
+
 ## [0.6.12](https://github.com/metronforge/concept-map/compare/v0.6.11...v0.6.12) (2026-12-07)
 
 

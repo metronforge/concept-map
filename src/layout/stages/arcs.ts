@@ -1,4 +1,5 @@
 import type { Vec } from "./plane.js";
+import { flattenArc, type Flattened } from "./flatten.js";
 
 /** SVG endpoint-to-centre conversion, followed by the same 16 chords as curves.
  * https://www.w3.org/TR/SVG/implnote.html#ArcConversionEndpointToCenter */
@@ -36,6 +37,37 @@ function arcGeometry(start: Vec, end: Vec, values: number[]) {
   };
 }
 
+/** Chords of an arc within the flatness bound, for checks. */
+export function arcChords(start: Vec, end: Vec, values: number[]): Flattened {
+  if (start[0] === end[0] && start[1] === end[1])
+    return { points: [], error: 0 };
+  if (!values[0] || !values[1]) return { points: [end], error: 0 };
+  const arc = arcGeometry(start, end, values);
+  if (
+    ![arc.rx, arc.ry, arc.from, arc.span, ...arc.offset].every(Number.isFinite)
+  )
+    throw new Error("SVG path coordinates are not finite");
+  const flat = flattenArc(arc.span, Math.max(arc.rx, arc.ry), (t) =>
+    t === 1 ? end : pointAt(arc, start, end, t),
+  );
+  return flat;
+}
+
+function pointAt(
+  arc: ReturnType<typeof arcGeometry>,
+  start: Vec,
+  end: Vec,
+  t: number,
+): Vec {
+  const theta = arc.from + arc.span * t;
+  const x = arc.rx * Math.cos(theta),
+    y = arc.ry * Math.sin(theta);
+  return [
+    arc.cos * x - arc.sin * y + arc.offset[0] + (start[0] + end[0]) / 2,
+    arc.sin * x + arc.cos * y + arc.offset[1] + (start[1] + end[1]) / 2,
+  ];
+}
+
 /** Chord sampling stays fixed except when exact viewport bounds are requested. */
 export function arcPoints(
   start: Vec,
@@ -46,16 +78,9 @@ export function arcPoints(
   if (start[0] === end[0] && start[1] === end[1]) return [];
   if (!values[0] || !values[1]) return [end];
   const arc = arcGeometry(start, end, values);
-  return arcTimes(arc, extrema).map((t): Vec => {
-    if (t === 1) return end;
-    const theta = arc.from + arc.span * t;
-    const x = arc.rx * Math.cos(theta),
-      y = arc.ry * Math.sin(theta);
-    return [
-      arc.cos * x - arc.sin * y + arc.offset[0] + (start[0] + end[0]) / 2,
-      arc.sin * x + arc.cos * y + arc.offset[1] + (start[1] + end[1]) / 2,
-    ];
-  });
+  return arcTimes(arc, extrema).map((t): Vec =>
+    t === 1 ? end : pointAt(arc, start, end, t),
+  );
 }
 
 function arcTimes(arc: ReturnType<typeof arcGeometry>, extrema: boolean) {

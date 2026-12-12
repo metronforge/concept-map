@@ -2,7 +2,7 @@ import { nodeStepAnchors, STEP_RADIUS, TEXT } from "../node-attachments.js";
 import type { ResolvedMap, SourceMap } from "../../schema.js";
 import type { LabelMeasurer } from "../types.js";
 import { measured } from "../measured.js";
-import { polylines } from "./paths.js";
+import { boundedPolylines } from "./paths.js";
 import { requireFiniteDrawing } from "./finite-domain.js";
 import type { Rect, Vec } from "./plane.js";
 import { together, visibility, type When } from "./visibility.js";
@@ -12,7 +12,14 @@ export { TEXT } from "../node-attachments.js";
 /** What a resolved map draws, as plain shapes. */
 export interface Drawn {
   nodes: { id: string; box: Rect }[];
-  edges: { id: string; from: string; to: string; lines: Vec[][] }[];
+  edges: {
+    id: string;
+    from: string;
+    to: string;
+    lines: Vec[][];
+    /** No point of the path is further than this from `lines`. */
+    error: number;
+  }[];
   labels: { id: string; box: Rect; uncertainty: number }[];
   steps: { id: string; at: Vec }[];
   nodeSteps: { id: string; at: Vec }[];
@@ -41,7 +48,7 @@ export function drawn(
         id,
         from: source.edges[id].from,
         to: source.edges[id].to,
-        lines: edgeLines(id, e.path),
+        ...edgeLines(id, e.path),
       })),
       labels: labels(resolved, size, measure),
       steps: steps(resolved),
@@ -55,7 +62,7 @@ export function drawn(
 
 function edgeLines(id: string, path: string) {
   try {
-    return polylines(path);
+    return boundedPolylines(path);
   } catch (error) {
     throw new RangeError(`check: edge “${id}”: ${(error as Error).message}`);
   }

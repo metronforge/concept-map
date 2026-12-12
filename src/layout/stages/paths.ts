@@ -1,5 +1,6 @@
 import { bezierTimes } from "./bezier-extrema.js";
-import { arcPoints } from "./arcs.js";
+import { arcChords, arcPoints } from "./arcs.js";
+import { flattenBezier } from "./flatten.js";
 import { parsePath } from "../../schema/path-syntax.js";
 import type { Vec } from "./plane.js";
 
@@ -13,6 +14,9 @@ const mirror = (control: Vec, about: Vec): Vec => [
 interface Pen {
   exact: boolean;
   extrema: boolean;
+  /** Chords within a proven bound, whose largest value is kept in `error`. */
+  bounded: boolean;
+  error: number;
   lines: Vec[][];
   line: Vec[];
   point: Vec;
@@ -31,29 +35,40 @@ function push(pen: Pen, p: Vec) {
     pen.line.push(p);
 }
 
+/** Chords within the flatness bound instead of fixed samples. */
+function bounded(pen: Pen, points: Vec[]) {
+  const flat = flattenBezier(points);
+  pen.error = Math.max(pen.error, flat.error);
+  flat.points.forEach((p) => push(pen, p));
+}
+
 function cubic(pen: Pen, c1: Vec, c2: Vec, end: Vec) {
   const a = pen.point;
-  for (const t of curveTimes(pen, [a, c1, c2, end])) {
-    const u = 1 - t;
-    const w = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
-    push(pen, [
-      w[0] * a[0] + w[1] * c1[0] + w[2] * c2[0] + w[3] * end[0],
-      w[0] * a[1] + w[1] * c1[1] + w[2] * c2[1] + w[3] * end[1],
-    ]);
-  }
+  if (pen.bounded) bounded(pen, [a, c1, c2, end]);
+  else
+    for (const t of curveTimes(pen, [a, c1, c2, end])) {
+      const u = 1 - t;
+      const w = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
+      push(pen, [
+        w[0] * a[0] + w[1] * c1[0] + w[2] * c2[0] + w[3] * end[0],
+        w[0] * a[1] + w[1] * c1[1] + w[2] * c2[1] + w[3] * end[1],
+      ]);
+    }
   pen.control = c2;
   pen.point = end;
 }
 
 function quadratic(pen: Pen, c: Vec, end: Vec) {
   const a = pen.point;
-  for (const t of curveTimes(pen, [a, c, end])) {
-    const u = 1 - t;
-    push(pen, [
-      u * u * a[0] + 2 * u * t * c[0] + t * t * end[0],
-      u * u * a[1] + 2 * u * t * c[1] + t * t * end[1],
-    ]);
-  }
+  if (pen.bounded) bounded(pen, [a, c, end]);
+  else
+    for (const t of curveTimes(pen, [a, c, end])) {
+      const u = 1 - t;
+      push(pen, [
+        u * u * a[0] + 2 * u * t * c[0] + t * t * end[0],
+        u * u * a[1] + 2 * u * t * c[1] + t * t * end[1],
+      ]);
+    }
   pen.control = c;
   pen.point = end;
 }
@@ -74,9 +89,14 @@ function draw(pen: Pen, lower: string, v: number[], rel: boolean) {
       : pen.point;
   if (lower === "a") {
     const end = at(v[5], v[6]);
-    arcPoints(pen.point, end, v, pen.extrema).forEach((point) =>
-      push(pen, point),
-    );
+    if (pen.bounded) {
+      const flat = arcChords(pen.point, end, v);
+      pen.error = Math.max(pen.error, flat.error);
+      flat.points.forEach((point) => push(pen, point));
+    } else
+      arcPoints(pen.point, end, v, pen.extrema).forEach((point) =>
+        push(pen, point),
+      );
     pen.point = end;
     pen.control = undefined;
   } else if (lower === "c")
@@ -112,9 +132,11 @@ function close(pen: Pen) {
   pen.previous = "z";
 }
 
-const newPen = (exact: boolean, extrema: boolean): Pen => ({
+const newPen = (exact: boolean, extrema: boolean, bounded = false): Pen => ({
   exact,
   extrema,
+  bounded,
+  error: 0,
   lines: [],
   line: [],
   point: [0, 0],
@@ -131,7 +153,21 @@ export function polylines(
   exact = false,
   extrema = false,
 ): Vec[][] {
-  const pen = newPen(exact, extrema);
+  return trace(path, newPen(exact, extrema)).lines;
+}
+
+/** An SVG path as chords for checks: no point of the path is further than
+ * `error` from them, so a gap measured on them less `error` never exceeds the
+ * true gap. */
+export function boundedPolylines(path: string): {
+  lines: Vec[][];
+  error: number;
+} {
+  const pen = trace(path, newPen(false, false, true));
+  return { lines: pen.lines, error: pen.error };
+}
+
+function trace(path: string, pen: Pen): Pen {
   for (const { command, values: v } of parsePath(path)) {
     const lower = command.toLowerCase();
     const rel = command === lower;
@@ -146,5 +182,5 @@ export function polylines(
   if (pen.line.length > 1) pen.lines.push(pen.line);
   if (pen.lines.some((line) => line.some((p) => !p.every(Number.isFinite))))
     throw new Error(`SVG path coordinates are not finite: ${path}`);
-  return pen.lines;
+  return pen;
 }

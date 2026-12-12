@@ -26,7 +26,7 @@ const cases = [
     gzip: true,
     // Measured 21035 B + 631 B margin; default browser node-text bounds.
     // Author approved component/player growth for real-font refinement (#193).
-    limit: "21666 B",
+    limit: "22666 B",
   },
   {
     name: "server render (pre-resolved map)",
@@ -101,7 +101,7 @@ const cases = [
     },
     gzip: true,
     // Measured 9035 B + 65 B margin. The missing-default diagnostic raises the limit by 118 B.
-    limit: "9790 B",
+    limit: "10290 B",
   },
   {
     name: "node text containment (standalone; without DOM or Zod)",

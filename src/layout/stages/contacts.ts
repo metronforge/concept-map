@@ -40,7 +40,7 @@ export function labelContacts(d: Drawn, judge: Judge): LayoutReport["labels"] {
     for (const other of d.labels.slice(i + 1))
       judge(out.labels, a, `label:${other.id}`, rectGap(label.box, other.box));
     for (const e of d.edges)
-      judge(out.lines, a, `line:${e.id}`, lineGap(e.lines, label.box));
+      judge(out.lines, a, `line:${e.id}`, lineGap(e, label.box));
     for (const n of d.nodes)
       judge(out.boxes, a, `node:${n.id}`, rectGap(label.box, n.box));
   });
@@ -85,19 +85,16 @@ export function lineContacts(d: Drawn, judge: Judge): LayoutReport["lines"] {
   for (const e of d.edges)
     for (const n of d.nodes)
       if (n.id !== e.from && n.id !== e.to)
-        judge(
-          out.boxes,
-          `node:${n.id}`,
-          `line:${e.id}`,
-          lineGap(e.lines, n.box),
-        );
+        judge(out.boxes, `node:${n.id}`, `line:${e.id}`, lineGap(e, n.box));
   return out;
 }
 
-function lineGap(lines: Vec[][], box: Rect): number {
+/** The gap to the chords less their flattening bound, so a curve that
+ * reaches the box between two chords is never reported clear. */
+function lineGap({ lines, error }: Drawn["edges"][number], box: Rect): number {
   let gap = Infinity;
   for (const line of lines)
     for (let k = 1; k < line.length; k++)
       gap = Math.min(gap, segmentRectGap(line[k - 1], line[k], box));
-  return gap;
+  return gap - error;
 }

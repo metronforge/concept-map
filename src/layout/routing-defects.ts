@@ -3,6 +3,7 @@ import type { Drawn } from "./stages/drawn.js";
 import { contactInputs } from "./stages/contact-inputs.js";
 import { contactLists, hardReport } from "./stages/hard-check.js";
 import type { CheckOptions, Contact } from "./stages/quality.js";
+import { isVisitContact } from "./stages/visit-contacts.js";
 
 /** New hard contacts after routing, identified individually rather than by
  * total count. Required constraints are checked separately by the caller.
@@ -31,7 +32,13 @@ function routingContacts(
   const input = contactInputs(source, resolved, options);
   distinguishRepeats(input.shapes, resolved);
   const report = hardReport(source, resolved, input);
-  const contacts = contactLists(report).flat();
+  // A route comparison judges only what candidates could already be judged
+  // on: visit numbers against boxes and other numbers are reported by
+  // check(), but they change with the displayed text size, which placement
+  // candidates do not yet reserve room for.
+  const contacts = contactLists(report)
+    .flat()
+    .filter((contact) => !isVisitContact(contact));
   // Overlapping boxes are hard defects too; a candidate must not add them.
   for (const { pair, box } of report.overlaps)
     contacts.push({

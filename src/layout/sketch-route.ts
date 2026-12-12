@@ -13,6 +13,7 @@ import { routeLayout, routeBounds } from "./route/channel-layout.js";
 import { resolveMeasured } from "./resolve-measured.js";
 import { placeAnnotations } from "./stages/placement.js";
 import { checkHard } from "./stages/hard-check.js";
+import { placementHard } from "./stages/visit-contacts.js";
 import { resolvedBends } from "./sketch-bends.js";
 import { safeSketch } from "./sketch-safety.js";
 export { safeSketch } from "./sketch-safety.js";
@@ -59,13 +60,13 @@ function chooseDetour(
   const options = { measureLabel: measurer };
   const initial = checkHard(source, before, options);
   let best = placed;
-  let hard = initial.hard;
+  let hard = placementHard(initial);
   const routes = detours(problem, graph, placed, initial.lines.boxes);
   for (const candidate of routes) {
     const after = draw(candidate);
     // A wider first pass enlarges boxes when layout remeasures at a given width.
     if (viewport(after.viewBox)[2] > viewport(before.viewBox)[2]) continue;
-    const defects = checkHard(source, after, options).hard;
+    const defects = placementHard(checkHard(source, after, options));
     if (
       defects < hard &&
       resolvedBends(after) <= resolvedBends(before) &&

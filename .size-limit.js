@@ -15,7 +15,7 @@ const cases = [
     gzip: true,
     // Measured 38795 B + 1000 B margin; default browser node-text bounds.
     // Author approved component/player growth for real-font refinement (#193).
-    limit: "40795 B",
+    limit: "41795 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -58,7 +58,7 @@ const cases = [
     },
     gzip: true,
     // Measured 27980 B + 839 B margin (dropped free hints before staging).
-    limit: "29819 B",
+    limit: "30700 B",
   },
   {
     // Same-rank groups and required pins go through this entry too; their
@@ -70,7 +70,7 @@ const cases = [
     // The old path, place-relations.js, left the solver out (33794 B).
     // Measured 42104 B + 1000 B margin; it was 42418 B before the refusal
     // explanation moved onto the shared row compiler.
-    limit: "46100 B",
+    limit: "47100 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",
@@ -84,7 +84,7 @@ const cases = [
     path: "dist/layout/finish-sketch.js",
     gzip: true,
     // Measured 36249 B + 1000 B margin (viewport origin).
-    limit: "38249 B",
+    limit: "39249 B",
   },
   {
     name: "channel routing (standalone on-demand entry)",

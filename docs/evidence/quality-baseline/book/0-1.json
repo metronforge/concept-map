@@ -69,7 +69,38 @@
           "gap": 0.095
         }
       ],
-      "steps": []
+      "steps": [
+        {
+          "a": "node-step:0:you-start-the-runner",
+          "b": "step:cli_config",
+          "band": "tight",
+          "gap": 0.248,
+          "when": {
+            "scenario": "web",
+            "step": "the-runner-loads-the-config"
+          }
+        },
+        {
+          "a": "node-step:1:you-start-the-runner",
+          "b": "step:cli_config",
+          "band": "tight",
+          "gap": 0.248,
+          "when": {
+            "scenario": "api",
+            "step": "the-runner-loads-the-config"
+          }
+        },
+        {
+          "a": "node-step:2:you-start-the-runner",
+          "b": "step:cli_config",
+          "band": "tight",
+          "gap": 0.248,
+          "when": {
+            "scenario": "combined",
+            "step": "the-runner-loads-the-config"
+          }
+        }
+      ]
     },
     "lines": {
       "boxes": [

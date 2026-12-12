@@ -1,4 +1,9 @@
-import { nodeStepAnchors, STEP_RADIUS, TEXT } from "../node-attachments.js";
+import {
+  calloutAnchors,
+  nodeStepAnchors,
+  STEP_RADIUS,
+  TEXT,
+} from "../node-attachments.js";
 import type { ResolvedMap, SourceMap } from "../../schema.js";
 import type { LabelMeasurer } from "../types.js";
 import { measured } from "../measured.js";
@@ -22,7 +27,10 @@ export interface Drawn {
   }[];
   labels: { id: string; box: Rect; uncertainty: number }[];
   steps: { id: string; at: Vec }[];
-  nodeSteps: { id: string; at: Vec }[];
+  /** Numbers of visits to a node, in a row along its top edge. */
+  nodeSteps: { id: string; at: Vec; node: string }[];
+  /** Callout markers, always painted at their node's top-left corner. */
+  callouts: { id: string; at: Vec; radius: number }[];
   radius: number;
   /** A presentation state that paints both step numbers, if any. */
   together: (a: string, b: string) => When | undefined;
@@ -53,6 +61,9 @@ export function drawn(
       labels: labels(resolved, size, measure),
       steps: steps(resolved),
       nodeSteps: nodeSteps(resolved, size),
+      callouts: calloutAnchors(resolved, size, boxesOf(resolved)).map(
+        ({ id, at, radius }) => ({ id, at, radius }),
+      ),
       radius: (STEP_RADIUS / TEXT) * size,
       together: (a: string, b: string) => together(resolved, states, a, b),
     },
@@ -133,9 +144,12 @@ function sameStructure(source: SourceMap | ResolvedMap, resolved: ResolvedMap) {
 
 /** Node step numbers retain their diagnostic ids and scenario order. */
 export function nodeSteps(map: ResolvedMap, size: number): Drawn["nodeSteps"] {
-  return nodeStepAnchors(
-    map,
-    size,
-    Object.fromEntries(Object.entries(map.nodes).map(([id, n]) => [id, n.box])),
-  ).map(({ id, at }) => ({ id, at }));
+  return nodeStepAnchors(map, size, boxesOf(map)).map(({ id, at, node }) => ({
+    id,
+    at,
+    node,
+  }));
 }
+
+const boxesOf = (map: ResolvedMap) =>
+  Object.fromEntries(Object.entries(map.nodes).map(([id, n]) => [id, n.box]));

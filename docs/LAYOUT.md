@@ -288,9 +288,16 @@ in the panel, copy the resolved map and omit its edge `label` fields; keep the
 original labels for rendering the panel. The browser acceptance checks read which
 SVG labels are actually visible before constructing that drawing.
 
-The checker includes node step numbers in label contacts. Their intentional
-contact with their own node is not a box defect. Hand-drawn SVG arcs are supported
-using 16 chords per arc, matching the approximation used for other curves;
+Node step numbers mark a scenario's visits to a node. The k-th visit to the
+same node in a scenario sits k row steps (20 units at the arrow-label size)
+left of the box's top-right corner, so repeated visits stay separate. The
+checker compares them with labels, with other boxes, with step numbers painted
+at the same time and with callout markers. Their intended contact with their
+own node is not a defect, but a row that runs past the box's left edge is
+reported as `node-row-end:<node>`. Layout does not yet reserve room for these
+numbers at the displayed text size, so it does not choose between drawings on
+those contacts; `check` still reports them. Curves and arcs are checked as
+chords within 1/1024 unit of the path, a bound subtracted from every gap;
 paths without a stroke contribute no line segments.
 
 ## Port contract

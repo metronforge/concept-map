@@ -50,7 +50,8 @@ export function labelContacts(d: Drawn, judge: Judge): LayoutReport["labels"] {
 export function stepContacts(d: Drawn, judge: Judge): LayoutReport["steps"] {
   const out: LayoutReport["steps"] = { labels: [], boxes: [], steps: [] };
   const r = d.radius;
-  [...d.steps, ...d.nodeSteps].forEach((step) => {
+  const numbers = [...d.nodeSteps, ...d.steps];
+  numbers.forEach((step) => {
     for (const label of d.labels)
       judge(
         out.labels,
@@ -59,17 +60,11 @@ export function stepContacts(d: Drawn, judge: Judge): LayoutReport["steps"] {
         circleRectGap(step.at, r, label.box),
       );
   });
-  d.steps.forEach((step, i) => {
-    for (const n of d.nodes)
-      judge(
-        out.boxes,
-        `node:${n.id}`,
-        step.id,
-        circleRectGap(step.at, r, n.box),
-      );
-    // Only numbers painted in the same state can cover each other; a
-    // contact names one such state.
-    for (const other of d.steps.slice(i + 1)) {
+  out.boxes = numberBoxContacts(d, judge);
+  // Only numbers painted in the same state can cover each other; a contact
+  // names one such state.
+  numbers.forEach((step, i) => {
+    for (const other of numbers.slice(i + 1)) {
       const when = d.together(step.id, other.id);
       if (!when) continue;
       const before = out.steps.length;
@@ -77,6 +72,37 @@ export function stepContacts(d: Drawn, judge: Judge): LayoutReport["steps"] {
       if (out.steps.length > before) out.steps[before]!.when = when;
     }
   });
+  // Callout markers are always painted; a row of visit numbers must not
+  // meet them.
+  for (const callout of d.callouts)
+    for (const step of d.nodeSteps)
+      judge(
+        out.steps,
+        callout.id,
+        step.id,
+        circleGap(callout.at, callout.radius, step.at, r),
+      );
+  return out;
+}
+
+/** Numbers against boxes. A visit number sits on its own node's top edge on
+ * purpose; there it must only not run past the box's left corner. */
+function numberBoxContacts(d: Drawn, judge: Judge): Contact[] {
+  const out: Contact[] = [];
+  for (const step of [...d.steps, ...d.nodeSteps])
+    for (const n of d.nodes) {
+      if ("node" in step && step.node === n.id) {
+        const gap = step.at[0] - d.radius - n.box[0];
+        if (gap < 0) judge(out, `node-row-end:${n.id}`, step.id, gap);
+        continue;
+      }
+      judge(
+        out,
+        `node:${n.id}`,
+        step.id,
+        circleRectGap(step.at, d.radius, n.box),
+      );
+    }
   return out;
 }
 

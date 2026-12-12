@@ -1,3 +1,4 @@
+import { placementHard } from "./visit-contacts.js";
 import type { ResolvedMap } from "../../schema.js";
 import type { LayoutReport } from "./quality.js";
 
@@ -53,19 +54,22 @@ export interface PresentationChoice {
  */
 export function choosePresentation(
   reports: {
-    wide: Pick<LayoutReport, "hard">;
-    narrow?: Pick<LayoutReport, "hard">;
+    wide: Parameters<typeof placementHard>[0];
+    narrow?: Parameters<typeof placementHard>[0];
   },
   width: number,
   switchedAt?: number,
 ): PresentationChoice {
   if (
-    reports.wide.hard === 0 &&
+    placementHard(reports.wide) === 0 &&
     (switchedAt === undefined || width >= switchedAt + 1)
   )
     return { presentation: "wide", switchedAt: undefined };
   return {
-    presentation: reports.narrow?.hard === 0 ? "narrow" : "panel",
+    presentation:
+      reports.narrow && placementHard(reports.narrow) === 0
+        ? "narrow"
+        : "panel",
     switchedAt: switchedAt ?? width,
   };
 }

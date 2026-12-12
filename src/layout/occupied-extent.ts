@@ -2,7 +2,12 @@ import type { SourceMap, ResolvedMap } from "../schema.js";
 import type { LayoutBox, LayoutResult } from "./types.js";
 import type { TextMeasurement } from "./text-measurement.js";
 import { bounds } from "./geometry.js";
-import { nodeStepAnchors, STEP_RADIUS, TEXT } from "./node-attachments.js";
+import {
+  calloutAnchors,
+  nodeStepAnchors,
+  STEP_RADIUS,
+  TEXT,
+} from "./node-attachments.js";
 
 /** Bounds of all nonempty base/scenario labels and tags, at their drawn positions. */
 export type NodeTextMeasurer = (node: string) => readonly TextMeasurement[];
@@ -46,12 +51,8 @@ export function occupiedNodeExtents(
     parts[node].push({ id, box: [x - r, y - r, 2 * r, 2 * r] });
   for (const step of nodeStepAnchors(map, size, boxes))
     circle(step.node, step.id, ...step.at, (STEP_RADIUS / TEXT) * size);
-  for (const [number, ids] of Object.entries(map.callouts)) {
-    const node = boxes[ids[0]];
-    if (!node) continue;
-    const [x, y] = node;
-    circle(ids[0], `callout:${number}`, x + 4, y + 4, 8);
-  }
+  for (const callout of calloutAnchors(map, size, boxes))
+    circle(callout.node, callout.id, ...callout.at, callout.radius);
   return Object.fromEntries(
     Object.entries(parts).map(([id, shapes]) => [
       id,

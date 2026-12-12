@@ -4,6 +4,10 @@ import { readFileSync } from "node:fs";
 import { ResolvedMapSchema, type ResolvedMap } from "../../../../src/schema.js";
 import { derive } from "../../../../src/model/frame.js";
 import {
+  nodeStepAnchors,
+  TEXT,
+} from "../../../../src/layout/node-attachments.js";
+import {
   together,
   visibility,
 } from "../../../../src/layout/stages/visibility.js";
@@ -28,9 +32,13 @@ function positions(map: ResolvedMap, id: string, key: string): string[] {
       .filter(() => all || key === `${a}:${b}`)
       .map((r) => String(r.at));
   }
-  const step = scenario.steps.find((t) => t.id === b)!;
-  const [x, y, w] = map.nodes[step.current[0]!]!.box;
-  return [String([x + w - 2, y + 2])];
+  // The checker's own row rule; the player has a separate copy.
+  const anchor = nodeStepAnchors(
+    map,
+    TEXT,
+    Object.fromEntries(Object.entries(map.nodes).map(([k, n]) => [k, n.box])),
+  ).find((a) => a.id === id)!;
+  return [String(anchor.at)];
 }
 
 /** Every state's painted numbers: from the player, and from the model. */

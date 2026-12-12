@@ -7,26 +7,62 @@ export const TEXT = 10.5;
 /** Rendered step-number radius at that size. */
 export const STEP_RADIUS = 8;
 
-/** Node step numbers intentionally sit on their box, but must not cover labels. */
+/** Space between the centres of neighbouring numbers in a row, at TEXT. */
+export const ROW_STEP = 20;
+
+/** Node step numbers sit on their box's top edge. The k-th number of the
+ * same node in a scenario sits k row steps further left, in step order; a
+ * row that runs past the box is reported, never shrunk. The player places
+ * them by its own copy of this rule; the checker compares the two. */
 export function nodeStepAnchors(
   map: Pick<SourceMap, "scenarios">,
   size: number,
   boxes: LayoutResult["nodes"],
 ) {
   const inset = (2 * size) / TEXT;
-  return map.scenarios.flatMap((scenario, i) =>
-    !scenario.display.nodeBadges
-      ? []
-      : scenario.steps.flatMap((step) => {
-          if (step.edges.length || !step.current.length) return [];
-          const [x, y, w] = boxes[step.current[0]];
-          return [
-            {
-              id: `node-step:${i}:${step.id}`,
-              node: step.current[0],
-              at: [x + w - inset, y + inset] as Vec,
-            },
-          ];
-        }),
-  );
+  const step = (ROW_STEP * size) / TEXT;
+  return map.scenarios.flatMap((scenario, i) => {
+    if (!scenario.display.nodeBadges) return [];
+    const visits = new Map<string, number>();
+    return scenario.steps.flatMap((s) => {
+      if (s.edges.length || !s.current.length) return [];
+      const node = s.current[0]!;
+      const visit = visits.get(node) ?? 0;
+      visits.set(node, visit + 1);
+      const [x, y, w] = boxes[node]!;
+      return [
+        {
+          id: `node-step:${i}:${s.id}`,
+          node,
+          scenario: i,
+          at: [x + w - inset - visit * step, y + inset] as Vec,
+        },
+      ];
+    });
+  });
 }
+
+/** Callout markers: always drawn, at the first target's top-left corner,
+ * scaled with the text like step numbers. */
+export function calloutAnchors(
+  map: Pick<SourceMap, "callouts">,
+  size: number,
+  boxes: LayoutResult["nodes"],
+) {
+  const inset = (4 * size) / TEXT;
+  return Object.entries(map.callouts).flatMap(([number, ids]) => {
+    const box = boxes[ids[0]!];
+    if (!box) return [];
+    return [
+      {
+        id: `callout:${number}`,
+        node: ids[0]!,
+        at: [box[0] + inset, box[1] + inset] as Vec,
+        radius: (CALLOUT_RADIUS * size) / TEXT,
+      },
+    ];
+  });
+}
+
+/** Rendered callout-marker radius at TEXT. */
+export const CALLOUT_RADIUS = 8;

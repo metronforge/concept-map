@@ -62,43 +62,49 @@ test("checks generated badge counts and visits against circle bounds", () => {
               badge: [ox + ex, oy + ey],
             },
           },
-          scenarios: scenarios.map((s, i) => ({
-            id: `scenario-${i}`,
-            label: "Visits",
-            display: { nodeBadges: s.nodeBadges },
-            steps: s.visits.map((v, j) => {
-              if (
-                s.nodeBadges &&
-                (v.kind === "node" || v.kind === "two-nodes") &&
-                outside(nx + w - 2, ny + 2)
-              )
-                expected.push(`node-step:${i}:visit-${j}`);
-              return {
-                id: `visit-${j}`,
-                title: "Visit",
-                text: "",
-                show: ["a", "b"],
-                current:
-                  v.kind === "empty"
-                    ? []
-                    : v.kind === "two-nodes"
-                      ? ["a", "b"]
-                      : ["a"],
-                edges: v.kind === "edge" ? ["ab"] : [],
-              };
-            }),
-            repeatBadges: s.visits.flatMap((v, j) => {
-              if (v.kind !== "edge" || !v.repeat) return [];
-              if (outside(...v.at)) expected.push(`repeat:${i}:visit-${j}`);
-              return [
-                {
-                  edge: "ab",
-                  step: `visit-${j}`,
-                  at: [ox + v.at[0], oy + v.at[1]],
-                },
-              ];
-            }),
-          })),
+          scenarios: scenarios.map((s, i) => {
+            // Visits to node a form a row leftwards from its top-right corner.
+            let row = 0;
+            return {
+              id: `scenario-${i}`,
+              label: "Visits",
+              display: { nodeBadges: s.nodeBadges },
+              steps: s.visits.map((v, j) => {
+                const visit = v.kind === "node" || v.kind === "two-nodes";
+                if (
+                  s.nodeBadges &&
+                  visit &&
+                  outside(nx + w - 2 - row * 20, ny + 2)
+                )
+                  expected.push(`node-step:${i}:visit-${j}`);
+                if (visit) row++;
+                return {
+                  id: `visit-${j}`,
+                  title: "Visit",
+                  text: "",
+                  show: ["a", "b"],
+                  current:
+                    v.kind === "empty"
+                      ? []
+                      : v.kind === "two-nodes"
+                        ? ["a", "b"]
+                        : ["a"],
+                  edges: v.kind === "edge" ? ["ab"] : [],
+                };
+              }),
+              repeatBadges: s.visits.flatMap((v, j) => {
+                if (v.kind !== "edge" || !v.repeat) return [];
+                if (outside(...v.at)) expected.push(`repeat:${i}:visit-${j}`);
+                return [
+                  {
+                    edge: "ab",
+                    step: `visit-${j}`,
+                    at: [ox + v.at[0], oy + v.at[1]],
+                  },
+                ];
+              }),
+            };
+          }),
         });
         const report = check(map, map).viewport.filter(
           (id) => !id.startsWith("node:"),
@@ -124,7 +130,7 @@ test("checks generated badge counts and visits against circle bounds", () => {
                         scenarios[i].nodeBadges &&
                         (v.kind === "node" || v.kind === "two-nodes"),
                     )
-                    .map(() => [ox + nx + w - 2, oy + ny + 2]),
+                    .map((_, k) => [ox + nx + w - 2 - k * 20, oy + ny + 2]),
                 ];
                 expect(frame.badges.map((b) => [b.x, b.y])).toEqual(
                   expectedPoints,

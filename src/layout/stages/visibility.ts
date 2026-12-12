@@ -56,6 +56,18 @@ function painted(map: ResolvedMap, s: Scenario, i: number, k: number | "all") {
 /** Every reachable state of every scenario, and the numbers it paints. */
 export function visibility(map: ResolvedMap): Visibility {
   const result = new Map<string, Set<string>>();
+  // Every number the map defines is known, even one no state paints.
+  for (const [id, edge] of Object.entries(map.edges))
+    if (edge.badge) result.set(`step:${id}`, new Set());
+  map.scenarios.forEach((s, i) => {
+    (s.repeatBadges ?? []).forEach((b, j) => {
+      result.set(`repeat:${i}:${b.step}`, new Set());
+      result.set(`repeat:${i}:${j}:${b.step}`, new Set());
+    });
+    s.steps.forEach((step) =>
+      result.set(`node-step:${i}:${step.id}`, new Set()),
+    );
+  });
   map.scenarios.forEach((s, i) => {
     const states: (number | "all")[] = [...s.steps.keys(), "all"];
     for (const k of states)

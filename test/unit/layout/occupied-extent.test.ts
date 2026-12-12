@@ -28,10 +28,15 @@ test("bounds reachable attached circles with an independent point oracle", () =>
           [x, y],
           [x + w, y + h],
         ];
-        if (callout) points.push([x - 4, y - 4], [x + 12, y + 12]);
+        // Radius 8 at 10.5, scaled with displayed text like step numbers; the
+        // callout sits 4 in from the corner, a step number 2 in.
+        const scale = size / 10.5;
+        if (callout)
+          points.push(
+            [x - 4 * scale, y - 4 * scale],
+            [x + 12 * scale, y + 12 * scale],
+          );
         if (numbered) {
-          // Radius 8 and inset 2 at 10.5, scaled with displayed text.
-          const scale = size / 10.5;
           points.push(
             [x + w - 10 * scale, y - 6 * scale],
             [x + w + 6 * scale, y + 10 * scale],

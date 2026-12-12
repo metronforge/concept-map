@@ -94,3 +94,34 @@ Three problems remain:
   the weights inside the sketch level stay until #372.
 - Exact certificates stay for refusals: the explanation names source paths
   checked against the original rows.
+
+## Amendment of 12 Dec 2026: what was built, and where it differs
+
+The solver epic closed on 12 Dec 2026. This section records the decisions
+taken while finishing it, and where the code still differs from the
+decision above.
+
+- **The sketch in mixed maps.** Where preferred pins sit beside stated
+  relations, required pins or same-rank groups, only the pins that the
+  drawing already honours (box centre on the pin) enter the state. They form
+  the sketch level, with a weight of one more than the sum of the closeness
+  weights. Pins the sketch stage turned down stay out: pulling them back made
+  arrows unroutable and refused 5 of the first 12 test maps. Maps whose only
+  hints are preferred pins keep the separate sketch stage (#378).
+- **Joint search.** Sides are chosen within budgets of 32 placements for
+  overlapping pairs and 16 for blocked arrows. A placement that needs more
+  choices is refused, so the search does not yet find every drawing that
+  exists.
+- **Closeness.** Inside level 4, boxes that a hint places still weigh 1 and
+  the other boxes 16. The levels above it are separate.
+- **Exact order of levels.** One more than the closeness sum makes the order
+  exact on difference rows, where moving a set of boxes by one tick is
+  enough to reach the optimum. On rows with three coordinates the same
+  weight is used without that proof.
+- **Flow mode.** Alignments whose anchors differ by a whole number of ticks
+  are differences. Only centre alignments at half a tick keep doubled rows.
+  While a contradiction is narrowed, a set of difference rows is checked by
+  a positive-cycle search instead of the simplex, with the same answers.
+- **Speed.** Decision 6 holds only on part of the maps. On random 100-node
+  maps with 1–3 required hints, layouts take 0.06–2.1 s, and some take over
+  60 s. The remaining causes are tracked in #368.

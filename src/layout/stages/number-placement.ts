@@ -4,6 +4,7 @@ import type { LayoutBox, LayoutPoint, LabelSize } from "../types.js";
 import { placeBadge } from "./badge-placement.js";
 import { occupiedExtents } from "../occupied-extent.js";
 import { TEXT } from "../node-attachments.js";
+import { together, visibility } from "./visibility.js";
 
 export function labelBox(
   at: LayoutPoint,
@@ -18,29 +19,39 @@ export function labelBox(
   ];
 }
 
-/** One number-placement stage for engine output and measured hand drawings. */
+/** One number-placement stage for engine output and measured hand drawings.
+ * A number avoids boxes, labels and the numbers painted in a same state. */
 export function placeNumbers(
   map: ResolvedMap,
   fixed: ReadonlySet<string> = new Set(),
   measure?: NodeTextMeasurer,
 ): ResolvedMap {
-  const pinned = fixedNumberBoxes(map, fixed);
-  const obstacles = numberObstacles(map, false, measure).concat(pinned);
-  const search = numberObstacles(map, true, measure).concat(pinned);
-  const badge = (at: LayoutPoint) => {
-    const point = placeBadge(at, obstacles, map.viewBox, search);
-    const box: LayoutBox = [point[0] - 8, point[1] - 8, 16, 16];
-    obstacles.push(box);
-    search.push(box);
+  const states = visibility(map);
+  const placed = fixedNumberBoxes(map, fixed);
+  const obstacles = numberObstacles(map, false, measure);
+  const search = numberObstacles(map, true, measure);
+  const badge = (id: string, at: LayoutPoint) => {
+    const near = placed
+      .filter((other) => together(map, states, id, other.id))
+      .map((other) => other.box);
+    const point = placeBadge(
+      at,
+      obstacles.concat(near),
+      map.viewBox,
+      search.concat(near),
+    );
+    placed.push({ id, box: [point[0] - 8, point[1] - 8, 16, 16] });
     return point;
   };
   const result = JSON.parse(JSON.stringify(map)) as ResolvedMap;
   for (const [id, edge] of Object.entries(result.edges))
-    if (edge.badge && !fixed.has(`step:${id}`)) edge.badge = badge(edge.badge);
+    if (edge.badge && !fixed.has(`step:${id}`))
+      edge.badge = badge(`step:${id}`, edge.badge);
   for (const [i, scenario] of result.scenarios.entries())
-    for (const repeat of scenario.repeatBadges ?? [])
-      if (!fixed.has(`repeat:${i}:${repeat.step}`))
-        repeat.at = badge(repeat.at);
+    for (const repeat of scenario.repeatBadges ?? []) {
+      const id = `repeat:${i}:${repeat.step}`;
+      if (!fixed.has(id)) repeat.at = badge(id, repeat.at);
+    }
   return result;
 }
 
@@ -69,10 +80,17 @@ function numberObstacles(
 
 function fixedNumberBoxes(map: ResolvedMap, fixed: ReadonlySet<string>) {
   const points = Object.entries(map.edges).flatMap(([id, edge]) =>
-    edge.badge && fixed.has(`step:${id}`) ? [edge.badge] : [],
+    edge.badge && fixed.has(`step:${id}`)
+      ? [{ id: `step:${id}`, at: edge.badge }]
+      : [],
   );
   for (const [i, scenario] of map.scenarios.entries())
-    for (const repeat of scenario.repeatBadges ?? [])
-      if (fixed.has(`repeat:${i}:${repeat.step}`)) points.push(repeat.at);
-  return points.map(([x, y]): LayoutBox => [x - 8, y - 8, 16, 16]);
+    for (const repeat of scenario.repeatBadges ?? []) {
+      const id = `repeat:${i}:${repeat.step}`;
+      if (fixed.has(id)) points.push({ id, at: repeat.at });
+    }
+  return points.map(({ id, at: [x, y] }) => ({
+    id,
+    box: [x - 8, y - 8, 16, 16] as LayoutBox,
+  }));
 }

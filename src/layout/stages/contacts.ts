@@ -67,8 +67,15 @@ export function stepContacts(d: Drawn, judge: Judge): LayoutReport["steps"] {
         step.id,
         circleRectGap(step.at, r, n.box),
       );
-    for (const other of d.steps.slice(i + 1))
+    // Only numbers painted in the same state can cover each other; a
+    // contact names one such state.
+    for (const other of d.steps.slice(i + 1)) {
+      const when = d.together(step.id, other.id);
+      if (!when) continue;
+      const before = out.steps.length;
       judge(out.steps, step.id, other.id, circleGap(step.at, r, other.at, r));
+      if (out.steps.length > before) out.steps[before]!.when = when;
+    }
   });
   return out;
 }

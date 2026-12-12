@@ -36,7 +36,11 @@
           "a": "step:cn",
           "b": "step:df",
           "band": "defect",
-          "gap": -0.498
+          "gap": -0.498,
+          "when": {
+            "scenario": "how",
+            "step": "fulfill-supplies-a-response-abor"
+          }
         }
       ]
     },

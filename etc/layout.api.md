@@ -74,6 +74,10 @@ export interface Contact {
     band: Exclude<Band, "clear">;
     gap: number;
     uncertainty?: number;
+    when?: {
+        scenario: string;
+        step?: string;
+    };
 }
 
 // @public

@@ -119,9 +119,30 @@ decision above.
   enough to reach the optimum. On rows with three coordinates the same
   weight is used without that proof.
 - **Flow mode.** Alignments whose anchors differ by a whole number of ticks
-  are differences. Only centre alignments at half a tick keep doubled rows.
-  While a contradiction is narrowed, a set of difference rows is checked by
-  a positive-cycle search instead of the simplex, with the same answers.
+  are differences; a narrowed set of them is checked by a positive-cycle
+  search instead of the simplex, with the same answers.
 - **Speed.** Decision 6 holds only on part of the maps. On random 100-node
   maps with 1–3 required hints, layouts take 0.06–2.1 s, and some take over
   60 s. The remaining causes are tracked in #368.
+
+## Amendment of 12 Dec 2026: simpler presentation rules
+
+Decided after research #390, not yet built. A narrow presentation is
+**reachable** when page-sized text converges; 849 of 1,488 cases did not.
+
+- **Centre alignment** rounds to a whole tick, so every alignment is a
+  difference row and the doubled half-tick rows go.
+- **Only reachable presentations are judged.** Checks at the width scale
+  judge an unreachable case at natural scale; at 39 em, 1,188 of 1,384
+  Dagre judgements were on unreachable scales. The first prototype failed
+  two sketch guards (Dagre 3-3, ELK 6-1), so it lands with per-map evidence.
+- **Visit numbers** keep the reservation made at natural size. In a narrow
+  presentation they take a free slot along their node's border after
+  placement, top-right corner first; with none free they stay in the corner
+  and the contact is reported. Boxes and arrows never move for them. No
+  converged drawing had a visit-number or callout defect, so rank gaps do
+  not follow the occupied extent (#264 item 1).
+- **The sketch** is to give discrete facts, not coordinates: each node's
+  rank, the order within a rank, the side of neighbours in other ranks and
+  the order of box sizes, as difference rows in flow mode. Proportions are a
+  weaker level below them. The sketch stage stays until this is measured.

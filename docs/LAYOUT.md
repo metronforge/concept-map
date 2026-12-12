@@ -206,6 +206,13 @@ Font tables and legacy functions omit the allowance, preserving their reports.
 Uncertainty applies only to contacts involving text. Step numbers against
 boxes or other step numbers remain exact.
 
+Boxes, arrows, labels, lanes and frames are always painted (unrevealed ones
+as ghosts), but a step number is painted only in the states that show it: one
+scenario, in step mode at one step or in whole-map mode. Two step numbers are
+checked against each other, and kept apart by number placement, only when
+some state paints both; their contact names that state in `when`, with
+`scenario` and, in step mode, `step`.
+
 `refine` is pure: it returns a new map. Without recorded measurements, it keeps
 authored label anchors and records the measured sizes. Later refinements preserve
 label centres using the previous measurements. It moves a step number only when it covers measured text, its paint clearance, or a node box. It uses the

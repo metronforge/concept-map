@@ -5,6 +5,7 @@ import { measured } from "../measured.js";
 import { polylines } from "./paths.js";
 import { requireFiniteDrawing } from "./finite-domain.js";
 import type { Rect, Vec } from "./plane.js";
+import { together, visibility, type When } from "./visibility.js";
 
 export { TEXT } from "../node-attachments.js";
 
@@ -16,6 +17,8 @@ export interface Drawn {
   steps: { id: string; at: Vec }[];
   nodeSteps: { id: string; at: Vec }[];
   radius: number;
+  /** A presentation state that paints both step numbers, if any. */
+  together: (a: string, b: string) => When | undefined;
 }
 
 /** Shapes of a resolved map, with text measured at `size`. */
@@ -27,6 +30,7 @@ export function drawn(
 ): Drawn {
   sameStructure(source, resolved);
   const edges = Object.entries(resolved.edges);
+  const states = visibility(resolved);
   return requireFiniteDrawing(
     {
       nodes: Object.entries(resolved.nodes).map(([id, n]) => ({
@@ -43,6 +47,7 @@ export function drawn(
       steps: steps(resolved),
       nodeSteps: nodeSteps(resolved, size),
       radius: (STEP_RADIUS / TEXT) * size,
+      together: (a: string, b: string) => together(resolved, states, a, b),
     },
     resolved.viewBox,
   );

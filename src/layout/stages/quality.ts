@@ -20,6 +20,9 @@ export interface Contact {
   gap: number;
   /** Measurement allowance on either side of gap, in em; omitted when exact. */
   uncertainty?: number;
+  /** For two step numbers: a scenario, and a step unless in whole-map mode,
+   * where both are painted. */
+  when?: { scenario: string; step?: string };
 }
 
 /**

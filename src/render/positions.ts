@@ -30,6 +30,6 @@ export function frameText([x, y, w]: Box) {
   return [x + w - 8, y + 16];
 }
 
-export function calloutPoint(box: Box) {
-  return badgeRowPoint(box, 0, "left");
+export function calloutPoint(box: Box, place = 0) {
+  return badgeRowPoint(box, place, "left");
 }

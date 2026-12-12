@@ -103,11 +103,39 @@ for (const axis of ["x", "y"] as const) {
         input(axis),
         [hard({ kind: "align", nodes: ["a", "b"], same: axis, anchor })],
         {
-          "hint#0": [-2, 2, 0, axis === "x" ? -offset : offset],
+          // Whole-tick offsets are differences: x_b − x_a = offset / 2.
+          "hint#0": [-1, 1, 0, (axis === "x" ? -offset : offset) / 2],
         },
       );
     },
   );
+
+  test(`${axis}: independently sum half-tick centre alignment proof`, () => {
+    // b is one tick wider or taller, so the centres differ by half a tick.
+    const source = input(axis);
+    const b = [...source.boxes.b] as [number, number, number, number];
+    b[axis === "x" ? 2 : 3] += 1 / 64;
+    const at: [number, number] = [12, 11];
+    at[axis === "x" ? 0 : 1] += 1 / 128;
+    prove(
+      {
+        ...source,
+        boxes: { ...source.boxes, b },
+        pins: source.pins.map((pin) =>
+          pin.node === "b" ? { ...pin, at } : pin,
+        ),
+      },
+      [
+        hard({
+          kind: "align",
+          nodes: ["a", "b"],
+          same: axis,
+          anchor: "centre",
+        }),
+      ],
+      { "hint#0": [-2, 2, 0, axis === "x" ? -129 : 127] },
+    );
+  });
 
   test(`${axis}: independently sum fractional between proof`, () => {
     prove(

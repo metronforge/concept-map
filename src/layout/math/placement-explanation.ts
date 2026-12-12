@@ -8,6 +8,7 @@ import {
   type PlacementState,
 } from "./placement-state.js";
 import { solve } from "./placement-solve.js";
+import { differenceContradicts } from "./difference-check.js";
 
 function contradiction(
   coordinates: readonly string[],
@@ -29,6 +30,7 @@ function contradiction(
 interface Filter {
   readonly rows: readonly PlacementRow[];
   readonly dropped: boolean[];
+  readonly kept: PlacementRow[];
   prefix: PlacementState | "contradiction";
 }
 
@@ -37,6 +39,9 @@ interface Filter {
 function contradicts(filter: Filter, from: number): boolean {
   if (filter.prefix === "contradiction") return true;
   const rest = filter.rows.filter((_, i) => i >= from && !filter.dropped[i]);
+  // Difference rows alone: a positive cycle answers without the simplex.
+  const quick = differenceContradicts([...filter.kept, ...rest]);
+  if (quick !== undefined) return quick;
   const step = insertGroup(filter.prefix, {
     id: "explain",
     strength: "required",
@@ -62,6 +67,7 @@ function deleteBlock(filter: Filter, from: number, to: number): void {
     return;
   }
   if (filter.prefix === "contradiction") return;
+  filter.kept.push(filter.rows[from]!);
   const kept = insertGroup(filter.prefix, {
     id: "explain",
     strength: "required",
@@ -86,6 +92,7 @@ export function minimalExplanation(
   const filter: Filter = {
     rows: ids.map((id) => byId.get(id)!),
     dropped: ids.map(() => false),
+    kept: [],
     prefix: createPlacementState(coordinates),
   };
   if (ids.length > 1) {

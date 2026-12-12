@@ -75,7 +75,11 @@ const kernelEdges = new Map([
     ["rational.ts", "exact-simplex.ts", "placement-state.ts"],
   ],
   ["placement-grid.ts", ["rational.ts", "placement-state.ts"]],
-  ["placement-explanation.ts", ["placement-state.ts", "placement-solve.ts"]],
+  [
+    "placement-explanation.ts",
+    ["placement-state.ts", "placement-solve.ts", "difference-check.ts"],
+  ],
+  ["difference-check.ts", ["placement-state.ts"]],
 ]);
 const namedEdge = (edges: readonly string[] | undefined, target: string) =>
   edges?.some((file) => target === foundation + file) ?? false;

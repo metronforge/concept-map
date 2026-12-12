@@ -1,7 +1,9 @@
 import { expect, test } from "vitest";
 import fc from "fast-check";
-import { parsePath } from "../../../src/layout/stages/path-syntax";
+import { parsePath } from "../../../src/schema/path-syntax";
 import { referencePath } from "./path-reference";
+import { polylines } from "../../../src/layout/stages/paths";
+import { pathEnds } from "../../../src/model/path";
 
 const whitespace = fc.constantFrom(" ", "\t", "\r", "\n", " \t\r\n");
 const separator = fc.oneof(
@@ -102,4 +104,30 @@ test("one-character path corruptions are rejected by both readers", () => {
     }),
     { numRuns: 100 },
   );
+});
+
+/** Ends of the geometry the checker draws: the first and last points. */
+function drawnEnds(text: string) {
+  const lines = polylines(text, true);
+  return lines.length ? [lines[0]![0], lines.at(-1)!.at(-1)] : undefined;
+}
+
+test("playback reads the same ends as the geometry the checker draws", () => {
+  fc.assert(
+    fc.property(path, ({ text }) => {
+      const drawn = drawnEnds(text);
+      if (drawn) expect(pathEnds(text)).toEqual(drawn);
+    }),
+    { numRuns: 100 },
+  );
+});
+
+test.each([
+  "M0 0 A10 10 0 0110 20",
+  "M0 0a10 10 0 1 1 5 5",
+  "M1e1 2E0 l3.5-.5.5.5",
+  "M0 0 C1 2 3 4 5 6 S7 8 9 10 T11 12z",
+  "m10 10 20 0 0 20 -20 0z",
+])("playback and checker agree on %s", (text) => {
+  expect(pathEnds(text)).toEqual(drawnEnds(text));
 });

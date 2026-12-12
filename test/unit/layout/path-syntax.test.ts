@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { parsePath } from "../../../src/layout/stages/path-syntax";
+import { parsePath } from "../../../src/schema/path-syntax";
 import { polylines } from "../../../src/layout/stages/paths";
 import { pathEnds } from "../../../src/model/path";
 import { check } from "../../../src/layout/index";

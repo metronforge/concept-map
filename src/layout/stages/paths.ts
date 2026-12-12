@@ -1,6 +1,6 @@
 import { bezierTimes } from "./bezier-extrema.js";
 import { arcPoints } from "./arcs.js";
-import { parsePath } from "./path-syntax.js";
+import { parsePath } from "../../schema/path-syntax.js";
 import type { Vec } from "./plane.js";
 
 const CURVE_STEPS = 16;

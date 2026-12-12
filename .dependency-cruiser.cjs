@@ -129,8 +129,14 @@ module.exports = {
     {
       name: "model-schema-types-only",
       severity: "error",
+      // The SVG path grammar is part of the format and has no dependencies;
+      // playback and the geometry checker share it.
       from: { path: "^src/model/" },
-      to: { path: "^src/schema([.]ts$|/)", dependencyTypesNot: ["type-only"] },
+      to: {
+        path: "^src/schema([.]ts$|/)",
+        pathNot: "^src/schema/path-syntax[.]ts$",
+        dependencyTypesNot: ["type-only"],
+      },
     },
   ],
   options: {

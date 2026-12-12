@@ -48,10 +48,30 @@ function statedInput(
         ? [{ node: c.node, at: c.position, path: c.path ?? "pin" }]
         : [],
     ),
+    preferredPins: honouredPins(problem, proposal.boxes),
     sameRank: [],
     rankGap: 64,
     crossGap: 32,
   };
+}
+
+/** Preferred pins the drawing so far honours, box centre on the pin. They
+ * enter the placement state as the sketch level of the objective, so a forced
+ * move shifts other boxes before it leaves a sketched box. Pins the sketch
+ * stage turned down stay out: pulling them back made arrows unroutable. */
+function honouredPins(
+  problem: LayoutProblem,
+  boxes: Readonly<Record<string, readonly number[]>>,
+): NonNullable<StatedInput["preferredPins"]> {
+  return problem.constraints.flatMap((c) => {
+    if (c.kind !== "pin" || c.strength !== "preferred" || c.origin !== "stated")
+      return [];
+    const box = boxes[c.node];
+    const on = (i: 0 | 1) =>
+      box !== undefined &&
+      Math.abs(box[i]! + box[i + 2]! / 2 - c.position[i]) < 1 / 128;
+    return on(0) && on(1) ? [{ node: c.node, at: c.position }] : [];
+  });
 }
 
 function router(

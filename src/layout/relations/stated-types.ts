@@ -90,6 +90,14 @@ export interface StatedInput {
   pins: StatedProofSource["pins"];
   /** Accepted same-rank groups: leading edges stay equal on the rank axis. */
   sameRank: StatedProofSource["sameRank"];
+  /** Preferred pins the drawing so far honours, in a map that also has
+   * stated hints: the sketch level of the objective, above closeness to the
+   * drawing. Their boxes are free from the start. */
+  preferredPins?: readonly {
+    node: string;
+    /** Box centre in drawing units. */
+    at: readonly [number, number];
+  }[];
   rankGap: number;
   crossGap: number;
   /** Source paths that contradict each other when the required hints and

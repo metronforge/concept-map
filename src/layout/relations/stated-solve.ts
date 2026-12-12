@@ -39,7 +39,9 @@ function placeInOrder(
         axis,
         authored,
         // Apply hard anchors even when the incoming engine drawing misses them.
-        released: new Set(input.pins.map((pin) => pin.node)),
+        released: new Set(
+          [...input.pins, ...(input.preferredPins ?? [])].map((p) => p.node),
+        ),
         deferred: new Set(),
         engine: true,
       },

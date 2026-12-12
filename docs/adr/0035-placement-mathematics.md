@@ -127,17 +127,17 @@ decision above.
 
 ## Amendment of 12 Dec 2026: simpler presentation rules
 
-Decided after research #390, not yet built. A narrow presentation is
-**reachable** when page-sized text converges; 849 of 1,488 cases did not.
+Decided after research #390; only centre alignment is built (#393). A
+narrow layout **converges** when page-sized text does; 849 of 1,488 did not.
 
-- **Centre alignment** rounds to a whole tick, so every alignment is a
-  difference row and the doubled half-tick rows go.
-- **Only reachable presentations are judged.** Checks at the width scale
-  judge an unreachable case at natural scale; at 39 em, 1,188 of 1,384
-  Dagre judgements were on unreachable scales. The first prototype failed
-  two sketch guards (Dagre 3-3, ELK 6-1), so it lands with per-map evidence.
+- **Centre alignment** rounds to a whole tick: every alignment is a difference.
+- **Narrow presentation.** Text is never shown below page size, and the
+  library adds no scrolling: a narrow layout is used only when it converges,
+  otherwise the natural drawing keeps page-sized text and the host scrolls.
+  Nothing is judged at an unreachable scale (1,188 of 1,384 Dagre
+  judgements at 39 em were, #391). The wide → narrow → panel order stays.
 - **Visit numbers** keep the reservation made at natural size. In a narrow
-  presentation they take a free slot along their node's border after
+  layout they take a free slot along their node's border after
   placement, top-right corner first; with none free they stay in the corner
   and the contact is reported. Boxes and arrows never move for them. No
   converged drawing had a visit-number or callout defect, so rank gaps do

@@ -68,8 +68,8 @@ const cases = [
     gzip: true,
     // The entry layout loads on demand, with the solver and its fallback.
     // The old path, place-relations.js, left the solver out (33794 B).
-    // Measured 42104 B + 1000 B margin; it was 42418 B before the refusal
-    // explanation moved onto the shared row compiler.
+    // Measured 46354 B with checked cycle witnesses (+71 B from 46283 B).
+    // The existing limit leaves 746 B of headroom.
     limit: "47100 B",
   },
   {

@@ -3,6 +3,7 @@ import { ticksNearest } from "../math/space.js";
 import type { Target } from "../math/placement-state.js";
 import { placeInState, type MixedPlacement } from "../math/state-place.js";
 import { placeByFlow } from "../math/flow-place.js";
+import { cycleWitness } from "../math/cycle-witness.js";
 import { normalizeRelations } from "../math/normalize.js";
 import { mixedInput } from "../math/mixed-input.js";
 import { axisIndex } from "./stated-types.js";
@@ -51,20 +52,19 @@ function pinTargets(search: AxisSearch, engine: readonly Target[]): Target[] {
   );
 }
 
-/** Flow mode when every row is a difference bound (ADR 0035): the optimum
- * is whole ticks. Otherwise, or when flow cannot certify a point, the
- * general path of the placement state, which also explains contradictions. */
+/** Difference bounds admit a whole-tick flow optimum or a positive cycle.
+ * If neither checks, use the same general path as for mixed rows. */
 export function placeModel(
   search: AxisSearch,
   model: AxisModel,
   steady: ReadonlySet<string>,
 ): MixedPlacement | null {
   if (!model.rows.length) {
-    const point = placeByFlow(
-      normalizeRelations(model.system),
-      targets(search),
-    );
+    const graph = normalizeRelations(model.system);
+    const point = placeByFlow(graph, targets(search));
     if (point) return { status: "feasible", point };
+    const proof = cycleWitness(graph);
+    if (proof) return { status: "contradictory", proof };
   }
   const { graph, rows } = mixedInput(model.system, model.rows);
   return placeInState(

@@ -14,7 +14,7 @@ contract with an authority design: a source ledger, scoped receipts,
 independent replay of every claim and accounted work.
 
 The result on 10 Dec 2026, measured on the integration branch of #367
-([inventory](../evidence/unification/README.md)):
+([inventory](https://github.com/metronforge/concept-map/blob/13fac88f/docs/evidence/unification/README.md)):
 
 - About twenty functions still compute coordinates, each from its own model
   of the problem, in `relations/`, `difference/`, `exact/`, `math/` and the

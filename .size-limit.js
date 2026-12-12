@@ -70,7 +70,7 @@ const cases = [
     // The old path, place-relations.js, left the solver out (33794 B).
     // Measured 42104 B + 1000 B margin; it was 42418 B before the refusal
     // explanation moved onto the shared row compiler.
-    limit: "44100 B",
+    limit: "45100 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",

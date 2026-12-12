@@ -82,12 +82,20 @@ function addSeparation(parts: Parts, o: ModelOptions, u: string, v: string) {
   );
 }
 
-/** Engine order of boxes that overlap across this axis, never tighter than drawn. */
+/** Engine order of boxes that overlap across this axis, never tighter than
+ * drawn. A pair whose side the joint search chose is separated only on the
+ * chosen axis, in the chosen order. */
 function addSeparations(parts: Parts, o: ModelOptions): void {
   const other = 1 - axisIndex(o.axis);
   const ids = Object.keys(o.boxes);
   for (const [n, u] of ids.entries())
     for (const v of ids.slice(n + 1)) {
+      const side = o.input.sides?.get([u, v].sort().join("|"));
+      if (side) {
+        if (side.axis === o.axis)
+          addSide(parts, o, side.first, side.first === u ? v : u);
+        continue;
+      }
       const [a, b] = [o.boxes[u], o.boxes[v]];
       if (
         a[other] < b[other] + b[other + 2] &&
@@ -95,6 +103,30 @@ function addSeparations(parts: Parts, o: ModelOptions): void {
       )
         addSeparation(parts, o, u, v);
     }
+}
+
+/** A chosen side is a branch of the search, not an engine assumption to
+ * reverse or defer: its id keeps it out of those relaxations. */
+function addSide(parts: Parts, o: ModelOptions, first: string, second: string) {
+  add(
+    parts,
+    {
+      id: `side:${first}:${second}`,
+      from: first,
+      to: second,
+      kind: "minimum",
+      gap: o.axis === rankAxisOf(o.input) ? o.input.rankGap : o.input.crossGap,
+      size: first,
+    },
+    {
+      path: `nodes.${second}`,
+      axis: o.axis,
+      role: "separation",
+      origin: "engine",
+      tier: "conditional",
+      strength: "preferred",
+    },
+  );
 }
 
 function addEngineAnchors(parts: Parts, o: ModelOptions): void {

@@ -20,15 +20,6 @@ for (const [name, engine] of [
       expect(original.nodes.quick.box[axis]).not.toBe(
         original.nodes.finish.box[axis],
       );
-      if (name === "elk" && direction === "down") {
-        // Known difference: the placement state changes only the rank
-        // coordinate when an arrow cannot be routed, where the old stage
-        // tried several cross-axis orders. Left to the mathematics review.
-        await expect(
-          layout(source, engine, { intent: false }),
-        ).rejects.toMatchObject({ kind: "same-rank-routing" });
-        return;
-      }
       const resolved = await layout(source, engine, {
         intent: false,
         strict: true,
@@ -36,7 +27,10 @@ for (const [name, engine] of [
       expect(resolved.nodes.quick.box[axis]).toBe(
         resolved.nodes.finish.box[axis],
       );
-      expect(resolved.nodes.start.box).toEqual(original.nodes.start.box);
+      // ELK top-down blocks the arrow to the moved box; the joint search
+      // then moves the box in its corridor, so the start may move too.
+      if (name !== "elk" || direction !== "down")
+        expect(resolved.nodes.start.box).toEqual(original.nodes.start.box);
       expect(check(source, resolved).hard).toBe(0);
       expect(check(source, resolved).constraints.every((c) => c.holds)).toBe(
         true,

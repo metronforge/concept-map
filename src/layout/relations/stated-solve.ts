@@ -9,6 +9,7 @@ import type { Box, StatedInput, StatedOutcome } from "./stated-types.js";
 import { rankAxisOf } from "./stated-types.js";
 import { requiredPlacement } from "./stated-branch.js";
 import { inEngineFrame } from "./stated-frame.js";
+import { searchSides } from "./stated-joint.js";
 
 export type {
   Box,
@@ -105,15 +106,7 @@ function placeAt(
 ): StatedOutcome {
   const rankAxis = rankAxisOf(input);
   const other: Axis = rankAxis === "x" ? "y" : "x";
-  // Nodes a hint positions relative to others move first.
-  const subjects = [
-    ...accepted.flatMap((hint) =>
-      hint.kind === "relation" || hint.kind === "between"
-        ? [hint.node]
-        : hint.nodes.slice(1),
-    ),
-    ...input.sameRank.flatMap(({ nodes }) => nodes),
-  ];
+  const subjects = subjectsOf(input, accepted);
   const first = placeInOrder(input, accepted, subjects, [rankAxis, other]);
   const second = conclusive(first)
     ? first
@@ -123,10 +116,42 @@ function placeAt(
   const third = conclusive(second)
     ? second
     : placeFromSource(input, accepted, subjects, [rankAxis, other]);
-  const outcome = conclusive(third)
+  const settled = conclusive(third)
     ? third
     : ([first, second, third].find(({ status }) => status === "grid") ?? first);
-  // Never report a contradiction the independent checker does not accept.
+  // Required hints the engine's order cannot hold: choose the sides of the
+  // conflicting pairs jointly over both axes (ADR 0035).
+  const outcome =
+    (settled.status === "branch" &&
+      requiredPlacement(input, accepted) &&
+      searchSides(input, settled, (sided) =>
+        placeInOrder(sided, accepted, subjects, [rankAxis, other]),
+      )) ||
+    settled;
+  return checked(input, accepted, outcome);
+}
+
+// Nodes a hint positions relative to others move first.
+function subjectsOf(
+  input: StatedInput,
+  accepted: readonly StatedRelation[],
+): string[] {
+  return [
+    ...accepted.flatMap((hint) =>
+      hint.kind === "relation" || hint.kind === "between"
+        ? [hint.node]
+        : hint.nodes.slice(1),
+    ),
+    ...input.sameRank.flatMap(({ nodes }) => nodes),
+  ];
+}
+
+// Never report a contradiction the independent checker does not accept.
+function checked(
+  input: StatedInput,
+  accepted: readonly StatedRelation[],
+  outcome: StatedOutcome,
+): StatedOutcome {
   if (
     outcome.status === "contradiction" &&
     !checkStatedCertificate(input, accepted, outcome.certificate)

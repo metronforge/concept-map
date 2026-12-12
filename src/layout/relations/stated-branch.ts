@@ -24,10 +24,15 @@ export function branchFailure(
 ): Extract<StatedOutcome, { status: "branch" }> {
   const support = supportOf(model, result.proof);
   const retry = result.status === "contradictory" || required;
+  const pairs = support.flatMap(({ id }) => {
+    const [kind, u, v] = id.split(":");
+    return kind === "separation" ? [[u, v].sort().join("|")] : [];
+  });
   return {
     status: "branch",
     axis,
     paths: [...new Set(support.map((r) => r.path))],
+    ...(pairs.length ? { pairs: [...new Set(pairs)] } : {}),
     preferenceConflict:
       support.every((r) => r.origin !== "engine") &&
       support.some((r) => r.strength === "preferred"),

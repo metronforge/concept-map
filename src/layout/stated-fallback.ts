@@ -3,6 +3,7 @@ import { statedHints } from "./hints.js";
 import { isStatedRelation } from "./problem.js";
 import type { RelationHint, Route } from "./relation-selection.js";
 import { selectRelations } from "./relation-selection.js";
+import { routeSides } from "./route-sides.js";
 import type { StatedInput } from "./relations/stated-solve.js";
 import { sameRankHolds } from "./stages/hints.js";
 import { statedRelationVerdict } from "./stages/relation-check.js";
@@ -46,7 +47,16 @@ export function routeStatedFallback(
   hints: RelationHint[],
   route: Route,
 ) {
-  return routeRelations(input, hints, route, fallbackPreferences(source));
+  return routeRelations(
+    input,
+    hints,
+    route,
+    fallbackPreferences(source),
+    (arrow) => {
+      const edge = source.edges[arrow];
+      return edge ? [edge.from, edge.to] : undefined;
+    },
+  );
 }
 
 /** The fallback may offer geometry. Its local retries and drops issue no
@@ -56,6 +66,7 @@ export function routeRelations(
   hints: RelationHint[],
   route: Route,
   checkPreferences?: CheckPreferences,
+  ends?: (arrow: string) => readonly [string, string] | undefined,
 ) {
   const selection = selectRelations(input, hints);
   const unsupported = selection.unsupported;
@@ -69,12 +80,16 @@ export function routeRelations(
       return { result: chosen.result, unsupported };
     const hint = selection.rollback();
     if (!hint)
-      throw new StatedRelationsError({
-        status: "routing",
-        paths: accepted.map((h) => h.path),
-        arrows: [...chosen.conflicts],
-        message: `arrows could not be routed: ${chosen.conflicts}`,
-      });
+      return {
+        result: rescue(
+          input,
+          accepted,
+          route,
+          { boxes: selection.boxes, conflicts: chosen.conflicts },
+          !failed.length && ends,
+        ),
+        unsupported,
+      };
     unsupported.push({
       ...hint,
       reason: failed.length ? "undecided" : "unsupported",
@@ -84,4 +99,28 @@ export function routeRelations(
       conflicts: failed.length ? failed : chosen.conflicts,
     });
   }
+}
+
+// Required hints placed but an arrow blocked: choose the sides of the boxes
+// across it jointly over both axes before refusing.
+function rescue(
+  input: StatedInput,
+  accepted: readonly RelationHint[],
+  route: Route,
+  refused: Parameters<typeof routeSides>[3],
+  ends:
+    | false
+    | undefined
+    | ((arrow: string) => readonly [string, string] | undefined),
+) {
+  const rescued = ends
+    ? routeSides(input, accepted, route, refused, ends)
+    : undefined;
+  if (rescued) return rescued;
+  throw new StatedRelationsError({
+    status: "routing",
+    paths: accepted.map((h) => h.path),
+    arrows: [...refused.conflicts],
+    message: `arrows could not be routed: ${refused.conflicts}`,
+  });
 }

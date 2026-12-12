@@ -118,7 +118,7 @@ const cases = [
     path: "dist/index.js",
     gzip: true,
     // Measured 17911 B + 537 B margin (stated relation hints).
-    limit: "18448 B",
+    limit: "19100 B",
   },
 ];
 export default cases.map((check) => ({

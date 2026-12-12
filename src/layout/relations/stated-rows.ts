@@ -32,13 +32,14 @@ export type StatedRow = { origin: RowOrigin } & (
 
 const index = (axis: Axis) => (axis === "x" ? 0 : 1);
 const linear = (
-  terms: [string, number][],
+  ids: readonly string[],
+  weights: readonly number[],
   constant: number,
 ): { kind: "linear"; row: LinearRelation } => ({
   kind: "linear",
   row: {
     kind: "linear",
-    terms: terms.map(([variable, coefficient]) => ({ variable, coefficient })),
+    terms: ids.map((variable, i) => ({ variable, coefficient: weights[i]! })),
     constant,
   },
 });
@@ -76,28 +77,29 @@ function relationRows(
   });
 }
 
-/** Doubled anchors keep half-tick centres exact: 2x + anchor offset. */
+/** Doubled anchors keep half-tick centres exact: 2x + anchor offset. An
+ * even offset is the difference x_id − x_base = offset / 2 in whole ticks,
+ * which the flow mode places; an odd one keeps the doubled row. */
 function alignRows(hint: Of<"align">, add: Add, size: Size) {
   const axis = hint.same;
   const [base, ...rest] = hint.nodes;
+  const end = hint.anchor === "end" ? 2 : 1;
   const anchor = (id: string) =>
-    hint.anchor === "start"
-      ? 0
-      : hint.anchor === "end"
-        ? 2 * size(id, axis)
-        : size(id, axis);
-  for (const id of rest)
+    hint.anchor === "start" ? 0 : end * size(id, axis);
+  for (const id of rest) {
+    const offset = anchor(base) - anchor(id);
+    const gap = offset / 128;
     add(
       axis,
       "align",
-      linear(
-        [
-          [id, 2],
-          [base, -2],
-        ],
-        anchor(base) - anchor(id),
-      ),
+      offset % 2 === 0
+        ? {
+            kind: "difference",
+            relation: { from: base, to: id, kind: "equal", gap },
+          }
+        : linear([id, base], [2, -2], offset),
     );
+  }
 }
 
 /** n C_m - (n-k) C_a - k C_b = 0 with doubled centres C = 2x + s. */
@@ -109,11 +111,8 @@ function betweenRows(hint: Of<"between">, add: Add, size: Size) {
       axis,
       "between",
       linear(
-        [
-          [hint.node, 2 * n],
-          [a, -2 * (n - k)],
-          [b, -2 * k],
-        ],
+        [hint.node, a, b],
+        [2 * n, -2 * (n - k), -2 * k],
         (n - k) * size(a, axis) + k * size(b, axis) - n * size(hint.node, axis),
       ),
     );
@@ -145,14 +144,7 @@ function spacingRows(
     add(
       axis,
       "spacing",
-      linear(
-        [
-          [a, -1],
-          [b, 2],
-          [c, -1],
-        ],
-        size(a, axis) - size(b, axis),
-      ),
+      linear([a, b, c], [-1, 2, -1], size(a, axis) - size(b, axis)),
     );
   }
 }

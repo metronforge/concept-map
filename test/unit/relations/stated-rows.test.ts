@@ -92,7 +92,7 @@ test("relation rows measure the facing-edge gap minus the stated gap", () => {
   );
 });
 
-test("align rows are twice the anchor difference", () => {
+test("align rows are the anchor difference, doubled only for half ticks", () => {
   fc.assert(
     fc.property(
       drawing,
@@ -111,8 +111,19 @@ test("align rows are twice the anchor difference", () => {
             : anchor === "end"
               ? len(d, same, id)
               : len(d, same, id) / 2);
+        // An even anchor offset is a difference in whole ticks; an odd one
+        // keeps the doubled row so the half-tick centre stays exact.
         expect(rows.map((r) => slack(r, d))).toEqual(
-          ["b", "c"].map((id) => 2 * (at(id) - at("a"))),
+          ["b", "c"].map((id, i) =>
+            rows[i]!.kind === "difference"
+              ? at(id) - at("a")
+              : 2 * (at(id) - at("a")),
+          ),
+        );
+        expect(rows.map((r) => r.kind)).toEqual(
+          ["b", "c"].map((id) =>
+            Number.isInteger(at(id) - at("a")) ? "difference" : "linear",
+          ),
         );
       },
     ),

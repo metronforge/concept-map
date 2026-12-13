@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { SourceMapSchema } from "../../src/schema";
-import { layout, layoutNarrow } from "../../src/layout/index";
+import { check, layout, layoutNarrow } from "../../src/layout/index";
 import { dagreEngine } from "../../src/layout/dagre";
 import { elkEngine } from "../../src/layout/elk";
 
@@ -149,13 +149,49 @@ for (const engine of ["dagre", "elk"] as const)
       };
     });
     expect(result.selected).toEqual({
-      sameDrawing: true,
+      sameDrawing: false,
       presentation: "panel",
       hard: 0,
     });
     expect(result.candidate.width).toBeGreaterThan(0);
-    expect(result.candidate.map).toBeUndefined();
+    const stripped = structuredClone(source);
+    for (const edge of Object.values(stripped.edges)) delete edge.label;
+    const compact = await layoutNarrow(
+      stripped,
+      adapter,
+      result.candidate.width,
+    );
+    expect(compact).toBeDefined();
+    expect(result.candidate.map.viewBox).toEqual(compact!.viewBox);
     expect(
       await layoutNarrow(source, adapter, result.candidate.width),
     ).toBeUndefined();
+
+    // A converged drawing with six hard defects and a non-converging one
+    // both leave the wide geometry in place.
+    for (const width of [128, 80]) {
+      await page.setViewportSize({ width, height: 1000 });
+      await page.waitForFunction(
+        (limit) => window.narrowElement.candidates.at(-1).width < limit,
+        width / 16,
+      );
+      const fallback = await page.evaluate(async () => {
+        const probe = window.narrowElement;
+        await probe.settle();
+        return { selected: probe.sample(), candidate: probe.candidates.at(-1) };
+      });
+      expect(fallback.selected).toEqual({
+        sameDrawing: true,
+        presentation: "panel",
+        hard: 0,
+      });
+      expect(fallback.candidate.map).toBeUndefined();
+      const em = fallback.candidate.width;
+      const retry = await layoutNarrow(stripped, adapter, em);
+      if (width === 80) expect(retry).toBeUndefined();
+      else {
+        const textSize = retry!.viewBox.at(-2)! / em;
+        expect(check(stripped, retry!, { textSize }).hard).toBe(6);
+      }
+    }
   });

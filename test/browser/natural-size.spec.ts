@@ -160,3 +160,41 @@ test("the host page follows the first current node to the far right", async ({
     )
     .toBe(true);
 });
+
+test("coffee at 39 em keeps page text and moves arrows into the panel", async ({
+  page,
+}) => {
+  const source = JSON.parse(readFileSync("examples/coffee/map.json", "utf8"));
+  await page.setViewportSize({ width: 626, height: 1000 });
+  await page.goto("/integration/");
+  await page.addStyleTag({ path: "css/concept-map.css" });
+  // 624 px of content and two 1 px borders. Give the wide label a real conflict.
+  await page.addStyleTag({
+    content: `body { margin: 0; font-size: 16px }
+      concept-map { width: 626px }
+      .map-ui .etext { letter-spacing: 120px }`,
+  });
+  await page.evaluate(async (source) => {
+    const { ConceptMapElement } = await import("/assets/integration.js");
+    const el = new ConceptMapElement();
+    el.setAttribute("layout", "dagre");
+    el.map = source;
+    document.body.replaceChildren(el);
+    await el.ready;
+    await document.fonts.ready;
+  }, source);
+  const svg = page.locator(".map svg");
+  await expect(svg).toHaveAttribute("viewBox", "0 0 361 114");
+  expect(await svg.evaluate((el) => el.parentElement!.clientWidth / 16)).toBe(
+    39,
+  );
+  await expect(page.locator("[data-map-edge-labels]")).toHaveAttribute(
+    "aria-hidden",
+    "true",
+  );
+  await expect(page.locator(".arrow-labels")).toContainText("Order");
+  const actual = await expectPageSize(page);
+  expect(actual).toMatchObject({ font: 16, narrow: true });
+  await page.locator('[data-role="next"]').click();
+  await expect(page.locator(".arrow-labels")).toContainText("Make coffee");
+});

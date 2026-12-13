@@ -47,10 +47,13 @@ export async function resolveInput(
     return { map: ResolvedMapSchema.parse(input) };
   const source = SourceMapSchema.parse(input);
   if (!layout && engine !== null) {
-    const { layoutWithEngine } = await import("./layout.js");
+    const { layoutWithEngine, panelLayout } = await import("./layout.js");
+    const map = await layoutWithEngine(source, engine);
     return {
-      map: await layoutWithEngine(source, engine),
-      narrowLayout: (widthEm) => layoutWithEngine(source, engine, widthEm),
+      map,
+      narrowLayout: async (widthEm) =>
+        (await layoutWithEngine(source, engine, widthEm)) ??
+        panelLayout(source, engine, widthEm, map),
     };
   }
   if (!layout)

@@ -149,13 +149,41 @@ for (const engine of ["dagre", "elk"] as const)
       };
     });
     expect(result.selected).toEqual({
-      sameDrawing: true,
+      sameDrawing: false,
       presentation: "panel",
       hard: 0,
     });
     expect(result.candidate.width).toBeGreaterThan(0);
-    expect(result.candidate.map).toBeUndefined();
+    const stripped = structuredClone(source);
+    for (const edge of Object.values(stripped.edges)) delete edge.label;
+    const compact = await layoutNarrow(
+      stripped,
+      adapter,
+      result.candidate.width,
+    );
+    expect(compact).toBeDefined();
+    expect(result.candidate.map.viewBox).toEqual(compact!.viewBox);
     expect(
       await layoutNarrow(source, adapter, result.candidate.width),
+    ).toBeUndefined();
+
+    // When neither pass converges, keep the wide drawing with panel text.
+    await page.setViewportSize({ width: 128, height: 1000 });
+    await page.waitForFunction(
+      () => window.narrowElement.candidates.at(-1).width < 9,
+    );
+    const fallback = await page.evaluate(async () => {
+      const probe = window.narrowElement;
+      await probe.settle();
+      return { selected: probe.sample(), candidate: probe.candidates.at(-1) };
+    });
+    expect(fallback.selected).toEqual({
+      sameDrawing: true,
+      presentation: "panel",
+      hard: 0,
+    });
+    expect(fallback.candidate.map).toBeUndefined();
+    expect(
+      await layoutNarrow(stripped, adapter, fallback.candidate.width),
     ).toBeUndefined();
   });

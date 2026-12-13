@@ -9,7 +9,8 @@ import { checkConstraints } from "./stages/constraints.js";
 import { resolveMeasured } from "./resolve-measured.js";
 import { placedNodeText } from "./measured-node-text.js";
 import type { RouteRefinement } from "./inspect-routes.js";
-import type { LayoutEngine, LayoutOptions } from "./types.js";
+import type { LayoutEngine } from "./types.js";
+import type { DrawingOptions } from "./work.js";
 import {
   EngineFailedError,
   ResultRejectedError,
@@ -21,11 +22,14 @@ export async function resolveSource(
   map: SourceMap,
   engine: LayoutEngine,
   measurer: Measurer,
-  options: LayoutOptions,
+  options: DrawingOptions,
   refinement?: RouteRefinement,
 ) {
   const placer = asPlacer(engine);
-  const problem = measuredSourceProblem(map, measurer, options.intent);
+  const problem = {
+    ...measuredSourceProblem(map, measurer, options.intent),
+    attempt: options.attempt,
+  };
   const graph = problemGraph(problem);
   const outcome = await placeWithHints(
     map,
@@ -50,7 +54,7 @@ function finishSource(
   graph: ReturnType<typeof problemGraph>,
   placer: string,
   measurer: Measurer,
-  options: LayoutOptions,
+  options: DrawingOptions,
   outcome: Awaited<ReturnType<typeof placeWithHints>>,
 ) {
   const placement = requirePlacement(outcome);

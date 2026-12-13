@@ -3,6 +3,7 @@ import * as api from "../../../src/layout/index";
 
 test("error guards accept copies by name and kind, not their prototype", () => {
   const pairs = [
+    ["LayoutBudgetError", "layout-budget", api.isLayoutBudgetError],
     ["EngineFailedError", "engine-failed", api.isEngineFailedError],
     ["ResultRejectedError", "result-rejected", api.isResultRejectedError],
     [

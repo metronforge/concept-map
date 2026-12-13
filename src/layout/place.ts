@@ -33,6 +33,8 @@ export async function place(
       constraints: required,
       message: `Required constraints ${required.map(constraintName).join(", ")} are unsupported by ${placer.name}`,
     };
+  // Only the engine call and its result belong to the engine failure boundary.
+  problem.attempt?.();
   try {
     const result = await placer.place(
       JSON.parse(JSON.stringify(problem)) as LayoutProblem,

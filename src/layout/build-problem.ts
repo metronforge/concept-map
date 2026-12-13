@@ -1,6 +1,6 @@
 import type { SourceMap } from "../schema.js";
 import type { LabelMeasurer, LayoutGraph } from "./types.js";
-import type { LayoutProblem } from "./problem.js";
+import type { LayoutProblem, AttemptCounter } from "./problem.js";
 import { layoutGraph } from "./graph.js";
 import { deriveIntent } from "./intent.js";
 import { statedHints } from "./hints.js";
@@ -38,9 +38,14 @@ export function buildProblem(
   };
 }
 /** Bridge to the established graph contract without changing its measurements. */
-export function problemGraph(problem: LayoutProblem): LayoutGraph {
+export function problemGraph(
+  problem: LayoutProblem,
+): LayoutGraph & AttemptCounter {
   const direction = problem.constraints.find((c) => c.kind === "direction");
   return {
+    // Graph copies keep the charge for channel routing. The engine receives
+    // only the serialised problem, without this function.
+    ...(problem.attempt && { attempt: problem.attempt }),
     direction: direction?.direction ?? "down",
     nodes: problem.nodes,
     edges: problem.edges,

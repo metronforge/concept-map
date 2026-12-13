@@ -28,6 +28,7 @@ export function sketchPlacement(
   const direction = problem.constraints.find((c) => c.kind === "direction");
   const cross = direction?.direction === "right" ? 1 : 0;
   const gap = 16;
+  problem.attempt?.();
   const system = crossRelations(
     problem,
     original.nodes,
@@ -62,6 +63,7 @@ export function sketchRankPlacement(
   containMembers(problem, original, system, rank, true);
   const groups = groupRanks ? hintRelations(sketchRanks(problem, rank)) : [];
   if (groupRanks && !groups.length) return null;
+  problem.attempt?.();
   system.relations.push(...groups);
   if (
     !restoreConflicts(system, new Map(groups.map((r) => [r.id, null])), record)

@@ -106,6 +106,7 @@ export class ConceptMapElement extends HTMLElement {
         input,
         this.resolver,
         this.getAttribute("layout"),
+        signal,
       );
       if (signal.aborted || !this.isConnected) return;
       this.observer.disconnect();

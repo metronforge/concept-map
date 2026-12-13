@@ -24,9 +24,9 @@ const cases = [
       "dist/dom/index.js": "{ MapPlayer, connectConcepts }",
     },
     gzip: true,
-    // Measured 21035 B + 631 B margin; default browser node-text bounds.
+    // Measured 22741 B + 100 B margin. Cancelling obsolete widths raises the limit by 175 B.
     // Author approved component/player growth for real-font refinement (#193).
-    limit: "22666 B",
+    limit: "22841 B",
   },
   {
     name: "server render (pre-resolved map)",

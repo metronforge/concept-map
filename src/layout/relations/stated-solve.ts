@@ -28,6 +28,8 @@ function placeInOrder(
   order: readonly [Axis, Axis],
   fromSource = false,
 ): StatedOutcome {
+  // Includes preference trials, restored prefixes and both side searches.
+  input.attempt?.();
   let boxes: Record<string, Box> = { ...input.boxes };
   const authored = authoredRows(input, accepted);
   for (const [k, axis] of order.entries()) {

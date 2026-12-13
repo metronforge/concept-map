@@ -1,4 +1,5 @@
 import type { SourceMap, ResolvedMap } from "../schema.js";
+import { checkTransitions } from "./transitions.js";
 type MapData = SourceMap | ResolvedMap;
 type Check = (
   path: string,
@@ -167,8 +168,8 @@ function hints(map: MapData, check: Check, errors: string[]) {
     }
   });
 }
-/** Check every semantic reference before a layout engine sees a map. */
-export function validateReferences(map: MapData): void {
+/** Check references and scenario transitions before layout. */
+export function validateReferences(map: SourceMap | ResolvedMap): void {
   const errors: string[] = [];
   const check: Check = (path, kind, id, values) => {
     if (
@@ -194,5 +195,6 @@ export function validateReferences(map: MapData): void {
   scenarios(map, check, errors);
   concepts(map, check);
   hints(map, check, errors);
+  checkTransitions(map, errors);
   if (errors.length) throw new Error(errors.join("\n"));
 }

@@ -540,10 +540,8 @@ export type UnsupportedHint = StatedHint & {
     conflicts?: readonly string[];
 };
 
-// Warning: (ae-forgotten-export) The symbol "MapData" needs to be exported by the entry point index.d.ts
-//
 // @public
-export function validateReferences(map: MapData): void;
+export function validateReferences(map: SourceMap | ResolvedMap): void;
 
 // (No @packageDocumentation comment for this package)
 

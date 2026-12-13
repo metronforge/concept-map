@@ -1,3 +1,4 @@
+import { spacedLabels } from "./candidate-maps";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { layout } from "../../src/layout/index";
@@ -11,17 +12,18 @@ test("resizing moves labels to the panel and restores them without changing stat
   await page.setViewportSize({ width: 1280, height: 1000 });
   await page.goto("/integration/");
   await page.addStyleTag({ path: "css/concept-map.css" });
+  await page.addStyleTag(spacedLabels);
   const map = ResolvedMapSchema.parse(
     JSON.parse(readFileSync("test/fixtures/map.json", "utf8")),
   );
   map.scenarios[0].repeatBadges = [];
   map.edges.ab.label = {
     text: "Use `code` with *care* and **bold**",
-    at: [65, 104],
+    at: [310, 104],
   };
   map.viewBox = [600, 200];
-  // A 16-unit corridor fits wide-screen text, but cannot fit the larger text
-  // at 390 px, even after the shared placement stage searches for room.
+  // The rich label fits on one line until the host spacing wraps it.
+  // The wrapped block cannot fit the 16-unit corridor.
   map.nodes.a.box = [0, 0, 600, 92];
   map.nodes.b.box = [0, 108, 600, 92];
   map.edges.ab.path = "M35 92 V108";

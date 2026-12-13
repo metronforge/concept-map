@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { SourceMapSchema } from "../../src/schema";
-import { layout } from "../../src/layout/index";
+import { layout, layoutNarrow } from "../../src/layout/index";
 import { dagreEngine } from "../../src/layout/dagre";
 import { elkEngine } from "../../src/layout/elk";
 
@@ -56,19 +56,31 @@ for (const engine of ["dagre", "elk"] as const)
     });
     await page.goto("/integration/");
     await page.addStyleTag({ path: "css/concept-map.css" });
+    // Reproduce crowding with the host's letter spacing, at page-sized text.
+    await page.addStyleTag({
+      content:
+        "@container (max-width: 700px) { .map-ui .etext { letter-spacing: 14px } }",
+    });
     await page.evaluate(
       async ({ source, original, engine }) => {
         const { ConceptMapElement, NarrowLayout, mount, check, domMeasurer } =
           await import("/assets/integration.js");
         document.body.replaceChildren();
         const requests: number[] = [];
-        const candidates: { width: number; map: typeof original }[] = [];
+        const candidates: { width: number; map?: typeof original }[] = [];
         const get = NarrowLayout.prototype.get;
         NarrowLayout.prototype.get = function (width) {
+          // Observe completion, since both a pending and a rejected size yield undefined.
+          if (!requests.length) {
+            const load = this.load.bind(this);
+            this.load = async (width: number) => {
+              const map = await load(width);
+              candidates.push({ width, map });
+              return map;
+            };
+          }
           requests.push(width);
-          const map = get.call(this, width);
-          if (map) candidates.push({ width, map });
-          return map;
+          return get.call(this, width);
         };
         const el = new ConceptMapElement();
         el.style.width = "100%";
@@ -142,7 +154,8 @@ for (const engine of ["dagre", "elk"] as const)
       hard: 0,
     });
     expect(result.candidate.width).toBeGreaterThan(0);
-    expect(result.candidate.map).toEqual(
-      await layout(source, adapter, { widthEm: result.candidate.width }),
-    );
+    expect(result.candidate.map).toBeUndefined();
+    expect(
+      await layoutNarrow(source, adapter, result.candidate.width),
+    ).toBeUndefined();
   });

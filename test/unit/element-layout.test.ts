@@ -1,6 +1,6 @@
 import { test, expect, vi } from "vitest";
 import * as loader from "../../src/element/layout";
-import { layout } from "../../src/layout/index";
+import { layout, layoutNarrow } from "../../src/layout/index";
 import { dagreEngine } from "../../src/layout/dagre";
 import { elkEngine } from "../../src/layout/elk";
 import { SourceMapSchema } from "../../src/schema";
@@ -39,16 +39,16 @@ for (const name of ["dagre", "elk"])
     const { map, narrowLayout } = await resolveInput(source, undefined, name);
     expect(map.nodes.staff.box[0]).toBeGreaterThan(map.nodes.guest.box[0]);
     expect(map.edges.order.path).toMatch(/^M/);
-    const widthEm = 8;
-    const narrow = await narrowLayout!(widthEm);
-    expect(narrow).toEqual(
-      await layout(
-        SourceMapSchema.parse(source),
-        name === "dagre" ? dagreEngine : elkEngine,
-        { widthEm },
-      ),
-    );
-    expect(narrow.nodes.guest.box[2]).toBeGreaterThan(map.nodes.guest.box[2]);
+    const engine = name === "dagre" ? dagreEngine : elkEngine;
+    const parsed = SourceMapSchema.parse(source);
+    // The old single pass grows past the 1.5× cap at eight em.
+    const pass = await layout(parsed, engine, { widthEm: 8 });
+    expect(pass.viewBox.at(-2)!).toBeGreaterThan(map.viewBox.at(-2)! * 1.5);
+    expect(await narrowLayout!(8)).toBeUndefined();
+    const narrow = await narrowLayout!(18);
+    expect(narrow).toEqual(await layoutNarrow(parsed, engine, 18));
+    expect(narrow!.nodes.guest.box[2]).toBeGreaterThan(map.nodes.guest.box[2]);
+    expect(await narrowLayout!(39)).toEqual(map);
   });
 test("ready maps and callbacks bypass the layout attribute", async () => {
   const ready = resolvedFixture();

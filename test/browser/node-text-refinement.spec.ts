@@ -1,3 +1,4 @@
+import { expectPageSize } from "./helpers/panel-labels";
 import { expect, test } from "@playwright/test";
 import { ResolvedMapSchema } from "../../src/schema";
 import fixture from "../fixtures/map.json" with { type: "json" };
@@ -88,21 +89,16 @@ for (const width of [1280, 390])
           at: [x, y],
         });
       }
-      const svgWidth = player.root
-        .querySelector("svg")!
-        .getBoundingClientRect().width;
       const geometry = {
         boxes: Object.values(player.map.nodes).map((node) => node.box),
         path: player.map.edges.ab.path,
         viewBox: player.map.viewBox,
       };
       player.destroy();
-      return { reserved, samples, svgWidth, geometry };
+      return { reserved, samples, geometry };
     }, map);
     expect(result.reserved).not.toEqual([90, 55]);
-    expect(result.svgWidth).toBeGreaterThan(0);
-    expect(result.svgWidth).toBeLessThanOrEqual(width);
-    if (width === 390) expect(result.svgWidth).toBeLessThan(500);
+    await expectPageSize(page);
     expect(result.geometry).toEqual({
       boxes: Object.values(map.nodes).map((node) => node.box),
       path: map.edges.ab.path,

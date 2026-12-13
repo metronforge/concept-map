@@ -1,3 +1,4 @@
+import { expectPageSize } from "./helpers/panel-labels";
 import { expect, test } from "@playwright/test";
 import { ResolvedMapSchema } from "../../src/schema";
 import fixture from "../fixtures/map.json" with { type: "json" };
@@ -15,7 +16,6 @@ for (const width of [1280, 390])
       }),
     );
     await page.goto("/integration/");
-    // The integration page does not load the library stylesheet by itself.
     await page.addStyleTag({ path: "css/concept-map.css" });
     const map = ResolvedMapSchema.parse(fixture);
     map.viewBox = [500, 200];
@@ -73,11 +73,7 @@ for (const width of [1280, 390])
         player.dispatch({ type: "scenario", index: scenario });
         for (const mode of ["step", "all"] as const) {
           player.dispatch({ type: "mode", mode });
-          for (
-            let step = 0;
-            step < map.scenarios[scenario].steps.length;
-            step++
-          ) {
+          for (const step of map.scenarios[scenario].steps.keys()) {
             player.dispatch({ type: "go", step });
             for (const group of player.root.querySelectorAll<SVGGElement>(
               ".node",
@@ -162,13 +158,11 @@ for (const width of [1280, 390])
       player.destroy();
       return {
         actual: findings,
-        expected: [...expected.values()].filter(({ sides }) =>
-          sides.some((n) => n > 0.001),
+        expected: [...expected.values()].filter((v) =>
+          v.sides.some((n) => n > 0.001),
         ),
         seen,
         families: [...families],
-        drawingWidth: player.root.querySelector("svg")!.getBoundingClientRect()
-          .width,
         fontsLoaded: document.fonts.check('12px "NodeFitTest"'),
       };
     }, map);
@@ -176,9 +170,7 @@ for (const width of [1280, 390])
     expect(result.families.length).toBeGreaterThan(0);
     for (const family of result.families)
       expect(family).toContain("NodeFitTest");
-    expect(result.drawingWidth).toBeGreaterThan(0);
-    expect(result.drawingWidth).toBeLessThanOrEqual(width);
-    if (width === 390) expect(result.drawingWidth).toBeLessThan(map.viewBox[0]);
+    await expectPageSize(page);
     expect(result.seen).toContain("empty:a:tag");
     expect(result.seen).not.toContain("empty:a:label");
     expect(result.seen).not.toContain("empty:b:label");

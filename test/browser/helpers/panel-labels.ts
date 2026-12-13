@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import type { ResolvedMap } from "../../../src/schema";
 
 /** Read the SVG actually shown, independently of the player's presentation choice. */
@@ -110,12 +110,69 @@ export async function inspectPresentationReports(
             if (JSON.stringify(actual) !== JSON.stringify(expected))
               errors.push(`${name}: panel order/content`);
           } else if (rows.length) errors.push(`${name}: duplicate labels`);
-          if (document.documentElement.scrollWidth > innerWidth)
-            errors.push(`${name}: horizontal overflow`);
+          const svg = player.root.querySelector<SVGSVGElement>(".map svg")!;
+          const font = parseFloat(getComputedStyle(player.root).fontSize);
+          const box = svg.getBoundingClientRect();
+          if (
+            Math.abs(box.width - (svg.viewBox.baseVal.width * font) / 10.5) > 1
+          )
+            errors.push(`${name}: natural width changed`);
+          for (const label of svg.querySelectorAll(".node text, .etext")) {
+            const size =
+              parseFloat(getComputedStyle(label).fontSize) *
+              svg.getScreenCTM()!.a;
+            if (Math.abs(size - font) > 1)
+              errors.push(`${name}: text at ${size}px`);
+          }
+          if (
+            getComputedStyle(svg.parentElement!).overflowX !== "visible" ||
+            getComputedStyle(player.root).overflowX !== "visible"
+          )
+            errors.push(`${name}: library traps overflow`);
+          if (
+            box.right + scrollX > innerWidth + 1 &&
+            document.scrollingElement!.scrollWidth <= innerWidth
+          )
+            errors.push(`${name}: page cannot reach drawing`);
         }
       }
       player.destroy();
     }
     return { errors, states };
   }, maps);
+}
+
+/** Check real screen units and page ownership, including before hydration. */
+export async function expectPageSize(page: Page) {
+  const actual = await page.locator(".map svg").evaluate((element) => {
+    const svg = element as SVGSVGElement;
+    const box = svg.getBoundingClientRect();
+    const figure = svg.closest(".map-ui")!;
+    const pageSize = parseFloat(getComputedStyle(figure).fontSize);
+    return {
+      font: pageSize,
+      text: [...svg.querySelectorAll(".node text, .etext")].map(
+        (label) =>
+          parseFloat(getComputedStyle(label).fontSize) * svg.getScreenCTM()!.a,
+      ),
+      width: box.width,
+      natural: (svg.viewBox.baseVal.width * pageSize) / 10.5,
+      narrow: svg.hasAttribute("font-size"),
+      overflow: [svg.parentElement!, figure].map(
+        (el) => getComputedStyle(el).overflowX,
+      ),
+      right: box.right + scrollX,
+      viewport: innerWidth,
+      page: document.scrollingElement!.scrollWidth,
+    };
+  });
+  expect(actual.text.length).toBeGreaterThan(0);
+  for (const size of actual.text)
+    expect(Math.abs(size - actual.font)).toBeLessThanOrEqual(1);
+  if (!actual.narrow)
+    expect(Math.abs(actual.width - actual.natural)).toBeLessThan(1);
+  expect(actual.overflow).toEqual(["visible", "visible"]);
+  if (actual.right > actual.viewport + 1)
+    expect(actual.page).toBeGreaterThan(actual.viewport);
+  expect(actual.page + 1).toBeGreaterThanOrEqual(actual.right);
 }

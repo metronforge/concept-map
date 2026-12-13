@@ -11,8 +11,9 @@ import { sides } from "./relations/stated-joint.js";
 import type { Box, Side, StatedInput } from "./relations/stated-types.js";
 import type { LayoutResult } from "./types.js";
 
-/** Placements and routings the search may try for one refusal. */
-const BUDGET = 16;
+/** Placements and routings the search may try for one refusal. Nine kept
+ * every rescue measured on 40 random 100-node maps (#408). */
+const BUDGET = 9;
 
 type Ends = (arrow: string) => readonly [string, string] | undefined;
 type Boxes = LayoutResult["nodes"];

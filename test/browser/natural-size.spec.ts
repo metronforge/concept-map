@@ -168,6 +168,7 @@ test("coffee at 39 em keeps page text and moves arrows into the panel", async ({
   // 624 px of content and two 1 px borders. Give the wide label a real conflict.
   await page.addStyleTag({
     content: `body { margin: 0; font-size: 16px }
+      concept-map { width: 626px }
       .map-ui .etext { letter-spacing: 120px }`,
   });
   await page.evaluate(async (source) => {

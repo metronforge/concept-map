@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { SourceMapSchema } from "../../src/schema";
-import { layout, layoutNarrow } from "../../src/layout/index";
+import { check, layout, layoutNarrow } from "../../src/layout/index";
 import { dagreEngine } from "../../src/layout/dagre";
 import { elkEngine } from "../../src/layout/elk";
 
@@ -167,23 +167,31 @@ for (const engine of ["dagre", "elk"] as const)
       await layoutNarrow(source, adapter, result.candidate.width),
     ).toBeUndefined();
 
-    // When neither pass converges, keep the wide drawing with panel text.
-    await page.setViewportSize({ width: 128, height: 1000 });
-    await page.waitForFunction(
-      () => window.narrowElement.candidates.at(-1).width < 9,
-    );
-    const fallback = await page.evaluate(async () => {
-      const probe = window.narrowElement;
-      await probe.settle();
-      return { selected: probe.sample(), candidate: probe.candidates.at(-1) };
-    });
-    expect(fallback.selected).toEqual({
-      sameDrawing: true,
-      presentation: "panel",
-      hard: 0,
-    });
-    expect(fallback.candidate.map).toBeUndefined();
-    expect(
-      await layoutNarrow(stripped, adapter, fallback.candidate.width),
-    ).toBeUndefined();
+    // A converged drawing with six hard defects and a non-converging one
+    // both leave the wide geometry in place.
+    for (const width of [128, 80]) {
+      await page.setViewportSize({ width, height: 1000 });
+      await page.waitForFunction(
+        (limit) => window.narrowElement.candidates.at(-1).width < limit,
+        width / 16,
+      );
+      const fallback = await page.evaluate(async () => {
+        const probe = window.narrowElement;
+        await probe.settle();
+        return { selected: probe.sample(), candidate: probe.candidates.at(-1) };
+      });
+      expect(fallback.selected).toEqual({
+        sameDrawing: true,
+        presentation: "panel",
+        hard: 0,
+      });
+      expect(fallback.candidate.map).toBeUndefined();
+      const em = fallback.candidate.width;
+      const retry = await layoutNarrow(stripped, adapter, em);
+      if (width === 80) expect(retry).toBeUndefined();
+      else {
+        const textSize = retry!.viewBox.at(-2)! / em;
+        expect(check(stripped, retry!, { textSize }).hard).toBe(6);
+      }
+    }
   });

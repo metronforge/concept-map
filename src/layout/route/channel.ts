@@ -10,16 +10,22 @@ type Problem = {
 };
 
 /** Find independent paths, then assign ordered tracks when all paths exist. */
-export function routeChannel(problem: Problem) {
-  const routes = problem.edges.map((edge) => {
+export function routeChannel(
+  problem: Problem,
+  options?: { stopOnFailure?: boolean },
+) {
+  const routes = [];
+  for (const edge of problem.edges) {
     const points = shortestChannel(
       channelGrid(problem.nodes, edge, problem.viewBox),
       edge,
     );
-    return points
-      ? { id: edge.id, points }
-      : { id: edge.id, failure: "no channel path" };
-  });
+    if (points) routes.push({ id: edge.id, points });
+    else {
+      routes.push({ id: edge.id, failure: "no channel path" });
+      if (options?.stopOnFailure) return routes;
+    }
+  }
   if (problem.viewBox && routes.every((route) => route.points)) {
     return spaceChannels(
       { ...problem, viewBox: problem.viewBox, nodes: [...problem.nodes] },

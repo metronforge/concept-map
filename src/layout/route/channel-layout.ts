@@ -24,7 +24,7 @@ export function routeChannelLayout(
   viewBox: LayoutPoint,
   input: NonNullable<ReturnType<typeof channelInput>>,
 ): LayoutResult | null {
-  const routes = routeChannel({ ...input, viewBox });
+  const routes = routeChannel({ ...input, viewBox }, { stopOnFailure: true });
   if (routes.some((route) => !route.points)) return null;
   const edges = { ...original.edges };
   for (const edge of graph.edges) {

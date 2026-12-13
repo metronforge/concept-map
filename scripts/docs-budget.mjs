@@ -18,7 +18,7 @@ const budgets = [
     covers: (file) => file.startsWith("docs/evidence/"),
     // Measured 10007 lines on 11 Dec 2026: the quality baseline the tests
     // read, the recorded sketch scores and the summaries the docs link to.
-    limit: 10379,
+    limit: 10300,
   },
 ];
 

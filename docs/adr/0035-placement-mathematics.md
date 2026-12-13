@@ -126,21 +126,18 @@ decision above.
 
 ## Amendment of 12 Dec 2026: simpler presentation rules
 
-Decided after research #390; only centre alignment is built (#393). A
-narrow layout **converges** when page-sized text does; 849 of 1,488 did not.
+Decided after research #390 and built for 0.7. A narrow layout
+**converges** when page-sized text does; 849 of 1,488 did not.
 
 - **Centre alignment** rounds to a whole tick: every alignment is a difference.
 - **Narrow presentation.** Text is never shown below page size, and the
   library adds no scrolling: a narrow layout is used only when it converges,
   otherwise the natural drawing keeps page-sized text and the host scrolls.
-  Nothing is judged at an unreachable scale (1,188 of 1,384 Dagre
-  judgements at 39 em were, #391). The wide → narrow → panel order stays.
-- **Visit numbers** keep the reservation made at natural size. In a narrow
-  layout they take a free slot along their node's border after
-  placement, top-right corner first; with none free they stay in the corner
-  and the contact is reported. Boxes and arrows never move for them. No
-  converged drawing had a visit-number or callout defect, so rank gaps do
-  not follow the occupied extent (#264 item 1).
+  Six draws decide it (#413, #422); a non-converging one is retried once
+  with arrow text in the panel (#415, #423) before the wide drawing.
+- **Visit numbers** keep the reservation made at natural size. No converged
+  drawing had a visit-number or callout defect (#391), so neither wider rank
+  gaps nor slots along the border are built until one does.
 - **The sketch stage stays.** Ranks and order alone lost within-rank order;
   with pins they gained it but added crossings (#397). Facts may join pins
   later; preserving the sketch's crossings would come first.

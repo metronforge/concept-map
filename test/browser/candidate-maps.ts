@@ -6,11 +6,14 @@ import { dagreEngine } from "../../src/layout/dagre";
 import { elkEngine } from "../../src/layout/elk";
 import { ResolvedMapSchema, SourceMapSchema } from "../../src/schema";
 
-// The host spaces letters out in narrow columns. Three lines no longer fit
-// in the wide drawing's gap, even though the text stays at page size.
+// Use wider glyphs in the narrow host. The wrapped block is taller than
+// the gap, even where SVG length measurement ignores letter spacing.
 export const spacedLabels = {
-  content:
-    "@container (max-width: 700px) { .map-ui .etext { letter-spacing: 6px } }",
+  content: `
+    .map-ui .etext { font-family: serif }
+    @container (max-width: 700px) {
+      .map-ui .etext { font-family: monospace; letter-spacing: 6px }
+    }`,
 };
 
 /** Intentional wide label defect and a clean alternate drawing of the same map. */
@@ -28,13 +31,13 @@ export function candidateMaps() {
   wide.nodes.a.box = [0, 0, 1200, 88];
   wide.nodes.b.box = [0, 112, 1200, 88];
   wide.edges.ab.path = "M35 88 V112";
-  wide.edges.ab.label = { text: "go by bus", at: [1110, 104] };
+  wide.edges.ab.label = { text: "fill in limits", at: [1124, 104] };
   const narrow = structuredClone(wide);
   narrow.viewBox = [300, 400];
   narrow.nodes.a.box = [0, 0, 300, 50];
   narrow.nodes.b.box = [0, 350, 300, 50];
   narrow.edges.ab.path = "M35 50 V350";
-  narrow.edges.ab.label = { text: "go by bus", at: [70, 200] };
+  narrow.edges.ab.label = { text: "fill in limits", at: [70, 200] };
   return { wide, narrow };
 }
 

@@ -19,13 +19,13 @@ test("panel labels wait for one em of container growth before returning", async 
   map.nodes.a.box = [0, 0, 600, 92];
   map.nodes.b.box = [0, 108, 600, 92];
   map.edges.ab.path = "M35 92 V108";
-  map.edges.ab.label = { text: "go by bus", at: [510, 104] };
+  map.edges.ab.label = { text: "fill in limits", at: [524, 104] };
   // This synthetic gap was sized around a font-table label centre. Record
   // that size so resizing tests the same geometry as measured layout maps.
   map.measurement = {
     name: fontTableMeasurer.name,
     labels: {
-      ab: fontTableMeasurer.measure("go by bus", {
+      ab: fontTableMeasurer.measure("fill in limits", {
         fontSize: 10.5,
         mono: true,
       }),

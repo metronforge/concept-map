@@ -19,10 +19,10 @@ test("resizing moves labels to the panel and restores them without changing stat
   map.scenarios[0].repeatBadges = [];
   map.edges.ab.label = {
     text: "Use `code` with *care* and **bold**",
-    at: [310, 104],
+    at: [407, 104],
   };
   map.viewBox = [600, 200];
-  // The rich label fits on one line until the host spacing wraps it.
+  // The rich label fits on one line until the host font wraps it.
   // The wrapped block cannot fit the 16-unit corridor.
   map.nodes.a.box = [0, 0, 600, 92];
   map.nodes.b.box = [0, 108, 600, 92];

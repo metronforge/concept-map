@@ -7,7 +7,7 @@ for (const candidate of ["clean", "wrapped", "line defect", "absent"] as const)
     if (candidate === "wrapped") {
       wide.edges.ab.label.text = narrow.edges.ab.label.text =
         "first second third fourth";
-      wide.edges.ab.label.at = [995, 104];
+      wide.edges.ab.label.at = [1064, 104];
       narrow.edges.ab.label.at = [210, 200];
     }
     if (candidate === "line defect") {

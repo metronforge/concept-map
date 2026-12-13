@@ -109,7 +109,7 @@ decision above.
   arrows unroutable and refused 5 of the first 12 test maps. Maps whose only
   hints are preferred pins keep the separate sketch stage (#378).
 - **Joint search.** Sides are chosen within budgets of 32 placements for
-  overlapping pairs and 16 for blocked arrows. A placement that needs more
+  overlapping pairs and 9 for blocked arrows (#408). A placement that needs more
   choices is refused, so the search does not yet find every drawing that
   exists.
 - **Closeness.** Inside level 4, boxes that a hint places still weigh 1 and

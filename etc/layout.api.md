@@ -225,6 +225,9 @@ export interface LayoutLane {
     label: LabelSize;
 }
 
+// @public
+export function layoutNarrow(input: unknown, engine: LayoutEngine, widthEm: number): Promise<ResolvedMap | undefined>;
+
 // @public (undocumented)
 export interface LayoutNode extends LabelSize {
     // (undocumented)

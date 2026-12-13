@@ -81,7 +81,6 @@
 }
 .map-ui .map svg {
   display: block;
-  max-width: 100%;
   margin-inline: auto;
   height: auto;
 }
@@ -861,23 +860,17 @@
     padding: 0;
   }
 }
-/* SVG units scale down on phones; the player derives this floor from actual width. */
-.map-ui svg text {
-  font-size: max(1em, var(--cmap-label-min, 10.5px));
+/* A natural drawing keeps its SVG width and can overflow onto the page.
+   Only a narrow candidate carries the measured SVG text size. */
+.map-ui .map svg[font-size] {
+  max-width: 100%;
 }
-.map-ui .lane text,
-.map-ui .frame text,
-.map-ui .badge text,
-.map-ui .callout text,
-.map-ui .etext {
+.map-ui .map svg text,
+.map-ui .map svg .node text {
   font-size: max(10.5px, var(--cmap-label-min, 10.5px));
 }
-.map-ui .node text,
-.map-ui .node text.mono {
-  font-size: max(12.5px, var(--cmap-label-min, 10.5px));
-}
-.map-ui .node text.tag {
-  font-size: max(9.5px, var(--cmap-label-min, 10.5px));
+.map-ui .map svg[font-size] text {
+  font-size: max(1em, var(--cmap-label-min, 10.5px));
 }
 @container (max-width: 560px) {
   .map-ui .node text.tag {

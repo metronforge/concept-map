@@ -1,91 +1,159 @@
-import { test, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { test, expect, type Page } from "@playwright/test";
+import fc from "fast-check";
+import type { ResolvedMap } from "../../src/schema";
+import { layoutNarrow } from "../../src/layout/index";
+import { converge } from "../../src/layout/layout-narrow";
+import { dagreEngine } from "../../src/layout/dagre";
+import { resolvedFixture } from "../unit/fixtures/map";
+
+// These unit cases need no page. At four em, a 100-unit drawing starts at 25.
+async function trial(widths: number[], natural = 100) {
+  const map = resolvedFixture();
+  const drawing = (w: number): ResolvedMap => ({ ...map, viewBox: [w, 200] });
+  let calls = 0;
+  const result = await converge(drawing(natural), 4, async () =>
+    drawing(widths[calls++]),
+  );
+  return { width: result?.viewBox.at(-2), calls };
+}
+
+test("the first stop in six draws decides convergence", async () => {
+  const sequence = fc.array(fc.integer({ min: 50, max: 165 }), {
+    minLength: 7,
+    maxLength: 7,
+  });
+  await fc.assert(
+    fc.asyncProperty(sequence, async (widths) => {
+      const previous = [100, ...widths];
+      const stop = widths
+        .slice(0, 6)
+        .findIndex(
+          (w, i) => 2 * w > 300 || 50 * Math.abs(w - previous[i]) < previous[i],
+        );
+      expect(await trial(widths)).toEqual({
+        width: stop < 0 || widths[stop] > 150 ? undefined : widths[stop],
+        calls: stop < 0 ? 6 : stop + 1,
+      });
+    }),
+  );
+});
+
+test("natural fit, strict 2% change, growth cap and last permitted draw", async () => {
+  expect(await trial([], 42)).toEqual({ width: 42, calls: 0 });
+  expect(await trial([101, 160])).toEqual({ width: 101, calls: 1 });
+  expect(await trial([102, 160])).toEqual({ width: undefined, calls: 2 });
+  expect(await trial([150, 150])).toEqual({ width: 150, calls: 2 });
+  expect(await trial([151, 150])).toEqual({ width: undefined, calls: 1 });
+  const prefix = [110, 120, 110, 120, 110];
+  expect(await trial([...prefix, 111, 120])).toEqual({ width: 111, calls: 6 });
+  expect(await trial([...prefix, 120, 120])).toEqual({
+    width: undefined,
+    calls: 6,
+  });
+});
+
+test("at 39 em relations converges and coffee does not", async () => {
+  const narrow = (id: string) =>
+    layoutNarrow(
+      JSON.parse(readFileSync(`examples/${id}/map.json`, "utf8")),
+      dagreEngine,
+      39,
+    );
+  expect((await narrow("relations"))?.viewBox.at(-2)).toBe(467.5);
+  expect(await narrow("coffee")).toBeUndefined();
+});
+
+async function show(page: Page, natural: number, fontSize: number) {
+  await page.goto("/integration/");
+  await page.addStyleTag({ path: "css/concept-map.css" });
+  await page.addStyleTag({
+    content: `.map-figure{display:block;margin:0} body{font-size:${fontSize}px;margin:0}`,
+  });
+  const map = resolvedFixture();
+  map.viewBox = [natural, 200];
+  map.nodes.b.box = [natural - 60, 10, 50, 30];
+  map.edges.ab.path = `M60 25 H${natural - 60}`;
+  map.edges.ab.badge = [natural / 2, 25];
+  map.edges.ab.label = { text: "Go", at: [natural / 2, 60] };
+  await page.evaluate(async (map) => {
+    const { mount } = await import("/assets/integration.js");
+    const csp = document.createElement("meta");
+    csp.httpEquiv = "Content-Security-Policy";
+    csp.content = "style-src-attr 'none'";
+    document.head.append(csp);
+    const host = document.createElement("div");
+    document.body.replaceChildren(host);
+    mount(host, map);
+    await document.fonts.ready;
+  }, map);
+}
+
+async function size(page: Page) {
+  return page.locator(".map svg").evaluate((el) => {
+    const svg = el as SVGSVGElement,
+      box = svg.getBoundingClientRect(),
+      parent = el.parentElement!.getBoundingClientRect();
+    return {
+      width: box.width,
+      attr: Number(svg.getAttribute("width")),
+      inline: svg.getAttribute("style"),
+      centered: Math.abs(
+        (box.left + box.right - parent.left - parent.right) / 2,
+      ),
+      overflow: document.scrollingElement!.scrollWidth - innerWidth,
+      labels: [...svg.querySelectorAll(".node text, .etext")].map(
+        (label) =>
+          parseFloat(getComputedStyle(label).fontSize) * svg.getScreenCTM()!.a,
+      ),
+    };
+  });
+}
 
 for (const fontSize of [16, 20])
   for (const natural of [240, 1800])
-    test(`map ${natural} scales to ${fontSize}px page text and shrinks to fit`, async ({
+    test(`map ${natural} keeps ${fontSize}px page text when it overflows`, async ({
       page,
     }) => {
-      await page.goto("/integration/");
-      await page.addStyleTag({ path: "css/concept-map.css" });
-      await page.addStyleTag({
-        content: `.map-figure{display:block;margin:0} body{font-size:${fontSize}px;margin:0} #sizing{width:100%}`,
-      });
-      await page.evaluate(async (natural) => {
-        const { mount } = await import("/assets/integration.js");
-        const map = JSON.parse(
-          document.querySelector("#server script")!.textContent!,
-        );
-        map.viewBox = [natural, 600];
-        const csp = document.createElement("meta");
-        csp.httpEquiv = "Content-Security-Policy";
-        csp.content = "style-src-attr 'none'";
-        document.head.append(csp);
-        document.body.replaceChildren();
-        const host = document.createElement("div");
-        host.id = "sizing";
-        document.body.append(host);
-        mount(host, map);
-        await document.fonts.ready;
-      }, natural);
+      await show(page, natural, fontSize);
       for (const viewport of [1280, 390, 1280]) {
         await page.setViewportSize({ width: viewport, height: 1000 });
-        await expect
-          .poll(async () =>
-            page.locator(".map svg").evaluate((el) => {
-              const svg = el as SVGSVGElement;
-              const parent = getComputedStyle(el.parentElement!);
-              const available =
-                el.parentElement!.clientWidth -
-                parseFloat(parent.paddingLeft) -
-                parseFloat(parent.paddingRight);
-              return Math.abs(
-                svg.getBoundingClientRect().width -
-                  Math.min(Number(svg.getAttribute("width")), available),
-              );
-            }),
-          )
-          .toBeLessThan(1);
-        const actual = await page.locator(".map svg").evaluate((el) => {
-          const svg = el as SVGSVGElement,
-            box = svg.getBoundingClientRect(),
-            parent = el.parentElement!.getBoundingClientRect();
-          return {
-            width: box.width,
-            attr: Number(svg.getAttribute("width")),
-            inline: svg.getAttribute("style"),
-            centered: Math.abs(
-              (box.left + box.right) / 2 - (parent.left + parent.right) / 2,
-            ),
-            overflow: document.documentElement.scrollWidth - innerWidth,
-            labels: [
-              ...svg.querySelectorAll(".node text:not(.tag), .etext"),
-            ].map(
-              (label) =>
-                parseFloat(getComputedStyle(label).fontSize) *
-                svg.getScreenCTM()!.a,
-            ),
-          };
-        });
+        const actual = await size(page);
         expect(actual.attr).toBeCloseTo((natural * fontSize) / 10.5, 4);
         expect(actual.inline).toBeNull();
-        expect(actual.centered).toBeLessThan(1);
-        expect(actual.overflow).toBeLessThanOrEqual(0);
-        expect(actual.labels.length).toBeGreaterThan(0);
+        expect(Math.abs(actual.width - actual.attr)).toBeLessThan(1);
+        expect(actual.labels.length).toBeGreaterThanOrEqual(3);
+        for (const label of actual.labels)
+          expect(Math.abs(label - fontSize)).toBeLessThanOrEqual(1);
         if (natural === 240 && viewport === 1280)
-          for (const label of actual.labels) {
-            expect(label).toBeGreaterThanOrEqual(fontSize - 0.1);
-            expect(label).toBeLessThanOrEqual(fontSize * 1.25);
-          }
+          expect(actual.centered).toBeLessThan(1);
+        if (natural === 1800 && viewport === 390)
+          expect(actual.overflow).toBeGreaterThan(0);
       }
-      // Ordinary author CSS must override the presentation attribute, including under CSP.
+      // Host CSS still overrides the SVG presentation attribute under CSP.
       await page.addStyleTag({
         content: ".map-ui .map svg { width: 200px; max-width: 100%; }",
       });
-      await expect
-        .poll(() =>
-          page
-            .locator(".map svg")
-            .evaluate((el) => el.getBoundingClientRect().width),
-        )
-        .toBeCloseTo(200, 0);
+      expect((await size(page)).width).toBeCloseTo(200, 0);
     });
+
+test("the host page follows the first current node to the far right", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 1000 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await show(page, 1800, 16);
+  const node = page.locator('.node[data-node="b"] rect');
+  expect(
+    await node.evaluate((el) => el.getBoundingClientRect().left),
+  ).toBeGreaterThan(390);
+  await page.locator('[data-role="next"]').click();
+  await expect
+    .poll(() =>
+      node.evaluate((el) => {
+        const { left, right } = el.getBoundingClientRect();
+        return left >= 0 && right <= innerWidth;
+      }),
+    )
+    .toBe(true);
+});

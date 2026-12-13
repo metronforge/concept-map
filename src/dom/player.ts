@@ -14,7 +14,7 @@ import { geometry, sizeLabels, type Geometry } from "./geometry.js";
 import { play, WebAnimator, type Animator, type Playback } from "./animator.js";
 import { bindings } from "./bindings.js";
 import { refineDrawing } from "./refine.js";
-import { NarrowLayout } from "./narrowLayout.js";
+import { followStep, NarrowLayout, probe } from "./narrowLayout.js";
 import { observeDrawing } from "./resize.js";
 export class MapPlayer {
   private current: PlayerState = { ...initialState };
@@ -38,7 +38,7 @@ export class MapPlayer {
       geometry?: Geometry;
       reducedMotion?: boolean;
       strings?: Partial<UiStrings>;
-      narrowLayout?: (widthEm: number) => Promise<ResolvedMap>;
+      narrowLayout?: (widthEm: number) => Promise<ResolvedMap | undefined>;
     } = {},
   ) {
     const map = drawnMap;
@@ -73,6 +73,8 @@ export class MapPlayer {
   private switchedAt?: number;
   private fit(map: ResolvedMap) {
     if (this.destroyed) return;
+    const svg = this.svg.svg;
+    if (this.narrow) svg.removeAttribute("font-size");
     const result = refineDrawing(
       this.root,
       map,
@@ -80,20 +82,21 @@ export class MapPlayer {
       this.svg,
       this.current,
       this.switchedAt,
-      this.narrow && ((width) => this.narrow!.get(width)),
+      this.narrow && ((width) => probe(svg, this.narrow!, width)),
     );
+    const panel = result.choice.presentation === "panel";
+    if (this.narrow && panel && svg.hasAttribute("font-size")) {
+      svg.removeAttribute("font-size");
+      sizeLabels(this.root, result.map, this.geo);
+    }
     this.drawnMap = result.map;
     if (this.animator instanceof WebAnimator)
       this.animator.retarget(this.map, this.current.scenario);
     this.switchedAt = result.choice.switchedAt;
-    const panel = result.choice.presentation === "panel";
     if (this.panelLabels !== panel) {
       this.panelLabels = panel;
-      this.panel.refreshLabels(
-        derive(this.map, this.current, {
-          labelsInPanel: this.panelLabels,
-        }),
-      );
+      const frame = derive(this.map, this.current, { labelsInPanel: panel });
+      this.panel.refreshLabels(frame);
     }
   }
   private listen(view: Window) {
@@ -130,6 +133,11 @@ export class MapPlayer {
     const before = this.current;
     this.current = reduce(this.map, this.current, action);
     this.render();
+    if (
+      before.scenario !== this.current.scenario ||
+      before.step !== this.current.step
+    )
+      followStep(this.svg, this.map, this.current, this.reducedMotion);
     const generation = this.flowId;
     this.emitChange(before);
     // Listeners may destroy the player or supersede this dispatch.
@@ -218,15 +226,11 @@ export class MapPlayer {
     this.svg.applyFrame(frame);
     this.panel.applyFrame(this.map, frame);
     sizeLabels(this.root, this.map, this.geo);
+    const scenario = this.map.scenarios[this.current.scenario].id;
     this.root
       .querySelectorAll<HTMLElement>("[data-scenario]")
       .forEach((b) =>
-        b.setAttribute(
-          "aria-pressed",
-          String(
-            b.dataset.scenario === this.map.scenarios[this.current.scenario].id,
-          ),
-        ),
+        b.setAttribute("aria-pressed", String(b.dataset.scenario === scenario)),
       );
     this.root
       .querySelectorAll<HTMLElement>("[data-mode]")

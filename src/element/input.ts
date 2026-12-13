@@ -41,7 +41,7 @@ export async function resolveInput(
   engine: string | null = null,
 ): Promise<{
   map: ResolvedMap;
-  narrowLayout?: (widthEm: number) => Promise<ResolvedMap>;
+  narrowLayout?: (widthEm: number) => Promise<ResolvedMap | undefined>;
 }> {
   if (layoutLevel(input) === "resolved")
     return { map: ResolvedMapSchema.parse(input) };

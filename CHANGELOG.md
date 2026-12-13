@@ -1,5 +1,44 @@
 # Changelog
 
+## [0.7.0](https://github.com/metronforge/concept-map/compare/v0.6.12...v0.7.0) (2026-12-13)
+
+
+### Features
+
+* show narrow layouts only when they converge ([64a13f1](https://github.com/metronforge/concept-map/commit/64a13f121320896362953c7c416b5b3c65fc3187))
+* try a narrow layout with arrow text in the panel ([88713b7](https://github.com/metronforge/concept-map/commit/88713b7995063f367176285c2f2d4b08deae9600))
+
+
+### Bug Fixes
+
+* check step numbers against each other only when painted together ([b7e208c](https://github.com/metronforge/concept-map/commit/b7e208c87dfa93a3ececa6b96836f39e5a95e468))
+* choose sides of conflicting boxes over both axes before refusing ([5b4365e](https://github.com/metronforge/concept-map/commit/5b4365ef8ca4f885d05a013841971dbc27f405cf))
+* draw between hints whose grid points lie far from the optimum ([b7ae91c](https://github.com/metronforge/concept-map/commit/b7ae91c59abaf4952d77ffe50bd46d6547708924))
+* keep repeated visit numbers of a node apart in a row ([d547def](https://github.com/metronforge/concept-map/commit/d547defd46ef95a941b3d15f2bdae1ea604a29e2))
+* never report a curved arrow clear of a box it passes through ([d8f45b0](https://github.com/metronforge/concept-map/commit/d8f45b0119c7a27d178061bfc52dc7e92211b460))
+* place same-rank groups and required pins through the placement state ([022bff7](https://github.com/metronforge/concept-map/commit/022bff71ba73ee82b26962adc9acdf23cb077ae1))
+* place stated relations through one placement state ([022bff7](https://github.com/metronforge/concept-map/commit/022bff71ba73ee82b26962adc9acdf23cb077ae1))
+* play arrows whose paths use compact arc flags ([feba8b1](https://github.com/metronforge/concept-map/commit/feba8b1cdac18b261838ce837fef174e46e7e913))
+* preserve narrow drawings when a preferred free arrow is dropped ([842b84a](https://github.com/metronforge/concept-map/commit/842b84a2b5363f6563da66ddc39c0660fa2c0cbb))
+* put callouts that share a node in a row ([8fd5166](https://github.com/metronforge/concept-map/commit/8fd5166194a23690ed2edcbf7f592b019a47ad1e))
+
+
+### Performance Improvements
+
+* answer contradictory trial placements with a cycle check ([fb745ef](https://github.com/metronforge/concept-map/commit/fb745ef4793142124606a2aab474ad9962de1a07))
+* give up on a blocked arrow after nine side attempts ([855ed41](https://github.com/metronforge/concept-map/commit/855ed417f4768614d921b1d097db5981355fa3ce))
+* lay out maps whose stated hints conflict with the engine faster ([1d1c613](https://github.com/metronforge/concept-map/commit/1d1c613220f020666cda961b04a3b65b3d54835d))
+* lay out maps with conflicting preferred hints several times faster ([e1777cb](https://github.com/metronforge/concept-map/commit/e1777cb81045da2a1ed5744fb55edc8c56ef9dd8))
+* lay out maps with start, end and most centre alignments faster ([ec0672e](https://github.com/metronforge/concept-map/commit/ec0672e598329caa317928a29f306535b991a926))
+* place difference-only axes with a min-cost flow ([13fac88](https://github.com/metronforge/concept-map/commit/13fac88f02ccb74775b595c76bebb6b188d81ea9))
+* round centre alignment to a whole tick so it is a difference ([af00643](https://github.com/metronforge/concept-map/commit/af006438c44ad98444b098d524f4d42a6117c922))
+* stop channel routing at the first blocked arrow ([15af6ac](https://github.com/metronforge/concept-map/commit/15af6aca6f7d348bf22677d3f9a3651e93c1921d))
+
+
+### Documentation
+
+* record the narrow-presentation rule as built for 0.7 ([ef1919a](https://github.com/metronforge/concept-map/commit/ef1919a563a59481d4feb982f4361be73a519bee))
+
 ## [0.6.12](https://github.com/metronforge/concept-map/compare/v0.6.11...v0.6.12) (2026-12-07)
 
 

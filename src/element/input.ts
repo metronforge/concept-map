@@ -39,21 +39,25 @@ export async function resolveInput(
   input: unknown,
   layout?: MapLayout,
   engine: string | null = null,
+  signal?: AbortSignal,
 ): Promise<{
   map: ResolvedMap;
-  narrowLayout?: (widthEm: number) => Promise<ResolvedMap | undefined>;
+  narrowLayout?: (
+    widthEm: number,
+    signal?: AbortSignal,
+  ) => Promise<ResolvedMap | undefined>;
 }> {
   if (layoutLevel(input) === "resolved")
     return { map: ResolvedMapSchema.parse(input) };
   const source = SourceMapSchema.parse(input);
   if (!layout && engine !== null) {
     const { layoutWithEngine, panelLayout } = await import("./layout.js");
-    const map = await layoutWithEngine(source, engine);
+    const map = await layoutWithEngine(source, engine, undefined, signal);
     return {
       map,
-      narrowLayout: async (widthEm) =>
-        (await layoutWithEngine(source, engine, widthEm)) ??
-        panelLayout(source, engine, widthEm, map),
+      narrowLayout: async (widthEm, request) =>
+        (await layoutWithEngine(source, engine, widthEm, request)) ??
+        panelLayout(source, engine, widthEm, map, request),
     };
   }
   if (!layout)

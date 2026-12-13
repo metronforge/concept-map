@@ -1,7 +1,8 @@
 import type { ResolvedMap, SourceMap } from "../schema.js";
 import type { UnsupportedHint } from "./types.js";
 import { hintPaths, statedHints } from "./hints.js";
-import type { LayoutEngine, LayoutOptions } from "./types.js";
+import type { LayoutEngine } from "./types.js";
+import type { DrawingOptions } from "./work.js";
 import type { Measurer } from "./ports.js";
 
 type Resolution = {
@@ -20,9 +21,9 @@ export function restoreNarrowFree(
     map: SourceMap,
     engine: LayoutEngine,
     measurer: Measurer,
-    options: LayoutOptions,
+    options: DrawingOptions,
   ) => Promise<Resolution>,
-  args: [LayoutEngine, Measurer, LayoutOptions],
+  args: [LayoutEngine, Measurer, DrawingOptions],
 ): Resolution | Promise<Resolution> {
   const droppedAtNaturalWidth = new Set(
     natural.filter(droppedFree).map(({ path }) => path),

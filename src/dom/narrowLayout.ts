@@ -8,48 +8,57 @@ type ShowPanel = (drawing: SvgDom, state: PlayerState) => ResolvedMap;
 /** The lazy element adapter attaches the panel geometry to its own candidates. */
 export const panelDrawing = Symbol();
 
-/** Keep one width's candidate and ignore superseded or destroyed requests. */
+/** Only the latest width can publish, even if a host ignores cancellation. */
 export class NarrowLayout {
   panel?: ShowPanel;
-  readonly #request: (width: number) => ResolvedMap | undefined;
+  #current?: { width: number; pending?: AbortController; map?: ResolvedMap };
 
   constructor(
     private readonly load: (
       widthEm: number,
+      signal: AbortSignal,
     ) => Promise<ResolvedMap | undefined>,
-    signal: AbortSignal,
-    ready: () => void,
-    target: EventTarget,
+    private readonly signal: AbortSignal,
+    private readonly ready: () => void,
+    private readonly target: EventTarget,
   ) {
-    let current: { width: number; map?: ResolvedMap } | undefined;
-    this.#request = (width) => {
-      if (signal.aborted) return;
-      if (current?.width === width) return current.map;
-      const entry = (current = { width });
-      const active = () => !signal.aborted && current === entry;
-      void Promise.resolve()
-        .then(() => {
-          if (active()) return this.load(width);
-        })
-        .then(
-          (map) => {
-            if (active()) {
-              current!.map = map;
-              ready();
-            }
-          },
-          (detail: unknown) => {
-            if (active())
-              target.dispatchEvent(
-                new CustomEvent("maperror", { detail, bubbles: true }),
-              );
-          },
-        );
-    };
+    signal.addEventListener("abort", () => this.cancelPending(), {
+      once: true,
+    });
+  }
+
+  cancelPending() {
+    const pending = this.#current?.pending;
+    if (!pending) return;
+    this.#current = undefined;
+    pending.abort();
   }
 
   get(width: number) {
-    return this.#request(width);
+    if (this.signal.aborted) return;
+    if (this.#current?.width === width) return this.#current.map;
+    const previous = this.#current?.pending;
+    const pending = new AbortController();
+    // An abort listener can synchronously request a third width.
+    this.#current = { width, pending };
+    previous?.abort();
+    const { signal } = pending;
+    void Promise.resolve()
+      .then(() => (signal.aborted ? undefined : this.load(width, signal)))
+      .then(
+        (map) => {
+          if (signal.aborted) return;
+          this.#current = { width, map };
+          this.ready();
+        },
+        (detail: unknown) => {
+          if (signal.aborted) return;
+          this.#current = { width };
+          this.target.dispatchEvent(
+            new CustomEvent("maperror", { detail, bubbles: true }),
+          );
+        },
+      );
   }
 }
 

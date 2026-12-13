@@ -52,6 +52,8 @@ export type UnsupportedHint = StatedHint & {
   conflicts?: readonly string[];
 };
 export interface LayoutOptions {
+  /** An AbortSignal. The DOM-free layout core only reads its aborted flag. */
+  signal?: { readonly aborted: boolean };
   measureLabel?: LabelMeasurer | Measurer;
   /** Receive unsupported preferred hints once per source layout, after
    * the final placement. Required hints throw instead; hand maps do not call it. */

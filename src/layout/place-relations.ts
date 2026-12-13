@@ -34,6 +34,7 @@ function statedInput(
   const direction = source.direction ?? "down";
   const lanes = lanesOf(problem, outcome.result, direction === "right" ? 0 : 1);
   return {
+    attempt: problem.attempt,
     boxes: proposal.boxes,
     requireOriginalExclusion: true,
     sourceExclusion: (preferred) =>

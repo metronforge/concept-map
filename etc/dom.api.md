@@ -56,7 +56,7 @@ export class MapPlayer {
         geometry?: Geometry;
         reducedMotion?: boolean;
         strings?: Partial<UiStrings>;
-        narrowLayout?: (widthEm: number) => Promise<ResolvedMap | undefined>;
+        narrowLayout?: (widthEm: number, signal: AbortSignal) => Promise<ResolvedMap | undefined>;
     });
     // (undocumented)
     destroy(): void;

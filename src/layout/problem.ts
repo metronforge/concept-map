@@ -47,8 +47,13 @@ export type Capabilities = Partial<
     Strength | { derived?: Strength; stated?: Strength }
   >
 >;
+/** Internal stages may also run on their own, outside a layout call. */
+export interface AttemptCounter {
+  readonly attempt?: () => void;
+}
+
 /** Measured input only: no proposed node positions, routes or view box. */
-export interface LayoutProblem {
+export interface LayoutProblem extends AttemptCounter {
   nodes: readonly LayoutNode[];
   edges: readonly LayoutEdge[];
   groups: readonly LayoutLane[];

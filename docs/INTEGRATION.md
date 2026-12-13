@@ -41,14 +41,14 @@ The returned `MapPlayer` supports the existing `dispatch`, `replay` and
 `destroy` methods. Options combine `FigureOptions` and the player's options.
 Hydration keeps the existing figure id; panel strings are applied by the player.
 
-For automatic layout, pass `mount` or `MapPlayer` a `narrowLayout` callback.
-It receives the container width in em and may return `undefined` when resizing
-does not converge. Import `layoutNarrow` beside `layout` for this check.
+For automatic layout, import `layoutNarrow` beside `layout`. The callback for
+`mount` or `MapPlayer` may return `undefined` if resizing does not converge.
 
 ```js
 const wide = await layout(source, dagreEngine);
 const player = mount(host, wide, {
-  narrowLayout: (widthEm) => layoutNarrow(source, dagreEngine, widthEm),
+  narrowLayout: (widthEm, signal) =>
+    layoutNarrow(source, dagreEngine, widthEm, { signal }),
 });
 ```
 
@@ -61,12 +61,15 @@ Switches preserve the scenario, step, URL, focus and active token animation.
 The callback must preserve the map's identifiers and content; only geometry may
 change. Do not supply it for hand-drawn maps, whose geometry must stay fixed.
 
-The player keeps the last requested width and candidate, shares pending work at
-that width, and ignores superseded results. A failed callback emits a bubbling
-`maperror` with the error in `detail`; it is retried only at a different width.
-Destroying the player ignores pending results. Hosts own engine imports; the
-player does not load an engine. A custom element with a source map and an
-explicit engine attribute supplies this callback automatically.
+The callback receives the width in em and an `AbortSignal`. The player reuses
+work at the same width. A new width, a return to wide or `destroy()` aborts
+pending work. Late results are ignored. Active failures bubble as `maperror`
+with the error in `detail`. Only a different width triggers a retry.
+
+`layout` and `layoutNarrow` accept `{ signal }` and reject with `AbortError`
+between attempts. Narrow layout yields between draws. Each call allows
+1,000 placement solves or channel routings in total across draws and retries.
+Exceeding this throws `LayoutBudgetError` and leaves feasibility undecided.
 
 If the active animation fails, the player stops it, clears its tokens and trail,
 and emits one bubbling `maperror`. The detail is an `Error` that names the
@@ -106,8 +109,8 @@ in `event.detail`; `maperror` bubbles with the loading or validation error.
 leaves existing markup visible but stops its player. There is no silent fallback
 to a lower-priority input. HTTP failures include the status code.
 
-Changes to `src` or `map` cancel the previous fetch and ignore stale layout
-results. Removing the element destroys its player and aborts loading. Reinserting
+Changes to `src` or `map` abort the fetch and built-in layout. The element ignores
+late host layout results. Removal destroys the player and aborts loading. Reinserting
 it starts at the first step and reconnects once. Inline JSON can arrive after
 connection; updating a direct child script reloads it. Once mounted, its data
 is retained in the figure's embedded JSON; use `map` or `src` for later changes.
@@ -127,13 +130,10 @@ when a source map needs them. Bundlers must preserve code splitting to retain
 this download behavior. Changing the attribute retries the original source,
 including inline JSON that has already been replaced by rendered markup.
 
-With either engine attribute, the element also supplies the player's lazy
-narrow layout. It retains the source and selected engine, and lays out again
-with the measured container width only when the wide drawing has a hard
-defect. The player checks the candidate with real fonts before choosing it;
-if both drawings have hard defects, arrow labels move to the step panel.
-Resolved maps and host-supplied `element.layout` functions keep their geometry.
-Hosts that need their own narrow layout can use `mount` with `narrowLayout`.
+Both built-in engines supply the player's narrow callback using the original
+source. If both drawings have hard defects with real fonts, arrow labels move
+to the step panel. Resolved maps and host-supplied `element.layout` functions
+keep their geometry. Hosts can supply `narrowLayout` through `mount`.
 
 Alternatively, supply a function. `element.layout` takes priority over the
 attribute. Dagre remains the recommended default:

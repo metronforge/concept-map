@@ -25,12 +25,15 @@ describe("narrow layout requests", () => {
     expect(cache.get(20)).toBeUndefined();
     expect(cache.get(20)).toBeUndefined();
     await settled();
-    expect(load).toHaveBeenCalledExactlyOnceWith(20);
+    expect(load).toHaveBeenCalledExactlyOnceWith(20, expect.any(AbortSignal));
     expect(cache.get(20)).toBe(map);
     expect(ready).toHaveBeenCalledTimes(1);
     cache.get(19);
     await settled();
-    expect(load.mock.calls).toEqual([[20], [19]]);
+    expect(load.mock.calls).toEqual([
+      [20, expect.any(AbortSignal)],
+      [19, expect.any(AbortSignal)],
+    ]);
     expect(cache.get(19)).toBe(map);
   });
 
@@ -60,7 +63,7 @@ describe("narrow layout requests", () => {
     cache.get(20);
     cache.get(19);
     await settled();
-    expect(load).toHaveBeenCalledExactlyOnceWith(19);
+    expect(load).toHaveBeenCalledExactlyOnceWith(19, expect.any(AbortSignal));
   });
 
   for (const sync of [false, true])
@@ -113,4 +116,66 @@ describe("narrow layout requests", () => {
     await settled();
     expect(load).not.toHaveBeenCalled();
   });
+});
+
+it("aborts each pending request on replacement or destruction without reporting stale failures", async () => {
+  const signals: AbortSignal[] = [];
+  const { cache, ready, failed, abort } = setup(
+    vi.fn((_width: number, signal?: AbortSignal) => {
+      signals.push(signal!);
+      return new Promise<ResolvedMap>((_, reject) =>
+        signal?.addEventListener("abort", () => reject(signal.reason)),
+      );
+    }),
+  );
+  cache.get(20);
+  await settled();
+  cache.get(20);
+  expect(signals[0].aborted).toBe(false);
+  cache.get(19);
+  expect(signals[0].aborted).toBe(true);
+  await settled();
+  expect(signals[1].aborted).toBe(false);
+  abort.abort();
+  expect(signals[1].aborted).toBe(true);
+  await settled();
+  expect(ready).not.toHaveBeenCalled();
+  expect(failed).not.toHaveBeenCalled();
+});
+
+it("returning to wide aborts pending work and keeps completed narrow drawings reusable", async () => {
+  const { cache, load } = setup();
+  cache.get(20);
+  cache.cancelPending();
+  await settled();
+  expect(load).not.toHaveBeenCalled();
+  cache.get(20);
+  await settled();
+  cache.cancelPending();
+  expect(cache.get(20)).toBe(map);
+  expect(load).toHaveBeenCalledTimes(1);
+});
+
+it("an abort listener can request a newer width while the previous one is being replaced", async () => {
+  const widths: number[] = [];
+  const { cache, ready } = setup(
+    vi.fn((width: number, signal?: AbortSignal) => {
+      widths.push(width);
+      if (width === 20)
+        return new Promise<ResolvedMap>((resolve) =>
+          signal!.addEventListener("abort", () => {
+            cache.get(18);
+            resolve(map);
+          }),
+        );
+      return Promise.resolve({ ...map, id: String(width) });
+    }),
+  );
+  cache.get(20);
+  await settled();
+  cache.get(19);
+  await settled();
+  expect(widths).toEqual([20, 18]);
+  expect(cache.get(18)?.id).toBe("18");
+  expect(ready).toHaveBeenCalledTimes(1);
 });

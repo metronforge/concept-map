@@ -75,10 +75,33 @@ test("narrow resolution is lazy and retains the parsed source and chosen engine"
     expect(load).toHaveBeenCalledTimes(1);
     const parsed = structuredClone(load.mock.calls[0][0]);
     input.nodes.guest.label = "Changed after mounting";
-    expect(await resolved.narrowLayout!(23.5)).toBe(ready);
-    expect(load).toHaveBeenLastCalledWith(parsed, "elk", 23.5);
+    const { signal } = new AbortController();
+    expect(await resolved.narrowLayout!(23.5, signal)).toBe(ready);
+    expect(load).toHaveBeenLastCalledWith(parsed, "elk", 23.5, signal);
     expect(load).toHaveBeenCalledTimes(2);
   } finally {
     load.mockRestore();
   }
+});
+
+test("built-in layout uses the element's signal for the initial drawing and the player's signal at each width", async () => {
+  const abort = new AbortController();
+  abort.abort();
+  await expect(
+    resolveInput(source, undefined, "dagre", abort.signal),
+  ).rejects.toMatchObject({ name: "AbortError" });
+  const { map, narrowLayout } = await resolveInput(source, undefined, "dagre");
+  await expect(narrowLayout!(18, abort.signal)).rejects.toMatchObject({
+    name: "AbortError",
+  });
+  await expect(
+    loader.panelLayout(
+      SourceMapSchema.parse(source),
+      "dagre",
+      8,
+      map,
+      abort.signal,
+    ),
+  ).rejects.toMatchObject({ name: "AbortError" });
+  expect(await narrowLayout!(18, new AbortController().signal)).toBeDefined();
 });

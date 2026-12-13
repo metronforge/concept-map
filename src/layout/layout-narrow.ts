@@ -1,9 +1,13 @@
 import type { ResolvedMap } from "../schema.js";
 import { viewport } from "../schema/viewport.js";
-import { layout } from "./layout.js";
+import { drawLayout } from "./layout.js";
+import { layoutWork } from "./work.js";
 import { fontTableMeasurer } from "./measure.js";
-import type { LayoutEngine } from "./types.js";
+import type { LayoutEngine, LayoutOptions } from "./types.js";
 import { atWidth } from "./width.js";
+
+// Available in both Node and browsers. The core does not require DOM types.
+declare function setTimeout(callback: () => void, delay: number): unknown;
 
 /** Try at most six resizes and return only a drawing measured at a stable
  * text size. A failed convergence test leaves the natural layout available. */
@@ -11,15 +15,20 @@ export async function layoutNarrow(
   input: unknown,
   engine: LayoutEngine,
   widthEm: number,
+  options: Pick<LayoutOptions, "signal"> = {},
 ): Promise<ResolvedMap | undefined> {
+  const work = layoutWork(options.signal);
+  work.check();
   if (!Number.isFinite(widthEm) || widthEm <= 0)
     throw new Error("widthEm must be a finite positive number");
-  const natural = await layout(input, engine);
-  return converge(natural, widthEm, (previous) =>
-    layout(input, engine, {
+  const natural = await drawLayout(input, engine, work);
+  return converge(natural, widthEm, async (previous) => {
+    // Give resize events a turn before starting another synchronous solve.
+    await new Promise<void>((resume) => setTimeout(resume, 0));
+    return drawLayout(input, engine, work, {
       measureLabel: atWidth(fontTableMeasurer, previous, widthEm),
-    }),
-  );
+    });
+  });
 }
 
 /** The previous viewport determines the next draw's text floor. */

@@ -18,8 +18,8 @@ test("resizing moves labels to the panel and restores them without changing stat
   );
   map.scenarios[0].repeatBadges = [];
   map.edges.ab.label = {
-    text: "Use `code` with *care* and **bold**",
-    at: [407, 104],
+    text: "Use `code` with *care* and **bold** in lists with italic titles",
+    at: [245, 104],
   };
   map.viewBox = [600, 200];
   // The rich label fits on one line until the host font wraps it.

@@ -1,9 +1,7 @@
+import { expectPageSize } from "./helpers/panel-labels";
 import { expect, test, type Page } from "@playwright/test";
-import {
-  ResolvedMapSchema,
-  SourceMapSchema,
-  type ResolvedMap,
-} from "../../src/schema";
+import { ResolvedMapSchema, type ResolvedMap } from "../../src/schema";
+import { negativePins } from "./candidate-maps";
 import { renderFigure } from "../../src/render/figure";
 import { layout } from "../../src/layout/index";
 import { dagreEngine } from "../../src/layout/dagre";
@@ -27,10 +25,10 @@ async function sample(page: Page) {
       callout.setAttribute("data-callout-active", "");
     // Elements that are not rendered report an empty rectangle at the page
     // origin; that is not a clipped object.
+    const selector =
+      ".node rect, .node text, .edge path, .etext, .badge circle, .badge text, .callout circle, .callout text, .frame rect, .frame text, .lane rect, .lane text";
     const shapes = [
-      ...svg.querySelectorAll<SVGGraphicsElement>(
-        ".node rect, .node text, .edge path, .etext, .badge circle, .badge text, .callout circle, .callout text, .frame rect, .frame text, .lane rect, .lane text",
-      ),
+      ...svg.querySelectorAll<SVGGraphicsElement>(selector),
     ].filter((shape) => shape.getClientRects().length > 0);
     // Geometry without the stroke, as check() judges it: browsers disagree on
     // whether an element's client rectangle includes its stroke.
@@ -65,19 +63,12 @@ async function sample(page: Page) {
       count: shapes.length,
       origin: [svg.viewBox.baseVal.x, svg.viewBox.baseVal.y],
       width: svg.getAttribute("width"),
-      overflow: document.documentElement.scrollWidth - innerWidth,
       centres: Object.fromEntries(
         [...svg.querySelectorAll(".node")].map((node) => {
           const rect = node.querySelector("rect")!;
-          return [
-            node.getAttribute("data-node"),
-            [
-              Number(rect.getAttribute("x")) +
-                Number(rect.getAttribute("width")) / 2,
-              Number(rect.getAttribute("y")) +
-                Number(rect.getAttribute("height")) / 2,
-            ],
-          ];
+          const n = (key: string) => Number(rect.getAttribute(key));
+          const centre = [n("x") + n("width") / 2, n("y") + n("height") / 2];
+          return [node.getAttribute("data-node"), centre];
         }),
       ),
     };
@@ -112,7 +103,7 @@ async function exercise(page: Page, map: ResolvedMap) {
     expect(result.origin).toEqual(view.slice(0, 2));
     expect(Number(result.width)).toBeCloseTo((view[2] * 16) / 10.5, 4);
     expect(result.centres).toEqual(centres);
-    expect(result.overflow).toBeLessThanOrEqual(0);
+    await expectPageSize(page);
   };
   await assertGeometry(); // SSR before hydration or any client refinement.
   await page.evaluate(async (map) => {
@@ -143,30 +134,26 @@ async function exercise(page: Page, map: ResolvedMap) {
   }
 }
 
-for (const [dx, dy] of [
-  [-300, -200],
-  [300, 200],
-  [-300, 200],
-  [300, -200],
-])
-  test(`shifted viewport (${dx}, ${dy}) contains all rendered objects after resize`, async ({
-    page,
-  }) => {
-    const map = ResolvedMapSchema.parse(fixture);
-    map.viewBox = [dx, dy, 600, 200];
-    for (const node of Object.values(map.nodes)) {
-      node.box[0] += dx;
-      node.box[1] += dy;
-    }
-    map.frames.outer.box = [dx, dy, 100, 180];
-    // Omit lane x/w to exercise the origin-aware renderer defaults.
-    map.lanes.client.y += dy;
-    map.edges.ab.path = `M${dx + 35} ${dy + 40} V${dy + 100}`;
-    map.edges.ab.label = { text: "go", at: [dx + 90, dy + 70] };
-    map.edges.ab.badge = [dx + 35, dy + 70];
-    map.scenarios[0].repeatBadges![0].at = [dx + 40, dy + 80];
-    await exercise(page, map);
-  });
+for (const dx of [-300, 300])
+  for (const dy of [-200, 200])
+    test(`shifted viewport (${dx}, ${dy}) contains all rendered objects after resize`, async ({
+      page,
+    }) => {
+      const map = ResolvedMapSchema.parse(fixture);
+      map.viewBox = [dx, dy, 600, 200];
+      for (const node of Object.values(map.nodes)) {
+        node.box[0] += dx;
+        node.box[1] += dy;
+      }
+      map.frames.outer.box = [dx, dy, 100, 180];
+      // Omit lane x/w to exercise the origin-aware renderer defaults.
+      map.lanes.client.y += dy;
+      map.edges.ab.path = `M${dx + 35} ${dy + 40} V${dy + 100}`;
+      map.edges.ab.label = { text: "go", at: [dx + 90, dy + 70] };
+      map.edges.ab.badge = [dx + 35, dy + 70];
+      map.scenarios[0].repeatBadges![0].at = [dx + 40, dy + 80];
+      await exercise(page, map);
+    });
 
 for (const [name, engine] of [
   ["dagre", dagreEngine],
@@ -175,39 +162,7 @@ for (const [name, engine] of [
   test(`${name}: negative required pin centres survive rendering and narrow refinement`, async ({
     page,
   }) => {
-    const source = SourceMapSchema.parse({
-      format: 3,
-      id: "negative-pins",
-      title: "Negative pins",
-      layers: { service: { label: "Service" } },
-      nodes: {
-        a: { label: "A", layer: "service" },
-        b: { label: "B", layer: "service" },
-      },
-      edges: { ab: { from: "a", to: "b", label: "go" } },
-      scenarios: [
-        {
-          id: "all",
-          label: "All",
-          steps: [
-            { id: "start", title: "Start", text: "Start", show: ["a"] },
-            {
-              id: "end",
-              title: "End",
-              text: "End",
-              show: ["b"],
-              edges: ["ab"],
-            },
-          ],
-        },
-      ],
-      layout: {
-        hints: [
-          { kind: "pin", node: "a", at: [-100, -100], strength: "required" },
-          { kind: "pin", node: "b", at: [250, 100], strength: "required" },
-        ],
-      },
-    });
+    const source = negativePins();
     const map = await layout(source, engine);
     for (const [id, expected] of [
       ["a", [-100, -100]],

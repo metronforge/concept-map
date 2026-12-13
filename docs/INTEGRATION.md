@@ -41,21 +41,22 @@ The returned `MapPlayer` supports the existing `dispatch`, `replay` and
 `destroy` methods. Options combine `FigureOptions` and the player's options.
 Hydration keeps the existing figure id; panel strings are applied by the player.
 
-For an automatically laid-out map, `mount` and `MapPlayer` accept a
-`narrowLayout` callback. It receives the container width in em of the drawn
-arrow text and returns another layout of the same source map:
+For automatic layout, pass `mount` or `MapPlayer` a `narrowLayout` callback.
+It receives the container width in em and may return `undefined` when resizing
+does not converge. Import `layoutNarrow` beside `layout` for this check.
 
 ```js
 const wide = await layout(source, dagreEngine);
 const player = mount(host, wide, {
-  narrowLayout: (widthEm) => layout(source, dagreEngine, { widthEm }),
+  narrowLayout: (widthEm) => layoutNarrow(source, dagreEngine, widthEm),
 });
 ```
 
 The player requests this layout only when the wide drawing cannot be selected.
 It checks both drawings with the real font and shows the first without hard
-defects, falling back to panel labels while waiting or if neither is clean.
-Returning to wide also requires one em of growth from the original switch.
+defects, using panel labels while waiting or when no clean candidate exists.
+One page em spans 10.5 drawing units. Node labels keep 12.5 units and tags 9.5.
+Wide drawings overflow onto the page. Switching back takes one em of growth.
 Switches preserve the scenario, step, URL, focus and active token animation.
 The callback must preserve the map's identifiers and content; only geometry may
 change. Do not supply it for hand-drawn maps, whose geometry must stay fixed.

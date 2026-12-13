@@ -1,9 +1,8 @@
-import { SourceMapSchema } from "../../src/schema";
+import { expectPageSize } from "./helpers/panel-labels";
+import { refinementCase } from "./candidate-maps";
 import { test, expect } from "@playwright/test";
-import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
-import { layout, check, describeDefects } from "../../src/layout/index";
-import { dagreEngine } from "../../src/layout/dagre";
-import { elkEngine } from "../../src/layout/elk";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { check, describeDefects } from "../../src/layout/index";
 
 for (const width of [1280, 390])
   for (const name of ["coffee", "door", "gcd", "side-hints"])
@@ -16,18 +15,11 @@ for (const width of [1280, 390])
           reducedMotion: "reduce",
           colorScheme: "light",
         });
-        const source = SourceMapSchema.parse(
-          JSON.parse(readFileSync(`examples/${name}/map.json`, "utf8")),
+        const { source, original, narrow } = await refinementCase(
+          name,
+          variant,
         );
-        const engine = variant.startsWith("dagre") ? dagreEngine : elkEngine;
-        const intent = !variant.endsWith("-plain");
-        const original = await layout(source, engine, { intent });
-        await page.exposeFunction("layoutNarrow", (widthEm: number) =>
-          layout(source, engine, {
-            intent,
-            widthEm,
-          }),
-        );
+        await page.exposeFunction("layoutNarrow", narrow);
         await page.goto("/integration/");
         await page.addStyleTag({ path: "css/concept-map.css" });
         const result = await page.evaluate(
@@ -39,7 +31,7 @@ for (const width of [1280, 390])
             host.style.width = "100%";
             host.style.containerType = "inline-size";
             document.body.append(host);
-            const pending: Promise<typeof original>[] = [];
+            const pending: Promise<typeof original | undefined>[] = [];
             const player = mount(host, original, {
               reducedMotion: true,
               narrowLayout: (widthEm: number) => {
@@ -91,17 +83,10 @@ for (const width of [1280, 390])
               measureLabel: measurer,
             });
             const mismatches: string[] = [];
-            for (
-              let scenario = 0;
-              scenario < drawn.scenarios.length;
-              scenario++
-            ) {
+            for (const [scenario, story] of drawn.scenarios.entries()) {
               player.dispatch({ type: "mode", mode: "step" });
               player.dispatch({ type: "scenario", index: scenario });
-              for (const step of [
-                ...drawn.scenarios[scenario].steps.keys(),
-                "all",
-              ]) {
+              for (const step of [...story.steps.keys(), "all"]) {
                 player.dispatch(
                   step === "all"
                     ? { type: "mode", mode: "all" }
@@ -140,20 +125,9 @@ for (const width of [1280, 390])
             return {
               drawn,
               report,
-              pageFont: parseFloat(getComputedStyle(host).fontSize),
-              textSizes: [
-                ...player.root.querySelectorAll(".node text:not(.tag), .etext"),
-              ].map(
-                (label) =>
-                  parseFloat(getComputedStyle(label).fontSize) *
-                  player.root.querySelector("svg")!.getScreenCTM()!.a,
-              ),
               presentation: selected,
               presentationReport,
               mismatches,
-              fits:
-                player.root.querySelector(".map svg")!.getBoundingClientRect()
-                  .width <= host.clientWidth,
               arrowFill: getComputedStyle(
                 player.root.querySelector(".edge path")!,
               ).fill,
@@ -164,20 +138,12 @@ for (const width of [1280, 390])
         expect(result.drawn.measurement?.name).toBe("dom");
         expect(result.mismatches).toEqual([]);
         expect(result.arrowFill).toBe("none");
-        expect(result.fits).toBe(true);
+        await expectPageSize(page);
         expect(result.presentationReport.hard).toBe(0);
-        if (name === "side-hints")
-          for (const size of result.textSizes) {
-            expect(size).toBeGreaterThanOrEqual(result.pageFont - 0.1);
-            expect(size).toBeLessThanOrEqual(result.pageFont * 1.25);
-          }
-        if (name === "side-hints" && variant.startsWith("elk"))
-          expect(result.report.constraints.map((hint) => hint.holds)).toEqual([
-            true,
-            true,
-            true,
-            true,
-          ]);
+        if (name === "side-hints" && variant.startsWith("elk")) {
+          const holds = result.report.constraints.map((hint) => hint.holds);
+          expect(holds).toEqual([true, true, true, true]);
+        }
         if (width === 1280)
           for (const field of ["nodes", "lanes", "frames", "viewBox"] as const)
             expect(result.drawn[field]).toEqual(original[field]);

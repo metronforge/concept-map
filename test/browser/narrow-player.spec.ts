@@ -1,11 +1,12 @@
 import { test, expect } from "@playwright/test";
-import { candidateMaps } from "./candidate-maps";
+import { candidateMaps, spacedLabels } from "./candidate-maps";
 
 test("the player requests and caches narrow geometry without restarting playback", async ({
   page,
 }) => {
   await page.goto("/integration/");
   await page.addStyleTag({ path: "css/concept-map.css" });
+  await page.addStyleTag(spacedLabels);
   const result = await page.evaluate(async ({ wide, narrow }) => {
     const { mount, check, domMeasurer, WebAnimator } =
       await import("/assets/integration.js");

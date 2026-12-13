@@ -1,6 +1,7 @@
+import { expectPageSize } from "./helpers/panel-labels";
 import { expect, test } from "@playwright/test";
 
-test("a bare element gives the drawing a full column on a phone", async ({
+test("a bare element keeps page text and lets the phone page scroll", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 1000 });
@@ -20,14 +21,14 @@ test("a bare element gives the drawing a full column on a phone", async ({
       return {
         figureInset: document.body.clientWidth - figureWidth,
         drawingInset: figureWidth - svg.getBoundingClientRect().width,
-        overflow: document.documentElement.scrollWidth - innerWidth,
+        overflow: document.scrollingElement!.scrollWidth - innerWidth,
       };
     },
   );
   expect(figureInset).toBeCloseTo(0, 0);
-  // The two one-pixel borders are the only difference in width.
-  expect(drawingInset).toBeCloseTo(2, 0);
-  expect(overflow).toBeLessThanOrEqual(0);
+  await expectPageSize(page);
+  expect(drawingInset).toBeLessThan(0);
+  expect(overflow).toBeGreaterThan(0);
 });
 
 test("a bare element uses two columns on a wide page", async ({ page }) => {

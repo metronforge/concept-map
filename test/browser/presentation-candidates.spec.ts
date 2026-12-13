@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { candidateMaps } from "./candidate-maps";
+import { candidateMaps, spacedLabels } from "./candidate-maps";
 
 for (const candidate of ["clean", "wrapped", "line defect", "absent"] as const)
   test(`real-font candidate selection: ${candidate}`, async ({ page }) => {
@@ -7,7 +7,8 @@ for (const candidate of ["clean", "wrapped", "line defect", "absent"] as const)
     if (candidate === "wrapped") {
       wide.edges.ab.label.text = narrow.edges.ab.label.text =
         "first second third fourth";
-      narrow.edges.ab.label.at = [260, 200];
+      wide.edges.ab.label.at = [1064, 104];
+      narrow.edges.ab.label.at = [210, 200];
     }
     if (candidate === "line defect") {
       // In the gap between a and b, so the wide drawing has no overlap.
@@ -16,6 +17,7 @@ for (const candidate of ["clean", "wrapped", "line defect", "absent"] as const)
     }
     await page.goto("/integration/");
     await page.addStyleTag({ path: "css/concept-map.css" });
+    await page.addStyleTag(spacedLabels);
     const result = await page.evaluate(
       async ({ wide, narrow, candidate }) => {
         const {

@@ -1,4 +1,5 @@
 export { layout } from "./layout.js";
+export { layoutNarrow } from "./layout-narrow.js";
 export {
   LayoutError,
   EngineFailedError,

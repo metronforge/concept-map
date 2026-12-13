@@ -1,3 +1,4 @@
+import { spacedLabels } from "./candidate-maps";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { ResolvedMapSchema } from "../../src/schema";
@@ -9,6 +10,7 @@ test("panel labels wait for one em of container growth before returning", async 
   await page.setViewportSize({ width: 1280, height: 1000 });
   await page.goto("/integration/");
   await page.addStyleTag({ path: "css/concept-map.css" });
+  await page.addStyleTag(spacedLabels);
   const map = ResolvedMapSchema.parse(
     JSON.parse(readFileSync("test/fixtures/map.json", "utf8")),
   );
@@ -17,13 +19,16 @@ test("panel labels wait for one em of container growth before returning", async 
   map.nodes.a.box = [0, 0, 600, 92];
   map.nodes.b.box = [0, 108, 600, 92];
   map.edges.ab.path = "M35 92 V108";
-  map.edges.ab.label = { text: "go", at: [65, 104] };
+  map.edges.ab.label = { text: "fill in limits", at: [524, 104] };
   // This synthetic gap was sized around a font-table label centre. Record
   // that size so resizing tests the same geometry as measured layout maps.
   map.measurement = {
     name: fontTableMeasurer.name,
     labels: {
-      ab: fontTableMeasurer.measure("go", { fontSize: 10.5, mono: true }),
+      ab: fontTableMeasurer.measure("fill in limits", {
+        fontSize: 10.5,
+        mono: true,
+      }),
     },
   };
   await page.evaluate(async (map) => {

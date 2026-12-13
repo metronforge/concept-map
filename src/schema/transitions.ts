@@ -28,20 +28,16 @@ export function checkTransitions(map: MapData, errors: string[]) {
       const current = new Set(active);
       const shown = new Set(step.show);
       const context = (node: string) => visited.has(node) || shown.has(node);
-      // A missing current ID could supply one endpoint, never both distinct ends.
-      const incomplete = active.length < step.current.length;
-      const joins = (a: string, b: string) =>
-        (current.has(a) || incomplete) &&
-        (context(b) || current.has(b) || a === b);
+      const allowed = (node: string) => current.has(node) || context(node);
       const path = `scenarios[${i}].steps[${j}]`;
       const where = `scenario “${scenario.id}”, step “${step.id}”`;
       step.edges.forEach((id, k) => {
         if (!Object.hasOwn(map.edges, id)) return;
         const { from, to } = map.edges[id];
         if (!graph.has(from) || !graph.has(to)) return;
-        if (!joins(from, to) && !joins(to, from))
+        if (!allowed(from) || !allowed(to))
           errors.push(
-            `${path}.edges[${k}]: ${where}, rule 2: edge “${id}” (${from} → ${to}) must join a current node to the context or another current node`,
+            `${path}.edges[${k}]: ${where}, rule 2: edge “${id}” (${from} → ${to}) has an endpoint outside the context and current nodes`,
           );
       });
       const connected = (node: string) =>

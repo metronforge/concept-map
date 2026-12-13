@@ -4,11 +4,7 @@ import { validateReferences } from "../../../src/layout/index";
 import { checkTransitions } from "../../../src/schema/transitions";
 import { SourceMapSchema, type SourceMap } from "../../../src/schema";
 
-type Step = Pick<
-  SourceMap["scenarios"][number]["steps"][number],
-  "current" | "edges" | "show"
->;
-
+type Step = SourceMap["scenarios"][number]["steps"][number];
 function graph(
   nodes: string[],
   edges: SourceMap["edges"],
@@ -57,16 +53,21 @@ const walk = fc
     return graph([...nodes, "x", "y"], edges, steps);
   });
 
-test("generated walks pass in either direction and a stray edge fails at its own step, even the first", () => {
+test("generated walks allow shown background edges but reject either endpoint outside history", () => {
   fc.assert(
-    fc.property(walk, fc.nat(), (valid, n) => {
+    fc.property(walk, fc.nat(), fc.boolean(), (valid, n, reverse) => {
       const map = structuredClone(valid);
       expect(() => validateReferences(map)).not.toThrow();
       const steps = map.scenarios[0].steps;
       const i = n % steps.length;
-      const j = steps[i].edges.push("other") - 1;
+      const step = steps[i];
+      const j = step.edges.push("other") - 1;
+      if (reverse) map.edges.other = { from: "y", to: "x" };
+      step.show = ["x", "y"];
+      expect(() => validateReferences(map)).not.toThrow();
+      step.show.pop();
       expect(() => validateReferences(map)).toThrow(
-        `scenarios[0].steps[${i}].edges[${j}]: scenario “walk0”, step “visit${i}”, rule 2: edge “other” (x → y)`,
+        `scenarios[0].steps[${i}].edges[${j}]: scenario “walk0”, step “visit${i}”, rule 2: edge “other” (${reverse ? "y → x" : "x → y"})`,
       );
     }),
   );
@@ -102,7 +103,7 @@ test("an earlier current node or a newly shown node connects a step even through
       { current: ["c"], edges: ["ca"] },
       { current: ["d"], show: ["e"] },
       { current: ["d"] },
-      {},
+      { edges: ["ba"] },
     ],
   );
   expect(() => validateReferences(map)).not.toThrow();
@@ -133,16 +134,16 @@ test("an earlier show and another scenario's visits do not enter context", () =>
   expect(() => validateReferences(map)).toThrow(
     new Error(
       [
-        "scenarios[1].steps[1].edges[0]: scenario “walk1”, step “visit1”, rule 2: edge “bc” (b → c) must join a current node to the context or another current node",
+        "scenarios[1].steps[1].edges[0]: scenario “walk1”, step “visit1”, rule 2: edge “bc” (b → c) has an endpoint outside the context and current nodes",
         "scenarios[1].steps[1].current: scenario “walk1”, step “visit1”, rule 3: jump from [a] to [c]",
       ].join("\n"),
     ),
   );
 });
 
-test("the initial step needs a current endpoint for every named edge, even if it shows both ends", () => {
+test("the initial step still rejects an edge with one endpoint outside history", () => {
   const map = graph(["a", "b"], { ab: { from: "a", to: "b" } }, [
-    { show: ["a", "b"], edges: ["ab"] },
+    { show: ["a"], edges: ["ab"] },
   ]);
   expect(() => validateReferences(map)).toThrow(
     "scenarios[0].steps[0].edges[0]: scenario “walk0”, step “visit0”, rule 2: edge “ab” (a → b)",
@@ -168,7 +169,6 @@ test("a frame endpoint uses its own ID, never its visibility trigger", () => {
     [{ current: ["a"], show: ["outer"], edges: ["link"] }],
   );
   const frames = { outer: { label: "Outer", showWith: ["trigger"] } };
-  // Isolate the transition rule from the separate node-only list checks.
   const errors: string[] = [];
   checkTransitions({ ...map, frames }, errors);
   expect(errors).toEqual([
@@ -192,7 +192,7 @@ test("a dangling ID does not discard the other current nodes or hide later jumps
     new Error(
       [
         "scenarios[0].steps[0].current: unknown node “missing”",
-        "scenarios[0].steps[0].edges[0]: scenario “walk0”, step “visit0”, rule 2: edge “cd” (c → d) must join a current node to the context or another current node",
+        "scenarios[0].steps[0].edges[0]: scenario “walk0”, step “visit0”, rule 2: edge “cd” (c → d) has an endpoint outside the context and current nodes",
         "scenarios[0].steps[2].current: scenario “walk0”, step “visit2”, rule 3: jump from [b] to [c]",
       ].join("\n"),
     ),

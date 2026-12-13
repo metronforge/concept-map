@@ -55,8 +55,8 @@ const player = mount(host, wide, {
 The player requests this layout only when the wide drawing cannot be selected.
 It checks both drawings with the real font and shows the first without hard
 defects, using panel labels while waiting or when no clean candidate exists.
-Wide drawings keep page-sized text and overflow onto the page when needed.
-Returning to wide requires one em of growth from the original switch.
+One page em spans 10.5 drawing units. Node labels keep 12.5 units and tags 9.5.
+Wide drawings overflow onto the page. Switching back takes one em of growth.
 Switches preserve the scenario, step, URL, focus and active token animation.
 The callback must preserve the map's identifiers and content; only geometry may
 change. Do not supply it for hand-drawn maps, whose geometry must stay fixed.

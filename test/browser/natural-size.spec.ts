@@ -5,6 +5,7 @@ import type { ResolvedMap } from "../../src/schema";
 import { layoutNarrow } from "../../src/layout/index";
 import { converge } from "../../src/layout/layout-narrow";
 import { dagreEngine } from "../../src/layout/dagre";
+import { expectPageSize } from "./helpers/panel-labels";
 import { resolvedFixture } from "../unit/fixtures/map";
 
 // These unit cases need no page. At four em, a 100-unit drawing starts at 25.
@@ -68,9 +69,11 @@ async function show(page: Page, natural: number, fontSize: number) {
   await page.goto("/integration/");
   await page.addStyleTag({ path: "css/concept-map.css" });
   await page.addStyleTag({
-    content: `.map-figure{display:block;margin:0} body{font-size:${fontSize}px;margin:0}`,
+    content: `body > div{container-type:inline-size} .map-figure{display:block;margin:0} body{font-size:${fontSize}px;margin:0}`,
   });
   const map = resolvedFixture();
+  map.nodes.a.tag = "Tag";
+  map.nodes.b.mono = true;
   map.viewBox = [natural, 200];
   map.nodes.b.box = [natural - 60, 10, 50, 30];
   map.edges.ab.path = `M60 25 H${natural - 60}`;
@@ -89,26 +92,23 @@ async function show(page: Page, natural: number, fontSize: number) {
   }, map);
 }
 
-async function size(page: Page) {
-  return page.locator(".map svg").evaluate((el) => {
-    const svg = el as SVGSVGElement,
-      box = svg.getBoundingClientRect(),
-      parent = el.parentElement!.getBoundingClientRect();
-    return {
-      width: box.width,
-      attr: Number(svg.getAttribute("width")),
-      inline: svg.getAttribute("style"),
-      centered: Math.abs(
-        (box.left + box.right - parent.left - parent.right) / 2,
-      ),
-      overflow: document.scrollingElement!.scrollWidth - innerWidth,
-      labels: [...svg.querySelectorAll(".node text, .etext")].map(
-        (label) =>
-          parseFloat(getComputedStyle(label).fontSize) * svg.getScreenCTM()!.a,
-      ),
-    };
-  });
-}
+test("node labels keep their measured ratio to arrow labels", async ({
+  page,
+}) => {
+  await show(page, 240, 16);
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 1000 });
+    const { text } = await expectPageSize(page);
+    const arrow = text.find((t) => t.arrow)!.size;
+    const nodes = text.filter((t) => t.units === 12.5);
+    expect(nodes).toHaveLength(2);
+    expect(text.some((t) => t.units === 9.5)).toBe(true);
+    for (const node of nodes)
+      expect(
+        Math.abs(node.size / arrow / (12.5 / 10.5) - 1),
+      ).toBeLessThanOrEqual(0.02);
+  }
+});
 
 for (const fontSize of [16, 20])
   for (const natural of [240, 1800])
@@ -118,23 +118,26 @@ for (const fontSize of [16, 20])
       await show(page, natural, fontSize);
       for (const viewport of [1280, 390, 1280]) {
         await page.setViewportSize({ width: viewport, height: 1000 });
-        const actual = await size(page);
+        const actual = await expectPageSize(page);
         expect(actual.attr).toBeCloseTo((natural * fontSize) / 10.5, 4);
         expect(actual.inline).toBeNull();
         expect(Math.abs(actual.width - actual.attr)).toBeLessThan(1);
-        expect(actual.labels.length).toBeGreaterThanOrEqual(3);
-        for (const label of actual.labels)
-          expect(Math.abs(label - fontSize)).toBeLessThanOrEqual(1);
+        expect(actual.font).toBe(fontSize);
+        expect(actual.text.length).toBeGreaterThanOrEqual(3);
         if (natural === 240 && viewport === 1280)
           expect(actual.centered).toBeLessThan(1);
         if (natural === 1800 && viewport === 390)
-          expect(actual.overflow).toBeGreaterThan(0);
+          expect(actual.page).toBeGreaterThan(viewport);
       }
       // Host CSS still overrides the SVG presentation attribute under CSP.
       await page.addStyleTag({
         content: ".map-ui .map svg { width: 200px; max-width: 100%; }",
       });
-      expect((await size(page)).width).toBeCloseTo(200, 0);
+      expect(
+        await page
+          .locator(".map svg")
+          .evaluate((el) => el.getBoundingClientRect().width),
+      ).toBeCloseTo(200, 0);
     });
 
 test("the host page follows the first current node to the far right", async ({

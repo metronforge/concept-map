@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.1](https://github.com/metronforge/concept-map/compare/v0.7.0...v0.7.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* reject scenario steps that do not connect to what came before ([12e75b3](https://github.com/metronforge/concept-map/commit/12e75b3e15290430001b7b822ecab22f8f2c8539))
+* report arrows that share a segment in check() ([7def7de](https://github.com/metronforge/concept-map/commit/7def7de529b8079895343550a28fbbc92f254f2c))
+
 ## [0.7.0](https://github.com/metronforge/concept-map/compare/v0.6.12...v0.7.0) (2026-12-13)
 
 

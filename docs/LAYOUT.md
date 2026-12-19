@@ -630,6 +630,7 @@ report.hard; // clear contact defects, overlapping boxes, broken routes and brok
 report.constraints; // per-hint and lane verdicts; free hints have holds: null
 report.labels.lines; // arrow labels crossed by a line
 report.overlaps; // pairs of boxes that overlap, with the shared area
+report.lines.shared; // pairs of arrows drawn along the same stretch of line
 report.routes; // arrows that are empty, in pieces, detached or inside their own box
 report.steps.steps; // step numbers on top of each other
 report.crossings.count;
@@ -639,7 +640,10 @@ const textFit = checkNodeText(source, resolved); // optional node-label and tag 
 
 Each contact is `tight` or `defect`; clear ones are not listed. Two boxes
 overlap when they share more than 1/128 unit in both directions; touching
-edges do not count, and each overlapping pair is one hard defect. Every arrow
+edges do not count, and each overlapping pair is one hard defect. So is each
+pair of arrows that runs along one straight line further than the tolerance
+(`length` in em); arrows with a common end box may share its stub, unless both
+are loops on that box. Every arrow
 must draw one continuous line from the boundary of its source box to the
 boundary of its target box; there is no invisible-arrow exception. A route is
 `empty` with no segment of positive length (a lone moveto, identical

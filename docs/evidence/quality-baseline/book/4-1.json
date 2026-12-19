@@ -41,7 +41,8 @@
       "steps": []
     },
     "lines": {
-      "boxes": []
+      "boxes": [],
+      "shared": []
     },
     "overlaps": [],
     "routes": [],

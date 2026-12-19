@@ -13,16 +13,15 @@ export function isVisitContact({ a, b }: Contact): boolean {
 }
 
 /** Hard defects a layout choice weighs: all but visit-number contacts, which
- * only the step-number lists hold. */
+ * only the step-number lists hold, and arrows that share a segment, which
+ * layout does not yet try to avoid (#432). */
 export function placementHard(
-  report: Pick<LayoutReport, "hard"> & Partial<Pick<LayoutReport, "steps">>,
+  report: Pick<LayoutReport, "hard"> &
+    Partial<Pick<LayoutReport, "steps" | "lines">>,
 ): number {
-  const steps = report.steps;
-  if (!steps) return report.hard;
-  return (
-    report.hard -
-    [...steps.boxes, ...steps.steps].filter(
-      (c) => c.band === "defect" && isVisitContact(c),
-    ).length
-  );
+  const visits = [
+    ...(report.steps?.boxes ?? []),
+    ...(report.steps?.steps ?? []),
+  ].filter((c) => c.band === "defect" && isVisitContact(c)).length;
+  return report.hard - visits - (report.lines?.shared.length ?? 0);
 }

@@ -184,8 +184,9 @@ export function validateReferences(map: SourceMap | ResolvedMap): void {
   for (const [id, n] of Object.entries(map.nodes))
     check(`nodes.${id}.lane`, "lane", n.lane, map.lanes);
   for (const [id, edge] of Object.entries(map.edges)) {
-    check(`edges.${id}.from`, "node", edge.from, map.nodes);
-    check(`edges.${id}.to`, "node", edge.to, map.nodes);
+    for (const end of ["from", "to"] as const)
+      if (!Object.hasOwn(map.frames, edge[end]))
+        check(`edges.${id}.${end}`, "node", edge[end], map.nodes);
   }
   for (const [id, frame] of Object.entries(map.frames))
     for (const node of frame.showWith)

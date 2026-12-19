@@ -1,3 +1,4 @@
+import { checkResolvedMap } from "../schema/light.js";
 import { viewport } from "../schema/viewport.js";
 import {
   nodeText,
@@ -23,6 +24,14 @@ export function renderBadges(badges: Badge[]): string {
 export function renderSvg(
   map: ResolvedMap,
   options: { frame?: Frame; markerId?: string } = {},
+): string {
+  checkResolvedMap(map);
+  return renderCheckedSvg(map, options);
+}
+
+export function renderCheckedSvg(
+  map: ResolvedMap,
+  options: { frame?: Frame; markerId?: string },
 ): string {
   const frame = options.frame ?? derive(map, initialState),
     marker = esc(

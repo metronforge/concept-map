@@ -30,12 +30,12 @@ export function mount(
   map: ResolvedMap,
   options: MountOptions = {},
 ): MapPlayer {
+  const markup = renderFigure(map, options);
   const existing = element.matches('figure[data-figure="map"]')
     ? element
     : element.querySelector<HTMLElement>(':scope > figure[data-figure="map"]');
   mounted.get(element)?.destroy();
   if (existing) mounted.get(existing)?.destroy();
-  const markup = renderFigure(map, options);
   let root = existing;
   if (!root || !matchesFigure(root, map, options)) {
     if (existing === element) {

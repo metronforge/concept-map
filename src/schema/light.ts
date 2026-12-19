@@ -1,0 +1,88 @@
+import type { ResolvedMap } from "../schema.js";
+import { parsePath } from "./path-syntax.js";
+import { validateReferences } from "./references.js";
+
+function pathProblems(map: ResolvedMap, errors: string[], caps: string[]) {
+  for (const [id, edge] of Object.entries(map.edges)) {
+    const field = `edges.${id}.path`;
+    try {
+      const commands = parsePath(edge.path);
+      if (commands.length > 1000)
+        caps.push(`${field}: more than 1000 commands`);
+      for (const { values } of commands)
+        if (values.some(outside)) {
+          errors.push(`${field}: coordinate outside ±1e9`);
+          break;
+        }
+    } catch (error) {
+      errors.push(`${field}: ${String(error)}`);
+    }
+  }
+}
+
+function outside(value: number) {
+  return !Number.isFinite(value) || Math.abs(value) > 1e9;
+}
+
+// The resolved schema has bounded depth. An SVG path is command data, not text.
+function fields(
+  value: unknown,
+  path: string,
+  errors: string[],
+  caps: string[],
+) {
+  if (typeof value === "number" && outside(value))
+    errors.push(`${path}: coordinate outside ±1e9`);
+  if (
+    typeof value === "string" &&
+    value.length > 10000 &&
+    !/^edges\.[^.]+\.path$/.test(path)
+  )
+    caps.push(`${path}: more than 10000 characters`);
+  if (value && typeof value === "object")
+    for (const [key, child] of Object.entries(value)) {
+      const at = Array.isArray(value)
+        ? `${path}[${key}]`
+        : path
+          ? `${path}.${key}`
+          : key;
+      fields(child, at, errors, caps);
+    }
+}
+
+/** Typed callers already supply the structure. Never import the JSON parser here. */
+export function checkResolvedMap(map: ResolvedMap) {
+  const errors: string[] = [];
+  try {
+    validateReferences(map);
+  } catch (error) {
+    errors.push(error instanceof Error ? error.message : String(error));
+  }
+  for (const key of ["nodes", "lanes", "concepts"] as const)
+    for (const [id, item] of Object.entries(map[key]))
+      if (!Object.hasOwn(map.layers, item.layer))
+        errors.push(
+          `${key === "concepts" ? `concepts[${id}]` : `${key}.${id}`}.layer: unknown layer “${item.layer}”`,
+        );
+  const caps: string[] = [];
+  pathProblems(map, errors, caps);
+  fields(map, "", errors, caps);
+  const limit = (path: string, count: number, max: number) => {
+    if (count > max) caps.push(`${path}: ${count} exceeds ${max}`);
+  };
+  limit("nodes", Object.keys(map.nodes).length, 500);
+  limit("edges", Object.keys(map.edges).length, 2000);
+  limit(
+    "frames + lanes",
+    Object.keys(map.frames).length + Object.keys(map.lanes).length,
+    200,
+  );
+  limit(
+    "scenarios",
+    map.scenarios.reduce((n, s) => n + s.steps.length, 0),
+    5000,
+  );
+  limit("layout.hints", map.layout?.hints.length ?? 0, 1000);
+  if (errors.length || caps.length)
+    throw new Error(errors.concat(caps).join("\n"));
+}

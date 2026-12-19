@@ -27,6 +27,17 @@ export class NarrowLayout {
     });
   }
 
+  static forMap(
+    original: ResolvedMap,
+    load: ConstructorParameters<typeof NarrowLayout>[0],
+    signal: AbortSignal,
+    ready: () => void,
+    target: EventTarget,
+  ) {
+    const checked = checkedLoader(load, original);
+    return new NarrowLayout(checked, signal, ready, target);
+  }
+
   cancelPending() {
     const pending = this.#current?.pending;
     if (!pending) return;
@@ -96,4 +107,22 @@ export function followStep(
       inline: "center",
       behavior: reduced ? "auto" : "smooth",
     });
+}
+
+/** Check the result before the request can populate the width cache. */
+export function checkedLoader(
+  load: ConstructorParameters<typeof NarrowLayout>[0],
+  original: ResolvedMap,
+) {
+  const source = structuredClone(original);
+  return async (width: number, signal: AbortSignal) => {
+    const candidate = await load(width, signal);
+    if (candidate === undefined || signal.aborted) return;
+    const { acceptResolvedMap } = await import("../schema/accept.js");
+    const map = acceptResolvedMap(candidate, source);
+    const panel = (candidate as ResolvedMap & { [panelDrawing]?: ShowPanel })[
+      panelDrawing
+    ];
+    return panel ? Object.assign(map, { [panelDrawing]: panel }) : map;
+  };
 }

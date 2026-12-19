@@ -1,7 +1,8 @@
 import { connectConcepts } from "./concepts.js";
 import { canHydrate } from "../render/hydration.js";
 import type { ResolvedMap } from "../schema.js";
-import { renderFigure, type FigureOptions } from "../render/figure.js";
+import { renderCheckedFigure, type FigureOptions } from "../render/figure.js";
+import { checkResolvedMap } from "../schema/light.js";
 import { MapPlayer } from "./player.js";
 
 export type MountOptions = FigureOptions &
@@ -30,7 +31,16 @@ export function mount(
   map: ResolvedMap,
   options: MountOptions = {},
 ): MapPlayer {
-  const markup = renderFigure(map, options);
+  checkResolvedMap(map);
+  return mountChecked(element, map, options);
+}
+
+export function mountChecked(
+  element: HTMLElement,
+  map: ResolvedMap,
+  options: MountOptions,
+): MapPlayer {
+  const markup = renderCheckedFigure(map, options);
   const existing = element.matches('figure[data-figure="map"]')
     ? element
     : element.querySelector<HTMLElement>(':scope > figure[data-figure="map"]');

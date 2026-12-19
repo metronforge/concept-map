@@ -1,6 +1,6 @@
 import type { ResolvedMap } from "../schema.js";
 import { parsePath } from "./path-syntax.js";
-import { validateReferences } from "./references.js";
+import { checkReferences } from "./references.js";
 
 function pathProblems(map: ResolvedMap, errors: string[], caps: string[]) {
   for (const [id, edge] of Object.entries(map.edges)) {
@@ -51,10 +51,10 @@ function fields(
 }
 
 /** Typed callers already supply the structure. Never import the JSON parser here. */
-export function checkResolvedMap(map: ResolvedMap) {
-  const errors: string[] = [];
+export function checkResolvedMap(map: ResolvedMap, issues?: string[]) {
+  const errors = issues ?? [];
   try {
-    validateReferences(map);
+    checkReferences(map, true);
   } catch (error) {
     errors.push(error instanceof Error ? error.message : String(error));
   }
@@ -83,6 +83,6 @@ export function checkResolvedMap(map: ResolvedMap) {
     5000,
   );
   limit("layout.hints", map.layout?.hints.length ?? 0, 1000);
-  if (errors.length || caps.length)
-    throw new Error(errors.concat(caps).join("\n"));
+  errors.push(...caps);
+  if (!issues && errors.length) throw new Error(errors.join("\n"));
 }

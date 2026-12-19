@@ -1,7 +1,7 @@
 import { afterAll, beforeEach, expect, test, vi } from "vitest";
 
 // Node has no DOM. Keep the element lifecycle real; substitute its browser ports.
-vi.mock("../../src/dom/mount.js", () => ({ mount: vi.fn() }));
+vi.mock("../../src/dom/mount.js", () => ({ mountChecked: vi.fn() }));
 vi.mock("../../src/element/input.js", () => ({
   readInput: vi.fn(),
   resolveInput: vi.fn(),
@@ -38,7 +38,7 @@ class Observer {
 vi.stubGlobal("HTMLElement", Host);
 vi.stubGlobal("MutationObserver", Observer);
 const { ConceptMapElement } = await import("../../src/element/element.js");
-const { mount } = await import("../../src/dom/mount.js");
+const { mountChecked: mount } = await import("../../src/dom/mount.js");
 const { readInput, resolveInput } = await import("../../src/element/input.js");
 const { resolvedFixture } = await import("./fixtures/map.js");
 

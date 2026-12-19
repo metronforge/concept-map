@@ -1,3 +1,4 @@
+import { pinOnce, unique } from "./reference-errors.js";
 import type { SourceMap, ResolvedMap } from "../schema.js";
 import { checkTransitions } from "./transitions.js";
 type MapData = SourceMap | ResolvedMap;
@@ -6,22 +7,9 @@ type Check = (
   kind: string,
   id: string | undefined,
   values: object | readonly string[],
+  index?: number,
 ) => void;
 
-function unique(
-  ids: string[],
-  path: string,
-  kind: string,
-  errors: string[],
-  field = ".id",
-) {
-  const seen = new Set<string>();
-  ids.forEach((id, i) => {
-    if (seen.has(id))
-      errors.push(`${path}[${i}]${field}: duplicate ${kind} “${id}”`);
-    seen.add(id);
-  });
-}
 function steps(
   map: MapData,
   s: MapData["scenarios"][number],
@@ -31,11 +19,15 @@ function steps(
   s.steps.forEach((step, i) => {
     const p = `${path}.steps[${i}]`;
     for (const field of ["show", "current"] as const)
-      for (const id of step[field])
-        check(`${p}.${field}`, "node", id, map.nodes);
-    for (const id of step.edges) check(`${p}.edges`, "edge", id, map.edges);
-    for (const id of step.defs)
-      check(`${p}.defs`, "definition", id, map.definitions);
+      step[field].forEach((id, j) =>
+        check(`${p}.${field}`, "node", id, map.nodes, j),
+      );
+    step.edges.forEach((id, j) =>
+      check(`${p}.edges`, "edge", id, map.edges, j),
+    );
+    step.defs.forEach((id, j) =>
+      check(`${p}.defs`, "definition", id, map.definitions, j),
+    );
     check(`${p}.code`, "code", step.code, map.code);
   });
 }
@@ -63,7 +55,7 @@ function concepts(map: MapData, check: Check) {
     group.items.forEach((c, j) => {
       const p = `concepts[${i}].items[${j}]`;
       check(`${p}.definition`, "definition", c.definition, map.definitions);
-      for (const id of c.nodes) check(`${p}.nodes`, "node", id, map.nodes);
+      c.nodes.forEach((id, k) => check(`${p}.nodes`, "node", id, map.nodes, k));
       const scenario =
         c.step.scenario ?? map.conceptScenario ?? map.scenarios[0].id;
       check(
@@ -119,17 +111,6 @@ function relationReferences(
     else seen.set(id, field);
   }
 }
-function pinOnce(
-  node: string,
-  path: string,
-  pins: Map<string, string>,
-  errors: string[],
-) {
-  const previous = pins.get(node);
-  if (previous)
-    errors.push(`${path}.node: duplicate pin for ${node} (${previous})`);
-  else pins.set(node, path);
-}
 function hints(map: MapData, check: Check, errors: string[]) {
   const required = new Map<string, { side: string; path: string }>();
   const pins = new Map<string, string>();
@@ -170,13 +151,18 @@ function hints(map: MapData, check: Check, errors: string[]) {
 }
 /** Check references and scenario transitions before layout. */
 export function validateReferences(map: SourceMap | ResolvedMap): void {
+  checkReferences(map, false);
+}
+export function checkReferences(map: MapData, exact: boolean) {
   const errors: string[] = [];
-  const check: Check = (path, kind, id, values) => {
+  const check: Check = (path, kind, id, values, index) => {
     if (
       id !== undefined &&
       !(Array.isArray(values) ? values.includes(id) : Object.hasOwn(values, id))
-    )
+    ) {
+      if (exact && index !== undefined) path += `[${index}]`;
       errors.push(`${path}: unknown ${kind} “${id}”`);
+    }
   };
   const scenarioIds = map.scenarios.map((s) => s.id);
   unique(scenarioIds, "scenarios", "scenario", errors);
@@ -189,10 +175,13 @@ export function validateReferences(map: SourceMap | ResolvedMap): void {
         check(`edges.${id}.${end}`, "node", edge[end], map.nodes);
   }
   for (const [id, frame] of Object.entries(map.frames))
-    for (const node of frame.showWith)
-      check(`frames.${id}.showWith`, "node", node, map.nodes);
+    frame.showWith.forEach((node, i) =>
+      check(`frames.${id}.showWith`, "node", node, map.nodes, i),
+    );
   for (const [id, nodes] of Object.entries(map.callouts))
-    for (const node of nodes) check(`callouts.${id}`, "node", node, map.nodes);
+    nodes.forEach((node, i) =>
+      check(`callouts.${id}`, "node", node, map.nodes, i),
+    );
   scenarios(map, check, errors);
   concepts(map, check);
   hints(map, check, errors);

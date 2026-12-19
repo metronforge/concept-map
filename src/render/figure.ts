@@ -19,6 +19,10 @@ export function renderFigure(
   options: FigureOptions = {},
 ): string {
   checkResolvedMap(map);
+  return renderCheckedFigure(map, options);
+}
+
+export function renderCheckedFigure(map: ResolvedMap, options: FigureOptions) {
   const frame = derive(map, initialState);
   const panel = renderPanelParts(map, frame, options.strings);
   const id = options.id ? ` id="${esc(options.id)}"` : "";

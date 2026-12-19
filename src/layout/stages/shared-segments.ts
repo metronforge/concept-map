@@ -2,17 +2,16 @@ import type { ResolvedMap } from "../../schema.js";
 import { polylines } from "./paths.js";
 import type { Vec } from "./plane.js";
 
-/** Two arrows that run along the same line for more than one unit. */
+/** Two arrows that run along the same line further than the tolerance. */
 export interface SharedSegment {
   a: string;
   b: string;
+  /** Longest shared straight stretch, in em of the text size. */
   length: number;
 }
 
 /** Collinearity tolerance in map units. */
 const ON_LINE = 1e-6;
-/** Overlaps up to this length (map units) are not reported. */
-const MIN_SHARED = 1;
 
 type Segment = readonly [Vec, Vec];
 
@@ -47,23 +46,42 @@ function longestOverlap(a: Segment[], b: Segment[]): number {
 }
 
 /**
- * Pairs of different arrows that share a straight stretch longer than one
- * unit, sorted by `a`, then `b`. Touching at a point, crossing and running
- * parallel with any gap are not sharing.
+ * Arrows that meet at a box may share the stub into or out of it; two loops
+ * on the same box may not.
  */
-export function sharedSegments(resolved: ResolvedMap): SharedSegment[] {
+function judged(
+  a: { from: string; to: string },
+  b: { from: string; to: string },
+): boolean {
+  const loops = a.from === a.to && b.from === b.to && a.from === b.from;
+  const common = [a.from, a.to].some((n) => n === b.from || n === b.to);
+  return loops || !common;
+}
+
+/**
+ * Pairs of different arrows that share a straight stretch longer than the
+ * tolerance (map units), sorted by `a`, then `b`. Touching at a point, crossing and running
+ * parallel with any gap are not sharing. Arrows with a common end box may
+ * share the stub at that box, unless both are loops on it.
+ */
+export function sharedSegments(
+  resolved: ResolvedMap,
+  size: number,
+  tolerance: number,
+): SharedSegment[] {
   const edges = Object.entries(resolved.edges)
     .sort(([x], [y]) => (x < y ? -1 : x > y ? 1 : 0))
-    .map(([id, e]) => ({ id, segments: segments(e.path) }));
+    .map(([id, e]) => ({ id, edge: e, segments: segments(e.path) }));
   const out: SharedSegment[] = [];
   for (let i = 0; i < edges.length; i++)
     for (let j = i + 1; j < edges.length; j++) {
+      if (!judged(edges[i].edge, edges[j].edge)) continue;
       const length = longestOverlap(edges[i].segments, edges[j].segments);
-      if (length > MIN_SHARED)
+      if (length > tolerance)
         out.push({
           a: edges[i].id,
           b: edges[j].id,
-          length: Math.round(length * 1000) / 1000,
+          length: Math.round((length / size) * 100) / 100,
         });
     }
   return out;

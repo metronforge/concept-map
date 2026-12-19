@@ -19,7 +19,7 @@ test("descriptions include only hard contacts in each report category", () => {
         report.routes = [];
         report.labels = { labels: [], lines: [], boxes: [] };
         report.steps = { labels: [], boxes: [], steps: [] };
-        report.lines = { boxes: [] };
+        report.lines = { boxes: [], shared: [] };
         const lists = [
           report.labels.labels,
           report.labels.lines,

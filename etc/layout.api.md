@@ -264,6 +264,7 @@ export interface LayoutReport {
     };
     lines: {
         boxes: Contact[];
+        shared: SharedSegment[];
     };
     overlaps: NodeOverlap[];
     // Warning: (ae-forgotten-export) The symbol "Reading" needs to be exported by the entry point index.d.ts
@@ -420,6 +421,15 @@ export type SameRankRoutingData = {
 // @public
 export class SameRankRoutingError extends LayoutError<"same-rank-routing", SameRankRoutingData> {
     constructor(data: SameRankRoutingData);
+}
+
+// @public
+export interface SharedSegment {
+    // (undocumented)
+    a: string;
+    // (undocumented)
+    b: string;
+    length: number;
 }
 
 // @public

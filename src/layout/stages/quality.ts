@@ -42,8 +42,16 @@ export interface LayoutReport {
   labels: { labels: Contact[]; lines: Contact[]; boxes: Contact[] };
   /** Step numbers over labels, boxes or each other. */
   steps: { labels: Contact[]; boxes: Contact[]; steps: Contact[] };
-  /** Arrows, loops included, that pass over a box they do not connect. */
-  lines: { boxes: Contact[] };
+  /**
+   * `boxes`: arrows, loops included, that pass over a box they do not
+   * connect. `shared`: pairs of arrows that run along the same line for more
+   * than one unit, except a stub at a box both arrows connect (two loops on
+   * one box always count). Each shared pair is one hard defect.
+   */
+  lines: {
+    boxes: Contact[];
+    shared: import("./shared-segments.js").SharedSegment[];
+  };
   /**
    * Pairs of boxes that overlap by more than 1/128 unit in both directions;
    * touching edges are not overlaps. Each pair is one hard defect.

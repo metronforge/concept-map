@@ -157,22 +157,23 @@ test("the initial step still rejects an edge with one endpoint outside history",
 });
 
 test("only the immediately preceding current nodes excuse a missing graph connection", () => {
-  const map = graph(["a", "b"], {}, [
-    { current: ["a", "b"] },
-    { current: ["b"] },
-    { current: ["a"] },
-  ]);
+  const map = graph(
+    ["a", "b", "x", "y"],
+    { ax: { from: "a", to: "x" }, by: { from: "b", to: "y" } },
+    [{ current: ["a", "b"] }, { current: ["b"] }, { current: ["a"] }],
+  );
   expect(() => validateReferences(map)).toThrow(
     "scenarios[0].steps[2].current: scenario “walk0”, step “visit2”, rule 3: jump from [b] to [a]",
   );
 });
 
-test("a frame endpoint uses its own ID, never its visibility trigger", () => {
+test("a frame is in context once a node it shows with is revealed", () => {
   const map = graph(
     ["a", "trigger"],
     { link: { from: "a", to: "outer" } },
+    [{ current: ["a"], edges: ["link"] }],
     [{ current: ["a"], show: ["trigger"], edges: ["link"] }],
-    [{ current: ["a"], show: ["outer"], edges: ["link"] }],
+    [{ current: ["trigger"] }, { current: ["a"], edges: ["link"] }],
   );
   const frames = { outer: { label: "Outer", showWith: ["trigger"] } };
   const errors: string[] = [];
@@ -203,4 +204,17 @@ test("a dangling ID does not discard the other current nodes or hide later jumps
       ].join("\n"),
     ),
   );
+});
+
+test("a current node without arrows is no jump; one with arrows still is", () => {
+  const map = graph(
+    ["a", "b", "note", "c", "d"],
+    { ab: { from: "a", to: "b" }, cd: { from: "c", to: "d" } },
+    [{ current: ["a"] }, { current: ["note"] }, { current: ["note", "c"] }],
+  );
+  const errors: string[] = [];
+  checkTransitions(map, errors);
+  expect(errors).toEqual([
+    "scenarios[0].steps[2].current: scenario “walk0”, step “visit2”, rule 3: jump from [note] to [c]",
+  ]);
 });

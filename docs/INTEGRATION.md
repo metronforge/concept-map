@@ -165,10 +165,10 @@ From 0.8, `layout` and `validateReferences` from `./layout` reject invalid
 transitions. Errors name the scenario, step, rule and edge or nodes involved.
 
 1. Context is every node revealed so far: earlier `current` and `show` nodes.
-2. Both ends of a named edge must be current or in context. Background edges
-   between two shown or earlier nodes are valid. A frame uses its own ID.
-3. After step 0, a step with current nodes must share one with the previous
-   step or have a graph edge to context. The step may omit that edge.
+2. Both ends of a named edge must be current or in context; a frame counts
+   once a node in its `showWith` does. Background edges need no check.
+3. After step 0, current nodes with arrows must share one with the previous
+   step or have a graph edge to context; the step may omit that edge.
 
 ## Entry points
 

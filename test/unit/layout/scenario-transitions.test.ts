@@ -121,15 +121,21 @@ test("two current endpoints satisfy rule 2 but need a connection to context unde
   );
 });
 
-test("an earlier show and another scenario's visits do not enter context", () => {
+test("an earlier show stays in context", () => {
+  const map = graph(["a", "b", "c"], { bc: { from: "b", to: "c" } }, [
+    { current: ["a"], show: ["b"] },
+    { current: ["a"] },
+    { current: ["c"], edges: ["bc"] },
+  ]);
+  expect(() => validateReferences(map)).not.toThrow();
+});
+
+test("another scenario's visits do not enter context", () => {
   const map = graph(
     ["a", "b", "c"],
     { bc: { from: "b", to: "c" } },
     [{ current: ["b"] }],
-    [
-      { current: ["a"], show: ["b"] },
-      { current: ["c"], edges: ["bc"] },
-    ],
+    [{ current: ["a"] }, { current: ["c"], edges: ["bc"] }],
   );
   expect(() => validateReferences(map)).toThrow(
     new Error(

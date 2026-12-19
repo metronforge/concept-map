@@ -17,17 +17,20 @@ function neighbors(map: MapData) {
   return graph;
 }
 
-/** Only earlier current nodes persist. A step's show list expires with it. */
+/**
+ * Context is everything the player has revealed so far: every earlier
+ * current node and every node shown by this or an earlier step.
+ */
 export function checkTransitions(map: MapData, errors: string[]) {
   const graph = neighbors(map);
   map.scenarios.forEach((scenario, i) => {
-    const visited = new Set<string>();
+    const revealed = new Set<string>();
     let previous = new Set<string>();
     scenario.steps.forEach((step, j) => {
       const active = step.current.filter((node) => graph.has(node));
       const current = new Set(active);
-      const shown = new Set(step.show);
-      const context = (node: string) => visited.has(node) || shown.has(node);
+      for (const node of step.show) revealed.add(node);
+      const context = (node: string) => revealed.has(node);
       const allowed = (node: string) => current.has(node) || context(node);
       const path = `scenarios[${i}].steps[${j}]`;
       const where = `scenario “${scenario.id}”, step “${step.id}”`;
@@ -46,7 +49,7 @@ export function checkTransitions(map: MapData, errors: string[]) {
         errors.push(
           `${path}.current: ${where}, rule 3: jump from [${[...previous]}] to [${active}]`,
         );
-      for (const node of current) visited.add(node);
+      for (const node of current) revealed.add(node);
       previous = current;
     });
   });

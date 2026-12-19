@@ -73,8 +73,8 @@ for (const engine of ["dagre", "elk"] as const)
           // Observe completion, since both a pending and a rejected size yield undefined.
           if (!requests.length) {
             const load = this.load.bind(this);
-            this.load = async (width: number) => {
-              const map = await load(width);
+            this.load = async (width: number, signal: AbortSignal) => {
+              const map = await load(width, signal);
               candidates.push({ width, map });
               return map;
             };

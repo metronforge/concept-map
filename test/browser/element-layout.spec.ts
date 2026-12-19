@@ -64,7 +64,7 @@ test("ready maps and layout callbacks download no engine", async ({ page }) => {
   page.on("request", (r) => requests.push(r.url()));
   await page.goto("/integration/");
   await page.evaluate(
-    async ({ entry, source }) => {
+    async ({ entry }) => {
       const map = JSON.parse(
         document.querySelector("#server script")!.textContent!,
       );
@@ -76,14 +76,33 @@ test("ready maps and layout callbacks download no engine", async ({ page }) => {
         document.body.append(el);
         await el.ready;
       }
+      // A host layout may change geometry only, so the callback's map
+      // must be a drawing of this source.
+      const strip = (resolved: typeof map) => {
+        const s = structuredClone(resolved);
+        delete s.viewBox;
+        delete s.measurement;
+        for (const node of Object.values(s.nodes)) delete node.box;
+        for (const frame of Object.values(s.frames ?? {})) delete frame.box;
+        for (const lane of Object.values(s.lanes ?? {}))
+          for (const key of ["x", "y", "w", "h"]) delete lane[key];
+        for (const edge of Object.values(s.edges)) {
+          delete edge.path;
+          delete edge.badge;
+          if (edge.label !== undefined) edge.label = edge.label.text;
+        }
+        for (const scenario of s.scenarios)
+          for (const badge of scenario.repeatBadges ?? []) delete badge.at;
+        return s;
+      };
       const custom = new ConceptMapElement();
-      custom.map = source;
+      custom.map = strip(map);
       custom.layout = async () => map;
       custom.setAttribute("layout", "elk");
       document.body.append(custom);
       await custom.ready;
     },
-    { entry, source },
+    { entry },
   );
   expect(
     requests.filter((url) => /\/assets\/(dagre|elk|layout)-/.test(url)),

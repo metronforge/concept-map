@@ -187,16 +187,11 @@ for (const [name, engine] of [
   });
 }
 
-test("hand geometry is retained; the known dangling book reference is rejected", async () => {
+// Book map 2-1 ends an arrow at a frame, which ADR 0016 allows.
+test("hand geometry is retained", async () => {
   const engine = { layout: vi.fn() },
     measure = vi.fn();
-  for (const { id, map } of resolvedMaps()) {
-    if (id === "2-1") {
-      await expect(layout(map, engine)).rejects.toThrow(
-        "edges.timeout_outer.to: unknown node “outer”",
-      );
-      continue;
-    }
+  for (const { map } of resolvedMaps()) {
     expect(await layout(map, engine, { measureLabel: measure })).toEqual(map);
   }
   expect(engine.layout).not.toHaveBeenCalled();

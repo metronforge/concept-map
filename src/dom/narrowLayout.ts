@@ -1,6 +1,7 @@
 import { viewport } from "../schema/viewport.js";
 import type { PlayerState } from "../model/state.js";
 import type { SvgDom } from "./svgDom.js";
+import { sameContent } from "../schema/same-content.js";
 import type { ResolvedMap } from "../schema.js";
 
 type ShowPanel = (drawing: SvgDom, state: PlayerState) => ResolvedMap;
@@ -118,8 +119,7 @@ export function checkedLoader(
   return async (width: number, signal: AbortSignal) => {
     const candidate = await load(width, signal);
     if (candidate === undefined || signal.aborted) return;
-    const { acceptResolvedMap } = await import("../schema/accept.js");
-    const map = acceptResolvedMap(candidate, source);
+    const map = sameContent(candidate, source);
     const panel = (candidate as ResolvedMap & { [panelDrawing]?: ShowPanel })[
       panelDrawing
     ];

@@ -1,7 +1,7 @@
 # Use a map without a framework
 
-Typed callers of `mount`, `renderFigure` and `renderSvg` get reference, path,
-coordinate and size checks. JSON and host layouts also get the full schema.
+`mount`, `renderFigure` and `renderSvg` trust their typed map. JSON and host
+layouts are checked; call `validateReferences` on other untrusted input.
 
 ## Render on the server, then connect the player
 
@@ -150,7 +150,6 @@ A source map needs an engine or callback. Changing the callback retries the
 input. Host layouts may change only [geometry](FORMAT.md#geometry).
 The element reads at most 2 MB of JSON. Invalid results raise `maperror` on
 the element or player before display. The error lists the affected paths.
-Direct rendering and mounting throw before touching the host.
 Failed or superseded loads never mount an obsolete result.
 
 To use [esm.sh](https://github.com/esm-dev/esm.sh#supported-registries),

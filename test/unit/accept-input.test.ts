@@ -1,5 +1,4 @@
 import { expect, test, vi } from "vitest";
-import { mount } from "../../src/dom/mount";
 import { checkedLoader, NarrowLayout } from "../../src/dom/narrowLayout";
 import { resolveInput, readInput } from "../../src/element/input";
 import { renderFigure } from "../../src/render/figure";
@@ -12,20 +11,10 @@ function broken() {
   return map;
 }
 
-test("mount rejects before reading any host property", () => {
-  const reads: PropertyKey[] = [];
-  const host = new Proxy({} as HTMLElement, {
-    get(_, key) {
-      reads.push(key);
-    },
-  });
-  expect(() => mount(host, broken())).toThrow("edges.ab.path:");
-  expect(reads).toEqual([]);
-});
-
-test("both server entries reject a broken path", () => {
-  expect(() => renderFigure(broken())).toThrow("edges.ab.path:");
-  expect(() => renderSvg(broken())).toThrow("edges.ab.path:");
+test("typed entries are trusted and draw without checks", () => {
+  // Typed callers own their maps; untrusted JSON goes through the element.
+  expect(() => renderSvg(broken())).not.toThrow();
+  expect(() => renderFigure(broken())).not.toThrow();
 });
 
 const host = (src: string | null, text?: string) =>

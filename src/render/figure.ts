@@ -1,8 +1,7 @@
-import { checkResolvedMap } from "../schema/light.js";
 import type { ResolvedMap } from "../schema.js";
 import { derive } from "../model/frame.js";
 import { initialState } from "../model/state.js";
-import { renderCheckedSvg } from "./svg.js";
+import { renderSvg } from "./svg.js";
 import { renderPanelParts, statusText, type UiStrings } from "./panel.js";
 import { renderConcepts, renderDeeper } from "./concepts.js";
 import { escapeHtml as esc } from "./inline.js";
@@ -18,11 +17,6 @@ export function renderFigure(
   map: ResolvedMap,
   options: FigureOptions = {},
 ): string {
-  checkResolvedMap(map);
-  return renderCheckedFigure(map, options);
-}
-
-export function renderCheckedFigure(map: ResolvedMap, options: FigureOptions) {
   const frame = derive(map, initialState);
   const panel = renderPanelParts(map, frame, options.strings);
   const id = options.id ? ` id="${esc(options.id)}"` : "";
@@ -32,7 +26,7 @@ export function renderCheckedFigure(map: ResolvedMap, options: FigureOptions) {
         `<button type="button" data-scenario="${esc(s.id)}" aria-pressed="${i === 0}">${esc(s.label)}</button>`,
     )
     .join("");
-  const svg = renderCheckedSvg(map, {
+  const svg = renderSvg(map, {
     frame,
     markerId: options.id ? `${options.id}-arrow` : undefined,
   });

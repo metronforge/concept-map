@@ -1,4 +1,4 @@
-import { mountChecked as mount } from "../dom/mount.js";
+import { mount } from "../dom/mount.js";
 import type { MapPlayer } from "../dom/player.js";
 import {
   readInput,

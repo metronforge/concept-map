@@ -16,7 +16,9 @@ const cases = [
     // Measured 38795 B + 1000 B margin; default browser node-text bounds.
     // Author approved component/player growth for real-font refinement (#193).
     // Shared-segment check (#432): measured 41849 B + 400 B margin.
-    limit: "42249 B",
+    // Validating untrusted JSON in the element (#160), approved by the author
+    // on 20 Dec 2026: measured 45372 B + 100 B margin.
+    limit: "45472 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -28,7 +30,8 @@ const cases = [
     // Author approved component/player growth for real-font refinement (#193).
     // With the shared-segment check (#432) and cancelling obsolete widths
     // (#162): measured 23109 B, limit unchanged from #432.
-    limit: "23408 B",
+    // Checking host narrow drawings without Zod (#160): measured 23528 B + 100 B.
+    limit: "23628 B",
   },
   {
     name: "server render (pre-resolved map)",

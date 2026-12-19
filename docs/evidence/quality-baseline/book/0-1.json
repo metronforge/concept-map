@@ -1,6 +1,6 @@
 {
   "0-1": {
-    "hard": 4,
+    "hard": 7,
     "constraints": [
       {
         "kind": "lanes",
@@ -115,6 +115,23 @@
           "b": "line:shared",
           "band": "defect",
           "gap": -1.619
+        }
+      ],
+      "shared": [
+        {
+          "a": "page_app",
+          "b": "shared",
+          "length": 4.1
+        },
+        {
+          "a": "request_cookies",
+          "b": "server_app",
+          "length": 10.19
+        },
+        {
+          "a": "request_cookies",
+          "b": "shared",
+          "length": 0.19
         }
       ]
     },

@@ -80,7 +80,7 @@ export const negativePins = () =>
             id: "end",
             title: "End",
             text: "End",
-            show: ["b"],
+            show: ["a", "b"],
             edges: ["ab"],
           },
         ],

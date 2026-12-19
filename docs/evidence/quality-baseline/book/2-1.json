@@ -1,6 +1,6 @@
 {
   "2-1": {
-    "hard": 0,
+    "hard": 1,
     "constraints": [
       {
         "kind": "lanes",
@@ -20,7 +20,14 @@
       "steps": []
     },
     "lines": {
-      "boxes": []
+      "boxes": [],
+      "shared": [
+        {
+          "a": "click_mouse",
+          "b": "hit_retry",
+          "length": 3.9
+        }
+      ]
     },
     "overlaps": [],
     "routes": [],

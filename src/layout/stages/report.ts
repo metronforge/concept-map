@@ -60,6 +60,10 @@ export function describeDefects(report: LayoutReport): string[] {
           `boxes overlap: ${pair[0]} and ${pair[1]} (${box[2]} × ${box[3]})`,
       ),
       report.routes.map(describeRoute),
+      report.lines.shared.map(
+        ({ a, b, length }) =>
+          `arrows share a segment: ${a} and ${b} (${length} em)`,
+      ),
       report.viewport.map((id) => `outside viewport: ${id}`),
     );
 }

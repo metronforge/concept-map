@@ -277,6 +277,7 @@ export interface LayoutReport {
     };
     lines: {
         boxes: Contact[];
+        shared: SharedSegment[];
     };
     overlaps: NodeOverlap[];
     // Warning: (ae-forgotten-export) The symbol "Reading" needs to be exported by the entry point index.d.ts
@@ -436,6 +437,15 @@ export class SameRankRoutingError extends LayoutError<"same-rank-routing", SameR
 }
 
 // @public
+export interface SharedSegment {
+    // (undocumented)
+    a: string;
+    // (undocumented)
+    b: string;
+    length: number;
+}
+
+// @public
 export interface StatedCertificate {
     // Warning: (ae-forgotten-export) The symbol "Axis" needs to be exported by the entry point index.d.ts
     axis: Axis;
@@ -543,10 +553,8 @@ export type UnsupportedHint = StatedHint & {
     conflicts?: readonly string[];
 };
 
-// Warning: (ae-forgotten-export) The symbol "MapData" needs to be exported by the entry point index.d.ts
-//
 // @public
-export function validateReferences(map: MapData): void;
+export function validateReferences(map: SourceMap | ResolvedMap): void;
 
 // (No @packageDocumentation comment for this package)
 

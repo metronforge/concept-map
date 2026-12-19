@@ -20,7 +20,8 @@
       "steps": []
     },
     "lines": {
-      "boxes": []
+      "boxes": [],
+      "shared": []
     },
     "overlaps": [],
     "routes": [],
@@ -63,7 +64,8 @@
       "steps": []
     },
     "lines": {
-      "boxes": []
+      "boxes": [],
+      "shared": []
     },
     "overlaps": [],
     "routes": [],
@@ -126,7 +128,8 @@
       "steps": []
     },
     "lines": {
-      "boxes": []
+      "boxes": [],
+      "shared": []
     },
     "overlaps": [],
     "routes": [],
@@ -169,7 +172,8 @@
       "steps": []
     },
     "lines": {
-      "boxes": []
+      "boxes": [],
+      "shared": []
     },
     "overlaps": [],
     "routes": [],
@@ -212,7 +216,8 @@
       "steps": []
     },
     "lines": {
-      "boxes": []
+      "boxes": [],
+      "shared": []
     },
     "overlaps": [],
     "routes": [],
@@ -280,7 +285,8 @@
       "steps": []
     },
     "lines": {
-      "boxes": []
+      "boxes": [],
+      "shared": []
     },
     "overlaps": [],
     "routes": [],

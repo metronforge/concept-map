@@ -51,6 +51,7 @@ export type {
   LayoutReport,
 } from "./stages/report.js";
 export type { NodeOverlap } from "./stages/node-overlaps.js";
+export type { SharedSegment } from "./stages/shared-segments.js";
 export type { RouteDefect } from "./stages/edge-routes.js";
 
 export { checkNodeText } from "./check-node-text.js";

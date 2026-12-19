@@ -23,6 +23,7 @@ export async function inspectPresentationReports(
       hard: number;
       defects: string[];
       lineBoxDefects: string[][];
+      shared: string[][];
     }[] = [];
     for (const original of maps) {
       document.body.replaceChildren();
@@ -90,6 +91,7 @@ export async function inspectPresentationReports(
               .filter((contact) => contact.band === "defect")
               .map(({ a, b }) => [a, b].sort())
               .sort(),
+            shared: report.lines.shared.map(({ a, b }) => [a, b]),
           });
           const rows = [...player.root.querySelectorAll(".arrow-labels li")];
           if (hidden) {

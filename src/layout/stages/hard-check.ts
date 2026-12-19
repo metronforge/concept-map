@@ -5,6 +5,7 @@ import { labelContacts, lineContacts, stepContacts } from "./contacts.js";
 import { viewportDefects } from "./viewport-check.js";
 import { nodeOverlaps } from "./node-overlaps.js";
 import { routeDefects } from "./edge-routes.js";
+import { sharedSegments } from "./shared-segments.js";
 import type { CheckOptions, LayoutReport } from "./quality.js";
 
 type HardReport = Pick<
@@ -47,7 +48,10 @@ export function hardReport(
     constraints: checkConstraints(source, resolved),
     labels: labelContacts(shapes, judge),
     steps: stepContacts(shapes, judge),
-    lines: lineContacts(shapes, judge),
+    lines: {
+      ...lineContacts(shapes, judge),
+      shared: sharedSegments(resolved, size, tolerance),
+    },
     overlaps: nodeOverlaps(resolved),
     routes: routeDefects(
       shapes.edges,
@@ -68,6 +72,7 @@ function hardCount(report: HardReport): number {
     report.viewport.length +
     report.overlaps.length +
     report.routes.length +
+    report.lines.shared.length +
     report.constraints.filter(
       (c) => c.strength === "required" && c.holds === false,
     ).length

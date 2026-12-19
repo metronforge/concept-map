@@ -106,8 +106,11 @@ function numberBoxContacts(d: Drawn, judge: Judge): Contact[] {
   return out;
 }
 
-export function lineContacts(d: Drawn, judge: Judge): LayoutReport["lines"] {
-  const out: LayoutReport["lines"] = { boxes: [] };
+export function lineContacts(
+  d: Drawn,
+  judge: Judge,
+): Pick<LayoutReport["lines"], "boxes"> {
+  const out: Pick<LayoutReport["lines"], "boxes"> = { boxes: [] };
   for (const e of d.edges)
     for (const n of d.nodes)
       if (n.id !== e.from && n.id !== e.to)

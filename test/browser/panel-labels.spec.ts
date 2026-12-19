@@ -127,8 +127,19 @@ test("all 23 hand-drawn book maps at 390px have no hard presentation defect", as
             ["line:shared", "node:apiCookies"],
           ]
         : [];
+    // Hand-drawn arrows drawn along one line; also tracked in #63.
+    const shared =
+      {
+        "0.1": [
+          ["page_app", "shared"],
+          ["request_cookies", "server_app"],
+          ["request_cookies", "shared"],
+        ],
+        "2.1": [["click_mouse", "hit_retry"]],
+      }[state.id as string] ?? [];
     const context = `${state.id}:${state.scenario}:${state.step}: ${state.defects.join("; ")}`;
     expect(state.lineBoxDefects, context).toEqual(known);
-    expect(state.hard, context).toBe(known.length);
+    expect(state.shared, context).toEqual(shared);
+    expect(state.hard, context).toBe(known.length + shared.length);
   }
 });

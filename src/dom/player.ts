@@ -65,7 +65,8 @@ export class MapPlayer {
     this.listen(view);
     const fit = () => this.#fit(map);
     const narrow = options.narrowLayout;
-    if (narrow) this.#narrow = new NarrowLayout(narrow, signal, fit, root);
+    if (narrow)
+      this.#narrow = NarrowLayout.forMap(map, narrow, signal, fit, root);
     this.render();
     observeDrawing(this.svg.svg, signal, fit);
   }

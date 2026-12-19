@@ -1,7 +1,7 @@
 # Use a map without a framework
 
-All three ways share a light-DOM figure, controls and player. Load the
-stylesheet once. The host can override the `--cmap-*` properties.
+`mount`, `renderFigure` and `renderSvg` trust their typed map. JSON and host
+layouts are checked; call `validateReferences` on other untrusted input.
 
 ## Render on the server, then connect the player
 
@@ -146,12 +146,11 @@ element.layout = (source) => layout(source, dagreEngine);
 element.map = sourceMap;
 ```
 
-Without an attribute or `element.layout`, a source map keeps the same explanatory
-error. An unknown attribute value reports the supported names. A ready map or a
-supplied callback bypasses attribute validation and automatic imports. Changing
-the callback retries the current input. Returned maps are validated. Imports
-are shared by the browser's module cache; failed or superseded loads never mount
-an obsolete result. Framework wrappers remain separate work.
+A source map needs an engine or callback. Changing the callback retries the
+input. Host layouts may change only [geometry](FORMAT.md#geometry).
+The element reads at most 2 MB of JSON. Invalid results raise `maperror` on
+the element or player before display. The error lists the affected paths.
+Failed or superseded loads never mount an obsolete result.
 
 To use [esm.sh](https://github.com/esm-dev/esm.sh#supported-registries),
 load `https://esm.sh/@metronforge/concept-map@VERSION/element` as a module

@@ -51,7 +51,7 @@ for (const name of ["dagre", "elk"])
     expect(await narrowLayout!(39)).toEqual(map);
   });
 test("ready maps and callbacks bypass the layout attribute", async () => {
-  const ready = resolvedFixture();
+  const ready = await layout(source, dagreEngine);
   expect(await resolveInput(ready, undefined, "invalid")).toEqual({
     map: ready,
   });

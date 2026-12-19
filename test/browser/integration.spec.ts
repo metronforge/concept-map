@@ -186,22 +186,27 @@ test("property set before registration wins; source maps use only the supplied l
     early.map = { ...map, title: "Assigned before import" };
     const { ConceptMapElement } = await import(entry);
     await early.ready;
-    const source = {
-      format: 3,
-      id: map.id,
-      title: map.title,
-      layers: map.layers,
-      nodes: { guest: { label: "Guest", layer: Object.keys(map.layers)[0] } },
-      scenarios: [
-        {
-          id: "normal",
-          label: "Normal",
-          steps: [{ id: "order", title: "Order", text: "", show: ["guest"] }],
-        },
-      ],
+    // A host layout may change geometry only, so the callback's map
+    // must be a drawing of this source.
+    const strip = (resolved: typeof map) => {
+      const s = structuredClone(resolved);
+      delete s.viewBox;
+      delete s.measurement;
+      for (const node of Object.values(s.nodes)) delete node.box;
+      for (const frame of Object.values(s.frames ?? {})) delete frame.box;
+      for (const lane of Object.values(s.lanes ?? {}))
+        for (const key of ["x", "y", "w", "h"]) delete lane[key];
+      for (const edge of Object.values(s.edges)) {
+        delete edge.path;
+        delete edge.badge;
+        if (edge.label !== undefined) edge.label = edge.label.text;
+      }
+      for (const scenario of s.scenarios)
+        for (const badge of scenario.repeatBadges ?? []) delete badge.at;
+      return s;
     };
     const el = new ConceptMapElement();
-    el.map = source;
+    el.map = strip(map);
     document.body.append(el);
     const missingLayout = await el.ready.then(
       () => "",

@@ -1,11 +1,11 @@
 import { layoutLevel } from "../schema/level.js";
 import { selectMapInput } from "../model/input.js";
 import {
-  ResolvedMapSchema,
   SourceMapSchema,
   type ResolvedMap,
   type SourceMap,
 } from "../schema.js";
+import { acceptResolvedMap } from "../schema/accept.js";
 
 export type MapInput = ResolvedMap | SourceMap;
 /** A host-supplied layout function takes priority over the layout attribute. */
@@ -32,7 +32,7 @@ export async function readInput(
   });
   if (!response.ok)
     throw new Error(`Unable to load concept map: HTTP ${response.status}`);
-  return response.json();
+  return readJson(response);
 }
 
 export async function resolveInput(
@@ -48,11 +48,13 @@ export async function resolveInput(
   ) => Promise<ResolvedMap | undefined>;
 }> {
   if (layoutLevel(input) === "resolved")
-    return { map: ResolvedMapSchema.parse(input) };
+    return { map: acceptResolvedMap(input) };
   const source = SourceMapSchema.parse(input);
   if (!layout && engine !== null) {
     const { layoutWithEngine, panelLayout } = await import("./layout.js");
-    const map = await layoutWithEngine(source, engine, undefined, signal);
+    const map = acceptResolvedMap(
+      await layoutWithEngine(source, engine, undefined, signal),
+    );
     return {
       map,
       narrowLayout: async (widthEm, request) =>
@@ -64,7 +66,8 @@ export async function resolveInput(
     throw new Error(
       "Source map needs layout: assign element.layout or provide a resolved map",
     );
-  return { map: ResolvedMapSchema.parse(await layout(source)) };
+  const result = await layout(structuredClone(source));
+  return { map: acceptResolvedMap(result, source) };
 }
 
 function scriptText(
@@ -73,4 +76,22 @@ function scriptText(
 ): string | undefined {
   const script = element.querySelector(selector);
   return script ? (script.textContent ?? "") : undefined;
+}
+
+async function readJson(response: Response): Promise<unknown> {
+  const reader = response.body?.getReader();
+  if (!reader) throw new Error("$: missing response body");
+  const decoder = new TextDecoder();
+  let text = "";
+  let bytes = 0;
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) return JSON.parse(text + decoder.decode());
+    bytes += value.byteLength;
+    if (bytes > 2_000_000) {
+      void reader.cancel().catch(() => {});
+      throw new Error("$: fetched JSON exceeds 2 MB");
+    }
+    text += decoder.decode(value, { stream: true });
+  }
 }

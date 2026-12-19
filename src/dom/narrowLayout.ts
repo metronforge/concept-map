@@ -1,6 +1,7 @@
 import { viewport } from "../schema/viewport.js";
 import type { PlayerState } from "../model/state.js";
 import type { SvgDom } from "./svgDom.js";
+import { sameContent } from "../schema/same-content.js";
 import type { ResolvedMap } from "../schema.js";
 
 type ShowPanel = (drawing: SvgDom, state: PlayerState) => ResolvedMap;
@@ -25,6 +26,17 @@ export class NarrowLayout {
     signal.addEventListener("abort", () => this.cancelPending(), {
       once: true,
     });
+  }
+
+  static forMap(
+    original: ResolvedMap,
+    load: ConstructorParameters<typeof NarrowLayout>[0],
+    signal: AbortSignal,
+    ready: () => void,
+    target: EventTarget,
+  ) {
+    const checked = checkedLoader(load, original);
+    return new NarrowLayout(checked, signal, ready, target);
   }
 
   cancelPending() {
@@ -96,4 +108,21 @@ export function followStep(
       inline: "center",
       behavior: reduced ? "auto" : "smooth",
     });
+}
+
+/** Check the result before the request can populate the width cache. */
+export function checkedLoader(
+  load: ConstructorParameters<typeof NarrowLayout>[0],
+  original: ResolvedMap,
+) {
+  const source = structuredClone(original);
+  return async (width: number, signal: AbortSignal) => {
+    const candidate = await load(width, signal);
+    if (candidate === undefined || signal.aborted) return;
+    const map = sameContent(candidate, source);
+    const panel = (candidate as ResolvedMap & { [panelDrawing]?: ShowPanel })[
+      panelDrawing
+    ];
+    return panel ? Object.assign(map, { [panelDrawing]: panel }) : map;
+  };
 }

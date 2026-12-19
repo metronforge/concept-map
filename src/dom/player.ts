@@ -38,7 +38,10 @@ export class MapPlayer {
       geometry?: Geometry;
       reducedMotion?: boolean;
       strings?: Partial<UiStrings>;
-      narrowLayout?: (widthEm: number) => Promise<ResolvedMap | undefined>;
+      narrowLayout?: (
+        widthEm: number,
+        signal: AbortSignal,
+      ) => Promise<ResolvedMap | undefined>;
     } = {},
   ) {
     const map = drawnMap;
@@ -56,19 +59,15 @@ export class MapPlayer {
       options.reducedMotion ??
       view.matchMedia("(prefers-reduced-motion: reduce)").matches;
     bindings.set(this, new Set());
-    root.addEventListener("click", this.click, { signal: this.abort.signal });
-    root.addEventListener("keydown", this.key, { signal: this.abort.signal });
+    const { signal } = this.abort;
+    root.addEventListener("click", this.click, { signal });
+    root.addEventListener("keydown", this.key, { signal });
     this.listen(view);
     const fit = () => this.#fit(map);
-    if (options.narrowLayout)
-      this.#narrow = new NarrowLayout(
-        options.narrowLayout,
-        this.abort.signal,
-        fit,
-        root,
-      );
+    const narrow = options.narrowLayout;
+    if (narrow) this.#narrow = new NarrowLayout(narrow, signal, fit, root);
     this.render();
-    observeDrawing(this.svg.svg, this.abort.signal, fit);
+    observeDrawing(this.svg.svg, signal, fit);
   }
   #switchedAt?: number;
   #fit(map: ResolvedMap) {
@@ -85,6 +84,7 @@ export class MapPlayer {
       this.#switchedAt,
       narrow && ((width) => probe(svg, narrow, width)),
     );
+    if (result.choice.presentation === "wide") narrow?.cancelPending();
     const panel = result.choice.presentation === "panel";
     if (narrow && panel && svg.hasAttribute("font-size")) {
       if (narrow.panel) result.map = narrow.panel(this.svg, this.current);

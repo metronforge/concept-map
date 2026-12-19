@@ -13,6 +13,7 @@ export function jointSketchPlacement(
   original: LayoutResult,
   record?: RecordSketchConflict,
 ) {
+  problem.attempt?.();
   const system = jointSketchProblem(problem, original, record);
   if (!system) return null;
   const graph = normalizeRelations(system);

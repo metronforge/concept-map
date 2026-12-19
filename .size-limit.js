@@ -25,9 +25,9 @@ const cases = [
       "dist/dom/index.js": "{ MapPlayer, connectConcepts }",
     },
     gzip: true,
-    // Measured 21035 B + 631 B margin; default browser node-text bounds.
     // Author approved component/player growth for real-font refinement (#193).
-    // Shared-segment check (#432): measured 23008 B + 400 B margin.
+    // With the shared-segment check (#432) and cancelling obsolete widths
+    // (#162): measured 23109 B, limit unchanged from #432.
     limit: "23408 B",
   },
   {

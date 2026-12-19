@@ -11,6 +11,20 @@ export class LayoutError<K extends string = string, D = unknown> extends Error {
     this.name = "LayoutError";
   }
 }
+/** Work stopped before the next attempt. This says nothing about feasibility. */
+export class LayoutBudgetError extends LayoutError<
+  "layout-budget",
+  { limit: number }
+> {
+  constructor(limit: number) {
+    super(
+      "layout-budget",
+      { limit },
+      `Layout exhausted its budget of ${limit} attempts`,
+    );
+    this.name = "LayoutBudgetError";
+  }
+}
 /** An engine exception or malformed geometry, not a statement about the map. */
 export class EngineFailedError extends LayoutError<
   "engine-failed",
@@ -134,6 +148,10 @@ const matches = (value: unknown, name: string, kind: string): boolean =>
   "kind" in value &&
   value.name === name &&
   value.kind === kind;
+export const isLayoutBudgetError = (
+  value: unknown,
+): value is LayoutBudgetError =>
+  matches(value, "LayoutBudgetError", "layout-budget");
 /** Recognise an engine error across package copies. */
 export const isEngineFailedError = (
   value: unknown,
@@ -166,6 +184,7 @@ export const isSameRankRoutingError = (
   matches(value, "SameRankRoutingError", "same-rank-routing");
 /** Recognise the base error and each specialised layout error. */
 export const isLayoutError = (value: unknown): value is LayoutError =>
+  isLayoutBudgetError(value) ||
   isEngineFailedError(value) ||
   isResultRejectedError(value) ||
   isUnsupportedConstraintsError(value) ||

@@ -1,3 +1,4 @@
+import { layoutWork, type DrawingOptions } from "./work.js";
 import type { ResolvedMap, SourceMap } from "../schema.js";
 import { validateReferences } from "../schema/references.js";
 import { parseMap } from "./check.js";
@@ -17,6 +18,31 @@ export async function layout(
   engine: LayoutEngine,
   options: LayoutOptions = {},
 ): Promise<ResolvedMap> {
+  return drawLayout(input, engine, layoutWork(options.signal), options);
+}
+
+/** One draw, sharing the caller's budget even on the last narrow pass. */
+export async function drawLayout(
+  input: unknown,
+  engine: LayoutEngine,
+  work: ReturnType<typeof layoutWork>,
+  options: LayoutOptions = {},
+) {
+  work.check();
+  try {
+    return await draw(input, engine, options, work);
+  } finally {
+    // An engine may settle after cancellation, including by rejecting.
+    work.check();
+  }
+}
+
+async function draw(
+  input: unknown,
+  engine: LayoutEngine,
+  options: LayoutOptions,
+  work: ReturnType<typeof layoutWork>,
+) {
   const map = parseMap(input);
   validateReferences(map);
   const { widthEm } = options;
@@ -29,6 +55,7 @@ export async function layout(
       ? map
       : await resolveAtWidth(map, engine, measurer, {
           widthEm,
+          ...work,
           intent: options.intent,
           onUnsupportedHints: options.onUnsupportedHints,
         });
@@ -44,7 +71,7 @@ async function resolveAtWidth(
   map: SourceMap,
   engine: LayoutEngine,
   measurer: Measurer,
-  options: LayoutOptions,
+  options: LayoutOptions & ReturnType<typeof layoutWork>,
 ): Promise<ResolvedMap> {
   const existing = await resolveExistingAtWidth(map, engine, measurer, options);
   let { resolved, hints } = existing;
@@ -72,6 +99,7 @@ async function resolveAtWidth(
     hints = mergeUnsupportedHints(hints, selected.hints);
     validateDrawing(map, resolved, asPlacer(engine).name);
   }
+  options.check();
   if (hints.length) options.onUnsupportedHints?.(hints);
   return resolved;
 }
@@ -81,7 +109,7 @@ export async function resolveExistingAtWidth(
   map: SourceMap,
   engine: LayoutEngine,
   measurer: Measurer,
-  options: LayoutOptions,
+  options: DrawingOptions,
 ) {
   let hints: readonly UnsupportedHint[] = [];
   const collect = {

@@ -106,6 +106,9 @@ export const fontTableMeasurer: Measurer;
 // @public
 export const isEngineFailedError: (value: unknown) => value is EngineFailedError;
 
+// @public (undocumented)
+export const isLayoutBudgetError: (value: unknown) => value is LayoutBudgetError;
+
 // @public
 export const isLayoutDefectsError: (value: unknown) => value is LayoutDefectsError;
 
@@ -168,6 +171,13 @@ export function layout(input: unknown, engine: LayoutEngine, options?: LayoutOpt
 export type LayoutBox = [number, number, number, number];
 
 // @public
+export class LayoutBudgetError extends LayoutError<"layout-budget", {
+    limit: number;
+}> {
+    constructor(limit: number);
+}
+
+// @public
 export class LayoutDefectsError extends LayoutError<"layout-defects", LayoutReport> {
     constructor(report: LayoutReport, message: string);
     // (undocumented)
@@ -226,7 +236,7 @@ export interface LayoutLane {
 }
 
 // @public
-export function layoutNarrow(input: unknown, engine: LayoutEngine, widthEm: number): Promise<ResolvedMap | undefined>;
+export function layoutNarrow(input: unknown, engine: LayoutEngine, widthEm: number, options?: Pick<LayoutOptions, "signal">): Promise<ResolvedMap | undefined>;
 
 // @public (undocumented)
 export interface LayoutNode extends LabelSize {
@@ -242,6 +252,9 @@ export interface LayoutOptions {
     // (undocumented)
     measureLabel?: LabelMeasurer | Measurer;
     onUnsupportedHints?: (hints: readonly UnsupportedHint[]) => void;
+    signal?: {
+        readonly aborted: boolean;
+    };
     strict?: boolean;
     widthEm?: number;
 }

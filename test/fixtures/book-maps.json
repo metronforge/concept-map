@@ -2877,6 +2877,7 @@
                 "await"
               ],
               "current": [
+                "request",
                 "await"
               ],
               "edges": [],
@@ -2954,7 +2955,8 @@
               "text": "Chromium input uses Input.dispatchMouseEvent. Browser ID 42 is an example, independent of call ID 7.",
               "show": [
                 "input",
-                "browserReply"
+                "browserReply",
+                "response"
               ],
               "current": [
                 "input",
@@ -5827,7 +5829,8 @@
               "title": "The test calls Page A after closing.",
               "text": "The test calls Page A after closing.",
               "show": [
-                "call"
+                "call",
+                "error"
               ],
               "current": [
                 "call"
@@ -6544,7 +6547,8 @@
               "title": "Checks use the utility world",
               "text": "Playwright requests the utility context for its injected element work.",
               "show": [
-                "utility"
+                "utility",
+                "dom"
               ],
               "current": [
                 "utility"
@@ -11062,7 +11066,8 @@
               "title": "The inner recipe was built from rows: it starts with list items.",
               "text": "The inner recipe was built from rows: it starts with list items.",
               "show": [
-                "parts"
+                "parts",
+                "frame"
               ],
               "current": [
                 "parts"
@@ -11103,7 +11108,8 @@
               "title": "Three list items are the candidates.",
               "text": "Three list items are the candidates.",
               "show": [
-                "role"
+                "role",
+                "call"
               ],
               "current": [
                 "role"
@@ -11439,7 +11445,8 @@
               "title": "frameLocator('#checkout') adds an enter-frame part.",
               "text": "frameLocator('#checkout') adds an enter-frame part.",
               "show": [
-                "parts"
+                "parts",
+                "frame"
               ],
               "current": [
                 "parts"
@@ -11471,7 +11478,8 @@
               "title": "The part before enter-frame runs in the main page: the iframe.",
               "text": "The part before enter-frame runs in the main page: the iframe.",
               "show": [
-                "iframe"
+                "iframe",
+                "call"
               ],
               "current": [
                 "iframe"
@@ -19208,7 +19216,8 @@
               "title": "Subscribe before the trigger",
               "text": "waitForEvent starts listening when called. It cannot catch an event Playwright already sent to the test’s listeners.",
               "show": [
-                "subscribe"
+                "subscribe",
+                "predicate"
               ],
               "current": [
                 "subscribe"
@@ -25117,7 +25126,8 @@
               "show": [
                 "pageRequest",
                 "standalone",
-                "bodies"
+                "bodies",
+                "one"
               ],
               "current": [
                 "bodies"
@@ -33755,7 +33765,8 @@
               "text": "A retry candidate receives another attempt only below retries + 1 results. With retries: 2, that is at most three results for one test. Non-retriable failures are excluded.",
               "show": [
                 "failed",
-                "budget"
+                "budget",
+                "dispatch"
               ],
               "current": [
                 "budget"
@@ -41291,7 +41302,8 @@
               "title": "Valid blobs have a deterministic order",
               "text": "Merge sorts the blobs by metadata name, shard number, then ZIP path.",
               "show": [
-                "sorted"
+                "sorted",
+                "ids"
               ],
               "current": [
                 "sorted"
@@ -45740,7 +45752,8 @@
                 "check",
                 "fill",
                 "locator",
-                "merge"
+                "merge",
+                "generate"
               ],
               "current": [
                 "merge"

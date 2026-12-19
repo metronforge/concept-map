@@ -34,7 +34,7 @@ for (const [name, engine] of [
         steps: [
           {
             ...source.scenarios[0].steps[0],
-            show: ["constructor"],
+            show: ["constructor", "toString"],
             current: [],
             edges: ["hasOwnProperty"],
             defs: [],

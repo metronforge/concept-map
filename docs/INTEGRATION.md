@@ -1,9 +1,7 @@
 # Use a map without a framework
 
-All three ways use the same light-DOM figure, controls and player. Load the
-package stylesheet once. The host can override the `--cmap-*` properties.
-No framework is loaded. A layout engine loads only for a source map with an
-explicit `layout` attribute.
+All three ways share a light-DOM figure, controls and player. Load the
+stylesheet once. The host can override the `--cmap-*` properties.
 
 ## Render on the server, then connect the player
 
@@ -81,8 +79,8 @@ import "@metronforge/concept-map/element";
 import "@metronforge/concept-map/css";
 ```
 
-Importing `./element` registers `<concept-map>`. It is a browser-only entry;
-import `.` for server rendering. It uses light DOM, not a shadow root.
+Only `./element` registers `<concept-map>`. Import `./dom` for a browser player
+without registration and `.` for server rendering.
 
 ```html
 <concept-map src="coffee.json"></concept-map>
@@ -114,8 +112,8 @@ is retained in the figure's embedded JSON; use `map` or `src` for later changes.
 
 ## Supply layout for a source map
 
-Resolved maps play immediately without downloading either engine. To display a
-source map without coordinates, select an engine explicitly:
+Only a source map with an explicit `layout` attribute loads a built-in engine.
+Resolved maps play immediately. To select Dagre, use the following markup.
 
 ```html
 <concept-map src="coffee.json" layout="dagre"></concept-map>
@@ -155,14 +153,20 @@ the callback retries the current input. Returned maps are validated. Imports
 are shared by the browser's module cache; failed or superseded loads never mount
 an obsolete result. Framework wrappers remain separate work.
 
-For a published version that includes this feature, a plain HTML page can load
-`https://esm.sh/@metronforge/concept-map@VERSION/element` as a module script.
-The CDN must serve the selected optional engine peer as well. Use a pinned version
-and load the package CSS separately. Before publication, the same CDN supports a
-GitHub source entry: `https://esm.sh/gh/metronforge/concept-map@COMMIT/src/element.ts`.
-Replace `VERSION` or `COMMIT` with the intended release or full commit id. See
-[esm.sh's registry documentation](https://github.com/esm-dev/esm.sh#supported-registries).
-The live network check is recorded in the pull request.
+To use [esm.sh](https://github.com/esm-dev/esm.sh#supported-registries),
+load `https://esm.sh/@metronforge/concept-map@VERSION/element` as a module
+with a pinned version. Before publication use
+`https://esm.sh/gh/metronforge/concept-map@COMMIT/src/element.ts` with a
+full commit ID. Load CSS separately and ensure the CDN serves the engine peer.
+
+## Check scenario steps
+
+From 0.8, `layout` and `validateReferences` from `./layout` reject invalid
+transitions. Errors name the scenario, step, rule and edge or nodes involved.
+
+1. Context: nodes shown or current so far, and frames revealed with them.
+2. Both ends of a named edge must be current or in context.
+3. After step 0, a current node with arrows was just current or borders context.
 
 ## Entry points
 
@@ -182,8 +186,6 @@ The live network check is recorded in the pull request.
 
 ## Move existing imports
 
-The root entry now contains only schemas, model functions and renderers.
 Import `MapPlayer`, `connectConcepts`, `Animator`, `Playback`, `FlowHooks` and
-`Geometry` from `@metronforge/concept-map/dom` instead of the root. Importing
-`./dom` does not register a custom element. The existing layout subpaths are
-unchanged. This is a breaking API change; map format 3 is unchanged.
+`Geometry` from `@metronforge/concept-map/dom`. This move from the root is
+a breaking API change. Layout subpaths and map format 3 stay the same.

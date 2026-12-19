@@ -58,7 +58,12 @@ for (const custom of [false, true]) {
                 title: "Visit",
                 text: "",
                 show: ids,
-                current: [ids[j % ids.length]],
+                // The first node owns the visit badge. Keep the previous visit
+                // current too so the edgeless steps stay connected.
+                current: [
+                  ids[j % ids.length],
+                  ...(j && ids.length > 1 ? [ids[(j - 1) % ids.length]] : []),
+                ],
               })),
             })),
           });

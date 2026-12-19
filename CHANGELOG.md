@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.8.0](https://github.com/metronforge/concept-map/compare/v0.7.0...v0.8.0) (2026-12-19)
+
+
+### Bug Fixes
+
+* bound layout work by attempts and cancel superseded layouts ([54b16f4](https://github.com/metronforge/concept-map/commit/54b16f436cac0d9eb1194913286820b5bdeee4f1))
+* reject scenario steps that do not connect to what came before ([12e75b3](https://github.com/metronforge/concept-map/commit/12e75b3e15290430001b7b822ecab22f8f2c8539))
+* report arrows that share a segment in check() ([7def7de](https://github.com/metronforge/concept-map/commit/7def7de529b8079895343550a28fbbc92f254f2c))
+* validate every resolved map once before it is drawn ([9628f17](https://github.com/metronforge/concept-map/commit/9628f17e6b6fcd89867ffb04eedc47670d11b671))
+
 ## [0.7.0](https://github.com/metronforge/concept-map/compare/v0.6.12...v0.7.0) (2026-12-13)
 
 

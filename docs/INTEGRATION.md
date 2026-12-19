@@ -164,11 +164,9 @@ full commit ID. Load CSS separately and ensure the CDN serves the engine peer.
 From 0.8, `layout` and `validateReferences` from `./layout` reject invalid
 transitions. Errors name the scenario, step, rule and edge or nodes involved.
 
-1. Context is every node revealed so far: earlier `current` and `show` nodes.
-2. Both ends of a named edge must be current or in context; a frame counts
-   once a node in its `showWith` does. Background edges need no check.
-3. After step 0, current nodes with arrows must share one with the previous
-   step or have a graph edge to context; the step may omit that edge.
+1. Context: nodes shown or current so far, and frames revealed with them.
+2. Both ends of a named edge must be current or in context.
+3. After step 0, a current node with arrows was just current or borders context.
 
 ## Entry points
 

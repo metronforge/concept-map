@@ -15,7 +15,8 @@ const cases = [
     gzip: true,
     // Measured 38795 B + 1000 B margin; default browser node-text bounds.
     // Author approved component/player growth for real-font refinement (#193).
-    limit: "41795 B",
+    // Shared-segment check (#432): measured 41849 B + 400 B margin.
+    limit: "42249 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -26,7 +27,8 @@ const cases = [
     gzip: true,
     // Measured 21035 B + 631 B margin; default browser node-text bounds.
     // Author approved component/player growth for real-font refinement (#193).
-    limit: "22666 B",
+    // Shared-segment check (#432): measured 23008 B + 400 B margin.
+    limit: "23408 B",
   },
   {
     name: "server render (pre-resolved map)",
@@ -77,7 +79,8 @@ const cases = [
     path: "dist/layout/place-sketch.js",
     gzip: true,
     // Measured 36163 B + 100 B margin; callout rows added 9 B.
-    limit: "36263 B",
+    // Shared-segment check (#432): measured 36498 B + 100 B margin.
+    limit: "36598 B",
   },
   {
     name: "joint sketch selection (standalone on-demand entry)",
@@ -101,7 +104,8 @@ const cases = [
     },
     gzip: true,
     // Measured 9035 B + 65 B margin. The missing-default diagnostic raises the limit by 118 B.
-    limit: "10290 B",
+    // Shared-segment check (#432): measured 10622 B + 100 B margin.
+    limit: "10722 B",
   },
   {
     name: "node text containment (standalone; without DOM or Zod)",

@@ -2874,10 +2874,10 @@
               "title": "The await waits for the same number",
               "text": "The client stores resolve and reject handlers under the call ID.",
               "show": [
-                "await",
-                "reply"
+                "await"
               ],
               "current": [
+                "request",
                 "await"
               ],
               "edges": [],

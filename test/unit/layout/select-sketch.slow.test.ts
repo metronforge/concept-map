@@ -144,8 +144,7 @@ it("rejects an uncertified fallback even when its pin distance is better", async
       bends: 32,
     },
   });
-  // 1-1 shows `reply` and `response` earlier since #426, which moves the reflow.
-  expect(selected.choice.existing.pinDistance).toBeCloseTo(1259.1285512758698);
+  expect(selected.choice.existing.pinDistance).toBeCloseTo(1252.8608029386287);
   expect(selected.choice.joint.pinDistance).toBeCloseTo(1154.5935463554943);
 });
 

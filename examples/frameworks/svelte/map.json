@@ -22,21 +22,21 @@
       "label": "A",
       "layer": "client",
       "lane": "client",
-      "box": [10, 10, 50, 30]
+      "box": [10, 38, 50, 30]
     },
     "b": {
       "label": "B",
       "layer": "server",
       "lane": "client",
-      "box": [10, 100, 50, 30]
+      "box": [10, 128, 50, 30]
     }
   },
   "edges": {
     "ab": {
       "from": "a",
       "to": "b",
-      "path": "M35 40 V100",
-      "badge": [35, 70]
+      "path": "M35 68 V128",
+      "badge": [35, 98]
     }
   },
   "definitions": {

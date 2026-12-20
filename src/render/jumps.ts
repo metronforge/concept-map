@@ -1,8 +1,10 @@
 import { pathPen } from "../model/path.js";
 import type { ResolvedMap } from "../schema.js";
-import { parsePath } from "../schema/path-syntax.js";
+import type { PathSegment } from "../schema/path-syntax.js";
 
 const R = 4;
+/** Length of the arrowhead drawn at a path's last point. */
+const HEAD = 8;
 
 interface Stretch {
   id: string;
@@ -10,12 +12,41 @@ interface Stretch {
   from: number;
   to: number;
   fixed: number;
+  /** Clearance needed at `to`: more where the path ends in an arrowhead. */
+  end: number;
   jumps: number[];
 }
 
-/** Only absolute straight commands can be split without changing their end. */
+/** Split path data into one segment per step, as `parsePath` does. The
+ * renderers' input is already checked, so this skips the grammar checks; data
+ * it cannot split (such as arc flags written without separators) yields no
+ * segments, and that edge then takes no part in jumps. */
+function splitPath(path: string): PathSegment[] {
+  const segments: PathSegment[] = [];
+  for (const [, letter, rest] of path.matchAll(
+    /([MmHhVvLlCcSsQqTtAaZz])([^MmHhVvLlCcSsQqTtAaZz]*)/g,
+  )) {
+    const values = (
+      rest.match(/[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g) ?? []
+    ).map(Number);
+    // Numbers per step for m l h v c s q t a z.
+    const arity = +"2211644270"["mlhvcsqtaz".indexOf(letter.toLowerCase())];
+    if (arity ? !values.length || values.length % arity : values.length)
+      return [];
+    let command = letter;
+    for (let i = 0; i < Math.max(values.length, 1); i += arity || 1) {
+      segments.push({ command, values: values.slice(i, i + arity) });
+      if (command === "M") command = "L";
+      else if (command === "m") command = "l";
+    }
+  }
+  return segments;
+}
+
+/** Only absolute straight commands can be split without changing their end.
+ * A path with any other command neither jumps nor is jumped over. */
 function collect(id: string, path: string, axes: Stretch[][]) {
-  const segments = parsePath(path);
+  const segments = splitPath(path);
   const points = segments.map(pathPen());
   const lines: Stretch[] = [];
   segments.forEach(({ command }, index) => {
@@ -30,6 +61,7 @@ function collect(id: string, path: string, axes: Stretch[][]) {
       from: a[axis],
       to: b[axis],
       fixed: a[1 - axis],
+      end: index === segments.length - 1 ? R + HEAD : R,
       jumps: [],
     };
     axes[axis].push(lines[index]);
@@ -57,12 +89,18 @@ function exclusions(map: ResolvedMap) {
     ) || marks.some((p) => p && Math.hypot(p[0] - x, p[1] - y) <= 12);
 }
 
-function hasRoom({ from, to, jumps }: Stretch, at: number) {
-  return (
-    Math.abs(from - at) >= R &&
-    Math.abs(to - at) >= R &&
-    jumps.every((p) => Math.abs(p - at) >= 2 * R)
-  );
+/** The jumping stretch keeps its corners and arrowhead clear of the arc. */
+function clear({ from, to, end }: Stretch, at: number) {
+  return Math.abs(from - at) >= R && Math.abs(to - at) >= end;
+}
+
+/** The crossed stretch only keeps its arrowhead clear. */
+function headClear({ to, end }: Stretch, at: number) {
+  return end === R || Math.abs(to - at) >= end;
+}
+
+function hasRoom(line: Stretch, at: number) {
+  return clear(line, at) && line.jumps.every((p) => Math.abs(p - at) >= 2 * R);
 }
 
 function addJump(map: ResolvedMap, line: Stretch, at: number) {
@@ -95,7 +133,12 @@ export function jumpPaths(map: ResolvedMap): Record<string, string> {
   // Resolve competing crossings in map order, then draw in path order.
   for (const h of axes[0])
     for (const v of axes[1])
-      if (crosses(h, v) && !blocked(v.fixed, h.fixed)) {
+      if (
+        crosses(h, v) &&
+        headClear(h, v.fixed) &&
+        headClear(v, h.fixed) &&
+        !blocked(v.fixed, h.fixed)
+      ) {
         if (!addJump(map, h, v.fixed)) addJump(map, v, h.fixed);
       }
 

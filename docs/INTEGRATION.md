@@ -37,7 +37,8 @@ Pass `{ lineJumps: true }` to `renderSvg`, `renderFigure` or `mount` to mark
 crossings (off by default). Two arrows must cross inside both straight stretches
 (`H`, `V` or axis-aligned `L`). The horizontal one arcs up if possible, otherwise
 the vertical one arcs right. Each semicircle has radius 4 and needs 4 map units
-to each end and 8 between centres on that stretch. Dashed arrows never jump.
+to each end (12 to an arrowhead, on either arrow) and 8 between centres on that
+stretch. Dashed arrows never jump.
 Skip crossings inside node or frame boxes or within 12 units of any arrow label,
 badge or repeat badge. Tokens follow the original route.
 

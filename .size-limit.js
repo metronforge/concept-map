@@ -18,7 +18,8 @@ const cases = [
     // Shared-segment check (#432): measured 41849 B + 400 B margin.
     // Validating untrusted JSON in the element (#160), approved by the author
     // on 20 Dec 2026: measured 45372 B + 100 B margin.
-    limit: "45472 B",
+    // Line jumps (#435), up to 1 KB allowed by the author: measured 46355 B + 100 B.
+    limit: "46455 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -31,7 +32,8 @@ const cases = [
     // With the shared-segment check (#432) and cancelling obsolete widths
     // (#162): measured 23109 B, limit unchanged from #432.
     // Checking host narrow drawings without Zod (#160): measured 23528 B + 100 B.
-    limit: "23628 B",
+    // Line jumps (#435), up to 1 KB allowed by the author: measured 24358 B + 100 B.
+    limit: "24458 B",
   },
   {
     name: "server render (pre-resolved map)",
@@ -42,7 +44,8 @@ const cases = [
     },
     gzip: true,
     // Measured 4729 B + 136 B margin (link URL policy); callout rows added 47 B.
-    limit: "4865 B",
+    // Line jumps (#435), up to 1 KB allowed by the author: measured 5694 B + 100 B.
+    limit: "5794 B",
   },
   {
     name: "source and resolved validation (with Zod)",
@@ -125,7 +128,8 @@ const cases = [
     path: "dist/index.js",
     gzip: true,
     // Measured 17911 B + 537 B margin (stated relation hints).
-    limit: "19100 B",
+    // Line jumps (#435), up to 1 KB allowed by the author: measured 19553 B + 100 B.
+    limit: "19653 B",
   },
 ];
 export default cases.map((check) => ({

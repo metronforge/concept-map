@@ -1,12 +1,8 @@
 import { viewport } from "../schema/viewport.js";
 import type { ResolvedMap } from "../schema.js";
 import { jumpPaths } from "../render/jumps.js";
-import {
-  nodeText,
-  laneGeometry,
-  frameText,
-  calloutPoint,
-} from "../render/positions.js";
+import { frameText, laneGeometry } from "../schema/heading-positions.js";
+import { nodeText, calloutPoint } from "../render/positions.js";
 import { calloutRows } from "../model/badge-row.js";
 
 function attributes(element: Element, values: Record<string, number | string>) {

@@ -93,39 +93,27 @@ supply that callback automatically. See [integration](INTEGRATION.md).
 
 ### Node text containment
 
-Node occupied extents accept optional positioned text measurements. Without a
-measurer they retain the rectangle and attachments and mark text as `unmeasured`;
-they do not load font tables. Supplied bounds are unioned across all base and
-scenario labels and tags. The extent records `measured` only when every supplied
-variant is measured, otherwise `estimated`. The caller must supply bounds at the
-current node positions and displayed text size. Automatic text containment is
-promised only with a supplied measurer; unmeasured text is assumed to fit.
+Node occupied extents combine the rectangle and attachments with supplied bounds
+for all base and scenario labels and tags at the current position and text size.
+The result is `measured` if every variant is measured and `estimated` otherwise.
+Without a measurer, layout loads no font tables for containment and assumes
+`unmeasured` text fits. Automatic containment requires a measurer.
 
-`checkNodeText(source, resolved, measure?)` lists node labels and tags that extend
-beyond actual resolved node boxes, including the base text and every scenario override.
-An empty override produces no label finding. It is a separate soft verdict:
-`hard`, contact bands and `strict` rejection are unchanged. `check()` and
-`LayoutReport` do not include it; callers request this check separately.
+`checkNodeText(source, resolved, measure?)` lists labels and tags extending past
+resolved node boxes, including scenario overrides. Empty overrides give no finding.
+Each finding gives `node`, `scenario` (`null` for base text), `kind`, `text`, `measurement`,
+`uncertainty` and `overflow` per side in the text's em. Even overflow within the
+allowance appears. Zero uncertainty means the adapter supplied no allowance.
+Default `estimated` bounds use font tables, SVG anchors, CSS font floors, collapsed
+whitespace and tag letter spacing. Browser fitting, fonts, host styles and scaling
+can change these bounds.
 
-Each finding contains `node`, `scenario` (`null` for base text), `kind`, `text`,
-`overflow` (`left`, `top`, `right`, `bottom`), `measurement` and `uncertainty`.
-Overflow and uncertainty use the measured text's own em. Nominal overflow is
-listed even within the allowance. The default `estimated` bounds use font tables,
-SSR text anchors and the default CSS font floors. They collapse SVG whitespace
-and include tag letter spacing.
-They describe markup before the browser fits tags; host CSS, custom fonts and
-narrow-screen scaling can change the result. Zero uncertainty means that the
-adapter supplied no allowance, not that the estimate is exact.
-
-The optional third argument, `measure(variant)`, supplies independent positioned
-bounds for each requested node/scenario/kind/text variant. Return `{ box: [x, y, w, h],
-fontSize, measurement, uncertainty }` in map units (`TextMeasurement`, also named
-`NodeTextMeasurement` for node callbacks). The estimating and browser adapters
-share this data contract. Use `measured` only for real
-font measurements, after `document.fonts.ready`, in the variant's fitted position.
-The callback owns font access and fitting; `measureLabel` continues to control
-arrow-label contacts, independently of node text. The checker does not read
-saved text measurements or trust a layout engine's fit claim. Automatic player reporting is not provided; request a report explicitly:
+An optional `measure(variant)` supplies positioned bounds for each node, scenario,
+kind and text. Return a `TextMeasurement` (also called `NodeTextMeasurement`) with
+`{ box: [x, y, w, h], fontSize, measurement, uncertainty }` in map units. Reserve
+`measured` for real fonts after fitting. The checker ignores saved measurements and
+engine fit claims. Arrow-label contacts still use `measureLabel` independently.
+Request the advisory report explicitly in the player.
 
 ```ts
 import { checkNodeText } from "@metronforge/concept-map/layout";
@@ -168,6 +156,18 @@ Raw and refined sketch acceptance also check arrow labels and numbers against
 the occupied node extents, including every scenario text variant. A new hard
 annotation contact rejects the candidate; an existing contact may remain or be
 repaired. These internal guards keep the public hard report unchanged.
+
+### Lane and frame headings
+
+`checkHeadings(source, resolved, measure?)` reports headings clipped by their own
+box or touching another heading, a node box, an arrow path or label, or a step
+number. Members inside a background and text just touching its own border are fine.
+Each finding names the `heading` by kind and id. It gives per-side `overflow` for
+clipping or the `other` object and `overlap` in the heading's em (zero for a touch).
+Heading pairs appear once. Default `estimated` bounds use the SVG anchors and
+default CSS font metrics. A custom `measure({ kind, id, text })` returns a positioned
+`TextMeasurement` and sets `measured` or `estimated`. Both text checks are advisory.
+Neither changes `check()`, `LayoutReport`, contact bands, `hard` or `strict` layout.
 
 ### Refinement after fonts load
 

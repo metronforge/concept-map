@@ -1,10 +1,6 @@
 import { viewport } from "../schema/viewport.js";
-import {
-  nodeText,
-  laneGeometry,
-  frameText,
-  calloutPoint,
-} from "./positions.js";
+import { frameText, laneGeometry } from "../schema/heading-positions.js";
+import { nodeText, calloutPoint } from "./positions.js";
 import { jumpPaths } from "./jumps.js";
 import { renderArrowLabel } from "./arrow-label.js";
 import { naturalMapWidth } from "../model/labels.js";

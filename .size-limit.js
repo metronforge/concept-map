@@ -124,6 +124,16 @@ const cases = [
     limit: "2708 B",
   },
   {
+    name: "lane and frame heading contacts (standalone; without DOM or Zod)",
+    path: "dist/layout/index.js",
+    import: {
+      "dist/layout/index.js": "{ checkHeadings }",
+    },
+    gzip: true,
+    // Measured 5199 B + 155 B margin.
+    limit: "5354 B",
+  },
+  {
     name: "complete root API (with Zod)",
     path: "dist/index.js",
     gzip: true,

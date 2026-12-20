@@ -2,9 +2,9 @@ import { expect, test } from "vitest";
 import fc from "fast-check";
 import { ResolvedMapSchema } from "../../src/schema";
 import { derive, initialState, renderSvg } from "../../src/index";
-import { laneGeometry } from "../../src/render/positions";
+import { laneGeometry } from "../../src/schema/heading-positions";
 import { needsWidthPass } from "../../src/layout/width";
-import { check } from "../../src/layout/index";
+import { check, checkHeadings } from "../../src/layout/index";
 import { resolvedFixture } from "./fixtures/map";
 
 // Catches a hard-coded origin or using the origin as the displayed width.
@@ -98,6 +98,24 @@ test("checks lane containment using the viewport default origin", () => {
   expect(verdict()?.holds).toBe(true);
   map.nodes.a.box[0] = -110;
   expect(verdict()?.holds).toBe(false);
+});
+
+test("estimates heading overlap from the viewport origin", () => {
+  const map = resolvedFixture();
+  map.viewBox = [-40, -80, 300, 300];
+  map.lanes.client = { ...map.lanes.client, x: -30, y: -60, w: 180 };
+  map.frames.outer = { label: "A", box: [-30, -60, 17, 30], showWith: [] };
+  // The lane starts at x = -24, and the frame text ends at x = -21.
+  expect(checkHeadings(map, map)).toEqual([
+    {
+      heading: { kind: "lane", id: "client" },
+      kind: "heading",
+      other: { kind: "frame", id: "outer" },
+      overlap: 3 / 10.5,
+      measurement: "estimated",
+      uncertainty: 0,
+    },
+  ]);
 });
 
 test("reports displayed dimensions independently of viewport origin", () => {

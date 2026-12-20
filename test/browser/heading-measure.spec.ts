@@ -18,9 +18,10 @@ test("measured headings find a touch between lane and frame headings, and the fr
       const measure = await createHeadingMeasurer(player.root);
       return checkHeadings(map, map, measure);
     };
-    // The example's frame before #441: the estimate saw no touch here.
+    // A narrow frame puts its right-aligned heading over the lane heading in
+    // every engine; the example's former width (100) touched only in some.
     const touching = structuredClone(example);
-    touching.frames.outer.box = [0, 0, 100, 180];
+    touching.frames.outer.box = [0, 0, 70, 180];
     return { touching: await run(touching), example: await run(example) };
   }, example);
   expect(result.example).toEqual([]);

@@ -6,8 +6,10 @@ import type { CheckOptions, Contact } from "./stages/quality.js";
 import { isVisitContact } from "./stages/visit-contacts.js";
 
 /** New hard contacts after routing, identified individually rather than by
- * total count. Required constraints are checked separately by the caller.
- * Endpoint boxes use the public route verdicts (attachment and penetration).
+ * total count, and existing ones that got deeper: a pair counts again when its
+ * gap falls by more than the tolerance plus both measurement allowances.
+ * Required constraints are checked separately by the caller. Endpoint boxes
+ * use the public route verdicts (attachment and penetration).
  */
 export function newRoutingDefects(
   source: SourceMap | ResolvedMap,
@@ -16,13 +18,31 @@ export function newRoutingDefects(
   options: CheckOptions = {},
   afterOptions: CheckOptions = options,
 ): Contact[] {
-  const existing = new Set(routingContacts(source, before, options).map(key));
-  return routingContacts(source, after, afterOptions).filter(
-    (contact) => !existing.has(key(contact)),
-  );
+  const existing = deepest(routingContacts(source, before, options));
+  const tolerance = afterOptions.tolerance ?? 0.1;
+  return routingContacts(source, after, afterOptions).filter((contact) => {
+    const was = existing.get(key(contact));
+    return !was || worse(was, contact, tolerance);
+  });
 }
 
 const key = ({ a, b }: Contact) => JSON.stringify([a, b].sort());
+
+/** The deepest contact of each pair; gaps are in em, negative when covered. */
+function deepest(contacts: Contact[]): Map<string, Contact> {
+  const out = new Map<string, Contact>();
+  for (const contact of contacts) {
+    const known = out.get(key(contact));
+    if (!known || contact.gap < known.gap) out.set(key(contact), contact);
+  }
+  return out;
+}
+
+function worse(before: Contact, after: Contact, tolerance: number): boolean {
+  const allowance =
+    tolerance + (before.uncertainty ?? 0) + (after.uncertainty ?? 0);
+  return after.gap < before.gap - allowance;
+}
 
 function routingContacts(
   source: SourceMap | ResolvedMap,

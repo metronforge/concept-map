@@ -11,9 +11,9 @@ const budgets = [
     covers: (file) =>
       file.startsWith("docs/") && !file.startsWith("docs/evidence/"),
     // Measured 5716 lines on 11 Dec 2026, after removing outdated documents.
-    // +121 for the proposed record on comparing drawings (20 Dec 2026);
+    // +165 for the proposed record on comparing drawings (20 Dec 2026);
     // needs the author's approval in its pull request.
-    limit: 6001,
+    limit: 6045,
   },
   {
     name: "docs/evidence",

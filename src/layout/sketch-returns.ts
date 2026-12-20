@@ -1,6 +1,7 @@
 import type { LayoutProblem } from "./problem.js";
 import { shortenArrows } from "./sketch-shortcuts.js";
 import { sketchOrder } from "./sketch-agreement.js";
+import { feasibleStart, type sketchSafety } from "./sketch-safety.js";
 import type { LayoutGraph, LayoutPoint, LayoutResult } from "./types.js";
 import { routeBounds, routeLayout } from "./route/channel-layout.js";
 
@@ -49,12 +50,15 @@ export function shortenSketchRoutes(
   placed: LayoutResult,
   candidates: (LayoutResult | null)[],
   bends: (result: LayoutResult) => number,
-  safe: (base: LayoutResult, route: LayoutResult) => boolean,
+  safe: ReturnType<typeof sketchSafety>,
 ): LayoutResult {
-  if (problem.constraints.some((hint) => hint.kind === "side")) return placed;
-  let best = placed;
+  const start = feasibleStart(placed, candidates, safe);
+  if (!start) return placed;
+  // An existing proposal may fix a side. Never generate new ports for it.
+  if (problem.constraints.some((hint) => hint.kind === "side")) return start;
+  let best = start;
   const repairable: LayoutResult[] = [];
-  const originalBends = bends(original);
+  const originalBends = bends(start === placed ? original : start);
   const cap = () => Math.min(originalBends, bends(best) + 4);
   const improvesOrder = (route: LayoutResult) =>
     sketchOrder(problem, route.nodes) > sketchOrder(problem, best.nodes);

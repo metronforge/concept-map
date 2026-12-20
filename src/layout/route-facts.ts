@@ -4,7 +4,7 @@ import type { RouteDefect } from "./stages/edge-routes.js";
 import { contactInputs } from "./stages/contact-inputs.js";
 import { contactLists, pairReport } from "./stages/hard-check.js";
 import { reportDistance } from "./stages/report-distance.js";
-import { checkHints } from "./stages/hints.js";
+import { checkConstraints } from "./stages/constraints.js";
 import { constraintName } from "./hints.js";
 
 type Kind = "contact" | "overlap" | "route" | "ink";
@@ -75,12 +75,19 @@ function repeats(map: ResolvedMap, input: ReturnType<typeof contactInputs>) {
 
 const exact = (em: number) => em;
 
+function constraintFacts(source: SourceMap | ResolvedMap, map: ResolvedMap) {
+  return checkConstraints(source, map).map((c) => ({
+    verdict: c,
+    id: "constraint:" + (c.kind === "lanes" ? c.kind : constraintName(c)),
+  }));
+}
+
 /** Collect once from the checker's shapes, prior to rounding for the report. */
 export function routingFacts(
   source: SourceMap | ResolvedMap,
   map: ResolvedMap,
   options: CheckOptions = {},
-  constraints = checkHints,
+  constraints = constraintFacts(source, map),
 ) {
   const input = contactInputs(source, map, options, exact);
   repeats(map, input);
@@ -96,15 +103,7 @@ export function routingFacts(
       }),
     );
   pairs.push(...report.routes.map(routeFact));
-  return {
-    map,
-    input,
-    pairs,
-    constraints: constraints(source, map).map((c) => ({
-      verdict: c,
-      id: "constraint:" + (c.kind === "lanes" ? c.kind : constraintName(c)),
-    })),
-  };
+  return { map, input, pairs, constraints };
 }
 export type DrawingFacts = ReturnType<typeof routingFacts> & {
   crossings?: number;

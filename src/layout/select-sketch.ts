@@ -38,9 +38,8 @@ export function selectSketch(
     measureSketch(source, map, measurer, options.widthEm);
   const before = score(existing);
   const after = score(proposal.resolved);
-  const accepted = proposal.placement && proposal.accepted;
   const decision = keepPreferences(
-    decideSketch(before, after, accepted, options.maxBends),
+    decideSketch(before, after, proposal, options.maxBends),
     source,
     existing,
     proposal.resolved,
@@ -56,14 +55,14 @@ export function selectSketch(
   };
 }
 
-/** A joint win that undoes an honoured preference keeps the existing drawing. */
+/** Preferences can veto an ordinary improvement, never a required repair. */
 function keepPreferences(
   chosen: ReturnType<typeof decideSketch>,
   source: SourceMap,
   existing: ResolvedMap,
   proposal: ResolvedMap,
 ) {
-  return chosen.variant === "joint" &&
+  return chosen.reason === "improvement" &&
     losesPreferences(source, existing, proposal)
     ? {
         ...chosen,
@@ -76,15 +75,22 @@ function keepPreferences(
 function decideSketch(
   existing: SketchMeasures,
   joint: SketchMeasures,
-  accepted: boolean | null,
+  proposal: ReturnType<typeof proposeJointSketch>,
   maxBends?: number,
 ) {
   const keep = (
     reason: "proposal-rejected" | "bend-limit",
     measures: (keyof SketchMeasures)[],
   ) => ({ variant: "existing" as const, reason, measures });
+  if (!proposal.placement) return keep("proposal-rejected", []);
+  if (proposal.repair)
+    return {
+      variant: "joint" as const,
+      reason: "repair" as const,
+      measures: [],
+    };
   const comparison = compareSketches(existing, joint);
-  if (accepted === null || (!accepted && comparison.variant === "joint"))
+  if (!proposal.accepted && comparison.variant === "joint")
     return keep("proposal-rejected", []);
   if (
     comparison.variant === "joint" &&

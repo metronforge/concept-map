@@ -66,7 +66,8 @@ function finishSource(
   const { result } = placement;
   const text = placedNodeText(map, result.nodes, measurer);
   const resolved = resolveMeasured(map, graph, result, measurer, text);
-  validateDrawing(map, resolved, placer);
+  // A sketch still has a joint proposal. validateDrawing checks its final choice.
+  if (!placement.sketch) validateDrawing(map, resolved, placer);
   return {
     resolved: placeMeasuredAnnotations(resolved, measurer),
     sketch: placement.sketch,

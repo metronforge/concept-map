@@ -204,10 +204,10 @@ the report selects whether arrow text stays in the drawing or moves to the panel
 owns font access and wrapping; the core owns arrow-label and number positions.
 The preferred-sketch path retains the natural engine start and compares one
 certified joint placement over both axes with the existing final width-aware
-drawing. The joint result must preserve raw/refined defect and crossing counts
-and both sketch order counts, with a gain on those counts or, when tied, on pin
-distance or bends. Natural drawings also keep the existing bend ceiling. The
-selected reserved drawing is returned directly; comparison records stay internal.
+drawing. A safe repair of a broken requirement wins first. Otherwise the joint
+result must preserve raw and refined defect, crossing and order counts, improve
+a count or break a tie on pin distance or bends, and meet the natural bend
+ceiling. Layout returns the reserved drawing and keeps comparison records internal.
 The resolved measurement record preserves label centres across serialization;
 the checker measures independently. Routing and general label placement
 follow in later items.

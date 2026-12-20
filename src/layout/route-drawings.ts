@@ -44,7 +44,6 @@ export function routeDrawings(
   original: LayoutResult,
   measurer: Measurer,
   refinement?: RouteRefinement,
-  constraints?: Parameters<typeof routingFacts>[3],
 ) {
   const resolve = byDrawing((result: LayoutResult) =>
     resolveMeasured(source, graph, result, measurer),
@@ -52,12 +51,18 @@ export function routeDrawings(
   const draw = byDrawing((result: LayoutResult) => {
     const map = placeAnnotations(resolve(result));
     const measureLabel = drawingMeasurer(map, measurer, refinement);
-    const facts = (drawing: ResolvedMap) =>
-      routingFacts(source, drawing, { measureLabel }, constraints);
+    const raw = routingFacts(source, map, { measureLabel });
     let final: DrawingFacts;
     return {
-      raw: facts(map),
-      refined: () => (final ??= facts(refine(map, measureLabel))),
+      raw,
+      // Only annotations move. The geometry verdicts belong to both passes.
+      refined: () =>
+        (final ??= routingFacts(
+          source,
+          refine(map, measureLabel),
+          { measureLabel },
+          raw.constraints,
+        )),
     };
   });
   return {

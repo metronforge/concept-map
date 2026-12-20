@@ -3,7 +3,13 @@ import type { Measurer } from "./ports.js";
 import { byDrawing } from "./drawing-cache.js";
 import { drawingMeasurer, type RouteRefinement } from "./route-drawings.js";
 import { drawingFacts } from "./drawing-facts.js";
-import { routingPolicy, screenDrawing, type Policy } from "./screen-drawing.js";
+import {
+  brokenConstraints,
+  routingPolicy,
+  screenDrawing,
+  type Policy,
+} from "./screen-drawing.js";
+import { constraintRule, drawingDeferred } from "./drawing-constraints.js";
 import { refine } from "./stages/refine.js";
 
 export const jointPolicy: Policy = {
@@ -11,7 +17,7 @@ export const jointPolicy: Policy = {
   kinds: [...routingPolicy.kinds, "ink"],
   viewport: true,
   crossings: true,
-  constraint: (c) => !c.holds,
+  constraint: constraintRule(drawingDeferred),
 };
 
 /** One cache per measured pass. Refinement moves annotations, never the
@@ -33,7 +39,12 @@ export function jointSafety(
     const passes = (read: typeof raw) =>
       screenDrawing(read(after), [read(incumbent), read(engine)], jointPolicy)
         .safe;
-    return passes(raw) && (!refinement || passes(refined));
+    const accepted = passes(raw) && (!refinement || passes(refined));
+    return {
+      accepted,
+      repair:
+        accepted && brokenConstraints(raw(incumbent), jointPolicy).length > 0,
+    };
   };
 }
 
@@ -45,5 +56,6 @@ export function safeJointSketch(
   refinement?: RouteRefinement,
   incumbent = before,
 ): boolean {
-  return jointSafety(source, before, measurer, refinement)(after, incumbent);
+  return jointSafety(source, before, measurer, refinement)(after, incumbent)
+    .accepted;
 }

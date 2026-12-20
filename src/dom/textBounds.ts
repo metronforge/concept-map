@@ -9,10 +9,11 @@ export function paintPadding(
 ): number {
   const css = label.ownerDocument.defaultView!.getComputedStyle(label);
   const context = label.ownerDocument.createElement("canvas").getContext("2d")!;
+  // The computed `font` shorthand carries font-stretch as a keyword, which the
+  // canvas takes; the computed `fontStretch` is a percentage, which it rejects.
   Object.assign(context, {
     font: css.font,
     fontKerning: css.fontKerning,
-    fontStretch: css.fontStretch,
     fontVariantCaps: css.fontVariantCaps,
     letterSpacing: css.letterSpacing,
     wordSpacing: css.wordSpacing,

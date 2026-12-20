@@ -1,5 +1,6 @@
 import { viewport } from "../schema/viewport.js";
 import type { ResolvedMap } from "../schema.js";
+import { jumpPaths } from "../render/jumps.js";
 import {
   nodeText,
   laneGeometry,
@@ -57,9 +58,15 @@ export function updateDrawing(svg: SVGSVGElement, map: ResolvedMap) {
 }
 
 function updateEdges(svg: SVGSVGElement, map: ResolvedMap) {
+  const paths = svg
+    .closest("figure")
+    ?.querySelector(":scope > script[data-map-data][data-map-line-jumps]")
+    ? jumpPaths(map)
+    : undefined;
   svg.querySelectorAll<SVGGElement>("g.edge[data-edge]").forEach((group) => {
+    const id = group.dataset.edge!;
     attributes(group.querySelector("path")!, {
-      d: map.edges[group.dataset.edge!].path,
+      d: paths?.[id] ?? map.edges[id].path,
     });
   });
   svg.querySelectorAll<SVGTextElement>(".etext[data-edge]").forEach((label) => {

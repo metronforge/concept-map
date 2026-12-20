@@ -10,6 +10,8 @@ export interface FigureOptions {
   /** Unique document id, also used for the server-rendered SVG marker. */
   id?: string;
   strings?: Partial<UiStrings>;
+  /** Draw semicircles at eligible arrow crossings. Off by default. */
+  lineJumps?: boolean;
 }
 
 /** Complete light-DOM figure, including the data needed to hydrate it. */
@@ -28,9 +30,10 @@ export function renderFigure(
     .join("");
   const svg = renderSvg(map, {
     frame,
+    lineJumps: options.lineJumps,
     markerId: options.id ? `${options.id}-arrow` : undefined,
   });
   const data = JSON.stringify(map).replaceAll("<", "\\u003c");
   const strings = esc(JSON.stringify(options.strings ?? {}));
-  return `<figure class="map-figure map-ui"${id} data-figure="map" data-map-id="${esc(map.id)}" tabindex="0" aria-label="${esc(map.title)}"><section aria-label="Concept map"><div class="bar"><div class="seg scenarios" role="group" aria-label="Scenario" data-role="scenarios">${scenarios}</div><div class="seg" role="group" aria-label="View"><button type="button" data-mode="step" aria-pressed="true">Step by step</button><button type="button" data-mode="all" aria-pressed="false">Whole map</button></div></div><div class="map">${svg}</div></section><p class="map-status" role="status" data-map-status>${esc(statusText(frame))}</p><div class="panel head" data-role="panel">${panel.head}</div><div class="panel more" data-role="more">${panel.more}</div><div data-map-concepts>${renderConcepts(map)}</div>${renderDeeper(map)}<script data-map-strings="${strings}" type="application/json" data-map-data>${data}</script></figure>`;
+  return `<figure class="map-figure map-ui"${id} data-figure="map" data-map-id="${esc(map.id)}" tabindex="0" aria-label="${esc(map.title)}"><section aria-label="Concept map"><div class="bar"><div class="seg scenarios" role="group" aria-label="Scenario" data-role="scenarios">${scenarios}</div><div class="seg" role="group" aria-label="View"><button type="button" data-mode="step" aria-pressed="true">Step by step</button><button type="button" data-mode="all" aria-pressed="false">Whole map</button></div></div><div class="map">${svg}</div></section><p class="map-status" role="status" data-map-status>${esc(statusText(frame))}</p><div class="panel head" data-role="panel">${panel.head}</div><div class="panel more" data-role="more">${panel.more}</div><div data-map-concepts>${renderConcepts(map)}</div>${renderDeeper(map)}<script data-map-strings="${strings}" type="application/json"${options.lineJumps ? " data-map-line-jumps" : ""} data-map-data>${data}</script></figure>`;
 }

@@ -9,7 +9,7 @@ import {
 
 /** A light-DOM player. Import the element entry point to register it. */
 export class ConceptMapElement extends HTMLElement {
-  static readonly observedAttributes = ["src", "layout"];
+  static readonly observedAttributes = ["src", "layout", "line-jumps"];
   private assigned?: MapInput;
   private inline?: unknown;
   private resolver?: MapLayout;
@@ -110,7 +110,10 @@ export class ConceptMapElement extends HTMLElement {
       );
       if (signal.aborted || !this.isConnected) return;
       this.observer.disconnect();
-      this.active = mount(this, resolved.map, resolved);
+      this.active = mount(this, resolved.map, {
+        ...resolved,
+        lineJumps: this.hasAttribute("line-jumps"),
+      });
       if (!signal.aborted && this.isConnected) this.observe();
       this.dispatchEvent(
         new CustomEvent("mapready", { detail: this.active, bubbles: true }),

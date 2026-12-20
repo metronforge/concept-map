@@ -39,6 +39,7 @@ export const escapeHtml: (text: string) => string;
 // @public (undocumented)
 export interface FigureOptions {
     id?: string;
+    lineJumps?: boolean;
     // (undocumented)
     strings?: Partial<UiStrings>;
 }
@@ -383,6 +384,7 @@ export function renderPanelParts(map: ResolvedMap, frame: Frame, strings?: Parti
 export function renderSvg(map: ResolvedMap, options?: {
     frame?: Frame;
     markerId?: string;
+    lineJumps?: boolean;
 }): string;
 
 // @public (undocumented)

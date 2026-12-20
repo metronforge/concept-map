@@ -98,8 +98,8 @@ files you touched.
 
 Before 1.0 the minor version marks a planned milestone, not the type of the
 last commit: the author picks it with a `Release-As: 0.N.0` footer in the
-commit that completes the milestone (0.7 solver, 0.8 trust model, 0.9 release
-candidate). Breaking changes still bump the minor version.
+commit that completes the milestone (0.7 solver, 0.8 trust model, 0.9 drawing
+quality). Breaking changes still bump the minor version.
 
 Examples from this repository:
 

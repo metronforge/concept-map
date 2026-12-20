@@ -146,3 +146,44 @@ test("one repeat badge leaving a box cannot hide another badge arriving", () => 
   expect(check(before, after, options).hard).toBe(1);
   expect(defects(before, after)).toEqual([["node:a", "repeat:0:1:end"]]);
 });
+
+// #201: an existing pair counts again only when it gets clearly deeper.
+function badgeAt(y: number) {
+  const map = clean();
+  map.edges.ab.badge = [35, y];
+  return map;
+}
+
+test("an existing defect that gets much deeper counts as new", () => {
+  // The badge (radius 8) overlaps node a's bottom edge (y = 40) by 3, then 14.
+  expect(defects(badgeAt(45), badgeAt(34))).toEqual([["node:a", "step:ab"]]);
+});
+
+test("an existing defect that gets shallower or stays within tolerance does not", () => {
+  expect(defects(badgeAt(34), badgeAt(45))).toEqual([]);
+  // 0.5 units deeper is less than the 0.1 em tolerance (1.05 units).
+  expect(defects(badgeAt(45), badgeAt(44.5))).toEqual([]);
+});
+
+test("an unchanged deep defect is not new, while a new pair still is", () => {
+  expect(defects(badgeAt(34), badgeAt(34))).toEqual([]);
+  const after = badgeAt(34);
+  after.edges.ab.label = { text: "Go", at: [30, 80] };
+  expect(defects(badgeAt(34), after)).toEqual([["label:ab", "line:ab"]]);
+});
+
+test("arrow text shown in the panel may sink deeper; other pairs may not", () => {
+  // Any arrow-label defect moves the labels to the panel (labelsInPanel).
+  const label = (x: number) => {
+    const map = clean();
+    map.edges.ab.label = { text: "Go", at: [x, 80] };
+    return map;
+  };
+  // The label crosses its own line by 0.29 em, then by 0.95 em.
+  expect(defects(label(32), label(25))).toEqual([]);
+  const after = label(25);
+  after.edges.ab.badge = [35, 34];
+  const before = label(32);
+  before.edges.ab.badge = [35, 45];
+  expect(defects(before, after)).toEqual([["node:a", "step:ab"]]);
+});

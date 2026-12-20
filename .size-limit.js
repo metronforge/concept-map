@@ -86,7 +86,8 @@ const cases = [
     gzip: true,
     // Measured 36163 B + 100 B margin; callout rows added 9 B.
     // Shared-segment check (#432): measured 36498 B + 100 B margin.
-    limit: "36598 B",
+    // Deeper existing routing defects count again (#201): measured 36673 B + 100 B.
+    limit: "36773 B",
   },
   {
     name: "joint sketch selection (standalone on-demand entry)",

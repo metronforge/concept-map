@@ -1,0 +1,704 @@
+{
+  "0-1": {
+    "bends": 60,
+    "broken": [],
+    "pairs": {
+      "contact[\"label:request_cookies\",\"line:request_cookies\"]": {
+        "band": "tight",
+        "depth": -0.19047619047619047
+      },
+      "contact[\"label:shared\",\"line:shared\"]": {
+        "band": "tight",
+        "depth": -0.19047619047619047
+      }
+    },
+    "pinDistance": 3349.991,
+    "rank": 163,
+    "rawCrossings": 0,
+    "rawHard": 0,
+    "refinedCrossings": 0,
+    "refinedHard": 0,
+    "shared": {},
+    "viewport": [],
+    "visits": {},
+    "withinRank": 11
+  },
+  "1-1": {
+    "bends": 8,
+    "broken": [],
+    "pairs": {
+      "contact[\"label:return\",\"line:return\"]": {
+        "band": "tight",
+        "depth": -0.20308333333333567
+      },
+      "contact[\"label:return\",\"node:prefix\"]": {
+        "band": "tight",
+        "depth": -0.0014880952381006517
+      },
+      "contact[\"line:return\",\"node:prefix\"]": {
+        "band": "tight",
+        "depth": -0.09523809523809523
+      },
+      "contact[\"line:return\",\"node:request\"]": {
+        "band": "tight",
+        "depth": -0.09523809523809523
+      },
+      "ink[\"label:return\",\"node:prefix\"]": {
+        "band": "tight",
+        "depth": -0.0014880952381006517
+      },
+      "ink[\"node:prefix\",\"step:return\"]": {
+        "band": "tight",
+        "depth": -0.11904761904761904
+      }
+    },
+    "pinDistance": 906.485,
+    "rank": 32,
+    "rawCrossings": 0,
+    "rawHard": 0,
+    "refinedCrossings": 0,
+    "refinedHard": 0,
+    "shared": {},
+    "viewport": [],
+    "visits": {},
+    "withinRank": 4
+  },
+  "1-2": {
+    "bends": 16,
+    "broken": [],
+    "pairs": {
+      "contact[\"label:mainA\",\"line:mainA\"]": {
+        "band": "tight",
+        "depth": -0.04261904761904675
+      }
+    },
+    "pinDistance": 1715.032,
+    "rank": 98,
+    "rawCrossings": 0,
+    "rawHard": 0,
+    "refinedCrossings": 0,
+    "refinedHard": 0,
+    "shared": {},
+    "viewport": [],
+    "visits": {},
+    "withinRank": 7
+  },
+  "1-3": {
+    "bends": 8,
+    "broken": [],
+    "pairs": {
+      "contact[\"line:belongs\",\"node:interrupted\"]": {
+        "band": "tight",
+        "depth": -0.047619047619047616
+      }
+    },
+    "pinDistance": 848.02,
+    "rank": 48,
+    "rawCrossings": 0,
+    "rawHard": 0,
+    "refinedCrossings": 0,
+    "refinedHard": 0,
+    "shared": {},
+    "viewport": [],
+    "visits": {},
+    "withinRank": 5
+  },
+  "2-1": {
+    "bends": 48,
+    "broken": [],
+    "pairs": {
+      "contact[\"label:detached\",\"line:detached\"]": {
+        "band": "tight",
+        "depth": -0.19047619047619047
+      },
+      "contact[\"label:hit_retry\",\"line:hit_retry\"]": {
+        "band": "tight",
+        "depth": -0.19047619047619047
+      }
+    },
+    "pinDistance": 3406.092,
+    "rank": 70,
+    "rawCrossings": 0,
+    "rawHard": 0,
+    "refinedCrossings": 0,
+    "refinedHard": 0,
+    "shared": {},
+    "viewport": [],
+    "visits": {},
+    "withinRank": 7
+  },
+  "2-2": {
+    "bends": 8,
+    "broken": [],
+    "pairs": {},
+    "pinDistance": 1429.704,
+    "rank": 52,
+    "rawCrossings": 0,
+    "rawHard": 0,
+    "refinedCrossings": 0,
+    "refinedHard": 0,
+    "shared": {},
+    "viewport": [],
+    "visits": {},
+    "withinRank": 0
+  },
+  "2-3": {
+    "bends": 76,
+    "broken": [],
+    "pairs": {
+      "contact[\"label:changed\",\"line:changed\"]": {
+        "band": "tight",
+        "depth": -0.19047619047619047
+      },
+      "contact[\"label:equal\",\"line:equal\"]": {
+        "band": "tight",
+        "depth": -0.19047619047619047
+      },
+      "contact[\"label:first\",\"line:first\"]": {
+        "band": "tight",
+        "depth": -0.19047619047619047
+      },
+      "contact[\"label:fresh\",\"line:fresh\"]": {
+        "band": "tight",
+        "depth": -0.19047619047619047
+      },
+      "contact[\"label:measure\",\"step:measure\"]": {
+        "band": "tight",
+        "depth": -0.23241014370576876
+      },
+      "contact[\"label:next\",\"line:next\"]": {
+        "band": "tight",
+        "depth": -0.19047619047619047
+      },
+      "contact[\"label:reached\",\"line:reached\"]": {
+        "band": "tight",
+        "depth": -0.19047619047619047
+      },
+      "contact[\"label:request\",\"line:request\"]": {
+        "band": "tight",
+        "depth": -0.19047619047619047
+      },
+      "contact[\"label:request\",\"step:request\"]": {
+        "band": "tight",
+        "depth": -0.20933705020814874
+      },
+      "contact[\"label:retry\",\"line:retry\"]": {
+        "band": "tight",
+        "depth": -0.19047619047619047
+      },
+      "contact[\"label:retry\",\"step:retry\"]": {
+        "band": "tight",
+        "depth": -0.24749236751348797
+      },
+      "contact[\"label:then\",\"line:then\"]": {
+        "band": "tight",
+        "depth": -0.19047619047619047
+      }
+    },
+    "pinDistance": 3992.727,
+    "rank": 74,
+    "rawCrossings": 0,
+    "rawHard": 0,
+    "refinedCrossings": 0,
+    "refinedHard": 0,
+    "shared": {},
+    "viewport": [],
+    "visits": {},
+    "withinRank": 3
+  },
+  "2-4": {
+    "bends": 6,
+    "broken": [],
+    "pairs": {
+      "contact[\"label:collect\",\"line:blocked\"]": {
+        "band": "tight",
+        "depth": -0.08110566733796531
+      },
+      "contact[\"label:collect\",\"line:collect\"]": {
+        "band": "tight",
+        "depth": -0.08110566733796531
+      },
+      "contact[\"label:retry\",\"node:result\"]": {
+        "band": "tight",
+        "depth": -0.001488095238095238
+      },
+      "contact[\"label:retry\",\"node:retry\"]": {
+        "band": "tight",
+        "depth": -0.001488095238095238
+      },
+      "contact[\"line:collect\",\"node:block\"]": {
+        "band": "tight",
+        "depth": -0.11904761904761904
+      },
+      "ink[\"label:retry\",\"node:result\"]": {
+        "band": "tight",
+        "depth": -0.001488095238095238
+      },
+      "ink[\"label:retry\",\"node:retry\"]": {
+        "band": "tight",
+        "depth": -0.001488095238095238
+      }
+    },
+    "pinDistance": 2615.244,
+    "rank": 54,
+    "rawCrossings": 0,
+    "rawHard": 0,
+    "refinedCrossings": 0,
+    "refinedHard": 0,
+    "shared": {},
+    "viewport": [],
+    "visits": {},
+    "withinRank": 1
+  },
+  "2-5": {
+    "bends": 6,
+    "broken": [],
+    "pairs": {
+      "contact[\"label:force\",\"line:force\"]": {
+        "band": "tight",
+        "depth": -0.09038095238095355
+      },
+      "contact[\"label:force\",\"node:outside\"]": {
+        "band": "tight",
+        "depth": -0.00907738095236796
+      },
+      "contact[\"line:force\",\"node:outside\"]": {
+        "band": "tight",
+        "depth": -0.11904761904761904
+      },
+      "ink[\"label:force\",\"node:outside\"]": {
+        "band": "tight",
+        "depth": -0.00907738095236796
+      }
+    },
+    "pinDistance": 1130.081,
+    "rank": 44,
+    "rawCrossings": 0,
+    "rawHard": 0,
+    "refinedCrossings": 0,
+    "refinedHard": 0,
+    "shared": {},
+    "viewport": [],
+    "visits": {},
+    "withinRank": 0
+  },
+  "2-6": {
+    "bends": 16,
+    "broken": [],
+    "pairs": {
+      "contact[\"label:input\",\"line:input\"]": {
+        "band": "tight",
+        "depth": -0.12236798988356852
+      },
+      "contact[\"label:listens\",\"line:skip\"]": {
+        "band": "tight",
+        "depth": -0.16190476190476216
+      },
+      "contact[\"line:enable\",\"node:url\"]": {
+        "band": "tight",
+        "depth": -0.09523809523809523
+      },
+      "contact[\"line:url_load\",\"node:commit\"]": {
+        "band": "tight",
+        "depth": -0.047619047619047616
+      },
+      "ink[\"label:enable\",\"node:url\"]": {
+        "band": "tight",
+        "depth": -0.03809523809523864
+      }
+    },
+    "pinDistance": 1718.698,
+    "rank": 85,
+    "rawCrossings": 0,
+    "rawHard": 0,
+    "refinedCrossings": 0,
+    "refinedHard": 0,
+    "shared": {},
+    "viewport": [],
+    "visits": {},
+    "withinRank": 4
+  },
+  "3-1": {
+    "bends": 34,
+    "broken": [],
+    "pairs": {
+      "contact[\"label:bo\",\"line:bo\"]": {
+        "band": "tight",
+        "depth": -0.19047619047619047
+      },
+      "contact[\"label:cn\",\"line:cn\"]": {
+        "band": "tight",
+        "depth": -0.19047619047619047
+      },
+      "contact[\"label:cr\",\"line:cr\"]": {
+        "band": "tight",
+        "depth": -0.19047619047619047
+      },
+      "contact[\"label:dc\",\"line:dc\"]": {
+        "band": "tight",
+        "depth": -0.19047619047619047
+      },
+      "contact[\"label:df\",\"line:df\"]": {
+        "band": "tight",
+        "depth": -0.19047619047618777
+      }
+    },
+    "pinDistance": 1997.878,
+    "rank": 44,
+    "rawCrossings": 0,
+    "rawHard": 0,
+    "refinedCrossings": 0,
+    "refinedHard": 0,
+    "shared": {},
+    "viewport": [],
+    "visits": {},
+    "withinRank": 4
+  },
+  "3-2": {
+    "bends": 4,
+    "broken": [],
+    "pairs": {},
+    "pinDistance": 1985.786,
+    "rank": 42,
+    "rawCrossings": 0,
+    "rawHard": 0,
+    "refinedCrossings": 0,
+    "refinedHard": 0,
+    "shared": {},
+    "viewport": [],
+    "visits": {},
+    "withinRank": 5
+  },
+  "3-3": {
+    "bends": 8,
+    "broken": [],
+    "pairs": {
+      "contact[\"label:releaseAll\",\"node:one\"]": {
+        "band": "tight",
+        "depth": -0.05565736921545024
+      },
+      "contact[\"label:releaseOne\",\"node:one\"]": {
+        "band": "tight",
+        "depth": -0.23669346421319287
+      },
+      "ink[\"label:releaseAll\",\"node:one\"]": {
+        "band": "tight",
+        "depth": -0.05565736921545024
+      },
+      "ink[\"label:releaseOne\",\"node:one\"]": {
+        "band": "tight",
+        "depth": -0.23669346421319287
+      }
+    },
+    "pinDistance": 2544.611,
+    "rank": 56,
+    "rawCrossings": 0,
+    "rawHard": 0,
+    "refinedCrossings": 0,
+    "refinedHard": 0,
+    "shared": {},
+    "viewport": [],
+    "visits": {},
+    "withinRank": 5
+  },
+  "4-1": {
+    "bends": 40,
+    "broken": [],
+    "pairs": {
+      "contact[\"label:config_ready\",\"line:config_ready\"]": {
+        "band": "tight",
+        "depth": -0.19047619047619047
+      },
+      "contact[\"label:probe_ready\",\"line:probe_ready\"]": {
+        "band": "tight",
+        "depth": -0.19047619047619183
+      },
+      "contact[\"label:probe_ready\",\"step:probe_ready\"]": {
+        "band": "tight",
+        "depth": -0.20933705020815196
+      },
+      "contact[\"label:ready_server\",\"line:ready_server\"]": {
+        "band": "tight",
+        "depth": -0.19047619047619047
+      },
+      "contact[\"label:returned_server\",\"step:returned_server\"]": {
+        "band": "tight",
+        "depth": -0.19047619047618186
+      },
+      "contact[\"label:setup_web\",\"step:setup_web\"]": {
+        "band": "tight",
+        "depth": -0.21735432332706578
+      }
+    },
+    "pinDistance": 2099.173,
+    "rank": 34,
+    "rawCrossings": 0,
+    "rawHard": 0,
+    "refinedCrossings": 0,
+    "refinedHard": 0,
+    "shared": {},
+    "viewport": [],
+    "visits": {},
+    "withinRank": 2
+  },
+  "4-2": {
+    "bends": 18,
+    "broken": [],
+    "pairs": {},
+    "pinDistance": 1549.997,
+    "rank": 28,
+    "rawCrossings": 0,
+    "rawHard": 0,
+    "refinedCrossings": 0,
+    "refinedHard": 0,
+    "shared": {},
+    "viewport": [],
+    "visits": {},
+    "withinRank": 2
+  },
+  "4-3": {
+    "bends": 16,
+    "broken": [],
+    "pairs": {
+      "contact[\"label:serial\",\"line:shard\"]": {
+        "band": "tight",
+        "depth": -0.2451428571428583
+      }
+    },
+    "pinDistance": 2941.876,
+    "rank": 69,
+    "rawCrossings": 0,
+    "rawHard": 0,
+    "refinedCrossings": 0,
+    "refinedHard": 0,
+    "shared": {},
+    "viewport": [],
+    "visits": {},
+    "withinRank": 5
+  },
+  "4-4": {
+    "bends": 66,
+    "broken": [],
+    "pairs": {
+      "contact[\"label:budget_dispatch\",\"line:budget_dispatch\"]": {
+        "band": "tight",
+        "depth": -0.19047619047619047
+      },
+      "contact[\"label:collect_dispatch\",\"line:collect_dispatch\"]": {
+        "band": "tight",
+        "depth": -0.19047619047619047
+      },
+      "contact[\"label:copies_dispatch\",\"line:copies_dispatch\"]": {
+        "band": "tight",
+        "depth": -0.19047619047619047
+      },
+      "contact[\"label:failed_stop\",\"line:failed_stop\"]": {
+        "band": "tight",
+        "depth": -0.19047619047618777
+      },
+      "contact[\"label:first_failed\",\"line:first_failed\"]": {
+        "band": "tight",
+        "depth": -0.19047619047619047
+      },
+      "contact[\"label:fresh_retry\",\"line:fresh_retry\"]": {
+        "band": "tight",
+        "depth": -0.19047619047619047
+      },
+      "contact[\"label:later_stop\",\"line:later_stop\"]": {
+        "band": "tight",
+        "depth": -0.19047619047619047
+      }
+    },
+    "pinDistance": 2060.521,
+    "rank": 37,
+    "rawCrossings": 0,
+    "rawHard": 0,
+    "refinedCrossings": 0,
+    "refinedHard": 0,
+    "shared": {},
+    "viewport": [],
+    "visits": {},
+    "withinRank": 4
+  },
+  "4-5": {
+    "bends": 12,
+    "broken": [],
+    "pairs": {
+      "contact[\"label:describe_reset\",\"node:reset\"]": {
+        "band": "tight",
+        "depth": -0.0014880952381006517
+      },
+      "ink[\"label:describe_reset\",\"node:reset\"]": {
+        "band": "tight",
+        "depth": -0.0014880952381006517
+      }
+    },
+    "pinDistance": 4357.662,
+    "rank": 84,
+    "rawCrossings": 0,
+    "rawHard": 0,
+    "refinedCrossings": 0,
+    "refinedHard": 0,
+    "shared": {},
+    "viewport": [],
+    "visits": {},
+    "withinRank": 5
+  },
+  "4-6": {
+    "bends": 28,
+    "broken": [],
+    "pairs": {
+      "contact[\"label:after_teardown\",\"line:after_teardown\"]": {
+        "band": "tight",
+        "depth": -0.06536109533478685
+      },
+      "contact[\"label:after_teardown\",\"node:after\"]": {
+        "band": "tight",
+        "depth": -0.20629069037951403
+      },
+      "contact[\"label:fixture_setup\",\"line:fixture_setup\"]": {
+        "band": "tight",
+        "depth": -0.023781746031740374
+      },
+      "contact[\"label:fixture_teardown\",\"line:fixture_teardown\"]": {
+        "band": "tight",
+        "depth": -0.05171428571428632
+      },
+      "ink[\"label:after_teardown\",\"node:after\"]": {
+        "band": "tight",
+        "depth": -0.20629069037951403
+      },
+      "ink[\"node:elapsed\",\"step:test_setup\"]": {
+        "band": "tight",
+        "depth": -0.019146012642750235
+      }
+    },
+    "pinDistance": 1256.643,
+    "rank": 37,
+    "rawCrossings": 0,
+    "rawHard": 0,
+    "refinedCrossings": 0,
+    "refinedHard": 0,
+    "shared": {
+      "shared[\"after_teardown\",\"body_action\"]": 0.38
+    },
+    "viewport": [],
+    "visits": {},
+    "withinRank": 4
+  },
+  "5-1": {
+    "bends": 14,
+    "broken": [],
+    "pairs": {
+      "contact[\"label:blockRetry\",\"node:thrown\"]": {
+        "band": "tight",
+        "depth": -0.0014880952381006517
+      },
+      "contact[\"label:pollRetry\",\"node:locator\"]": {
+        "band": "tight",
+        "depth": -0.06666666666666694
+      },
+      "contact[\"label:pollRetry\",\"step:value\"]": {
+        "band": "tight",
+        "depth": -0.2044481076417228
+      },
+      "ink[\"label:blockRetry\",\"node:thrown\"]": {
+        "band": "tight",
+        "depth": -0.0014880952381006517
+      },
+      "ink[\"label:pollRetry\",\"node:locator\"]": {
+        "band": "tight",
+        "depth": -0.06666666666666694
+      },
+      "ink[\"node:matcher\",\"step:value\"]": {
+        "band": "tight",
+        "depth": -0.23646408917773834
+      }
+    },
+    "pinDistance": 2586.86,
+    "rank": 92,
+    "rawCrossings": 0,
+    "rawHard": 0,
+    "refinedCrossings": 0,
+    "refinedHard": 0,
+    "shared": {},
+    "viewport": [],
+    "visits": {},
+    "withinRank": 7
+  },
+  "5-2": {
+    "bends": 8,
+    "broken": [],
+    "pairs": {
+      "contact[\"label:fail\",\"line:fail\"]": {
+        "band": "tight",
+        "depth": -0.15827895008914356
+      },
+      "contact[\"label:fail\",\"node:error\"]": {
+        "band": "tight",
+        "depth": -0.0999333875717444
+      },
+      "ink[\"label:fail\",\"node:error\"]": {
+        "band": "tight",
+        "depth": -0.0999333875717444
+      }
+    },
+    "pinDistance": 1373.316,
+    "rank": 72,
+    "rawCrossings": 0,
+    "rawHard": 0,
+    "refinedCrossings": 0,
+    "refinedHard": 0,
+    "shared": {},
+    "viewport": [],
+    "visits": {},
+    "withinRank": 6
+  },
+  "6-1": {
+    "bends": 14,
+    "broken": [],
+    "pairs": {
+      "contact[\"label:calls\",\"line:calls\"]": {
+        "band": "tight",
+        "depth": -0.19196428571428573
+      },
+      "contact[\"line:dom\",\"node:network\"]": {
+        "band": "tight",
+        "depth": -0.0859375
+      },
+      "contact[\"line:screen\",\"node:calls\"]": {
+        "band": "tight",
+        "depth": -0.14285714285714285
+      },
+      "ink[\"node:network\",\"step:resources\"]": {
+        "band": "tight",
+        "depth": -0.13427734375
+      }
+    },
+    "pinDistance": 1187.175,
+    "rank": 67,
+    "rawCrossings": 0,
+    "rawHard": 0,
+    "refinedCrossings": 0,
+    "refinedHard": 0,
+    "shared": {},
+    "viewport": [],
+    "visits": {},
+    "withinRank": 6
+  },
+  "6-2": {
+    "bends": 2,
+    "broken": [],
+    "pairs": {},
+    "pinDistance": 484.741,
+    "rank": 60,
+    "rawCrossings": 0,
+    "rawHard": 0,
+    "refinedCrossings": 0,
+    "refinedHard": 0,
+    "shared": {},
+    "viewport": [],
+    "visits": {},
+    "withinRank": 6
+  }
+}

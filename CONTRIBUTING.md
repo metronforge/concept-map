@@ -21,6 +21,11 @@ The pre-push hook runs `verify` only. Browser tests run in CI, on Node 24, in
 all three browsers; locally run them only to reproduce a CI failure. In a sandbox with another Chromium build set
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`.
 
+After `npm run build`, run `node scripts/sketches/baseline.mjs` to check all
+92 book drawings. Depth is measured against the approved baseline on `main`.
+Only the author may re-approve it with `--approve`, in the pull request that
+changes it, listing the affected cases and the reason.
+
 ## Dependency security
 
 The **Dependency audit** CI job fails on any reported production vulnerability

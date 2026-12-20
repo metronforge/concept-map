@@ -1,5 +1,6 @@
 import type { TextMeasurement } from "../layout/text-measurement.js";
 import type { LabelSize } from "../layout/types.js";
+import { canvasFontStretch } from "./canvasFontStretch.js";
 
 /** Measure glyph ink, not browser-specific SVG glyph-cell bounding boxes. */
 export function paintPadding(
@@ -12,13 +13,14 @@ export function paintPadding(
   Object.assign(context, {
     font: css.font,
     fontKerning: css.fontKerning,
-    fontStretch: css.fontStretch,
     fontVariantCaps: css.fontVariantCaps,
     letterSpacing: css.letterSpacing,
     wordSpacing: css.wordSpacing,
     direction: css.direction,
     textRendering: css.textRendering,
   });
+  const stretch = canvasFontStretch(css.fontStretch);
+  if (stretch) context.fontStretch = stretch;
   const lines = size.wrap?.lines ?? [label.textContent ?? ""];
   const halo =
     css.stroke === "none" ? 0 : (parseFloat(css.strokeWidth) || 0) / 2;

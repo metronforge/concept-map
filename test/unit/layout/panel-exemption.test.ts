@@ -1,12 +1,16 @@
-import { expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { ResolvedMapSchema } from "../../../src/schema.js";
 import { inspectorPolicy } from "../../../src/layout/inspect-routes.js";
 import { pairId, routingFacts } from "../../../src/layout/route-facts.js";
+import { newRoutingDefects } from "../../../src/layout/routing-defects.js";
 import {
   routingPolicy,
   screenDrawing,
 } from "../../../src/layout/screen-drawing.js";
+import * as presentation from "../../../src/layout/stages/presentation.js";
 import fixture from "../../fixtures/map.json" with { type: "json" };
+
+afterEach(() => vi.restoreAllMocks());
 
 const options = { measureLabel: () => ({ width: 20, height: 12 }) };
 const own = pairId("contact", "label:ab", "line:ab");
@@ -56,6 +60,55 @@ test("an own-arrow contact is still new against either missing reference", () =>
     expect(result.safe).toBe(false);
     expect(result.reasons).toEqual([{ rule: "new", ids: [own] }]);
   }
+});
+
+test("the chosen presentation can keep the same label on the drawing", () => {
+  const before = facts(drawing(32));
+  // The current fixed-width chooser always moves conflicting labels. Hold
+  // the defect constant and vary just the presentation's answer.
+  const choice = vi.spyOn(presentation, "labelsInPanel").mockReturnValue(false);
+  const after = facts(drawing(25));
+  const result = screenDrawing(after, [before], routingPolicy);
+  expect(result.safe).toBe(false);
+  expect(result.reasons).toEqual([{ rule: "deeper", ids: [own] }]);
+  expect(choice).toHaveBeenCalledTimes(1);
+});
+
+test("a panel label cannot sink into another arrow", () => {
+  const object = "line:ab:next";
+  const before = drawing(77);
+  const after = drawing(70);
+  const result = screenDrawing(facts(after), [facts(before)], routingPolicy);
+  expect(result.safe).toBe(false);
+  expect(result.reasons).toEqual([
+    { rule: "deeper", ids: [pairId("contact", "label:ab", object)] },
+  ]);
+  expect(newRoutingDefects(before, before, after, options)).toMatchObject([
+    { a: "label:ab", b: object },
+  ]);
+});
+
+test("two panel labels share a single presentation decision across retries", () => {
+  function both(x: number) {
+    const map = drawing(x);
+    map.edges["ab:next"].label = { text: "Next", at: [x + 45, 80] };
+    return facts(map);
+  }
+  const before = both(32);
+  const choice = vi.spyOn(presentation, "labelsInPanel");
+  const after = both(25);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const result = screenDrawing(after, [before, before], routingPolicy);
+    expect(result.safe).toBe(true);
+    expect(result.reasons).toEqual([
+      { rule: "exempt", ids: [own] },
+      {
+        rule: "exempt",
+        ids: [pairId("contact", "label:ab:next", "line:ab:next")],
+      },
+    ]);
+  }
+  expect(choice).toHaveBeenCalledTimes(1);
 });
 
 test("a hidden label cannot pay for a worse total on the visible drawing", () => {

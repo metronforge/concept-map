@@ -3,6 +3,7 @@ import type { CheckOptions, Contact } from "./stages/quality.js";
 import type { RouteDefect } from "./stages/edge-routes.js";
 import { contactInputs } from "./stages/contact-inputs.js";
 import { contactLists, pairReport } from "./stages/hard-check.js";
+import { labelsInPanel } from "./stages/presentation.js";
 import { reportDistance } from "./stages/report-distance.js";
 import { checkConstraints } from "./stages/constraints.js";
 import { constraintName } from "./hints.js";
@@ -103,18 +104,48 @@ export function routingFacts(
       }),
     );
   pairs.push(...report.routes.map(routeFact));
-  return { map, input, pairs, constraints };
+  // Only a defect between text and a line could need the panel. Reuse
+  // the fixed drawing's presentation choice across references and retries.
+  const panelPairs =
+    report.labels.lines.some((c) => c.band === "defect") &&
+    labelsInPanel(map, report)
+      ? new Set(
+          input.shapes.labels.map(({ id }) =>
+            pairId("contact", `label:${id}`, `line:${id}`),
+          ),
+        )
+      : undefined;
+  return { map, input, pairs, constraints, panelPairs };
 }
 export type DrawingFacts = ReturnType<typeof routingFacts> & {
   crossings?: number;
   viewport?: string[];
 };
 
-export const labelSide = ({ contact }: PairFact) =>
+const labelSide = ({ contact }: PairFact) =>
   contact.a.startsWith("label:") || contact.b.startsWith("label:");
+
+/** Line contacts use the panel choice for this particular drawing.
+ * Other label contacts still follow the existing label-side rule. */
+export function panelExemptions(
+  facts: DrawingFacts,
+  pairs: Map<string, PairFact>,
+) {
+  if (![...pairs.values()].some(labelSide)) return;
+  return (pair: PairFact) => {
+    const { a, b } = pair.contact;
+    if (a.startsWith("line:") || b.startsWith("line:"))
+      return facts.panelPairs?.has(pair.id);
+    return labelSide(pair);
+  };
+}
 
 /** Hiding the SVG label group leaves every other measured shape in place.
  * Screen the same geometry without any contacts involving the hidden text. */
 export function withoutLabels(facts: DrawingFacts): DrawingFacts {
-  return { ...facts, pairs: facts.pairs.filter((pair) => !labelSide(pair)) };
+  return {
+    ...facts,
+    panelPairs: undefined,
+    pairs: facts.pairs.filter((pair) => !labelSide(pair)),
+  };
 }

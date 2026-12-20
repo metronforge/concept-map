@@ -65,26 +65,10 @@ function routingContacts(
   const contacts = contactLists(report)
     .flat()
     .filter((contact) => !isVisitContact(contact));
-  // Overlapping boxes are hard defects too; a candidate must not add them.
-  for (const { pair, box } of report.overlaps)
-    contacts.push({
-      a: `node:${pair[0]}`,
-      b: `node:${pair[1]}`,
-      band: "defect",
-      // Contact gaps are in em, like every other contact.
-      gap: -Math.min(box[2], box[3]) / input.size,
-    });
-  // Endpoint attachment and penetration use the public route verdicts.
-  for (const route of report.routes)
-    contacts.push({
-      a:
-        route.kind === "penetrates"
-          ? `node:${route.node}`
-          : `route:${route.kind}${route.kind === "detached" ? `:${route.end}` : ""}`,
-      b: `line:${route.edge}`,
-      band: "defect",
-      gap: route.kind === "penetrates" ? -route.depth : 0,
-    });
+  contacts.push(
+    ...overlapContacts(report, input.size),
+    ...routeContacts(report),
+  );
   const defects = contacts.filter((contact) => contact.band === "defect");
   // Any arrow-text defect moves the arrow text to the panel, as
   // chooseLabelPresentation() decides for a fixed drawing.
@@ -92,6 +76,33 @@ function routingContacts(
     contacts: defects,
     panel: defects.some((contact) => [contact.a, contact.b].some(isLabel)),
   };
+}
+
+/** Overlapping boxes are hard defects too; a candidate must not add them.
+ * Contact gaps are in em, like every other contact. */
+function overlapContacts(
+  report: ReturnType<typeof hardReport>,
+  size: number,
+): Contact[] {
+  return report.overlaps.map(({ pair, box }) => ({
+    a: `node:${pair[0]}`,
+    b: `node:${pair[1]}`,
+    band: "defect",
+    gap: -Math.min(box[2], box[3]) / size,
+  }));
+}
+
+/** Endpoint attachment and penetration use the public route verdicts. */
+function routeContacts(report: ReturnType<typeof hardReport>): Contact[] {
+  return report.routes.map((route) => ({
+    a:
+      route.kind === "penetrates"
+        ? `node:${route.node}`
+        : `route:${route.kind}${route.kind === "detached" ? `:${route.end}` : ""}`,
+    b: `line:${route.edge}`,
+    band: "defect",
+    gap: route.kind === "penetrates" ? -route.depth : 0,
+  }));
 }
 
 /** The report names repeats by step; comparison needs each badge's identity. */

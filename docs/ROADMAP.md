@@ -55,4 +55,5 @@ automatic layout, engine choice, custom element, examples in three domains
 - A second renderer, "scene", for algorithms over arrays and other data
   layouts (sorting, two pointers), driven by the same player: steps and
   scenarios stay, the picture changes. Not before 1.0.
-- 1.0: contracts declared stable.
+- 0.9: line jumps where arrows cross, and drawing quality.
+- 1.0: the process DSL joins as `./dsl`; API and formats frozen; book moves.

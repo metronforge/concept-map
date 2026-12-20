@@ -23,7 +23,12 @@ export type Visibility = ReadonlyMap<string, ReadonlySet<string>>;
 type Scenario = ResolvedMap["scenarios"][number];
 
 /** The numbers one state paints, with the ids the checker uses. */
-function painted(map: ResolvedMap, s: Scenario, i: number, k: number | "all") {
+export function painted(
+  map: ResolvedMap,
+  s: Scenario,
+  i: number,
+  k: number | "all",
+) {
   const all = k === "all";
   const steps = s.steps;
   const upto = all ? steps.length - 1 : k;

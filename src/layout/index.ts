@@ -62,3 +62,5 @@ export type {
 } from "./stages/node-text-fit.js";
 
 export type { TextMeasurement } from "./text-measurement.js";
+export { checkHeadings, type HeadingFinding } from "./check-headings.js";
+export type { Heading } from "./heading-extents.js";

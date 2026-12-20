@@ -36,7 +36,7 @@ export function nodeTextFit(
   );
 }
 
-function containment(box: Rect, text: NodeTextMeasurement) {
+export function containment(box: Rect, text: TextMeasurement) {
   validate(text);
   const [x, y, w, h] = box;
   const [tx, ty, tw, th] = text.box;

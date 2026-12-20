@@ -120,7 +120,10 @@ export function lineContacts(
 
 /** The gap to the chords less their flattening bound, so a curve that
  * reaches the box between two chords is never reported clear. */
-function lineGap({ lines, error }: Drawn["edges"][number], box: Rect): number {
+export function lineGap(
+  { lines, error }: Pick<Drawn["edges"][number], "lines" | "error">,
+  box: Rect,
+): number {
   let gap = Infinity;
   for (const line of lines)
     for (let k = 1; k < line.length; k++)

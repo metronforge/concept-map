@@ -79,7 +79,7 @@ function edgeLines(id: string, path: string) {
   }
 }
 
-function labels(
+export function labels(
   resolved: ResolvedMap,
   size: number,
   measure: LabelMeasurer,
@@ -110,7 +110,7 @@ function labels(
 }
 
 /** Arrow numbers and the numbers of repeated passes. */
-function steps(resolved: ResolvedMap): Drawn["steps"] {
+export function steps(resolved: ResolvedMap): Drawn["steps"] {
   return [
     ...Object.entries(resolved.edges).flatMap(([id, e]) =>
       e.badge ? [{ id: `step:${id}`, at: e.badge }] : [],

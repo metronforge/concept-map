@@ -26,6 +26,11 @@ export interface CertificateRow extends RowOrigin {
 export function check(source: SourceMap | ResolvedMap, resolved: ResolvedMap, options?: CheckOptions): LayoutReport;
 
 // @public
+export function checkHeadings(source: SourceMap | ResolvedMap, resolved: ResolvedMap, measure?: (heading: Heading & {
+    text: string;
+}) => TextMeasurement): HeadingFinding[];
+
+// @public
 export function checkNodeText(source: SourceMap | ResolvedMap, resolved: ResolvedMap, measure?: (variant: NodeTextVariant) => NodeTextMeasurement): NodeTextOverflow[];
 
 // @public (undocumented)
@@ -102,6 +107,32 @@ export class EngineFailedError extends LayoutError<"engine-failed", {
 
 // @public
 export const fontTableMeasurer: Measurer;
+
+// @public
+export interface Heading {
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    kind: "lane" | "frame";
+}
+
+// @public
+export type HeadingFinding = {
+    heading: Heading;
+    measurement: TextMeasurement["measurement"];
+    uncertainty: number;
+} & ({
+    kind: "clipped";
+    overflow: NodeTextOverflow["overflow"];
+} | {
+    kind: "heading";
+    other: Heading;
+    overlap: number;
+} | {
+    kind: "node" | "path" | "label" | "badge";
+    other: string;
+    overlap: number;
+});
 
 // @public
 export const isEngineFailedError: (value: unknown) => value is EngineFailedError;

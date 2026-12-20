@@ -82,11 +82,12 @@ function sketchOrder(source, hand, resolved) {
 function quality(source, resolved) {
   const result = geometryMetrics(source, resolved);
   // Layout does not yet avoid shared segments (#432): count them apart so the
-  // guards keep measuring what placement chooses on.
+  // guards keep measuring what placement chooses on. Written only when
+  // present, so the recorded scores stay small.
   const shared = result.quality.lines.shared.length;
   return {
     hardDefects: result.hard - shared,
-    sharedSegments: shared,
+    ...(shared && { sharedSegments: shared }),
     crossings: result.crossings,
     bends: result.bends,
     readingShare: result.reading,
@@ -168,7 +169,7 @@ const summary = {
   meanHandReadingShare:
     rows.reduce((sum, row) => sum + row.hand.readingShare, 0) / rows.length,
   preferredSharedSegments: rows.reduce(
-    (sum, row) => sum + row[preferred].sharedSegments,
+    (sum, row) => sum + (row[preferred].sharedSegments ?? 0),
     0,
   ),
   preferredHardDefects: rows.reduce(

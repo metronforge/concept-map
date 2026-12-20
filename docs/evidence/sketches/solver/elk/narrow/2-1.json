@@ -4,6 +4,7 @@
   "note": "Every variant omits only timeout_outer (timeout to the outer frame) and its step reference. Frame endpoints are not implemented yet. The original book fixture is unchanged.",
   "hand": {
     "hardDefects": 0,
+    "sharedSegments": 1,
     "crossings": 0,
     "bends": 13,
     "readingShare": 0.556

@@ -1,6 +1,6 @@
 # ADR 0036: one order on drawings, one model to build and judge them
 
-Status: proposed, revised after two reviews (20 Dec 2026). Builds on [ADR 0029](0029-preferred-sketch-placement.md),
+Status: accepted by the author on 20 Dec 2026, after two reviews. Builds on [ADR 0029](0029-preferred-sketch-placement.md),
 [ADR 0031](0031-object-geometry.md) and [ADR 0035](0035-placement-mathematics.md).
 
 ## Context

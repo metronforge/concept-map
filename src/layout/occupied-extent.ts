@@ -21,20 +21,16 @@ interface OccupiedExtent {
   textMeasurement: TextMeasurement["measurement"] | "unmeasured";
 }
 
+export const boxesOf = (map: ResolvedMap) =>
+  Object.fromEntries(Object.entries(map.nodes).map(([id, n]) => [id, n.box]));
+
 /** Node geometry at a displayed text size; arrow attachment boxes stay intact. */
 export function occupiedExtents(
   map: ResolvedMap,
   size: number,
   measure?: NodeTextMeasurer,
 ): Record<string, OccupiedExtent> {
-  return occupiedNodeExtents(
-    map,
-    size,
-    Object.fromEntries(
-      Object.entries(map.nodes).map(([id, node]) => [id, node.box]),
-    ),
-    measure,
-  );
+  return occupiedNodeExtents(map, size, boxesOf(map), measure);
 }
 
 /** Candidate boxes use the same attachment geometry as resolved drawings. */

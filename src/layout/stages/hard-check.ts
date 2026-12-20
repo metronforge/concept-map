@@ -32,36 +32,40 @@ export function checkHard(
 export function hardReport(
   source: SourceMap | ResolvedMap,
   resolved: ResolvedMap,
-  {
-    shapes,
-    judge,
-    size,
-    tolerance,
-  }: Pick<
-    ReturnType<typeof contactInputs>,
-    "shapes" | "judge" | "size" | "tolerance"
-  >,
+  input: ReturnType<typeof contactInputs>,
 ): HardReport {
+  const { shapes, size, tolerance } = input;
   const report: HardReport = {
     hard: 0,
     viewport: viewportDefects(resolved, shapes, size),
     constraints: checkConstraints(source, resolved),
-    labels: labelContacts(shapes, judge),
-    steps: stepContacts(shapes, judge),
-    lines: {
-      ...lineContacts(shapes, judge),
-      shared: sharedSegments(resolved, size, tolerance),
-    },
-    overlaps: nodeOverlaps(resolved),
-    routes: routeDefects(
-      shapes.edges,
-      new Map(shapes.nodes.map((n) => [n.id, n.box])),
-      size,
-      tolerance,
-    ),
+    ...pairReport(resolved, input, sharedSegments(resolved, size, tolerance)),
   };
   report.hard = hardCount(report);
   return report;
+}
+
+/** Routing uses the same pairs without the unrelated viewport, shared
+ * segments or lane rules. */
+export function pairReport(
+  resolved: ResolvedMap,
+  { shapes, judge, size, tolerance }: ReturnType<typeof contactInputs>,
+  shared: LayoutReport["lines"]["shared"],
+  distance?: (em: number) => number,
+) {
+  return {
+    labels: labelContacts(shapes, judge),
+    steps: stepContacts(shapes, judge),
+    lines: { ...lineContacts(shapes, judge), shared },
+    overlaps: nodeOverlaps(resolved),
+    routes: routeDefects(
+      shapes.edges,
+      resolved.nodes,
+      size,
+      tolerance,
+      distance,
+    ),
+  };
 }
 
 function hardCount(report: HardReport): number {
@@ -80,7 +84,7 @@ function hardCount(report: HardReport): number {
 }
 
 /** Contact groups in the order used by full-report diagnostics. */
-export function contactLists(report: HardReport) {
+export function contactLists(report: ReturnType<typeof pairReport>) {
   return [
     report.labels.labels,
     report.labels.lines,

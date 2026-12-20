@@ -1,14 +1,19 @@
 import type { SourceMap } from "../schema.js";
 import type { LayoutGraph, LayoutResult } from "./types.js";
 import type { Measurer } from "./ports.js";
-import type { RouteRefinement } from "./inspect-routes.js";
-import { createRouteInspector } from "./inspect-routes.js";
-import { resolveMeasured } from "./resolve-measured.js";
-import { placeAnnotations } from "./stages/placement.js";
-import { check } from "./stages/report.js";
-import { refine } from "./stages/refine.js";
-import { atWidth } from "./width.js";
+import { routeDrawings, type RouteRefinement } from "./route-drawings.js";
+import { inspectorPolicy } from "./inspect-routes.js";
+import { checkConstraints } from "./stages/constraints.js";
+import { crossingPairs } from "./stages/contacts.js";
+import { screenDrawing } from "./screen-drawing.js";
+import type { DrawingFacts } from "./route-facts.js";
 
+function withCrossings(facts: DrawingFacts) {
+  return { ...facts, crossings: crossingPairs(facts.input.shapes).count };
+}
+
+/** Keep the inspector's pinned-box exemption. A preferred sketch also checks
+ * every required rule on the raw drawing and crossings on both drawings. */
 export function safeSketch(
   source: SourceMap,
   graph: LayoutGraph,
@@ -17,48 +22,31 @@ export function safeSketch(
   measurer: Measurer,
   refinement?: RouteRefinement,
 ): boolean {
-  const inspect = createRouteInspector(
+  const draw = routeDrawings(
     source,
     graph,
-    original,
     measurer,
     refinement,
+    checkConstraints,
+  );
+  const before = draw(original);
+  const after = draw(candidate);
+  const policy = { ...inspectorPolicy(source), crossings: true };
+  const raw = screenDrawing(
+    withCrossings(after.raw),
+    [withCrossings(before.raw)],
+    {
+      ...policy,
+      constraint: (c) => !c.holds,
+    },
   );
   return (
-    !inspect(candidate).length &&
-    !addsCrossings(source, graph, original, candidate, measurer, refinement)
+    raw.safe &&
+    (!refinement ||
+      screenDrawing(
+        withCrossings(after.refined()),
+        [withCrossings(before.refined())],
+        { ...policy, constraint: undefined },
+      ).safe)
   );
-}
-
-function addsCrossings(
-  source: SourceMap,
-  graph: LayoutGraph,
-  original: LayoutResult,
-  candidate: LayoutResult,
-  measurer: Measurer,
-  refinement?: RouteRefinement,
-): boolean {
-  const resolved = (result: LayoutResult) =>
-    placeAnnotations(resolveMeasured(source, graph, result, measurer));
-  const before = resolved(original);
-  const after = resolved(candidate);
-  const report = check(source, after);
-  if (
-    report.constraints.some(
-      (constraint) => constraint.strength === "required" && !constraint.holds,
-    )
-  )
-    return true;
-  if (report.crossings.count > check(source, before).crossings.count)
-    return true;
-  if (refinement) {
-    const narrow = (result: typeof before) =>
-      refine(result, atWidth(refinement.measurer, result, refinement.widthEm));
-    if (
-      check(source, narrow(after)).crossings.count >
-      check(source, narrow(before)).crossings.count
-    )
-      return true;
-  }
-  return false;
 }

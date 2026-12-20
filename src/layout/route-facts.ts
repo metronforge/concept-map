@@ -122,30 +122,12 @@ export type DrawingFacts = ReturnType<typeof routingFacts> & {
   viewport?: string[];
 };
 
-const labelSide = ({ contact }: PairFact) =>
-  contact.a.startsWith("label:") || contact.b.startsWith("label:");
-
-/** Line contacts use the panel choice for this particular drawing.
- * Other label contacts still follow the existing label-side rule. */
-export function panelExemptions(
-  facts: DrawingFacts,
-  pairs: Map<string, PairFact>,
-) {
-  if (![...pairs.values()].some(labelSide)) return;
-  return (pair: PairFact) => {
-    const { a, b } = pair.contact;
-    if (a.startsWith("line:") || b.startsWith("line:"))
-      return facts.panelPairs?.has(pair.id);
-    return labelSide(pair);
-  };
-}
-
 /** Hiding the SVG label group leaves every other measured shape in place.
  * Screen the same geometry without any contacts involving the hidden text. */
 export function withoutLabels(facts: DrawingFacts): DrawingFacts {
-  return {
-    ...facts,
-    panelPairs: undefined,
-    pairs: facts.pairs.filter((pair) => !labelSide(pair)),
-  };
+  const pairs = facts.pairs.filter(
+    ({ contact: { a, b } }) =>
+      !a.startsWith("label:") && !b.startsWith("label:"),
+  );
+  return { ...facts, pairs, panelPairs: undefined };
 }

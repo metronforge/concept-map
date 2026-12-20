@@ -74,10 +74,48 @@ test("the chosen presentation can keep the same label on the drawing", () => {
   expect(choice).toHaveBeenCalledTimes(1);
 });
 
-test("a panel label cannot sink into another arrow", () => {
-  const object = "line:ab:next";
-  const before = drawing(77);
-  const after = drawing(70);
+test("two panel labels still count against each other", () => {
+  function overlapping(x: number) {
+    const map = drawing(100);
+    map.edges["ab:next"].label = { text: "Next", at: [x, 80] };
+    return facts(map);
+  }
+  const result = screenDrawing(
+    overlapping(110),
+    [overlapping(117)],
+    routingPolicy,
+  );
+  expect(result.safe).toBe(false);
+  expect(result.reasons).toEqual([
+    { rule: "deeper", ids: [pairId("contact", "label:ab", "label:ab:next")] },
+  ]);
+});
+
+test("non-exempt label contacts contribute to the total depth", () => {
+  const draw = (move: number) => {
+    const map = drawing(77 - move);
+    map.edges["ab:next"].label = { text: "Next", at: [56 - move, 28] };
+    return facts(map);
+  };
+  const result = screenDrawing(draw(0.65), [draw(0)], routingPolicy);
+  expect(result.safe).toBe(false);
+  expect(result.reasons).toEqual([
+    {
+      rule: "total",
+      ids: [
+        pairId("contact", "label:ab", "line:ab:next"),
+        pairId("contact", "label:ab:next", "node:a"),
+      ],
+    },
+  ]);
+});
+
+test.each([
+  ["another arrow", 77, 70, 80, "line:ab:next"],
+  ["a box", 56, 52, 28, "node:a"],
+] as const)("a panel label cannot sink into %s", (_, from, to, y, object) => {
+  const before = drawing(from, y);
+  const after = drawing(to, y);
   const result = screenDrawing(facts(after), [facts(before)], routingPolicy);
   expect(result.safe).toBe(false);
   expect(result.reasons).toEqual([
@@ -143,4 +181,29 @@ test("a hidden label cannot pay for a worse total on the visible drawing", () =>
     expect(result.conflicts).toEqual(["ab", "ab:next"]);
   }
   expect(after.map).toEqual(saved);
+});
+
+test("a deeper contact with a step still rejects an exempt own-arrow pair", () => {
+  const draw = (x: number) => {
+    const map = drawing(x);
+    map.edges.ab.badge = [26, 70];
+    return facts(map);
+  };
+  const after = draw(25);
+  const result = screenDrawing(after, [draw(32)], inspectorPolicy(after.map));
+  expect(result.safe).toBe(false);
+  expect(result.reasons).toEqual([
+    { rule: "exempt", ids: [own] },
+    { rule: "deeper", ids: [pairId("contact", "label:ab", "step:ab")] },
+  ]);
+  expect(result.contacts).toMatchObject([{ a: "label:ab", b: "step:ab" }]);
+  expect(result.conflicts).toEqual(["ab"]);
+});
+
+test("labels that touch no line need no presentation decision during screening", () => {
+  const choice = vi.spyOn(presentation, "labelsInPanel");
+  const before = facts(drawing(56, 28));
+  const after = facts(drawing(52, 28));
+  expect(screenDrawing(after, [before], routingPolicy).safe).toBe(false);
+  expect(choice).not.toHaveBeenCalled();
 });

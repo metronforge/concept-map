@@ -19,8 +19,8 @@ const cases = [
     // Validating untrusted JSON in the element (#160), approved by the author
     // on 20 Dec 2026: measured 45372 B + 100 B margin.
     // Line jumps (#435), up to 1 KB allowed by the author: measured 46355 B + 100 B.
-    // Share the panel choice with routing. Measured 46516 B + 100 B.
-    limit: "46616 B",
+    // Share the panel choice with routing. Measured 46520 B + 100 B.
+    limit: "46620 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -82,8 +82,8 @@ const cases = [
     // two references per layout decision and a total-depth bound.
     // Measured 47190 B + 100 B margin.
     // Check required relations and lanes during routing. Measured 47574 B + 100 B.
-    // Check visible routes after moving arrow text to the panel. Measured 48021 B + 100 B.
-    limit: "48121 B",
+    // Check visible routes after moving arrow text to the panel. Measured 47954 B + 100 B.
+    limit: "48054 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",
@@ -93,8 +93,8 @@ const cases = [
     // Shared-segment check (#432): measured 36498 B + 100 B margin.
     // Deeper existing routing defects count again (#201): measured 36673 B + 100 B.
     // Start sketch comparisons with a safe repair. Measured 36841 B + 100 B.
-    // Check panel labels against their own arrows. Measured 37217 B + 100 B.
-    limit: "37317 B",
+    // Check panel labels against their own arrows. Measured 37147 B + 100 B.
+    limit: "37247 B",
   },
   {
     name: "joint sketch selection (standalone on-demand entry)",
@@ -102,8 +102,8 @@ const cases = [
     gzip: true,
     // Measured 36249 B + 1000 B margin (viewport origin).
     // Give safe repairs priority over sketch scores. Measured 39308 B + 100 B.
-    // Check panel labels against their own arrows. Measured 39674 B + 100 B.
-    limit: "39774 B",
+    // Check panel labels against their own arrows. Measured 39607 B + 100 B.
+    limit: "39707 B",
   },
   {
     name: "channel routing (standalone on-demand entry)",

@@ -1,6 +1,5 @@
 import {
   pairId,
-  panelExemptions,
   withoutLabels,
   type DrawingFacts,
   type PairFact,
@@ -73,10 +72,10 @@ function deepest(facts: DrawingFacts, { kinds, pinned }: Policy) {
 
 type Pairs = Map<string, PairFact>;
 
-function total(pairs: Pairs, panel: ReturnType<typeof panelExemptions>) {
+function total(pairs: Pairs, panel: DrawingFacts["panelPairs"]) {
   let sum = 0;
   for (const pair of pairs.values()) {
-    if (panel?.(pair)) continue;
+    if (panel?.has(pair.id)) continue;
     // A detached end is enforced by identity only, with zero contact depth.
     if (pair.contact.gap < 0) sum += Math.max(0, pair.depth);
   }
@@ -93,14 +92,15 @@ function comparePair(
   id: string,
   pair: PairFact,
   prior: Reference[],
-  panel: ReturnType<typeof panelExemptions>,
+  panel: DrawingFacts["panelPairs"],
   { tolerance, allowance }: Policy,
 ) {
   let rule: Reason["rule"] | undefined;
+  const own = panel?.has(id);
   for (const ref of prior) {
     const was = ref.pairs.get(id);
     if (!was) return "new";
-    if (panel?.(pair)) {
+    if (own) {
       if (pair.depth > was.depth) rule = "exempt";
       continue;
     }
@@ -122,7 +122,7 @@ function rejectedPairs(
   reasons: Reason[],
 ) {
   const pairs = deepest(candidate, policy);
-  const panel = policy.panel ? panelExemptions(candidate, pairs) : undefined;
+  const panel = policy.panel ? candidate.panelPairs : undefined;
   const prior: Reference[] = references.map((f) => ({
     pairs: deepest(f, policy),
     grew: [],

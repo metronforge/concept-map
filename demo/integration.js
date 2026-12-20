@@ -5,10 +5,12 @@ import "../css/concept-map.css";
 // Keep automatic layout behind the element's dynamic import.
 export { check, describeDefects } from "../dist/layout/stages/report.js";
 export { checkNodeText } from "../dist/layout/check-node-text.js";
+export { checkHeadings } from "../dist/layout/check-headings.js";
 export { refine } from "../dist/layout/stages/refine.js";
 export {
   domMeasurer,
   createNodeTextMeasurer,
+  createHeadingMeasurer,
 } from "../dist/dom/measureLabel.js";
 export { derive } from "../dist/model/frame.js";
 

@@ -125,6 +125,7 @@ function measureLine(span: HTMLSpanElement, text: string) {
 }
 
 export { createNodeTextMeasurer } from "./nodeTextMeasurer.js";
+export { createHeadingMeasurer } from "./headingMeasurer.js";
 export type {
   NodeTextMeasurement,
   NodeTextVariant,

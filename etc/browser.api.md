@@ -9,6 +9,11 @@ import * as z from 'zod/mini';
 // @public
 export function createDomMeasurer(host: HTMLElement): LabelMeasurer;
 
+// Warning: (ae-forgotten-export) The symbol "Heading" needs to be exported by the entry point measureLabel.d.ts
+//
+// @public
+export function createHeadingMeasurer(root: HTMLElement): Promise<(heading: Heading) => TextMeasurement>;
+
 // Warning: (ae-forgotten-export) The symbol "ResolvedMap" needs to be exported by the entry point measureLabel.d.ts
 //
 // @public

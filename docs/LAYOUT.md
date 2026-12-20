@@ -159,15 +159,15 @@ repaired. These internal guards keep the public hard report unchanged.
 
 ### Lane and frame headings
 
-`checkHeadings(source, resolved, measure?)` reports headings clipped by their own
-box or touching another heading, a node box, an arrow path or label, or a step
-number. Members inside a background and text just touching its own border are fine.
-Each finding names the `heading` by kind and id. It gives per-side `overflow` for
-clipping or the `other` object and `overlap` in the heading's em (zero for a touch).
-Heading pairs appear once. Default `estimated` bounds use the SVG anchors and
-default CSS font metrics. A custom `measure({ kind, id, text })` returns a positioned
-`TextMeasurement` and sets `measured` or `estimated`. Both text checks are advisory.
-Neither changes `check()`, `LayoutReport`, contact bands, `hard` or `strict` layout.
+`checkHeadings(source, resolved, measure?)` reports headings clipped by their
+own box or touching another heading, a node box, an arrow path or label, or a
+step number; members inside a background and text on its own border are fine. A
+finding names the `heading` and gives per-side `overflow`, or the `other` object
+and `overlap` in em (0 for a touch). Default bounds are `estimated` from CSS
+font metrics and can miss a touch; `createHeadingMeasurer(player.root)` from
+`./layout/browser` measures drawn headings after fonts load, and any `measure({
+kind, id, text })` may return a `TextMeasurement`. Both text checks are
+advisory: `check()`, `LayoutReport`, `hard` and `strict` layout do not change.
 
 ### Refinement after fonts load
 

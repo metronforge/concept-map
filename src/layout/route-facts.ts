@@ -109,3 +109,12 @@ export type DrawingFacts = ReturnType<typeof routingFacts> & {
   crossings?: number;
   viewport?: string[];
 };
+
+export const labelSide = ({ contact }: PairFact) =>
+  contact.a.startsWith("label:") || contact.b.startsWith("label:");
+
+/** Hiding the SVG label group leaves every other measured shape in place.
+ * Screen the same geometry without any contacts involving the hidden text. */
+export function withoutLabels(facts: DrawingFacts): DrawingFacts {
+  return { ...facts, pairs: facts.pairs.filter((pair) => !labelSide(pair)) };
+}

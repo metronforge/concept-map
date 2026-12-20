@@ -81,7 +81,8 @@ const cases = [
     // two references per layout decision and a total-depth bound.
     // Measured 47190 B + 100 B margin.
     // Check required relations and lanes during routing. Measured 47574 B + 100 B.
-    limit: "47674 B",
+    // Recheck the visible drawing with panel labels hidden. Measured 47682 B + 100 B.
+    limit: "47782 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",

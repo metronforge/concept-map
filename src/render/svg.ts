@@ -5,6 +5,7 @@ import {
   frameText,
   calloutPoint,
 } from "./positions.js";
+import { jumpPaths } from "./jumps.js";
 import { renderArrowLabel } from "./arrow-label.js";
 import { naturalMapWidth } from "../model/labels.js";
 import type { ResolvedMap } from "../schema.js";
@@ -22,7 +23,7 @@ export function renderBadges(badges: Badge[]): string {
 }
 export function renderSvg(
   map: ResolvedMap,
-  options: { frame?: Frame; markerId?: string } = {},
+  options: { frame?: Frame; markerId?: string; lineJumps?: boolean } = {},
 ): string {
   const frame = options.frame ?? derive(map, initialState),
     marker = esc(
@@ -31,8 +32,9 @@ export function renderSvg(
   let html = `<svg width="${naturalMapWidth(viewport(map.viewBox)[2])}" viewBox="${viewport(map.viewBox).join(" ")}" role="img" aria-label="${esc(map.title)}"><defs><marker id="${marker}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="var(--cmap-muted-fg)"></path></marker></defs><g data-map-layers>`;
   html += renderLayers(map, frame);
   html += `</g><g data-map-edges>`;
+  const paths = options.lineJumps ? jumpPaths(map) : undefined;
   for (const [id, e] of Object.entries(map.edges))
-    html += `<g class="edge${e.dashed ? " dash" : ""}${frame.edges[id].revealed ? "" : " ghost"}${frame.edges[id].current ? " cur" : ""}" data-edge="${esc(id)}"><path d="${esc(e.path)}" marker-end="url(#${marker})"></path></g>`;
+    html += `<g class="edge${e.dashed ? " dash" : ""}${frame.edges[id].revealed ? "" : " ghost"}${frame.edges[id].current ? " cur" : ""}" data-edge="${esc(id)}"><path d="${esc(paths?.[id] ?? e.path)}" marker-end="url(#${marker})"></path></g>`;
   html += `</g><g data-map-nodes>`;
   for (const [id, n] of Object.entries(map.nodes)) {
     const [x, y, w, h] = n.box,

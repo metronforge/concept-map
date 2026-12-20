@@ -14,6 +14,8 @@ function matchesFigure(
   options: FigureOptions,
 ) {
   const data = root.querySelector(":scope > script[data-map-data]");
+  if (data?.hasAttribute("data-map-line-jumps") !== !!options.lineJumps)
+    return false;
   return canHydrate(
     data?.textContent ?? undefined,
     map,
@@ -35,9 +37,9 @@ export function mount(
     : element.querySelector<HTMLElement>(':scope > figure[data-figure="map"]');
   mounted.get(element)?.destroy();
   if (existing) mounted.get(existing)?.destroy();
-  const markup = renderFigure(map, options);
   let root = existing;
   if (!root || !matchesFigure(root, map, options)) {
+    const markup = renderFigure(map, options);
     if (existing === element) {
       const template = element.ownerDocument.createElement("template");
       template.innerHTML = markup;

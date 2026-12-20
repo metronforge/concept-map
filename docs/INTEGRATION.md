@@ -11,15 +11,12 @@ const map = ResolvedMapSchema.parse(data);
 const html = renderFigure(map, { id: "coffee" });
 ```
 
-The returned string contains a complete `<figure>`, accessible controls,
-live status, SVG, step panels, concepts, further reading and escaped JSON.
-Supply a different `id` for each server-rendered copy of the same map so its
-SVG marker is unique before JavaScript loads. `strings` accepts the same panel
-translations as `MapPlayer`.
+The figure includes the SVG, controls, live status, panels, concepts, further
+reading and escaped JSON. Give each copy a unique `id` for its SVG marker.
+`strings` accepts the same panel translations as `MapPlayer`.
 
-Place that string inside a host element. For the one-column layout at narrow
-widths, make the host a [size query container](CSS.md#responsive-player).
-In the browser:
+Place the figure in a [size query container](CSS.md#responsive-player) for a
+single column on narrow screens. Connect the player in the browser.
 
 ```js
 import { mount } from "@metronforge/concept-map/dom";
@@ -31,13 +28,19 @@ const player = mount(host, map);
 player.destroy();
 ```
 
-`mount` also accepts the figure itself. With an empty host, it creates the same
-figure. With matching server data, it preserves the figure and SVG and connects
-the controls. A different map replaces the figure contents. Repeated mounting
-on the same host destroys the previous player's listeners and animation.
-The returned `MapPlayer` supports the existing `dispatch`, `replay` and
-`destroy` methods. Options combine `FigureOptions` and the player's options.
-Hydration keeps the existing figure id; panel strings are applied by the player.
+`mount` accepts a host or figure and combines `FigureOptions` with player options.
+It reuses matching markup or renders a new figure. Remounting stops the old
+player and removes its listeners. The returned `MapPlayer` supports `dispatch`,
+`replay` and `destroy`.
+
+Pass `{ lineJumps: true }` to `renderSvg`, `renderFigure` or `mount` to mark
+crossings (off by default). Two arrows must cross inside both straight stretches
+(`H`, `V` or axis-aligned `L`). The horizontal one arcs up if possible, otherwise
+the vertical one arcs right. Each semicircle has radius 4 and needs 4 map units
+to each end (12 to an arrowhead, on either arrow) and 8 between centres on that
+stretch. Dashed arrows never jump.
+Skip crossings inside node or frame boxes or within 12 units of any arrow label,
+badge or repeat badge. Tokens follow the original route.
 
 For automatic layout, import `layoutNarrow` beside `layout`. The callback for
 `mount` or `MapPlayer` may return `undefined` if resizing does not converge.
@@ -82,22 +85,20 @@ import "@metronforge/concept-map/element";
 import "@metronforge/concept-map/css";
 ```
 
-Only `./element` registers `<concept-map>`. Import `./dom` for a browser player
-without registration and `.` for server rendering.
-
 ```html
 <concept-map src="coffee.json"></concept-map>
 ```
 
-Alternatively, supply a direct child `<script type="application/json">` with
-the map, or set `element.map = map`. The property works even when assigned
-before the module registers the element. Precedence is: a defined `map`
-property, then `src`, then direct-child JSON, then JSON inside a server-rendered
+- `src` supplies the map URL.
+- `layout` selects a built-in engine for source maps.
+- `line-jumps` enables line jumps when present.
+
+The element reads `element.map` first, even if set before registration, then
+`src`, a direct child `<script type="application/json">`, or JSON in a server
 figure. Set `map = undefined` to return to URL or inline data.
 
-To hydrate on the server, put `renderFigure(map)` inside `<concept-map>`.
-Its embedded JSON supplies the input; the existing figure and SVG are reused.
-The player still updates panels, fits labels and assigns a unique SVG marker.
+To reuse a server figure, put it inside `<concept-map>` with the same jump
+setting. The player fits labels, updates panels and assigns a unique SVG marker.
 
 `await element.ready` waits for the latest input and returns the player (or
 `undefined` when no input exists yet or the request was superseded).
@@ -115,8 +116,7 @@ is retained in the figure's embedded JSON; use `map` or `src` for later changes.
 
 ## Supply layout for a source map
 
-Only a source map with an explicit `layout` attribute loads a built-in engine.
-Resolved maps play immediately. To select Dagre, use the following markup.
+Resolved maps play immediately. This example lays out a source map with Dagre.
 
 ```html
 <concept-map src="coffee.json" layout="dagre"></concept-map>

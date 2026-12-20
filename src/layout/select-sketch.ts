@@ -32,16 +32,15 @@ export function selectSketch(
     measurer,
     options.widthEm,
     options.record,
+    existing,
   );
-  const before = measureSketch(source, existing, measurer, options.widthEm);
-  const after = measureSketch(
-    source,
-    proposal.resolved,
-    measurer,
-    options.widthEm,
-  );
+  const score = (map: ResolvedMap) =>
+    measureSketch(source, map, measurer, options.widthEm);
+  const before = score(existing);
+  const after = score(proposal.resolved);
+  const accepted = proposal.placement && proposal.accepted;
   const decision = keepPreferences(
-    decideSketch(before, after, proposal.placement !== null, options.maxBends),
+    decideSketch(before, after, accepted, options.maxBends),
     source,
     existing,
     proposal.resolved,
@@ -77,15 +76,16 @@ function keepPreferences(
 function decideSketch(
   existing: SketchMeasures,
   joint: SketchMeasures,
-  certified: boolean,
+  accepted: boolean | null,
   maxBends?: number,
 ) {
   const keep = (
     reason: "proposal-rejected" | "bend-limit",
     measures: (keyof SketchMeasures)[],
   ) => ({ variant: "existing" as const, reason, measures });
-  if (!certified) return keep("proposal-rejected", []);
   const comparison = compareSketches(existing, joint);
+  if (accepted === null || (!accepted && comparison.variant === "joint"))
+    return keep("proposal-rejected", []);
   if (
     comparison.variant === "joint" &&
     maxBends !== undefined &&

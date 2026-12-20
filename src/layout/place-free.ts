@@ -10,8 +10,8 @@ import { freeEdges } from "./route/free-edges.js";
 import { excludeRankEdges } from "./route/exclude-rank-edges.js";
 import { routeBounds } from "./route/channel-layout.js";
 import { routeFree } from "./route/channel-free.js";
-import { createRouteInspector } from "./inspect-routes.js";
-import type { RouteRefinement } from "./inspect-routes.js";
+import { inspectRoutes } from "./inspect-routes.js";
+import { routeDrawings, type RouteRefinement } from "./route-drawings.js";
 
 function withoutExcluded(
   problem: LayoutProblem,
@@ -86,20 +86,18 @@ async function placeFreeCandidate(
   const free = freeEdges(graph, problem.constraints);
   const ids = new Set(free.edges.map((edge) => edge.id));
   const routed = await routedCandidate(problem, placer, free, ids);
-  const inspect = createRouteInspector(
+  const routes = routeDrawings(
     source,
     graph,
     baseline.result,
     measurer,
     refinement,
-    problem.constraints,
   );
+  const inspect = inspectRoutes(routes, baseline.result, problem.constraints);
   const conflicts = routed ? inspect(routed) : [...ids];
-  const accepted = !!routed && !conflicts.length;
-  const chosen = accepted
-    ? { ...baseline, result: routed, dropped: [] }
-    : rejectedFree(baseline, problem, placer, conflicts);
-  return chosen;
+  if (!routed || conflicts.length)
+    return rejectedFree(baseline, problem, placer, conflicts);
+  return { ...baseline, result: routed, routes, dropped: [] };
 }
 
 export { restoreNarrowFree } from "./responsive-free.js";

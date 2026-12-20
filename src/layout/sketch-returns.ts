@@ -58,18 +58,17 @@ export function shortenSketchRoutes(
   const cap = () => Math.min(originalBends, bends(best) + 4);
   const improvesOrder = (route: LayoutResult) =>
     sketchOrder(problem, route.nodes) > sketchOrder(problem, best.nodes);
-  const safeFinal = (route: LayoutResult) =>
-    safe(original, route) && safe(best, route);
+  const accepts = (candidate: LayoutResult, route: LayoutResult) =>
+    bends(route) <= cap() && safe(candidate, route) && safe(best, route);
   for (const candidate of candidates) {
     if (!candidate || !improvesOrder(candidate)) continue;
     const excess = bends(candidate) - cap();
-    if (excess <= 0 || !safe(original, candidate)) continue;
+    if (excess <= 0 || !safe(best, candidate)) continue;
     if (excess <= 4) repairable.push(candidate);
     for (const route of alignedReturns(graph, candidate)) {
-      if (bends(route) <= cap() && safe(candidate, route) && safeFinal(route)) {
-        best = route;
-        break;
-      }
+      if (!accepts(candidate, route)) continue;
+      best = route;
+      break;
     }
   }
   const cheapest = repairable
@@ -77,5 +76,5 @@ export function shortenSketchRoutes(
     .sort((a, b) => bends(a) - bends(b))[0];
   if (!cheapest) return best;
   const route = shortenArrows(graph, cheapest, cap(), bends, safe);
-  return route && safeFinal(route) ? route : best;
+  return route && safe(best, route) ? route : best;
 }

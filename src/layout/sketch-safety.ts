@@ -1,19 +1,24 @@
 import type { SourceMap } from "../schema.js";
 import type { LayoutGraph, LayoutResult } from "./types.js";
 import type { Measurer } from "./ports.js";
-import { routeDrawings, type RouteRefinement } from "./route-drawings.js";
-import { inspectorPolicy } from "./inspect-routes.js";
+import {
+  routeDrawings,
+  type RouteDrawings,
+  type RouteRefinement,
+} from "./route-drawings.js";
+import { requiredPins } from "./inspect-routes.js";
 import { checkConstraints } from "./stages/constraints.js";
 import { crossingPairs } from "./stages/contacts.js";
-import { screenDrawing } from "./screen-drawing.js";
+import { screenDrawing, routingPolicy } from "./screen-drawing.js";
 import type { DrawingFacts } from "./route-facts.js";
 
 function withCrossings(facts: DrawingFacts) {
-  return { ...facts, crossings: crossingPairs(facts.input.shapes).count };
+  facts.crossings ??= crossingPairs(facts.input.shapes).count;
+  return facts;
 }
 
-/** Keep the inspector's pinned-box exemption. A preferred sketch also checks
- * every required rule on the raw drawing and crossings on both drawings. */
+/** Each proposal keeps the current winner and the engine as independent
+ * references. Only the raw sketch checks required constraints. */
 export function safeSketch(
   source: SourceMap,
   graph: LayoutGraph,
@@ -21,32 +26,48 @@ export function safeSketch(
   candidate: LayoutResult,
   measurer: Measurer,
   refinement?: RouteRefinement,
+  incumbent = original,
 ): boolean {
-  const draw = routeDrawings(
-    source,
-    graph,
-    measurer,
-    refinement,
-    checkConstraints,
-  );
-  const before = draw(original);
-  const after = draw(candidate);
-  const policy = { ...inspectorPolicy(source), crossings: true };
-  const raw = screenDrawing(
-    withCrossings(after.raw),
-    [withCrossings(before.raw)],
-    {
-      ...policy,
-      constraint: (c) => !c.holds,
-    },
-  );
-  return (
-    raw.safe &&
-    (!refinement ||
-      screenDrawing(
-        withCrossings(after.refined()),
-        [withCrossings(before.refined())],
-        { ...policy, constraint: undefined },
-      ).safe)
-  );
+  return sketchSafety(
+    routeDrawings(
+      source,
+      graph,
+      original,
+      measurer,
+      refinement,
+      checkConstraints,
+    ),
+  )(incumbent, candidate);
+}
+
+export function sketchSafety({
+  source,
+  draw,
+  original,
+  refinement,
+}: RouteDrawings) {
+  const policy = {
+    ...routingPolicy,
+    pinned: requiredPins(source),
+    crossings: true,
+  };
+  const engine = draw(original);
+  return (incumbent: LayoutResult, candidate: LayoutResult) => {
+    const before = draw(incumbent);
+    const after = draw(candidate);
+    const raw = screenDrawing(
+      withCrossings(after.raw),
+      [withCrossings(before.raw), withCrossings(engine.raw)],
+      { ...policy, constraint: (c) => !c.holds },
+    );
+    return (
+      raw.safe &&
+      (!refinement ||
+        screenDrawing(
+          withCrossings(after.refined()),
+          [withCrossings(before.refined()), withCrossings(engine.refined())],
+          policy,
+        ).safe)
+    );
+  };
 }

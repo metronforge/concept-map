@@ -1,5 +1,6 @@
 import type { ResolvedMap, SourceMap } from "../schema.js";
 import type { Measurer } from "./ports.js";
+import { byDrawing } from "./drawing-cache.js";
 import { drawingMeasurer, type RouteRefinement } from "./route-drawings.js";
 import { drawingFacts } from "./drawing-facts.js";
 import { routingPolicy, screenDrawing, type Policy } from "./screen-drawing.js";
@@ -13,24 +14,36 @@ export const jointPolicy: Policy = {
   constraint: (c) => !c.holds,
 };
 
-/** The fallback remains the reference independently for raw and refined
- * drawings. Refinement moves annotations, never the nodes or the text floor. */
+/** One cache per measured pass. Refinement moves annotations, never the
+ * nodes or the text floor. Both references use the same measurements. */
+export function jointSafety(
+  source: SourceMap,
+  engine: ResolvedMap,
+  measurer: Measurer,
+  refinement?: RouteRefinement,
+) {
+  const raw = byDrawing((map: ResolvedMap) =>
+    drawingFacts(source, map, drawingMeasurer(map, measurer, refinement)),
+  );
+  const refined = byDrawing((map: ResolvedMap) => {
+    const { measurer, text } = raw(map);
+    return drawingFacts(source, refine(map, measurer, text), measurer, text);
+  });
+  return (after: ResolvedMap, incumbent = engine) => {
+    const passes = (read: typeof raw) =>
+      screenDrawing(read(after), [read(incumbent), read(engine)], jointPolicy)
+        .safe;
+    return passes(raw) && (!refinement || passes(refined));
+  };
+}
+
 export function safeJointSketch(
   source: SourceMap,
   before: ResolvedMap,
   after: ResolvedMap,
   measurer: Measurer,
   refinement?: RouteRefinement,
+  incumbent = before,
 ): boolean {
-  const facts = (map: ResolvedMap) =>
-    drawingFacts(source, map, drawingMeasurer(map, measurer, refinement));
-  const base = facts(before);
-  const candidate = facts(after);
-  if (!screenDrawing(candidate, [base], jointPolicy).safe) return false;
-  const final = ({ map, measurer, text }: typeof base) =>
-    drawingFacts(source, refine(map, measurer, text), measurer, text);
-  return (
-    !refinement ||
-    screenDrawing(final(candidate), [final(base)], jointPolicy).safe
-  );
+  return jointSafety(source, before, measurer, refinement)(after, incumbent);
 }

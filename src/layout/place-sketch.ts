@@ -7,7 +7,9 @@ import type { PlacementOutcome } from "./outcomes.js";
 import { place } from "./place.js";
 import { problemGraph } from "./build-problem.js";
 import { sketchConflicts } from "./sketch-conflicts.js";
-import { routeSketch } from "./sketch-route.js";
+import { chooseSketch } from "./sketch-route.js";
+import { routeDrawings } from "./route-drawings.js";
+import { checkConstraints } from "./stages/constraints.js";
 import type { LayoutResult } from "./types.js";
 
 function compatibleAttachments(problem: LayoutProblem, result: LayoutResult) {
@@ -67,21 +69,20 @@ export async function placeSketch(
   );
   const graph = problemGraph(problem);
   const diagnostics = sketchConflicts(problem);
-  const result = routeSketch(
+  const routes = routeDrawings(
     source,
-    problem,
     graph,
     sketch.original,
     measurer,
     refinement,
-    sizingWidthEm,
-    diagnostics.record,
+    checkConstraints,
   );
   return {
     ...outcome,
+    routes,
     sketch,
     dropped: diagnostics.hints,
     unsupported: outcome.unsupported.filter((hint) => hint.kind !== "pin"),
-    result,
+    result: chooseSketch(routes, problem, sizingWidthEm, diagnostics.record),
   };
 }

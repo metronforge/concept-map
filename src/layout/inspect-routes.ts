@@ -3,11 +3,23 @@ import type { Constraint } from "./problem.js";
 import type { Measurer } from "./ports.js";
 import type { LayoutGraph, LayoutResult } from "./types.js";
 import type { InspectRoutes } from "./same-rank-outcome.js";
-import { routeDrawings, type RouteRefinement } from "./route-drawings.js";
+import {
+  routeDrawings,
+  type RouteDrawings,
+  type RouteRefinement,
+} from "./route-drawings.js";
 import { newRoutingDefects } from "./routing-defects.js";
 import { routingPolicy, type Policy } from "./screen-drawing.js";
 import { routingConflictEdges } from "./route-conflicts.js";
 export { routingConflictEdges, type RouteRefinement };
+
+export function requiredPins(source: SourceMap | ResolvedMap) {
+  return new Set(
+    (source.layout?.hints ?? []).flatMap((h) =>
+      h.kind === "pin" && h.strength === "required" ? [`node:${h.node}`] : [],
+    ),
+  );
+}
 
 /** Required pins can deliberately overlap. Only required sides and pins due
  * at this placement stage are absolute, and only on the raw drawing. */
@@ -15,14 +27,9 @@ export function inspectorPolicy(
   source: SourceMap | ResolvedMap,
   constraints?: readonly Constraint[],
 ): Policy {
-  const pinned = new Set(
-    (source.layout?.hints ?? []).flatMap((h) =>
-      h.kind === "pin" && h.strength === "required" ? [`node:${h.node}`] : [],
-    ),
-  );
   return {
     ...routingPolicy,
-    pinned,
+    pinned: requiredPins(source),
     conflictIds: routingConflictEdges,
     constraint: (c) =>
       c.holds === false &&
@@ -41,14 +48,28 @@ export function createRouteInspector(
   refinement?: RouteRefinement,
   constraints?: readonly Constraint[],
 ): InspectRoutes {
-  const draw = routeDrawings(source, graph, measurer, refinement);
+  return inspectRoutes(
+    routeDrawings(source, graph, original, measurer, refinement),
+    original,
+    constraints,
+  );
+}
+
+export function inspectRoutes(
+  routes: RouteDrawings,
+  incumbent: LayoutResult,
+  constraints?: readonly Constraint[],
+): InspectRoutes {
+  const { draw, source, refinement } = routes;
   const policy = inspectorPolicy(source, constraints);
-  const before = draw(original);
-  const refined = refinement && before.refined();
+  const engine = draw(routes.original);
+  const before = draw(incumbent);
+  const rawRefs = [before.raw, engine.raw] as const;
+  const refined = refinement && ([before.refined(), engine.refined()] as const);
   return (candidate) => {
     const after = draw(candidate);
     const raw = routingConflictEdges(
-      newRoutingDefects(policy, before.raw, after.raw),
+      newRoutingDefects(policy, rawRefs, after.raw),
       after.raw.map,
     );
     if (!refined) return raw;

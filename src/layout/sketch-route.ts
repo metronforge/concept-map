@@ -10,12 +10,13 @@ import type { RouteRefinement } from "./inspect-routes.js";
 import { placementRoutes } from "./sketch-placement-routes.js";
 import { shortenSketchRoutes } from "./sketch-returns.js";
 import { routeLayout, routeBounds } from "./route/channel-layout.js";
-import { resolveMeasured } from "./resolve-measured.js";
+import { routeDrawings, type RouteDrawings } from "./route-drawings.js";
+import { checkConstraints } from "./stages/constraints.js";
 import { placeAnnotations } from "./stages/placement.js";
 import { checkHard } from "./stages/hard-check.js";
 import { placementHard } from "./stages/visit-contacts.js";
 import { resolvedBends } from "./sketch-bends.js";
-import { safeSketch } from "./sketch-safety.js";
+import { sketchSafety } from "./sketch-safety.js";
 export { safeSketch } from "./sketch-safety.js";
 /** Keep sketch order gains with at most four extra bends and no new hard
  * contacts or crossings, before and after width refinement. */
@@ -29,17 +30,31 @@ export function routeSketch(
   sizingWidthEm?: number,
   record?: RecordSketchConflict,
 ): LayoutResult {
-  const checks = {
-    draw: (result: LayoutResult) =>
-      resolveMeasured(source, graph, result, measurer),
-    safe: (base: LayoutResult, route: LayoutResult) =>
-      safeSketch(source, graph, base, route, measurer, refinement),
-  };
-  const placed = choosePlacement(
+  const routes = routeDrawings(
     source,
-    problem,
     graph,
     original,
+    measurer,
+    refinement,
+    checkConstraints,
+  );
+  return chooseSketch(routes, problem, sizingWidthEm, record);
+}
+
+export function chooseSketch(
+  routes: RouteDrawings,
+  problem: LayoutProblem,
+  sizingWidthEm?: number,
+  record?: RecordSketchConflict,
+) {
+  const { source, graph, measurer } = routes;
+  const checks = {
+    draw: routes.resolve,
+    safe: sketchSafety(routes),
+  };
+  const placed = choosePlacement(
+    routes,
+    problem,
     checks,
     sizingWidthEm,
     record,
@@ -70,7 +85,7 @@ function chooseDetour(
     if (
       defects < hard &&
       resolvedBends(after) <= resolvedBends(before) &&
-      checks.safe(placed, candidate)
+      checks.safe(best, candidate)
     ) {
       best = candidate;
       hard = defects;
@@ -84,10 +99,8 @@ interface SketchChecks {
 }
 
 function choosePlacement(
-  source: SourceMap,
+  { source, graph, original }: RouteDrawings,
   problem: LayoutProblem,
-  graph: LayoutGraph,
-  original: LayoutResult,
   { draw, safe }: SketchChecks,
   sizingWidthEm?: number,
   record?: RecordSketchConflict,
@@ -104,7 +117,7 @@ function choosePlacement(
       meritsSketchCheck(problem, gain, best, option) &&
       bends(option) <=
         Math.min(originalBends, bends(best) + (gain > 0 ? 4 : 0)) &&
-      safe(original, option)
+      safe(best, option)
     )
       best = option;
   }

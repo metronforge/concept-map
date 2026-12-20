@@ -8,6 +8,8 @@ import { isVisitContact } from "./stages/visit-contacts.js";
 /** New hard contacts after routing, identified individually rather than by
  * total count, and existing ones that got deeper: a pair counts again when its
  * gap falls by more than the tolerance plus both measurement allowances.
+ * Arrow text that the new drawing shows in the panel is not on the map, so
+ * how deep its old contacts went does not matter there.
  * Required constraints are checked separately by the caller. Endpoint boxes
  * use the public route verdicts (attachment and penetration).
  */
@@ -18,15 +20,19 @@ export function newRoutingDefects(
   options: CheckOptions = {},
   afterOptions: CheckOptions = options,
 ): Contact[] {
-  const existing = deepest(routingContacts(source, before, options));
+  const existing = deepest(routingContacts(source, before, options).contacts);
   const tolerance = afterOptions.tolerance ?? 0.1;
-  return routingContacts(source, after, afterOptions).filter((contact) => {
+  const now = routingContacts(source, after, afterOptions);
+  return now.contacts.filter((contact) => {
     const was = existing.get(key(contact));
-    return !was || worse(was, contact, tolerance);
+    if (!was) return true;
+    if (now.panel && [contact.a, contact.b].some(isLabel)) return false;
+    return worse(was, contact, tolerance);
   });
 }
 
 const key = ({ a, b }: Contact) => JSON.stringify([a, b].sort());
+const isLabel = (id: string) => id.startsWith("label:");
 
 /** The deepest contact of each pair; gaps are in em, negative when covered. */
 function deepest(contacts: Contact[]): Map<string, Contact> {
@@ -48,7 +54,7 @@ function routingContacts(
   source: SourceMap | ResolvedMap,
   resolved: ResolvedMap,
   options: CheckOptions,
-): Contact[] {
+): { contacts: Contact[]; panel: boolean } {
   const input = contactInputs(source, resolved, options);
   distinguishRepeats(input.shapes, resolved);
   const report = hardReport(source, resolved, input);
@@ -79,7 +85,13 @@ function routingContacts(
       band: "defect",
       gap: route.kind === "penetrates" ? -route.depth : 0,
     });
-  return contacts.filter((contact) => contact.band === "defect");
+  const defects = contacts.filter((contact) => contact.band === "defect");
+  // Any arrow-text defect moves the arrow text to the panel, as
+  // chooseLabelPresentation() decides for a fixed drawing.
+  return {
+    contacts: defects,
+    panel: defects.some((contact) => [contact.a, contact.b].some(isLabel)),
+  };
 }
 
 /** The report names repeats by step; comparison needs each badge's identity. */

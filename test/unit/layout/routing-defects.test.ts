@@ -171,3 +171,19 @@ test("an unchanged deep defect is not new, while a new pair still is", () => {
   after.edges.ab.label = { text: "Go", at: [30, 80] };
   expect(defects(badgeAt(34), after)).toEqual([["label:ab", "line:ab"]]);
 });
+
+test("arrow text shown in the panel may sink deeper; other pairs may not", () => {
+  // Any arrow-label defect moves the labels to the panel (labelsInPanel).
+  const label = (x: number) => {
+    const map = clean();
+    map.edges.ab.label = { text: "Go", at: [x, 80] };
+    return map;
+  };
+  // The label crosses its own line by 0.29 em, then by 0.95 em.
+  expect(defects(label(32), label(25))).toEqual([]);
+  const after = label(25);
+  after.edges.ab.badge = [35, 34];
+  const before = label(32);
+  before.edges.ab.badge = [35, 45];
+  expect(defects(before, after)).toEqual([["node:a", "step:ab"]]);
+});

@@ -2,7 +2,7 @@ import { placementHard } from "./stages/visit-contacts.js";
 import type { ResolvedMap, SourceMap } from "../schema.js";
 import type { Measurer } from "./ports.js";
 import type { SketchMeasures } from "./sketch-choice.js";
-import { check } from "./stages/report.js";
+import { sketchReport } from "./sketch-report.js";
 import { refine } from "./stages/refine.js";
 import { atWidth } from "./width.js";
 import { resolvedBends } from "./sketch-bends.js";
@@ -20,11 +20,11 @@ export function measureSketch(
 ): SketchMeasures {
   const measure = atWidth(measurer, resolved, widthEm);
   const options = { measureLabel: measure };
-  const raw = check(source, resolved, options);
+  const raw = sketchReport(source, resolved, options);
   const final =
     widthEm === undefined
       ? raw
-      : check(source, refine(resolved, measure), options);
+      : sketchReport(source, refine(resolved, measure), options);
   const pins = (source.layout?.hints ?? []).flatMap((hint) =>
     hint.kind === "pin" && hint.strength === "preferred"
       ? [{ at: hint.at, box: resolved.nodes[hint.node].box }]

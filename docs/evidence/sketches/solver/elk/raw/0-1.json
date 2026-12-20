@@ -3,6 +3,7 @@
   "boxes": 20,
   "hand": {
     "hardDefects": 4,
+    "sharedSegments": 3,
     "crossings": 5,
     "bends": 17,
     "readingShare": 0.643

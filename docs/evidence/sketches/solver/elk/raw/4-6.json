@@ -9,6 +9,7 @@
   },
   "preferredElk": {
     "hardDefects": 0,
+    "sharedSegments": 1,
     "crossings": 0,
     "bends": 28,
     "readingShare": 0.9,

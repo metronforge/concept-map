@@ -1,25 +1,27 @@
-import type { ResolvedMap } from "../schema.js";
-import { occupiedExtents, type NodeTextMeasurer } from "./occupied-extent.js";
-import { labelContacts, stepContacts, type Judge } from "./stages/contacts.js";
-import { TEXT, type Drawn } from "./stages/drawn.js";
-import { isVisitContact } from "./stages/visit-contacts.js";
+import type { occupiedExtents } from "./occupied-extent.js";
+import {
+  labelContacts,
+  numberBoxContacts,
+  type Judge,
+} from "./stages/contacts.js";
+import type { Drawn } from "./stages/drawn.js";
 
-/** Annotation contacts with the same occupied nodes used by placement.
- * Keep attachment boxes intact for route and public hard-report checks. */
+/** Only the node boxes differ here. Avoid judging the paths and all other
+ * annotation pairs again. Keep the attachment rectangles intact for routes. */
 export function nodeTextContacts(
-  map: ResolvedMap,
   shapes: Drawn,
   judge: Judge,
-  text: NodeTextMeasurer,
+  extents: ReturnType<typeof occupiedExtents>,
 ) {
   const occupied = {
     ...shapes,
-    nodes: Object.entries(occupiedExtents(map, TEXT, text)).map(
-      ([id, extent]) => ({ id, box: extent.box }),
-    ),
+    nodes: Object.entries(extents).map(([id, extent]) => ({
+      id,
+      box: extent.box,
+    })),
   };
   return [
-    ...labelContacts(occupied, judge).boxes,
-    ...stepContacts(occupied, judge).boxes,
-  ].filter((contact) => contact.band === "defect" && !isVisitContact(contact));
+    ...labelContacts(occupied, judge, true).boxes,
+    ...numberBoxContacts(occupied, judge),
+  ];
 }

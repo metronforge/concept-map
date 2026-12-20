@@ -27,6 +27,7 @@ export function contactInputs(
   source: SourceMap | ResolvedMap,
   resolved: ResolvedMap,
   options: CheckOptions,
+  distance?: (em: number) => number,
 ) {
   const { size, margin, tolerance } = checkThresholds(options);
   const input = options.measureLabel;
@@ -40,6 +41,6 @@ export function contactInputs(
     size,
     tolerance,
     shapes,
-    judge: judgeContacts(shapes, size, margin, tolerance),
+    judge: judgeContacts(shapes, size, margin, tolerance, distance),
   };
 }

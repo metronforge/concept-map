@@ -1,4 +1,5 @@
 import type { Rect, Vec } from "./plane.js";
+import { reportDistance } from "./report-distance.js";
 
 /**
  * How far a route end may stop short of its box, in em of arrow-label text:
@@ -19,6 +20,8 @@ export type RouteDefect =
   | { edge: string; kind: "detached"; end: "from" | "to"; gap: number }
   | { edge: string; kind: "penetrates"; node: string; depth: number };
 
+type Nodes = Readonly<Record<string, { box: Rect }>>;
+
 interface Route {
   id: string;
   from: string;
@@ -26,7 +29,6 @@ interface Route {
   lines: Vec[][];
 }
 
-const round = (n: number) => Math.round(n * 1000) / 1000;
 const insets = ([x, y]: Vec, [bx, by, w, h]: Rect) => [
   x - bx,
   bx + w - x,
@@ -71,18 +73,22 @@ function routeDepth(lines: Vec[][], box: Rect): number {
  * nodes without a box (hand drawings may omit one) are not judged. */
 export function routeDefects(
   routes: readonly Route[],
-  boxes: ReadonlyMap<string, Rect>,
+  nodes: Nodes,
   size: number,
   tolerance: number,
+  distance = reportDistance,
 ): RouteDefect[] {
-  return routes.flatMap((route) => judgeRoute(route, boxes, size, tolerance));
+  return routes.flatMap((route) =>
+    judgeRoute(route, nodes, size, tolerance, distance),
+  );
 }
 
 function judgeRoute(
   { id, from, to, lines }: Route,
-  boxes: ReadonlyMap<string, Rect>,
+  nodes: Nodes,
   size: number,
   tolerance: number,
+  distance: (em: number) => number,
 ): RouteDefect[] {
   if (!lines.length) return [{ edge: id, kind: "empty" }];
   const out: RouteDefect[] = [];
@@ -96,20 +102,20 @@ function judgeRoute(
     ["to", lines.at(-1)!.at(-1)!, to],
   ] as const;
   for (const [end, point, node] of ends) {
-    const box = boxes.get(node);
+    const box = nodes[node]?.box;
     const gap = box ? pointGap(point, box) : 0;
     if (gap > ATTACH_TOLERANCE * size)
-      out.push({ edge: id, kind: "detached", end, gap: round(gap / size) });
+      out.push({ edge: id, kind: "detached", end, gap: distance(gap / size) });
   }
   for (const node of new Set([from, to])) {
-    const box = boxes.get(node);
+    const box = nodes[node]?.box;
     const depth = box ? routeDepth(lines, box) : -Infinity;
     if (depth > tolerance)
       out.push({
         edge: id,
         kind: "penetrates",
         node,
-        depth: round(depth / size),
+        depth: distance(depth / size),
       });
   }
   return out;

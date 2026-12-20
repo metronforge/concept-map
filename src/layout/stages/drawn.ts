@@ -5,6 +5,7 @@ import {
   TEXT,
 } from "../node-attachments.js";
 import type { ResolvedMap, SourceMap } from "../../schema.js";
+import { boxesOf } from "../occupied-extent.js";
 import type { LabelMeasurer } from "../types.js";
 import { measured } from "../measured.js";
 import { boundedPolylines } from "./paths.js";
@@ -46,12 +47,10 @@ export function drawn(
   sameStructure(source, resolved);
   const edges = Object.entries(resolved.edges);
   const states = visibility(resolved);
+  const boxes = boxesOf(resolved);
   return requireFiniteDrawing(
     {
-      nodes: Object.entries(resolved.nodes).map(([id, n]) => ({
-        id,
-        box: n.box,
-      })),
+      nodes: Object.entries(boxes).map(([id, box]) => ({ id, box })),
       edges: edges.map(([id, e]) => ({
         id,
         from: source.edges[id].from,
@@ -60,8 +59,8 @@ export function drawn(
       })),
       labels: labels(resolved, size, measure),
       steps: steps(resolved),
-      nodeSteps: nodeSteps(resolved, size),
-      callouts: calloutAnchors(resolved, size, boxesOf(resolved)).map(
+      nodeSteps: nodeSteps(resolved, size, boxes),
+      callouts: calloutAnchors(resolved, size, boxes).map(
         ({ id, at, radius }) => ({ id, at, radius }),
       ),
       radius: (STEP_RADIUS / TEXT) * size,
@@ -143,13 +142,14 @@ function sameStructure(source: SourceMap | ResolvedMap, resolved: ResolvedMap) {
 }
 
 /** Node step numbers retain their diagnostic ids and scenario order. */
-export function nodeSteps(map: ResolvedMap, size: number): Drawn["nodeSteps"] {
-  return nodeStepAnchors(map, size, boxesOf(map)).map(({ id, at, node }) => ({
+export function nodeSteps(
+  map: ResolvedMap,
+  size: number,
+  boxes = boxesOf(map),
+): Drawn["nodeSteps"] {
+  return nodeStepAnchors(map, size, boxes).map(({ id, at, node }) => ({
     id,
     at,
     node,
   }));
 }
-
-const boxesOf = (map: ResolvedMap) =>
-  Object.fromEntries(Object.entries(map.nodes).map(([id, n]) => [id, n.box]));

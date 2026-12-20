@@ -1,7 +1,6 @@
 import type { Drawn } from "./drawn.js";
 import type { Judge } from "./contacts.js";
-
-const round = (n: number) => Math.round(n * 1000) / 1000;
+import { reportDistance } from "./report-distance.js";
 
 /** Only call a measured contact clear or defective if its entire interval is. */
 export function judgeContacts(
@@ -9,6 +8,7 @@ export function judgeContacts(
   size: number,
   margin: number,
   tolerance: number,
+  distance = reportDistance,
 ): Judge {
   const errors = new Map(
     shapes.labels.map((label) => [`label:${label.id}`, label.uncertainty]),
@@ -23,8 +23,8 @@ export function judgeContacts(
       a,
       b,
       band: gap + uncertainty < -tolerance ? "defect" : "tight",
-      gap: round(gap / size),
-      ...(uncertainty ? { uncertainty: round(uncertainty / size) } : {}),
+      gap: distance(gap / size),
+      ...(uncertainty ? { uncertainty: distance(uncertainty / size) } : {}),
     });
   };
 }

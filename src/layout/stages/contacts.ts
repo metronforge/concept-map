@@ -33,14 +33,25 @@ export function crossingPairs({ edges }: Drawn): LayoutReport["crossings"] {
   return result;
 }
 
-export function labelContacts(d: Drawn, judge: Judge): LayoutReport["labels"] {
+export function labelContacts(
+  d: Drawn,
+  judge: Judge,
+  boxesOnly = false,
+): LayoutReport["labels"] {
   const out: LayoutReport["labels"] = { labels: [], lines: [], boxes: [] };
   d.labels.forEach((label, i) => {
     const a = `label:${label.id}`;
-    for (const other of d.labels.slice(i + 1))
-      judge(out.labels, a, `label:${other.id}`, rectGap(label.box, other.box));
-    for (const e of d.edges)
-      judge(out.lines, a, `line:${e.id}`, lineGap(e, label.box));
+    if (!boxesOnly) {
+      for (const other of d.labels.slice(i + 1))
+        judge(
+          out.labels,
+          a,
+          `label:${other.id}`,
+          rectGap(label.box, other.box),
+        );
+      for (const e of d.edges)
+        judge(out.lines, a, `line:${e.id}`, lineGap(e, label.box));
+    }
     for (const n of d.nodes)
       judge(out.boxes, a, `node:${n.id}`, rectGap(label.box, n.box));
   });
@@ -87,7 +98,7 @@ export function stepContacts(d: Drawn, judge: Judge): LayoutReport["steps"] {
 
 /** Numbers against boxes. A visit number sits on its own node's top edge on
  * purpose; there it must only not run past the box's left corner. */
-function numberBoxContacts(d: Drawn, judge: Judge): Contact[] {
+export function numberBoxContacts(d: Drawn, judge: Judge): Contact[] {
   const out: Contact[] = [];
   for (const step of [...d.steps, ...d.nodeSteps])
     for (const n of d.nodes) {

@@ -1,0 +1,112 @@
+import type { ResolvedMap, SourceMap } from "../schema.js";
+import type { CheckOptions, Contact } from "./stages/quality.js";
+import type { RouteDefect } from "./stages/edge-routes.js";
+import { contactInputs } from "./stages/contact-inputs.js";
+import { contactLists, pairReport } from "./stages/hard-check.js";
+import { reportDistance } from "./stages/report-distance.js";
+import { checkHints } from "./stages/hints.js";
+import { constraintName } from "./hints.js";
+
+type Kind = "contact" | "overlap" | "route" | "ink";
+
+export interface PairFact {
+  id: string;
+  kind: Kind;
+  /** Original signed depth in em. Positive means covered or detached. */
+  depth: number;
+  /** The contact today's routing comparison sees, with its original band. */
+  contact: Contact;
+}
+
+export const pairId = (kind: string, a: string, b: string) =>
+  kind + JSON.stringify([a, b].sort());
+
+export function pairFact(
+  kind: Kind,
+  contact: Contact,
+  depth = -contact.gap,
+): PairFact {
+  return { id: pairId(kind, contact.a, contact.b), kind, contact, depth };
+}
+
+function contactFact(c: Contact) {
+  const contact = { ...c, gap: reportDistance(c.gap) };
+  if (c.uncertainty) contact.uncertainty = reportDistance(c.uncertainty);
+  return pairFact("contact", contact, -c.gap);
+}
+
+function routeFact(route: RouteDefect) {
+  const b = `line:${route.edge}`;
+  if (route.kind === "penetrates")
+    return pairFact(
+      "route",
+      {
+        a: `node:${route.node}`,
+        b,
+        band: "defect",
+        gap: -reportDistance(route.depth),
+      },
+      route.depth,
+    );
+  // A detached end is judged by identity alone today. Keep its actual distance.
+  const end = route.kind === "detached" ? `:${route.end}` : "";
+  return pairFact(
+    "route",
+    {
+      a: `route:${route.kind}${end}`,
+      b,
+      band: "defect",
+      gap: 0,
+    },
+    route.kind === "detached" ? route.gap : 0,
+  );
+}
+
+/** Public reports name repeats by step. Individual passes need distinct ids. */
+function repeats(map: ResolvedMap, input: ReturnType<typeof contactInputs>) {
+  const { shapes } = input;
+  shapes.steps = shapes.steps.filter((s) => !s.id.startsWith("repeat:"));
+  map.scenarios.forEach((s, i) => {
+    s.repeatBadges?.forEach((b, j) => {
+      shapes.steps.push({ id: `repeat:${i}:${j}:${b.step}`, at: b.at });
+    });
+  });
+}
+
+const exact = (em: number) => em;
+
+/** Collect once from the checker's shapes, prior to rounding for the report. */
+export function routingFacts(
+  source: SourceMap | ResolvedMap,
+  map: ResolvedMap,
+  options: CheckOptions = {},
+  constraints = checkHints,
+) {
+  const input = contactInputs(source, map, options, exact);
+  repeats(map, input);
+  const report = pairReport(map, input, [], exact);
+  const pairs = contactLists(report).flat().map(contactFact);
+  for (const { pair, box } of report.overlaps)
+    pairs.push(
+      pairFact("overlap", {
+        a: `node:${pair[0]}`,
+        b: `node:${pair[1]}`,
+        band: "defect",
+        gap: -Math.min(box[2], box[3]) / input.size,
+      }),
+    );
+  pairs.push(...report.routes.map(routeFact));
+  return {
+    map,
+    input,
+    pairs,
+    constraints: constraints(source, map).map((c) => ({
+      verdict: c,
+      id: "constraint:" + (c.kind === "lanes" ? c.kind : constraintName(c)),
+    })),
+  };
+}
+export type DrawingFacts = ReturnType<typeof routingFacts> & {
+  crossings?: number;
+  viewport?: string[];
+};

@@ -13,16 +13,25 @@ export function viewportDefects(
   size = TEXT,
   nodeText?: NodeTextMeasurer,
 ): string[] {
+  return viewportFromExtents(map, shapes, occupiedExtents(map, size, nodeText));
+}
+
+export function viewportFromExtents(
+  map: ResolvedMap,
+  shapes: Drawn,
+  extents: ReturnType<typeof occupiedExtents>,
+): string[] {
   const [x, y, w, h] = viewport(map.viewBox);
   const inside = ([px, py]: Vec) =>
     px >= x && py >= y && px <= x + w && py <= y + h;
   const defects: string[] = [];
-  const box = (id: string, [bx, by, bw, bh]: Rect) => {
-    if (!inside([bx, by]) || !inside([bx + bw, by + bh])) defects.push(id);
+  const outside = ([bx, by, bw, bh]: Rect) =>
+    !inside([bx, by]) || !inside([bx + bw, by + bh]);
+  const box = (id: string, bounds: Rect) => {
+    if (outside(bounds)) defects.push(id);
   };
-  for (const extent of Object.values(occupiedExtents(map, size, nodeText))) {
-    const [ex, ey, ew, eh] = extent.box;
-    if (inside([ex, ey]) && inside([ex + ew, ey + eh])) continue;
+  for (const extent of Object.values(extents)) {
+    if (!outside(extent.box)) continue;
     for (const part of extent.parts) box(part.id, part.box);
   }
   for (const label of shapes.labels) box(`label:${label.id}`, label.box);

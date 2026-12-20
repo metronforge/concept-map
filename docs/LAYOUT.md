@@ -396,11 +396,11 @@ also uses interactive layering and node placement for its starting drawing.
 Pin centres on the same rank tick suggest a preferred row or column; sketch
 order and distance to pins guide the relation solver. After fitting labels to
 the available width, layout compares the existing drawing with one certified
-joint proposal over both axes. It selects that proposal only when neither raw
-nor refined hard defects, crossings or order counts worsen and at least one
-improves. With those counts tied, lower pin distance or fewer bends can decide.
-Natural drawings also preserve their previous bend ceiling. Otherwise layout
-keeps the existing drawing, including its reserved label geometry.
+joint proposal over both axes. A safe proposal that fixes a missed requirement
+and meets all others wins even if it adds bends or loses sketch order. Otherwise
+it must preserve raw and refined hard defect, crossing and order counts and
+improve at least one. Lower pin distance or fewer bends can break a tie.
+Natural drawings keep their bend ceiling except for required repairs.
 
 On the 23 book sketches at natural size, ELK preserves about 90% of within-rank
 order (103/114 box pairs) and 92% of rank order (1,440/1,559 pairs), with zero

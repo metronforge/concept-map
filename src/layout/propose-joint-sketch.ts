@@ -44,12 +44,13 @@ export function proposeJointSketch(
   if (!result || !certifiedRoute(placement, result)) return fallback;
   const resolved = draw(result);
   const refinement = widthEm === undefined ? undefined : { measurer, widthEm };
-  const safe = jointSafety(source, fallback.resolved, measurer, refinement);
-  const accepted = safe(resolved, incumbent);
+  const screen = jointSafety(source, fallback.resolved, measurer, refinement);
+  const decision = screen(resolved, incumbent);
   // Keep the measured proposal for the selector's explanation if it lost
   // only to the incumbent. This cannot turn a rejection into a win.
-  if (!accepted && (!incumbent || !safe(resolved))) return fallback;
-  return { result, resolved, placement, accepted };
+  if (!decision.accepted && (!incumbent || !screen(resolved).accepted))
+    return fallback;
+  return { result, resolved, placement, ...decision };
 }
 
 /** Certify the routed boxes, rather than a placement saved before routing. */

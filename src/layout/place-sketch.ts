@@ -9,7 +9,6 @@ import { problemGraph } from "./build-problem.js";
 import { sketchConflicts } from "./sketch-conflicts.js";
 import { chooseSketch } from "./sketch-route.js";
 import { routeDrawings } from "./route-drawings.js";
-import { checkConstraints } from "./stages/constraints.js";
 import type { LayoutResult } from "./types.js";
 
 function compatibleAttachments(problem: LayoutProblem, result: LayoutResult) {
@@ -75,7 +74,6 @@ export async function placeSketch(
     sketch.original,
     measurer,
     refinement,
-    checkConstraints,
   );
   return {
     ...outcome,

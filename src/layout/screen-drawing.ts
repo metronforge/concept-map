@@ -139,6 +139,13 @@ function rejectedPairs(
   return contacts;
 }
 
+/** Only the candidate has to hold these. A broken reference can be repaired. */
+export function brokenConstraints(facts: DrawingFacts, { constraint }: Policy) {
+  return facts.constraints.filter(
+    ({ verdict }) => verdict.strength === "required" && constraint?.(verdict),
+  );
+}
+
 /** References are independent. A failure against any one rejects the drawing. */
 export function screenDrawing(
   candidate: DrawingFacts,
@@ -157,12 +164,10 @@ export function screenDrawing(
   )
     reasons.push({ rule: "crossings", ids: ["crossings"] });
   const conflicts = new Set(policy.conflictIds?.(contacts, candidate.map));
-  for (const { id, verdict } of candidate.constraints) {
-    if (verdict.strength !== "required" || !policy.constraint?.(verdict))
-      continue;
+  for (const { id, verdict } of brokenConstraints(candidate, policy)) {
     reasons.push({ rule: "constraint", ids: [id] });
     if (verdict.kind === "pin") conflicts.add(`node:${verdict.node}`);
-    if (verdict.kind === "side") conflicts.add(verdict.edge);
+    else conflicts.add(verdict.kind === "side" ? verdict.edge : id);
   }
   return {
     safe: !reasons.length,

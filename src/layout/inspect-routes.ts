@@ -11,6 +11,12 @@ import {
 import { newRoutingDefects } from "./routing-defects.js";
 import { routingPolicy, type Policy } from "./screen-drawing.js";
 import { routingConflictEdges } from "./route-conflicts.js";
+import {
+  constraintRule,
+  deferredToPlacement,
+  drawingDeferred,
+  refinementDeferred,
+} from "./drawing-constraints.js";
 export { routingConflictEdges, type RouteRefinement };
 
 export function requiredPins(source: SourceMap | ResolvedMap) {
@@ -21,20 +27,23 @@ export function requiredPins(source: SourceMap | ResolvedMap) {
   );
 }
 
-/** Required pins can deliberately overlap. Only required sides and pins due
- * at this placement stage are absolute, and only on the raw drawing. */
+/** Before placeRelations the free-arrow inspector has only the active hints.
+ * Lane order and arrow sides already apply, even on that first route. */
 export function inspectorPolicy(
   source: SourceMap | ResolvedMap,
   constraints?: readonly Constraint[],
 ): Policy {
+  const broken = constraintRule(drawingDeferred);
   return {
     ...routingPolicy,
     pinned: requiredPins(source),
     conflictIds: routingConflictEdges,
     constraint: (c) =>
-      c.holds === false &&
-      (c.kind === "pin" || c.kind === "side") &&
-      (!constraints || constraints.some((h) => h.path === c.path)),
+      broken(c) &&
+      (!constraints ||
+        c.kind === "lanes" ||
+        !deferredToPlacement.includes(c.kind) ||
+        constraints.some((h) => h.path === c.path)),
   };
 }
 
@@ -65,6 +74,10 @@ export function inspectRoutes(
   const engine = draw(routes.original);
   const before = draw(incumbent);
   const rawRefs = [before.raw, engine.raw] as const;
+  const annotations = {
+    ...policy,
+    constraint: constraintRule(refinementDeferred),
+  };
   const refined = refinement && ([before.refined(), engine.refined()] as const);
   return (candidate) => {
     const after = draw(candidate);
@@ -74,11 +87,7 @@ export function inspectRoutes(
     );
     if (!refined) return raw;
     const final = after.refined();
-    const conflicts = newRoutingDefects(
-      { ...policy, constraint: undefined },
-      refined,
-      final,
-    );
+    const conflicts = newRoutingDefects(annotations, refined, final);
     return [
       ...new Set([...raw, ...routingConflictEdges(conflicts, final.map)]),
     ];

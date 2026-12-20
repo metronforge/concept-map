@@ -1,7 +1,6 @@
 import type { ResolvedMap, SourceMap } from "../schema.js";
 import type { Measurer } from "./ports.js";
 import { routingFacts, pairFact, pairId } from "./route-facts.js";
-import { checkConstraints } from "./stages/constraints.js";
 import { crossingPairs } from "./stages/contacts.js";
 import { sharedSegments } from "./stages/shared-segments.js";
 import { occupiedExtents } from "./occupied-extent.js";
@@ -36,12 +35,7 @@ export function drawingFacts(
   measurer: Measurer,
   text = scenarioText(map, measurer),
 ) {
-  const facts = routingFacts(
-    source,
-    map,
-    { measureLabel: measurer },
-    checkConstraints,
-  );
+  const facts = routingFacts(source, map, { measureLabel: measurer });
   const { shapes, judge } = facts.input;
   const extents = occupiedExtents(map, TEXT, text);
   for (const c of nodeTextContacts(shapes, judge, extents))

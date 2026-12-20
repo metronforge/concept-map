@@ -73,8 +73,7 @@ export function finishSketch(
   sketchChoices.set(selected.resolved, selected.choice);
   return {
     resolved: selected.resolved,
-    // The selector only publishes the joint drawing if it retains every
-    // preferred relation and same-rank group honoured by the existing one.
+    // Only a required repair can take precedence over honoured preferences.
     hints: diagnostics.hints,
   };
 }

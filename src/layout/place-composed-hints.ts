@@ -4,18 +4,16 @@ import { isStatedRelation } from "./problem.js";
 import type { Measurer, Placer } from "./ports.js";
 import type { RouteRefinement } from "./inspect-routes.js";
 import type { placeOthers } from "./place-other-hints.js";
+import { deferredToPlacement } from "./drawing-constraints.js";
 
 function stageProblem(problem: LayoutProblem): LayoutProblem {
   return {
     ...problem,
     constraints: problem.constraints.filter(
       (c) =>
-        !isStatedRelation(c) &&
-        !(
-          c.origin === "stated" &&
-          (c.kind === "sameRank" ||
-            (c.kind === "pin" && c.strength === "required"))
-        ),
+        !deferredToPlacement.includes(c.kind) ||
+        (c.origin !== "stated" && !isStatedRelation(c)) ||
+        (c.kind === "pin" && c.strength === "preferred"),
     ),
   };
 }

@@ -2,7 +2,7 @@ import { viewport } from "../schema/viewport.js";
 import type { RecordSketchConflict } from "./relations/sketch-order.js";
 import { needsWidthPass } from "./width.js";
 import { sketchOrder, meritsSketchCheck } from "./sketch-agreement.js";
-import type { ResolvedMap, SourceMap } from "../schema.js";
+import type { SourceMap } from "../schema.js";
 import type { LayoutProblem } from "./problem.js";
 import type { LayoutGraph, LayoutResult } from "./types.js";
 import type { Measurer } from "./ports.js";
@@ -11,12 +11,11 @@ import { placementRoutes } from "./sketch-placement-routes.js";
 import { shortenSketchRoutes } from "./sketch-returns.js";
 import { routeLayout, routeBounds } from "./route/channel-layout.js";
 import { routeDrawings, type RouteDrawings } from "./route-drawings.js";
-import { checkConstraints } from "./stages/constraints.js";
 import { placeAnnotations } from "./stages/placement.js";
 import { checkHard } from "./stages/hard-check.js";
 import { placementHard } from "./stages/visit-contacts.js";
 import { resolvedBends } from "./sketch-bends.js";
-import { sketchSafety } from "./sketch-safety.js";
+import { feasibleStart, sketchSafety } from "./sketch-safety.js";
 export { safeSketch } from "./sketch-safety.js";
 /** Keep sketch order gains with at most four extra bends and no new hard
  * contacts or crossings, before and after width refinement. */
@@ -30,14 +29,7 @@ export function routeSketch(
   sizingWidthEm?: number,
   record?: RecordSketchConflict,
 ): LayoutResult {
-  const routes = routeDrawings(
-    source,
-    graph,
-    original,
-    measurer,
-    refinement,
-    checkConstraints,
-  );
+  const routes = routeDrawings(source, graph, original, measurer, refinement);
   return chooseSketch(routes, problem, sizingWidthEm, record);
 }
 
@@ -47,68 +39,58 @@ export function chooseSketch(
   sizingWidthEm?: number,
   record?: RecordSketchConflict,
 ) {
-  const { source, graph, measurer } = routes;
-  const checks = {
-    draw: routes.resolve,
-    safe: sketchSafety(routes),
-  };
-  const placed = choosePlacement(
-    routes,
-    problem,
-    checks,
-    sizingWidthEm,
-    record,
-  );
-  return chooseDetour(source, problem, graph, placed, measurer, checks);
+  const safe = sketchSafety(routes);
+  const placed = choosePlacement(routes, problem, safe, sizingWidthEm, record);
+  return chooseDetour(routes, problem, placed, safe);
 }
 
 function chooseDetour(
-  source: SourceMap,
+  { source, graph, measurer, resolve }: RouteDrawings,
   problem: LayoutProblem,
-  graph: LayoutGraph,
   placed: LayoutResult,
-  measurer: Measurer,
-  checks: SketchChecks,
+  safe: ReturnType<typeof sketchSafety>,
 ): LayoutResult {
-  const draw = (result: LayoutResult) => placeAnnotations(checks.draw(result));
-  const before = draw(placed);
+  const draw = (result: LayoutResult) => placeAnnotations(resolve(result));
+  let before = draw(placed);
   const options = { measureLabel: measurer };
   const initial = checkHard(source, before, options);
   let best = placed;
+  let repair = !safe.feasible(placed);
   let hard = placementHard(initial);
   const routes = detours(problem, graph, placed, initial.lines.boxes);
   for (const candidate of routes) {
     const after = draw(candidate);
     // A wider first pass enlarges boxes when layout remeasures at a given width.
-    if (viewport(after.viewBox)[2] > viewport(before.viewBox)[2]) continue;
+    if (!repair && viewport(after.viewBox)[2] > viewport(before.viewBox)[2])
+      continue;
     const defects = placementHard(checkHard(source, after, options));
     if (
-      defects < hard &&
-      resolvedBends(after) <= resolvedBends(before) &&
-      checks.safe(best, candidate)
+      (repair ||
+        (defects < hard && resolvedBends(after) <= resolvedBends(before))) &&
+      safe(best, candidate)
     ) {
+      if (repair) before = after;
+      repair = false;
       best = candidate;
       hard = defects;
     }
   }
   return best;
 }
-interface SketchChecks {
-  draw(result: LayoutResult): ResolvedMap;
-  safe(base: LayoutResult, route: LayoutResult): boolean;
-}
 
 function choosePlacement(
-  { source, graph, original }: RouteDrawings,
+  { source, graph, original, resolve: draw }: RouteDrawings,
   problem: LayoutProblem,
-  { draw, safe }: SketchChecks,
+  safe: ReturnType<typeof sketchSafety>,
   sizingWidthEm?: number,
   record?: RecordSketchConflict,
 ): LayoutResult {
   const candidates = placementRoutes(source, problem, graph, original, record);
+  const start = feasibleStart(original, candidates, safe);
+  if (!start) return original;
   const bends = (result: LayoutResult) => resolvedBends(draw(result));
-  const originalBends = bends(original);
-  let best = original;
+  const originalBends = bends(start);
+  let best = start;
   for (const option of candidates) {
     if (!option) continue;
     const gain =
@@ -127,7 +109,7 @@ function choosePlacement(
   return shortenSketchRoutes(
     problem,
     graph,
-    original,
+    start,
     best,
     candidates,
     bends,

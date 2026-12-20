@@ -80,7 +80,8 @@ const cases = [
     // Prevent small routing changes from adding up across decisions with
     // two references per layout decision and a total-depth bound.
     // Measured 47190 B + 100 B margin.
-    limit: "47290 B",
+    // Check required relations and lanes during routing. Measured 47574 B + 100 B.
+    limit: "47674 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",
@@ -89,14 +90,16 @@ const cases = [
     // Measured 36163 B + 100 B margin; callout rows added 9 B.
     // Shared-segment check (#432): measured 36498 B + 100 B margin.
     // Deeper existing routing defects count again (#201): measured 36673 B + 100 B.
-    limit: "36773 B",
+    // Start sketch comparisons with a safe repair. Measured 36841 B + 100 B.
+    limit: "36941 B",
   },
   {
     name: "joint sketch selection (standalone on-demand entry)",
     path: "dist/layout/finish-sketch.js",
     gzip: true,
     // Measured 36249 B + 1000 B margin (viewport origin).
-    limit: "39249 B",
+    // Give safe repairs priority over sketch scores. Measured 39308 B + 100 B.
+    limit: "39408 B",
   },
   {
     name: "channel routing (standalone on-demand entry)",

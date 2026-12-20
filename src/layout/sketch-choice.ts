@@ -18,9 +18,9 @@ const lower = [
 ] as const;
 const higher = ["withinRank", "rank"] as const;
 
-/** A guarded loss always wins over gains. Secondary gains decide only after
- * all guarded measures tie; an exact tie retains the existing drawing.
- * The caller must measure both drawings and verify the joint certificate. */
+/** Compare scores after the selector has dealt with required repairs.
+ * A guarded loss wins over gains. Secondary gains decide only after all
+ * guarded measures tie. An exact tie retains the existing drawing. */
 export function compareSketches(
   existing: SketchMeasures,
   joint: SketchMeasures,

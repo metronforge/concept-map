@@ -7,9 +7,17 @@ import {
   type RouteRefinement,
 } from "./route-drawings.js";
 import { requiredPins } from "./inspect-routes.js";
-import { checkConstraints } from "./stages/constraints.js";
+import {
+  constraintRule,
+  drawingDeferred,
+  refinementDeferred,
+} from "./drawing-constraints.js";
 import { crossingPairs } from "./stages/contacts.js";
-import { screenDrawing, routingPolicy } from "./screen-drawing.js";
+import {
+  brokenConstraints,
+  screenDrawing,
+  routingPolicy,
+} from "./screen-drawing.js";
 import type { DrawingFacts } from "./route-facts.js";
 
 function withCrossings(facts: DrawingFacts) {
@@ -29,14 +37,7 @@ export function safeSketch(
   incumbent = original,
 ): boolean {
   return sketchSafety(
-    routeDrawings(
-      source,
-      graph,
-      original,
-      measurer,
-      refinement,
-      checkConstraints,
-    ),
+    routeDrawings(source, graph, original, measurer, refinement),
   )(incumbent, candidate);
 }
 
@@ -50,15 +51,17 @@ export function sketchSafety({
     ...routingPolicy,
     pinned: requiredPins(source),
     crossings: true,
+    constraint: constraintRule(drawingDeferred),
   };
+  const refined = { ...policy, constraint: constraintRule(refinementDeferred) };
   const engine = draw(original);
-  return (incumbent: LayoutResult, candidate: LayoutResult) => {
+  const safe = (incumbent: LayoutResult, candidate: LayoutResult) => {
     const before = draw(incumbent);
     const after = draw(candidate);
     const raw = screenDrawing(
       withCrossings(after.raw),
       [withCrossings(before.raw), withCrossings(engine.raw)],
-      { ...policy, constraint: (c) => !c.holds },
+      policy,
     );
     return (
       raw.safe &&
@@ -66,8 +69,23 @@ export function sketchSafety({
         screenDrawing(
           withCrossings(after.refined()),
           [withCrossings(before.refined()), withCrossings(engine.refined())],
-          policy,
+          refined,
         ).safe)
     );
   };
+  safe.feasible = (result: LayoutResult) =>
+    !brokenConstraints(draw(result).raw, policy).length;
+  return safe;
+}
+
+/** Start ordinary comparisons at the first safe repair. A broken engine's
+ * bend count must not disqualify a better repair later in the same list. */
+export function feasibleStart(
+  incumbent: LayoutResult,
+  candidates: (LayoutResult | null)[],
+  safe: ReturnType<typeof sketchSafety>,
+) {
+  return safe.feasible(incumbent)
+    ? incumbent
+    : candidates.find((c) => c && safe(incumbent, c));
 }

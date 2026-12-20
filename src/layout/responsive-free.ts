@@ -4,10 +4,12 @@ import { hintPaths, statedHints } from "./hints.js";
 import type { LayoutEngine } from "./types.js";
 import type { DrawingOptions } from "./work.js";
 import type { Measurer } from "./ports.js";
+import type { RouteHistory } from "./route-drawings.js";
 
 type Resolution = {
   resolved: ResolvedMap;
   hints: readonly UnsupportedHint[];
+  routes?: RouteHistory;
 };
 
 const droppedFree = (hint: UnsupportedHint) =>
@@ -56,6 +58,7 @@ export async function restoreResponsiveFree(
     const kept = active.filter(({ path }) => !paths.has(path));
     if (kept.length === active.length)
       return {
+        ...result,
         resolved: { ...result.resolved, layout: source.layout },
         hints: [...dropped, ...result.hints],
       };

@@ -4,7 +4,7 @@ import type { Contact } from "./stages/quality.js";
 import { isVisitContact } from "./stages/visit-contacts.js";
 
 export interface Reason {
-  rule: "new" | "deeper" | "crossings" | "constraint";
+  rule: "new" | "deeper" | "total" | "crossings" | "constraint";
   ids: string[];
 }
 
@@ -33,16 +33,6 @@ export const routingPolicy: Policy = {
 const labelSide = ({ contact }: PairFact) =>
   contact.a.startsWith("label:") || contact.b.startsWith("label:");
 
-function enforced(facts: DrawingFacts, policy: Policy) {
-  return facts.pairs.filter(
-    ({ contact: c, kind }) =>
-      c.band === "defect" &&
-      !isVisitContact(c) &&
-      policy.kinds.includes(kind) &&
-      !(policy.pinned?.has(c.a) && policy.pinned.has(c.b)),
-  );
-}
-
 // Occupied-node comparisons historically group repeated passes by step.
 const key = (pair: PairFact) =>
   pair.kind === "ink"
@@ -53,20 +43,63 @@ const key = (pair: PairFact) =>
       )
     : pair.id;
 
-function deepest(facts: DrawingFacts, policy: Policy) {
-  const out = new Map<string, Contact>();
-  for (const pair of enforced(facts, policy)) {
+function deepest(facts: DrawingFacts, { kinds, pinned }: Policy) {
+  const out = new Map<string, PairFact>();
+  for (const pair of facts.pairs) {
+    const { contact: c } = pair;
+    if (
+      c.band !== "defect" ||
+      !kinds.includes(pair.kind) ||
+      isVisitContact(c) ||
+      (pinned?.has(c.a) && pinned.has(c.b))
+    )
+      continue;
     const id = key(pair);
     const was = out.get(id);
-    if (!was || pair.contact.gap < was.gap) out.set(id, pair.contact);
+    if (!was || pair.depth > was.depth) out.set(id, pair);
   }
   return out;
 }
 
-function deeper(before: Contact, after: Contact, policy: Policy) {
-  const allowance =
-    policy.tolerance + policy.allowance(before) + policy.allowance(after);
-  return after.gap < before.gap - allowance;
+type Pairs = Map<string, PairFact>;
+
+function total(pairs: Pairs, panel: boolean) {
+  let sum = 0;
+  for (const pair of pairs.values()) {
+    if (panel && labelSide(pair)) continue;
+    // A detached end is enforced by identity only, with zero contact depth.
+    if (pair.contact.gap < 0) sum += Math.max(0, pair.depth);
+  }
+  return sum;
+}
+
+interface Reference {
+  pairs: Pairs;
+  grew: PairFact[];
+  budget: number;
+}
+
+function comparePair(
+  id: string,
+  pair: PairFact,
+  prior: Reference[],
+  panel: boolean,
+  { tolerance, allowance }: Policy,
+) {
+  let rule: Reason["rule"] | undefined;
+  for (const ref of prior) {
+    const was = ref.pairs.get(id);
+    if (!was) return "new";
+    if (panel && labelSide(pair)) continue;
+    const margin = tolerance + allowance(was.contact) + allowance(pair.contact);
+    if (pair.kind !== "ink" && pair.contact.gap < was.contact.gap - margin)
+      rule = "deeper";
+    if (pair.contact.gap < 0 && pair.depth > Math.max(0, was.depth)) {
+      ref.grew.push(pair);
+      ref.budget = Math.max(ref.budget, margin);
+    }
+  }
+  return rule;
 }
 
 function rejectedPairs(
@@ -75,24 +108,34 @@ function rejectedPairs(
   policy: Policy,
   reasons: Reason[],
 ) {
-  const pairs = enforced(candidate, policy);
-  const prior = references.map((facts) => deepest(facts, policy));
-  // Any arrow-text defect puts all labels in the panel. Only old pairs
-  // with a label side are excused, even when that label covers another object.
-  const panel = policy.panel && pairs.some(labelSide);
+  const pairs = deepest(candidate, policy);
+  // Any arrow-text defect puts all labels in the panel. A new pair still fails.
+  const panel = policy.panel && [...pairs.values()].some(labelSide);
+  const prior: Reference[] = references.map((f) => ({
+    pairs: deepest(f, policy),
+    grew: [],
+    budget: policy.tolerance,
+  }));
   const contacts: Contact[] = [];
-  for (const pair of pairs) {
-    const was = prior.map((list) => list.get(key(pair)));
-    if (was.some((c) => !c)) reasons.push({ rule: "new", ids: [pair.id] });
-    else if (
-      pair.kind !== "ink" &&
-      !(panel && labelSide(pair)) &&
-      was.some((c) => deeper(c!, pair.contact, policy))
-    )
-      reasons.push({ rule: "deeper", ids: [pair.id] });
-    else continue;
-    contacts.push(pair.contact);
+  for (const [id, pair] of pairs) {
+    const rule = comparePair(id, pair, prior, panel, policy);
+    if (rule) {
+      reasons.push({ rule, ids: [pair.id] });
+      contacts.push(pair.contact);
+    }
   }
+  // A single routing pair already has the policy's depth test above.
+  // For a sum use unrounded depths and the largest applicable margin once.
+  if (!contacts.length)
+    for (const ref of prior) {
+      if (
+        (pairs.size > 1 || ref.grew[0]?.kind === "ink") &&
+        total(pairs, panel) > total(ref.pairs, panel) + ref.budget
+      ) {
+        reasons.push({ rule: "total", ids: ref.grew.map((p) => p.id) });
+        return ref.grew.map((p) => p.contact);
+      }
+    }
   return contacts;
 }
 

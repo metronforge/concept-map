@@ -1,4 +1,4 @@
-import type { SourceMap } from "../schema.js";
+import type { ResolvedMap, SourceMap } from "../schema.js";
 import type { LayoutProblem } from "./problem.js";
 import type { LayoutResult } from "./types.js";
 import type { Measurer } from "./ports.js";
@@ -9,8 +9,7 @@ import { normalizeRelations } from "./math/normalize.js";
 import { checkObjectiveCertificate } from "./math/check-objective.js";
 import { routeJointSketch } from "./route/joint-route.js";
 import { routeBounds } from "./route/channel-layout.js";
-import { resolveJointSketch } from "./resolve-joint-sketch.js";
-import { safeJointSketch } from "./joint-safety.js";
+import { sketchDrawings, type SketchDrawings } from "./sketch-drawings.js";
 
 /** One optimum and one route, or the engine fallback. Keep the reserved drawing
  * that passed both safety checks; resolving its routes again loses that reserve.
@@ -22,15 +21,13 @@ export function proposeJointSketch(
   measurer: Measurer,
   widthEm?: number,
   record?: RecordSketchConflict,
+  incumbent?: ResolvedMap,
+  drawings?: SketchDrawings,
 ) {
   const graph = problemGraph(problem);
-  const draw = (result: LayoutResult) =>
-    resolveJointSketch(source, graph, result, measurer, widthEm);
-  const fallback = {
-    result: original,
-    resolved: draw(original),
-    placement: null,
-  };
+  const { draw, engine, safe } =
+    drawings ?? sketchDrawings(source, graph, original, measurer, widthEm);
+  const fallback = { result: original, resolved: engine, placement: null };
   const placement = jointSketchPlacement(problem, original, record);
   if (!placement) return fallback;
   const result = routeJointSketch(
@@ -42,12 +39,11 @@ export function proposeJointSketch(
   );
   if (!result || !certifiedRoute(placement, result)) return fallback;
   const resolved = draw(result);
-  const refinement = widthEm === undefined ? undefined : { measurer, widthEm };
-  if (
-    !safeJointSketch(source, fallback.resolved, resolved, measurer, refinement)
-  )
-    return fallback;
-  return { result, resolved, placement };
+  const accepted = safe(resolved, incumbent);
+  // Keep the measured proposal for the selector's explanation if it lost
+  // only to the incumbent. This cannot turn a rejection into a win.
+  if (!accepted && (!incumbent || !safe(resolved))) return fallback;
+  return { result, resolved, placement, accepted };
 }
 
 /** Certify the routed boxes, rather than a placement saved before routing. */

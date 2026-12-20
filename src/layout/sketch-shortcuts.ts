@@ -52,7 +52,7 @@ export function shortenArrows(
     let count = bends(current);
     for (const option of shortcuts(graph, current)) {
       const turns = bends(option);
-      if (turns < count && safe(current, option)) {
+      if (turns < count && safe(best, option)) {
         best = option;
         count = turns;
       }

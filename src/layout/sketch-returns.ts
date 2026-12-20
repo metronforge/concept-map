@@ -1,3 +1,4 @@
+import type { Winner } from "./route-drawings.js";
 import type { LayoutProblem } from "./problem.js";
 import { shortenArrows } from "./sketch-shortcuts.js";
 import { sketchOrder } from "./sketch-agreement.js";
@@ -50,6 +51,7 @@ export function shortenSketchRoutes(
   candidates: (LayoutResult | null)[],
   bends: (result: LayoutResult) => number,
   safe: (base: LayoutResult, route: LayoutResult) => boolean,
+  winners: Winner[],
 ): LayoutResult {
   if (problem.constraints.some((hint) => hint.kind === "side")) return placed;
   let best = placed;
@@ -58,18 +60,18 @@ export function shortenSketchRoutes(
   const cap = () => Math.min(originalBends, bends(best) + 4);
   const improvesOrder = (route: LayoutResult) =>
     sketchOrder(problem, route.nodes) > sketchOrder(problem, best.nodes);
-  const safeFinal = (route: LayoutResult) =>
-    safe(original, route) && safe(best, route);
+  const accepts = (candidate: LayoutResult, route: LayoutResult) =>
+    bends(route) <= cap() && safe(candidate, route) && safe(best, route);
   for (const candidate of candidates) {
     if (!candidate || !improvesOrder(candidate)) continue;
     const excess = bends(candidate) - cap();
-    if (excess <= 0 || !safe(original, candidate)) continue;
+    if (excess <= 0 || !safe(best, candidate)) continue;
     if (excess <= 4) repairable.push(candidate);
     for (const route of alignedReturns(graph, candidate)) {
-      if (bends(route) <= cap() && safe(candidate, route) && safeFinal(route)) {
-        best = route;
-        break;
-      }
+      if (!accepts(candidate, route)) continue;
+      best = route;
+      winners.push(["return", best]);
+      break;
     }
   }
   const cheapest = repairable
@@ -77,5 +79,7 @@ export function shortenSketchRoutes(
     .sort((a, b) => bends(a) - bends(b))[0];
   if (!cheapest) return best;
   const route = shortenArrows(graph, cheapest, cap(), bends, safe);
-  return route && safeFinal(route) ? route : best;
+  if (!route || !safe(best, route)) return best;
+  winners.push(["shortcut", route]);
+  return route;
 }

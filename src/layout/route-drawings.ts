@@ -3,7 +3,8 @@ import type { Measurer } from "./ports.js";
 import type { LabelSize, LayoutGraph, LayoutResult } from "./types.js";
 import { resolveMeasured } from "./resolve-measured.js";
 import { placeAnnotations } from "./stages/placement.js";
-import { routingFacts } from "./route-facts.js";
+import { byDrawing } from "./drawing-cache.js";
+import { routingFacts, type DrawingFacts } from "./route-facts.js";
 import { atWidth } from "./width.js";
 import { refine } from "./stages/refine.js";
 
@@ -33,22 +34,45 @@ export function drawingMeasurer(
   };
 }
 
-/** Resolve and place each route attempt once. A stage can also inspect the
- * refined annotation positions, with the same fixed nodes and font sizes. */
+export type RouteHistory = ReturnType<typeof routeDrawings>;
+export type Winner = [
+  decision:
+    "free" | "placement" | "return" | "shortcut" | "detour" | "relations",
+  result: LayoutResult,
+];
+
+/** Share engine and incumbent facts across proposals and composed stages.
+ * Refine lazily: a failed raw sketch needs no second set of annotations. */
 export function routeDrawings(
   source: SourceMap,
   graph: LayoutGraph,
+  original: LayoutResult,
   measurer: Measurer,
   refinement?: RouteRefinement,
   constraints?: Parameters<typeof routingFacts>[3],
 ) {
-  return (result: LayoutResult) => {
-    const map = placeAnnotations(
-      resolveMeasured(source, graph, result, measurer),
-    );
+  const resolve = byDrawing((result: LayoutResult) =>
+    resolveMeasured(source, graph, result, measurer),
+  );
+  const draw = byDrawing((result: LayoutResult) => {
+    const map = placeAnnotations(resolve(result));
     const measureLabel = drawingMeasurer(map, measurer, refinement);
     const facts = (drawing: ResolvedMap) =>
       routingFacts(source, drawing, { measureLabel }, constraints);
-    return { raw: facts(map), refined: () => facts(refine(map, measureLabel)) };
+    let final: DrawingFacts;
+    return {
+      raw: facts(map),
+      refined: () => (final ??= facts(refine(map, measureLabel))),
+    };
+  });
+  return {
+    source,
+    graph,
+    original,
+    measurer,
+    refinement,
+    draw,
+    resolve,
+    winners: [] as Winner[],
   };
 }

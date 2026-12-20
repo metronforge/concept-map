@@ -4,10 +4,12 @@ import { statedProposal } from "./stated-proposal.js";
 import type { Measurer } from "./ports.js";
 import type { PlacementOutcome } from "./outcomes.js";
 import type { LayoutResult, UnsupportedHint } from "./types.js";
+import { inspectRoutes } from "./inspect-routes.js";
 import {
-  createRouteInspector,
+  routeDrawings,
+  type RouteHistory,
   type RouteRefinement,
-} from "./inspect-routes.js";
+} from "./route-drawings.js";
 import { problemGraph } from "./build-problem.js";
 import { routeAligned } from "./route-aligned.js";
 import {
@@ -76,23 +78,15 @@ function honouredPins(
 }
 
 function router(
-  source: SourceMap,
   problem: LayoutProblem,
   input: StatedInput,
-  { result }: Placed,
-  measurer: Measurer,
-  refinement?: RouteRefinement,
+  result: LayoutResult,
+  routes: RouteHistory,
 ): Route {
-  const graph = problemGraph(problem);
+  const { graph } = routes;
   const along = input.direction === "right" ? 0 : 1;
   const order = declaredDrawingOrder(problem, input);
-  const inspect = createRouteInspector(
-    source,
-    graph,
-    result,
-    measurer,
-    refinement,
-  );
+  const inspect = inspectRoutes(routes, result);
   return (boxes) => {
     const moved = Object.keys(boxes).some((id) =>
       boxes[id].some((v, i) => v !== result.nodes[id][i]),
@@ -163,18 +157,30 @@ export function placeRelations(
       .map(({ path }) => path);
   if (!proposal) return unresolvedGeometry(paths());
   const input = statedInput(source, problem, outcome, proposal);
-  const route = router(source, problem, input, outcome, measurer, refinement);
+  const routes =
+    outcome.routes ??
+    routeDrawings(
+      source,
+      problemGraph(problem),
+      outcome.result,
+      measurer,
+      refinement,
+    );
+  const route = router(problem, input, outcome.result, routes);
   const chosen = fallback(source, input, hints, route);
-  return mergeDropped(outcome, chosen.result, chosen.unsupported);
+  return mergeDropped(outcome, routes, chosen.result, chosen.unsupported);
 }
 
 function mergeDropped(
   outcome: Placed,
+  routes: RouteHistory,
   result: LayoutResult,
   unsupported: UnsupportedHint[],
 ): Placed {
+  if (result !== outcome.result) routes.winners.push(["relations", result]);
   return {
     ...outcome,
+    routes,
     result,
     dropped: [...(outcome.dropped ?? []), ...unsupported],
     sketch: outcome.sketch && { ...outcome.sketch, preserveAttachments: true },

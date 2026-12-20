@@ -3,7 +3,11 @@ import type { CheckOptions, Contact } from "./stages/quality.js";
 import { routingFacts, type DrawingFacts } from "./route-facts.js";
 import { screenDrawing, routingPolicy, type Policy } from "./screen-drawing.js";
 
-type Prepared = [policy: Policy, before: DrawingFacts, after: DrawingFacts];
+type Prepared = [
+  policy: Policy,
+  before: Parameters<typeof screenDrawing>[1],
+  after: DrawingFacts,
+];
 type Maps = [
   source: SourceMap | ResolvedMap,
   before: ResolvedMap,
@@ -25,7 +29,7 @@ export function newRoutingDefects(...input: Maps): Contact[];
 export function newRoutingDefects(...input: Prepared | Maps) {
   if (prepared(input)) {
     const [policy, before, after] = input;
-    return screenDrawing(after, [before], policy);
+    return screenDrawing(after, before, policy);
   }
   const [source, before, after, options = {}, afterOptions = options] = input;
   const reference = routingFacts(source, before, options);

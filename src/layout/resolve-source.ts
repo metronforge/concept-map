@@ -70,6 +70,7 @@ function finishSource(
   return {
     resolved: placeMeasuredAnnotations(resolved, measurer),
     sketch: placement.sketch,
+    routes: placement.routes,
   };
 }
 

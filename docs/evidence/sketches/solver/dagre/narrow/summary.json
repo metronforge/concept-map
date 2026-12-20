@@ -7,6 +7,7 @@
   "handCrossings": 19,
   "handBends": 260,
   "meanHandReadingShare": 0.6673913043478261,
+  "preferredSharedSegments": 1,
   "preferredHardDefects": 13,
   "preferredCrossings": 8,
   "preferredBends": 248,

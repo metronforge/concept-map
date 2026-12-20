@@ -104,7 +104,7 @@ right to submit the change and that it is licensed under the same terms.
 
 The player was extracted with its history from the book _The Illustrated
 Playwright_ (metronforge-site-dev `81af868`) with git-filter-repo. The extraction
-log is [docs/LOG.md](docs/LOG.md).
+log stays in history: `git show 43a9a5c:docs/LOG.md`.
 
 `test/fixtures/book-maps.json` holds the 23 maps of the book, exported once
 by a script in the book repository:

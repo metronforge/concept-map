@@ -77,8 +77,10 @@ const cases = [
     // The entry layout loads on demand, with the solver and its fallback.
     // The old path, place-relations.js, left the solver out (33794 B).
     // Measured 46354 B with checked cycle witnesses (+71 B from 46283 B).
-    // The existing limit leaves 746 B of headroom.
-    limit: "47100 B",
+    // Prevent small routing changes from adding up across decisions with
+    // two references per layout decision and a total-depth bound.
+    // Measured 47190 B + 100 B margin.
+    limit: "47290 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",

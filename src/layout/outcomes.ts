@@ -1,4 +1,4 @@
-import type { RouteHistory } from "./route-drawings.js";
+import type { RouteDrawings } from "./route-drawings.js";
 import type { Constraint, LayoutProblem } from "./problem.js";
 import type { LayoutResult, UnsupportedHint } from "./types.js";
 
@@ -23,7 +23,7 @@ export type PlacementOutcome =
       result: LayoutResult;
       unsupported: readonly Constraint[];
       dropped?: readonly UnsupportedHint[];
-      routes?: RouteHistory;
+      routes?: RouteDrawings;
       /** Natural engine start, retained only by preferred-sketch placement. */
       sketch?: {
         problem: LayoutProblem;

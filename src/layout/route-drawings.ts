@@ -34,12 +34,7 @@ export function drawingMeasurer(
   };
 }
 
-export type RouteHistory = ReturnType<typeof routeDrawings>;
-export type Winner = [
-  decision:
-    "free" | "placement" | "return" | "shortcut" | "detour" | "relations",
-  result: LayoutResult,
-];
+export type RouteDrawings = ReturnType<typeof routeDrawings>;
 
 /** Share engine and incumbent facts across proposals and composed stages.
  * Refine lazily: a failed raw sketch needs no second set of annotations. */
@@ -73,6 +68,5 @@ export function routeDrawings(
     refinement,
     draw,
     resolve,
-    winners: [] as Winner[],
   };
 }

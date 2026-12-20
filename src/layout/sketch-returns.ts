@@ -1,4 +1,3 @@
-import type { Winner } from "./route-drawings.js";
 import type { LayoutProblem } from "./problem.js";
 import { shortenArrows } from "./sketch-shortcuts.js";
 import { sketchOrder } from "./sketch-agreement.js";
@@ -51,7 +50,6 @@ export function shortenSketchRoutes(
   candidates: (LayoutResult | null)[],
   bends: (result: LayoutResult) => number,
   safe: (base: LayoutResult, route: LayoutResult) => boolean,
-  winners: Winner[],
 ): LayoutResult {
   if (problem.constraints.some((hint) => hint.kind === "side")) return placed;
   let best = placed;
@@ -70,7 +68,6 @@ export function shortenSketchRoutes(
     for (const route of alignedReturns(graph, candidate)) {
       if (!accepts(candidate, route)) continue;
       best = route;
-      winners.push(["return", best]);
       break;
     }
   }
@@ -79,7 +76,5 @@ export function shortenSketchRoutes(
     .sort((a, b) => bends(a) - bends(b))[0];
   if (!cheapest) return best;
   const route = shortenArrows(graph, cheapest, cap(), bends, safe);
-  if (!route || !safe(best, route)) return best;
-  winners.push(["shortcut", route]);
-  return route;
+  return route && safe(best, route) ? route : best;
 }

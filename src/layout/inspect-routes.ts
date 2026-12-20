@@ -5,7 +5,7 @@ import type { LayoutGraph, LayoutResult } from "./types.js";
 import type { InspectRoutes } from "./same-rank-outcome.js";
 import {
   routeDrawings,
-  type RouteHistory,
+  type RouteDrawings,
   type RouteRefinement,
 } from "./route-drawings.js";
 import { newRoutingDefects } from "./routing-defects.js";
@@ -56,7 +56,7 @@ export function createRouteInspector(
 }
 
 export function inspectRoutes(
-  routes: RouteHistory,
+  routes: RouteDrawings,
   incumbent: LayoutResult,
   constraints?: readonly Constraint[],
 ): InspectRoutes {

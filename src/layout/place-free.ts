@@ -97,7 +97,6 @@ async function placeFreeCandidate(
   const conflicts = routed ? inspect(routed) : [...ids];
   if (!routed || conflicts.length)
     return rejectedFree(baseline, problem, placer, conflicts);
-  routes.winners.push(["free", routed]);
   return { ...baseline, result: routed, routes, dropped: [] };
 }
 

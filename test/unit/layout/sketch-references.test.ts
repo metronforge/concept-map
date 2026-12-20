@@ -77,7 +77,6 @@ test("a straight return must pass the current best and the engine", () => {
     [candidate],
     (route) => (route === candidate ? 7 : 2),
     sketchSafety(f.routes),
-    f.routes.winners,
   );
   expect(result).toBe(f.next);
   f.sawBoth();

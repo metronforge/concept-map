@@ -15,7 +15,7 @@ export const jointPolicy: Policy = {
 };
 
 /** One cache per measured pass. Refinement moves annotations, never the
- * nodes or the text floor. The final check uses the same engine facts. */
+ * nodes or the text floor. Both references use the same measurements. */
 export function jointSafety(
   source: SourceMap,
   engine: ResolvedMap,
@@ -29,9 +29,10 @@ export function jointSafety(
     const { measurer, text } = raw(map);
     return drawingFacts(source, refine(map, measurer, text), measurer, text);
   });
-  return (after: ResolvedMap, incumbent = engine, policy = jointPolicy) => {
+  return (after: ResolvedMap, incumbent = engine) => {
     const passes = (read: typeof raw) =>
-      screenDrawing(read(after), [read(incumbent), read(engine)], policy).safe;
+      screenDrawing(read(after), [read(incumbent), read(engine)], jointPolicy)
+        .safe;
     return passes(raw) && (!refinement || passes(refined));
   };
 }

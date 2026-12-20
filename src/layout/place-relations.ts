@@ -7,7 +7,7 @@ import type { LayoutResult, UnsupportedHint } from "./types.js";
 import { inspectRoutes } from "./inspect-routes.js";
 import {
   routeDrawings,
-  type RouteHistory,
+  type RouteDrawings,
   type RouteRefinement,
 } from "./route-drawings.js";
 import { problemGraph } from "./build-problem.js";
@@ -81,7 +81,7 @@ function router(
   problem: LayoutProblem,
   input: StatedInput,
   result: LayoutResult,
-  routes: RouteHistory,
+  routes: RouteDrawings,
 ): Route {
   const { graph } = routes;
   const along = input.direction === "right" ? 0 : 1;
@@ -168,19 +168,16 @@ export function placeRelations(
     );
   const route = router(problem, input, outcome.result, routes);
   const chosen = fallback(source, input, hints, route);
-  return mergeDropped(outcome, routes, chosen.result, chosen.unsupported);
+  return mergeDropped(outcome, chosen.result, chosen.unsupported);
 }
 
 function mergeDropped(
   outcome: Placed,
-  routes: RouteHistory,
   result: LayoutResult,
   unsupported: UnsupportedHint[],
 ): Placed {
-  if (result !== outcome.result) routes.winners.push(["relations", result]);
   return {
     ...outcome,
-    routes,
     result,
     dropped: [...(outcome.dropped ?? []), ...unsupported],
     sketch: outcome.sketch && { ...outcome.sketch, preserveAttachments: true },

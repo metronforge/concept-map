@@ -10,11 +10,7 @@ import type { RouteRefinement } from "./inspect-routes.js";
 import { placementRoutes } from "./sketch-placement-routes.js";
 import { shortenSketchRoutes } from "./sketch-returns.js";
 import { routeLayout, routeBounds } from "./route/channel-layout.js";
-import {
-  routeDrawings,
-  type RouteHistory,
-  type Winner,
-} from "./route-drawings.js";
+import { routeDrawings, type RouteDrawings } from "./route-drawings.js";
 import { checkConstraints } from "./stages/constraints.js";
 import { placeAnnotations } from "./stages/placement.js";
 import { checkHard } from "./stages/hard-check.js";
@@ -46,14 +42,13 @@ export function routeSketch(
 }
 
 export function chooseSketch(
-  routes: RouteHistory,
+  routes: RouteDrawings,
   problem: LayoutProblem,
   sizingWidthEm?: number,
   record?: RecordSketchConflict,
 ) {
   const { source, graph, measurer } = routes;
   const checks = {
-    winners: routes.winners,
     draw: routes.resolve,
     safe: sketchSafety(routes),
   };
@@ -93,22 +88,20 @@ function chooseDetour(
       checks.safe(best, candidate)
     ) {
       best = candidate;
-      checks.winners.push(["detour", best]);
       hard = defects;
     }
   }
   return best;
 }
 interface SketchChecks {
-  winners: Winner[];
   draw(result: LayoutResult): ResolvedMap;
   safe(base: LayoutResult, route: LayoutResult): boolean;
 }
 
 function choosePlacement(
-  { source, graph, original }: RouteHistory,
+  { source, graph, original }: RouteDrawings,
   problem: LayoutProblem,
-  { draw, safe, winners }: SketchChecks,
+  { draw, safe }: SketchChecks,
   sizingWidthEm?: number,
   record?: RecordSketchConflict,
 ): LayoutResult {
@@ -125,10 +118,8 @@ function choosePlacement(
       bends(option) <=
         Math.min(originalBends, bends(best) + (gain > 0 ? 4 : 0)) &&
       safe(best, option)
-    ) {
+    )
       best = option;
-      winners.push(["placement", best]);
-    }
   }
   // Align return ports on the final box sizes. A sizing pass only estimates text width.
   if (sizingWidthEm !== undefined && needsWidthPass(draw(best), sizingWidthEm))
@@ -141,7 +132,6 @@ function choosePlacement(
     candidates,
     bends,
     safe,
-    winners,
   );
 }
 

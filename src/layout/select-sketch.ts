@@ -7,10 +7,8 @@ import { proposeJointSketch } from "./propose-joint-sketch.js";
 import { losesPreferences } from "./sketch-preferences.js";
 import { measureSketch } from "./sketch-measures.js";
 import { compareSketches, type SketchMeasures } from "./sketch-choice.js";
-import type { SketchDrawings } from "./sketch-drawings.js";
 
 interface SketchSelectionOptions {
-  drawings?: SketchDrawings;
   widthEm?: number;
   /** Preserve the natural-size bend guard when the caller needs it. */
   maxBends?: number;
@@ -35,7 +33,6 @@ export function selectSketch(
     options.widthEm,
     options.record,
     existing,
-    options.drawings,
   );
   const score = (map: ResolvedMap) =>
     measureSketch(source, map, measurer, options.widthEm);

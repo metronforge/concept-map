@@ -3,7 +3,7 @@ import type { LayoutGraph, LayoutResult } from "./types.js";
 import type { Measurer } from "./ports.js";
 import {
   routeDrawings,
-  type RouteHistory,
+  type RouteDrawings,
   type RouteRefinement,
 } from "./route-drawings.js";
 import { requiredPins } from "./inspect-routes.js";
@@ -45,7 +45,7 @@ export function sketchSafety({
   draw,
   original,
   refinement,
-}: RouteHistory) {
+}: RouteDrawings) {
   const policy = {
     ...routingPolicy,
     pinned: requiredPins(source),

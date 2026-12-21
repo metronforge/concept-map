@@ -3,10 +3,11 @@ import { isStatedRelation } from "./problem.js";
 import type { StatedInput, StatedOutcome } from "./relations/stated-solve.js";
 import { placeStated } from "./relations/stated-solve.js";
 import { StatedRelationsError } from "./stated-errors.js";
+import type { RouteInspection } from "./same-rank-outcome.js";
 
 export type Route = (boxes: LayoutResult["nodes"]) => {
   result: LayoutResult;
-  conflicts: readonly string[];
+  conflicts: RouteInspection;
 };
 
 export type RelationHint = Extract<

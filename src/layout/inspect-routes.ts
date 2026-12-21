@@ -36,6 +36,7 @@ export function inspectorPolicy(
   const broken = constraintRule(drawingDeferred);
   return {
     ...routingPolicy,
+    crossings: true,
     pinned: requiredPins(source),
     conflictIds: routingConflictEdges,
     constraint: (c) =>
@@ -81,15 +82,17 @@ export function inspectRoutes(
   const refined = refinement && ([before.refined(), engine.refined()] as const);
   return (candidate) => {
     const after = draw(candidate);
-    const raw = routingConflictEdges(
-      newRoutingDefects(policy, rawRefs, after.raw),
-      after.raw.map,
-    );
-    if (!refined) return raw;
-    const final = after.refined();
-    const conflicts = newRoutingDefects(annotations, refined, final);
-    return [
-      ...new Set([...raw, ...routingConflictEdges(conflicts, final.map)]),
-    ];
+    const raw = newRoutingDefects(policy, rawRefs, after.raw);
+    const conflicts = new Set(routingConflictEdges(raw, after.raw.map));
+    let safe = raw.safe;
+    if (refined) {
+      const final = after.refined();
+      const decision = newRoutingDefects(annotations, refined, final);
+      for (const id of routingConflictEdges(decision, final.map))
+        conflicts.add(id);
+      safe &&= decision.safe;
+    }
+    // A crossing count can reject a drawing without naming an arrow.
+    return safe || conflicts.size ? [...conflicts] : null;
   };
 }

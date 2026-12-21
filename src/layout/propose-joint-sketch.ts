@@ -27,7 +27,7 @@ export function proposeJointSketch(
   incumbent?: ResolvedMap,
   geometry = sketchGeometry(source, nodeTextAt(source, measurer)),
 ) {
-  const graph = problemGraph(problem);
+  const graph = { ...problemGraph(problem), geometry };
   const draw = (result: LayoutResult) =>
     resolveJointSketch(source, graph, result, measurer, widthEm);
   const fallback = {

@@ -94,3 +94,17 @@ it("uses one crossing when opposite joins demand opposite track orders", () => {
   for (const [i, route] of result.entries())
     expect(routeIssues(input, input.edges[i], route)).toEqual([]);
 });
+
+it("spaces shared tracks within the gap left by overhanging text", () => {
+  const routes = paths();
+  const input = {
+    ...problem(routes),
+    nodes: [{ id: "wall", box: [40, 35, 20, 5] }],
+    obstacles: () => [
+      { id: "wall", box: [40, 35, 20, 14] as [number, number, number, number] },
+    ],
+  };
+  const [a, b] = spaceChannels(input, routes);
+  expect(a.points[2][1]).toBeGreaterThan(49);
+  expect(a.points[2][1]).toBeLessThan(b.points[2][1]);
+});

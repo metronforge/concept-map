@@ -11,7 +11,11 @@ import { nodeTextAt } from "./measured-node-text.js";
 import { sketchGeometry, type SketchGeometry } from "./sketch-geometry.js";
 import { placementRoutes } from "./sketch-placement-routes.js";
 import { shortenSketchRoutes } from "./sketch-returns.js";
-import { routeLayout, routeBounds } from "./route/channel-layout.js";
+import {
+  routeLayout,
+  routeBounds,
+  type ChannelGraph,
+} from "./route/channel-layout.js";
 import { routeDrawings, type RouteDrawings } from "./route-drawings.js";
 import { placeAnnotations } from "./stages/placement.js";
 import { checkHard } from "./stages/hard-check.js";
@@ -52,15 +56,15 @@ export function chooseSketch(
 }
 
 export function chooseMeasuredSketch(
-  routes: RouteDrawings,
+  drawings: RouteDrawings,
   problem: LayoutProblem,
   geometry: SketchGeometry,
   sizingWidthEm?: number,
   record?: RecordSketchConflict,
 ) {
+  const routes = { ...drawings, graph: { ...drawings.graph, geometry } };
   const safe = sketchSafety(routes);
   const candidates = placementRoutes(
-    geometry,
     problem,
     routes.graph,
     routes.original,
@@ -151,7 +155,7 @@ function choosePlacement(
 /** A side shared by both ends can take an arrow around an intervening box. */
 function* detours(
   problem: LayoutProblem,
-  graph: LayoutGraph,
+  graph: ChannelGraph,
   placed: LayoutResult,
   contacts: ReturnType<typeof checkHard>["lines"]["boxes"],
 ) {

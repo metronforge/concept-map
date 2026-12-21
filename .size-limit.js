@@ -69,15 +69,15 @@ const cases = [
     name: "preferred sketch placement (standalone on-demand entry)",
     path: "dist/layout/place-sketch.js",
     gzip: true,
-    // Reserve measured node text in preferred placement. Measured 37577 B + 100 B.
-    limit: "37677 B",
+    // Place and route preferred sketches around node text. Measured 37782 B + 100 B.
+    limit: "37882 B",
   },
   {
     name: "joint sketch selection (standalone on-demand entry)",
     path: "dist/layout/finish-sketch.js",
     gzip: true,
-    // Use the same text bounds in joint placement. Measured 40098 B + 100 B.
-    limit: "40198 B",
+    // Use the same text bounds for joint placement and routing. Measured 40290 B + 100 B.
+    limit: "40390 B",
   },
   {
     name: "channel routing (standalone on-demand entry)",

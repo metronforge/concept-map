@@ -1,11 +1,13 @@
 import { spacingOrders } from "./channel-spacing-order.js";
 import { routeIssues } from "./route-audit.js";
+import type { Obstacles } from "./channel-grid.js";
 
 type Route = { id: string; points: number[][] };
 type Group = ReturnType<typeof spacingOrders>[number];
 type Problem = {
   viewBox: number[];
-  nodes: { id: string; box: number[] }[];
+  obstacles?: Obstacles;
+  nodes: readonly { id: string; box: number[] }[];
   edges: {
     id: string;
     from: {
@@ -28,7 +30,7 @@ function corridor(problem: Problem, group: Group) {
     across = 1 - axis;
   let low = 0,
     high = problem.viewBox[across];
-  for (const { box } of problem.nodes) {
+  for (const { box } of problem.obstacles?.() ?? problem.nodes) {
     if (box[axis] > group.end || box[axis] + box[axis + 2] < group.start)
       continue;
     const from = box[across],
@@ -68,13 +70,14 @@ function shifted(route: Route, changes: [number, number, number][]) {
     points[segment][across] = value;
     points[segment + 1][across] = value;
   }
-  return { id: route.id, points };
+  return { ...route, points };
 }
 
 function valid(problem: Problem, before: Route[], after: Route[]) {
   return after.every((route, index) => {
     const edge = problem.edges.find((e) => e.id === route.id)!;
-    if (routeIssues(problem, edge, route).length) return false;
+    const nodes = problem.obstacles?.(edge) ?? problem.nodes;
+    if (routeIssues({ nodes }, edge, route).length) return false;
     if (
       route.points.some((p) =>
         p.some((v, axis) => v < 0 || v > problem.viewBox[axis]),
@@ -105,8 +108,5 @@ export function spaceChannels(problem: Problem, routes: Route[]) {
   const result = routes.map((route) => shifted(route, changes.get(route.id)!));
   return valid(problem, routes, result)
     ? result
-    : routes.map((route) => ({
-        ...route,
-        points: route.points.map((point) => [...point]),
-      }));
+    : routes.map((route) => shifted(route, []));
 }

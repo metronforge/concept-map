@@ -92,7 +92,7 @@ function router(
   const { graph } = routes;
   const along = input.direction === "right" ? 0 : 1;
   const order = declaredDrawingOrder(problem, input);
-  const inspect = inspectRoutes(alignedDrawings(routes), result);
+  const inspect = inspectRoutes(routes, result);
   return (boxes) => {
     const moved = Object.keys(boxes).some((id) =>
       boxes[id].some((v, i) => v !== result.nodes[id][i]),
@@ -148,42 +148,38 @@ export function placeRelations(
   refinement?: RouteRefinement,
 ): Placed {
   const hints = relationHints(problem, outcome);
-  // The approved box sizes are the measured problem's, never the engine's.
-  const proposal = statedProposal(
-    problem,
-    outcome.result.nodes,
-    problem.nodes.map(({ id, width, height }) => ({
-      id,
-      attachment: [width, height] as const,
-    })),
-  );
+  const proposal = statedProposal(problem, outcome.result.nodes);
   const paths = () =>
     hints
       .filter(({ strength }) => strength === "required")
       .map(({ path }) => path);
   if (!proposal) return unresolvedGeometry(paths());
   const input = statedInput(source, problem, outcome, proposal);
-  const routes =
+  const routes = alignedDrawings(
     outcome.routes ??
-    routeDrawings(
-      source,
-      problemGraph(problem),
-      outcome.result,
-      measurer,
-      refinement,
-    );
+      routeDrawings(
+        source,
+        problemGraph(problem),
+        outcome.result,
+        measurer,
+        refinement,
+      ),
+  );
   const route = router(problem, input, outcome.result, routes);
   const chosen = fallback(source, input, hints, route);
-  return mergeDropped(outcome, chosen.result, chosen.unsupported);
+  return mergeDropped(outcome, routes, chosen.result, chosen.unsupported);
 }
 
 function mergeDropped(
   outcome: Placed,
+  routes: RouteDrawings,
   result: LayoutResult,
   unsupported: UnsupportedHint[],
 ): Placed {
+  if (result !== outcome.result) routes.winners.push(["relations", result]);
   return {
     ...outcome,
+    routes: result === outcome.result ? outcome.routes : routes,
     result,
     dropped: [...(outcome.dropped ?? []), ...unsupported],
     sketch: outcome.sketch && { ...outcome.sketch, preserveAttachments: true },

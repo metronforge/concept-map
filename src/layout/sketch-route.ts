@@ -81,7 +81,7 @@ export function chooseMeasuredSketch(
 }
 
 function chooseDetour(
-  { source, graph, measurer, resolve }: RouteDrawings,
+  { source, graph, measurer, resolve, winners }: RouteDrawings,
   problem: LayoutProblem,
   placed: LayoutResult,
   safe: ReturnType<typeof measuredSketchSafety>,
@@ -108,6 +108,7 @@ function chooseDetour(
       if (repair) before = after;
       repair = false;
       best = candidate;
+      winners.push(["detour", best]);
       hard = defects;
     }
   }
@@ -115,13 +116,13 @@ function chooseDetour(
 }
 
 function choosePlacement(
-  { graph, original, resolve: draw }: RouteDrawings,
+  { graph, original, resolve: draw, winners }: RouteDrawings,
   problem: LayoutProblem,
   safe: ReturnType<typeof measuredSketchSafety>,
   candidates: (LayoutResult | null)[],
   sizingWidthEm?: number,
 ): LayoutResult {
-  const start = feasibleStart(original, candidates, safe);
+  const start = feasibleStart(original, candidates, safe, winners);
   if (!start) return original;
   const bends = (result: LayoutResult) => resolvedBends(draw(result));
   const originalBends = bends(start);
@@ -135,8 +136,10 @@ function choosePlacement(
       bends(option) <=
         Math.min(originalBends, bends(best) + (gain > 0 ? 4 : 0)) &&
       safe(best, option)
-    )
+    ) {
       best = option;
+      winners.push(["placement", best]);
+    }
   }
   // Align return ports on the final box sizes. A sizing pass only estimates text width.
   if (sizingWidthEm !== undefined && needsWidthPass(draw(best), sizingWidthEm))
@@ -149,6 +152,7 @@ function choosePlacement(
     candidates,
     bends,
     safe,
+    winners,
   );
 }
 

@@ -10,7 +10,7 @@ import { resolvedBends } from "./sketch-bends.js";
 export const sketchChoices = new WeakMap<
   ResolvedMap,
   | ReturnType<typeof selectSketch>["choice"]
-  | { variant: "existing"; reason: "measurement-boundary" }
+  | { variant: "existing"; reason: "measurement-boundary" | "engine-screen" }
 >();
 
 export type Sketch = NonNullable<

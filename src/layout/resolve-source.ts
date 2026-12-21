@@ -6,10 +6,8 @@ import { reportUnsupportedHints } from "./hints.js";
 import { asPlacer } from "./legacy.js";
 import { placeWithHints } from "./place-with-hints.js";
 import { checkConstraints } from "./stages/constraints.js";
-import { resolveMeasured } from "./resolve-measured.js";
-import { placedNodeText } from "./measured-node-text.js";
 import type { RouteRefinement } from "./inspect-routes.js";
-import type { LayoutEngine } from "./types.js";
+import type { LayoutEngine, LayoutResult } from "./types.js";
 import type { DrawingOptions } from "./work.js";
 import {
   EngineFailedError,
@@ -17,6 +15,8 @@ import {
   UnsupportedConstraintsError,
 } from "./errors.js";
 import { placeMeasuredAnnotations } from "./place-measured-annotations.js";
+import { resolveMeasured } from "./resolve-measured.js";
+import { placedNodeText } from "./measured-node-text.js";
 
 export async function resolveSource(
   map: SourceMap,
@@ -39,7 +39,15 @@ export async function resolveSource(
     refinement,
     refinement ? undefined : options.widthEm,
   );
-  return finishSource(map, graph, placer.name, measurer, options, outcome);
+  return finishSource(
+    map,
+    graph,
+    placer.name,
+    measurer,
+    options,
+    outcome,
+    refinement,
+  );
 }
 
 function requirePlacement(outcome: Awaited<ReturnType<typeof placeWithHints>>) {
@@ -56,6 +64,7 @@ function finishSource(
   measurer: Measurer,
   options: DrawingOptions,
   outcome: Awaited<ReturnType<typeof placeWithHints>>,
+  refinement?: RouteRefinement,
 ) {
   const placement = requirePlacement(outcome);
   reportUnsupportedHints(
@@ -63,14 +72,23 @@ function finishSource(
     options.onUnsupportedHints,
     placement.dropped,
   );
-  const { result } = placement;
-  const text = placedNodeText(map, result.nodes, measurer);
-  const resolved = resolveMeasured(map, graph, result, measurer, text);
-  // A sketch still has a joint proposal. validateDrawing checks its final choice.
-  if (!placement.sketch) validateDrawing(map, resolved, placer);
+  const { routes, sketch } = placement;
+  // Keep one projection for the chosen route, its predecessors and the engine.
+  const publish = (result: LayoutResult) => {
+    const text = placedNodeText(map, result.nodes, measurer);
+    const resolved = resolveMeasured(map, graph, result, measurer, text);
+    if (!routes) validateDrawing(map, resolved, placer);
+    return placeMeasuredAnnotations(
+      resolved,
+      measurer,
+      refinement,
+      routes?.displayedLabels?.(resolved),
+    );
+  };
   return {
-    resolved: placeMeasuredAnnotations(resolved, measurer),
-    sketch: placement.sketch,
+    ...publish(placement.result),
+    routes: routes && { ...routes, publish },
+    sketch,
   };
 }
 

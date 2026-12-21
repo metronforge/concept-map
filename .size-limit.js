@@ -55,8 +55,8 @@ const cases = [
       "dist/layout/index.js": "{ layout, measureLabel }",
     },
     gzip: true,
-    // Use the same node text in sketch placement and screening. Measured 30721 B + 100 B.
-    limit: "30821 B",
+    // Compare the final routes with the engine from the same width pass. Measured 30980 B + 100 B.
+    limit: "31080 B",
   },
   {
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",
@@ -69,8 +69,8 @@ const cases = [
     name: "preferred sketch placement (standalone on-demand entry)",
     path: "dist/layout/place-sketch.js",
     gzip: true,
-    // Place and route preferred sketches around node text. Measured 37782 B + 100 B.
-    limit: "37882 B",
+    // Keep earlier sketch winners for the final drawing check. Measured 37901 B + 100 B.
+    limit: "38001 B",
   },
   {
     name: "joint sketch selection (standalone on-demand entry)",

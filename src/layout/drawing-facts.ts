@@ -12,7 +12,7 @@ import { viewportFromExtents } from "./stages/viewport-check.js";
 
 /** Fixed nodes keep their ink across annotation refinement. Keep one
  * positioned measurement for each nonempty variant used by checkNodeText. */
-function scenarioText(map: ResolvedMap, measurer: Measurer) {
+export function scenarioText(map: ResolvedMap, measurer: Measurer) {
   const measure = measurer.measure.bind(measurer);
   const bounds = new Map(
     Object.keys(map.nodes).map((node) => [

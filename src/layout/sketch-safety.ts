@@ -5,6 +5,7 @@ import {
   routeDrawings,
   type RouteDrawings,
   type RouteRefinement,
+  type Winner,
 } from "./route-drawings.js";
 import { requiredPins } from "./inspect-routes.js";
 import {
@@ -70,8 +71,10 @@ export function feasibleStart(
   incumbent: LayoutResult,
   candidates: (LayoutResult | null)[],
   safe: ReturnType<typeof sketchSafety>,
+  winners: Winner[],
 ) {
-  return safe.feasible(incumbent)
-    ? incumbent
-    : candidates.find((c) => c && safe(incumbent, c));
+  if (safe.feasible(incumbent)) return incumbent;
+  const repair = candidates.find((c) => c && safe(incumbent, c));
+  if (repair) winners.push(["placement", repair]);
+  return repair;
 }

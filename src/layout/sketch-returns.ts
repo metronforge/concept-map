@@ -1,4 +1,5 @@
 import type { LayoutProblem } from "./problem.js";
+import type { Winner } from "./route-drawings.js";
 import { shortenArrows } from "./sketch-shortcuts.js";
 import { sketchOrder } from "./sketch-agreement.js";
 import { feasibleStart, type sketchSafety } from "./sketch-safety.js";
@@ -43,6 +44,13 @@ function* alignedReturns(graph: LayoutGraph, placed: LayoutResult) {
   }
 }
 
+function fewestBends(
+  routes: LayoutResult[],
+  bends: (result: LayoutResult) => number,
+) {
+  return routes.sort((a, b) => bends(a) - bends(b))[0];
+}
+
 export function shortenSketchRoutes(
   problem: LayoutProblem,
   graph: LayoutGraph,
@@ -51,8 +59,9 @@ export function shortenSketchRoutes(
   candidates: (LayoutResult | null)[],
   bends: (result: LayoutResult) => number,
   safe: ReturnType<typeof sketchSafety>,
+  winners: Winner[] = [],
 ): LayoutResult {
-  const start = feasibleStart(placed, candidates, safe);
+  const start = feasibleStart(placed, candidates, safe, winners);
   if (!start) return placed;
   // An existing proposal may fix a side. Never generate new ports for it.
   if (problem.constraints.some((hint) => hint.kind === "side")) return start;
@@ -72,13 +81,13 @@ export function shortenSketchRoutes(
     for (const route of alignedReturns(graph, candidate)) {
       if (!accepts(candidate, route)) continue;
       best = route;
+      winners.push(["return", best]);
       break;
     }
   }
-  const cheapest = repairable
-    .filter(improvesOrder)
-    .sort((a, b) => bends(a) - bends(b))[0];
-  if (!cheapest) return best;
-  const route = shortenArrows(graph, cheapest, cap(), bends, safe);
-  return route && safe(best, route) ? route : best;
+  const cheapest = fewestBends(repairable.filter(improvesOrder), bends);
+  const route = cheapest && shortenArrows(graph, cheapest, cap(), bends, safe);
+  if (!route || !safe(best, route)) return best;
+  winners.push(["shortcut", route]);
+  return route;
 }

@@ -34,3 +34,9 @@ export function placedNodeText(
     measurer,
   );
 }
+
+/** Bind one width pass before handing the sketch to the on-demand solver. */
+export function nodeTextAt(source: SourceMap, measurer: Measurer) {
+  return (nodes: LayoutResult["nodes"]) =>
+    placedNodeText(source, nodes, measurer);
+}

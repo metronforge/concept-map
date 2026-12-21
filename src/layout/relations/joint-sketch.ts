@@ -1,5 +1,6 @@
 import type { LayoutProblem } from "../problem.js";
 import type { LayoutResult } from "../types.js";
+import { sketchSpacing, SKETCH_GAP } from "./occupied-separations.js";
 import { crossRelations } from "./cross.js";
 import { rankRelations } from "./rank.js";
 import { containMembers } from "./sketch-lanes.js";
@@ -36,14 +37,21 @@ export function qualifySketchRelations(
 export function jointSketchRelations(
   problem: LayoutProblem,
   original: LayoutResult,
+  text = original.nodes,
 ): RelationSystem {
   const direction = problem.constraints.find((c) => c.kind === "direction");
   const rank = direction?.direction === "right" ? 0 : 1;
   const axes = ([0, 1] as const).map((axis) => {
     const system =
       axis === rank
-        ? rankRelations(problem, original.nodes, 64, 0)
-        : crossRelations(problem, original.nodes, 16, 0);
+        ? rankRelations(
+            problem,
+            original.nodes,
+            64,
+            0,
+            sketchSpacing(original.nodes, text),
+          )
+        : crossRelations(problem, original.nodes, SKETCH_GAP, 0, text);
     containMembers(problem, original, system, axis, axis === rank);
     return qualifySketchRelations(system, axis);
   });

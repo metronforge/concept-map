@@ -8,6 +8,11 @@ type Terminal = {
 };
 type Node = { id: string; box: [number, number, number, number] };
 type Connection = { from: Terminal; to: Terminal };
+/** Shared corridors see every extent. A single path keeps its two ports. */
+export type Obstacles = (edge?: {
+  from: { id: string };
+  to: { id: string };
+}) => readonly Node[];
 const directions: Side[] = ["right", "bottom", "left", "top"];
 const same = (a: readonly number[], b: readonly number[]) =>
   a.every((v, i) => v === b[i]);
@@ -22,7 +27,8 @@ function axis(
     box[dimension],
     box[dimension] + box[dimension + 2],
   ]);
-  bounds.push(...ends.map((t) => t.point[dimension]));
+  const ports = ends.map((t) => t.point[dimension]);
+  bounds.push(...ports);
   const sorted = [...new Set(bounds)].sort((a, b) => a - b);
   const channels = sorted.slice(1).map((n, i) => (n + sorted[i]) / 2);
   const low = sorted[0] - 16,
@@ -32,7 +38,7 @@ function axis(
       limit !== undefined && low < 0 ? sorted[0] / 2 : low,
       limit !== undefined && high > limit ? (sorted.at(-1)! + limit) / 2 : high,
       ...channels,
-      ...ends.map((t) => t.point[dimension]),
+      ...ports,
     ]),
   ]
     .filter((n) => limit === undefined || (n >= 0 && n <= limit))
@@ -67,6 +73,7 @@ export function channelGrid(
   nodes: readonly Node[],
   connection: Connection,
   viewBox?: Point,
+  obstacles = nodes,
 ) {
   const ends = [connection.from, connection.to];
   const xs = axis(nodes, ends, 0, viewBox?.[0]),
@@ -80,7 +87,8 @@ export function channelGrid(
     points,
     start: index(ends[0].point),
     goal: index(ends[1].point),
-    neighbours: (at: number) => neighbours(at, xs.length, points, nodes, ends),
+    neighbours: (at: number) =>
+      neighbours(at, xs.length, points, obstacles, ends),
   };
 }
 

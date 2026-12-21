@@ -1,5 +1,34 @@
-import type { LayoutResult } from "../types.js";
+import type { LayoutBox, LayoutResult } from "../types.js";
 import type { DifferenceRelation } from "../math/types.js";
+
+/** The two facing overhangs move with their boxes, even if a later
+ * placement reverses the order or translates the whole drawing. */
+export function facingOverhang(
+  boxes: LayoutResult["nodes"],
+  occupied: (id: string) => LayoutBox,
+) {
+  return (from: string, to: string, i: number) => {
+    const a = occupied(from);
+    const box = boxes[from];
+    return (
+      a[i] + a[i + 2] - (box[i] + box[i + 2]) + (boxes[to][i] - occupied(to)[i])
+    );
+  };
+}
+
+export const SKETCH_GAP = 16;
+export type SketchSpacing = ReturnType<typeof sketchSpacing>;
+
+/** Keep the usual node gap beyond the text. A forward arrow's larger
+ * rank gap often already has enough room for that clearance. */
+export function sketchSpacing(
+  boxes: LayoutResult["nodes"],
+  text: LayoutResult["nodes"],
+) {
+  const overhang = facingOverhang(boxes, (id) => text[id]);
+  return (a: string, b: string, axis: number, gap: number) =>
+    Math.max(gap, SKETCH_GAP + overhang(a, b, axis));
+}
 
 export function separationRelations(
   ids: string[],
@@ -15,6 +44,7 @@ export function separationRelations(
     (a, b) => order[a][axis] - order[b][axis] || (a < b ? -1 : a > b ? 1 : 0),
   );
   const rank = 1 - axis;
+  const extra = facingOverhang(boxes, (id) => occupied[id]);
   const relations: DifferenceRelation[] = [];
   for (const [i, from] of ordered.entries()) {
     const a = occupied[from];
@@ -29,18 +59,10 @@ export function separationRelations(
         from,
         to,
         kind: "minimum",
-        gap:
-          nodeGap +
-          overhang(boxes[from], a, axis) +
-          (boxes[to][axis] - b[axis]),
+        gap: nodeGap + extra(from, to, axis),
         size: from,
       });
     }
   }
   return relations;
-}
-
-/** Difference between occupied and attachment trailing edges. */
-function overhang(box: number[], occupied: number[], axis: number) {
-  return occupied[axis] + occupied[axis + 2] - (box[axis] + box[axis + 2]);
 }

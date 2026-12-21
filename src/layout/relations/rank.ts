@@ -1,6 +1,7 @@
 import type { LayoutProblem } from "../problem.js";
 import type { LayoutResult } from "../types.js";
 import type { DifferenceRelation, RelationSystem } from "../math/types.js";
+import type { SketchSpacing } from "./occupied-separations.js";
 import { pinAnchors } from "./pin-anchors.js";
 
 // Source node ids cannot contain "$", so the fixed origin cannot collide.
@@ -11,6 +12,7 @@ function forwardRelations(
   boxes: LayoutResult["nodes"],
   axis: 0 | 1,
   rankGap: number,
+  spacing?: SketchSpacing,
 ): DifferenceRelation[] {
   const free = new Set(
     problem.constraints.flatMap((c) => (c.kind === "free" ? [c.edge] : [])),
@@ -32,7 +34,7 @@ function forwardRelations(
       from: e.from,
       to: e.to,
       kind: "minimum",
-      gap: rankGap,
+      gap: spacing?.(e.from, e.to, axis, rankGap) ?? rankGap,
       size: e.from,
     }));
 }
@@ -61,6 +63,7 @@ export function rankRelations(
   boxes: LayoutResult["nodes"],
   rankGap: number,
   minimum?: number,
+  spacing?: SketchSpacing,
 ): RelationSystem {
   const direction = problem.constraints.find((c) => c.kind === "direction");
   const axis = direction?.direction === "right" ? 0 : 1;
@@ -82,7 +85,7 @@ export function rankRelations(
           kind: "minimum",
           gap: minimum ?? boxes[id][axis],
         })),
-      ...forwardRelations(problem, boxes, axis, rankGap),
+      ...forwardRelations(problem, boxes, axis, rankGap, spacing),
       ...hintRelations(problem.constraints),
     ],
   };

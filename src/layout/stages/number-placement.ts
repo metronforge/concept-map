@@ -3,7 +3,7 @@ import type { ResolvedMap } from "../../schema.js";
 import type { LayoutBox, LayoutPoint, LabelSize } from "../types.js";
 import { placeBadge } from "./badge-placement.js";
 import { occupiedExtents } from "../occupied-extent.js";
-import { TEXT } from "../node-attachments.js";
+import { stepBox, TEXT } from "../node-attachments.js";
 import { together, visibility } from "./visibility.js";
 
 export function labelBox(
@@ -25,11 +25,11 @@ export function placeNumbers(
   map: ResolvedMap,
   fixed: ReadonlySet<string> = new Set(),
   measure?: NodeTextMeasurer,
+  displayedLabels?: LayoutBox[],
 ): ResolvedMap {
   const states = visibility(map);
   const placed = fixedNumberBoxes(map, fixed);
-  const obstacles = numberObstacles(map, false, measure);
-  const search = numberObstacles(map, true, measure);
+  const { obstacles, search } = numberObstacles(map, measure, displayedLabels);
   const badge = (id: string, at: LayoutPoint) => {
     const near = placed
       .filter((other) => together(map, states, id, other.id))
@@ -40,7 +40,7 @@ export function placeNumbers(
       map.viewBox,
       search.concat(near),
     );
-    placed.push({ id, box: [point[0] - 8, point[1] - 8, 16, 16] });
+    placed.push({ id, box: stepBox(point) });
     return point;
   };
   const result = JSON.parse(JSON.stringify(map)) as ResolvedMap;
@@ -57,25 +57,24 @@ export function placeNumbers(
 
 function numberObstacles(
   map: ResolvedMap,
-  rounded = false,
   measure?: NodeTextMeasurer,
+  displayedLabels?: LayoutBox[],
 ) {
-  const boxes = Object.values(occupiedExtents(map, TEXT, measure)).map(
+  const obstacles = Object.values(occupiedExtents(map, TEXT, measure)).map(
     (n) => n.box,
   );
+  if (displayedLabels) obstacles.push(...displayedLabels);
+  const search = obstacles.slice();
   for (const [id, edge] of Object.entries(map.edges)) {
     if (!edge.label?.text) continue;
     const size = map.measurement!.labels[id];
     const padding = size.padding ?? 0;
-    boxes.push(
-      labelBox(
-        edge.label.at,
-        size,
-        rounded ? Math.max(4, Math.ceil(padding / 4) * 4) : padding,
-      ),
+    obstacles.push(labelBox(edge.label.at, size, padding));
+    search.push(
+      labelBox(edge.label.at, size, Math.max(4, Math.ceil(padding / 4) * 4)),
     );
   }
-  return boxes;
+  return { obstacles, search };
 }
 
 function fixedNumberBoxes(map: ResolvedMap, fixed: ReadonlySet<string>) {
@@ -89,8 +88,5 @@ function fixedNumberBoxes(map: ResolvedMap, fixed: ReadonlySet<string>) {
       const id = `repeat:${i}:${repeat.step}`;
       if (fixed.has(id)) points.push({ id, at: repeat.at });
     }
-  return points.map(({ id, at: [x, y] }) => ({
-    id,
-    box: [x - 8, y - 8, 16, 16] as LayoutBox,
-  }));
+  return points.map(({ id, at }) => ({ id, box: stepBox(at) }));
 }

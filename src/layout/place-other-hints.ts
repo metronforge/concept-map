@@ -2,6 +2,7 @@ import type { SourceMap } from "../schema.js";
 import type { LayoutProblem } from "./problem.js";
 import type { Measurer, Placer } from "./ports.js";
 import type { RouteRefinement } from "./inspect-routes.js";
+import { nodeTextAt } from "./measured-node-text.js";
 import { place } from "./place.js";
 
 import { has, stated } from "./hints.js";
@@ -23,6 +24,7 @@ export async function placeOthers(
   const args = [map, problem, placer, measurer, refinement] as const;
   if (has(problem, stated("pin")))
     return (await import("./place-sketch.js")).placeSketch(
+      nodeTextAt(map, measurer),
       ...args,
       sizingWidthEm,
       deferIncompatibleSketch,

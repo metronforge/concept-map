@@ -3,6 +3,7 @@ import type { LayoutProblem } from "./problem.js";
 import type { LayoutResult } from "./types.js";
 import type { Measurer } from "./ports.js";
 import type { RecordSketchConflict } from "./relations/sketch-order.js";
+import type { SketchGeometry } from "./sketch-geometry.js";
 import { proposeJointSketch } from "./propose-joint-sketch.js";
 import { losesPreferences } from "./sketch-preferences.js";
 import { measureSketch } from "./sketch-measures.js";
@@ -10,6 +11,7 @@ import { compareSketches, type SketchMeasures } from "./sketch-choice.js";
 
 interface SketchSelectionOptions {
   widthEm?: number;
+  geometry?: SketchGeometry;
   /** Preserve the natural-size bend guard when the caller needs it. */
   maxBends?: number;
   record?: RecordSketchConflict;
@@ -33,6 +35,7 @@ export function selectSketch(
     options.widthEm,
     options.record,
     existing,
+    options.geometry,
   );
   const score = (map: ResolvedMap) =>
     measureSketch(source, map, measurer, options.widthEm);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { crossings } from "../../src/layout/stages/plane.js";
-import { routeIssues } from "../../src/layout/route/route-audit.js";
-import { spaceChannels } from "../../src/layout/route/channel-spacing.js";
+import { crossings } from "@src/layout/stages/plane.js";
+import { routeIssues } from "@src/layout/route/route-audit.js";
+import { spaceChannels } from "@src/layout/route/channel-spacing.js";
 
 const paths = () => [
   {
@@ -93,4 +93,18 @@ it("uses one crossing when opposite joins demand opposite track orders", () => {
   expect(crossings(result[0].points, result[1].points)).toHaveLength(1);
   for (const [i, route] of result.entries())
     expect(routeIssues(input, input.edges[i], route)).toEqual([]);
+});
+
+it("spaces shared tracks within the gap left by overhanging text", () => {
+  const routes = paths();
+  const input = {
+    ...problem(routes),
+    nodes: [{ id: "wall", box: [40, 35, 20, 5] }],
+    obstacles: () => [
+      { id: "wall", box: [40, 35, 20, 14] as [number, number, number, number] },
+    ],
+  };
+  const [a, b] = spaceChannels(input, routes);
+  expect(a.points[2][1]).toBeGreaterThan(49);
+  expect(a.points[2][1]).toBeLessThan(b.points[2][1]);
 });

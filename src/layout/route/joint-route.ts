@@ -1,7 +1,7 @@
 import type { Constraint } from "../problem.js";
-import type { LayoutGraph, LayoutPoint, LayoutResult } from "../types.js";
+import type { LayoutPoint, LayoutResult } from "../types.js";
 import { channelInput } from "./channel-input.js";
-import { routeChannelLayout } from "./channel-layout.js";
+import { routeChannelLayout, type ChannelGraph } from "./channel-layout.js";
 import { orderJointPorts } from "./joint-port-order.js";
 import { jointPorts } from "./joint-ports.js";
 import { turnJointPorts } from "./joint-turns.js";
@@ -9,7 +9,7 @@ import { turnJointPorts } from "./joint-turns.js";
 /** Route a joint placement once, turning stale sides and ordering shared slots.
  * The caller still checks raw and refined geometry before accepting it. */
 export function routeJointSketch(
-  graph: LayoutGraph,
+  graph: ChannelGraph,
   original: LayoutResult,
   nodes: LayoutResult["nodes"],
   viewBox: LayoutPoint,

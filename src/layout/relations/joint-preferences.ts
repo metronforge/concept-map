@@ -4,6 +4,11 @@ import {
   jointSketchRelations,
   qualifySketchRelations,
 } from "./joint-sketch.js";
+import {
+  sketchSpacing,
+  type SketchSpacing,
+  SKETCH_GAP,
+} from "./occupied-separations.js";
 import { hintRelations } from "./rank.js";
 import { rankTick, sketchRanks } from "./sketch-ranks.js";
 import { restoreConflicts } from "./sketch-order.js";
@@ -11,7 +16,12 @@ import type { RecordSketchConflict } from "./sketch-order.js";
 import type { DifferenceRelation, RelationSystem } from "../math/types.js";
 
 /** Strict sketch order within a rank and between distinct ranks. */
-function orders(problem: LayoutProblem, rank: 0 | 1, axis: 0 | 1) {
+function orders(
+  problem: LayoutProblem,
+  rank: 0 | 1,
+  axis: 0 | 1,
+  spacing: SketchSpacing,
+) {
   const pins = problem.constraints.flatMap((c) =>
     c.kind === "pin" && c.strength === "preferred" ? [c] : [],
   );
@@ -27,7 +37,7 @@ function orders(problem: LayoutProblem, rank: 0 | 1, axis: 0 | 1) {
         from: a.node,
         to: b.node,
         kind: "minimum",
-        gap: axis === rank ? 64 : 16,
+        gap: spacing(a.node, b.node, axis, axis === rank ? 64 : SKETCH_GAP),
         size: a.node,
       });
     }
@@ -35,14 +45,19 @@ function orders(problem: LayoutProblem, rank: 0 | 1, axis: 0 | 1) {
   return relations;
 }
 
-function preferences(problem: LayoutProblem, rank: 0 | 1, axis: 0 | 1) {
+function preferences(
+  problem: LayoutProblem,
+  rank: 0 | 1,
+  axis: 0 | 1,
+  spacing: SketchSpacing,
+) {
   return qualifySketchRelations(
     {
       variables: [],
       anchors: [],
       relations: [
         ...(axis === rank ? hintRelations(sketchRanks(problem, rank)) : []),
-        ...orders(problem, rank, axis),
+        ...orders(problem, rank, axis, spacing),
       ],
     },
     axis,
@@ -124,13 +139,18 @@ export function jointSketchProblem(
   problem: LayoutProblem,
   original: LayoutResult,
   record?: RecordSketchConflict,
+  text = original.nodes,
 ): RelationSystem | null {
   const direction = problem.constraints.find((c) => c.kind === "direction");
   const rank = direction?.direction === "right" ? 0 : 1;
-  const system = jointSketchRelations(problem, original);
+  const system = jointSketchRelations(problem, original, text);
+  const spacing = sketchSpacing(original.nodes, text);
   const originals = insertPreferences(
     system,
-    [...preferences(problem, rank, 0), ...preferences(problem, rank, 1)],
+    [
+      ...preferences(problem, rank, 0, spacing),
+      ...preferences(problem, rank, 1, spacing),
+    ],
     original,
     problem,
   );

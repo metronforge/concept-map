@@ -1,5 +1,7 @@
 import type { LayoutProblem } from "../problem.js";
 import type { LayoutResult } from "../types.js";
+import type { SketchGeometry } from "../sketch-geometry.js";
+import { sketchSpacing, SKETCH_GAP } from "./occupied-separations.js";
 import { crossRelations } from "./cross.js";
 import { normalizeRelations } from "../math/normalize.js";
 import { sketchRanks } from "./sketch-ranks.js";
@@ -24,22 +26,29 @@ export function sketchPlacement(
   sketchOrder = true,
   record?: RecordSketchConflict,
   occupied = original.nodes,
+  text = occupied,
 ): LayoutResult["nodes"] | null {
   const direction = problem.constraints.find((c) => c.kind === "direction");
   const cross = direction?.direction === "right" ? 1 : 0;
-  const gap = 16;
   problem.attempt?.();
   const system = crossRelations(
     problem,
     original.nodes,
-    gap,
+    SKETCH_GAP,
     minimum,
     occupied,
   );
   containMembers(problem, original, system, cross);
   if (
     sketchOrder
-      ? !followSketchOrder(problem, system, cross, gap, record)
+      ? !followSketchOrder(
+          problem,
+          system,
+          cross,
+          SKETCH_GAP,
+          record,
+          sketchSpacing(original.nodes, text),
+        )
       : solveRelations(system).status === "contradictory"
   )
     return null;
@@ -56,10 +65,17 @@ export function sketchRankPlacement(
   original: LayoutResult,
   groupRanks = false,
   record?: RecordSketchConflict,
+  text = original.nodes,
 ) {
   const direction = problem.constraints.find((c) => c.kind === "direction");
   const rank = direction?.direction === "right" ? 0 : 1;
-  const system = rankRelations(problem, original.nodes, 64, 0);
+  const system = rankRelations(
+    problem,
+    original.nodes,
+    64,
+    0,
+    sketchSpacing(original.nodes, text),
+  );
   containMembers(problem, original, system, rank, true);
   const groups = groupRanks ? hintRelations(sketchRanks(problem, rank)) : [];
   if (groupRanks && !groups.length) return null;
@@ -104,20 +120,30 @@ export function sketchPlacements(
   problem: LayoutProblem,
   original: LayoutResult,
   record?: RecordSketchConflict,
-  extents = (nodes: LayoutResult["nodes"]) => nodes,
+  geometry?: SketchGeometry,
 ) {
-  const place = (nodes: LayoutResult["nodes"], order = true) =>
-    sketchPlacement(
+  const place = (nodes: LayoutResult["nodes"], order = true) => {
+    const extents = geometry?.(nodes);
+    return sketchPlacement(
       problem,
       { ...original, nodes },
       0,
       order,
       record,
-      extents(nodes),
+      extents?.occupied,
+      extents?.text,
     );
+  };
   const placements = [place(original.nodes, false), place(original.nodes)];
+  const text = geometry?.(original.nodes).text;
   for (const grouped of [false, true]) {
-    const ranked = sketchRankPlacement(problem, original, grouped, record);
+    const ranked = sketchRankPlacement(
+      problem,
+      original,
+      grouped,
+      record,
+      text,
+    );
     if (ranked) placements.push(ranked, place(ranked));
   }
   return placements;

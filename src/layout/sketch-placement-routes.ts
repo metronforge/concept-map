@@ -1,20 +1,21 @@
-import type { SourceMap } from "../schema.js";
+import type { SketchGeometry } from "./sketch-geometry.js";
 import type { LayoutProblem } from "./problem.js";
-import type { LayoutGraph, LayoutResult } from "./types.js";
+import type { LayoutResult } from "./types.js";
 import type { RecordSketchConflict } from "./relations/sketch-order.js";
-import { occupiedNodeExtents } from "./occupied-extent.js";
-import { TEXT } from "./node-attachments.js";
 import { sketchPlacements } from "./relations/sketch-placement.js";
 import { routeMoved } from "./route/channel-moved.js";
-import { routeLayout, routeBounds } from "./route/channel-layout.js";
+import {
+  routeLayout,
+  routeBounds,
+  type ChannelGraph,
+} from "./route/channel-layout.js";
 import { bendCount } from "./sketch-bends.js";
 import { sketchOrder } from "./sketch-agreement.js";
 
 /** Route cross-axis proposals that separate the reachable occupied extents. */
 export function placementRoutes(
-  source: SourceMap,
   problem: LayoutProblem,
-  graph: LayoutGraph,
+  graph: ChannelGraph & { geometry: SketchGeometry },
   original: LayoutResult,
   record?: RecordSketchConflict,
 ) {
@@ -24,19 +25,18 @@ export function placementRoutes(
     original.nodes,
     routeBounds(original.nodes),
   );
-  const candidates = sketchPlacements(problem, original, record, (boxes) =>
-    Object.fromEntries(
-      Object.entries(occupiedNodeExtents(source, TEXT, boxes)).map(
-        ([id, extent]) => [id, extent.box],
-      ),
-    ),
+  const candidates = sketchPlacements(
+    problem,
+    original,
+    record,
+    graph.geometry,
   ).flatMap((nodes) => sketchRoutes(problem, graph, original, nodes));
   return [rerouted, ...candidates];
 }
 
 export function sketchRoutes(
   problem: LayoutProblem,
-  graph: LayoutGraph,
+  graph: ChannelGraph,
   original: LayoutResult,
   nodes: LayoutResult["nodes"] | null,
 ): (LayoutResult | null)[] {

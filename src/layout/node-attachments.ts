@@ -1,11 +1,20 @@
 import type { SourceMap } from "../schema.js";
-import type { LayoutResult } from "./types.js";
+import type { LayoutBox, LayoutResult } from "./types.js";
 import type { Vec } from "./stages/plane.js";
 
 /** Arrow-label size used by layout and rendering. */
 export const TEXT = 10.5;
 /** Rendered step-number radius at that size. */
 export const STEP_RADIUS = 8;
+/** Occupied radius includes the outer half of the 1.2-unit stroke. */
+export const STEP_EXTENT = STEP_RADIUS + 0.6;
+
+/** Bounds before the caller adds its outer padding on every side.
+ * Include any stroke that extends beyond the space already reserved. */
+export function stepBox([x, y]: Vec, outerPadding = 0): LayoutBox {
+  const r = Math.max(STEP_RADIUS, STEP_EXTENT - outerPadding);
+  return [x - r, y - r, 2 * r, 2 * r];
+}
 
 /** Space between the centres of neighbouring numbers in a row, at TEXT. */
 export const ROW_STEP = 20;

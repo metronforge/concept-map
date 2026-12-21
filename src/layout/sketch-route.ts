@@ -7,9 +7,15 @@ import type { LayoutProblem } from "./problem.js";
 import type { LayoutGraph, LayoutResult } from "./types.js";
 import type { Measurer } from "./ports.js";
 import type { RouteRefinement } from "./inspect-routes.js";
+import { nodeTextAt } from "./measured-node-text.js";
+import { sketchGeometry, type SketchGeometry } from "./sketch-geometry.js";
 import { placementRoutes } from "./sketch-placement-routes.js";
 import { shortenSketchRoutes } from "./sketch-returns.js";
-import { routeLayout, routeBounds } from "./route/channel-layout.js";
+import {
+  routeLayout,
+  routeBounds,
+  type ChannelGraph,
+} from "./route/channel-layout.js";
 import { routeDrawings, type RouteDrawings } from "./route-drawings.js";
 import { placeAnnotations } from "./stages/placement.js";
 import { checkHard } from "./stages/hard-check.js";
@@ -39,8 +45,38 @@ export function chooseSketch(
   sizingWidthEm?: number,
   record?: RecordSketchConflict,
 ) {
+  const { source, measurer } = routes;
+  return chooseMeasuredSketch(
+    routes,
+    problem,
+    sketchGeometry(source, nodeTextAt(source, measurer)),
+    sizingWidthEm,
+    record,
+  );
+}
+
+export function chooseMeasuredSketch(
+  drawings: RouteDrawings,
+  problem: LayoutProblem,
+  geometry: SketchGeometry,
+  sizingWidthEm?: number,
+  record?: RecordSketchConflict,
+) {
+  const routes = { ...drawings, graph: { ...drawings.graph, geometry } };
   const safe = sketchSafety(routes);
-  const placed = choosePlacement(routes, problem, safe, sizingWidthEm, record);
+  const candidates = placementRoutes(
+    problem,
+    routes.graph,
+    routes.original,
+    record,
+  );
+  const placed = choosePlacement(
+    routes,
+    problem,
+    safe,
+    candidates,
+    sizingWidthEm,
+  );
   return chooseDetour(routes, problem, placed, safe);
 }
 
@@ -79,13 +115,12 @@ function chooseDetour(
 }
 
 function choosePlacement(
-  { source, graph, original, resolve: draw }: RouteDrawings,
+  { graph, original, resolve: draw }: RouteDrawings,
   problem: LayoutProblem,
   safe: ReturnType<typeof sketchSafety>,
+  candidates: (LayoutResult | null)[],
   sizingWidthEm?: number,
-  record?: RecordSketchConflict,
 ): LayoutResult {
-  const candidates = placementRoutes(source, problem, graph, original, record);
   const start = feasibleStart(original, candidates, safe);
   if (!start) return original;
   const bends = (result: LayoutResult) => resolvedBends(draw(result));
@@ -120,7 +155,7 @@ function choosePlacement(
 /** A side shared by both ends can take an arrow around an intervening box. */
 function* detours(
   problem: LayoutProblem,
-  graph: LayoutGraph,
+  graph: ChannelGraph,
   placed: LayoutResult,
   contacts: ReturnType<typeof checkHard>["lines"]["boxes"],
 ) {

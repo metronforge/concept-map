@@ -62,22 +62,22 @@ const cases = [
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",
     path: "dist/layout/place-stated-request.js",
     gzip: true,
-    // Order spaced ports and retry routes using crossing arrows. Measured 48891 B + 100 B.
-    limit: "48991 B",
+    // Keep step numbers clear of narrow labels after boxes move. Measured 49363 B + 100 B.
+    limit: "49463 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",
     path: "dist/layout/place-sketch.js",
     gzip: true,
-    // Allow crossings for required repairs in preferred sketches. Measured 37318 B + 100 B.
-    limit: "37418 B",
+    // Place and route preferred sketches around node text. Measured 37782 B + 100 B.
+    limit: "37882 B",
   },
   {
     name: "joint sketch selection (standalone on-demand entry)",
     path: "dist/layout/finish-sketch.js",
     gzip: true,
-    // Allow crossings for required repairs in joint sketches. Measured 39844 B + 100 B.
-    limit: "39944 B",
+    // Use the same text bounds for joint placement and routing. Measured 40290 B + 100 B.
+    limit: "40390 B",
   },
   {
     name: "channel routing (standalone on-demand entry)",

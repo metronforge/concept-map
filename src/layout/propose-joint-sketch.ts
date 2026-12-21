@@ -10,6 +10,8 @@ import { checkObjectiveCertificate } from "./math/check-objective.js";
 import { routeJointSketch } from "./route/joint-route.js";
 import { routeBounds } from "./route/channel-layout.js";
 import { resolveJointSketch } from "./resolve-joint-sketch.js";
+import { nodeTextAt } from "./measured-node-text.js";
+import { sketchGeometry } from "./sketch-geometry.js";
 import { jointSafety } from "./joint-safety.js";
 
 /** One optimum and one route, or the engine fallback. Keep the reserved drawing
@@ -23,8 +25,9 @@ export function proposeJointSketch(
   widthEm?: number,
   record?: RecordSketchConflict,
   incumbent?: ResolvedMap,
+  geometry = sketchGeometry(source, nodeTextAt(source, measurer)),
 ) {
-  const graph = problemGraph(problem);
+  const graph = { ...problemGraph(problem), geometry };
   const draw = (result: LayoutResult) =>
     resolveJointSketch(source, graph, result, measurer, widthEm);
   const fallback = {
@@ -32,7 +35,8 @@ export function proposeJointSketch(
     resolved: draw(original),
     placement: null,
   };
-  const placement = jointSketchPlacement(problem, original, record);
+  const { text } = geometry(original.nodes);
+  const placement = jointSketchPlacement(problem, original, record, text);
   if (!placement) return fallback;
   const result = routeJointSketch(
     graph,

@@ -1,12 +1,30 @@
 import type { AttemptCounter } from "../problem.js";
-import type { LayoutGraph, LayoutPoint, LayoutResult } from "../types.js";
+import type {
+  LayoutGraph,
+  LayoutPoint,
+  LayoutResult,
+  LayoutRoute,
+} from "../types.js";
 import { besideRoute } from "../geometry.js";
 import { channelInput } from "./channel-input.js";
 import { routeChannel } from "./channel.js";
+import type { Obstacles } from "./channel-grid.js";
+
+export interface ChannelGeometry {
+  obstacles?: Obstacles;
+  blocked?: (
+    route: LayoutRoute | undefined,
+    moved: (id: string) => boolean,
+  ) => boolean;
+}
+
+export interface ChannelGraph extends LayoutGraph, AttemptCounter {
+  geometry?: (nodes: LayoutResult["nodes"]) => ChannelGeometry;
+}
 
 /** Propose routes for the supplied arrows; callers independently inspect them. */
 export function routeLayout(
-  graph: LayoutGraph & AttemptCounter,
+  graph: ChannelGraph,
   original: LayoutResult,
   nodes: LayoutResult["nodes"],
   viewBox: LayoutPoint,
@@ -19,19 +37,23 @@ export function routeLayout(
 
 /** Share channel routing and label assembly across port input policies. */
 export function routeChannelLayout(
-  graph: LayoutGraph & AttemptCounter,
+  graph: ChannelGraph,
   original: LayoutResult,
   nodes: LayoutResult["nodes"],
   viewBox: LayoutPoint,
   input: NonNullable<ReturnType<typeof channelInput>>,
 ): LayoutResult | null {
   graph.attempt?.();
-  const routes = routeChannel({ ...input, viewBox }, { stopOnFailure: true });
-  if (routes.some((route) => !route.points)) return null;
+  const obstacles = graph.geometry?.(nodes).obstacles;
+  const routes = routeChannel(
+    { ...input, viewBox, obstacles },
+    { stopOnFailure: true },
+  );
   const edges = { ...original.edges };
   for (const edge of graph.edges) {
-    const points = routes.find((route) => route.id === edge.id)!
-      .points as LayoutPoint[];
+    const points = routes.find((route) => route.id === edge.id)?.points as
+      LayoutPoint[] | undefined;
+    if (!points) return null;
     edges[edge.id] = {
       points,
       ...(edge.label

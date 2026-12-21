@@ -1,17 +1,7 @@
-import type { Constraint } from "../problem.js";
-import { boxSides, channelSides } from "./channel-sides.js";
-import type {
-  LayoutBox,
-  LayoutGraph,
-  LayoutPoint,
-  LayoutResult,
-} from "../types.js";
-import { routeLayout } from "./channel-layout.js";
-
-// Overlapping projections give no order on this axis.
-function order(a: LayoutBox, b: LayoutBox, i: number) {
-  return a[i] + a[i + 2] <= b[i] ? -1 : b[i] + b[i + 2] <= a[i] ? 1 : 0;
-}
+import type { LayoutGraph, LayoutPoint, LayoutResult } from "../types.js";
+import { boxSides } from "./channel-sides.js";
+import { channelInput } from "./channel-input.js";
+import { routeChannelLayout } from "./channel-layout.js";
 
 /** Propose channel routes only for arrows whose endpoints moved. */
 export function routeMoved(
@@ -21,7 +11,9 @@ export function routeMoved(
   viewBox: LayoutPoint,
   pins: ReadonlySet<string> = new Set(),
   perpendicular = false,
-  constraints?: readonly Constraint[],
+  order?: (
+    edges: NonNullable<ReturnType<typeof channelInput>>["edges"],
+  ) => void,
 ): LayoutResult | null {
   const moved = (id: string) =>
     nodes[id].some(
@@ -30,27 +22,18 @@ export function routeMoved(
   const edges = graph.edges.filter(
     (edge) => moved(edge.from) || moved(edge.to),
   );
+  if (!edges.length) return { ...original, nodes };
   const sides = Object.fromEntries(
-    edges.flatMap((edge) => {
-      const from = nodes[edge.from],
-        to = nodes[edge.to];
-      if (pins.has(edge.from) && pins.has(edge.to))
-        return [[edge.id, boxSides(from, to, perpendicular, true)]];
-      // When placement reverses two boxes, the old ports can cross the arrows.
-      const before = original.nodes;
-      if (
-        constraints &&
-        [0, 1].some(
-          (i) =>
-            order(before[edge.from], before[edge.to], i) * order(from, to, i) <
-            0,
-        )
-      )
-        return [[edge.id, channelSides(from, to, edge.id, constraints, true)]];
-      return [];
-    }),
-  ) as NonNullable<Parameters<typeof routeLayout>[4]>;
-  return edges.length
-    ? routeLayout({ ...graph, edges }, original, nodes, viewBox, sides)
-    : { ...original, nodes };
+    edges
+      .filter(({ from, to }) => pins.has(from) && pins.has(to))
+      .map(({ id, from, to }) => [
+        id,
+        boxSides(nodes[from], nodes[to], perpendicular, true),
+      ]),
+  );
+  const movedGraph = { ...graph, edges };
+  const input = channelInput(movedGraph, original, nodes, sides);
+  if (!input) return null;
+  order?.(input.edges);
+  return routeChannelLayout(movedGraph, original, nodes, viewBox, input);
 }

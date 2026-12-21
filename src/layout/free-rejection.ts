@@ -2,6 +2,7 @@ import { ResultRejectedError } from "./errors.js";
 import type { PlacementOutcome } from "./outcomes.js";
 import type { Placer } from "./ports.js";
 import type { Constraint, LayoutProblem } from "./problem.js";
+import type { CrossingRefusal } from "./same-rank-outcome.js";
 
 export const statedFree = (c: Constraint) =>
   c.kind === "free" && c.origin === "stated";
@@ -11,6 +12,7 @@ export function rejectedFree(
   problem: LayoutProblem,
   placer: Placer,
   conflicts: readonly string[],
+  { crossing }: CrossingRefusal,
 ): Extract<PlacementOutcome, { kind: "placed" }> {
   const hints = problem.constraints.filter(statedFree);
   const required = hints.find((hint) => hint.strength === "required");
@@ -18,9 +20,9 @@ export function rejectedFree(
     throw new ResultRejectedError({
       placer: placer.name,
       constraint: "free",
-      message: conflicts.length
-        ? `${required.path}: free routing failed for ${conflicts.join(", ")}`
-        : `${required.path}: free routing would add crossings`,
+      message: crossing
+        ? `${required.path}: free routing would add crossings`
+        : `${required.path}: free routing failed for ${conflicts.join(", ")}`,
     });
   return {
     ...baseline,
@@ -33,6 +35,8 @@ export function rejectedFree(
               path: hint.path,
               reason: "unsupported" as const,
               conflicts,
+              crossing,
+              message: crossing && "free routing would add crossings",
             },
           ]
         : [],

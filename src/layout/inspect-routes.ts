@@ -10,7 +10,7 @@ import {
 } from "./route-drawings.js";
 import { newRoutingDefects } from "./routing-defects.js";
 import { routingPolicy, type Policy } from "./screen-drawing.js";
-import { routingConflictEdges } from "./route-conflicts.js";
+import { crossingConflicts, routingConflictEdges } from "./route-conflicts.js";
 import {
   constraintRule,
   deferredToPlacement,
@@ -77,7 +77,7 @@ export function inspectRoutes(
   const rawRefs = [before.raw, engine.raw] as const;
   const annotations = annotationPolicy(policy);
   const refined = refinement && ([before.refined(), engine.refined()] as const);
-  return (candidate) => {
+  return (candidate, refusal) => {
     const after = draw(candidate);
     const raw = newRoutingDefects(policy, rawRefs, after.raw);
     const conflicts = new Set(routingConflictEdges(raw, after.raw.map));
@@ -89,7 +89,13 @@ export function inspectRoutes(
         conflicts.add(id);
       safe &&= decision.safe;
     }
-    // A crossing count can reject a drawing without naming an arrow.
+    // Refinement keeps the same paths and constraint verdicts.
+    if (refusal && raw.crossingRefs)
+      refusal.crossing = crossingConflicts(
+        after.raw,
+        raw.crossingRefs,
+        conflicts,
+      );
     return safe || conflicts.size ? [...conflicts] : null;
   };
 }

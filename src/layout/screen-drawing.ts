@@ -15,6 +15,7 @@ interface Decision {
   reasons: Reason[];
   contacts: Contact[];
   conflicts: string[];
+  crossingRefs?: DrawingFacts[];
 }
 
 export const routingPolicy: Policy = {
@@ -155,7 +156,9 @@ export function screenDrawing(
     for (const id of candidate.viewport!)
       if (references.some((r) => !r.viewport!.includes(id)))
         reasons.push({ rule: "new", ids: [id] });
-  if (policy.crossings) screenCrossings(candidate, references, policy, reasons);
+  const crossingRefs = policy.crossings
+    ? screenCrossings(candidate, references, policy, reasons)
+    : undefined;
   const conflicts = new Set(policy.conflictIds?.(contacts, candidate.map));
   for (const { id, verdict } of brokenConstraints(candidate, policy)) {
     reasons.push({ rule: "constraint", ids: [id] });
@@ -166,6 +169,7 @@ export function screenDrawing(
     safe: reasons.every((r) => r.rule === "exempt"),
     reasons,
     contacts,
+    crossingRefs,
     conflicts: [...conflicts],
   };
 }

@@ -11,6 +11,7 @@ import { excludeRankEdges } from "./route/exclude-rank-edges.js";
 import { routeBounds } from "./route/channel-layout.js";
 import { routeFree } from "./route/channel-free.js";
 import { inspectRoutes } from "./inspect-routes.js";
+import type { CrossingRefusal } from "./same-rank-outcome.js";
 import { routeDrawings, type RouteRefinement } from "./route-drawings.js";
 
 function withoutExcluded(
@@ -92,9 +93,10 @@ async function placeFreeCandidate(
     refinement,
   );
   const inspect = inspectRoutes(routes, baseline.result, problem.constraints);
-  const conflicts = routed ? inspect(routed) : [...ids];
+  const refusal: CrossingRefusal = {};
+  const conflicts = routed ? inspect(routed, refusal) : [...ids];
   if (!routed || conflicts?.length !== 0)
-    return rejectedFree(baseline, problem, placer, conflicts ?? []);
+    return rejectedFree(baseline, problem, placer, conflicts ?? [], refusal);
   return { ...baseline, result: routed, routes, dropped: [] };
 }
 

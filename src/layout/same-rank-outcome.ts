@@ -25,7 +25,13 @@ export type AlignmentOutcome =
   | Exclude<AlignmentCandidate, { status: "determined" }>
   | { status: "determined"; result: LayoutResult; dropped: DroppedHint[] };
 
-/** An empty list accepts the route. A refusal lists the conflicts it can
- * name (including `node:` for pins), or null if it has only a count. */
+/** Keep the direct conflicts apart from crossing evidence until a retry
+ * or a hint report needs the full list. A count alone can still refuse. */
+export interface CrossingRefusal {
+  crossing?: { conflicts: string[] };
+}
 export type RouteInspection = readonly string[] | null;
-export type InspectRoutes = (candidate: LayoutResult) => RouteInspection;
+export type InspectRoutes<T = LayoutResult> = (
+  candidate: T,
+  refusal?: CrossingRefusal,
+) => RouteInspection;

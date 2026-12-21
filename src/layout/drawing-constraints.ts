@@ -52,7 +52,7 @@ export function screenCrossings(
   policy: Policy,
   reasons: Reason[],
 ) {
-  let rejected = false;
+  let rejected: DrawingFacts[] | undefined;
   let held: Set<string> | undefined;
   const constraint = policy.crossingConstraint ?? policy.constraint;
   for (const ref of references) {
@@ -66,7 +66,8 @@ export function screenCrossings(
     for (const { id } of brokenConstraints(ref, { constraint }))
       if (held.has(id)) ids.push(id);
     if (ids.length) reasons.push({ rule: "exempt", ids });
-    else rejected = true;
+    else (rejected ??= []).push(ref);
   }
   if (rejected) reasons.push({ rule: "crossings", ids: ["crossings"] });
+  return rejected;
 }

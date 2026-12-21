@@ -6,7 +6,7 @@
  * drawing are tried first, with a bounded number of placements.
  */
 import type { RelationHint, Route } from "./relation-selection.js";
-import { solve } from "./relation-selection.js";
+import { routeBoxes, solve } from "./relation-selection.js";
 import { sides } from "./relations/stated-joint.js";
 import type { Box, Side, StatedInput } from "./relations/stated-types.js";
 import type { LayoutResult } from "./types.js";
@@ -71,15 +71,14 @@ export function routeSides(
           const tried = new Map(chosen).set(key, side);
           const placed = solve({ ...input, sides: tried }, [...accepted]);
           if (placed.status !== "placed") continue;
-          const boxes: Boxes = Object.fromEntries(
-            Object.entries(placed.boxes).map(([id, box]) => [id, [...box]]),
-          ) as Boxes;
+          const boxes = routeBoxes(placed);
           const routed = route(boxes);
-          if (!routed.conflicts) continue;
-          if (!routed.conflicts.length) return routed.result;
+          if (routed.conflicts?.length === 0) return routed.result;
+          const conflicts = routed.crossing?.conflicts ?? routed.conflicts;
+          if (!conflicts?.length) continue;
           next.push({
             chosen: tried,
-            at: { boxes, conflicts: routed.conflicts },
+            at: { boxes, conflicts },
           });
         }
     }

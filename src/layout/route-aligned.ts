@@ -2,6 +2,8 @@ import type { Constraint } from "./problem.js";
 import type { LayoutGraph, LayoutResult } from "./types.js";
 import { rerouteMovedEdges } from "./moved-routes.js";
 import { routeMoved } from "./route/channel-moved.js";
+import { routeBounds } from "./route/channel-layout.js";
+import { orderSpacedPorts } from "./route/spacing-ports.js";
 import { chooseRoute } from "./route/choose-route.js";
 import type { InspectRoutes } from "./same-rank-outcome.js";
 
@@ -31,18 +33,10 @@ export function routeAligned(
     routeBounds(nodes),
     pinned,
     false,
-    constraints,
+    (edges) => orderSpacedPorts(edges, nodes, constraints),
   );
   const routed = channel ? withLanes(channel, lanes) : null;
   return chooseRoute(routed, () => stretched, inspect);
-}
-
-function routeBounds(nodes: LayoutResult["nodes"]): [number, number] {
-  const boxes = Object.values(nodes);
-  return [
-    Math.max(...boxes.map((box) => box[0] + box[2])) + 20,
-    Math.max(...boxes.map((box) => box[1] + box[3])) + 20,
-  ];
 }
 
 function withLanes(result: LayoutResult, lanes: LayoutResult["lanes"]) {

@@ -120,6 +120,7 @@ export function routingFacts(
 }
 export type DrawingFacts = ReturnType<typeof routingFacts> & {
   crossings?: number;
+  crossingReport?: ReturnType<typeof crossingPairs>;
   viewport?: string[];
 };
 
@@ -132,10 +133,9 @@ export function routesWithCrossings(
   fixed?: DrawingFacts,
 ) {
   const facts = routingFacts(source, map, options, fixed?.constraints);
-  return {
-    ...facts,
-    crossings: fixed?.crossings ?? crossingPairs(facts.input.shapes).count,
-  };
+  const crossingReport =
+    fixed?.crossingReport ?? crossingPairs(facts.input.shapes);
+  return { ...facts, crossings: crossingReport.count, crossingReport };
 }
 
 /** Hiding the SVG label group leaves every other measured shape in place.

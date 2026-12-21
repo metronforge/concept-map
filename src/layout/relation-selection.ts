@@ -3,9 +3,9 @@ import { isStatedRelation } from "./problem.js";
 import type { StatedInput, StatedOutcome } from "./relations/stated-solve.js";
 import { placeStated } from "./relations/stated-solve.js";
 import { StatedRelationsError } from "./stated-errors.js";
-import type { RouteInspection } from "./same-rank-outcome.js";
+import type { CrossingRefusal, RouteInspection } from "./same-rank-outcome.js";
 
-export type Route = (boxes: LayoutResult["nodes"]) => {
+export type Route = (boxes: LayoutResult["nodes"]) => CrossingRefusal & {
   result: LayoutResult;
   conflicts: RouteInspection;
 };
@@ -37,6 +37,13 @@ export function solve(input: StatedInput, hints: RelationHint[]) {
 
 type Placed = Extract<StatedOutcome, { status: "placed" }>;
 
+/** Give each routing attempt its own mutable copy of the solved boxes. */
+export function routeBoxes(placed: Placed): LayoutResult["nodes"] {
+  return Object.fromEntries(
+    Object.entries(placed.boxes).map(([id, box]) => [id, [...box]]),
+  );
+}
+
 export function restore(input: StatedInput, accepted: RelationHint[]): Placed {
   const placed = solve(input, accepted);
   if (placed.status === "placed") return placed;
@@ -56,7 +63,7 @@ export function selectRelations(input: StatedInput, hints: RelationHint[]) {
   const accepted = hints.filter((h) => h.strength === "required");
   let placed = restore(input, accepted);
   let previous: Placed | undefined;
-  const unsupported: UnsupportedHint[] = [];
+  const unsupported: (UnsupportedHint & CrossingRefusal)[] = [];
   for (const hint of hints) {
     if (hint.strength !== "preferred") continue;
     const candidate = solve(input, [...accepted, hint]);
@@ -89,7 +96,7 @@ function failedPreference(input: StatedInput, candidate: Failure) {
 function checkpointed(
   input: StatedInput,
   accepted: RelationHint[],
-  unsupported: UnsupportedHint[],
+  unsupported: (UnsupportedHint & CrossingRefusal)[],
   placed: Placed,
   previous: Placed | undefined,
 ) {
@@ -97,12 +104,7 @@ function checkpointed(
     accepted: accepted as readonly RelationHint[],
     unsupported,
     get boxes() {
-      return Object.fromEntries(
-        Object.entries(placed.boxes).map(([id, box]) => [
-          id,
-          [...box] as [number, number, number, number],
-        ]),
-      );
+      return routeBoxes(placed);
     },
     rollback() {
       const hint = accepted.at(-1);

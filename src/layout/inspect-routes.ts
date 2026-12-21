@@ -69,9 +69,11 @@ export function inspectRoutes(
   routes: RouteDrawings,
   incumbent: LayoutResult,
   constraints?: readonly Constraint[],
+  crossingRepairs?: Policy["crossingRepairs"],
 ): InspectRoutes {
   const { draw, source, refinement } = routes;
   const policy = inspectorPolicy(source, constraints);
+  policy.crossingRepairs = crossingRepairs;
   const engine = draw(routes.original);
   const before = draw(incumbent);
   const rawRefs = [before.raw, engine.raw] as const;

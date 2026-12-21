@@ -18,6 +18,8 @@ export interface Policy {
   constraint?: (verdict: ConstraintVerdict) => boolean;
   /** For fixed paths, refinement keeps the raw pass's repair test. */
   crossingConstraint?: Policy["constraint"];
+  /** Repairs proved during placement that geometry alone cannot verify. */
+  crossingRepairs?: (reference: DrawingFacts) => readonly string[];
   conflictIds?: (
     contacts: readonly Contact[],
     map: DrawingFacts["map"],

@@ -114,11 +114,12 @@ test("free routing falls back without blaming an arrow for extra crossings", asy
   });
 });
 
-test("required free routing reports extra crossings without naming an arrow", async () => {
-  await expect(freeRouting("required").result).rejects.toMatchObject({
-    name: "ResultRejectedError",
-    constraint: "free",
-    message: expect.stringMatching(/free routing would add crossings$/),
+test("required free routing keeps its arrow even when the other one crosses it", async () => {
+  const { result, target } = freeRouting("required");
+  await expect(result).resolves.toMatchObject({
+    kind: "placed",
+    result: { edges: { ac: target.edges.ac } },
+    dropped: [],
   });
 });
 

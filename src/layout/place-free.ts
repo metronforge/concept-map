@@ -13,6 +13,7 @@ import { routeFree } from "./route/channel-free.js";
 import { inspectRoutes } from "./inspect-routes.js";
 import type { CrossingRefusal } from "./same-rank-outcome.js";
 import { routeDrawings, type RouteRefinement } from "./route-drawings.js";
+import type { DrawingFacts } from "./route-facts.js";
 
 function withoutExcluded(
   problem: LayoutProblem,
@@ -72,6 +73,18 @@ function placeFreeBaseline(problem: LayoutProblem, placer: Placer) {
   );
 }
 
+/** Only the full placement ranked the omitted arrows. Its raw and refined
+ * drawings share verdicts, while another incumbent has its own. */
+export function freeRepairs(full: DrawingFacts, excluded: ReadonlySet<string>) {
+  const ids = full.constraints.flatMap(({ id, verdict: c }) =>
+    c.kind === "free" && c.strength === "required" && excluded.has(c.edge)
+      ? [id]
+      : [],
+  );
+  return (ref: DrawingFacts) =>
+    ref.constraints === full.constraints ? ids : [];
+}
+
 async function placeFreeCandidate(
   source: SourceMap,
   problem: LayoutProblem,
@@ -92,7 +105,12 @@ async function placeFreeCandidate(
     measurer,
     refinement,
   );
-  const inspect = inspectRoutes(routes, baseline.result, problem.constraints);
+  const inspect = inspectRoutes(
+    routes,
+    baseline.result,
+    problem.constraints,
+    freeRepairs(routes.draw(baseline.result).raw, ids),
+  );
   const refusal: CrossingRefusal = {};
   const conflicts = routed ? inspect(routed, refusal) : [...ids];
   if (!routed || conflicts?.length !== 0)

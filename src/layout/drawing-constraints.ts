@@ -62,7 +62,7 @@ export function screenCrossings(
         verdict.holds === true && verdict.strength === "required" ? [id] : [],
       ),
     );
-    const ids: string[] = [];
+    const ids = [...(policy.crossingRepairs?.(ref) ?? [])];
     for (const { id } of brokenConstraints(ref, { constraint }))
       if (held.has(id)) ids.push(id);
     if (ids.length) reasons.push({ rule: "exempt", ids });

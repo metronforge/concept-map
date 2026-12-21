@@ -1,6 +1,7 @@
 import { viewport } from "../schema/viewport.js";
 import type { ResolvedMap } from "../schema.js";
 import { jumpPaths } from "../render/jumps.js";
+import { lineJumpsEnabled } from "./line-jumps.js";
 import { frameText, laneGeometry } from "../schema/heading-positions.js";
 import { nodeText, calloutPoint } from "../render/positions.js";
 import { calloutRows } from "../model/badge-row.js";
@@ -54,11 +55,10 @@ export function updateDrawing(svg: SVGSVGElement, map: ResolvedMap) {
 }
 
 function updateEdges(svg: SVGSVGElement, map: ResolvedMap) {
-  const paths = svg
+  const data = svg
     .closest("figure")
-    ?.querySelector(":scope > script[data-map-data][data-map-line-jumps]")
-    ? jumpPaths(map)
-    : undefined;
+    ?.querySelector(":scope > script[data-map-data]");
+  const paths = lineJumpsEnabled(data) ? jumpPaths(map) : undefined;
   svg.querySelectorAll<SVGGElement>("g.edge[data-edge]").forEach((group) => {
     const id = group.dataset.edge!;
     attributes(group.querySelector("path")!, {

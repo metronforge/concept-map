@@ -3,6 +3,7 @@ import { canHydrate } from "../render/hydration.js";
 import type { ResolvedMap } from "../schema.js";
 import { renderFigure, type FigureOptions } from "../render/figure.js";
 import { MapPlayer } from "./player.js";
+import { lineJumpsEnabled } from "./line-jumps.js";
 
 export type MountOptions = FigureOptions &
   ConstructorParameters<typeof MapPlayer>[2];
@@ -14,7 +15,11 @@ function matchesFigure(
   options: FigureOptions,
 ) {
   const data = root.querySelector(":scope > script[data-map-data]");
-  if (data?.hasAttribute("data-map-line-jumps") !== !!options.lineJumps)
+  // Keep the server's setting unless the caller explicitly changes it.
+  if (
+    options.lineJumps !== undefined &&
+    lineJumpsEnabled(data) !== options.lineJumps
+  )
     return false;
   return canHydrate(
     data?.textContent ?? undefined,

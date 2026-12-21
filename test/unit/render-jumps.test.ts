@@ -6,17 +6,17 @@ import { dagreEngine } from "../../src/layout/dagre.js";
 import { layout } from "../../src/layout/layout.js";
 import { jumpPaths } from "../../src/render/jumps.js";
 import { parsePath } from "../../src/schema/path-syntax.js";
-import { resolvedFixture } from "./fixtures/map.js";
+import { crossing } from "./fixtures/crossing.js";
 import { resolvedMaps } from "./fixtures/maps.js";
 
 function checkDefaults(map: ResolvedMap) {
-  expect(renderSvg(map, { lineJumps: false })).toBe(renderSvg(map));
-  expect(renderFigure(map, { lineJumps: false })).toBe(renderFigure(map));
+  expect(renderSvg(map)).toBe(renderSvg(map, { lineJumps: true }));
+  expect(renderFigure(map)).toBe(renderFigure(map, { lineJumps: true }));
 }
 
 const books = resolvedMaps();
 for (const { id, map } of books) {
-  test(`book map ${id} renders identically with jumps off`, () => {
+  test(`book map ${id} renders with jumps on by default`, () => {
     checkDefaults(map);
   });
 }
@@ -25,7 +25,7 @@ const examples = globSync("examples/**/map.json", {
   exclude: ["**/node_modules/**"],
 });
 for (const file of examples) {
-  test(`${file} renders identically with jumps off`, async () => {
+  test(`${file} renders with jumps on by default`, async () => {
     const input = JSON.parse(readFileSync(file, "utf8"));
     checkDefaults(input.viewBox ? input : await layout(input, dagreEngine));
   });
@@ -46,39 +46,30 @@ test("book map 0-1 gains an arc and every changed book path parses", () => {
   }
 });
 
-function crossing() {
-  const map = resolvedFixture();
-  map.edges.ab.path = "M110 20 H150";
-  // The unchanged edge's legal id also names a property of Object.prototype.
-  map.edges = {
-    ...map.edges,
-    constructor: { from: "a", to: "b", path: "M130 0 V40" },
-  };
-  return map;
-}
-
 const before = '<path d="M110 20 H150"';
 const after = '<path d="M110 20 H126 A4 4 0 0 1 134 20 H150"';
 
-test("only the crossing path data changes in the SVG", () => {
+test("turning off jumps changes only the crossing path data in the SVG", () => {
   const map = crossing();
   const options = { markerId: "crossing-arrow" };
   const svg = renderSvg(map, options);
-  expect(svg).toContain(before);
+  expect(svg).toContain(after);
   expect(svg).toContain('<path d="M130 0 V40"');
-  const enabled = renderSvg(map, { ...options, lineJumps: true });
-  expect(enabled).toBe(svg.replace(before, after));
+  const disabled = renderSvg(map, { ...options, lineJumps: false });
+  expect(disabled).toBe(svg.replace(after, before));
 });
 
 test("the figure keeps the setting and embeds the original paths", () => {
   const map = crossing();
   const options = { id: "crossing" };
   const figure = renderFigure(map, options);
-  expect(figure).toContain(before);
-  const enabled = renderFigure(map, { ...options, lineJumps: true });
-  const marked = figure.replace(
-    " data-map-data>",
-    " data-map-line-jumps data-map-data>",
+  expect(figure).toContain(after);
+  expect(figure).toContain('data-map-line-jumps="on"');
+  expect(figure).toContain('"path":"M110 20 H150"');
+  const disabled = renderFigure(map, { ...options, lineJumps: false });
+  expect(disabled).toBe(
+    figure
+      .replace('data-map-line-jumps="on"', 'data-map-line-jumps="off"')
+      .replace(after, before),
   );
-  expect(enabled).toBe(marked.replace(before, after));
 });

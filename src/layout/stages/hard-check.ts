@@ -3,7 +3,7 @@ import { checkConstraints } from "./constraints.js";
 import { contactInputs } from "./contact-inputs.js";
 import { labelContacts, lineContacts, stepContacts } from "./contacts.js";
 import { viewportDefects } from "./viewport-check.js";
-import { nodeOverlaps } from "./node-overlaps.js";
+import { boxOverlaps } from "./node-overlaps.js";
 import { routeDefects } from "./edge-routes.js";
 import { sharedSegments } from "./shared-segments.js";
 import type { CheckOptions, LayoutReport } from "./quality.js";
@@ -57,7 +57,7 @@ export function pairReport(
     labels: labelContacts(shapes, judge),
     steps: stepContacts(shapes, judge),
     lines: { ...lineContacts(shapes, judge), shared },
-    overlaps: nodeOverlaps(resolved),
+    overlaps: boxOverlaps(shapes.nodes),
     routes: routeDefects(
       shapes.edges,
       resolved.nodes,

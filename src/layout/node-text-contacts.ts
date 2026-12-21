@@ -1,4 +1,3 @@
-import type { occupiedExtents } from "./occupied-extent.js";
 import {
   labelContacts,
   numberBoxContacts,
@@ -11,15 +10,9 @@ import type { Drawn } from "./stages/drawn.js";
 export function nodeTextContacts(
   shapes: Drawn,
   judge: Judge,
-  extents: ReturnType<typeof occupiedExtents>,
+  nodes: Drawn["nodes"],
 ) {
-  const occupied = {
-    ...shapes,
-    nodes: Object.entries(extents).map(([id, extent]) => ({
-      id,
-      box: extent.box,
-    })),
-  };
+  const occupied = { ...shapes, nodes };
   return [
     ...labelContacts(occupied, judge, true).boxes,
     ...numberBoxContacts(occupied, judge),

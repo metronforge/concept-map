@@ -1,4 +1,5 @@
 import type { ResolvedMap } from "../../schema.js";
+import type { Drawn } from "./drawn.js";
 
 /** Half a grid step: edges that touch, or overlap by less, are not defects. */
 export const OVERLAP_TOLERANCE = 1 / 128;
@@ -13,12 +14,19 @@ export interface NodeOverlap {
 
 /** Every pair of node boxes that overlaps, computed from the drawing alone. */
 export function nodeOverlaps(resolved: ResolvedMap): NodeOverlap[] {
-  const boxes = Object.entries(resolved.nodes).flatMap(([id, node]) =>
-    node.box ? [[id, node.box] as const] : [],
+  return boxOverlaps(
+    Object.entries(resolved.nodes).map(([id, { box }]) => ({ id, box })),
   );
+}
+
+/** Use the same intersection and tolerance for rectangles and occupied bounds. */
+export function boxOverlaps(boxes: Drawn["nodes"]): NodeOverlap[] {
   const overlaps: NodeOverlap[] = [];
-  boxes.forEach(([a, [ax, ay, aw, ah]], i) => {
-    for (const [b, [bx, by, bw, bh]] of boxes.slice(i + 1)) {
+  boxes.forEach(({ id: a, box: [ax, ay, aw, ah] }, i) => {
+    for (const {
+      id: b,
+      box: [bx, by, bw, bh],
+    } of boxes.slice(i + 1)) {
       const x = Math.max(ax, bx);
       const y = Math.max(ay, by);
       const w = Math.min(ax + aw, bx + bw) - x;

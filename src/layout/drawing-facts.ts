@@ -7,6 +7,7 @@ import { nodeTextContacts } from "./node-text-contacts.js";
 import { nodeTextVariants } from "./node-text-variants.js";
 import { positionedNodeText } from "./stages/positioned-node-text.js";
 import { TEXT } from "./stages/drawn.js";
+import { boxOverlaps } from "./stages/node-overlaps.js";
 import { viewportFromExtents } from "./stages/viewport-check.js";
 
 /** Fixed nodes keep their ink across annotation refinement. Keep one
@@ -37,12 +38,20 @@ export function drawingFacts(
   const facts = routesWithCrossings(source, map, { measureLabel: measurer });
   const { shapes, judge } = facts.input;
   const extents = occupiedExtents(map, TEXT, text);
-  for (const c of nodeTextContacts(shapes, judge, extents))
+  const occupied = Object.entries(extents).map(([id, { box }]) => ({
+    id,
+    box,
+  }));
+  for (const c of nodeTextContacts(shapes, judge, occupied))
     facts.pairs.push(pairFact("ink", c));
   return {
     ...facts,
     text,
     measurer,
+    // Keep the extra pair scan off the path that only screens candidates.
+    get occupiedOverlaps() {
+      return boxOverlaps(occupied);
+    },
     shared: sharedSegments(map, TEXT, facts.input.tolerance).map((s) => ({
       ...s,
       id: pairId("shared", s.a, s.b),

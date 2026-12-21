@@ -2,6 +2,7 @@ import type { ResolvedMap, SourceMap } from "../schema.js";
 import type { CheckOptions, Contact } from "./stages/quality.js";
 import type { RouteDefect } from "./stages/edge-routes.js";
 import { contactInputs } from "./stages/contact-inputs.js";
+import { crossingPairs } from "./stages/contacts.js";
 import { contactLists, pairReport } from "./stages/hard-check.js";
 import { labelsInPanel } from "./stages/presentation.js";
 import { reportDistance } from "./stages/report-distance.js";
@@ -121,6 +122,21 @@ export type DrawingFacts = ReturnType<typeof routingFacts> & {
   crossings?: number;
   viewport?: string[];
 };
+
+/** Refinement moves annotations only. Reuse the verdicts and crossing count
+ * for the fixed boxes and paths, including a count of zero. */
+export function routesWithCrossings(
+  source: SourceMap | ResolvedMap,
+  map: ResolvedMap,
+  options: CheckOptions,
+  fixed?: DrawingFacts,
+) {
+  const facts = routingFacts(source, map, options, fixed?.constraints);
+  return {
+    ...facts,
+    crossings: fixed?.crossings ?? crossingPairs(facts.input.shapes).count,
+  };
+}
 
 /** Hiding the SVG label group leaves every other measured shape in place.
  * Screen the same geometry without any contacts involving the hidden text. */

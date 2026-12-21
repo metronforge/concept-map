@@ -66,6 +66,7 @@ export function finishSketch(
     measurer,
     {
       widthEm,
+      geometry: start.geometry,
       maxBends: widthEm === undefined ? resolvedBends(existing) : undefined,
       record: diagnostics.record,
     },

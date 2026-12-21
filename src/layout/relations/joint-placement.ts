@@ -12,9 +12,10 @@ export function jointSketchPlacement(
   problem: LayoutProblem,
   original: LayoutResult,
   record?: RecordSketchConflict,
+  text = original.nodes,
 ) {
   problem.attempt?.();
-  const system = jointSketchProblem(problem, original, record);
+  const system = jointSketchProblem(problem, original, record, text);
   if (!system) return null;
   const graph = normalizeRelations(system);
   const terms = jointSketchObjective(problem, graph, { pin: 1, arrow: 1 });

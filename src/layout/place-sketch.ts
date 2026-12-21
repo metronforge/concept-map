@@ -7,7 +7,8 @@ import type { PlacementOutcome } from "./outcomes.js";
 import { place } from "./place.js";
 import { problemGraph } from "./build-problem.js";
 import { sketchConflicts } from "./sketch-conflicts.js";
-import { chooseSketch } from "./sketch-route.js";
+import { sketchGeometry, type TextAt } from "./sketch-geometry.js";
+import { chooseMeasuredSketch } from "./sketch-route.js";
 import { routeDrawings } from "./route-drawings.js";
 import type { LayoutResult } from "./types.js";
 
@@ -50,12 +51,13 @@ function sketchStart(
 
 /** Optional preferred-pin pass after an engine places the boxes. */
 export async function placeSketch(
+  textAt: TextAt,
   source: SourceMap,
   problem: LayoutProblem,
   placer: Placer,
   measurer: Measurer,
   refinement?: RouteRefinement,
-  sizingWidthEm?: number,
+  widthEm?: number,
   deferIncompatible?: boolean,
 ): Promise<PlacementOutcome> {
   const outcome = await place(problem, placer);
@@ -67,7 +69,8 @@ export async function placeSketch(
     deferIncompatible,
   );
   const graph = problemGraph(problem);
-  const diagnostics = sketchConflicts(problem);
+  const geometry = sketchGeometry(source, textAt);
+  const { hints: dropped, record } = sketchConflicts(problem);
   const routes = routeDrawings(
     source,
     graph,
@@ -78,9 +81,9 @@ export async function placeSketch(
   return {
     ...outcome,
     routes,
-    sketch,
-    dropped: diagnostics.hints,
+    sketch: { ...sketch, geometry },
+    dropped,
     unsupported: outcome.unsupported.filter((hint) => hint.kind !== "pin"),
-    result: chooseSketch(routes, problem, sizingWidthEm, diagnostics.record),
+    result: chooseMeasuredSketch(routes, problem, geometry, widthEm, record),
   };
 }

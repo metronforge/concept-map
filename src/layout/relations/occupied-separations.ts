@@ -16,6 +16,20 @@ export function facingOverhang(
   };
 }
 
+export const SKETCH_GAP = 16;
+export type SketchSpacing = ReturnType<typeof sketchSpacing>;
+
+/** Keep the usual node gap beyond the text. A forward arrow's larger
+ * rank gap often already has enough room for that clearance. */
+export function sketchSpacing(
+  boxes: LayoutResult["nodes"],
+  text: LayoutResult["nodes"],
+) {
+  const overhang = facingOverhang(boxes, (id) => text[id]);
+  return (a: string, b: string, axis: number, gap: number) =>
+    Math.max(gap, SKETCH_GAP + overhang(a, b, axis));
+}
+
 export function separationRelations(
   ids: string[],
   boxes: LayoutResult["nodes"],

@@ -1,3 +1,4 @@
+import type { SketchGeometry } from "./sketch-geometry.js";
 import type { RouteDrawings } from "./route-drawings.js";
 import type { Constraint, LayoutProblem } from "./problem.js";
 import type { LayoutResult, UnsupportedHint } from "./types.js";
@@ -28,6 +29,7 @@ export type PlacementOutcome =
       sketch?: {
         problem: LayoutProblem;
         original: LayoutResult;
+        geometry?: SketchGeometry;
         preserveAttachments?: true;
         repairedAttachments?: true;
       };

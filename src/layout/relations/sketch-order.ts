@@ -1,3 +1,4 @@
+import type { SketchSpacing } from "./occupied-separations.js";
 import { rankTick } from "./sketch-ranks.js";
 import type { LayoutProblem } from "../problem.js";
 import { checkRelations } from "../math/check.js";
@@ -56,6 +57,7 @@ export function followSketchOrder(
   cross: 0 | 1,
   gap: number,
   record?: RecordSketchConflict,
+  spacing?: SketchSpacing,
 ): DifferenceRelation[] | null {
   const rank = 1 - cross;
   const pins = preferredPins(problem);
@@ -72,7 +74,7 @@ export function followSketchOrder(
         from,
         to,
         kind: "minimum",
-        gap,
+        gap: spacing?.(from, to, cross, gap) ?? gap,
         size: from,
       };
       const reverse = indices.get(`separate.${to}:${from}`);

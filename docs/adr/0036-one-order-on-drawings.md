@@ -72,6 +72,7 @@ required constraint. **Safe**: passes rule 3. **Better**: rule 4.
    then passes this rule with those labels removed;
    b. overlaps of two boxes both held by required pins, as the inspector does;
    c. crossings above a drawing that breaks a required constraint the candidate holds.
+   A preferred constraint gets no exemption: a candidate that holds it but is not safe loses, and the drop is reported.
 4. **Better, by dominance only.** Guarded measures: raw and refined hard,
    raw and refined crossings (lower is better), within-rank and rank (higher
    is better), with hard counted as `placementHard`. A safe feasible
@@ -133,8 +134,7 @@ loss is a STOP with the per-map table:
 - a feasible repair beats an infeasible incumbent;
 - several winners are chosen by dominance, then generation order, instead of
   a running best; rank and within-rank have no order between them;
-- bend filters move before choosing;
-- CI counts hard as `placementHard`.
+- bend filters move before choosing; CI counts hard as `placementHard`.
 
 ## Options considered
 

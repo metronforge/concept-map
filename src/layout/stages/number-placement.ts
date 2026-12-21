@@ -25,11 +25,11 @@ export function placeNumbers(
   map: ResolvedMap,
   fixed: ReadonlySet<string> = new Set(),
   measure?: NodeTextMeasurer,
+  displayedLabels?: LayoutBox[],
 ): ResolvedMap {
   const states = visibility(map);
   const placed = fixedNumberBoxes(map, fixed);
-  const obstacles = numberObstacles(map, false, measure);
-  const search = numberObstacles(map, true, measure);
+  const { obstacles, search } = numberObstacles(map, measure, displayedLabels);
   const badge = (id: string, at: LayoutPoint) => {
     const near = placed
       .filter((other) => together(map, states, id, other.id))
@@ -57,25 +57,24 @@ export function placeNumbers(
 
 function numberObstacles(
   map: ResolvedMap,
-  rounded = false,
   measure?: NodeTextMeasurer,
+  displayedLabels?: LayoutBox[],
 ) {
-  const boxes = Object.values(occupiedExtents(map, TEXT, measure)).map(
+  const obstacles = Object.values(occupiedExtents(map, TEXT, measure)).map(
     (n) => n.box,
   );
+  if (displayedLabels) obstacles.push(...displayedLabels);
+  const search = obstacles.slice();
   for (const [id, edge] of Object.entries(map.edges)) {
     if (!edge.label?.text) continue;
     const size = map.measurement!.labels[id];
     const padding = size.padding ?? 0;
-    boxes.push(
-      labelBox(
-        edge.label.at,
-        size,
-        rounded ? Math.max(4, Math.ceil(padding / 4) * 4) : padding,
-      ),
+    obstacles.push(labelBox(edge.label.at, size, padding));
+    search.push(
+      labelBox(edge.label.at, size, Math.max(4, Math.ceil(padding / 4) * 4)),
     );
   }
-  return boxes;
+  return { obstacles, search };
 }
 
 function fixedNumberBoxes(map: ResolvedMap, fixed: ReadonlySet<string>) {

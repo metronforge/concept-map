@@ -62,8 +62,8 @@ const cases = [
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",
     path: "dist/layout/place-stated-request.js",
     gzip: true,
-    // Reserve room for visit numbers and callouts in placement. Measured 49164 B + 100 B.
-    limit: "49264 B",
+    // Keep step numbers clear of narrow labels after boxes move. Measured 49363 B + 100 B.
+    limit: "49463 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",

@@ -6,6 +6,7 @@ import type { PlacementOutcome } from "./outcomes.js";
 import type { LayoutResult, UnsupportedHint } from "./types.js";
 import { inspectRoutes } from "./inspect-routes.js";
 import {
+  alignedDrawings,
   routeDrawings,
   type RouteDrawings,
   type RouteRefinement,
@@ -91,7 +92,7 @@ function router(
   const { graph } = routes;
   const along = input.direction === "right" ? 0 : 1;
   const order = declaredDrawingOrder(problem, input);
-  const inspect = inspectRoutes(routes, result);
+  const inspect = inspectRoutes(alignedDrawings(routes), result);
   return (boxes) => {
     const moved = Object.keys(boxes).some((id) =>
       boxes[id].some((v, i) => v !== result.nodes[id][i]),

@@ -1,38 +1,45 @@
 import type { SourceMap } from "../../schema.js";
-import type { LayoutPoint, LayoutResult } from "../types.js";
+import type { LayoutResult } from "../types.js";
 import { byDrawing } from "../drawing-cache.js";
 import { TEXT } from "../node-attachments.js";
 import {
   occupiedNodeExtents,
-  type OccupiedExtent,
+  type NodeTextMeasurer,
 } from "../occupied-extent.js";
-import { lineGap } from "../stages/contacts.js";
-import { segmentCircleGap } from "../stages/plane.js";
+import { bounds } from "../geometry.js";
 import type { ChannelGeometry } from "./channel-layout.js";
 import type { Obstacle } from "./channel-grid.js";
 
-/** Relations and free arrows have the same attached circles as sketches. */
-export function attachmentGeometry(source: SourceMap) {
-  return byDrawing((nodes: LayoutResult["nodes"]) =>
-    routingGeometry(nodes, occupiedNodeExtents(source, TEXT, nodes)),
-  );
+/** A width pass fixes the displayed text size. Sketches share the same
+ * measured parts between placement and routing. Other routes have boxes
+ * and attached circles only. */
+export function attachmentGeometry(
+  source: SourceMap,
+  textAt?: (nodes: LayoutResult["nodes"]) => NodeTextMeasurer,
+) {
+  return byDrawing((nodes: LayoutResult["nodes"]) => {
+    const extents = occupiedNodeExtents(source, TEXT, nodes, textAt?.(nodes));
+    const occupied: LayoutResult["nodes"] = Object.create(null);
+    const text: LayoutResult["nodes"] = textAt ? Object.create(null) : nodes;
+    const shapes: Obstacle[] = [];
+    for (const [id, { parts, box }] of Object.entries(extents)) {
+      occupied[id] = box;
+      if (textAt)
+        text[id] = bounds(
+          parts.flatMap(({ box, circle }) => (circle ? [] : [box])),
+        );
+      shapes.push({ id, box: text[id] });
+      for (const part of parts) if (part.circle) shapes.push({ ...part, id });
+    }
+    return { occupied, text, ...obstacles(nodes, shapes) };
+  });
 }
 
-/** Keep the rectangle at each port. Elsewhere use the positioned text
- * and each circle separately so the gaps between them stay open. */
-export function routingGeometry(
+/** An arrow still meets the original rectangle at both ends. */
+function obstacles(
   nodes: LayoutResult["nodes"],
-  extents: Record<string, OccupiedExtent>,
-  text = nodes,
+  shapes: Obstacle[],
 ): ChannelGeometry {
-  const shapes: Obstacle[] = Object.entries(extents).flatMap(
-    ([id, { parts }]) => [
-      { id, box: text[id] },
-      ...parts.flatMap(({ box, circle }) =>
-        circle ? [{ id, box, circle }] : [],
-      ),
-    ],
-  );
   const overhangs = shapes.filter(
     ({ id, box, circle }) => circle || box.some((v, i) => v !== nodes[id][i]),
   );
@@ -42,23 +49,10 @@ export function routingGeometry(
       edge
         ? shapes.flatMap((shape) => {
             const { id, circle } = shape;
-            if (id !== edge.from.id && id !== edge.to.id) return [shape];
-            return circle ? [] : [{ id, box: nodes[id] }];
+            if (id !== edge.from.id && id !== edge.to.id) return shape;
+            return circle ? [] : { id, box: nodes[id] };
           })
         : shapes,
-    blocked: (route, moved) =>
-      !!route &&
-      overhangs.some(
-        (shape) => moved(shape.id) && blocksPath(route.points, shape),
-      ),
+    overhangs,
   };
-}
-
-// Moving a third node can obstruct a path with two fixed ports.
-function blocksPath(points: LayoutPoint[], { box, circle }: Obstacle) {
-  return circle
-    ? points.some(
-        (b, i) => i > 0 && segmentCircleGap(points[i - 1], b, circle) < 0,
-      )
-    : lineGap({ lines: [points], error: 0 }, box) <= 0;
 }

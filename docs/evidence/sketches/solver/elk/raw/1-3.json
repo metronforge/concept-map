@@ -55,7 +55,7 @@
     "exact": true,
     "withinHandDefects": true,
     "hardDefects": 0,
-    "crossings": 1,
+    "crossings": 0,
     "bends": 6,
     "readingShare": 0.6,
     "pinDistance": { "mean": 0, "max": 0 }
@@ -65,7 +65,7 @@
     "exact": true,
     "withinHandDefects": true,
     "hardDefects": 0,
-    "crossings": 1,
+    "crossings": 0,
     "bends": 6,
     "readingShare": 0.6,
     "pinDistance": { "mean": 0, "max": 0 }

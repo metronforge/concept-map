@@ -1,6 +1,6 @@
 import type { ResolvedMap, SourceMap } from "../schema.js";
 import type { CheckOptions, Contact } from "./stages/quality.js";
-import { routingFacts, type DrawingFacts } from "./route-facts.js";
+import { routePairs, routingFacts, type DrawingFacts } from "./route-facts.js";
 import { screenDrawing, routingPolicy, type Policy } from "./screen-drawing.js";
 
 type Prepared = [
@@ -35,6 +35,7 @@ export function newRoutingDefects(...input: Prepared | Maps) {
   const reference = routingFacts(source, before, options);
   return screenDrawing(routingFacts(source, after, afterOptions), [reference], {
     ...routingPolicy,
+    pairs: routePairs,
     tolerance: afterOptions.tolerance ?? 0.1,
   }).contacts;
 }

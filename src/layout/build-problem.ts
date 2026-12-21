@@ -5,12 +5,17 @@ import { layoutGraph } from "./graph.js";
 import { deriveIntent } from "./intent.js";
 import { statedHints } from "./hints.js";
 
+/** A graph may be routed directly after placement. Keep its attachment
+ * source local, outside the problem sent to the engine. */
+export const attachmentSources = new WeakMap<LayoutGraph["nodes"], SourceMap>();
+
 export function buildProblem(
   map: SourceMap,
   measure: LabelMeasurer,
   intent = true,
 ): LayoutProblem {
   const graph = layoutGraph(map, measure);
+  attachmentSources.set(graph.nodes, map);
   const direction = map.direction ?? "down";
   return {
     nodes: graph.nodes,

@@ -1,3 +1,5 @@
+import { attachmentSources } from "../build-problem.js";
+import { attachmentGeometry } from "./channel-geometry.js";
 import type { Constraint } from "../problem.js";
 import type { LayoutPoint, LayoutResult } from "../types.js";
 import { channelInput } from "./channel-input.js";
@@ -37,5 +39,7 @@ export function routeJointSketch(
   }
   turnJointPorts(input, original, nodes, constraints);
   orderJointPorts(input, nodes);
+  const source = !graph.geometry && attachmentSources.get(graph.nodes);
+  if (source) graph = { ...graph, geometry: attachmentGeometry(source) };
   return routeChannelLayout(graph, original, nodes, viewBox, input);
 }

@@ -1,13 +1,17 @@
 import type { ResolvedMap, SourceMap } from "../schema.js";
 import type { Measurer } from "./ports.js";
-import { routesWithCrossings, pairFact, pairId } from "./route-facts.js";
+import {
+  attachmentPairs,
+  routesWithCrossings,
+  pairFact,
+  pairId,
+} from "./route-facts.js";
 import { sharedSegments } from "./stages/shared-segments.js";
 import { occupiedExtents } from "./occupied-extent.js";
 import { nodeTextContacts } from "./node-text-contacts.js";
 import { nodeTextVariants } from "./node-text-variants.js";
 import { positionedNodeText } from "./stages/positioned-node-text.js";
 import { TEXT } from "./stages/drawn.js";
-import { lineAttachmentContacts } from "./stages/contacts.js";
 import { boxOverlaps } from "./stages/node-overlaps.js";
 import { viewportFromExtents } from "./stages/viewport-check.js";
 
@@ -67,11 +71,7 @@ export function drawingFacts(...args: Parameters<typeof jointFacts>) {
     get occupiedOverlaps() {
       return boxOverlaps(facts.occupied);
     },
-    lineAttachments: lineAttachmentContacts(
-      facts.input.shapes,
-      facts.input.judge,
-      facts.extents,
-    ).map((c) => pairFact("contact", c)),
+    lineAttachments: attachmentPairs(facts),
     shared: sharedSegments(map, TEXT, facts.input.tolerance).map((s) => ({
       ...s,
       id: pairId("shared", s.a, s.b),

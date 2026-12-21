@@ -13,8 +13,8 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Keep the full report when the player checks shared segments. Measured 46628 B + 100 B.
-    limit: "46728 B",
+    // Check reroutes against attached numbers and markers. Measured 46749 B + 100 B.
+    limit: "46849 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -55,28 +55,28 @@ const cases = [
       "dist/layout/index.js": "{ layout, measureLabel }",
     },
     gzip: true,
-    // Compare the final routes with the engine from the same width pass. Measured 30980 B + 100 B.
-    limit: "31080 B",
+    // Check arrows against attached numbers and markers. Measured 31141 B + 100 B.
+    limit: "31241 B",
   },
   {
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",
     path: "dist/layout/place-stated-request.js",
     gzip: true,
-    // Route moved boxes and free arrows around attached circles. Measured 49955 B + 100 B.
-    limit: "50055 B",
+    // Route moved boxes and free arrows around attached circles. Measured 50089 B + 100 B.
+    limit: "50189 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",
     path: "dist/layout/place-sketch.js",
     gzip: true,
-    // Keep labels clear when a sketch arrow goes around a number. Measured 38632 B + 100 B.
-    limit: "38732 B",
+    // Keep labels clear when a sketch arrow goes around a number. Measured 38695 B + 100 B.
+    limit: "38795 B",
   },
   {
     name: "joint sketch selection (standalone on-demand entry)",
     path: "dist/layout/finish-sketch.js",
     gzip: true,
-    // Find open tracks between attached numbers and callouts. Measured 41278 B + 100 B.
+    // Find open tracks between attached numbers and callouts. Measured 41373 B + 5 B.
     limit: "41378 B",
   },
   {

@@ -1,6 +1,11 @@
 import { byDrawing } from "./drawing-cache.js";
 import { nodeTextId, type NodeTextMeasurer } from "./occupied-extent.js";
-import { pairFact, type DrawingFacts, type PairFact } from "./route-facts.js";
+import {
+  attachmentContacts,
+  pairFact,
+  type DrawingFacts,
+  type PairFact,
+} from "./route-facts.js";
 import {
   brokenConstraints,
   screenDrawing,
@@ -8,15 +13,12 @@ import {
 } from "./screen-drawing.js";
 import { lineGap } from "./stages/contacts.js";
 import { rectGap } from "./stages/plane.js";
-import type { Contact } from "./stages/quality.js";
 
 /** Use the same variant ids as the viewport. The arrow's own ports are
  * allowed through its endpoint's extent, just as in channel routing. */
-function sketchPairs(
-  { shapes, judge }: DrawingFacts["input"],
-  text: NodeTextMeasurer,
-) {
-  const contacts: Contact[] = [];
+function sketchPairs(raw: DrawingFacts, text: NodeTextMeasurer) {
+  const { shapes, judge } = raw.input;
+  const contacts = attachmentContacts(raw);
   for (const { id } of shapes.nodes)
     text(id).forEach(({ box }, i) => {
       const a = nodeTextId(id, i);
@@ -36,22 +38,24 @@ interface SketchDrawing {
   text: NodeTextMeasurer;
 }
 
-/** Boxes, node text and routes are fixed across annotation refinement.
- * Keep these pairs local to sketches. Other stages can share the route cache. */
+/** Refinement moves arrow annotations only. Measure contacts against
+ * node text and attachments once for both passes over the same paths. */
 export function sketchScreen<T extends object>(
   original: T,
   draw: (item: T) => SketchDrawing,
   base: Policy,
   annotations?: Policy,
 ) {
-  const pairs = new WeakMap<DrawingFacts["map"], PairFact[]>();
-  const policy = { ...base, sketchPairs: pairs };
-  const refinement = annotations && { ...annotations, sketchPairs: pairs };
+  const fixed = new WeakMap<DrawingFacts["map"], PairFact[]>();
+  const pairs = (facts: DrawingFacts) =>
+    facts.pairs.concat(fixed.get(facts.map)!);
+  const policy = { ...base, pairs };
+  const refinement = annotations && { ...annotations, pairs };
   const read = byDrawing((item: T) => {
     const { raw, refined, text } = draw(item);
-    const fixed = sketchPairs(raw.input, text);
+    const extra = sketchPairs(raw, text);
     const add = (facts: DrawingFacts) => {
-      pairs.set(facts.map, fixed);
+      fixed.set(facts.map, extra);
       return facts;
     };
     let final: DrawingFacts;

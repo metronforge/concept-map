@@ -3,13 +3,13 @@ import type { Contact, LayoutReport } from "./quality.js";
 const visit = (id: string) =>
   id.startsWith("node-step:") || id.startsWith("node-row-end:");
 
-/** A contact of a node's visit number with anything but a label. `check()`
- * reports these, but layout does not yet reserve room for visit numbers at
- * the displayed text size, so it does not choose between drawings on them. */
+const guarded = (id: string) =>
+  id.startsWith("label:") || id.startsWith("line:");
+
+/** Visit numbers against boxes and other numbers stay diagnostic.
+ * Routing and label placement both model the attached circles. */
 export function isVisitContact({ a, b }: Contact): boolean {
-  return (
-    (visit(a) || visit(b)) && !a.startsWith("label:") && !b.startsWith("label:")
-  );
+  return (visit(a) || visit(b)) && !guarded(a) && !guarded(b);
 }
 
 /** Hard defects a layout choice weighs: all but visit-number contacts, which

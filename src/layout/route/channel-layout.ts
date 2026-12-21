@@ -1,21 +1,13 @@
 import type { AttemptCounter } from "../problem.js";
-import type {
-  LayoutGraph,
-  LayoutPoint,
-  LayoutResult,
-  LayoutRoute,
-} from "../types.js";
+import type { LayoutGraph, LayoutPoint, LayoutResult } from "../types.js";
 import { besideRoute } from "../geometry.js";
 import { channelInput } from "./channel-input.js";
 import { routeChannel } from "./channel.js";
-import type { Obstacles } from "./channel-grid.js";
+import type { Obstacle, Obstacles } from "./channel-grid.js";
 
 export interface ChannelGeometry {
   obstacles?: Obstacles;
-  blocked?: (
-    route: LayoutRoute | undefined,
-    moved: (id: string) => boolean,
-  ) => boolean;
+  overhangs?: readonly Obstacle[];
 }
 
 export type ChannelProblem = Parameters<typeof routeChannel>[0] & {

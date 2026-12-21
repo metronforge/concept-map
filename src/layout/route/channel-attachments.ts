@@ -79,9 +79,9 @@ export function sketchChannels(
     if (!before) return assemble(channelPaths(problem));
     const paths = guides as Path[];
     const hit = new Set(
-      paths
-        .filter((r, i) => routeIssues(problem, problem.edges[i], r).length)
-        .map((r) => r.id),
+      paths.flatMap((r, i) =>
+        routeIssues(problem, problem.edges[i], r).length ? [r.id] : [],
+      ),
     );
     if (!hit.size) return before;
 

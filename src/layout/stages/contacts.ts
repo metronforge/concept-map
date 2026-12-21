@@ -144,7 +144,7 @@ export function lineContacts(
   return out;
 }
 
-/** Internal diagnostics use the individual circles, never the empty corners
+/** Routing checks use the individual circles, never the empty corners
  * of their bounds. The public report checks only the node rectangles. */
 export function lineAttachmentContacts(
   d: Drawn,

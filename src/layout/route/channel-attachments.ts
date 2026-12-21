@@ -1,7 +1,7 @@
 import type { LayoutResult } from "../types.js";
 import type { DrawingFacts } from "../route-facts.js";
 import { boundaries } from "./channel-grid.js";
-import { corridor, validTracks } from "./channel-spacing.js";
+import { corridor, shifted, validTracks } from "./channel-spacing.js";
 import {
   channelPaths,
   type ChannelGraph,
@@ -15,7 +15,8 @@ type Edge = ChannelProblem["edges"][number];
 /** First fit the guide between the circles. For a detour, give the
  * turn into the port room on either axis, up to the next grid boundary. */
 function shift(problem: ChannelProblem, edge: Edge, route: Path, axes: number) {
-  const points = route.points.map((p) => [...p]);
+  const moved = shifted(route, []);
+  const { points } = moved;
   const circles = !axes && problem.obstacles!(edge).filter((s) => s.circle);
   for (
     let i = points.length - 3;
@@ -46,7 +47,7 @@ function shift(problem: ChannelProblem, edge: Edge, route: Path, axes: number) {
     }
     if (Number.isFinite(target)) a[k] = b[k] = target;
   }
-  return { id: edge.id, points };
+  return moved;
 }
 
 /** The checker puts the label first for all label contacts. */
@@ -56,10 +57,10 @@ function crowdedLabels(
 ) {
   let known: Set<string>;
   return (result: LayoutResult) =>
-    facts(result).pairs.flatMap(({ id, contact }) =>
-      contact.a.startsWith("label:") &&
+    facts(result).pairs.flatMap(({ id, contact: { a } }) =>
+      a.startsWith("label:") &&
       !(known ??= new Set(facts(before).pairs.map((p) => p.id))).has(id)
-        ? [contact.a.slice("label:".length)]
+        ? [a.slice("label:".length)]
         : [],
     );
 }
@@ -78,12 +79,10 @@ export function sketchChannels(
     const before = assemble(guides);
     if (!before) return assemble(channelPaths(problem));
     const paths = guides as Path[];
-    const hit = new Set(
-      paths.flatMap((r, i) =>
-        routeIssues(problem, problem.edges[i], r).length ? [r.id] : [],
-      ),
+    const blocked = paths.flatMap((r, i) =>
+      routeIssues(problem, problem.edges[i], r).length ? [r.id] : [],
     );
-    if (!hit.size) return before;
+    if (!blocked.length) return before;
 
     const routes = channelPaths(problem);
     const proposal = assemble(routes);
@@ -91,15 +90,15 @@ export function sketchChannels(
     const crowded = crowdedLabels(facts, before);
     const labels = crowded(proposal);
     if (!labels.length) return proposal;
-    for (const edge of labels) hit.add(edge);
+    const hit = new Set([...blocked, ...labels]);
     // Try the straight gap first, then split x, y or both on the detour.
     for (const axes of [0, 1, 2, 3]) {
       const base = axes ? (routes as Path[]) : paths;
-      const shifted = base.map((r, i) =>
+      const tracks = base.map((r, i) =>
         hit.has(r.id) ? shift(problem, problem.edges[i], r, axes) : r,
       );
-      if (!validTracks(problem, base, shifted)) continue;
-      const candidate = assemble(shifted)!;
+      if (!validTracks(problem, base, tracks)) continue;
+      const candidate = assemble(tracks)!;
       if (!crowded(candidate).length) return candidate;
     }
     return proposal;

@@ -75,6 +75,7 @@ export function sketchScreen<T extends object>(
         ).safe)
     );
   };
+  safe.fixed = (item: T) => fixed.get(read(item).raw.map)!;
   safe.feasible = (item: T) =>
     !brokenConstraints(read(item).raw, policy).length;
   return safe;

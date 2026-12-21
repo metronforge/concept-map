@@ -13,8 +13,8 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Check reroutes against attached numbers and markers. Measured 46749 B + 100 B.
-    limit: "46849 B",
+    // Check reroutes against attached numbers and markers. Measured 46746 B + 100 B.
+    limit: "46846 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -69,15 +69,15 @@ const cases = [
     name: "preferred sketch placement (standalone on-demand entry)",
     path: "dist/layout/place-sketch.js",
     gzip: true,
-    // Keep labels clear when a sketch arrow goes around a number. Measured 38854 B + 100 B.
-    limit: "38954 B",
+    // Keep labels clear when a sketch arrow goes around a number. Measured 38942 B + 50 B.
+    limit: "38992 B",
   },
   {
     name: "joint sketch selection (standalone on-demand entry)",
     path: "dist/layout/finish-sketch.js",
     gzip: true,
-    // Find open tracks between attached numbers and callouts. Measured 41373 B + 5 B.
-    limit: "41378 B",
+    // Find open tracks between attached numbers and callouts. Measured 41379 B + 10 B.
+    limit: "41389 B",
   },
   {
     name: "channel routing (standalone on-demand entry)",

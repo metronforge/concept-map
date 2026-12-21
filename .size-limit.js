@@ -62,29 +62,29 @@ const cases = [
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",
     path: "dist/layout/place-stated-request.js",
     gzip: true,
-    // Keep step numbers clear of narrow labels after boxes move. Measured 49363 B + 100 B.
-    limit: "49463 B",
+    // Route moved boxes and free arrows around attached circles. Measured 49955 B + 100 B.
+    limit: "50055 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",
     path: "dist/layout/place-sketch.js",
     gzip: true,
-    // Keep earlier sketch winners for the final drawing check. Measured 37901 B + 100 B.
-    limit: "38001 B",
+    // Keep labels clear when a sketch arrow goes around a number. Measured 38632 B + 100 B.
+    limit: "38732 B",
   },
   {
     name: "joint sketch selection (standalone on-demand entry)",
     path: "dist/layout/finish-sketch.js",
     gzip: true,
-    // Use the same text bounds for joint placement and routing. Measured 40290 B + 100 B.
-    limit: "40390 B",
+    // Find open tracks between attached numbers and callouts. Measured 41278 B + 100 B.
+    limit: "41378 B",
   },
   {
     name: "channel routing (standalone on-demand entry)",
     path: "dist/layout/route/channel-layout.js",
     gzip: true,
-    // Measured 4436 B + 130 B margin.
-    limit: "4566 B",
+    // Check channel paths and spaced tracks against circles. Measured 4734 B + 100 B.
+    limit: "4834 B",
   },
   {
     name: "layout check (quality report with font tables, without Zod)",

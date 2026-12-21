@@ -10,6 +10,7 @@ import { freeEdges } from "./route/free-edges.js";
 import { excludeRankEdges } from "./route/exclude-rank-edges.js";
 import { routeBounds } from "./route/channel-layout.js";
 import { routeFree } from "./route/channel-free.js";
+import { attachmentGeometry } from "./route/channel-geometry.js";
 import { inspectRoutes } from "./inspect-routes.js";
 import type { CrossingRefusal } from "./same-rank-outcome.js";
 import { routeDrawings, type RouteRefinement } from "./route-drawings.js";
@@ -95,7 +96,10 @@ async function placeFreeCandidate(
   const baseline = await placeFreeBaseline(problem, placer);
   if (baseline.kind !== "placed") return baseline;
   const graph = problemGraph(problem);
-  const free = freeEdges(graph, problem.constraints);
+  const free = {
+    ...freeEdges(graph, problem.constraints),
+    geometry: attachmentGeometry(source),
+  };
   const ids = new Set(free.edges.map((edge) => edge.id));
   const routed = await routedCandidate(problem, placer, free, ids);
   const routes = routeDrawings(

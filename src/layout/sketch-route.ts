@@ -1,3 +1,4 @@
+import { sketchChannels } from "./route/channel-attachments.js";
 import { viewport } from "../schema/viewport.js";
 import type { RecordSketchConflict } from "./relations/sketch-order.js";
 import { needsWidthPass } from "./width.js";
@@ -62,7 +63,14 @@ export function chooseMeasuredSketch(
   sizingWidthEm?: number,
   record?: RecordSketchConflict,
 ) {
-  const routes = { ...drawings, graph: { ...drawings.graph, geometry } };
+  const routes = {
+    ...drawings,
+    graph: {
+      ...drawings.graph,
+      geometry,
+      tracks: sketchChannels((r) => drawings.draw(r).raw),
+    },
+  };
   const safe = measuredSketchSafety(routes, geometry.textAt);
   const candidates = placementRoutes(
     problem,

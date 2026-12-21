@@ -1,6 +1,6 @@
 # ADR 0036: one order on drawings, one model to build and judge them
 
-Status: accepted by the author on 20 Dec 2026, after two reviews. Builds on [ADR 0029](0029-preferred-sketch-placement.md),
+Status: accepted by the author on 20 Dec 2026, after two reviews; exemption c added on 21 Dec. Builds on [ADR 0029](0029-preferred-sketch-placement.md),
 [ADR 0031](0031-object-geometry.md) and [ADR 0035](0035-placement-mathematics.md).
 
 ## Context
@@ -70,8 +70,8 @@ required constraint. **Safe**: passes rule 3. **Better**: rule 4.
    a. a label and its own arrow may get deeper when the presentation chosen
    for that candidate puts arrow text in the panel; the visible drawing
    then passes this rule with those labels removed;
-   b. overlaps of two boxes both held by required pins, as the inspector
-   does today.
+   b. overlaps of two boxes both held by required pins, as the inspector does;
+   c. crossings above a drawing that breaks a required constraint the candidate holds.
 4. **Better, by dominance only.** Guarded measures: raw and refined hard,
    raw and refined crossings (lower is better), within-rank and rank (higher
    is better), with hard counted as `placementHard`. A safe feasible

@@ -1,6 +1,6 @@
 import type { Constraint, ConstraintVerdict } from "./problem.js";
 import type { DrawingFacts } from "./route-facts.js";
-import type { Policy, Reason } from "./screen-drawing.js";
+import type { Policy, Reason } from "./drawing-policy.js";
 
 // placeRelations applies required pins, stated ranks and relations after initial placement.
 export const deferredToPlacement: readonly Constraint["kind"][] = [

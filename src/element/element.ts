@@ -1,4 +1,5 @@
 import { mount } from "../dom/mount.js";
+import { lineJumpsEnabled } from "../dom/line-jumps.js";
 import type { MapPlayer } from "../dom/player.js";
 import {
   readInput,
@@ -112,7 +113,7 @@ export class ConceptMapElement extends HTMLElement {
       this.observer.disconnect();
       this.active = mount(this, resolved.map, {
         ...resolved,
-        lineJumps: this.hasAttribute("line-jumps"),
+        lineJumps: lineJumpsEnabled(this, "line-jumps"),
       });
       if (!signal.aborted && this.isConnected) this.observe();
       this.dispatchEvent(

@@ -53,7 +53,7 @@ test("all 1050 book renders preserve the oracle apart from documented presentati
       createHash("sha256")
         .update(
           JSON.stringify([
-            cornerCallouts(renderSvg(map, { frame }), map)
+            cornerCallouts(renderSvg(map, { frame, lineJumps: false }), map)
               .replace(`<svg width="${(map.viewBox[0] * 16) / 10.5}" `, "<svg ")
               .replace("var(--cmap-muted-fg)", "var(--muted-fg)")
               .replace(

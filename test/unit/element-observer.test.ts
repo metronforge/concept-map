@@ -50,6 +50,22 @@ beforeEach(() => {
 });
 afterAll(() => vi.unstubAllGlobals());
 
+test("only line-jumps=off disables jumps, including after attribute changes", async () => {
+  const element = new ConceptMapElement();
+  expect(ConceptMapElement.observedAttributes).toContain("line-jumps");
+  element.connectedCallback();
+  await element.ready;
+  for (const value of ["off", "", "false", "off", null]) {
+    if (value === null) element.removeAttribute("line-jumps");
+    else element.setAttribute("line-jumps", value);
+    element.attributeChangedCallback();
+    await element.ready;
+  }
+  expect(
+    vi.mocked(mount).mock.calls.map(([, , options]) => options?.lineJumps),
+  ).toEqual([true, false, true, true, false, true]);
+});
+
 // Removing the failure-path restoration must break this test.
 test("mount failure restores observation before reporting the error", async () => {
   const element = new ConceptMapElement();

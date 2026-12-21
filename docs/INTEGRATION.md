@@ -33,13 +33,13 @@ It reuses matching markup or renders a new figure. Remounting stops the old
 player and removes its listeners. The returned `MapPlayer` supports `dispatch`,
 `replay` and `destroy`.
 
-Pass `{ lineJumps: true }` to `renderSvg`, `renderFigure` or `mount` to mark
-crossings (off by default). Two arrows must cross inside both straight stretches
-(`H`, `V` or axis-aligned `L`). The horizontal one arcs up if possible, otherwise
-the vertical one arcs right. Each semicircle has radius 4 and needs 4 map units
-to each end (12 to an arrowhead, on either arrow) and 8 between centres on that
-stretch. Dashed arrows never jump.
-Skip crossings inside node or frame boxes or within 12 units of any arrow label,
+`renderSvg`, `renderFigure` and `mount` draw line jumps by default. Pass
+`{ lineJumps: false }` to turn them off. `mount` keeps a matching server
+figure's setting unless you override it. At crossings inside straight stretches
+(`H`, `V` or axis-aligned `L`), the horizontal arrow arcs up if possible, otherwise
+the vertical one arcs right. Arcs need 4 units (their radius) to each end, 12 to
+either arrowhead and 8 between centres on a stretch. Dashed arrows never jump.
+Jumps skip node and frame boxes and crossings within 12 units of a label,
 badge or repeat badge. Tokens follow the original route.
 
 For automatic layout, import `layoutNarrow` beside `layout`. The callback for
@@ -91,7 +91,7 @@ import "@metronforge/concept-map/css";
 
 - `src` supplies the map URL.
 - `layout` selects a built-in engine for source maps.
-- `line-jumps` enables line jumps when present.
+- `line-jumps="off"` disables jumps. Omitting it or using any other value enables them.
 
 The element reads `element.map` first, even if set before registration, then
 `src`, a direct child `<script type="application/json">`, or JSON in a server

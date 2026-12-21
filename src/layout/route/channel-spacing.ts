@@ -80,7 +80,7 @@ function positions(problem: Problem, group: Group, routes: Route[]) {
   return group.order.map((_, rank) => group.coordinate + (rank - middle) * gap);
 }
 
-function shifted(route: Route, changes: [number, number, number][]) {
+export function shifted(route: Route, changes: [number, number, number][]) {
   const points = route.points.map((p) => [...p]);
   for (const [segment, across, value] of changes) {
     points[segment][across] = value;

@@ -13,7 +13,7 @@
     "bends": 7,
     "readingShare": 0.857,
     "pinDistance": {
-      "absolute": { "mean": 303.6609912693262, "max": 450.40427769838067 },
+      "absolute": { "mean": 302.34805251127074, "max": 450.4469003112353 },
       "afterTranslation": {
         "mean": 119.48691421316927,
         "max": 293.8680850655926

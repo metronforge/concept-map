@@ -55,8 +55,8 @@ const cases = [
       "dist/layout/index.js": "{ layout, measureLabel }",
     },
     gzip: true,
-    // Check arrows against attached numbers and markers. Measured 31141 B + 100 B.
-    limit: "31241 B",
+    // Check arrows against attached numbers and markers. Measured 31145 B + 100 B.
+    limit: "31245 B",
   },
   {
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",
@@ -69,8 +69,8 @@ const cases = [
     name: "preferred sketch placement (standalone on-demand entry)",
     path: "dist/layout/place-sketch.js",
     gzip: true,
-    // Keep labels clear when a sketch arrow goes around a number. Measured 38695 B + 100 B.
-    limit: "38795 B",
+    // Keep labels clear when a sketch arrow goes around a number. Measured 38854 B + 100 B.
+    limit: "38954 B",
   },
   {
     name: "joint sketch selection (standalone on-demand entry)",

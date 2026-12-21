@@ -1,5 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { test as property, fc } from "@fast-check/vitest";
+import { check } from "../../../src/layout/stages/report.js";
 import {
   layout,
   measureLabel,
@@ -74,9 +75,14 @@ for (const [name, engine] of [
     );
     expect(map.edges.ab.path).toMatch(/^M.*L/);
     expect(map.edges.ab.label?.text).toBe("orders coffee");
-    const [x, y] = map.scenarios[0].repeatBadges![0].at;
-    const [bx, by] = map.edges.ab.badge!;
-    expect(Math.hypot(x - bx, y - by)).toBeGreaterThanOrEqual(16);
+    // A repeat number for the arrow's first pass takes the place of its own
+    // number in every state, so the two are never painted together.
+    const repeat = map.scenarios[0].repeatBadges![0];
+    const firstPass = map.scenarios[0].steps.find((s) =>
+      s.edges.includes("ab"),
+    );
+    expect(repeat.step).toBe(firstPass?.id);
+    expect(check(map, map).steps.steps).toEqual([]);
     expect(map.frames.outer.box[0]).toBeLessThan(map.nodes.a.box[0]);
     expect(map.lanes.empty.y).toBeGreaterThanOrEqual(
       map.lanes.client.y + map.lanes.client.h,

@@ -23,8 +23,8 @@ const cases = [
       "dist/dom/index.js": "{ MapPlayer, connectConcepts }",
     },
     gzip: true,
-    // Draw line jumps in the browser player. Measured 24358 B + 100 B.
-    limit: "24458 B",
+    // Show one step number per pass in the whole map. Measured 24481 B + 100 B.
+    limit: "24581 B",
   },
   {
     name: "server render (pre-resolved map)",

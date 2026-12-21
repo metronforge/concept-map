@@ -10,6 +10,11 @@ test("applying geometry preserves SVG elements and playback decorations", async 
   );
   map.nodes.a.tag = "tag";
   map.edges.ab.label = { text: "go", at: [80, 70] };
+  // A second pass, so the whole map shows the arrow's own number and the
+  // repeat number together.
+  const end = map.scenarios[0].steps[1];
+  map.scenarios[0].steps.push({ ...end, id: "again" });
+  map.scenarios[0].repeatBadges![0].step = "again";
   await page.goto("/integration/");
   const result = await page.evaluate(async (map) => {
     const { renderFigure, SvgDom, derive } =

@@ -57,9 +57,11 @@ describe("check", () => {
   it("reports step numbers over each other and over boxes", () => {
     const r = report(
       map((m) => {
-        // The arrow's own number is at [35, 70].
+        // The arrow's own number is at [35, 70]; "again" is a second pass.
+        const end = m.scenarios[0].steps[1];
+        m.scenarios[0].steps.push({ ...end, id: "again" });
         m.scenarios[0].repeatBadges = [
-          { edge: "ab", step: "end", at: [38, 74] },
+          { edge: "ab", step: "again", at: [38, 74] },
           { edge: "ab", step: "start", at: [35, 45] },
         ];
       }),
@@ -67,7 +69,7 @@ describe("check", () => {
     expect(r.steps.steps).toEqual([
       expect.objectContaining({
         a: "step:ab",
-        b: "repeat:0:end",
+        b: "repeat:0:again",
         band: "defect",
       }),
     ]);
@@ -232,7 +234,11 @@ describe("strict layout", () => {
   });
   it("throws the report when a drawing has hard defects", async () => {
     const broken = map((m) => {
-      m.scenarios[0].repeatBadges = [{ edge: "ab", step: "end", at: [35, 70] }];
+      const end = m.scenarios[0].steps[1];
+      m.scenarios[0].steps.push({ ...end, id: "again" });
+      m.scenarios[0].repeatBadges = [
+        { edge: "ab", step: "again", at: [35, 70] },
+      ];
     });
     const error = await layout(broken, dagreEngine, {
       strict: true,
@@ -241,7 +247,7 @@ describe("strict layout", () => {
     if (!isLayoutDefectsError(error)) return;
     expect(error.report.hard).toBeGreaterThan(0);
     expect(error.message).toMatch(
-      /step numbers overlap: step:ab and repeat:0:end/,
+      /step numbers overlap: step:ab and repeat:0:again/,
     );
   });
   it("checks hand-drawn maps too", async () => {

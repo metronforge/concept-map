@@ -77,9 +77,12 @@ export function derive(
       edge.badge &&
       (all || s.display.edgeBadges) &&
       first.has(id) &&
-      !(
-        !all &&
-        repeat.some((b) => b.edge === id && b.step === steps[state.step].id)
+      // A repeat number for this step, or in the whole map for the first
+      // pass, takes the place of the arrow's own number.
+      !repeat.some(
+        (b) =>
+          b.edge === id &&
+          b.step === steps[all ? first.get(id)! - 1 : state.step].id,
       )
     ) {
       badges.push({

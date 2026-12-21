@@ -10,6 +10,7 @@ import type {
 import { bounds, midpoint } from "./geometry.js";
 import { badgePositions } from "./badges.js";
 import { measured } from "./measured.js";
+import { stepBox } from "./node-attachments.js";
 import { occupiedNodeExtents } from "./occupied-extent.js";
 import type { NodeTextMeasurer } from "./occupied-extent.js";
 function frameBoxes(
@@ -43,12 +44,13 @@ function viewport(
   frames: Record<string, LayoutBox>,
   badges: Record<string, LayoutPoint>,
   nodes: ReturnType<typeof occupiedNodeExtents>,
+  padding: number,
 ): LayoutBox {
   const boxes = [
     ...Object.values(nodes).map((extent) => extent.box),
     ...Object.values(result.lanes),
     ...Object.values(frames),
-    ...Object.values(badges).map(([x, y]): LayoutBox => [x - 8, y - 8, 16, 16]),
+    ...Object.values(badges).map((at) => stepBox(at, padding)),
   ];
   for (const e of graph.edges) {
     const r = result.edges[e.id];
@@ -114,22 +116,24 @@ function resolvedScenarios(map: SourceMap, badge: (id: string) => LayoutPoint) {
   }));
 }
 
-function drawingSpace(map: SourceMap, b: LayoutBox) {
+function drawingSpace(map: SourceMap, b: LayoutBox, padding: number) {
   const requiredPin = map.layout?.hints.some(
     (hint) => hint.kind === "pin" && hint.strength === "required",
   );
-  const offset: LayoutPoint = requiredPin ? [0, 0] : [b[0] - 16, b[1] - 16];
-  const x = Math.min(0, b[0] - 16),
-    y = Math.min(0, b[1] - 16);
-  const width = b[0] + b[2] + 16 - x,
-    height = b[1] + b[3] + 16 - y;
+  const offset: LayoutPoint = requiredPin
+    ? [0, 0]
+    : [b[0] - padding, b[1] - padding];
+  const x = Math.min(0, b[0] - padding),
+    y = Math.min(0, b[1] - padding);
+  const width = b[0] + b[2] + padding - x,
+    height = b[1] + b[3] + padding - y;
   return {
     move: ([x, y]: LayoutPoint): LayoutPoint => [x - offset[0], y - offset[1]],
     viewBox: requiredPin
       ? x === 0 && y === 0
         ? [width, height]
         : [x, y, width, height]
-      : [b[2] + 32, b[3] + 32],
+      : [b[2] + 2 * padding, b[3] + 2 * padding],
   };
 }
 
@@ -141,10 +145,11 @@ export function resolveGeometry(
   nodeText?: NodeTextMeasurer,
 ): ResolvedMap {
   const nodes = occupiedNodeExtents(map, 10.5, result.nodes, nodeText);
+  const padding = 16;
   const frames = frameBoxes(map, result, measure),
     badges = badgePositions(graph, result),
-    b = viewport(graph, result, frames, badges, nodes);
-  const { move, viewBox } = drawingSpace(map, b);
+    b = viewport(graph, result, frames, badges, nodes, padding);
+  const { move, viewBox } = drawingSpace(map, b, padding);
   const box = ([x, y, w, h]: LayoutBox): LayoutBox => [...move([x, y]), w, h];
   const edges = edgeGeometry(map, graph, result, move, badges);
   return ResolvedMapSchema.parse({

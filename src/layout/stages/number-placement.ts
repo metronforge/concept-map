@@ -3,7 +3,7 @@ import type { ResolvedMap } from "../../schema.js";
 import type { LayoutBox, LayoutPoint, LabelSize } from "../types.js";
 import { placeBadge } from "./badge-placement.js";
 import { occupiedExtents } from "../occupied-extent.js";
-import { TEXT } from "../node-attachments.js";
+import { stepBox, TEXT } from "../node-attachments.js";
 import { together, visibility } from "./visibility.js";
 
 export function labelBox(
@@ -40,7 +40,7 @@ export function placeNumbers(
       map.viewBox,
       search.concat(near),
     );
-    placed.push({ id, box: [point[0] - 8, point[1] - 8, 16, 16] });
+    placed.push({ id, box: stepBox(point) });
     return point;
   };
   const result = JSON.parse(JSON.stringify(map)) as ResolvedMap;
@@ -88,8 +88,5 @@ function fixedNumberBoxes(map: ResolvedMap, fixed: ReadonlySet<string>) {
       const id = `repeat:${i}:${repeat.step}`;
       if (fixed.has(id)) points.push({ id, at: repeat.at });
     }
-  return points.map(({ id, at: [x, y] }) => ({
-    id,
-    box: [x - 8, y - 8, 16, 16] as LayoutBox,
-  }));
+  return points.map(({ id, at }) => ({ id, box: stepBox(at) }));
 }

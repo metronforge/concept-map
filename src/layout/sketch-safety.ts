@@ -10,7 +10,7 @@ import { requiredPins } from "./inspect-routes.js";
 import {
   constraintRule,
   drawingDeferred,
-  refinementDeferred,
+  annotationPolicy,
 } from "./drawing-constraints.js";
 import {
   brokenConstraints,
@@ -46,7 +46,7 @@ export function sketchSafety({
     crossings: true,
     constraint: constraintRule(drawingDeferred),
   };
-  const refined = { ...policy, constraint: constraintRule(refinementDeferred) };
+  const refined = annotationPolicy(policy);
   const engine = draw(original);
   const safe = (incumbent: LayoutResult, candidate: LayoutResult) => {
     const before = draw(incumbent);

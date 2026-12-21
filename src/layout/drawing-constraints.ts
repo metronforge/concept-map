@@ -1,4 +1,6 @@
 import type { Constraint, ConstraintVerdict } from "./problem.js";
+import type { DrawingFacts } from "./route-facts.js";
+import type { Policy, Reason } from "./screen-drawing.js";
 
 // placeRelations applies required pins, stated ranks and relations after initial placement.
 export const deferredToPlacement: readonly Constraint["kind"][] = [
@@ -23,4 +25,48 @@ export const refinementDeferred = [
 
 export function constraintRule(deferred: readonly Constraint["kind"][]) {
   return (c: ConstraintVerdict) => !c.holds && !deferred.includes(c.kind);
+}
+
+/** Both passes screen the same paths. Only the raw pass enforces geometry. */
+export function annotationPolicy(policy: Policy): Policy {
+  return {
+    ...policy,
+    crossingConstraint: policy.constraint,
+    constraint: constraintRule(refinementDeferred),
+  };
+}
+
+export function brokenConstraints(
+  facts: DrawingFacts,
+  { constraint }: Pick<Policy, "constraint">,
+) {
+  return facts.constraints.filter(
+    ({ verdict }) => verdict.strength === "required" && constraint?.(verdict),
+  );
+}
+
+/** A repair releases only the crossing bound of the reference it repairs. */
+export function screenCrossings(
+  candidate: DrawingFacts,
+  references: readonly DrawingFacts[],
+  policy: Policy,
+  reasons: Reason[],
+) {
+  let rejected = false;
+  let held: Set<string> | undefined;
+  const constraint = policy.crossingConstraint ?? policy.constraint;
+  for (const ref of references) {
+    if (!(candidate.crossings! > ref.crossings!)) continue;
+    held ??= new Set(
+      candidate.constraints.flatMap(({ id, verdict }) =>
+        verdict.holds === true && verdict.strength === "required" ? [id] : [],
+      ),
+    );
+    const ids: string[] = [];
+    for (const { id } of brokenConstraints(ref, { constraint }))
+      if (held.has(id)) ids.push(id);
+    if (ids.length) reasons.push({ rule: "exempt", ids });
+    else rejected = true;
+  }
+  if (rejected) reasons.push({ rule: "crossings", ids: ["crossings"] });
 }

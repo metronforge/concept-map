@@ -73,11 +73,12 @@ export function routeRelations(
   for (;;) {
     const chosen = route(selection.boxes);
     const { accepted } = selection;
-    const failed = chosen.conflicts.length
-      ? []
-      : (checkPreferences?.(chosen.result, accepted) ?? []);
-    if (!chosen.conflicts.length && !failed.length)
-      return { result: chosen.result, unsupported };
+    const safe = chosen.conflicts?.length === 0;
+    const failed = safe
+      ? (checkPreferences?.(chosen.result, accepted) ?? [])
+      : [];
+    if (safe && !failed.length) return { result: chosen.result, unsupported };
+    const conflicts = chosen.conflicts ?? [];
     const hint = selection.rollback();
     if (!hint)
       return {
@@ -85,7 +86,7 @@ export function routeRelations(
           input,
           accepted,
           route,
-          { boxes: selection.boxes, conflicts: chosen.conflicts },
+          { boxes: selection.boxes, conflicts },
           !failed.length && ends,
         ),
         unsupported,
@@ -96,7 +97,7 @@ export function routeRelations(
       message: failed.length
         ? "the proposed drawing did not honour the selected preferences"
         : "arrows could not be routed",
-      conflicts: failed.length ? failed : chosen.conflicts,
+      conflicts: failed.length ? failed : conflicts,
     });
   }
 }
@@ -121,6 +122,8 @@ function rescue(
     status: "routing",
     paths: accepted.map((h) => h.path),
     arrows: [...refused.conflicts],
-    message: `arrows could not be routed: ${refused.conflicts}`,
+    message: refused.conflicts.length
+      ? `arrows could not be routed: ${refused.conflicts}`
+      : "rerouting would add crossings",
   });
 }

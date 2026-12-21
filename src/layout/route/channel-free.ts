@@ -9,13 +9,18 @@ export function routeFree(
   original: LayoutResult,
   viewBox: LayoutPoint,
   constraints: readonly Constraint[],
+  edges: LayoutGraph["edges"] = graph.edges,
 ): LayoutResult | null {
   const sides: Record<string, ReturnType<typeof channelSides>> = {};
   for (const edge of graph.edges) {
     const from = original.nodes[edge.from],
       to = original.nodes[edge.to];
     if (!from || !to) return null;
-    sides[edge.id] = channelSides(from, to, edge.id, constraints);
+    // Let a return take the corner instead of cutting across its forward arrow.
+    const returning = edges.some(
+      (other) => other.from === edge.to && other.to === edge.from,
+    );
+    sides[edge.id] = channelSides(from, to, edge.id, constraints, returning);
   }
   return routeLayout(graph, original, original.nodes, viewBox, sides);
 }

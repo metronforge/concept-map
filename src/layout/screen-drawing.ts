@@ -7,6 +7,8 @@ import {
 import type { ConstraintVerdict } from "./problem.js";
 import type { Contact } from "./stages/quality.js";
 import { isVisitContact } from "./stages/visit-contacts.js";
+import { brokenConstraints, screenCrossings } from "./drawing-constraints.js";
+export { brokenConstraints };
 
 export interface Reason {
   rule: "new" | "deeper" | "total" | "crossings" | "constraint" | "exempt";
@@ -29,6 +31,8 @@ export interface Policy {
   viewport?: boolean;
   crossings?: boolean;
   constraint?: (verdict: ConstraintVerdict) => boolean;
+  /** For fixed paths, refinement keeps the raw pass's repair test. */
+  crossingConstraint?: Policy["constraint"];
   conflictIds?: (
     contacts: readonly Contact[],
     map: DrawingFacts["map"],
@@ -151,13 +155,6 @@ function rejectedPairs(
   return contacts;
 }
 
-/** Only the candidate has to hold these. A broken reference can be repaired. */
-export function brokenConstraints(facts: DrawingFacts, { constraint }: Policy) {
-  return facts.constraints.filter(
-    ({ verdict }) => verdict.strength === "required" && constraint?.(verdict),
-  );
-}
-
 /** References are independent. A failure against any one rejects the drawing. */
 export function screenDrawing(
   candidate: DrawingFacts,
@@ -180,11 +177,7 @@ export function screenDrawing(
     for (const id of candidate.viewport!)
       if (references.some((r) => !r.viewport!.includes(id)))
         reasons.push({ rule: "new", ids: [id] });
-  if (
-    policy.crossings &&
-    references.some((r) => candidate.crossings! > r.crossings!)
-  )
-    reasons.push({ rule: "crossings", ids: ["crossings"] });
+  if (policy.crossings) screenCrossings(candidate, references, policy, reasons);
   const conflicts = new Set(policy.conflictIds?.(contacts, candidate.map));
   for (const { id, verdict } of brokenConstraints(candidate, policy)) {
     reasons.push({ rule: "constraint", ids: [id] });
@@ -192,7 +185,7 @@ export function screenDrawing(
     else conflicts.add(verdict.kind === "side" ? verdict.edge : id);
   }
   return {
-    safe: !reasons.length,
+    safe: reasons.every((r) => r.rule === "exempt"),
     reasons,
     contacts,
     conflicts: [...conflicts],

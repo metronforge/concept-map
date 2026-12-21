@@ -75,6 +75,7 @@ export function routeSides(
             Object.entries(placed.boxes).map(([id, box]) => [id, [...box]]),
           ) as Boxes;
           const routed = route(boxes);
+          if (!routed.conflicts) continue;
           if (!routed.conflicts.length) return routed.result;
           next.push({
             chosen: tried,

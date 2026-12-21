@@ -1,5 +1,5 @@
 import type { SourceMap } from "../schema.js";
-import type { LayoutProblem, Constraint } from "./problem.js";
+import type { LayoutProblem } from "./problem.js";
 import type { Measurer, Placer } from "./ports.js";
 import type { PlacementOutcome } from "./outcomes.js";
 import type { LayoutGraph, LayoutResult } from "./types.js";
@@ -39,15 +39,13 @@ async function routedCandidate(
 ): Promise<LayoutResult | null> {
   const candidate = await place(withoutExcluded(problem, ids, true), placer);
   if (candidate.kind !== "placed") return null;
-  return routeOmitted(free, candidate.result, problem.constraints);
-}
-
-function routeOmitted(
-  free: LayoutGraph,
-  result: LayoutResult,
-  constraints: readonly Constraint[],
-) {
-  return routeFree(free, result, routeBounds(result.nodes), constraints);
+  return routeFree(
+    free,
+    candidate.result,
+    routeBounds(candidate.result.nodes),
+    problem.constraints,
+    problem.edges,
+  );
 }
 
 /** Compare an excluded-edge placement to the complete engine drawing. */
@@ -95,8 +93,8 @@ async function placeFreeCandidate(
   );
   const inspect = inspectRoutes(routes, baseline.result, problem.constraints);
   const conflicts = routed ? inspect(routed) : [...ids];
-  if (!routed || conflicts.length)
-    return rejectedFree(baseline, problem, placer, conflicts);
+  if (!routed || conflicts?.length !== 0)
+    return rejectedFree(baseline, problem, placer, conflicts ?? []);
   return { ...baseline, result: routed, routes, dropped: [] };
 }
 

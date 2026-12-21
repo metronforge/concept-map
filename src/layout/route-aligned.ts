@@ -30,6 +30,8 @@ export function routeAligned(
     nodes,
     routeBounds(nodes),
     pinned,
+    false,
+    constraints,
   );
   const routed = channel ? withLanes(channel, lanes) : null;
   return chooseRoute(routed, () => stretched, inspect);

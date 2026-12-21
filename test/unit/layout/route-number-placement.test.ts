@@ -1,11 +1,8 @@
 import { expect, test, vi } from "vitest";
-import { inspectRoutes } from "../../../src/layout/inspect-routes.js";
-import {
-  alignedDrawings,
-  routeDrawings,
-} from "../../../src/layout/route-drawings.js";
-import { fontTableMeasurer } from "../../../src/layout/measure.js";
-import type { LabelStyle } from "../../../src/layout/types.js";
+import { inspectRoutes } from "@src/layout/inspect-routes.js";
+import { alignedDrawings, routeDrawings } from "@src/layout/route-drawings.js";
+import { fontTableMeasurer } from "@src/layout/measure.js";
+import type { LabelStyle } from "@src/layout/types.js";
 import { routingFixture } from "./same-rank-routing-fixture.js";
 
 // The route's midpoint is (120, 138). The reserved label clears the number,

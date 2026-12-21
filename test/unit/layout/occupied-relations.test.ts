@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
-import { SourceMapSchema } from "../../../src/schema.js";
-import { check, layout } from "../../../src/layout/index.js";
-import type { LayoutResult } from "../../../src/layout/types.js";
+import { SourceMapSchema } from "@src/schema.js";
+import { check, layout } from "@src/layout/index.js";
+import type { LayoutResult } from "@src/layout/types.js";
 
 // A's first visit is two units left of its right edge. B's fourth is two
 // units left of its left edge. With a 16-unit gap the two numbers touch.

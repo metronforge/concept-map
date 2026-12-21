@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { crossings } from "../../src/layout/stages/plane.js";
-import { routeIssues } from "../../src/layout/route/route-audit.js";
-import { spaceChannels } from "../../src/layout/route/channel-spacing.js";
+import { crossings } from "@src/layout/stages/plane.js";
+import { routeIssues } from "@src/layout/route/route-audit.js";
+import { spaceChannels } from "@src/layout/route/channel-spacing.js";
 
 const paths = () => [
   {

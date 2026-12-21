@@ -1,23 +1,21 @@
 import { expect, test, vi } from "vitest";
-import { SourceMapSchema } from "../../../src/schema.js";
-import { viewport } from "../../../src/schema/viewport.js";
-import {
-  buildProblem,
-  problemGraph,
-} from "../../../src/layout/build-problem.js";
-import { fontTableMeasurer } from "../../../src/layout/measure.js";
-import { layoutNarrow } from "../../../src/layout/layout-narrow.js";
-import { nodeTextAt } from "../../../src/layout/measured-node-text.js";
-import { sketchGeometry } from "../../../src/layout/sketch-geometry.js";
-import { routeBounds } from "../../../src/layout/route/channel-layout.js";
-import { routeMoved } from "../../../src/layout/route/channel-moved.js";
-import { proposeJointSketch } from "../../../src/layout/propose-joint-sketch.js";
-import { resolveMeasured } from "../../../src/layout/resolve-measured.js";
-import { routeSketch } from "../../../src/layout/sketch-route.js";
-import { polylines } from "../../../src/layout/stages/paths.js";
-import type { Vec } from "../../../src/layout/stages/plane.js";
-import type { LayoutResult, Measurer } from "../../../src/layout/types.js";
-import { atWidth } from "../../../src/layout/width.js";
+import { SourceMapSchema } from "@src/schema.js";
+import { viewport } from "@src/schema/viewport.js";
+import { buildProblem, problemGraph } from "@src/layout/build-problem.js";
+import { fontTableMeasurer } from "@src/layout/measure.js";
+import { layoutNarrow } from "@src/layout/layout-narrow.js";
+import { nodeTextAt } from "@src/layout/measured-node-text.js";
+import { sketchGeometry } from "@src/layout/sketch-geometry.js";
+import { routeBounds } from "@src/layout/route/channel-layout.js";
+import { routeMoved } from "@src/layout/route/channel-moved.js";
+import { proposeJointSketch } from "@src/layout/propose-joint-sketch.js";
+import { resolveMeasured } from "@src/layout/resolve-measured.js";
+import { routeSketch } from "@src/layout/sketch-route.js";
+import { polylines } from "@src/layout/stages/paths.js";
+import type { Vec } from "@src/layout/stages/plane.js";
+import type { Measurer } from "@src/layout/ports.js";
+import type { LayoutResult } from "@src/layout/types.js";
+import { atWidth } from "@src/layout/width.js";
 
 function sample(kind: "label" | "tag") {
   const source = SourceMapSchema.parse({

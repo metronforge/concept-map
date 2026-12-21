@@ -2,9 +2,9 @@ import { expect, test } from "vitest";
 import {
   axisModel,
   type ModelOptions,
-} from "../../../src/layout/relations/stated-model.js";
-import { statedRows } from "../../../src/layout/relations/stated-rows.js";
-import type { StatedInput } from "../../../src/layout/relations/stated-types.js";
+} from "@src/layout/relations/stated-model.js";
+import { statedRows } from "@src/layout/relations/stated-rows.js";
+import type { StatedInput } from "@src/layout/relations/stated-types.js";
 
 // Different facing edges leave different amounts of room when a pair reverses.
 const input: StatedInput = {

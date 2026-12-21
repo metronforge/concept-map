@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
-import { routeChannel } from "../../src/layout/route/channel.js";
-import { channelPort } from "../../src/layout/route/channel-port.js";
-import type { LayoutBox, LayoutPoint } from "../../src/layout/types.js";
+import { routeChannel } from "@src/layout/route/channel.js";
+import { channelPort } from "@src/layout/route/channel-port.js";
+import type { LayoutBox, LayoutPoint } from "@src/layout/types.js";
 
 function between(b: LayoutBox, box: LayoutBox, extent: LayoutBox) {
   const a: LayoutBox = [0, 0, 10, 10];

@@ -1,21 +1,19 @@
 import { expect, test, vi } from "vitest";
-import { SourceMapSchema } from "../../../src/schema.js";
-import {
-  buildProblem,
-  problemGraph,
-} from "../../../src/layout/build-problem.js";
-import type { Measurer, LayoutResult } from "../../../src/layout/types.js";
-import { routeSketch } from "../../../src/layout/sketch-route.js";
-import { proposeJointSketch } from "../../../src/layout/propose-joint-sketch.js";
-import { fontTableMeasurer } from "../../../src/layout/measure.js";
-import { layoutNarrow } from "../../../src/layout/layout-narrow.js";
-import { nodeTextAt } from "../../../src/layout/measured-node-text.js";
-import { sketchGeometry } from "../../../src/layout/sketch-geometry.js";
-import { sketchRankPlacement } from "../../../src/layout/relations/sketch-placement.js";
-import { jointSketchPlacement } from "../../../src/layout/relations/joint-placement.js";
-import { resolveMeasured } from "../../../src/layout/resolve-measured.js";
-import { viewport } from "../../../src/schema/viewport.js";
-import { atWidth } from "../../../src/layout/width.js";
+import { SourceMapSchema } from "@src/schema.js";
+import { buildProblem, problemGraph } from "@src/layout/build-problem.js";
+import type { Measurer } from "@src/layout/ports.js";
+import type { LayoutResult } from "@src/layout/types.js";
+import { routeSketch } from "@src/layout/sketch-route.js";
+import { proposeJointSketch } from "@src/layout/propose-joint-sketch.js";
+import { fontTableMeasurer } from "@src/layout/measure.js";
+import { layoutNarrow } from "@src/layout/layout-narrow.js";
+import { nodeTextAt } from "@src/layout/measured-node-text.js";
+import { sketchGeometry } from "@src/layout/sketch-geometry.js";
+import { sketchRankPlacement } from "@src/layout/relations/sketch-placement.js";
+import { jointSketchPlacement } from "@src/layout/relations/joint-placement.js";
+import { resolveMeasured } from "@src/layout/resolve-measured.js";
+import { viewport } from "@src/schema/viewport.js";
+import { atWidth } from "@src/layout/width.js";
 
 // A negative bearing puts ink outside even a correctly sized box. These
 // measurements are specific to the alternate label or the tag.

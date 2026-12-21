@@ -29,7 +29,7 @@ function scenarioText(map: ResolvedMap, measurer: Measurer) {
 
 /** Complete the routing facts where joint proposals also need text.
  * Reuse the checker shapes for every contact. */
-export function drawingFacts(
+export function jointFacts(
   source: SourceMap | ResolvedMap,
   map: ResolvedMap,
   measurer: Measurer,
@@ -48,16 +48,26 @@ export function drawingFacts(
     ...facts,
     text,
     measurer,
+    occupied,
+    viewport: viewportFromExtents(map, shapes, extents).filter((id) =>
+      id.startsWith("node-text:"),
+    ),
+  };
+}
+
+/** Diagnostics share the inputs of the joint screen but are not scored. */
+export function drawingFacts(...args: Parameters<typeof jointFacts>) {
+  const facts = jointFacts(...args);
+  const { map } = facts;
+  return {
+    ...facts,
     // Keep the extra pair scan off the path that only screens candidates.
     get occupiedOverlaps() {
-      return boxOverlaps(occupied);
+      return boxOverlaps(facts.occupied);
     },
     shared: sharedSegments(map, TEXT, facts.input.tolerance).map((s) => ({
       ...s,
       id: pairId("shared", s.a, s.b),
     })),
-    viewport: viewportFromExtents(map, shapes, extents).filter((id) =>
-      id.startsWith("node-text:"),
-    ),
   };
 }

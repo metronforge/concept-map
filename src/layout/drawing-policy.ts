@@ -13,6 +13,8 @@ export interface Policy {
   panel: boolean;
   pinned?: ReadonlySet<string>;
   kinds: readonly PairFact["kind"][];
+  /** Fixed text contacts added only for the current sketch pass. */
+  sketchPairs?: WeakMap<DrawingFacts["map"], PairFact[]>;
   viewport?: boolean;
   crossings?: boolean;
   constraint?: (verdict: ConstraintVerdict) => boolean;

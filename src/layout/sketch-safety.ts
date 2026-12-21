@@ -12,11 +12,11 @@ import {
   drawingDeferred,
   annotationPolicy,
 } from "./drawing-constraints.js";
-import {
-  brokenConstraints,
-  screenDrawing,
-  routingPolicy,
-} from "./screen-drawing.js";
+import { routingPolicy } from "./screen-drawing.js";
+import { nodeTextAt } from "./measured-node-text.js";
+import { boxesOf } from "./occupied-extent.js";
+import type { TextAt } from "./sketch-geometry.js";
+import { sketchScreen } from "./sketch-screen.js";
 
 /** Each proposal keeps the current winner and the engine as independent
  * references. Only the raw sketch checks required constraints. */
@@ -34,37 +34,34 @@ export function safeSketch(
   )(incumbent, candidate);
 }
 
-export function sketchSafety({
-  source,
-  draw,
-  original,
-  refinement,
-}: RouteDrawings) {
+export function sketchSafety(routes: RouteDrawings) {
+  return measuredSketchSafety(
+    routes,
+    nodeTextAt(routes.source, routes.measurer),
+  );
+}
+
+export function measuredSketchSafety(
+  { source, draw, original, refinement }: RouteDrawings,
+  textAt: TextAt,
+) {
   const policy = {
     ...routingPolicy,
     pinned: requiredPins(source),
     crossings: true,
     constraint: constraintRule(drawingDeferred),
   };
-  const refined = annotationPolicy(policy);
-  const engine = draw(original);
-  const safe = (incumbent: LayoutResult, candidate: LayoutResult) => {
-    const before = draw(incumbent);
-    const after = draw(candidate);
-    const raw = screenDrawing(after.raw, [before.raw, engine.raw], policy);
-    return (
-      raw.safe &&
-      (!refinement ||
-        screenDrawing(
-          after.refined(),
-          [before.refined(), engine.refined()],
-          refined,
-        ).safe)
-    );
-  };
-  safe.feasible = (result: LayoutResult) =>
-    !brokenConstraints(draw(result).raw, policy).length;
-  return safe;
+  return sketchScreen(
+    original,
+    (item) => {
+      const drawing = draw(item);
+      const map = drawing.raw.map;
+      const text = textAt(boxesOf(map));
+      return { ...drawing, text };
+    },
+    policy,
+    refinement && annotationPolicy(policy),
+  );
 }
 
 /** Start ordinary comparisons at the first safe repair. A broken engine's

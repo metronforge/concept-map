@@ -35,9 +35,10 @@ const key = (pair: PairFact) =>
       )
     : pair.id;
 
-function deepest(facts: DrawingFacts, { kinds, pinned }: Policy) {
+function deepest(facts: DrawingFacts, { kinds, pinned, sketchPairs }: Policy) {
   const out = new Map<string, PairFact>();
-  for (const pair of facts.pairs) {
+  const extra = sketchPairs?.get(facts.map);
+  for (const pair of extra ? facts.pairs.concat(extra) : facts.pairs) {
     const { contact: c } = pair;
     if (
       c.band !== "defect" ||

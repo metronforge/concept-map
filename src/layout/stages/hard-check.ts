@@ -26,20 +26,27 @@ export function checkHard(
   resolved: ResolvedMap,
   options: CheckOptions = {},
 ): HardReport {
-  return hardReport(source, resolved, contactInputs(source, resolved, options));
+  return hardReport(
+    source,
+    resolved,
+    contactInputs(source, resolved, options),
+    sharedSegments,
+  );
 }
 
+/** A full report measures shared stretches. Sketch scores exclude them. */
 export function hardReport(
   source: SourceMap | ResolvedMap,
   resolved: ResolvedMap,
   input: ReturnType<typeof contactInputs>,
+  shared: typeof sharedSegments,
 ): HardReport {
-  const { shapes, size, tolerance } = input;
+  const { shapes, size } = input;
   const report: HardReport = {
     hard: 0,
     viewport: viewportDefects(resolved, shapes, size),
     constraints: checkConstraints(source, resolved),
-    ...pairReport(resolved, input, sharedSegments(resolved, size, tolerance)),
+    ...pairReport(resolved, input, shared(resolved, size, input.tolerance)),
   };
   report.hard = hardCount(report);
   return report;

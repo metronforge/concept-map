@@ -1,14 +1,12 @@
 import type { ResolvedMap, SourceMap } from "../schema.js";
 import type { Measurer } from "./ports.js";
-import { byDrawing } from "./drawing-cache.js";
+import { sketchScreen } from "./sketch-screen.js";
+import type { TextAt } from "./sketch-geometry.js";
+import { measuredNodeText } from "./measured-node-text.js";
+import { boxesOf } from "./occupied-extent.js";
 import { drawingMeasurer, type RouteRefinement } from "./route-drawings.js";
-import { drawingFacts } from "./drawing-facts.js";
-import {
-  brokenConstraints,
-  routingPolicy,
-  screenDrawing,
-  type Policy,
-} from "./screen-drawing.js";
+import { jointFacts } from "./drawing-facts.js";
+import { routingPolicy, type Policy } from "./screen-drawing.js";
 import { constraintRule, drawingDeferred } from "./drawing-constraints.js";
 import { refine } from "./stages/refine.js";
 
@@ -27,24 +25,30 @@ export function jointSafety(
   engine: ResolvedMap,
   measurer: Measurer,
   refinement?: RouteRefinement,
+  textAt?: TextAt,
 ) {
-  const raw = byDrawing((map: ResolvedMap) =>
-    drawingFacts(source, map, drawingMeasurer(map, measurer, refinement)),
+  const safe = sketchScreen(
+    engine,
+    (map) => {
+      const host = drawingMeasurer(map, measurer, refinement);
+      const raw = jointFacts(source, map, host);
+      return {
+        raw,
+        // The refinement host sizes annotations. Placement fixes the text
+        // scale shared by all boxes and lines in this pass.
+        text: refinement
+          ? (textAt?.(boxesOf(map)) ?? measuredNodeText(map, measurer))
+          : raw.text,
+        refined: () =>
+          jointFacts(source, refine(map, host, raw.text), host, raw.text),
+      };
+    },
+    jointPolicy,
+    refinement && jointPolicy,
   );
-  const refined = byDrawing((map: ResolvedMap) => {
-    const { measurer, text } = raw(map);
-    return drawingFacts(source, refine(map, measurer, text), measurer, text);
-  });
   return (after: ResolvedMap, incumbent = engine) => {
-    const passes = (read: typeof raw) =>
-      screenDrawing(read(after), [read(incumbent), read(engine)], jointPolicy)
-        .safe;
-    const accepted = passes(raw) && (!refinement || passes(refined));
-    return {
-      accepted,
-      repair:
-        accepted && brokenConstraints(raw(incumbent), jointPolicy).length > 0,
-    };
+    const accepted = safe(incumbent, after);
+    return { accepted, repair: accepted && !safe.feasible(incumbent) };
   };
 }
 

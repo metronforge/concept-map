@@ -57,6 +57,10 @@ export function occupiedNodeExtents(
   );
 }
 
+/** Nonempty variants occur in the same scenario order in every drawing. */
+export const nodeTextId = (node: string, index: number) =>
+  `node-text:${node}:${index}`;
+
 function nodeExtent(
   node: string,
   attachments: Part[],
@@ -65,7 +69,7 @@ function nodeExtent(
   const parts = [
     ...attachments,
     ...(texts ?? []).map((text, index) => ({
-      id: `node-text:${node}:${index}`,
+      id: nodeTextId(node, index),
       box: text.box,
     })),
   ];

@@ -13,8 +13,8 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Share the panel choice with routing. Measured 46520 B + 100 B.
-    limit: "46620 B",
+    // Keep the full report when the player checks shared segments. Measured 46628 B + 100 B.
+    limit: "46728 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -55,8 +55,8 @@ const cases = [
       "dist/layout/index.js": "{ layout, measureLabel }",
     },
     gzip: true,
-    // Measured 27980 B + 839 B margin (dropped free hints before staging).
-    limit: "30700 B",
+    // Use the same node text in sketch placement and screening. Measured 30721 B + 100 B.
+    limit: "30821 B",
   },
   {
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",

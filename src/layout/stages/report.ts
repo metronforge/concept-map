@@ -4,6 +4,7 @@ import type { ResolvedMap, SourceMap } from "../../schema.js";
 import { contactInputs } from "./contact-inputs.js";
 import { crossingPairs } from "./contacts.js";
 import { hardReport, contactLists } from "./hard-check.js";
+import { sharedSegments } from "./shared-segments.js";
 import { reading } from "./reading.js";
 import type { CheckOptions, LayoutReport } from "./quality.js";
 export type { Band, CheckOptions, Contact, LayoutReport } from "./quality.js";
@@ -19,13 +20,10 @@ export function check(
   resolved: ResolvedMap,
   options: CheckOptions = {},
 ): LayoutReport {
-  const { size, tolerance, shapes, judge } = contactInputs(
-    source,
-    resolved,
-    options,
-  );
+  const input = contactInputs(source, resolved, options);
+  const { size, tolerance, shapes } = input;
   return {
-    ...hardReport(source, resolved, { shapes, judge, size, tolerance }),
+    ...hardReport(source, resolved, input, sharedSegments),
     crossings: crossingPairs(shapes),
     reading: reading(source, resolved, tolerance),
     text: {

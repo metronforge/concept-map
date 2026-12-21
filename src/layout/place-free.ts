@@ -105,12 +105,7 @@ async function placeFreeCandidate(
     measurer,
     refinement,
   );
-  const inspect = inspectRoutes(
-    routes,
-    baseline.result,
-    problem.constraints,
-    freeRepairs(routes.draw(baseline.result).raw, ids),
-  );
+  const inspect = inspectRoutes(routes, baseline.result, problem.constraints);
   const refusal: CrossingRefusal = {};
   const conflicts = routed ? inspect(routed, refusal) : [...ids];
   if (!routed || conflicts?.length !== 0)

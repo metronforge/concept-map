@@ -1,5 +1,5 @@
 import { spacingOrders } from "./channel-spacing-order.js";
-import { routeIssues } from "./route-audit.js";
+import { routeIssues, type Shape } from "./route-audit.js";
 import type { Obstacles } from "./channel-grid.js";
 
 type Route = { id: string; points: number[][] };
@@ -7,7 +7,7 @@ type Group = ReturnType<typeof spacingOrders>[number];
 type Problem = {
   viewBox: number[];
   obstacles?: Obstacles;
-  nodes: readonly { id: string; box: number[] }[];
+  nodes: readonly Shape[];
   edges: {
     id: string;
     from: {
@@ -25,20 +25,28 @@ type Problem = {
   }[];
 };
 
-function corridor(problem: Problem, group: Group) {
-  const axis = group.axis,
-    across = 1 - axis;
-  let low = 0,
-    high = problem.viewBox[across];
-  for (const { box } of problem.obstacles?.() ?? problem.nodes) {
-    if (box[axis] > group.end || box[axis] + box[axis + 2] < group.start)
-      continue;
+/** Limits of a straight run. For a guide that cuts a circle, use the
+ * centre to decide which side of the corridor that circle belongs to. */
+export function corridor(
+  obstacles: readonly Shape[],
+  axis: number,
+  start: number,
+  end: number,
+  coordinate: number,
+  low = -Infinity,
+  high = Infinity,
+) {
+  const across = 1 - axis;
+  for (const shape of obstacles) {
+    const { box } = shape;
+    if (box[axis] > end || box[axis] + box[axis + 2] < start) continue;
     const from = box[across],
       to = from + box[across + 2];
-    if (to <= group.coordinate) low = Math.max(low, to);
-    if (from >= group.coordinate) high = Math.min(high, from);
+    const centre = shape.circle?.at[across];
+    if ((centre ?? to) <= coordinate) low = Math.max(low, to);
+    if ((centre ?? from) >= coordinate) high = Math.min(high, from);
   }
-  return [(low + group.coordinate) / 2, (high + group.coordinate) / 2];
+  return [low, high];
 }
 
 function positions(problem: Problem, group: Group, routes: Route[]) {
@@ -51,20 +59,28 @@ function positions(problem: Problem, group: Group, routes: Route[]) {
   });
   if (pins.length > 1) return group.order.map(() => group.coordinate);
   const middle = pins[0] ?? (group.order.length - 1) / 2;
-  const [low, high] = corridor(problem, group);
+  const [low, high] = corridor(
+    problem.obstacles?.() ?? problem.nodes,
+    group.axis,
+    group.start,
+    group.end,
+    group.coordinate,
+    0,
+    problem.viewBox[1 - group.axis],
+  );
   const below = group.order.length - 1 - middle;
   const gap = Math.max(
     0,
     Math.min(
       4,
-      middle ? (group.coordinate - low) / middle : Infinity,
-      below ? (high - group.coordinate) / below : Infinity,
+      middle ? (group.coordinate - low) / 2 / middle : Infinity,
+      below ? (high - group.coordinate) / 2 / below : Infinity,
     ),
   );
   return group.order.map((_, rank) => group.coordinate + (rank - middle) * gap);
 }
 
-function shifted(route: Route, changes: [number, number, number][]) {
+export function shifted(route: Route, changes: [number, number, number][]) {
   const points = route.points.map((p) => [...p]);
   for (const [segment, across, value] of changes) {
     points[segment][across] = value;
@@ -73,11 +89,10 @@ function shifted(route: Route, changes: [number, number, number][]) {
   return { ...route, points };
 }
 
-function valid(problem: Problem, before: Route[], after: Route[]) {
+export function validTracks(problem: Problem, before: Route[], after: Route[]) {
   return after.every((route, index) => {
     const edge = problem.edges.find((e) => e.id === route.id)!;
-    const nodes = problem.obstacles?.(edge) ?? problem.nodes;
-    if (routeIssues({ nodes }, edge, route).length) return false;
+    if (routeIssues(problem, edge, route).length) return false;
     if (
       route.points.some((p) =>
         p.some((v, axis) => v < 0 || v > problem.viewBox[axis]),
@@ -106,7 +121,7 @@ export function spaceChannels(problem: Problem, routes: Route[]) {
     }
   }
   const result = routes.map((route) => shifted(route, changes.get(route.id)!));
-  return valid(problem, routes, result)
+  return validTracks(problem, routes, result)
     ? result
     : routes.map((route) => shifted(route, []));
 }

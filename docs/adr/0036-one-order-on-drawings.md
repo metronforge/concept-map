@@ -110,12 +110,11 @@ required constraint. **Safe**: passes rule 3. **Better**: rule 4.
 8. **Build with what is judged; diagnostics are a closed list.** ADR 0031
    holds. Each new element joins its owner's occupied extent in the change
    that draws it. Sketches check node text against other boxes and unrelated
-   lines at the scale used for placement and routing. The remaining
-   diagnostic classes and the stages that will enforce them follow.
-   - visit-number contacts: the decision in #442, then the badge stage;
-   - shared segments: the reroute in #63;
-   - lines against attached elements (#270): first reported by
-     `lineContacts`, then modelled by routing.
+   lines at the scale used for placement and routing. Sketches and routes
+   check lines against visit numbers and callout markers on other nodes.
+   The remaining diagnostic classes and the stages that will enforce them follow.
+   - visit numbers against boxes and other numbers: the badge stage (#442);
+   - shared segments: the reroute in #63.
      A class is enforced when its stage models it and the 92 cases pass rule 7.
      A new class joins the list only with the author's approval.
 

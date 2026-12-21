@@ -2,7 +2,8 @@ import type { ResolvedMap, SourceMap } from "../schema.js";
 import type { CheckOptions, Contact } from "./stages/quality.js";
 import type { RouteDefect } from "./stages/edge-routes.js";
 import { contactInputs } from "./stages/contact-inputs.js";
-import { crossingPairs } from "./stages/contacts.js";
+import { crossingPairs, lineAttachmentContacts } from "./stages/contacts.js";
+import { occupiedExtents, type OccupiedExtent } from "./occupied-extent.js";
 import { contactLists, pairReport } from "./stages/hard-check.js";
 import { labelsInPanel } from "./stages/presentation.js";
 import { reportDistance } from "./stages/report-distance.js";
@@ -123,6 +124,25 @@ export type DrawingFacts = ReturnType<typeof routingFacts> & {
   crossingReport?: ReturnType<typeof crossingPairs>;
   viewport?: string[];
 };
+
+/** Reuse the measured extents on joint sketches. Only the circles
+ * matter here, so route inspection needs no node-text measurements. */
+export function attachmentContacts({
+  map,
+  input,
+  extents = occupiedExtents(map, input.size),
+}: DrawingFacts & { extents?: Record<string, OccupiedExtent> }) {
+  return lineAttachmentContacts(input.shapes, input.judge, extents);
+}
+
+export function attachmentPairs(facts: DrawingFacts) {
+  return attachmentContacts(facts).map((c) => pairFact("contact", c));
+}
+
+/** Keep the public report and the route cache free of internal contacts. */
+export function routePairs(facts: DrawingFacts) {
+  return facts.pairs.concat(attachmentPairs(facts));
+}
 
 /** Refinement moves annotations only. Reuse the verdicts and crossing count
  * for the fixed boxes and paths, including a count of zero. */

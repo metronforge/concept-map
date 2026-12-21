@@ -8,6 +8,8 @@ import {
   type RouteDrawings,
   type RouteRefinement,
 } from "./route-drawings.js";
+import { byDrawing } from "./drawing-cache.js";
+import { routePairs } from "./route-facts.js";
 import { newRoutingDefects } from "./routing-defects.js";
 import { routingPolicy, type Policy } from "./screen-drawing.js";
 import { crossingConflicts, routingConflictEdges } from "./route-conflicts.js";
@@ -36,6 +38,7 @@ export function inspectorPolicy(
   const broken = constraintRule(drawingDeferred);
   return {
     ...routingPolicy,
+    pairs: byDrawing(routePairs),
     crossings: true,
     pinned: requiredPins(source),
     conflictIds: routingConflictEdges,

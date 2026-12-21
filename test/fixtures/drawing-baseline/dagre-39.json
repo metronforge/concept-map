@@ -52,12 +52,7 @@
   "1-1": {
     "bends": 10,
     "broken": [],
-    "pairs": {
-      "contact[\"line:return\",\"node:prefix\"]": {
-        "band": "tight",
-        "depth": -0.09523809523809523
-      }
-    },
+    "pairs": {},
     "pinDistance": 1159.036,
     "rank": 32,
     "rawCrossings": 0,
@@ -352,10 +347,6 @@
         "band": "tight",
         "depth": -0.22633661476842667
       },
-      "contact[\"label:measure\",\"line:measure\"]": {
-        "band": "tight",
-        "depth": -0.24579496194565126
-      },
       "contact[\"label:next\",\"step:next\"]": {
         "band": "tight",
         "depth": -0.24133140554218105
@@ -367,10 +358,6 @@
       "contact[\"label:request\",\"step:request\"]": {
         "band": "tight",
         "depth": -0.24133140554218188
-      },
-      "contact[\"line:retry\",\"node:box\"]": {
-        "band": "tight",
-        "depth": -0.09523809523809523
       },
       "ink[\"label:fresh\",\"node:retry\"]": {
         "band": "tight",

@@ -1,3 +1,4 @@
+import { sketchChannels } from "./route/channel-attachments.js";
 import { viewport } from "../schema/viewport.js";
 import type { RecordSketchConflict } from "./relations/sketch-order.js";
 import { needsWidthPass } from "./width.js";
@@ -11,11 +12,7 @@ import { nodeTextAt } from "./measured-node-text.js";
 import { sketchGeometry, type SketchGeometry } from "./sketch-geometry.js";
 import { placementRoutes } from "./sketch-placement-routes.js";
 import { shortenSketchRoutes } from "./sketch-returns.js";
-import {
-  routeLayout,
-  routeBounds,
-  type ChannelGraph,
-} from "./route/channel-layout.js";
+import { detours } from "./sketch-detours.js";
 import { routeDrawings, type RouteDrawings } from "./route-drawings.js";
 import { placeAnnotations } from "./stages/placement.js";
 import { checkPlacement } from "./sketch-report.js";
@@ -62,7 +59,14 @@ export function chooseMeasuredSketch(
   sizingWidthEm?: number,
   record?: RecordSketchConflict,
 ) {
-  const routes = { ...drawings, graph: { ...drawings.graph, geometry } };
+  const routes = {
+    ...drawings,
+    graph: {
+      ...drawings.graph,
+      geometry,
+      tracks: sketchChannels((r) => drawings.draw(r).raw),
+    },
+  };
   const safe = measuredSketchSafety(routes, geometry.textAt);
   const candidates = placementRoutes(
     problem,
@@ -93,7 +97,13 @@ function chooseDetour(
   let best = placed;
   let repair = !safe.feasible(placed);
   let hard = placementHard(initial);
-  const routes = detours(problem, graph, placed, initial.lines.boxes);
+  const routes = detours(
+    problem,
+    graph,
+    placed,
+    initial.lines.boxes,
+    safe.fixed(placed),
+  );
   for (const candidate of routes) {
     const after = draw(candidate);
     // A wider first pass enlarges boxes when layout remeasures at a given width.
@@ -154,31 +164,4 @@ function choosePlacement(
     safe,
     winners,
   );
-}
-
-/** A side shared by both ends can take an arrow around an intervening box. */
-function* detours(
-  problem: LayoutProblem,
-  graph: ChannelGraph,
-  placed: LayoutResult,
-  contacts: ReturnType<typeof checkPlacement>["lines"]["boxes"],
-) {
-  if (!contacts.length) return;
-  for (const edge of graph.edges) {
-    if (
-      !contacts.some((c) => c.band === "defect" && c.b === `line:${edge.id}`) ||
-      problem.constraints.some((h) => h.kind === "side" && h.edge === edge.id)
-    )
-      continue;
-    for (const side of ["right", "left", "top", "bottom"] as const) {
-      const route = routeLayout(
-        { ...graph, edges: [edge] },
-        placed,
-        placed.nodes,
-        routeBounds(placed.nodes),
-        { [edge.id]: { from: side, to: side } },
-      );
-      if (route) yield route;
-    }
-  }
 }

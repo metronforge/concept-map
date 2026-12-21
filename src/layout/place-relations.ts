@@ -4,6 +4,7 @@ import { statedProposal } from "./stated-proposal.js";
 import type { Measurer } from "./ports.js";
 import type { PlacementOutcome } from "./outcomes.js";
 import type { LayoutResult, UnsupportedHint } from "./types.js";
+import { attachmentGeometry } from "./route/channel-geometry.js";
 import { inspectRoutes } from "./inspect-routes.js";
 import {
   alignedDrawings,
@@ -89,7 +90,10 @@ function router(
   result: LayoutResult,
   routes: RouteDrawings,
 ): Route {
-  const { graph } = routes;
+  const graph = {
+    ...routes.graph,
+    geometry: attachmentGeometry(routes.source),
+  };
   const along = input.direction === "right" ? 0 : 1;
   const order = declaredDrawingOrder(problem, input);
   const inspect = inspectRoutes(routes, result);

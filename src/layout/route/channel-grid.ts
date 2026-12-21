@@ -1,3 +1,5 @@
+import { segmentCircleGap, type Circle } from "../stages/plane.js";
+
 type Point = [number, number];
 type Side = "right" | "bottom" | "left" | "top";
 type Terminal = {
@@ -6,27 +8,35 @@ type Terminal = {
   point: Point;
   sides: readonly Side[];
 };
-type Node = { id: string; box: [number, number, number, number] };
+export type Obstacle = {
+  id: string;
+  box: [number, number, number, number];
+  circle?: Circle;
+};
 type Connection = { from: Terminal; to: Terminal };
 /** Shared corridors see every extent. A single path keeps its two ports. */
 export type Obstacles = (edge?: {
   from: { id: string };
   to: { id: string };
-}) => readonly Node[];
+}) => readonly Obstacle[];
 const directions: Side[] = ["right", "bottom", "left", "top"];
 const same = (a: readonly number[], b: readonly number[]) =>
   a.every((v, i) => v === b[i]);
 
+export function boundaries(nodes: readonly Obstacle[], dimension: number) {
+  return nodes.flatMap(({ box }) => [
+    box[dimension],
+    box[dimension] + box[dimension + 2],
+  ]);
+}
+
 function axis(
-  nodes: readonly Node[],
+  nodes: readonly Obstacle[],
   ends: Terminal[],
   dimension: number,
   limit?: number,
 ) {
-  const bounds = nodes.flatMap(({ box }) => [
-    box[dimension],
-    box[dimension] + box[dimension + 2],
-  ]);
+  const bounds = boundaries(nodes, dimension);
   const ports = ends.map((t) => t.point[dimension]);
   bounds.push(...ports);
   const sorted = [...new Set(bounds)].sort((a, b) => a - b);
@@ -45,7 +55,12 @@ function axis(
     .sort((a, b) => a - b);
 }
 
-function blocked(a: Point, b: Point, { id, box }: Node, ends: Terminal[]) {
+function blocked(
+  a: Point,
+  b: Point,
+  { id, box, circle }: Obstacle,
+  ends: Terminal[],
+) {
   const along = a[0] === b[0] ? 1 : 0,
     across = 1 - along;
   if (a[across] < box[across] || a[across] > box[across] + box[across + 2])
@@ -56,6 +71,7 @@ function blocked(a: Point, b: Point, { id, box }: Node, ends: Terminal[]) {
     box[along] + box[along + 2],
   );
   if (lo > hi) return false;
+  if (circle) return segmentCircleGap(a, b, circle) < 0;
   if (lo < hi) return true;
   const point = [...a];
   point[along] = lo;
@@ -70,7 +86,7 @@ function blocked(a: Point, b: Point, { id, box }: Node, ends: Terminal[]) {
 
 /** Channel midlines plus terminal projections; frame interiors are not obstacles. */
 export function channelGrid(
-  nodes: readonly Node[],
+  nodes: readonly Obstacle[],
   connection: Connection,
   viewBox?: Point,
   obstacles = nodes,
@@ -96,7 +112,7 @@ function neighbours(
   at: number,
   width: number,
   points: Point[],
-  nodes: readonly Node[],
+  nodes: readonly Obstacle[],
   ends: Terminal[],
 ) {
   const x = at % width;

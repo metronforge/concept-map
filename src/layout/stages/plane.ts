@@ -3,6 +3,7 @@
  * the clear gap between two shapes, negative is how deep they overlap.
  */
 export type Vec = readonly [number, number];
+export type Circle = { at: Vec; radius: number };
 /** Left, top, width, height — the same tuple as a node box. */
 export type Rect = readonly [number, number, number, number];
 
@@ -42,6 +43,10 @@ function pointSegment(p: Vec, a: Vec, b: Vec): number {
   const t = len < EPS ? 0 : Math.max(0, Math.min(1, dot(sub(p, a), ab) / len));
   return Math.hypot(p[0] - a[0] - t * ab[0], p[1] - a[1] - t * ab[1]);
 }
+
+/** Signed gap to the finite segment, including its two ends. */
+export const segmentCircleGap = (a: Vec, b: Vec, { at, radius }: Circle) =>
+  pointSegment(at, a, b) - radius;
 
 function segmentsMeet(a: Vec, b: Vec, c: Vec, d: Vec): boolean {
   const d1 = cross(sub(b, a), sub(c, a)),

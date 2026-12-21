@@ -1,10 +1,12 @@
 import type { Contact, LayoutReport } from "./quality.js";
 import type { Drawn } from "./drawn.js";
+import type { OccupiedExtent } from "../occupied-extent.js";
 import {
   circleGap,
   circleRectGap,
   crossings,
   rectGap,
+  segmentCircleGap,
   segmentRectGap,
   type Rect,
   type Vec,
@@ -117,27 +119,61 @@ export function numberBoxContacts(d: Drawn, judge: Judge): Contact[] {
   return out;
 }
 
+type Edge = Drawn["edges"][number];
+type Line = Pick<Edge, "lines" | "error">;
+
+function boxContact(
+  out: Contact[],
+  judge: Judge,
+  node: Drawn["nodes"][number],
+  edge: Edge,
+) {
+  judge(out, `node:${node.id}`, `line:${edge.id}`, lineGap(edge, node.box));
+}
+
+/** An arrow may pass either end's own attachments. */
 export function lineContacts(
   d: Drawn,
   judge: Judge,
-): Pick<LayoutReport["lines"], "boxes"> {
-  const out: Pick<LayoutReport["lines"], "boxes"> = { boxes: [] };
+  compare = boxContact,
+): Contact[] {
+  const out: Contact[] = [];
   for (const e of d.edges)
     for (const n of d.nodes)
-      if (n.id !== e.from && n.id !== e.to)
-        judge(out.boxes, `node:${n.id}`, `line:${e.id}`, lineGap(e, n.box));
+      if (n.id !== e.from && n.id !== e.to) compare(out, judge, n, e);
   return out;
 }
 
+/** Routing checks use the individual circles, never the empty corners
+ * of their bounds. The public report checks only the node rectangles. */
+export function lineAttachmentContacts(
+  d: Drawn,
+  judge: Judge,
+  extents: Record<string, OccupiedExtent>,
+) {
+  return lineContacts(d, judge, (out, record, node, edge) => {
+    for (const { id, circle } of extents[node.id].parts)
+      if (circle) {
+        const gap = chordGap(edge, circle, segmentCircleGap);
+        record(out, id, `line:${edge.id}`, gap);
+      }
+  });
+}
+
+export function lineGap(edge: Line, box: Rect): number {
+  return chordGap(edge, box, segmentRectGap);
+}
+
 /** The gap to the chords less their flattening bound, so a curve that
- * reaches the box between two chords is never reported clear. */
-export function lineGap(
-  { lines, error }: Pick<Drawn["edges"][number], "lines" | "error">,
-  box: Rect,
+ * reaches the shape between two chords is never reported clear. */
+function chordGap<T>(
+  { lines, error }: Line,
+  shape: T,
+  distance: (a: Vec, b: Vec, shape: T) => number,
 ): number {
   let gap = Infinity;
   for (const line of lines)
     for (let k = 1; k < line.length; k++)
-      gap = Math.min(gap, segmentRectGap(line[k - 1], line[k], box));
+      gap = Math.min(gap, distance(line[k - 1], line[k], shape));
   return gap - error;
 }

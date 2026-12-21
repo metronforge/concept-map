@@ -1,6 +1,11 @@
 import type { ResolvedMap, SourceMap } from "../schema.js";
 import type { Measurer } from "./ports.js";
-import { routesWithCrossings, pairFact, pairId } from "./route-facts.js";
+import {
+  attachmentPairs,
+  routesWithCrossings,
+  pairFact,
+  pairId,
+} from "./route-facts.js";
 import { sharedSegments } from "./stages/shared-segments.js";
 import { occupiedExtents } from "./occupied-extent.js";
 import { nodeTextContacts } from "./node-text-contacts.js";
@@ -49,6 +54,7 @@ export function jointFacts(
     text,
     measurer,
     occupied,
+    extents,
     viewport: viewportFromExtents(map, shapes, extents).filter((id) =>
       id.startsWith("node-text:"),
     ),
@@ -65,6 +71,7 @@ export function drawingFacts(...args: Parameters<typeof jointFacts>) {
     get occupiedOverlaps() {
       return boxOverlaps(facts.occupied);
     },
+    lineAttachments: attachmentPairs(facts),
     shared: sharedSegments(map, TEXT, facts.input.tolerance).map((s) => ({
       ...s,
       id: pairId("shared", s.a, s.b),

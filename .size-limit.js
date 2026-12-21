@@ -13,8 +13,8 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Keep the full report when the player checks shared segments. Measured 46628 B + 100 B.
-    limit: "46728 B",
+    // Check reroutes against attached numbers and markers. Measured 46746 B + 100 B.
+    limit: "46846 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -55,36 +55,38 @@ const cases = [
       "dist/layout/index.js": "{ layout, measureLabel }",
     },
     gzip: true,
-    // Compare the final routes with the engine from the same width pass. Measured 30980 B + 100 B.
-    limit: "31080 B",
+    // Check arrows against attached numbers and markers. Measured 31145 B + 100 B.
+    limit: "31245 B",
   },
   {
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",
     path: "dist/layout/place-stated-request.js",
     gzip: true,
-    // Keep step numbers clear of narrow labels after boxes move. Measured 49363 B + 100 B.
-    limit: "49463 B",
+    // Route moved boxes and free arrows around attached circles. Measured 50089 B + 100 B.
+    limit: "50189 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",
     path: "dist/layout/place-sketch.js",
     gzip: true,
-    // Keep earlier sketch winners for the final drawing check. Measured 37901 B + 100 B.
-    limit: "38001 B",
+    // Route sketch arrows around numbers and callouts. Measured 38942 B + 100 B;
+    // the rise of more than 1 KB was approved by the author in its pull request.
+    limit: "39042 B",
   },
   {
     name: "joint sketch selection (standalone on-demand entry)",
     path: "dist/layout/finish-sketch.js",
     gzip: true,
-    // Use the same text bounds for joint placement and routing. Measured 40290 B + 100 B.
-    limit: "40390 B",
+    // Find open tracks between attached numbers and callouts. Measured 41379 B + 100 B;
+    // the rise of more than 1 KB was approved by the author in its pull request.
+    limit: "41479 B",
   },
   {
     name: "channel routing (standalone on-demand entry)",
     path: "dist/layout/route/channel-layout.js",
     gzip: true,
-    // Measured 4436 B + 130 B margin.
-    limit: "4566 B",
+    // Check channel paths and spaced tracks against circles. Measured 4734 B + 100 B.
+    limit: "4834 B",
   },
   {
     name: "layout check (quality report with font tables, without Zod)",

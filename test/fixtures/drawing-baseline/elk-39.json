@@ -55,20 +55,7 @@
   "1-1": {
     "bends": 14,
     "broken": [],
-    "pairs": {
-      "contact[\"label:prefix\",\"node:reply\"]": {
-        "band": "tight",
-        "depth": -0.1258998079010239
-      },
-      "contact[\"line:return\",\"node:prefix\"]": {
-        "band": "tight",
-        "depth": -0.23809523809523808
-      },
-      "ink[\"label:prefix\",\"node:reply\"]": {
-        "band": "tight",
-        "depth": -0.1258998079010239
-      }
-    },
+    "pairs": {},
     "pinDistance": 630.698,
     "rank": 32,
     "rawCrossings": 0,
@@ -107,10 +94,6 @@
       "contact[\"label:belongs\",\"line:belongs\"]": {
         "band": "tight",
         "depth": -0.22639507927441183
-      },
-      "contact[\"line:belongs\",\"node:interrupted\"]": {
-        "band": "tight",
-        "depth": -0.11904761904761904
       },
       "ink[\"label:replace\",\"node:worlds\"]": {
         "band": "tight",
@@ -920,10 +903,6 @@
       "contact[\"label:screen\",\"line:screen\"]": {
         "band": "tight",
         "depth": -0.21184142202608178
-      },
-      "contact[\"line:screen\",\"node:calls\"]": {
-        "band": "tight",
-        "depth": -0.09523809523810607
       },
       "ink[\"label:dom\",\"node:network\"]": {
         "band": "tight",

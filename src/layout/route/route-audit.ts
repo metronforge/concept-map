@@ -1,3 +1,7 @@
+import type { Obstacles } from "./channel-grid.js";
+import { segmentCircleGap, type Circle } from "../stages/plane.js";
+import type { LayoutPoint } from "../types.js";
+
 type Terminal = {
   id: string;
   kind: "node" | "frame";
@@ -5,7 +9,7 @@ type Terminal = {
   sides: readonly string[];
 };
 type Edge = { from: Terminal; to: Terminal };
-type Shape = { id: string; box: number[] };
+export type Shape = { id: string; box: number[]; circle?: Circle };
 const same = (a: readonly number[], b: readonly number[]) =>
   a.every((v, i) => v === b[i]);
 
@@ -26,6 +30,10 @@ function unwantedContact(a: number[], b: number[], shape: Shape, edge: Edge) {
     Math.min(Math.max(a[1], b[1]), y + h),
   ];
   if (low.some((v, i) => v > high[i])) return false;
+  if (shape.circle)
+    return (
+      segmentCircleGap(a as LayoutPoint, b as LayoutPoint, shape.circle) < 0
+    );
   return (
     !same(low, high) ||
     ![edge.from, edge.to].some(
@@ -34,9 +42,9 @@ function unwantedContact(a: number[], b: number[], shape: Shape, edge: Edge) {
   );
 }
 
-/** Exact port, direction and box audit shared by candidate geometry reports. */
+/** Exact port, direction and obstacle audit shared by candidate geometry reports. */
 export function routeIssues(
-  problem: { nodes: readonly Shape[] },
+  problem: { nodes: readonly Shape[]; obstacles?: Obstacles },
   edge: Edge,
   route: { points: number[][] },
 ) {
@@ -52,12 +60,13 @@ export function routeIssues(
     issues.push("source side changed");
   if (!edge.to.sides.includes(outward(points.at(-1)!, points.at(-2)!)))
     issues.push("destination side changed");
+  const shapes = problem.obstacles?.(edge) ?? problem.nodes;
   for (let i = 1; i < points.length; i++) {
     const a = points[i - 1],
       b = points[i];
     if (same(a, b)) issues.push("zero-length segment");
     if (a[0] !== b[0] && a[1] !== b[1]) issues.push("non-orthogonal segment");
-    for (const shape of problem.nodes)
+    for (const shape of shapes)
       if (unwantedContact(a, b, shape, edge))
         issues.push(`node contact: ${shape.id}`);
   }

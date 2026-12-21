@@ -1,3 +1,7 @@
+import { byDrawing } from "./drawing-cache.js";
+import { sketchChannels } from "./route/channel-attachments.js";
+import { routingFacts } from "./route-facts.js";
+import { atWidth } from "./width.js";
 import type { ResolvedMap, SourceMap } from "../schema.js";
 import type { LayoutProblem } from "./problem.js";
 import type { LayoutResult } from "./types.js";
@@ -14,6 +18,20 @@ import { nodeTextAt } from "./measured-node-text.js";
 import { sketchGeometry } from "./sketch-geometry.js";
 import { jointSafety } from "./joint-safety.js";
 
+function jointTracks(
+  source: SourceMap,
+  draw: (result: LayoutResult) => ResolvedMap,
+  measurer: Measurer,
+  widthEm?: number,
+) {
+  return sketchChannels((result) => {
+    const map = draw(result);
+    return routingFacts(source, map, {
+      measureLabel: atWidth(measurer, map, widthEm),
+    });
+  });
+}
+
 /** One optimum and one route, or the engine fallback. Keep the reserved drawing
  * that passed both safety checks; resolving its routes again loses that reserve.
  * The caller still compares it with the existing preferred-sketch drawing. */
@@ -28,8 +46,9 @@ export function proposeJointSketch(
   geometry = sketchGeometry(source, nodeTextAt(source, measurer)),
 ) {
   const graph = { ...problemGraph(problem), geometry };
-  const draw = (result: LayoutResult) =>
-    resolveJointSketch(source, graph, result, measurer, widthEm);
+  const draw = byDrawing((result: LayoutResult) =>
+    resolveJointSketch(source, graph, result, measurer, widthEm),
+  );
   const engine = draw(original);
   const fallback = { result: original, resolved: engine, placement: null };
   const { textAt } = geometry;
@@ -37,7 +56,7 @@ export function proposeJointSketch(
   const placement = jointSketchPlacement(problem, original, record, text);
   if (!placement) return fallback;
   const result = routeJointSketch(
-    graph,
+    { ...graph, tracks: jointTracks(source, draw, measurer, widthEm) },
     original,
     placement.nodes,
     routeBounds(placement.nodes),

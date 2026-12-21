@@ -63,7 +63,7 @@ export function pairReport(
   return {
     labels: labelContacts(shapes, judge),
     steps: stepContacts(shapes, judge),
-    lines: { ...lineContacts(shapes, judge), shared },
+    lines: { boxes: lineContacts(shapes, judge), shared },
     overlaps: boxOverlaps(shapes.nodes),
     routes: routeDefects(
       shapes.edges,

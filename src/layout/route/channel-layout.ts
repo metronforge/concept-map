@@ -1,24 +1,29 @@
 import type { AttemptCounter } from "../problem.js";
-import type {
-  LayoutGraph,
-  LayoutPoint,
-  LayoutResult,
-  LayoutRoute,
-} from "../types.js";
+import type { LayoutGraph, LayoutPoint, LayoutResult } from "../types.js";
 import { besideRoute } from "../geometry.js";
 import { channelInput } from "./channel-input.js";
 import { routeChannel } from "./channel.js";
-import type { Obstacles } from "./channel-grid.js";
+import type { Obstacle, Obstacles } from "./channel-grid.js";
 
 export interface ChannelGeometry {
   obstacles?: Obstacles;
-  blocked?: (
-    route: LayoutRoute | undefined,
-    moved: (id: string) => boolean,
-  ) => boolean;
+  overhangs?: readonly Obstacle[];
 }
 
+export type ChannelProblem = Parameters<typeof routeChannel>[0] & {
+  viewBox: LayoutPoint;
+};
+export type ChannelPath = { id: string; points: number[][] };
+export type Paths = { id: string; points?: number[][] }[];
+
+export const channelPaths = (problem: ChannelProblem) =>
+  routeChannel(problem, { stopOnFailure: true });
+
 export interface ChannelGraph extends LayoutGraph, AttemptCounter {
+  tracks?: (
+    problem: ChannelProblem,
+    assemble: (routes: Paths) => LayoutResult | null,
+  ) => LayoutResult | null;
   geometry?: (nodes: LayoutResult["nodes"]) => ChannelGeometry;
 }
 
@@ -45,10 +50,20 @@ export function routeChannelLayout(
 ): LayoutResult | null {
   graph.attempt?.();
   const obstacles = graph.geometry?.(nodes).obstacles;
-  const routes = routeChannel(
-    { ...input, viewBox, obstacles },
-    { stopOnFailure: true },
-  );
+  const problem = { ...input, viewBox, obstacles };
+  const assemble = (routes: Paths) =>
+    withLabels(graph, original, nodes, routes);
+  return graph.tracks && obstacles
+    ? graph.tracks(problem, assemble)
+    : assemble(channelPaths(problem));
+}
+
+function withLabels(
+  graph: LayoutGraph,
+  original: LayoutResult,
+  nodes: LayoutResult["nodes"],
+  routes: Paths,
+) {
   const edges = { ...original.edges };
   for (const edge of graph.edges) {
     const points = routes.find((route) => route.id === edge.id)?.points as

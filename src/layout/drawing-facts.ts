@@ -7,6 +7,7 @@ import { nodeTextContacts } from "./node-text-contacts.js";
 import { nodeTextVariants } from "./node-text-variants.js";
 import { positionedNodeText } from "./stages/positioned-node-text.js";
 import { TEXT } from "./stages/drawn.js";
+import { lineAttachmentContacts } from "./stages/contacts.js";
 import { boxOverlaps } from "./stages/node-overlaps.js";
 import { viewportFromExtents } from "./stages/viewport-check.js";
 
@@ -49,6 +50,7 @@ export function jointFacts(
     text,
     measurer,
     occupied,
+    extents,
     viewport: viewportFromExtents(map, shapes, extents).filter((id) =>
       id.startsWith("node-text:"),
     ),
@@ -65,6 +67,11 @@ export function drawingFacts(...args: Parameters<typeof jointFacts>) {
     get occupiedOverlaps() {
       return boxOverlaps(facts.occupied);
     },
+    lineAttachments: lineAttachmentContacts(
+      facts.input.shapes,
+      facts.input.judge,
+      facts.extents,
+    ).map((c) => pairFact("contact", c)),
     shared: sharedSegments(map, TEXT, facts.input.tolerance).map((s) => ({
       ...s,
       id: pairId("shared", s.a, s.b),

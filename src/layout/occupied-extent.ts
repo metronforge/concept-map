@@ -1,6 +1,7 @@
 import type { SourceMap, ResolvedMap } from "../schema.js";
 import type { LayoutBox, LayoutResult } from "./types.js";
 import type { TextMeasurement } from "./text-measurement.js";
+import type { Circle, Vec } from "./stages/plane.js";
 import { bounds } from "./geometry.js";
 import {
   calloutAnchors,
@@ -11,8 +12,8 @@ import {
 
 /** Bounds of all nonempty base/scenario labels and tags, at their drawn positions. */
 export type NodeTextMeasurer = (node: string) => readonly TextMeasurement[];
-type Part = { id: string; box: LayoutBox };
-interface OccupiedExtent {
+type Part = { id: string; box: LayoutBox; circle?: Circle };
+export interface OccupiedExtent {
   /** Union of the attachment rectangle and every reachable attached element. */
   box: LayoutBox;
   /** Individual shapes preserve diagnostic ids for hand drawings. */
@@ -43,12 +44,16 @@ export function occupiedNodeExtents(
   const parts: Record<string, Part[]> = Object.fromEntries(
     Object.entries(boxes).map(([id, box]) => [id, [{ id: `node:${id}`, box }]]),
   );
-  const circle = (node: string, id: string, x: number, y: number, r: number) =>
-    parts[node].push({ id, box: [x - r, y - r, 2 * r, 2 * r] });
+  const circle = (node: string, id: string, at: Vec, r: number) =>
+    parts[node].push({
+      id,
+      box: [at[0] - r, at[1] - r, 2 * r, 2 * r],
+      circle: { at, radius: r },
+    });
   for (const step of nodeStepAnchors(map, size, boxes))
-    circle(step.node, step.id, ...step.at, (STEP_RADIUS / TEXT) * size);
+    circle(step.node, step.id, step.at, (STEP_RADIUS / TEXT) * size);
   for (const callout of calloutAnchors(map, size, boxes))
-    circle(callout.node, callout.id, ...callout.at, callout.radius);
+    circle(callout.node, callout.id, callout.at, callout.radius);
   return Object.fromEntries(
     Object.entries(parts).map(([id, shapes]) => [
       id,

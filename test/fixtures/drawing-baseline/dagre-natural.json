@@ -22,12 +22,7 @@
   "1-1": {
     "bends": 8,
     "broken": [],
-    "pairs": {
-      "contact[\"line:return\",\"node:prefix\"]": {
-        "band": "tight",
-        "depth": -0.09523809523809523
-      }
-    },
+    "pairs": {},
     "pinDistance": 2456.465,
     "rank": 31,
     "rawCrossings": 0,
@@ -503,28 +498,7 @@
   "6-1": {
     "bends": 7,
     "broken": [],
-    "pairs": {
-      "contact[\"label:dom\",\"node:network\"]": {
-        "band": "tight",
-        "depth": -0.13333333333333117
-      },
-      "contact[\"label:screen\",\"line:screen\"]": {
-        "band": "tight",
-        "depth": -0.19752380952381068
-      },
-      "contact[\"line:dom\",\"node:network\"]": {
-        "band": "tight",
-        "depth": -0.07142857142857142
-      },
-      "ink[\"label:dom\",\"node:network\"]": {
-        "band": "tight",
-        "depth": -0.13333333333333117
-      },
-      "ink[\"label:screen\",\"node:calls\"]": {
-        "band": "tight",
-        "depth": -0.09523809523809523
-      }
-    },
+    "pairs": {},
     "pinDistance": 1553.33,
     "rank": 63,
     "rawCrossings": 0,

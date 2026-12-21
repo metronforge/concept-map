@@ -27,29 +27,9 @@
     "bends": 8,
     "broken": [],
     "pairs": {
-      "contact[\"label:return\",\"line:return\"]": {
-        "band": "tight",
-        "depth": -0.20308333333333567
-      },
-      "contact[\"label:return\",\"node:prefix\"]": {
-        "band": "tight",
-        "depth": -0.0014880952381006517
-      },
-      "contact[\"line:return\",\"node:prefix\"]": {
-        "band": "tight",
-        "depth": -0.09523809523809523
-      },
-      "contact[\"line:return\",\"node:request\"]": {
-        "band": "tight",
-        "depth": -0.09523809523809523
-      },
-      "ink[\"label:return\",\"node:prefix\"]": {
-        "band": "tight",
-        "depth": -0.0014880952381006517
-      },
       "ink[\"node:prefix\",\"step:return\"]": {
         "band": "tight",
-        "depth": -0.11904761904761904
+        "depth": -0.13940443955941412
       }
     },
     "pinDistance": 906.485,
@@ -86,12 +66,7 @@
   "1-3": {
     "bends": 8,
     "broken": [],
-    "pairs": {
-      "contact[\"line:belongs\",\"node:interrupted\"]": {
-        "band": "tight",
-        "depth": -0.047619047619047616
-      }
-    },
+    "pairs": {},
     "pinDistance": 848.02,
     "rank": 48,
     "rawCrossings": 0,
@@ -293,10 +268,6 @@
       "contact[\"label:listens\",\"line:skip\"]": {
         "band": "tight",
         "depth": -0.16190476190476216
-      },
-      "contact[\"line:enable\",\"node:url\"]": {
-        "band": "tight",
-        "depth": -0.09523809523809523
       },
       "contact[\"line:url_load\",\"node:commit\"]": {
         "band": "tight",
@@ -660,15 +631,7 @@
     "pairs": {
       "contact[\"label:calls\",\"line:calls\"]": {
         "band": "tight",
-        "depth": -0.19196428571428573
-      },
-      "contact[\"line:dom\",\"node:network\"]": {
-        "band": "tight",
-        "depth": -0.0859375
-      },
-      "contact[\"line:screen\",\"node:calls\"]": {
-        "band": "tight",
-        "depth": -0.14285714285714285
+        "depth": -0.23958333333333334
       },
       "ink[\"node:network\",\"step:resources\"]": {
         "band": "tight",

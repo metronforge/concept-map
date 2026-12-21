@@ -9,6 +9,8 @@ import {
 import { inspectorPolicy } from "../../../src/layout/inspect-routes.js";
 import { jointPolicy } from "../../../src/layout/joint-safety.js";
 import { fontTableMeasurer } from "../../../src/layout/measure.js";
+import { pairReport } from "../../../src/layout/stages/hard-check.js";
+import { labelsInPanel } from "../../../src/layout/stages/presentation.js";
 import fixture from "../../fixtures/map.json" with { type: "json" };
 
 function drawing(y = 70) {
@@ -100,9 +102,15 @@ function label(x: number, uncertainty = 0) {
   });
 }
 
-test("any arrow-text defect excuses a deeper label side, even against a box", () => {
+test("a panel label is rejected for sinking deeper into a box", () => {
   const after = label(52);
-  expect(screenDrawing(after, [label(56)], routingPolicy).safe).toBe(true);
+  const report = pairReport(after.map, after.input, []);
+  expect(labelsInPanel(after.map, report)).toBe(true);
+  const result = screenDrawing(after, [label(56)], routingPolicy);
+  expect(result.safe).toBe(false);
+  expect(result.reasons).toEqual([
+    { rule: "deeper", ids: ['contact["label:ab","node:a"]'] },
+  ]);
   expect(screenDrawing(after, [label(80)], routingPolicy).reasons).toEqual([
     { rule: "new", ids: ['contact["label:ab","node:a"]'] },
   ]);

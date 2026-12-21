@@ -70,16 +70,33 @@ test("a clear gap cannot pay for overlaps, and the inspector gets the contributi
   ]);
 });
 
-test("panel labels neither spend nor subsidise the total depth budget", () => {
-  const draw = (depth: number, label: number) => {
-    return pairs([depth, depth, label], 0, ["line:a", "line:b", "label:ab"]);
+test("total depth counts label-box overlaps and excludes a panel label's own arrow", () => {
+  const draw = (x: number, move: number) => {
+    const drawing = structuredClone(map);
+    drawing.edges.ab.label = { text: "Go", at: [x, 48 - move] };
+    drawing.edges.ab.badge = [35, 95 + move];
+    return routingFacts(map, drawing, {
+      measureLabel: () => ({ width: 20, height: 12 }),
+    });
   };
-  expect(screenDrawing(draw(1.04, 3), [draw(1, 1)], routingPolicy).safe).toBe(
-    true,
-  );
-  expect(screenDrawing(draw(1.06, 1), [draw(1, 3)], routingPolicy).safe).toBe(
-    false,
-  );
+
+  // The label and badge each sink 0.6 units into a box. Together they
+  // exceed 0.1 em (1.05 units), even as the label retreats from its arrow.
+  const over = screenDrawing(draw(32, 0.6), [draw(25, 0)], routingPolicy);
+  expect(over.safe).toBe(false);
+  expect(over.reasons).toEqual([
+    {
+      rule: "total",
+      ids: ['contact["label:ab","node:a"]', 'contact["node:b","step:ab"]'],
+    },
+  ]);
+
+  // Two increases of 0.4 fit, even as the label sinks into its own arrow.
+  const within = screenDrawing(draw(25, 0.4), [draw(32, 0)], routingPolicy);
+  expect(within.safe).toBe(true);
+  expect(within.reasons).toEqual([
+    { rule: "exempt", ids: ['contact["label:ab","line:ab"]'] },
+  ]);
 });
 
 test("a chain of local badge decisions cannot drift away from the engine", () => {

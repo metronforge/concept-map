@@ -3,6 +3,7 @@ import type { CheckOptions, Contact } from "./stages/quality.js";
 import type { RouteDefect } from "./stages/edge-routes.js";
 import { contactInputs } from "./stages/contact-inputs.js";
 import { contactLists, pairReport } from "./stages/hard-check.js";
+import { labelsInPanel } from "./stages/presentation.js";
 import { reportDistance } from "./stages/report-distance.js";
 import { checkConstraints } from "./stages/constraints.js";
 import { constraintName } from "./hints.js";
@@ -103,9 +104,30 @@ export function routingFacts(
       }),
     );
   pairs.push(...report.routes.map(routeFact));
-  return { map, input, pairs, constraints };
+  // Only a defect between text and a line could need the panel. Reuse
+  // the fixed drawing's presentation choice across references and retries.
+  const panelPairs =
+    report.labels.lines.some((c) => c.band === "defect") &&
+    labelsInPanel(map, report)
+      ? new Set(
+          input.shapes.labels.map(({ id }) =>
+            pairId("contact", `label:${id}`, `line:${id}`),
+          ),
+        )
+      : undefined;
+  return { map, input, pairs, constraints, panelPairs };
 }
 export type DrawingFacts = ReturnType<typeof routingFacts> & {
   crossings?: number;
   viewport?: string[];
 };
+
+/** Hiding the SVG label group leaves every other measured shape in place.
+ * Screen the same geometry without any contacts involving the hidden text. */
+export function withoutLabels(facts: DrawingFacts): DrawingFacts {
+  const pairs = facts.pairs.filter(
+    ({ contact: { a, b } }) =>
+      !a.startsWith("label:") && !b.startsWith("label:"),
+  );
+  return { ...facts, pairs, panelPairs: undefined };
+}

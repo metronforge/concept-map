@@ -1,5 +1,24 @@
 import type { ResolvedMap } from "../schema.js";
 import type { Contact } from "./stages/quality.js";
+import { pairId, type DrawingFacts } from "./route-facts.js";
+
+/** Name only pairs added against a reference that rejected the crossing
+ * count. The same two arrows can cross several times. */
+export function crossingConflicts(
+  candidate: DrawingFacts,
+  references: DrawingFacts[],
+  conflicts: Set<string>,
+) {
+  const arrows = new Set(conflicts);
+  for (const ref of references) {
+    const known = new Set(
+      ref.crossingReport!.pairs.map(([a, b]) => pairId("crossing", a, b)),
+    );
+    for (const [a, b] of candidate.crossingReport!.pairs)
+      if (!known.has(pairId("crossing", a, b))) arrows.add(a).add(b);
+  }
+  return { conflicts: [...arrows] };
+}
 
 /** Both direct contact diagnostics and a complete safety decision can name
  * route conflicts. Keep colon-containing arrow and step ids intact. */

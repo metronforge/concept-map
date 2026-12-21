@@ -2,6 +2,7 @@ import type { SourceMap, ResolvedMap } from "../schema.js";
 import type { Constraint, LayoutProblem } from "./problem.js";
 import { isStatedRelation } from "./problem.js";
 import type { LayoutOptions, StatedHint, UnsupportedHint } from "./types.js";
+import type { CrossingRefusal } from "./same-rank-outcome.js";
 
 export const hintPaths = Symbol();
 type HintSource = SourceMap & { [hintPaths]?: readonly string[] };
@@ -37,7 +38,7 @@ export function constraintName(constraint: Constraint | StatedHint): string {
 export function reportUnsupportedHints(
   constraints: readonly Constraint[],
   notify: LayoutOptions["onUnsupportedHints"],
-  dropped: readonly UnsupportedHint[] = [],
+  dropped: readonly (UnsupportedHint & CrossingRefusal)[] = [],
 ): void {
   const hints = constraints.flatMap((c): UnsupportedHint[] => {
     if (c.origin !== "stated" || c.path === undefined) return [];
@@ -62,7 +63,9 @@ export function reportUnsupportedHints(
       ? [{ ...c, ...origin }]
       : [];
   });
-  if (hints.length || dropped.length) notify?.([...hints, ...dropped]);
+  for (const { crossing, ...hint } of dropped)
+    hints.push({ ...hint, ...crossing });
+  if (hints.length) notify?.(hints);
 }
 
 /** Cycles have no distinguished first relation. Keep the first witness in its

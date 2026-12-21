@@ -4,35 +4,18 @@ import {
   type DrawingFacts,
   type PairFact,
 } from "./route-facts.js";
-import type { ConstraintVerdict } from "./problem.js";
+import type { Policy, Reason } from "./drawing-policy.js";
 import type { Contact } from "./stages/quality.js";
 import { isVisitContact } from "./stages/visit-contacts.js";
-
-export interface Reason {
-  rule: "new" | "deeper" | "total" | "crossings" | "constraint" | "exempt";
-  ids: string[];
-}
+import { brokenConstraints, screenCrossings } from "./drawing-constraints.js";
+export { brokenConstraints, type Policy, type Reason };
 
 interface Decision {
   safe: boolean;
   reasons: Reason[];
   contacts: Contact[];
   conflicts: string[];
-}
-
-export interface Policy {
-  tolerance: number;
-  allowance: (contact: Contact) => number;
-  panel: boolean;
-  pinned?: ReadonlySet<string>;
-  kinds: readonly PairFact["kind"][];
-  viewport?: boolean;
-  crossings?: boolean;
-  constraint?: (verdict: ConstraintVerdict) => boolean;
-  conflictIds?: (
-    contacts: readonly Contact[],
-    map: DrawingFacts["map"],
-  ) => string[];
+  crossingRefs?: DrawingFacts[];
 }
 
 export const routingPolicy: Policy = {
@@ -151,13 +134,6 @@ function rejectedPairs(
   return contacts;
 }
 
-/** Only the candidate has to hold these. A broken reference can be repaired. */
-export function brokenConstraints(facts: DrawingFacts, { constraint }: Policy) {
-  return facts.constraints.filter(
-    ({ verdict }) => verdict.strength === "required" && constraint?.(verdict),
-  );
-}
-
 /** References are independent. A failure against any one rejects the drawing. */
 export function screenDrawing(
   candidate: DrawingFacts,
@@ -180,11 +156,9 @@ export function screenDrawing(
     for (const id of candidate.viewport!)
       if (references.some((r) => !r.viewport!.includes(id)))
         reasons.push({ rule: "new", ids: [id] });
-  if (
-    policy.crossings &&
-    references.some((r) => candidate.crossings! > r.crossings!)
-  )
-    reasons.push({ rule: "crossings", ids: ["crossings"] });
+  const crossingRefs = policy.crossings
+    ? screenCrossings(candidate, references, policy, reasons)
+    : undefined;
   const conflicts = new Set(policy.conflictIds?.(contacts, candidate.map));
   for (const { id, verdict } of brokenConstraints(candidate, policy)) {
     reasons.push({ rule: "constraint", ids: [id] });
@@ -192,9 +166,10 @@ export function screenDrawing(
     else conflicts.add(verdict.kind === "side" ? verdict.edge : id);
   }
   return {
-    safe: !reasons.length,
+    safe: reasons.every((r) => r.rule === "exempt"),
     reasons,
     contacts,
+    crossingRefs,
     conflicts: [...conflicts],
   };
 }

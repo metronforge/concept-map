@@ -1,6 +1,4 @@
 import type { SourceMap } from "../schema.js";
-import { statedHints } from "./hints.js";
-import { isStatedRelation } from "./problem.js";
 import type { RelationHint, Route } from "./relation-selection.js";
 import { selectRelations } from "./relation-selection.js";
 import { routeSides } from "./route-sides.js";
@@ -9,6 +7,7 @@ import { sameRankHolds } from "./stages/hints.js";
 import { statedRelationVerdict } from "./stages/relation-check.js";
 import { StatedRelationsError } from "./stated-errors.js";
 import type { LayoutResult } from "./types.js";
+import type { CrossingRefusal } from "./same-rank-outcome.js";
 
 type CheckPreferences = (
   result: LayoutResult,
@@ -16,7 +15,6 @@ type CheckPreferences = (
 ) => readonly string[];
 
 export function fallbackPreferences(source: SourceMap): CheckPreferences {
-  const hints = new Map(statedHints(source).map((hint) => [hint.path, hint]));
   const axis = source.direction === "right" ? 0 : 1;
   return (result, accepted) => {
     const selected = accepted.filter(
@@ -28,15 +26,12 @@ export function fallbackPreferences(source: SourceMap): CheckPreferences {
         Object.entries(result.nodes).map(([id, box]) => [id, { box }]),
       ),
     };
-    return selected.flatMap(({ path }) => {
-      const hint = hints.get(path);
+    return selected.flatMap((hint) => {
       const holds =
-        hint &&
-        (hint.kind === "sameRank"
+        hint.kind === "sameRank"
           ? sameRankHolds(hint.nodes, drawn, axis)
-          : isStatedRelation(hint) &&
-            statedRelationVerdict(hint, source, drawn).holds === true);
-      return holds ? [] : [path];
+          : statedRelationVerdict(hint, source, drawn).holds;
+      return holds ? [] : [hint.path];
     });
   };
 }
@@ -71,32 +66,33 @@ export function routeRelations(
   const selection = selectRelations(input, hints);
   const unsupported = selection.unsupported;
   for (;;) {
-    const chosen = route(selection.boxes);
-    const { accepted } = selection;
-    const failed = chosen.conflicts.length
-      ? []
-      : (checkPreferences?.(chosen.result, accepted) ?? []);
-    if (!chosen.conflicts.length && !failed.length)
-      return { result: chosen.result, unsupported };
+    const { accepted, boxes } = selection;
+    const { result, conflicts, crossing } = route(boxes);
+    const safe = conflicts?.length === 0;
+    const failed = safe ? (checkPreferences?.(result, accepted) ?? []) : [];
+    if (safe && !failed.length) return { result, unsupported };
     const hint = selection.rollback();
-    if (!hint)
+    if (!hint) {
+      const refused = {
+        boxes,
+        conflicts: crossing?.conflicts ?? conflicts ?? [],
+        crossing,
+      };
       return {
-        result: rescue(
-          input,
-          accepted,
-          route,
-          { boxes: selection.boxes, conflicts: chosen.conflicts },
-          !failed.length && ends,
-        ),
+        result: rescue(input, accepted, route, refused, !failed.length && ends),
         unsupported,
       };
+    }
     unsupported.push({
       ...hint,
       reason: failed.length ? "undecided" : "unsupported",
       message: failed.length
         ? "the proposed drawing did not honour the selected preferences"
-        : "arrows could not be routed",
-      conflicts: failed.length ? failed : chosen.conflicts,
+        : crossing
+          ? "rerouting would add crossings"
+          : "arrows could not be routed",
+      conflicts: failed.length ? failed : (conflicts ?? []),
+      crossing,
     });
   }
 }
@@ -107,7 +103,7 @@ function rescue(
   input: StatedInput,
   accepted: readonly RelationHint[],
   route: Route,
-  refused: Parameters<typeof routeSides>[3],
+  refused: Parameters<typeof routeSides>[3] & CrossingRefusal,
   ends:
     | false
     | undefined
@@ -120,7 +116,9 @@ function rescue(
   throw new StatedRelationsError({
     status: "routing",
     paths: accepted.map((h) => h.path),
-    arrows: [...refused.conflicts],
-    message: `arrows could not be routed: ${refused.conflicts}`,
+    arrows: refused.conflicts,
+    message: refused.crossing
+      ? "rerouting would add crossings"
+      : `arrows could not be routed: ${refused.conflicts}`,
   });
 }

@@ -1,7 +1,6 @@
 import type { ResolvedMap, SourceMap } from "../schema.js";
 import type { Measurer } from "./ports.js";
-import { routingFacts, pairFact, pairId } from "./route-facts.js";
-import { crossingPairs } from "./stages/contacts.js";
+import { routesWithCrossings, pairFact, pairId } from "./route-facts.js";
 import { sharedSegments } from "./stages/shared-segments.js";
 import { occupiedExtents } from "./occupied-extent.js";
 import { nodeTextContacts } from "./node-text-contacts.js";
@@ -27,15 +26,15 @@ function scenarioText(map: ResolvedMap, measurer: Measurer) {
   return (node: string) => bounds.get(node)!;
 }
 
-/** Complete the routing facts only where joint proposals also need text
- * and crossings. Reuse the checker shapes for every contact. */
+/** Complete the routing facts where joint proposals also need text.
+ * Reuse the checker shapes for every contact. */
 export function drawingFacts(
   source: SourceMap | ResolvedMap,
   map: ResolvedMap,
   measurer: Measurer,
   text = scenarioText(map, measurer),
 ) {
-  const facts = routingFacts(source, map, { measureLabel: measurer });
+  const facts = routesWithCrossings(source, map, { measureLabel: measurer });
   const { shapes, judge } = facts.input;
   const extents = occupiedExtents(map, TEXT, text);
   for (const c of nodeTextContacts(shapes, judge, extents))
@@ -51,6 +50,5 @@ export function drawingFacts(
     viewport: viewportFromExtents(map, shapes, extents).filter((id) =>
       id.startsWith("node-text:"),
     ),
-    crossings: crossingPairs(shapes).count,
   };
 }

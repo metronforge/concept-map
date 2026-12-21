@@ -25,8 +25,13 @@ export type AlignmentOutcome =
   | Exclude<AlignmentCandidate, { status: "determined" }>
   | { status: "determined"; result: LayoutResult; dropped: DroppedHint[] };
 
-/** Resolve and independently inspect a rerouted candidate against the engine
- * drawing. Return arrow ids for contacts or sides, and node ids prefixed
- * with `node:` for broken required pins.
- */
-export type InspectRoutes = (candidate: LayoutResult) => readonly string[];
+/** Keep the direct conflicts apart from crossing evidence until a retry
+ * or a hint report needs the full list. A count alone can still refuse. */
+export interface CrossingRefusal {
+  crossing?: { conflicts: string[] };
+}
+export type RouteInspection = readonly string[] | null;
+export type InspectRoutes<T = LayoutResult> = (
+  candidate: T,
+  refusal?: CrossingRefusal,
+) => RouteInspection;

@@ -4,7 +4,7 @@ import type { LabelSize, LayoutGraph, LayoutResult } from "./types.js";
 import { resolveMeasured } from "./resolve-measured.js";
 import { placeAnnotations } from "./stages/placement.js";
 import { byDrawing } from "./drawing-cache.js";
-import { routingFacts, type DrawingFacts } from "./route-facts.js";
+import { routesWithCrossings } from "./route-facts.js";
 import { atWidth } from "./width.js";
 import { refine } from "./stages/refine.js";
 
@@ -51,17 +51,16 @@ export function routeDrawings(
   const draw = byDrawing((result: LayoutResult) => {
     const map = placeAnnotations(resolve(result));
     const measureLabel = drawingMeasurer(map, measurer, refinement);
-    const raw = routingFacts(source, map, { measureLabel });
-    let final: DrawingFacts;
+    const raw = routesWithCrossings(source, map, { measureLabel });
+    let final: typeof raw;
     return {
       raw,
-      // Only annotations move. The geometry verdicts belong to both passes.
       refined: () =>
-        (final ??= routingFacts(
+        (final ??= routesWithCrossings(
           source,
           refine(map, measureLabel),
           { measureLabel },
-          raw.constraints,
+          raw,
         )),
     };
   });

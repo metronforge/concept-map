@@ -62,8 +62,8 @@ const cases = [
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",
     path: "dist/layout/place-stated-request.js",
     gzip: true,
-    // Reject reroutes that add crossings. Measured 48460 B + 100 B.
-    limit: "48560 B",
+    // Share crossing counts across route checks. Measured 48394 B + 100 B.
+    limit: "48494 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",

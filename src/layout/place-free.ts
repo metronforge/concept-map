@@ -95,8 +95,8 @@ async function placeFreeCandidate(
   );
   const inspect = inspectRoutes(routes, baseline.result, problem.constraints);
   const conflicts = routed ? inspect(routed) : [...ids];
-  if (!routed || conflicts?.length !== 0)
-    return rejectedFree(baseline, problem, placer, conflicts ?? []);
+  if (!routed || conflicts.length)
+    return rejectedFree(baseline, problem, placer, conflicts);
   return { ...baseline, result: routed, routes, dropped: [] };
 }
 

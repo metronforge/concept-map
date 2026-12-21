@@ -18,9 +18,7 @@ export function rejectedFree(
     throw new ResultRejectedError({
       placer: placer.name,
       constraint: "free",
-      message: conflicts.length
-        ? `${required.path}: free routing failed for ${conflicts.join(", ")}`
-        : `${required.path}: free routing would add crossings`,
+      message: `${required.path}: free routing failed for ${conflicts.join(", ")}`,
     });
   return {
     ...baseline,

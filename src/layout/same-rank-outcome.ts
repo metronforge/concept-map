@@ -25,7 +25,8 @@ export type AlignmentOutcome =
   | Exclude<AlignmentCandidate, { status: "determined" }>
   | { status: "determined"; result: LayoutResult; dropped: DroppedHint[] };
 
-/** An empty list accepts the route. A refusal lists the conflicts it can
- * name (including `node:` for pins), or null if it has only a count. */
-export type RouteInspection = readonly string[] | null;
-export type InspectRoutes = (candidate: LayoutResult) => RouteInspection;
+/** Resolve and independently inspect a rerouted candidate against the engine
+ * drawing. Return arrow ids for contacts or sides, and node ids prefixed
+ * with `node:` for broken required pins.
+ */
+export type InspectRoutes = (candidate: LayoutResult) => readonly string[];

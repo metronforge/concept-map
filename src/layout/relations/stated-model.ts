@@ -2,22 +2,22 @@ import type { RelationSystem } from "../math/types.js";
 import type { AxisModel, ModelOptions, Parts } from "./stated-parts.js";
 import { add } from "./stated-parts.js";
 import { addStructure } from "./stated-structure.js";
-import { axisIndex, rankAxisOf } from "./stated-types.js";
-import { exactTicks, gridNearest, ticksDown, units } from "../math/space.js";
+import { axisIndex } from "./stated-types.js";
+import { exactTicks, gridNearest, units } from "../math/space.js";
+import { addGap, overlapsAcross, separationGap } from "./stated-gaps.js";
 
 export type { AxisModel, ModelOptions } from "./stated-parts.js";
 
 export const ORIGIN = "@origin";
 const onGrid = (value: number) => exactTicks(value) !== undefined;
 const toGrid = gridNearest;
-const floorGrid = (value: number) => units(ticksDown(value));
 
 function addAuthored(parts: Parts, o: ModelOptions): void {
   for (const row of o.authored) {
     if (row.origin.axis !== o.axis) continue;
     if (!o.engine && !o.authoredSelection && row.origin.strength !== "required")
       continue;
-    if (row.kind === "difference") add(parts, row.relation, row.origin);
+    if (row.kind === "difference") addGap(parts, o, row.relation, row.origin);
     else {
       parts.rows.push(row.row);
       parts.rowOrigins.push(row.origin);
@@ -48,8 +48,6 @@ function addPins(parts: Parts, o: ModelOptions): string | undefined {
  * the engine order is an assumption, not a source fact. */
 function addSeparation(parts: Parts, o: ModelOptions, u: string, v: string) {
   const i = axisIndex(o.axis);
-  const gap =
-    o.axis === rankAxisOf(o.input) ? o.input.rankGap : o.input.crossGap;
   const [engineFirst, engineSecond] =
     o.boxes[u][i] <= o.boxes[v][i] ? [u, v] : [v, u];
   const engineId = `separation:${engineFirst}:${engineSecond}`;
@@ -58,9 +56,6 @@ function addSeparation(parts: Parts, o: ModelOptions, u: string, v: string) {
   const [first, second] = reversed
     ? [engineSecond, engineFirst]
     : [engineFirst, engineSecond];
-  const drawn = reversed
-    ? gap
-    : o.boxes[second][i] - o.boxes[first][i] - o.boxes[first][i + 2];
   add(
     parts,
     {
@@ -68,7 +63,7 @@ function addSeparation(parts: Parts, o: ModelOptions, u: string, v: string) {
       from: first,
       to: second,
       kind: "minimum",
-      gap: Math.max(0, Math.min(gap, floorGrid(drawn))),
+      gap: separationGap(o, first, second, !reversed),
       size: first,
     },
     {
@@ -86,7 +81,6 @@ function addSeparation(parts: Parts, o: ModelOptions, u: string, v: string) {
  * drawn. A pair whose side the joint search chose is separated only on the
  * chosen axis, in the chosen order. */
 function addSeparations(parts: Parts, o: ModelOptions): void {
-  const other = 1 - axisIndex(o.axis);
   const ids = Object.keys(o.boxes);
   for (const [n, u] of ids.entries())
     for (const v of ids.slice(n + 1)) {
@@ -96,12 +90,7 @@ function addSeparations(parts: Parts, o: ModelOptions): void {
           addSide(parts, o, side.first, side.first === u ? v : u);
         continue;
       }
-      const [a, b] = [o.boxes[u], o.boxes[v]];
-      if (
-        a[other] < b[other] + b[other + 2] &&
-        b[other] < a[other] + a[other + 2]
-      )
-        addSeparation(parts, o, u, v);
+      if (overlapsAcross(o, u, v)) addSeparation(parts, o, u, v);
     }
 }
 
@@ -115,7 +104,7 @@ function addSide(parts: Parts, o: ModelOptions, first: string, second: string) {
       from: first,
       to: second,
       kind: "minimum",
-      gap: o.axis === rankAxisOf(o.input) ? o.input.rankGap : o.input.crossGap,
+      gap: separationGap(o, first, second),
       size: first,
     },
     {

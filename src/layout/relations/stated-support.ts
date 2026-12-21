@@ -50,21 +50,24 @@ export function supportOf(
   return rows.filter((row) => row.id !== ORIGIN);
 }
 
-/** Drop padded lane margins before giving a separation to the other axis.
- * The compiler replaces deferred lane rows with contractual non-overlap. */
+/** Restore the original lane and hint gaps before leaving a separation
+ * to the other axis. Only the extra space in the engine model can yield. */
 export function deferChoices(
   support: readonly SupportRow[],
   deferred: Set<string>,
   deferrable: boolean,
 ): boolean {
   const padding = support.filter(
-    (r) => r.origin === "engine" && r.id.startsWith("lane:"),
+    (r) =>
+      r.origin === "engine" &&
+      (r.id.startsWith("lane:") || r.id.startsWith("gap:")),
   );
   const rows = padding.length
     ? padding
     : deferrable
       ? support.filter((r) => r.id.startsWith("separation:"))
       : [];
+  const before = deferred.size;
   for (const row of rows) deferred.add(row.id);
-  return rows.length > 0;
+  return deferred.size > before;
 }

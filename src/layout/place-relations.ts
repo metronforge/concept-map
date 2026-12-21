@@ -23,6 +23,9 @@ import type { routeStatedFallback } from "./stated-fallback.js";
 import type { StatedInput } from "./relations/stated-solve.js";
 import { StatedRelationsError } from "./stated-errors.js";
 import { explainSourceExclusion } from "./source-exclusion.js";
+import { occupiedNodeExtents } from "./occupied-extent.js";
+import { TEXT } from "./node-attachments.js";
+import { facingOverhang } from "./relations/occupied-separations.js";
 
 type Box = [number, number, number, number];
 type Placed = Extract<PlacementOutcome, { kind: "placed" }>;
@@ -35,9 +38,11 @@ function statedInput(
 ): StatedInput {
   const direction = source.direction ?? "down";
   const lanes = lanesOf(problem, outcome.result, direction === "right" ? 0 : 1);
+  const occupied = occupiedNodeExtents(source, TEXT, proposal.boxes);
   return {
     attempt: problem.attempt,
     boxes: proposal.boxes,
+    overhang: facingOverhang(proposal.boxes, (id) => occupied[id].box),
     requireOriginalExclusion: true,
     sourceExclusion: (preferred) =>
       explainSourceExclusion(source, problem, preferred),

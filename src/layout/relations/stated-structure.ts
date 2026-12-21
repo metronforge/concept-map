@@ -4,6 +4,7 @@ import type { ModelOptions, Parts } from "./stated-parts.js";
 import { add } from "./stated-parts.js";
 import { rankAxisOf } from "./stated-types.js";
 import { gridUp } from "../math/space.js";
+import { addGap } from "./stated-gaps.js";
 
 const structural = (
   o: ModelOptions,
@@ -64,26 +65,12 @@ function addLanePair(
   for (const u of lane.nodes)
     for (const v of next.nodes) {
       const id = `lane:${lane.id}:${u}:${next.id}:${v}`;
-      // A deferred lane edge falls back to the source row.
-      const conditional = o.engine && room > 0 && !o.deferred.has(id);
-      add(
+      addGap(
         parts,
-        {
-          id,
-          from: u,
-          to: v,
-          kind: "minimum",
-          gap: conditional ? room : 0,
-          size: u,
-        },
-        conditional
-          ? {
-              ...structural(o, path, "separation"),
-              origin: "engine",
-              strength: "preferred",
-              tier: "conditional",
-            }
-          : structural(o, path, "separation"),
+        o,
+        { id, from: u, to: v, kind: "minimum", gap: 0, size: u },
+        structural(o, path, "separation"),
+        room,
       );
     }
 }

@@ -78,6 +78,8 @@ export interface StatedInput extends AttemptCounter {
   /** Public layout may publish a global exclusion only with original evidence. */
   requireOriginalExclusion?: boolean;
   boxes: Readonly<Record<string, Box>>;
+  /** Space occupied beyond the two facing box edges, in drawing units. */
+  overhang?: (from: string, to: string, axis: number) => number;
   direction: StatedProofSource["direction"];
   /** Lanes in order along the rank axis with members and engine padding. */
   lanes: readonly {

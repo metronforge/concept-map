@@ -105,16 +105,19 @@ async function placeFreeCandidate(
     measurer,
     refinement,
   );
+  const engine = routes.draw(baseline.result).raw;
+  const repairs = freeRepairs(engine, ids);
   const inspect = inspectRoutes(
     routes,
     baseline.result,
     problem.constraints,
-    freeRepairs(routes.draw(baseline.result).raw, ids),
+    repairs,
   );
   const refusal: CrossingRefusal = {};
   const conflicts = routed ? inspect(routed, refusal) : [...ids];
   if (!routed || conflicts?.length !== 0)
     return rejectedFree(baseline, problem, placer, conflicts ?? [], refusal);
+  routes.winners.push(["free", routed, repairs(engine)]);
   return { ...baseline, result: routed, routes, dropped: [] };
 }
 

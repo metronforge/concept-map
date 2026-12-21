@@ -3,7 +3,6 @@ import type { ResolvedMap, SourceMap } from "../schema.js";
 import { validateReferences } from "../schema/references.js";
 import { parseMap } from "./check.js";
 import type { Measurer } from "./ports.js";
-import { refineMeasuredAnnotations } from "./refine-measured-annotations.js";
 import { atWidth, needsWidthPass } from "./width.js";
 import { asPlacer } from "./legacy.js";
 import type { LayoutEngine, LayoutOptions, UnsupportedHint } from "./types.js";
@@ -67,37 +66,51 @@ async function draw(
   return resolved;
 }
 
+async function resolveFreeAtWidth(
+  map: SourceMap,
+  ...args: [LayoutEngine, Measurer, DrawingOptions]
+) {
+  const current = await resolveExistingAtWidth(map, ...args);
+  const { naturalHints, hints } = current;
+  if (!naturalHints || !hints.some(({ kind }) => kind === "free"))
+    return current;
+  const { restoreNarrowFree } = await import("./place-free.js");
+  return restoreNarrowFree(
+    map,
+    current,
+    naturalHints,
+    resolveExistingAtWidth,
+    args,
+  );
+}
+
 async function resolveAtWidth(
   map: SourceMap,
   engine: LayoutEngine,
   measurer: Measurer,
   options: LayoutOptions & ReturnType<typeof layoutWork>,
 ): Promise<ResolvedMap> {
-  const existing = await resolveExistingAtWidth(map, engine, measurer, options);
-  let { resolved, hints } = existing;
-  if (existing.naturalHints && hints.some(({ kind }) => kind === "free")) {
-    const { restoreNarrowFree } = await import("./place-free.js");
-    ({ resolved, hints } = await restoreNarrowFree(
-      map,
-      existing,
-      existing.naturalHints,
-      resolveExistingAtWidth,
-      [engine, measurer, options],
-    ));
-  }
-  if (existing.sketch) {
-    const { finishMeasuredSketch } = await import("./finish-sketch-request.js");
-    const selected = await finishMeasuredSketch(
-      map,
-      existing.sketch,
-      resolved,
-      measurer,
-      options.widthEm,
-      existing.naturalHints !== undefined,
-    );
+  const current = await resolveFreeAtWidth(map, engine, measurer, options);
+  let { resolved, hints } = current;
+  const { routes, sketch } = current;
+  if (routes) {
+    const placer = asPlacer(engine).name;
+    const selected = sketch
+      ? (await import("./finish-sketch-request.js")).finishMeasuredSketch(
+          routes,
+          sketch,
+          current,
+          measurer,
+          options.widthEm,
+        )
+      : (await import("./finish-routes.js")).finishDrawing(
+          routes,
+          current,
+          placer,
+        );
     resolved = selected.resolved;
     hints = mergeUnsupportedHints(hints, selected.hints);
-    validateDrawing(map, resolved, asPlacer(engine).name);
+    validateDrawing(map, resolved, placer);
   }
   options.check();
   if (hints.length) options.onUnsupportedHints?.(hints);
@@ -119,24 +132,19 @@ export async function resolveExistingAtWidth(
     },
   };
   let current = await resolveSource(map, engine, measurer, collect);
-  let resolved = current.resolved;
   let naturalHints: readonly UnsupportedHint[] | undefined;
   const widthEm = options.widthEm;
-  if (widthEm !== undefined && needsWidthPass(resolved, widthEm)) {
+  if (widthEm !== undefined && needsWidthPass(current.resolved, widthEm)) {
     const { atMeasuredWidth } = await import("./width-identity.js");
     naturalHints = hints;
     hints = [];
     current = await resolveSource(
       map,
       engine,
-      atMeasuredWidth(measurer, resolved, widthEm),
+      atMeasuredWidth(measurer, current.resolved, widthEm),
       collect,
       { measurer, widthEm },
     );
-    resolved = refineMeasuredAnnotations(
-      current.resolved,
-      atWidth(measurer, current.resolved, widthEm),
-    );
   }
-  return { resolved, hints, sketch: current.sketch, naturalHints };
+  return { ...current, hints, naturalHints };
 }

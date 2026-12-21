@@ -43,7 +43,7 @@ function routingGeometry(
 /** A width pass fixes the host metrics, including the current text floor.
  * Reuse the positioned bounds across placement and routing. */
 export function sketchGeometry(source: SourceMap, textAt: TextAt) {
-  return byDrawing((nodes: LayoutResult["nodes"]) => {
+  const geometry = byDrawing((nodes: LayoutResult["nodes"]) => {
     const entries = Object.entries(
       occupiedNodeExtents(source, TEXT, nodes, textAt(nodes)),
     );
@@ -69,4 +69,6 @@ export function sketchGeometry(source: SourceMap, textAt: TextAt) {
       ...routingGeometry(nodes, text),
     };
   });
+  // Compare the same text scale after the resolver translates the boxes.
+  return Object.assign(geometry, { textAt });
 }

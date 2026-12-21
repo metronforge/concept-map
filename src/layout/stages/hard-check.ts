@@ -3,7 +3,7 @@ import { checkConstraints } from "./constraints.js";
 import { contactInputs } from "./contact-inputs.js";
 import { labelContacts, lineContacts, stepContacts } from "./contacts.js";
 import { viewportDefects } from "./viewport-check.js";
-import { nodeOverlaps } from "./node-overlaps.js";
+import { boxOverlaps } from "./node-overlaps.js";
 import { routeDefects } from "./edge-routes.js";
 import { sharedSegments } from "./shared-segments.js";
 import type { CheckOptions, LayoutReport } from "./quality.js";
@@ -26,20 +26,27 @@ export function checkHard(
   resolved: ResolvedMap,
   options: CheckOptions = {},
 ): HardReport {
-  return hardReport(source, resolved, contactInputs(source, resolved, options));
+  return hardReport(
+    source,
+    resolved,
+    contactInputs(source, resolved, options),
+    sharedSegments,
+  );
 }
 
+/** A full report measures shared stretches. Sketch scores exclude them. */
 export function hardReport(
   source: SourceMap | ResolvedMap,
   resolved: ResolvedMap,
   input: ReturnType<typeof contactInputs>,
+  shared: typeof sharedSegments,
 ): HardReport {
-  const { shapes, size, tolerance } = input;
+  const { shapes, size } = input;
   const report: HardReport = {
     hard: 0,
     viewport: viewportDefects(resolved, shapes, size),
     constraints: checkConstraints(source, resolved),
-    ...pairReport(resolved, input, sharedSegments(resolved, size, tolerance)),
+    ...pairReport(resolved, input, shared(resolved, size, input.tolerance)),
   };
   report.hard = hardCount(report);
   return report;
@@ -57,7 +64,7 @@ export function pairReport(
     labels: labelContacts(shapes, judge),
     steps: stepContacts(shapes, judge),
     lines: { ...lineContacts(shapes, judge), shared },
-    overlaps: nodeOverlaps(resolved),
+    overlaps: boxOverlaps(shapes.nodes),
     routes: routeDefects(
       shapes.edges,
       resolved.nodes,

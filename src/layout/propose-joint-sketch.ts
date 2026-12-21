@@ -30,11 +30,9 @@ export function proposeJointSketch(
   const graph = { ...problemGraph(problem), geometry };
   const draw = (result: LayoutResult) =>
     resolveJointSketch(source, graph, result, measurer, widthEm);
-  const fallback = {
-    result: original,
-    resolved: draw(original),
-    placement: null,
-  };
+  const engine = draw(original);
+  const fallback = { result: original, resolved: engine, placement: null };
+  const { textAt } = geometry;
   const { text } = geometry(original.nodes);
   const placement = jointSketchPlacement(problem, original, record, text);
   if (!placement) return fallback;
@@ -48,7 +46,7 @@ export function proposeJointSketch(
   if (!result || !certifiedRoute(placement, result)) return fallback;
   const resolved = draw(result);
   const refinement = widthEm === undefined ? undefined : { measurer, widthEm };
-  const screen = jointSafety(source, fallback.resolved, measurer, refinement);
+  const screen = jointSafety(source, engine, measurer, refinement, textAt);
   const decision = screen(resolved, incumbent);
   // Keep the measured proposal for the selector's explanation if it lost
   // only to the incumbent. This cannot turn a rejection into a win.

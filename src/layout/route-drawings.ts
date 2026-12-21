@@ -40,7 +40,17 @@ export function drawingMeasurer(
   };
 }
 
-export type RouteDrawings = ReturnType<typeof routeDrawings>;
+export type RouteDrawings = ReturnType<typeof routeDrawings> & {
+  displayedLabels?: (map: ResolvedMap) => LayoutBox[];
+};
+
+/** Only a move that replaces the incumbent enters this pass's history. */
+export type Winner = [
+  decision:
+    "placement" | "return" | "shortcut" | "detour" | "relations" | "free",
+  result: LayoutResult,
+  freeRepairs?: readonly string[],
+];
 
 /** Share engine and incumbent facts across proposals and composed stages.
  * Refine lazily: a failed raw sketch needs no second set of annotations. */
@@ -65,6 +75,7 @@ export function routeDrawings(
     source,
     graph,
     original,
+    winners: [] as Winner[],
     measurer,
     refinement,
     draw,
@@ -77,16 +88,23 @@ export function routeDrawings(
  * the displayed label at its raw baseline, before refinement recentres it. */
 export function alignedDrawings(routes: RouteDrawings): RouteDrawings {
   if (!routes.refinement) return routes;
-  const draw = byDrawing((result: LayoutResult) => {
-    const reserved = routes.resolve(result);
-    const host = routes.measure(reserved);
-    const ink = labels(reserved, TEXT, host.measure.bind(host)).map(
+  const displayedLabels = (map: ResolvedMap) => {
+    const host = routes.measure(map);
+    return labels(map, TEXT, host.measure.bind(host)).map(
       ({ box }): LayoutBox => [...box],
     );
-    const map = placeAnnotations(reserved, undefined, undefined, ink);
-    return routeFacts(routes.source, map, host);
+  };
+  const draw = byDrawing((result: LayoutResult) => {
+    const reserved = routes.resolve(result);
+    const map = placeAnnotations(
+      reserved,
+      undefined,
+      undefined,
+      displayedLabels(reserved),
+    );
+    return routeFacts(routes.source, map, routes.measure(reserved));
   });
-  return { ...routes, draw };
+  return { ...routes, draw, displayedLabels };
 }
 
 function routeFacts(

@@ -13,8 +13,8 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Share the panel choice with routing. Measured 46520 B + 100 B.
-    limit: "46620 B",
+    // Keep the full report when the player checks shared segments. Measured 46628 B + 100 B.
+    limit: "46728 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -55,8 +55,8 @@ const cases = [
       "dist/layout/index.js": "{ layout, measureLabel }",
     },
     gzip: true,
-    // Measured 27980 B + 839 B margin (dropped free hints before staging).
-    limit: "30700 B",
+    // Compare the final routes with the engine from the same width pass. Measured 30980 B + 100 B.
+    limit: "31080 B",
   },
   {
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",
@@ -69,8 +69,8 @@ const cases = [
     name: "preferred sketch placement (standalone on-demand entry)",
     path: "dist/layout/place-sketch.js",
     gzip: true,
-    // Place and route preferred sketches around node text. Measured 37782 B + 100 B.
-    limit: "37882 B",
+    // Keep earlier sketch winners for the final drawing check. Measured 37901 B + 100 B.
+    limit: "38001 B",
   },
   {
     name: "joint sketch selection (standalone on-demand entry)",

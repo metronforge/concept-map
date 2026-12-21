@@ -108,14 +108,12 @@ required constraint. **Safe**: passes rule 3. **Better**: rule 4.
    (`placementHard`). The baseline lives in `test/fixtures`. Aggregate
    limits stay a separate check.
 8. **Build with what is judged; diagnostics are a closed list.** ADR 0031
-   holds: generated geometry uses occupied extents, and a new element joins
-   its owner's extent in the same change. Only these classes are reported
-   and not used to reject, each with what enforces it:
+   holds. Each new element joins its owner's occupied extent in the change
+   that draws it. Sketches check node text against other boxes and unrelated
+   lines at the scale used for placement and routing. The remaining
+   diagnostic classes and the stages that will enforce them follow.
    - visit-number contacts: the decision in #442, then the badge stage;
    - shared segments: the reroute in #63;
-   - node text against lines and against other boxes in sketch candidates
-     (#280): the candidate builder models lines and boxes, as it already
-     models node text against annotations (enforced since #251);
    - lines against attached elements (#270): first reported by
      `lineContacts`, then modelled by routing.
      A class is enforced when its stage models it and the 92 cases pass rule 7.

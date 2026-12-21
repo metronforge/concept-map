@@ -13,18 +13,18 @@ type Resolution = {
 const droppedFree = (hint: UnsupportedHint) =>
   hint.kind === "free" && hint.strength === "preferred";
 
-export function restoreNarrowFree(
+export function restoreNarrowFree<T extends Resolution>(
   source: SourceMap,
-  initial: Resolution,
+  initial: T,
   natural: readonly UnsupportedHint[],
   resolve: (
     map: SourceMap,
     engine: LayoutEngine,
     measurer: Measurer,
     options: DrawingOptions,
-  ) => Promise<Resolution>,
+  ) => Promise<T>,
   args: [LayoutEngine, Measurer, DrawingOptions],
-): Resolution | Promise<Resolution> {
+): T | Promise<T> {
   const droppedAtNaturalWidth = new Set(
     natural.filter(droppedFree).map(({ path }) => path),
   );
@@ -39,11 +39,11 @@ export function restoreNarrowFree(
 /** If the responsive trial drops a free hint, its natural measurement anchor
  * may still reflect that preference. Resolve from the remaining source hints
  * so neither the width decision nor its text floor depends on the drop. */
-export async function restoreResponsiveFree(
+export async function restoreResponsiveFree<T extends Resolution>(
   source: SourceMap,
-  initial: Resolution,
-  resolve: (map: SourceMap) => Promise<Resolution>,
-): Promise<Resolution> {
+  initial: T,
+  resolve: (map: SourceMap) => Promise<T>,
+): Promise<T> {
   let active = statedHints(source).map(({ path }, index) => ({
     path,
     hint: source.layout!.hints[index],
@@ -56,6 +56,7 @@ export async function restoreResponsiveFree(
     const kept = active.filter(({ path }) => !paths.has(path));
     if (kept.length === active.length)
       return {
+        ...result,
         resolved: { ...result.resolved, layout: source.layout },
         hints: [...dropped, ...result.hints],
       };

@@ -7,11 +7,12 @@ import { nodeTextContacts } from "./node-text-contacts.js";
 import { nodeTextVariants } from "./node-text-variants.js";
 import { positionedNodeText } from "./stages/positioned-node-text.js";
 import { TEXT } from "./stages/drawn.js";
+import { boxOverlaps } from "./stages/node-overlaps.js";
 import { viewportFromExtents } from "./stages/viewport-check.js";
 
 /** Fixed nodes keep their ink across annotation refinement. Keep one
  * positioned measurement for each nonempty variant used by checkNodeText. */
-function scenarioText(map: ResolvedMap, measurer: Measurer) {
+export function scenarioText(map: ResolvedMap, measurer: Measurer) {
   const measure = measurer.measure.bind(measurer);
   const bounds = new Map(
     Object.keys(map.nodes).map((node) => [
@@ -28,7 +29,7 @@ function scenarioText(map: ResolvedMap, measurer: Measurer) {
 
 /** Complete the routing facts where joint proposals also need text.
  * Reuse the checker shapes for every contact. */
-export function drawingFacts(
+export function jointFacts(
   source: SourceMap | ResolvedMap,
   map: ResolvedMap,
   measurer: Measurer,
@@ -37,18 +38,36 @@ export function drawingFacts(
   const facts = routesWithCrossings(source, map, { measureLabel: measurer });
   const { shapes, judge } = facts.input;
   const extents = occupiedExtents(map, TEXT, text);
-  for (const c of nodeTextContacts(shapes, judge, extents))
+  const occupied = Object.entries(extents).map(([id, { box }]) => ({
+    id,
+    box,
+  }));
+  for (const c of nodeTextContacts(shapes, judge, occupied))
     facts.pairs.push(pairFact("ink", c));
   return {
     ...facts,
     text,
     measurer,
+    occupied,
+    viewport: viewportFromExtents(map, shapes, extents).filter((id) =>
+      id.startsWith("node-text:"),
+    ),
+  };
+}
+
+/** Diagnostics share the inputs of the joint screen but are not scored. */
+export function drawingFacts(...args: Parameters<typeof jointFacts>) {
+  const facts = jointFacts(...args);
+  const { map } = facts;
+  return {
+    ...facts,
+    // Keep the extra pair scan off the path that only screens candidates.
+    get occupiedOverlaps() {
+      return boxOverlaps(facts.occupied);
+    },
     shared: sharedSegments(map, TEXT, facts.input.tolerance).map((s) => ({
       ...s,
       id: pairId("shared", s.a, s.b),
     })),
-    viewport: viewportFromExtents(map, shapes, extents).filter((id) =>
-      id.startsWith("node-text:"),
-    ),
   };
 }

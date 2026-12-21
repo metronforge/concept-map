@@ -1030,10 +1030,6 @@
         "band": "tight",
         "depth": -0.001488095238095238
       },
-      "ink[\"label:test_requested\",\"node:reject\"]": {
-        "band": "tight",
-        "depth": -0.001488095238095238
-      },
       "ink[\"label:worker_test\",\"node:reject\"]": {
         "band": "tight",
         "depth": -0.001488095238095238

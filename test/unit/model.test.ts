@@ -150,14 +150,27 @@ describe("edge badge partitions", () => {
         }),
       ).toEqual([]);
   });
-  test("repeat replaces current edge badge, all shows both", () => {
+  test("repeat replaces the edge badge; the whole map shows one number per pass", () => {
     const m = resolvedFixture();
     expect(derive(m, { scenario: 0, step: 1, mode: "step" }).badges).toEqual([
       { x: 40, y: 80, n: 2, current: true },
     ]);
+    // A repeat for the first pass takes the place of the arrow's own number.
+    expect(derive(m, { scenario: 0, step: 1, mode: "all" }).badges).toEqual([
+      { x: 40, y: 80, n: 2, current: false },
+    ]);
+    // A repeat for a later pass is drawn beside the arrow's own number.
+    const again = structuredClone(m);
+    const end = again.scenarios[0].steps[1];
+    again.scenarios[0].steps.push({ ...end, id: "again" });
+    again.scenarios[0].repeatBadges = [
+      { edge: "ab", step: "again", at: [40, 80] },
+    ];
     expect(
-      derive(m, { scenario: 0, step: 1, mode: "all" }).badges.map((b) => b.n),
-    ).toEqual([2, 2]);
+      derive(again, { scenario: 0, step: 2, mode: "all" }).badges.map(
+        (b) => b.n,
+      ),
+    ).toEqual([2, 3]);
   });
   test("node badge uses first current node for an edgeless step", () => {
     const m = resolvedFixture();

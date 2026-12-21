@@ -41,6 +41,13 @@ test("checks generated badge counts and visits against circle bounds", () => {
       point,
       fc.array(scenario, { minLength: 1, maxLength: 3 }),
       ([ox, oy], [w, h], [nx, ny], [ex, ey], scenarios) => {
+        // The viewport check judges the stored number even when a repeat
+        // number takes its place in every state. In the whole map the arrow's
+        // own number is painted unless a repeat for its first pass replaces it.
+        const ownInWholeMap = (visits: { kind: string; repeat: boolean }[]) => {
+          const first = visits.find((v) => v.kind === "edge");
+          return first !== undefined && !first.repeat;
+        };
         const expected = outside(ex, ey) ? ["step:ab"] : [];
         const map = ResolvedMapSchema.parse({
           ...fixture,
@@ -118,9 +125,7 @@ test("checks generated badge counts and visits against circle bounds", () => {
               if (mode === "all") {
                 const visits = scenarios[i].visits;
                 const expectedPoints = [
-                  ...(visits.some((v) => v.kind === "edge")
-                    ? [[ox + ex, oy + ey]]
-                    : []),
+                  ...(ownInWholeMap(visits) ? [[ox + ex, oy + ey]] : []),
                   ...visits
                     .filter((v) => v.kind === "edge" && v.repeat)
                     .map((v) => [ox + v.at[0], oy + v.at[1]]),

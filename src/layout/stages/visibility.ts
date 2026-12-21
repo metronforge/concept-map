@@ -40,7 +40,13 @@ export function painted(
       edge.badge &&
       first.has(id) &&
       (all || s.display.edgeBadges) &&
-      (all || !repeat.some((b) => b.edge === id && b.step === steps[k].id))
+      !repeat.some(
+        (b) =>
+          b.edge === id &&
+          (all
+            ? b.step === steps.find((t) => t.edges.includes(id))?.id
+            : b.step === steps[k].id),
+      )
     )
       ids.push(`step:${id}`);
   // Reports name a repeated number by its step; route comparison names each

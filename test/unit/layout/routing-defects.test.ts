@@ -54,10 +54,14 @@ const cases: [string, (map: ResolvedMap) => void, string, string][] = [
   [
     "repeat/step",
     (m) => {
-      m.scenarios[0].repeatBadges = [{ edge: "ab", step: "end", at: [38, 74] }];
+      const end = m.scenarios[0].steps[1];
+      m.scenarios[0].steps.push({ ...end, id: "again" });
+      m.scenarios[0].repeatBadges = [
+        { edge: "ab", step: "again", at: [38, 74] },
+      ];
     },
     "step:ab",
-    "repeat:0:0:end",
+    "repeat:0:0:again",
   ],
   [
     "line/box",

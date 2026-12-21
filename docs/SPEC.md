@@ -448,7 +448,7 @@ Go(n), Scenario(i), Mode(m), Concept(i, n), Reset. After each command:
 
 The badge rule is a compound condition: the edge is revealed, it has a
 badge, mode is `all` or edge badges are on, a step at or before this one
-lists the edge, and no repeat badge replaces it at this step. Build one
+lists the edge, and no repeat badge replaces it (at this step; in `all`, at its first pass). Build one
 partition per condition with a neutral case fixed (independence analysis),
 so each independent condition changes the result at least once. In the old
 player, having a first revealing step already implies that an edge is

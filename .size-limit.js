@@ -95,8 +95,8 @@ const cases = [
       "dist/layout/index.js": "{ check }",
     },
     gzip: true,
-    // Check for shared arrow segments. Measured 10622 B + 100 B.
-    limit: "10722 B",
+    // Free a backward arrow only when it closes a cycle. Measured 10809 B + 100 B.
+    limit: "10909 B",
   },
   {
     name: "node text containment (standalone; without DOM or Zod)",

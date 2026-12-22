@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.1](https://github.com/metronforge/concept-map/compare/v0.9.0...v0.9.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* keep feeding arrows forward despite the scenario order ([9e8ece5](https://github.com/metronforge/concept-map/commit/9e8ece5cc0131bcbc4f4c02af56fcca3569e80da))
+
 ## [0.9.0](https://github.com/metronforge/concept-map/compare/v0.8.0...v0.9.0) (2026-12-21)
 
 

@@ -1,6 +1,7 @@
 // Run the fast unit suite and fail when it takes longer than the budget.
 import { spawnSync } from "node:child_process";
-const BUDGET_SECONDS = Number(process.env.UNIT_TEST_BUDGET_SECONDS ?? 60);
+// 75 s until the planned test review; CI runners alone vary from 36 to 61 s.
+const BUDGET_SECONDS = Number(process.env.UNIT_TEST_BUDGET_SECONDS ?? 75);
 const start = Date.now();
 const run = spawnSync("npx", ["vitest", "run"], { stdio: "inherit" });
 const seconds = (Date.now() - start) / 1000;

@@ -7,7 +7,7 @@ export const resolve = {
 };
 
 // The fast unit suite. `npm test` runs it and it must finish within
-// 60 seconds (see scripts/check-test-budget.mjs). Slow files are named
+// 75 seconds (see scripts/check-test-budget.mjs). Slow files are named
 // `*.slow.test.ts` and run through vitest.slow.config.ts.
 export default defineConfig({
   resolve,

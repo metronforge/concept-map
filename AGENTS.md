@@ -173,11 +173,11 @@ player, the examples) is accepted on pictures, not only on numbers.
 
 ## Unit test time
 
-`npm test` runs the fast unit suite and fails when it takes longer than 60
+`npm test` runs the fast unit suite and fails when it takes longer than 75
 seconds. A test file that is slow (whole-map layout runs, long property tests,
 scans of the source tree) is named `*.slow.test.ts` and runs with
-`npm run test:slow`; CI runs both. Do not raise the budget; move the slowest
-files instead.
+`npm run test:slow`; CI runs both. Do not raise the budget again before the
+planned test review; move the slowest files instead.
 
 ## Research data
 

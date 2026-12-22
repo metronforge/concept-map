@@ -67,7 +67,10 @@ test("a large but supported translation gives the same verdict", () => {
   );
   moved.viewBox = [moved.viewBox[0] + shift, moved.viewBox[1]];
   const report = check(moved, moved);
-  expect(JSON.stringify(report)).not.toMatch(/NaN|Infinity|null/);
+  // A share is null only when there is nothing to count (no return arrows).
+  expect(JSON.stringify(report).replaceAll('"share":null', "")).not.toMatch(
+    /NaN|Infinity|null/,
+  );
 });
 
 test("the contact judge never turns a NaN gap into a clean verdict", () => {

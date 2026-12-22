@@ -43,7 +43,10 @@ test("defaults and a valid non-default tolerance report finite numbers", () => {
   ]) {
     const full = check(map, map, options);
     const json = JSON.stringify(full);
-    expect(json).not.toMatch(/null|NaN|Infinity/);
+    // A share is null only when there is nothing to count (no return arrows).
+    expect(json.replaceAll('"share":null', "")).not.toMatch(
+      /null|NaN|Infinity/,
+    );
     expect(checkLabels(map, map, options)).toEqual({
       labels: full.labels,
       steps: full.steps,

@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.9.0](https://github.com/metronforge/concept-map/compare/v0.8.0...v0.9.0) (2026-12-21)
+
+
+### ⚠ BREAKING CHANGES
+
+* maps now draw a small arc where two arrows cross. To keep the previous look, pass `lineJumps: false` to renderSvg, renderFigure or mount, or set `line-jumps="off"` on <concept-map>.
+
+### Features
+
+* build and check drawings with the same occupied geometry ([cd18f30](https://github.com/metronforge/concept-map/commit/cd18f307495f3229c7a1218d4d9881db026e83ac))
+* check node text in sketch proposals and against the engine drawing ([060dc69](https://github.com/metronforge/concept-map/commit/060dc698e8d054e9503545fa62738910a2943cf1))
+* draw line jumps by default ([119daef](https://github.com/metronforge/concept-map/commit/119daeffb5dbdc7ee65c6aef73f6bf6d0f0668d4))
+* draw line jumps where arrows cross ([8ef464b](https://github.com/metronforge/concept-map/commit/8ef464b31c37d69e7fa4f3bd03112e039d2848e8))
+* measure lane and frame headings with real fonts ([86fbe28](https://github.com/metronforge/concept-map/commit/86fbe28eb12ccd0cfc079503fb77975a7391b0bd))
+* report lane and frame heading contacts in checkHeadings() ([52e0a77](https://github.com/metronforge/concept-map/commit/52e0a77da5725361a2c5af64275de932956bd1e4))
+
+
+### Bug Fixes
+
+* check layout changes against the original engine drawing ([1860eec](https://github.com/metronforge/concept-map/commit/1860eec374b4c8d6e065d440c38d53d5434b3dd6))
+* count an existing routing defect again when it gets deeper ([43a9a5c](https://github.com/metronforge/concept-map/commit/43a9a5c565c797e119e1d36ed16d76e32947dc38))
+* draw a required free arrow even when it must cross another ([ae18837](https://github.com/metronforge/concept-map/commit/ae18837db2df6e585dcdd4ae66961b845bea61b9))
+* let layout repair a broken required constraint ([2068046](https://github.com/metronforge/concept-map/commit/2068046efaaaa349caa7289b51de9c23e4743b33))
+* let panel labels sink deeper only into their own arrows ([a5c0d14](https://github.com/metronforge/concept-map/commit/a5c0d14b21f652fea8ae52e020d9fdeb3a214632))
+* route arrows around attached elements of other nodes ([ad06e9a](https://github.com/metronforge/concept-map/commit/ad06e9a580d824d2c24e74f41bc92071fde5e0ac))
+* show one step number per pass in the whole map ([b81eeae](https://github.com/metronforge/concept-map/commit/b81eeaef324b252bbef7d5330173a5a577bac533))
+* stop passing a percentage font-stretch to the canvas context ([10e9e08](https://github.com/metronforge/concept-map/commit/10e9e08da4569fe86e710e3bc2e99ae7e3e2ddba))
+* stop route inspection from adding crossings ([ee9676f](https://github.com/metronforge/concept-map/commit/ee9676f76fe46f6c7ea1c137d4dbdd157608a3b4))
+
 ## [0.8.0](https://github.com/metronforge/concept-map/compare/v0.7.0...v0.8.0) (2026-12-19)
 
 

@@ -59,12 +59,13 @@ const forward = [
   { node: "a", step: "end", edge: "ca" },
   { node: "b", step: "end", edge: "ab" },
 ];
+// `d` feeds the cycle a -> b -> c through `dc`; without a sketch that arrow
+// keeps ranking its ends, although the scenario never visits `d`.
 const expected = [
   { kind: "order", strength: "preferred", nodes: ["a", "b", "c", "d", "e"] },
   { kind: "mainPath", strength: "preferred", edges: ["ab", "bc", "ca"] },
   { kind: "free", strength: "preferred", edge: "ca" },
   { kind: "free", strength: "preferred", edge: "cc" },
-  { kind: "free", strength: "preferred", edge: "dc" },
 ];
 
 test("flow visits determine order and unique arrows, including return edges outside the flow", () => {
@@ -141,3 +142,41 @@ for (const engine of [dagreEngine, elkEngine])
       unsupported: expected.filter((c) => c.kind === "free"),
     });
   });
+
+test("an arrow outside a cycle orders its ends before the scenario does", async () => {
+  // The scenario shows `parts` before `call`, but `call` feeds `parts`.
+  const map = SourceMapSchema.parse({
+    format: 3,
+    id: "feeding",
+    title: "Feeding arrow",
+    layers: { l: { label: "L" } },
+    nodes: Object.fromEntries(
+      ["frame", "parts", "call"].map((id) => [id, { label: id, layer: "l" }]),
+    ),
+    edges: {
+      stores: { from: "frame", to: "parts" },
+      sends: { from: "call", to: "parts" },
+    },
+    scenarios: [
+      {
+        id: "s",
+        label: "S",
+        steps: [
+          { id: "a", title: "A", text: "", show: ["frame"], edges: [] },
+          { id: "b", title: "B", text: "", show: ["parts"], edges: ["stores"] },
+          { id: "c", title: "C", text: "", show: ["call"], edges: ["sends"] },
+        ],
+      },
+    ],
+  });
+  for (const engine of [dagreEngine, elkEngine]) {
+    const outcome = await place(
+      buildProblem(map, measureLabel),
+      asPlacer(engine),
+    );
+    if (outcome.kind !== "placed") throw new Error(outcome.kind);
+    const y = (id: string) => outcome.result.nodes[id][1];
+    expect(y("call")).toBeLessThan(y("parts"));
+    expect(y("frame")).toBeLessThan(y("parts"));
+  }
+});

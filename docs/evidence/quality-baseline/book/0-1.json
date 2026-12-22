@@ -151,14 +151,14 @@
       "forward": 9,
       "share": 0.643,
       "nonReturn": {
-        "edges": 13,
-        "forward": 8,
-        "share": 0.615
+        "edges": 14,
+        "forward": 9,
+        "share": 0.643
       },
       "returns": {
-        "edges": 1,
+        "edges": 0,
         "backward": 0,
-        "share": 0,
+        "share": null,
         "selfLoops": 0
       }
     },

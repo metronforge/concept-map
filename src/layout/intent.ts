@@ -25,7 +25,25 @@ function visits(
   ];
 }
 
-/** Preferred intent from a validated source, independent of engine geometry. */
+/** Whether arrows lead from `a` back to `b`. */
+function reaches(map: SourceMap | ResolvedMap, a: string, b: string) {
+  const seen = new Set([a]);
+  const stack = [a];
+  while (stack.length) {
+    const at = stack.pop()!;
+    if (at === b) return true;
+    for (const e of Object.values(map.edges))
+      if (e.from === at && !seen.has(e.to)) seen.add(e.to) && stack.push(e.to);
+  }
+  return false;
+}
+
+/**
+ * Preferred intent from a validated source, independent of engine geometry.
+ * Without a sketch, an arrow against the scenario order is freed from
+ * ranking only when it closes a cycle; a feeding arrow keeps ranking its ends
+ * forwards.
+ */
 export function deriveIntent(map: SourceMap | ResolvedMap): Constraint[] {
   const nodes = new Set<string>();
   const edges = new Set<string>();
@@ -35,11 +53,17 @@ export function deriveIntent(map: SourceMap | ResolvedMap): Constraint[] {
   }
   for (const node of Object.keys(map.nodes)) nodes.add(node);
   const rank = new Map([...nodes].map((node, i) => [node, i]));
+  // With pinned boxes the author's sketch already places the arrows.
+  const sketched = map.layout?.hints?.some((hint) => hint.kind === "pin");
   return [
     { kind: "order", strength: "preferred", nodes: [...nodes] },
     { kind: "mainPath", strength: "preferred", edges: [...edges] },
     ...Object.entries(map.edges)
-      .filter(([, edge]) => rank.get(edge.to)! <= rank.get(edge.from)!)
+      .filter(
+        ([, edge]) =>
+          rank.get(edge.to)! <= rank.get(edge.from)! &&
+          (sketched || reaches(map, edge.to, edge.from)),
+      )
       .map(([edge]): Constraint => ({
         kind: "free",
         strength: "preferred",

@@ -41,14 +41,14 @@
       "forward": 5,
       "share": 0.5,
       "nonReturn": {
-        "edges": 9,
+        "edges": 10,
         "forward": 5,
-        "share": 0.556
+        "share": 0.5
       },
       "returns": {
-        "edges": 1,
+        "edges": 0,
         "backward": 0,
-        "share": 0,
+        "share": null,
         "selfLoops": 0
       }
     },

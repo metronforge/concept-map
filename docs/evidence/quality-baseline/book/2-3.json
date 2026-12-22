@@ -79,13 +79,13 @@
       "forward": 9,
       "share": 0.643,
       "nonReturn": {
-        "edges": 12,
+        "edges": 13,
         "forward": 9,
-        "share": 0.75
+        "share": 0.692
       },
       "returns": {
-        "edges": 2,
-        "backward": 2,
+        "edges": 1,
+        "backward": 1,
         "share": 1,
         "selfLoops": 0
       }

@@ -42,7 +42,9 @@ test.each([
 );
 
 test.each([
-  ["dagre", "1-1", dagreEngine, "request"],
+  // Since a feeding arrow keeps its rank, dagre can route `request` freely;
+  // `input` is still refused there.
+  ["dagre", "1-1", dagreEngine, "input"],
   ["elk", "1-1", elkEngine, "request"],
   ["elk", "4-2", elkEngine, "bc"],
 ] as const)(

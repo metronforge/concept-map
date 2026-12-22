@@ -34,14 +34,14 @@
       "forward": 0,
       "share": 0,
       "nonReturn": {
-        "edges": 2,
+        "edges": 4,
         "forward": 0,
         "share": 0
       },
       "returns": {
-        "edges": 2,
-        "backward": 1,
-        "share": 0.5,
+        "edges": 0,
+        "backward": 0,
+        "share": null,
         "selfLoops": 0
       }
     },

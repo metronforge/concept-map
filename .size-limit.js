@@ -13,8 +13,8 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Check reroutes against attached numbers and markers. Measured 46746 B + 100 B.
-    limit: "46846 B",
+    // Show variable values while a scenario plays. Measured 47707 B + 100 B.
+    limit: "47807 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -23,8 +23,8 @@ const cases = [
       "dist/dom/index.js": "{ MapPlayer, connectConcepts }",
     },
     gzip: true,
-    // Show one step number per pass in the whole map. Measured 24481 B + 100 B.
-    limit: "24581 B",
+    // Show variable values while a scenario plays. Measured 25394 B + 100 B.
+    limit: "25494 B",
   },
   {
     name: "server render (pre-resolved map)",
@@ -34,8 +34,8 @@ const cases = [
         "{ renderSvg, renderPanelParts, renderConcepts, derive, initialState }",
     },
     gzip: true,
-    // Render line jumps on the server. Measured 5694 B + 100 B.
-    limit: "5794 B",
+    // Show variable values while a scenario plays. Measured 6339 B + 100 B.
+    limit: "6439 B",
   },
   {
     name: "source and resolved validation (with Zod)",
@@ -122,8 +122,8 @@ const cases = [
     name: "complete root API (with Zod)",
     path: "dist/index.js",
     gzip: true,
-    // Validate scenario variables and the values hops set. Measured 19679 B + 100 B.
-    limit: "19779 B",
+    // Show variable values while a scenario plays. Measured 20268 B + 100 B.
+    limit: "20368 B",
   },
 ];
 export default cases.map((check) => ({

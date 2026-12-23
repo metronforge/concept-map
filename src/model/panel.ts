@@ -1,3 +1,4 @@
+import { stepSpan, variableRows, type VariableRow } from "./variables.js";
 import type { ResolvedMap } from "../schema.js";
 import type { PlayerState } from "./state.js";
 import type { PanelLabel } from "./panel-labels.js";
@@ -8,6 +9,7 @@ export interface LogLine {
 
 export type StepPanel = {
   kind: "step";
+  variables?: VariableRow[];
   arrowLabels?: PanelLabel[];
   count: string;
   title: string;
@@ -24,6 +26,7 @@ export type StepPanel = {
 };
 export type AllPanel = {
   kind: "all";
+  variables?: VariableRow[];
   arrowLabels?: PanelLabel[];
   count: string;
   title: string;
@@ -42,6 +45,9 @@ export function derivePanel(
   if (all)
     return {
       kind: "all",
+      ...(s.variables?.length && {
+        variables: variableRows(s, { from: 0, to: 0 }),
+      }),
       count: `Whole map · ${steps.length} step${steps.length > 1 ? "s" : ""}`,
       title: s.whole?.title ?? s.label,
       text: `${s.whole?.text ?? "The numbers follow the order of the steps."} Choose a step to walk through it.`,
@@ -57,6 +63,9 @@ function stepPanel(map: ResolvedMap, state: PlayerState): StepPanel | AllPanel {
   const t = steps[state.step];
   return {
     kind: "step",
+    ...(s.variables?.length && {
+      variables: variableRows(s, stepSpan(s, state.step)),
+    }),
     count: `${s.display.counterLabel ? s.label + " · " : ""}Step ${state.step + 1} of ${steps.length}`,
     title: t.title,
     text: t.text,

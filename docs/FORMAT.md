@@ -77,8 +77,7 @@ Root `deeper` entries are `{ title, href, why }`; step links are `{ title, href 
 Source links are `{ label, url }`.
 
 A value in `set` is a number, a string, a boolean or a list of at most 12 of
-these. Setting a name that `variables` does not list is an error. The player does
-not show these values yet.
+these. Setting a name that `variables` does not list is an error.
 
 ### Layout hints
 

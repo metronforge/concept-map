@@ -960,3 +960,30 @@
 .map-ui .all:has(.arrow-labels) > ol > li > button {
   font-weight: 600;
 }
+
+.map-ui .state {
+  width: 100%;
+  table-layout: fixed;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.map-ui .state th {
+  width: 30%;
+  text-align: start;
+}
+.map-ui .state td {
+  white-space: pre-wrap;
+}
+.map-ui .state button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  cursor: pointer;
+}
+.map-ui .state button + span:not([hidden]) {
+  display: block;
+}

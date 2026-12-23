@@ -179,6 +179,7 @@ export class MapPlayer {
   }
   private readonly click = (event: MouseEvent) => {
     if (!(event.target instanceof Element)) return;
+    if (this.panel.togglePrevious(event.target)) return;
     const button = event.target.closest<HTMLElement>(
       "[data-scenario], [data-mode], [data-seg], [data-go], [data-role]",
     );
@@ -248,13 +249,13 @@ export class MapPlayer {
     const scenario = this.current.scenario,
       story = this.map.scenarios[scenario];
     this.log = [];
-    this.panel.setLog([]);
+    this.panel.setLog([], story);
     if (!story.flow?.length) return;
     this.svg.clearFlow();
     if (this.reducedMotion) {
       const flow = reducedFlow(this.map, scenario);
       this.svg.applyReduced(flow);
-      this.panel.setLog(flow.log);
+      this.panel.setLog(flow.log, story, story.flow.length);
       this.panel.markStep(flow.lastStep);
       return;
     }
@@ -298,7 +299,7 @@ export class MapPlayer {
         node.classList.add("visit", h.fail ? "failnow" : "oknow");
         this.svg.tokenFailure(h.fail);
         this.log = appendLog(this.log, h.log);
-        this.panel.setLog(this.log);
+        this.panel.setLog(this.log, story, i + 1);
       },
       onHopEnd: (i) => {
         if (active()) finishHop(i);

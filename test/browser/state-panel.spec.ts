@@ -1,0 +1,96 @@
+import { expect, test, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+
+async function openMap(page: Page, list = false) {
+  const source = JSON.parse(readFileSync("examples/gcd/map.json", "utf8"));
+  if (list)
+    source.scenarios[0].flow[0].set.a = Array(12).fill("abcdefghij".repeat(6));
+  await page.goto("/integration/");
+  await page.addStyleTag({ path: "css/concept-map.css" });
+  await page.evaluate(async (map) => {
+    const { ConceptMapElement } = await import("/assets/integration.js");
+    const el = new ConceptMapElement();
+    el.setAttribute("layout", "dagre");
+    el.map = map;
+    document.body.replaceChildren(el);
+    await el.ready;
+    await document.fonts.ready;
+  }, source);
+  return page.locator("concept-map");
+}
+
+test("previous values toggle from the keyboard and close on navigation", async ({
+  page,
+}) => {
+  const root = await openMap(page);
+  const a = root.locator('[data-variable="a"]');
+  await expect(a.locator("strong")).toHaveText("48");
+  await root.locator('[data-role="next"]').click();
+  await expect(a.locator("strong")).toHaveText("18");
+  const previous = a.getByRole("button", { name: "Previous value" });
+  await previous.focus();
+  await page.keyboard.press("Enter");
+  await expect(previous).toBeFocused();
+  await expect(previous).toHaveAttribute("aria-expanded", "true");
+  await expect(a.locator("span")).toHaveText("48");
+  await expect(a.locator("span")).toBeVisible();
+  await page.keyboard.press("Space");
+  await expect(previous).toBeFocused();
+  await expect(a.locator("span")).toBeHidden();
+  await page.keyboard.press("Enter");
+  await root.locator('[data-role="next"]').click();
+  await expect(previous).toHaveAttribute("aria-expanded", "false");
+  await root.locator('[data-role="back"]').click();
+  await expect(a.locator("strong")).toHaveText("18");
+  await expect(a.locator("span")).toBeHidden();
+});
+
+test("replay clears the same rows and a new scenario stops the old flow", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const root = await openMap(page);
+  await root.locator('[data-mode="all"]').click();
+  const cells = root.locator(".state td");
+  await expect(cells.first()).toContainText("48");
+  const row = await cells.first().elementHandle();
+  await root.locator('[data-role="replay"]').click();
+  await expect(cells).toHaveText(["–", "–", "–"]);
+  await expect(cells.first()).toContainText("48");
+  expect(await row!.evaluate((el) => el.isConnected)).toBe(true);
+  await root.locator('[data-scenario="gcd-5-0"]').click();
+  await expect(cells).toHaveText(["–", "–", "–"]);
+  await expect(cells).toHaveText(["5", "0", "–"]);
+  await expect(root.locator('[data-role="flowlog"]')).toContainText(
+    "gcd(5, 0) = 5",
+    { timeout: 15000 },
+  );
+  await expect(cells).toHaveText(["5", "0", "–"]);
+});
+
+test("reduced motion renders the last hop without stale highlights", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const root = await openMap(page);
+  await root.locator('[data-mode="all"]').click();
+  await expect(root.locator(".state td")).toHaveText(["6", "0", "0"]);
+  await expect(root.locator(".state .changed")).toHaveCount(0);
+  await expect(root.locator(".state button")).toHaveCount(0);
+});
+
+test("a full list wraps at 320 pixels", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  const root = await openMap(page, true);
+  const cell = root.locator(".state td").first();
+  await expect(cell).toContainText('["' + "abcdefghij".repeat(6) + '",');
+  expect(
+    await cell.evaluate(
+      (el) =>
+        el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight,
+    ),
+  ).toBe(true);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+});

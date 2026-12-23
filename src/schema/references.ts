@@ -36,6 +36,7 @@ function scenarios(map: MapData, check: Check, errors: string[]) {
     const p = `scenarios[${i}]`,
       ids = s.steps.map((t) => t.id);
     unique(ids, `${p}.steps`, "step", errors);
+    unique(s.variables ?? [], `${p}.variables`, "variable", errors, "");
     steps(map, s, p, check);
     for (const id of Object.keys(s.nodeLabels ?? {}))
       check(`${p}.nodeLabels.${id}`, "node", id, map.nodes);
@@ -43,6 +44,13 @@ function scenarios(map: MapData, check: Check, errors: string[]) {
       check(`${p}.flow[${j}].node`, "node", h.node, map.nodes);
       check(`${p}.flow[${j}].edge`, "edge", h.edge, map.edges);
       check(`${p}.flow[${j}].step`, "step", h.step, ids);
+      for (const name of Object.keys(h.set ?? {}))
+        check(
+          `${p}.flow[${j}].set.${name}`,
+          "variable",
+          name,
+          s.variables ?? [],
+        );
     });
     s.repeatBadges?.forEach((b, j) => {
       check(`${p}.repeatBadges[${j}].edge`, "edge", b.edge, map.edges);

@@ -2,10 +2,12 @@ import { renderPanelLabels } from "./panel-labels.js";
 import type { ResolvedMap } from "../schema.js";
 import type { Frame } from "../model/frame.js";
 import { escapeHtml as esc, renderInline } from "./inline.js";
+import { changes, table, variableStrings } from "./variables.js";
 import { link } from "./url.js";
 
 const BLANK = ` target="_blank" rel="noopener"`;
 export const defaultStrings = {
+  ...variableStrings,
   replay: "Replay the flow",
   callLog: "Call log",
   fix: "Fix:",
@@ -24,14 +26,17 @@ export type UiStrings = typeof defaultStrings;
 /** Plain text for the figure's live status: announced on each step or view
  *  change instead of the whole panel, so controls and hints stay silent. */
 export function statusText(frame: Frame): string {
-  return `${frame.panel.count}: ${frame.panel.title}`;
+  const delta = frame.panel.variables && changes(frame.panel.variables);
+  return (
+    `${frame.panel.count}: ${frame.panel.title}` + (delta ? ". " + delta : "")
+  );
 }
 function parts(map: ResolvedMap, frame: Frame, overrides: Partial<UiStrings>) {
   const ui = { ...defaultStrings, ...overrides },
     p = frame.panel;
   if (p.kind === "all")
     return {
-      lead: `<div class="count">${esc(p.count)}</div><h2>${esc(p.title)}</h2><p>${renderInline(p.text)}</p><div class="flowbar"><button type="button" data-role="replay">${esc(ui.replay)}</button></div>`,
+      lead: `<div class="count">${esc(p.count)}</div><h2>${esc(p.title)}</h2><p>${renderInline(p.text)}</p>${table(p.variables, ui)}<div class="flowbar"><button type="button" data-role="replay">${esc(ui.replay)}</button></div>`,
       details: `<div class="all"><ol>${p.steps.map((title, n) => `<li data-li="${n}"><button type="button" data-go="${n}"><span class="n">${n + 1}</span><span>${esc(title)}</span></button>${renderPanelLabels(p.arrowLabels, n + 1)}</li>`).join("")}</ol></div><div class="log" data-role="flowlog"${p.hasFlowLog ? "" : " hidden"}><h3>${esc(ui.callLog)}</h3></div>`,
       controls: "",
     };
@@ -53,7 +58,7 @@ function parts(map: ResolvedMap, frame: Frame, overrides: Partial<UiStrings>) {
   return {
     lead: `<div class="count">${esc(p.count)}</div><h2>${esc(p.title)}</h2><p>${renderInline(p.text)}</p>${renderPanelLabels(p.arrowLabels)}`,
     details,
-    controls: `<div class="stepper" role="group" aria-label="${esc(ui.stepsGroup)}"><button type="button" class="sbtn" data-role="back" aria-label="${esc(ui.previousStep)}"${p.canBack ? "" : " disabled"}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button><ol class="segs">${steps.map((title, n) => `<li><button type="button" data-seg="${n}" aria-label="${esc(ui.step)} ${n + 1}: ${esc(title)}"${n === index ? ' aria-current="step"' : ""} class="${n < index ? "done" : n === index ? "now" : ""}"></button></li>`).join("")}</ol><button type="button" class="sbtn fwd" data-role="next" aria-label="${esc(ui.nextStep)}"${p.canNext ? "" : " disabled"}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button></div><div class="hint">${p.nextScenario ? `${esc(ui.nextScenario)} <button type="button" class="linkbtn" data-role="nextscenario">${esc(p.nextScenario)}</button>. ` : ""}${esc(ui.hint)}</div>`,
+    controls: `${table(p.variables, ui)}<div class="stepper" role="group" aria-label="${esc(ui.stepsGroup)}"><button type="button" class="sbtn" data-role="back" aria-label="${esc(ui.previousStep)}"${p.canBack ? "" : " disabled"}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button><ol class="segs">${steps.map((title, n) => `<li><button type="button" data-seg="${n}" aria-label="${esc(ui.step)} ${n + 1}: ${esc(title)}"${n === index ? ' aria-current="step"' : ""} class="${n < index ? "done" : n === index ? "now" : ""}"></button></li>`).join("")}</ol><button type="button" class="sbtn fwd" data-role="next" aria-label="${esc(ui.nextStep)}"${p.canNext ? "" : " disabled"}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button></div><div class="hint">${p.nextScenario ? `${esc(ui.nextScenario)} <button type="button" class="linkbtn" data-role="nextscenario">${esc(p.nextScenario)}</button>. ` : ""}${esc(ui.hint)}</div>`,
   };
 }
 export function renderPanel(

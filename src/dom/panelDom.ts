@@ -1,3 +1,5 @@
+import { cell, changes } from "../render/variables.js";
+import { variableRows } from "../model/variables.js";
 import { renderPanelLabels } from "../render/panel-labels.js";
 import type { ResolvedMap } from "../schema.js";
 import type { Frame, LogLine } from "../model/frame.js";
@@ -65,6 +67,14 @@ export class PanelDom {
         .insertAdjacentHTML("afterend", renderPanelLabels(labels));
     }
   }
+  togglePrevious(target: Element) {
+    const button = target.closest(".state button");
+    if (!button || !this.head.contains(button)) return false;
+    const previous = button.nextElementSibling as HTMLElement;
+    previous.hidden = !previous.hidden;
+    button.setAttribute("aria-expanded", String(!previous.hidden));
+    return true;
+  }
   markStep(index: number) {
     this.more
       .querySelectorAll<HTMLElement>("[data-li]")
@@ -72,7 +82,19 @@ export class PanelDom {
         e.classList.toggle("now", Number(e.dataset.li) === index),
       );
   }
-  setLog(lines: LogLine[]) {
+  setLog(lines: LogLine[], story?: ResolvedMap["scenarios"][number], to = 0) {
+    if (story?.variables?.length) {
+      const rows = variableRows(story, { from: to ? to - 1 : 0, to });
+      const ui = { ...defaultStrings, ...this.strings };
+      this.head
+        .querySelectorAll<HTMLTableRowElement>("[data-variable]")
+        .forEach((tr, i) => {
+          tr.classList.toggle("changed", rows[i].changed);
+          tr.cells[1].innerHTML = cell(rows[i], ui);
+        });
+      const delta = changes(rows);
+      if (this.status && delta) this.status.textContent = delta;
+    }
     const log = this.root.querySelector<HTMLElement>('[data-role="flowlog"]');
     if (!log) return;
     const doc = this.root.ownerDocument,

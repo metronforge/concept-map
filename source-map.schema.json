@@ -713,6 +713,14 @@
               ]
             }
           },
+          "variables": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+            }
+          },
           "flow": {
             "type": "array",
             "items": {
@@ -742,6 +750,35 @@
                 },
                 "fail": {
                   "type": "boolean"
+                },
+                "set": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                  },
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": [
+                          "number",
+                          "string",
+                          "boolean"
+                        ]
+                      },
+                      {
+                        "maxItems": 12,
+                        "type": "array",
+                        "items": {
+                          "type": [
+                            "number",
+                            "string",
+                            "boolean"
+                          ]
+                        }
+                      }
+                    ]
+                  }
                 }
               },
               "required": [

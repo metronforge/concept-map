@@ -110,10 +110,12 @@
           "log": ["gcd(48, 18) = 6"]
         }
       ],
+      "variables": ["a", "b", "r"],
       "flow": [
         {
           "node": "input",
           "step": "input",
+          "set": { "a": 48, "b": 18 },
           "log": ["a = 48, b = 18"]
         },
         {
@@ -125,12 +127,14 @@
         {
           "node": "remainder",
           "step": "turn-1",
+          "set": { "r": 12 },
           "log": ["48 mod 18 = 12"],
           "edge": "no"
         },
         {
           "node": "update",
           "step": "turn-1",
+          "set": { "a": 18, "b": 12 },
           "log": ["a = 18, b = 12"],
           "edge": "assign"
         },
@@ -143,12 +147,14 @@
         {
           "node": "remainder",
           "step": "turn-2",
+          "set": { "r": 6 },
           "log": ["18 mod 12 = 6"],
           "edge": "no"
         },
         {
           "node": "update",
           "step": "turn-2",
+          "set": { "a": 12, "b": 6 },
           "log": ["a = 12, b = 6"],
           "edge": "assign"
         },
@@ -161,12 +167,14 @@
         {
           "node": "remainder",
           "step": "turn-3",
+          "set": { "r": 0 },
           "log": ["12 mod 6 = 0"],
           "edge": "no"
         },
         {
           "node": "update",
           "step": "turn-3",
+          "set": { "a": 6, "b": 0 },
           "log": ["a = 6, b = 0"],
           "edge": "assign"
         },
@@ -220,10 +228,12 @@
           "log": ["gcd(5, 0) = 5"]
         }
       ],
+      "variables": ["a", "b", "r"],
       "flow": [
         {
           "node": "input",
           "step": "input",
+          "set": { "a": 5, "b": 0 },
           "log": ["a = 5, b = 0"]
         },
         {

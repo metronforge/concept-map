@@ -68,11 +68,16 @@ Nodes, lanes and concept groups refer to a declared layer key.
 | scenario `display`                                           | Existing defaults: counter/edge badges on, node badges off, progressive edges, incremental log |
 | step `show`, `current`, `edges`, `defs`, `sources`, `deeper` | Default to `[]`; no visibility is inferred                                                     |
 | hop `log`                                                    | Defaults to `[]`                                                                               |
+| scenario `variables`                                         | Optional names, in display order, that hops may set                                            |
+| hop `set`                                                    | Optional record of variable → value after the hop; see below                                   |
 
 Scenarios require id, label and at least one step; steps require id, title and
 text. Flow and whole-map summaries remain optional. Concept sources are optional.
 Root `deeper` entries are `{ title, href, why }`; step links are `{ title, href }`.
 Source links are `{ label, url }`.
+
+A value in `set` is a number, a string, a boolean or a list of at most 12 of
+these. Setting a name that `variables` does not list is an error.
 
 ### Layout hints
 

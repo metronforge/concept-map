@@ -172,11 +172,12 @@ Extracted from map.css, the map selectors in book.spec.ts, callouts.ts and
 the existing component/player markup. The rename table above applies at
 stage 5; shared prose-callout names remain owned by the book.
 
-- Classes: `all`, `bad`, `badge`, `bar`, `below`, `callout`, `cgroup`, `cm`, `code`, `concepts`, `count`, `cur`, `custom`, `dash`, `deeper`, `def`, `defs`, `done`, `dot`, `edge`, `err`, `etext`, `fail`, `failnow`, `fix`, `flowbar`, `foot`, `frame`, `fwd`, `ghost`, `gloss`, `good`, `head`, `hint`, `hl`, `lane`, `line`, `log`, `map`, `map-concepts`, `map-deeper`, `map-figure`, `map-ui`, `meta`, `mono`, `more`, `n`, `nav`, `new`, `next`, `node`, `now`, `oknow`, `old`, `panel`, `prose`, `pwc`, `pwc-callout-token`, `pwc-fig`, `pwc-n`, `pwc-prose`, `refs`, `sbtn`, `seg`, `segs`, `src`, `stepper`, `tag`, `term`, `token`, `token-glow`, `tracks`, `trail`, `ttl`, `visit`.
-- Attributes: `data-callout`, `data-callout-active`, `data-callout-paragraph-active`, `data-concept-track`, `data-figure`, `data-figure-callout`, `data-go`, `data-li`, `data-map-concepts`, `data-map-data`, `data-nodes`, `data-prose-callout`, `data-role`, `data-seg`, `data-step`, `data-view`.
+- State strings: `variables`, `unset`, `previousValue`.
+- Classes: `all`, `bad`, `badge`, `bar`, `below`, `callout`, `cgroup`, `changed`, `cm`, `code`, `concepts`, `count`, `cur`, `custom`, `dash`, `deeper`, `def`, `defs`, `done`, `dot`, `edge`, `err`, `etext`, `fail`, `failnow`, `fix`, `flowbar`, `foot`, `frame`, `fwd`, `ghost`, `gloss`, `good`, `head`, `hint`, `hl`, `lane`, `line`, `log`, `map`, `map-concepts`, `map-deeper`, `map-figure`, `map-ui`, `meta`, `mono`, `more`, `n`, `nav`, `new`, `next`, `node`, `now`, `oknow`, `old`, `panel`, `prose`, `pwc`, `pwc-callout-token`, `pwc-fig`, `pwc-n`, `pwc-prose`, `refs`, `sbtn`, `seg`, `segs`, `src`, `state`, `stepper`, `tag`, `term`, `token`, `token-glow`, `tracks`, `trail`, `ttl`, `visit`.
+- Attributes: `data-callout`, `data-callout-active`, `data-callout-paragraph-active`, `data-concept-track`, `data-figure`, `data-figure-callout`, `data-go`, `data-li`, `data-map-concepts`, `data-map-data`, `data-nodes`, `data-prose-callout`, `data-role`, `data-seg`, `data-step`, `data-variable`, `data-view`.
 - HTML/ARIA: figure id and tabindex=0, named Scenario and View button
   groups, aria-pressed on scenario/mode controls, aria-current=step,
-  disabled boundary buttons, aria-live=polite panel, accessible SVG title,
+  disabled boundary buttons, role=status on the status paragraph, accessible SVG title,
   callout aria-controls/labels, linked figure/prose marker ids.
 - Events: pwc-reveal-callout from prose to figure; mouseenter/leave and
   focusin/out on concepts; ArrowLeft/ArrowRight except in input/textarea/

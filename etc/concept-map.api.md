@@ -311,6 +311,7 @@ export function mapSchema<T extends z.core.$ZodType, S extends z.core.$ZodType, 
             sources: z.ZodMiniDefault<z.ZodMiniArray<S>>;
             deeper: z.ZodMiniDefault<z.ZodMiniArray<D>>;
         }, z.core.$strip>>;
+        variables: z.ZodMiniOptional<z.ZodMiniArray<z.ZodMiniString<string>>>;
         flow: z.ZodMiniOptional<z.ZodMiniArray<z.ZodMiniObject<{
             node: z.ZodMiniString<string>;
             step: z.ZodMiniString<string>;
@@ -318,6 +319,7 @@ export function mapSchema<T extends z.core.$ZodType, S extends z.core.$ZodType, 
             edge: z.ZodMiniOptional<z.ZodMiniString<string>>;
             reverse: z.ZodMiniOptional<z.ZodMiniBoolean<boolean>>;
             fail: z.ZodMiniOptional<z.ZodMiniBoolean<boolean>>;
+            set: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniUnion<readonly [z.ZodMiniUnion<readonly [z.ZodMiniNumber<number>, z.ZodMiniString<string>, z.ZodMiniBoolean<boolean>]>, z.ZodMiniArray<z.ZodMiniUnion<readonly [z.ZodMiniNumber<number>, z.ZodMiniString<string>, z.ZodMiniBoolean<boolean>]>>]>>>;
         }, z.core.$strip>>>;
         repeatBadges: z.ZodMiniOptional<z.ZodMiniArray<z.ZodMiniObject<{
             edge: z.ZodMiniString<string>;
@@ -622,6 +624,7 @@ export const ResolvedMapSchema: z.ZodMiniObject<{
                 href: z.ZodMiniString<string>;
             }, z.core.$strip>>>;
         }, z.core.$strip>>;
+        variables: z.ZodMiniOptional<z.ZodMiniArray<z.ZodMiniString<string>>>;
         flow: z.ZodMiniOptional<z.ZodMiniArray<z.ZodMiniObject<{
             node: z.ZodMiniString<string>;
             step: z.ZodMiniString<string>;
@@ -629,6 +632,7 @@ export const ResolvedMapSchema: z.ZodMiniObject<{
             edge: z.ZodMiniOptional<z.ZodMiniString<string>>;
             reverse: z.ZodMiniOptional<z.ZodMiniBoolean<boolean>>;
             fail: z.ZodMiniOptional<z.ZodMiniBoolean<boolean>>;
+            set: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniUnion<readonly [z.ZodMiniUnion<readonly [z.ZodMiniNumber<number>, z.ZodMiniString<string>, z.ZodMiniBoolean<boolean>]>, z.ZodMiniArray<z.ZodMiniUnion<readonly [z.ZodMiniNumber<number>, z.ZodMiniString<string>, z.ZodMiniBoolean<boolean>]>>]>>>;
         }, z.core.$strip>>>;
         repeatBadges: z.ZodMiniOptional<z.ZodMiniArray<z.ZodMiniObject<{
             edge: z.ZodMiniString<string>;
@@ -851,6 +855,7 @@ export const SourceMapSchema: z.ZodMiniObject<{
                 href: z.ZodMiniString<string>;
             }, z.core.$strip>>>;
         }, z.core.$strip>>;
+        variables: z.ZodMiniOptional<z.ZodMiniArray<z.ZodMiniString<string>>>;
         flow: z.ZodMiniOptional<z.ZodMiniArray<z.ZodMiniObject<{
             node: z.ZodMiniString<string>;
             step: z.ZodMiniString<string>;
@@ -858,6 +863,7 @@ export const SourceMapSchema: z.ZodMiniObject<{
             edge: z.ZodMiniOptional<z.ZodMiniString<string>>;
             reverse: z.ZodMiniOptional<z.ZodMiniBoolean<boolean>>;
             fail: z.ZodMiniOptional<z.ZodMiniBoolean<boolean>>;
+            set: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniUnion<readonly [z.ZodMiniUnion<readonly [z.ZodMiniNumber<number>, z.ZodMiniString<string>, z.ZodMiniBoolean<boolean>]>, z.ZodMiniArray<z.ZodMiniUnion<readonly [z.ZodMiniNumber<number>, z.ZodMiniString<string>, z.ZodMiniBoolean<boolean>]>>]>>>;
         }, z.core.$strip>>>;
         repeatBadges: z.ZodMiniOptional<z.ZodMiniArray<z.ZodMiniObject<{
             edge: z.ZodMiniString<string>;
@@ -1069,6 +1075,7 @@ export function sourceMapSchema<T extends z.core.$ZodType, S extends z.core.$Zod
             sources: z.ZodMiniDefault<z.ZodMiniArray<S>>;
             deeper: z.ZodMiniDefault<z.ZodMiniArray<D>>;
         }, z.core.$strip>>;
+        variables: z.ZodMiniOptional<z.ZodMiniArray<z.ZodMiniString<string>>>;
         flow: z.ZodMiniOptional<z.ZodMiniArray<z.ZodMiniObject<{
             node: z.ZodMiniString<string>;
             step: z.ZodMiniString<string>;
@@ -1076,6 +1083,7 @@ export function sourceMapSchema<T extends z.core.$ZodType, S extends z.core.$Zod
             edge: z.ZodMiniOptional<z.ZodMiniString<string>>;
             reverse: z.ZodMiniOptional<z.ZodMiniBoolean<boolean>>;
             fail: z.ZodMiniOptional<z.ZodMiniBoolean<boolean>>;
+            set: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniUnion<readonly [z.ZodMiniUnion<readonly [z.ZodMiniNumber<number>, z.ZodMiniString<string>, z.ZodMiniBoolean<boolean>]>, z.ZodMiniArray<z.ZodMiniUnion<readonly [z.ZodMiniNumber<number>, z.ZodMiniString<string>, z.ZodMiniBoolean<boolean>]>>]>>>;
         }, z.core.$strip>>>;
         repeatBadges: z.ZodMiniOptional<z.ZodMiniArray<z.ZodMiniObject<{
             edge: z.ZodMiniString<string>;

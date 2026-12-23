@@ -41,6 +41,9 @@ export const Edge = z.strictObject({
 });
 export const Frame = z.strictObject({ label: z.string(), showWith: ids() });
 export const RepeatBadge = z.strictObject({ edge: Id, step: Id });
+/** One simple value of a variable, or a short list of them. */
+const Scalar = z.union([z.number(), z.string(), z.boolean()]);
+const VariableValue = z.union([Scalar, z.array(Scalar).check(z.maxLength(12))]);
 export const Hop = z.object({
   node: Id,
   step: Id,
@@ -48,6 +51,8 @@ export const Hop = z.object({
   edge: z.optional(Id),
   reverse: z.optional(z.boolean()),
   fail: z.optional(z.boolean()),
+  /** Variables this hop changes, with their values after it. */
+  set: z.optional(record(VariableValue)),
 });
 export interface Leaves<
   T extends z.core.$ZodType,

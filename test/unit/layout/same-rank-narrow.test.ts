@@ -67,14 +67,21 @@ test("preferred groups are dropped when final narrow refinement adds a hard cont
   ).toBe(0);
 });
 
-// The arrow blocked after narrow refinement makes the box in its corridor
-// a pair for the joint search, which keeps the required group.
-test("required groups survive final narrow refinement by choosing a side", async () => {
+test("refuses the 8 em drawing rather than dropping a required rank", async () => {
+  await expect(
+    layout(source("required"), dagreEngine, { widthEm: 8, intent: false }),
+  ).rejects.toMatchObject({
+    kind: "result-rejected",
+    constraint: "sameRank",
+  });
+});
+
+test("required groups survive final narrow refinement at 9.5 em", async () => {
   const map = source("required");
-  const after = await layout(map, dagreEngine, { widthEm: 8, intent: false });
+  const after = await layout(map, dagreEngine, { widthEm: 9.5, intent: false });
   expect(after.nodes.quick.box[0]).toBe(after.nodes.finish.box[0]);
   const report = check(map, after, {
-    measureLabel: atWidth(fontTableMeasurer, after, 8),
+    measureLabel: atWidth(fontTableMeasurer, after, 9.5),
   });
   expect(report.hard).toBe(0);
   expect(report.constraints.every(({ holds }) => holds)).toBe(true);

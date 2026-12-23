@@ -54,15 +54,17 @@ test("natural fit, strict 2% change, growth cap and last permitted draw", async 
   });
 });
 
-test("at 39 em relations converges and coffee does not", async () => {
-  const narrow = (id: string) =>
-    layoutNarrow(
-      JSON.parse(readFileSync(`examples/${id}/map.json`, "utf8")),
-      dagreEngine,
-      39,
-    );
-  expect((await narrow("relations"))?.viewBox.at(-2)).toBe(467.5);
-  expect(await narrow("coffee")).toBeUndefined();
+test("at 39 em relations and coffee converge only without arrow labels", async () => {
+  for (const [id, width] of [
+    ["relations", 519.5],
+    ["coffee", 361],
+  ] as const) {
+    const source = JSON.parse(readFileSync(`examples/${id}/map.json`, "utf8"));
+    expect(await layoutNarrow(source, dagreEngine, 39)).toBeUndefined();
+    for (const edge of Object.values(source.edges)) delete edge.label;
+    const panel = await layoutNarrow(source, dagreEngine, 39);
+    expect(panel?.viewBox.at(-2)).toBe(width);
+  }
 });
 
 async function show(page: Page, natural: number, fontSize: number) {

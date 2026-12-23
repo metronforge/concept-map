@@ -6,7 +6,7 @@ export function needsWidthPass(map: ResolvedMap, widthEm?: number): boolean {
   return widthEm !== undefined && viewport(map.viewBox)[2] / widthEm > 10.5;
 }
 
-/** Match the text floor of a drawing fitted into a width in label em.
+/** Scale all text in proportion to the 10.5-unit arrow label, as in CSS.
  * The first engine pass supplies a size for reserving space in the second.
  * Final annotation refinement uses that second drawing's actual width;
  * do not iterate engines indefinitely when a graph cannot fit. */
@@ -15,14 +15,18 @@ export function atWidth(
   map: ResolvedMap,
   widthEm?: number,
 ): Measurer {
-  const minimum =
-    widthEm === undefined ? 0 : viewport(map.viewBox)[2] / widthEm;
+  const base =
+    widthEm === undefined
+      ? 10.5
+      : Math.max(10.5, viewport(map.viewBox)[2] / widthEm);
+  const scale = base / 10.5;
   return {
     name: measurer.name,
     measure: (text, style) =>
       measurer.measure(text, {
         ...style,
-        fontSize: Math.max(style.fontSize, minimum),
+        // Avoid a divide/multiply round trip for arrow labels.
+        fontSize: style.fontSize === 10.5 ? base : style.fontSize * scale,
       }),
   };
 }

@@ -105,7 +105,8 @@ test("strict checks the final text size independently of saved measurements", as
     measureLabel: (text, style) =>
       measureLabel(text, {
         ...style,
-        fontSize: Math.max(style.fontSize, narrow.viewBox[0] / widthEm),
+        fontSize:
+          style.fontSize * Math.max(1, narrow.viewBox[0] / widthEm / 10.5),
       }),
   });
   expect(report.hard).toBeGreaterThan(0);

@@ -53,11 +53,12 @@ const player = mount(host, wide, {
 });
 ```
 
-The player requests this layout only when the wide drawing cannot be selected.
-It checks both drawings with the real font and shows the first without hard
-defects, using panel labels while waiting or when no clean candidate exists.
+The player requests a narrow layout if the wide drawing has hard defects or
+exceeds the available width by more than one pixel. It prefers a clean narrow
+drawing, then a converged panel drawing. While waiting or if neither works,
+the wide drawing stays visible. Overflow alone never hides its arrow labels.
 One page em spans 10.5 drawing units. Node labels keep 12.5 units and tags 9.5.
-Wide drawings overflow onto the page. Switching back takes one em of growth.
+Returning to wide requires a clean fit and one em of growth since the switch.
 Switches preserve the scenario, step, URL, focus and active token animation.
 The callback must preserve the map's identifiers and content; only geometry may
 change. Do not supply it for hand-drawn maps, whose geometry must stay fixed.
@@ -128,26 +129,25 @@ when a source map needs them. Bundlers must preserve code splitting to retain
 this download behavior. Changing the attribute retries the original source,
 including inline JSON that has already been replaced by rendered markup.
 
-Both built-in engines supply the player's narrow callback using the original
-source. If both drawings have hard defects with real fonts, arrow labels move
-to the step panel. Resolved maps and host-supplied `element.layout` functions
-keep their geometry. Hosts can supply `narrowLayout` through `mount`.
-
-Alternatively, supply a function. `element.layout` takes priority over the
-attribute. Dagre remains the recommended default:
+Both engines provide their own narrow layout. Resolved maps keep their geometry.
+A host's `element.layout` takes priority over the attribute. Pair it with
+`element.narrowLayout` to offer a narrow drawing too:
 
 ```js
 import "@metronforge/concept-map/element";
-import { layout } from "@metronforge/concept-map/layout";
+import { layout, layoutNarrow } from "@metronforge/concept-map/layout";
 import { dagreEngine } from "@metronforge/concept-map/layout/dagre";
 
 const element = document.querySelector("concept-map");
 element.layout = (source) => layout(source, dagreEngine);
+element.narrowLayout = (source, widthEm, signal) =>
+  layoutNarrow(source, dagreEngine, widthEm, { signal });
 element.map = sourceMap;
 ```
 
-A source map needs an engine or callback. Changing the callback retries the
-input. Host layouts may change only [geometry](FORMAT.md#geometry).
+Each callback gets a fresh source copy. Return `undefined` for no narrow drawing.
+Changing either callback reloads the map. Set both together for one load.
+A source map needs an engine or `layout`. Host layouts may change only [geometry](FORMAT.md#geometry).
 The element reads at most 2 MB of JSON. Invalid results raise `maperror` on
 the element or player before display. The error lists the affected paths.
 Failed or superseded loads never mount an obsolete result.

@@ -20,6 +20,8 @@ export class ConceptMapElement extends HTMLElement {
     // (undocumented)
     get map(): MapInput | undefined;
     set map(value: MapInput | undefined);
+    get narrowLayout(): MapNarrowLayout | undefined;
+    set narrowLayout(value: MapNarrowLayout | undefined);
     // (undocumented)
     static readonly observedAttributes: string[];
     // (undocumented)
@@ -36,6 +38,9 @@ export type MapInput = ResolvedMap | SourceMap;
 
 // @public
 export type MapLayout = (map: SourceMap) => Promise<ResolvedMap>;
+
+// @public
+export type MapNarrowLayout = (map: SourceMap, widthEm: number, signal: AbortSignal) => Promise<ResolvedMap | undefined>;
 
 // (No @packageDocumentation comment for this package)
 

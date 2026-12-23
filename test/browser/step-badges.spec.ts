@@ -18,7 +18,7 @@ for (const example of ["coffee", "door", "gcd"])
       const { ConceptMapElement } = await import("/assets/integration.js");
       document.body.replaceChildren();
       const el = new ConceptMapElement();
-      el.style.width = "960px";
+      el.style.width = "1440px";
       el.map = source;
       el.setAttribute("layout", "dagre");
       document.body.append(el);
@@ -31,6 +31,7 @@ for (const example of ["coffee", "door", "gcd"])
         el.player.dispatch({ type: "scenario", index: scenario });
         el.player.dispatch({ type: "mode", mode: "all" });
       }, scenario);
+      await expect(page.locator("[data-map-edge-labels]")).toBeVisible();
       expect(await paintContacts(page)).toEqual([]);
     }
   });

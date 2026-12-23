@@ -6,6 +6,7 @@ import {
   resolveInput,
   type MapInput,
   type MapLayout,
+  type MapNarrowLayout,
 } from "./input.js";
 
 /** A light-DOM player. Import the element entry point to register it. */
@@ -14,6 +15,7 @@ export class ConceptMapElement extends HTMLElement {
   private assigned?: MapInput;
   private inline?: unknown;
   private resolver?: MapLayout;
+  private narrowResolver?: MapNarrowLayout;
   private active?: MapPlayer;
   private request?: AbortController;
   private readonly observer = new MutationObserver((records) => {
@@ -52,17 +54,24 @@ export class ConceptMapElement extends HTMLElement {
     this.resolver = value;
     this.reload();
   }
+  /** Optional width callback for source maps laid out by this.layout. */
+  get narrowLayout(): MapNarrowLayout | undefined {
+    return this.narrowResolver;
+  }
+  set narrowLayout(value: MapNarrowLayout | undefined) {
+    this.narrowResolver = value;
+    this.reload();
+  }
   get player(): MapPlayer | undefined {
     return this.active;
   }
 
   connectedCallback() {
-    for (const key of ["map", "layout"] as const) {
+    for (const key of ["map", "layout", "narrowLayout"] as const) {
       if (!Object.prototype.hasOwnProperty.call(this, key)) continue;
       const value = this[key];
       delete (this as Partial<ConceptMapElement>)[key];
-      if (key === "map") this.map = value as MapInput | undefined;
-      else this.layout = value as MapLayout | undefined;
+      Reflect.set(this, key, value);
     }
     this.observe();
     this.reload();
@@ -108,6 +117,7 @@ export class ConceptMapElement extends HTMLElement {
         this.resolver,
         this.getAttribute("layout"),
         signal,
+        this.narrowResolver,
       );
       if (signal.aborted || !this.isConnected) return;
       this.observer.disconnect();

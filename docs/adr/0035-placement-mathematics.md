@@ -136,6 +136,7 @@ Decided after research #390 and built for 0.7. A narrow layout
 - **Narrow presentation.** Text is never shown below page size, and the
   library adds no scrolling: a narrow layout is used only when it converges,
   otherwise the natural drawing keeps page-sized text and the host scrolls.
+  A drawing that does not fit also triggers a narrow layout request.
   Six draws decide it (#413, #422); a non-converging one is retried once
   with arrow text in the panel (#415, #423) before the wide drawing.
 - **Visit numbers** keep the reservation made at natural size. No converged

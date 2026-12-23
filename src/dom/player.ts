@@ -83,9 +83,10 @@ export class MapPlayer {
       this.svg,
       this.current,
       this.#switchedAt,
-      narrow && ((width) => probe(svg, narrow, width)),
+      narrow && ((width, cached) => probe(svg, narrow, width, cached)),
     );
-    if (result.choice.presentation === "wide") narrow?.cancelPending();
+    if (result.choice.presentation === "wide" && !result.choice.keepPending)
+      narrow?.cancelPending();
     const panel = result.choice.presentation === "panel";
     if (narrow && panel && svg.hasAttribute("font-size")) {
       if (narrow.panel) result.map = narrow.panel(this.svg, this.current);

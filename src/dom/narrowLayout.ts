@@ -46,6 +46,10 @@ export class NarrowLayout {
     pending.abort();
   }
 
+  get cached() {
+    return this.#current?.map;
+  }
+
   get(width: number) {
     if (this.signal.aborted) return;
     if (this.#current?.width === width) return this.#current.map;
@@ -75,9 +79,14 @@ export class NarrowLayout {
 }
 
 /** Measure a narrow candidate at page-sized text before the hard check. */
-export function probe(svg: SVGSVGElement, narrow: NarrowLayout, width: number) {
+export function probe(
+  svg: SVGSVGElement,
+  narrow: NarrowLayout,
+  width: number,
+  cachedOnly: boolean,
+) {
   const map: (ResolvedMap & { [panelDrawing]?: ShowPanel }) | undefined =
-    narrow.get(width);
+    cachedOnly ? narrow.cached : narrow.get(width);
   if (map)
     svg.setAttribute(
       "font-size",
@@ -85,7 +94,7 @@ export function probe(svg: SVGSVGElement, narrow: NarrowLayout, width: number) {
     );
   // Never probe a panel drawing with its arrow labels visible.
   narrow.panel = map?.[panelDrawing];
-  return narrow.panel ? undefined : map;
+  return narrow.panel ? ("panel" as const) : map;
 }
 
 export function followStep(

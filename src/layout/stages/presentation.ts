@@ -43,6 +43,7 @@ export function chooseLabelPresentation(
 export interface PresentationChoice {
   presentation: "wide" | "narrow" | "panel";
   switchedAt?: number;
+  keepPending?: boolean;
 }
 
 /**
@@ -72,4 +73,27 @@ export function choosePresentation(
         : "panel",
     switchedAt: switchedAt ?? width,
   };
+}
+
+type Report = Parameters<typeof placementHard>[0];
+
+/** Only a real switch starts the return margin. While waiting for a narrower
+ * drawing, keep clean wide labels visible and the request alive. */
+export function chooseResponsive(
+  wide: Report,
+  excessPx: number,
+  width: number,
+  switchedAt: number | undefined,
+  probe: (cachedOnly: boolean) => Report | "panel" | undefined,
+): PresentationChoice {
+  const fallback = choosePresentation({ wide }, width, switchedAt);
+  const fits = excessPx <= 1;
+  if (fits && fallback.presentation === "wide") return fallback;
+  const candidate = probe(fits && placementHard(wide) === 0);
+  const at = switchedAt ?? width;
+  if (candidate && candidate !== "panel" && placementHard(candidate) === 0)
+    return { presentation: "narrow", switchedAt: at };
+  if (!fits && placementHard(wide) === 0 && candidate !== "panel")
+    return { presentation: "wide", keepPending: true };
+  return { presentation: "panel", switchedAt: at };
 }

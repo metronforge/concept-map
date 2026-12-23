@@ -11,6 +11,13 @@ export type MapInput = ResolvedMap | SourceMap;
 /** A host-supplied layout function takes priority over the layout attribute. */
 export type MapLayout = (map: SourceMap) => Promise<ResolvedMap>;
 
+/** Return a drawing for this width, or undefined if it does not converge. */
+export type MapNarrowLayout = (
+  map: SourceMap,
+  widthEm: number,
+  signal: AbortSignal,
+) => Promise<ResolvedMap | undefined>;
+
 export async function readInput(
   element: HTMLElement,
   assigned: MapInput | undefined,
@@ -40,6 +47,7 @@ export async function resolveInput(
   layout?: MapLayout,
   engine: string | null = null,
   signal?: AbortSignal,
+  narrow?: MapNarrowLayout,
 ): Promise<{
   map: ResolvedMap;
   narrowLayout?: (
@@ -66,8 +74,22 @@ export async function resolveInput(
     throw new Error(
       "Source map needs layout: assign element.layout or provide a resolved map",
     );
+  return hostLayout(source, layout, narrow);
+}
+
+async function hostLayout(
+  source: SourceMap,
+  layout: MapLayout,
+  narrow?: MapNarrowLayout,
+) {
   const result = await layout(structuredClone(source));
-  return { map: acceptResolvedMap(result, source) };
+  const map = acceptResolvedMap(result, source);
+  if (!narrow) return { map };
+  return {
+    map,
+    narrowLayout: (width: number, signal = new AbortController().signal) =>
+      narrow(structuredClone(source), width, signal),
+  };
 }
 
 function scriptText(

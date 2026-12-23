@@ -126,6 +126,8 @@ for (const width of [1280, 390])
               drawn,
               report,
               presentation: selected,
+              candidate: await pending.at(-1),
+              requested: pending.length > 0,
               presentationReport,
               mismatches,
               arrowFill: getComputedStyle(
@@ -144,9 +146,18 @@ for (const width of [1280, 390])
           const holds = result.report.constraints.map((hint) => hint.holds);
           expect(holds).toEqual([true, true, true, true]);
         }
-        if (width === 1280)
+        if (width === 1280) {
+          // The two-column page leaves less than 806 px for Dagre's coffee map.
+          const overflow = name === "coffee" && variant.startsWith("dagre");
+          if (overflow) expect(result.requested).toBe(true);
+          const expected =
+            overflow && result.presentation === "narrow"
+              ? result.candidate
+              : original;
+          expect(expected).toBeDefined();
           for (const field of ["nodes", "lanes", "frames", "viewBox"] as const)
-            expect(result.drawn[field]).toEqual(original[field]);
+            expect(result.drawn[field]).toEqual(expected![field]);
+        }
         const defects = describeDefects(result.report).map((line) =>
           line.replace(/ \([^)]* em\)$/, ""),
         );

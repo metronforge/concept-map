@@ -55,8 +55,8 @@ const cases = [
       "dist/layout/index.js": "{ layout, measureLabel }",
     },
     gzip: true,
-    // Check arrows against attached numbers and markers. Measured 31145 B + 100 B.
-    limit: "31245 B",
+    // Validate scenario variables and the values hops set. Measured 31315 B + 100 B.
+    limit: "31415 B",
   },
   {
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",
@@ -122,8 +122,8 @@ const cases = [
     name: "complete root API (with Zod)",
     path: "dist/index.js",
     gzip: true,
-    // Include line jumps in the root API. Measured 19553 B + 100 B.
-    limit: "19653 B",
+    // Validate scenario variables and the values hops set. Measured 19679 B + 100 B.
+    limit: "19779 B",
   },
 ];
 export default cases.map((check) => ({

@@ -43,6 +43,8 @@ export function scenarioSchema<
       z.object({ title: z.optional(z.string()), text: z.optional(leaf.text) }),
     ),
     steps: z.array(stepSchema(leaf)).check(z.minLength(1)),
+    /** Names of the variables that flow hops may set, in display order. */
+    variables: z.optional(z.array(Id).check(z.minLength(1))),
     flow: z.optional(z.array(Hop)),
     repeatBadges: z.optional(z.array(badge)),
   });

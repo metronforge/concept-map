@@ -37,8 +37,12 @@ export class SvgDom {
       ...svg.querySelectorAll<SVGCircleElement>(".token, .token-glow"),
     ];
   }
+  /** The size set by the narrow probe, absent on natural drawings. */
+  get textSize() {
+    return Number(this.svg.getAttribute("font-size") ?? 10.5);
+  }
   applyGeometry(map: ResolvedMap) {
-    updateDrawing(this.svg, map);
+    updateDrawing(this.svg, map, this.textSize);
   }
   applyFrame(frame: Frame) {
     const labels = this.svg.querySelector("[data-map-edge-labels]")!;

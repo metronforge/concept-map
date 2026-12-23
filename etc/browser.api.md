@@ -20,7 +20,7 @@ export function createHeadingMeasurer(root: HTMLElement): Promise<(heading: Head
 export function createNodeTextMeasurer(root: HTMLElement, map: ResolvedMap): Promise<(variant: NodeTextVariant) => NodeTextMeasurement>;
 
 // @public
-export function domMeasurer(host: HTMLElement): Measurer;
+export function domMeasurer(host: HTMLElement, textSize?: number): Measurer;
 
 // @public (undocumented)
 export type LabelMeasurer = (text: string, style: LabelStyle) => LabelSize;

@@ -13,8 +13,8 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Request narrow drawings from engines and hosts. Measured 47939 B + 100 B.
-    limit: "48039 B",
+    // Scale markers with narrow text. Measured 48049 B + 100 B.
+    limit: "48149 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -23,8 +23,8 @@ const cases = [
       "dist/dom/index.js": "{ MapPlayer, connectConcepts }",
     },
     gzip: true,
-    // Request a narrow drawing on overflow. Measured 25558 B + 100 B.
-    limit: "25658 B",
+    // Scale markers with narrow text. Measured 25661 B + 100 B.
+    limit: "25761 B",
   },
   {
     name: "server render (pre-resolved map)",

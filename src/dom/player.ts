@@ -227,6 +227,7 @@ export class MapPlayer {
     this.stopFlow();
     const frame = derive(this.map, this.current, {
       labelsInPanel: this.#panelLabels,
+      textSize: this.svg.textSize,
     });
     this.svg.applyFrame(frame);
     this.panel.applyFrame(this.map, frame);

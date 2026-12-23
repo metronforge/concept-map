@@ -59,7 +59,9 @@ export async function panelLayout(
   return Object.assign(map, {
     [panelDrawing](drawing: SvgDom, state: PlayerState) {
       drawing.applyGeometry(map);
-      drawing.applyFrame(derive(map, state, { labelsInPanel: true }));
+      drawing.applyFrame(
+        derive(map, state, { labelsInPanel: true, textSize: drawing.textSize }),
+      );
       return map;
     },
   });

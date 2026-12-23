@@ -21,7 +21,11 @@ function box(group: Element, [x, y, width, height]: number[]) {
 
 /** Apply another geometry of the same map without replacing live SVG elements.
  * The caller applies the current frame and fits text after these writes. */
-export function updateDrawing(svg: SVGSVGElement, map: ResolvedMap) {
+export function updateDrawing(
+  svg: SVGSVGElement,
+  map: ResolvedMap,
+  textSize: number,
+) {
   attributes(svg, { viewBox: `${viewport(map.viewBox).join(" ")}` });
   svg.querySelectorAll<SVGGElement>(".node[data-node]").forEach((group) => {
     const node = map.nodes[group.dataset.node!];
@@ -48,7 +52,7 @@ export function updateDrawing(svg: SVGSVGElement, map: ResolvedMap) {
     .forEach((group) => {
       const number = group.dataset.callout!;
       const node = map.nodes[map.callouts[number][0]];
-      const [cx, cy] = calloutPoint(node.box, rows.get(number));
+      const [cx, cy] = calloutPoint(node.box, rows.get(number), textSize);
       attributes(group.querySelector("circle")!, { cx, cy });
       move(group.querySelector("text")!, [cx, cy + 0.5]);
     });

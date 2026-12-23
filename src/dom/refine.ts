@@ -46,6 +46,7 @@ export function refineDrawing(
   if (!size) result.choice.switchedAt = switchedAt;
   svg.applyFrame(
     derive(result.map, state, {
+      textSize: svg.textSize,
       labelsInPanel: result.choice.presentation === "panel",
     }),
   );
@@ -94,7 +95,10 @@ function fitCandidates(
           : narrow;
       if (!candidate || candidate === "panel") return candidate;
       map = fitDrawing(root, candidate, geo, svg);
-      return checkHard(wide, map, { measureLabel });
+      return checkHard(wide, map, {
+        textSize: svg.textSize,
+        measureLabel: domMeasurer(root, svg.textSize),
+      });
     },
   );
   // A rejected probe must leave neither its geometry nor its text scale.

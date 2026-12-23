@@ -8,10 +8,11 @@ async function show(
   page: Page,
   mode: "engine" | "host" | "resolved",
   id = "gcd",
+  width = 390,
 ) {
   const source = JSON.parse(readFileSync(`examples/${id}/map.json`, "utf8"));
   const wide = await layout(source, dagreEngine);
-  await page.setViewportSize({ width: 390, height: 1000 });
+  await page.setViewportSize({ width, height: 1000 });
   await page.goto("/integration/");
   await page.addStyleTag({ path: "css/concept-map.css" });
   await page.addStyleTag({
@@ -70,7 +71,7 @@ for (const mode of ["engine", "host"] as const)
   test(`gcd: ${mode} supplies a narrow drawing and restores the wide one`, async ({
     page,
   }) => {
-    const { root, svg, wide } = await show(page, mode);
+    const { root, svg, wide } = await show(page, mode, "gcd", 490);
     await expect(svg).toHaveAttribute("font-size", /.+/);
     await expect(root).toHaveAttribute("data-requests", "1");
     const candidate = JSON.parse((await root.getAttribute("data-candidate"))!);
@@ -114,3 +115,18 @@ test("resolved geometry makes no width request", async ({ page }) => {
   await expect(svg).toHaveAttribute("viewBox", wide);
   expect(await root.getAttribute("data-requests")).toBeNull();
 });
+
+for (const mode of ["engine", "host"] as const)
+  test(`gcd: ${mode} rejects overlapping repeat numbers at 390 px`, async ({
+    page,
+  }) => {
+    const { root, svg, wide } = await show(page, mode);
+    await expect(root).toHaveAttribute("data-candidate", /^\[/);
+    await expect(root).toHaveAttribute("data-requests", "1");
+    await expect(svg).toHaveAttribute("viewBox", wide);
+    await expect(svg).not.toHaveAttribute("font-size");
+    await expect(root.locator("[data-map-edge-labels]")).toHaveCSS(
+      "visibility",
+      "visible",
+    );
+  });

@@ -875,6 +875,10 @@
 .map-ui .map svg text {
   font-size: inherit;
 }
+.map-ui .map svg[font-size] .badge circle,
+.map-ui .map svg[font-size] .callout circle {
+  r: calc(1em * 8 / 10.5);
+}
 .map-ui .map svg .node text {
   font-size: calc(1em * 12.5 / 10.5);
 }

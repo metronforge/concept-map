@@ -31,6 +31,7 @@ export type Action = {
 // @public (undocumented)
 export function derive(map: ResolvedMap, state: PlayerState, options?: {
     labelsInPanel?: boolean;
+    textSize?: number;
 }): Frame;
 
 // @public (undocumented)

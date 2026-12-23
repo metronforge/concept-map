@@ -2,16 +2,19 @@ import type { ResolvedMap } from "../schema.js";
 
 /** The k-th number of a row along a node's top edge: visit numbers run left
  * from the top-right corner, callout markers right from the top-left corner.
- * Numbers are 16 units wide with a 4-unit gap; a row that runs past the box
- * is drawn as it is and reported by the checker. */
+ * At label size 10.5 numbers are 16 units wide with a 4-unit gap. The
+ * checker reports a row that runs past the box. */
 export function badgeRowPoint(
   [x, y, w]: ResolvedMap["nodes"][string]["box"],
   index: number,
   side: "left" | "right",
+  size = 10.5,
 ): [number, number] {
+  const step = (20 * size) / 10.5;
+  const inset = ((side === "right" ? 2 : 4) * size) / 10.5;
   return side === "right"
-    ? [x + w - 2 - index * 20, y + 2]
-    : [x + 4 + index * 20, y + 4];
+    ? [x + w - inset - index * step, y + inset]
+    : [x + inset + index * step, y + inset];
 }
 
 /** The place of each callout marker in its first target's row: markers that

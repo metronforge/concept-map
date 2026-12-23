@@ -6,6 +6,9 @@ export interface LinearRelation {
   kind: "linear";
   terms: { variable: string; coefficient: number | bigint }[];
   constant: number | bigint;
+  /** How far a drawn grid point may miss the constant. Contradictions are
+   * always judged on the exact row. */
+  slack?: number;
 }
 
 /** An exact rational from a safe integer or a bigint. */

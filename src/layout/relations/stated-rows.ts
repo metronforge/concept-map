@@ -96,20 +96,19 @@ function alignRows(hint: Of<"align">, add: Add, size: Size) {
   }
 }
 
-/** n C_m - (n-k) C_a - k C_b = 0 with doubled centres C = 2x + s. */
+/** n C_m - (n-k) C_a - k C_b = 0 with doubled centres C = 2x + s. Half a tick
+ * of the node is n in this row: the slack the drawing check allows. */
 function betweenRows(hint: Of<"between">, add: Add, size: Size) {
   const [k, n] = hint.at;
   const [a, b] = hint.of;
-  for (const axis of hint.axes)
-    add(
-      axis,
-      "between",
-      linear(
-        [hint.node, a, b],
-        [2 * n, -2 * (n - k), -2 * k],
-        (n - k) * size(a, axis) + k * size(b, axis) - n * size(hint.node, axis),
-      ),
+  for (const axis of hint.axes) {
+    const item = linear(
+      [hint.node, a, b],
+      [2 * n, -2 * (n - k), -2 * k],
+      (n - k) * size(a, axis) + k * size(b, axis) - n * size(hint.node, axis),
     );
+    add(axis, "between", { ...item, row: { ...item.row, slack: n } });
+  }
 }
 
 /** Equal facing gaps (x_b - x_a - s_a) = (x_c - x_b - s_b), each at least

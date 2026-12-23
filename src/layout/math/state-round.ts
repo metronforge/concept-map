@@ -14,7 +14,7 @@ const floorOf = ({ numerator, denominator }: Rational) =>
     ? numerator / denominator
     : -((-numerator + denominator - 1n) / denominator);
 
-type Step = { state: PlacementState; point: readonly Rational[] };
+export type Step = { state: PlacementState; point: readonly Rational[] };
 
 const fix = (id: string, name: string, value: bigint): PlacementRow => ({
   id,
@@ -42,7 +42,7 @@ function keptRows(
 
 /** Fix one fractional coordinate to the neighbouring tick nearer its target
  * (the other one if that has no point) and solve again. */
-function fixOne(step: Step, c: number, targets: readonly Target[]) {
+export function fixOne(step: Step, c: number, targets: readonly Target[]) {
   const name = step.state.coordinates[c]!;
   const low = floorOf(step.point[c]!);
   const goal = targets.find(({ coordinate }) => coordinate === name)?.target;

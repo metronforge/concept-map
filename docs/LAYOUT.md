@@ -601,9 +601,8 @@ has no exact grid placement, yet a drawing with the midpoint half a step off
 passes the midpoint verdict in `check()`, whose tolerance is 1/128 unit.
 The midpoint alone can return `undecided` when no grid point is found. An
 additional exact alignment to a pinned box can instead yield a checked
-`contradiction`, even though both tolerant drawing verdicts pass. Neither
-outcome is a verdict about the drawing. Certificates depend on the recorded
-measurements and exact source model; changed measurements require a new check.
+`contradiction`, even though both tolerant drawing verdicts pass. Certificates
+depend on the recorded measurements and source model; changed ones need a new check.
 
 ### Check a drawing
 

@@ -62,8 +62,8 @@ const cases = [
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",
     path: "dist/layout/place-stated-request.js",
     gzip: true,
-    // Route moved boxes and free arrows around attached circles. Measured 50089 B + 100 B.
-    limit: "50189 B",
+    // Place nested fractions within half a grid step. Measured 50627 B + 100 B.
+    limit: "50727 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",

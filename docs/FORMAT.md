@@ -237,8 +237,8 @@ reference error.
   that axis.
 
 Distances are in drawing units and must be multiples of 1/64, the layout grid.
-Layout treats these hints as exact equalities and inequalities on that grid.
-Exact synthesis and the tolerant drawing check answer different questions.
+Layout treats these hints as exact equalities and inequalities on that grid; a
+`between` with no exact point within 32 units may be half a grid step off.
 A midpoint between two pinned boxes an odd number of grid steps apart can
 produce `grid`: an independently checked certificate proves that the equalities
 have no solution on the 1/64 grid. Other exact conflicts can produce a checked

@@ -130,6 +130,9 @@ Decided after research #390 and built for 0.7. A narrow layout
 **converges** when page-sized text does; 849 of 1,488 did not.
 
 - **Centre alignment** rounds to a whole tick: every alignment is a difference.
+- **Nested fractions** (23 Dec 2026, amends decision 5). When the exact
+  grid point is over 32 units from the optimum, a `between` row may miss by half a
+  tick, as in `check()`, and is checked so. Other rows and certificates stay exact.
 - **Narrow presentation.** Text is never shown below page size, and the
   library adds no scrolling: a narrow layout is used only when it converges,
   otherwise the natural drawing keeps page-sized text and the host scrolls.

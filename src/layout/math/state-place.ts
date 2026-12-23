@@ -4,18 +4,17 @@
  * target, and the state returns one point or the rows that contradict each
  * other. A fractional optimum is rounded one coordinate at a time.
  */
-import { ratio, zero, type Rational } from "./rational.js";
+import { ratio, type Rational } from "./rational.js";
 import type { LinearRelation } from "./linear.js";
 import {
   createPlacementState,
   insertGroup,
-  type Explanation,
-  type PlacementRow,
   type Target,
 } from "./placement-state.js";
 import { solve } from "./placement-solve.js";
 import { minimalExplanation } from "./placement-explanation.js";
 import type { MixedFarkasWitness, MixedGraph } from "./mixed-rows.js";
+import { heldRows, stateRows, witness } from "./state-rows.js";
 import type { GridContradiction } from "./grid-contradiction.js";
 import type { MixedResult } from "./mixed-result.js";
 import { checkMixedContradiction } from "./check-mixed-contradiction.js";
@@ -26,74 +25,13 @@ import { nearbyMixedGrid } from "./mixed-grid.js";
 import { branchGrid } from "./branch-grid.js";
 import { integerLattice } from "./integer-lattice.js";
 import { checkMixedGrid } from "./check-mixed-grid.js";
+import { isFar, placeWithSlack } from "./slack-place.js";
 
 type Contradictory = Extract<MixedResult, { status: "contradictory" }>;
 export type MixedPlacement =
   Contradictory | GridContradiction | { status: "feasible"; point: Rational[] };
 
 const ORIGIN_ROW = "origin";
-
-function stateRows(graph: MixedGraph, rows: readonly LinearRelation[]) {
-  const name = (vertex: number) => graph.variables[vertex - 1]!;
-  const bounds = graph.edges.map<PlacementRow>(({ from, to, weight }, i) => ({
-    id: `b${i}`,
-    relation: "ge",
-    terms: [
-      ...(to ? [[name(to), 1n] as const] : []),
-      ...(from ? [[name(from), -1n] as const] : []),
-    ],
-    bound: BigInt(weight),
-  }));
-  const equalities = rows.map<PlacementRow>((row, i) => ({
-    id: `e${i}`,
-    relation: "eq",
-    terms: row.terms.map(
-      ({ variable, coefficient }) => [variable, BigInt(coefficient)] as const,
-    ),
-    bound: BigInt(row.constant),
-  }));
-  return [...equalities, ...bounds];
-}
-
-/** Explanation weights in the indices of the model's proofs. */
-function witness(
-  graph: MixedGraph,
-  rows: readonly LinearRelation[],
-  explanation: Explanation,
-): MixedFarkasWitness {
-  const bounds: Rational[] = graph.edges.map(() => zero);
-  const equalities: Rational[] = rows.map(() => zero);
-  for (const { row, weight } of explanation) {
-    const index = Number(row.slice(1));
-    if (row.startsWith("b")) bounds[index] = weight;
-    else if (row.startsWith("e")) equalities[index] = weight;
-  }
-  return { bounds, equalities };
-}
-
-/** Sparse lattices need the integer lattice of the equalities, with the
- * steady coordinates held where the rational point kept them. */
-function heldRows(
-  graph: MixedGraph,
-  point: readonly Rational[],
-  targets: readonly Target[],
-  steady: ReadonlySet<string>,
-): LinearRelation[] {
-  return targets.flatMap(({ coordinate, target }) => {
-    const value = point[graph.variables.indexOf(coordinate)]!;
-    return steady.has(coordinate) &&
-      value.denominator === 1n &&
-      value.numerator === target
-      ? [
-          {
-            kind: "linear" as const,
-            terms: [{ variable: coordinate, coefficient: 1 }],
-            constant: Number(target),
-          },
-        ]
-      : [];
-  });
-}
 
 /** The rows that contradict each other with none to spare, as a checked
  * witness, or undefined when the rows have a rational point. Used to explain
@@ -153,13 +91,33 @@ export function placeInState(
   const rounded = round(inserted.state, solution.point, targets, steady);
   if (rounded)
     return { status: "feasible", point: rounded.map((t) => ratio(t)) };
-  const held = heldRows(graph, solution.point, targets, steady);
-  const seed = [...solution.point];
+  return gridPlacement(graph, rows, targets, steady, solution.point, maxNodes);
+}
+
+/** After rounding failed: a point on the lattice of the equalities, or one
+ * within the slack of its rows when the lattice only has a point far away. */
+function gridPlacement(
+  graph: MixedGraph,
+  rows: LinearRelation[],
+  targets: readonly Target[],
+  steady: ReadonlySet<string>,
+  optimum: readonly Rational[],
+  maxNodes: number,
+): MixedPlacement | null {
+  const held = heldRows(graph, optimum, targets, steady);
+  const all = [...rows, ...held];
+  const seed = [...optimum];
   const grid =
-    latticeMixedGrid(graph, [...rows, ...held], seed, maxNodes) ??
-    nearbyMixedGrid(graph, [...rows, ...held], seed, maxNodes);
-  if (grid) return { status: "feasible", point: grid };
-  return branchPlacement(graph, rows, targets, held);
+    latticeMixedGrid(graph, all, seed, maxNodes) ??
+    nearbyMixedGrid(graph, all, seed, maxNodes);
+  const exact: MixedPlacement | null = grid
+    ? { status: "feasible", point: grid }
+    : branchPlacement(graph, rows, targets, held);
+  if (exact?.status !== "feasible" || !isFar(exact.point, optimum))
+    return exact;
+  const placed = stateRows(graph, all);
+  const near = placeWithSlack(graph.variables, placed, all, targets);
+  return { status: "feasible", point: near ?? exact.point };
 }
 
 /** Branch and bound over the lattice of the equalities, after rounding and

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.2](https://github.com/metronforge/concept-map/compare/v0.9.1...v0.9.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* keep drawings with nested between fractions at a readable width ([c47803f](https://github.com/metronforge/concept-map/commit/c47803f241e452ffc139dbcdf87fec6010bb5649))
+
 ## [0.9.1](https://github.com/metronforge/concept-map/compare/v0.9.0...v0.9.1) (2026-12-22)
 
 

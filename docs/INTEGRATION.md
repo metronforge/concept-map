@@ -53,11 +53,12 @@ const player = mount(host, wide, {
 });
 ```
 
-The player requests this layout only when the wide drawing cannot be selected.
-It checks both drawings with the real font and shows the first without hard
-defects, using panel labels while waiting or when no clean candidate exists.
+The player requests a narrow layout if the wide drawing has hard defects or
+exceeds the available width by more than one pixel. It prefers a clean narrow
+drawing, then a converged panel drawing. While waiting or if neither works,
+the wide drawing stays visible. Overflow alone never hides its arrow labels.
 One page em spans 10.5 drawing units. Node labels keep 12.5 units and tags 9.5.
-Wide drawings overflow onto the page. Switching back takes one em of growth.
+Returning to wide requires a clean fit and one em of growth since the switch.
 Switches preserve the scenario, step, URL, focus and active token animation.
 The callback must preserve the map's identifiers and content; only geometry may
 change. Do not supply it for hand-drawn maps, whose geometry must stay fixed.

@@ -50,9 +50,8 @@ with the full report on `error.report`. Advice alone never throws.
 
 Layer colours are intended for lines and marks with area. Lane labels still
 use layer colours in the current renderer and can require more contrast than
-these palettes guarantee. Moving lane labels to the text colour and adding a
-swatch is a separate drawing change. Painted states, transparency and status
-colours also need their own checks; this entry does not inspect CSS or SVG.
+these palettes guarantee, so check them as text. Painted states, transparency and
+status colours also need their own checks; this entry does not inspect CSS or SVG.
 Today's fallback layer and accent have a known hard distance defect, recorded
 in the [colour findings](evidence/colour/README.md). Generating a
 palette does not silently replace those defaults.

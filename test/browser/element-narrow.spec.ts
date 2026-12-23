@@ -49,7 +49,8 @@ for (const engine of ["dagre", "elk"] as const)
   }) => {
     const adapter = engine === "dagre" ? dagreEngine : elkEngine;
     const original = await layout(source, adapter);
-    await page.setViewportSize({ width: 2000, height: 1000 });
+    // The drawing gets just over half the page. ELK needs about 1896 px.
+    await page.setViewportSize({ width: 4000, height: 1000 });
     await page.emulateMedia({
       reducedMotion: "reduce",
       colorScheme: "light",
@@ -127,6 +128,21 @@ for (const engine of ["dagre", "elk"] as const)
       },
       { source, original, engine },
     );
+    const svg = page.locator("concept-map .map svg");
+    await expect(svg).not.toHaveAttribute("font-size");
+    const { drawing, available } = await svg.evaluate((el) => {
+      const container = el.parentElement!;
+      const css = getComputedStyle(container);
+      return {
+        drawing: el.getBoundingClientRect().width,
+        available:
+          container.clientWidth -
+          parseFloat(css.paddingLeft) -
+          parseFloat(css.paddingRight),
+      };
+    });
+    expect(drawing).toBeGreaterThan(0);
+    expect(drawing).toBeLessThanOrEqual(available + 1);
     expect(
       await page.evaluate(() => window.narrowElement.initialRequests),
     ).toBe(0);

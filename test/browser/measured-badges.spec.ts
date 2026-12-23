@@ -82,7 +82,7 @@ test("font readiness refits measured badges without another player action", asyn
     const { ConceptMapElement } = await import("/assets/integration.js");
     document.body.replaceChildren();
     const el = new ConceptMapElement();
-    el.style.width = "960px";
+    el.style.width = "2048px";
     el.map = source;
     el.setAttribute("layout", "dagre");
     document.body.append(el);
@@ -90,6 +90,8 @@ test("font readiness refits measured badges without another player action", asyn
     el.player.dispatch({ type: "mode", mode: "all" });
   }, source);
   expect(await page.evaluate(() => document.fonts.status)).toBe("loading");
+  const labels = page.locator("[data-map-edge-labels]");
+  await expect(labels).toBeVisible();
   const before = await page.evaluate(
     () => document.querySelector("concept-map")!.player.map.measurement,
   );
@@ -102,5 +104,6 @@ test("font readiness refits measured badges without another player action", asyn
       ),
     )
     .not.toEqual(before);
+  await expect(labels).toBeVisible();
   expect(await paintContacts(page)).toEqual([]);
 });

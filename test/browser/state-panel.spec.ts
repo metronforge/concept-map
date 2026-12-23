@@ -50,7 +50,13 @@ test("replay clears the same rows and a new scenario stops the old flow", async 
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const root = await openMap(page);
-  await root.locator('[data-mode="all"]').click();
+  // Read in the click's turn, before the first animated hop can start.
+  const announcement = await root.evaluate((el) => {
+    el.querySelector<HTMLButtonElement>('[data-mode="all"]')!.click();
+    return el.querySelector("[data-map-status]")!.textContent;
+  });
+  expect(announcement).toContain("Whole map");
+  await expect(root.locator("[data-map-status]")).toHaveText("a = 48, b = 18");
   const cells = root.locator(".state td");
   await expect(cells.first()).toContainText("48");
   const row = await cells.first().elementHandle();
@@ -90,7 +96,16 @@ test("a full list wraps at 320 pixels", async ({ page }) => {
         el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight,
     ),
   ).toBe(true);
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth),
-  ).toBeLessThanOrEqual(320);
+  const bounds = await root.locator(".panel.head").evaluate((panel) => {
+    const head = panel.getBoundingClientRect();
+    const table = panel.querySelector("table.state")!.getBoundingClientRect();
+    return {
+      left: table.left - head.left,
+      right: head.right - table.right,
+      overflow: panel.scrollWidth - panel.clientWidth,
+    };
+  });
+  expect(bounds.left).toBeGreaterThanOrEqual(0);
+  expect(bounds.right).toBeGreaterThanOrEqual(0);
+  expect(bounds.overflow).toBeLessThanOrEqual(0);
 });

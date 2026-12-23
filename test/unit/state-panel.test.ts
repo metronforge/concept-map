@@ -62,6 +62,10 @@ test("whole map starts empty and existing rows update even without logs", () => 
     querySelector: (q: string) =>
       q.includes("panel") ? head : q.includes("status") ? status : null,
   } as unknown as HTMLElement);
+  const announcement = statusText(frame);
+  status.textContent = announcement;
+  panel.setLog([], story, 0);
+  expect(status.textContent).toBe(announcement);
   panel.setLog([], story, 1);
   expect(status.textContent).toBe("a = 18, b = false");
   expect(rows[0].cells[1].innerHTML).toBe("<strong>18</strong>");

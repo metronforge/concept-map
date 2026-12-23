@@ -93,7 +93,7 @@ export class PanelDom {
           tr.cells[1].innerHTML = cell(rows[i], ui);
         });
       const delta = changes(rows);
-      if (this.status && (delta || !to)) this.status.textContent = delta;
+      if (this.status && delta) this.status.textContent = delta;
     }
     const log = this.root.querySelector<HTMLElement>('[data-role="flowlog"]');
     if (!log) return;

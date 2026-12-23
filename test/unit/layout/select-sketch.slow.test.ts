@@ -97,18 +97,22 @@ it("keeps the existing drawing when the certificate passes but order falls", asy
 });
 
 it("keeps the existing drawing when the certified proposal adds crossings", async () => {
-  const f = await fixture("2-2", dagreEngine, 39);
+  // At 39 em both drawings cross once. At 47 em only the proposal crosses.
+  const f = await fixture("2-2", dagreEngine, 47);
   const selected = f.choose();
   expect(selected.resolved).toBe(f.existing);
   expect(selected.choice).toMatchObject({
     variant: "existing",
     reason: "regression",
     measures: ["rawCrossings", "refinedCrossings"],
+    existing: { rawCrossings: 0, refinedCrossings: 0 },
+    joint: { rawCrossings: 1, refinedCrossings: 1 },
   });
 });
 
 it("rejects an uncertified fallback even when its pin distance is better", async () => {
-  const f = await fixture("1-1", elkEngine, 39);
+  // At 45 em the incumbent still has the engine route and a larger pin error.
+  const f = await fixture("1-1", elkEngine, 45);
   // An interior terminal makes the one-route proposal fail. Its engine fallback
   // still has better pin distance, so geometry scores alone would accept it.
   const edge = f.problem.edges[0];
@@ -144,7 +148,10 @@ it("rejects an uncertified fallback even when its pin distance is better", async
       bends: 32,
     },
   });
-  expect(selected.choice.existing.pinDistance).toBeCloseTo(1252.8608029386287);
+  expect(selected.choice.existing.pinDistance).toBeCloseTo(1237.9002199931306);
+  expect(selected.choice.joint.pinDistance).toBeLessThan(
+    selected.choice.existing.pinDistance,
+  );
   expect(selected.choice.joint.pinDistance).toBeCloseTo(1154.5935463554943);
 });
 

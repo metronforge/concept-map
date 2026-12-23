@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.4](https://github.com/metronforge/concept-map/compare/v0.9.3...v0.9.4) (2026-12-23)
+
+
+### Features
+
+* show variable values while a scenario plays ([c37dd51](https://github.com/metronforge/concept-map/commit/c37dd51860afa023a22d66c23af801e19ca3fe20))
+
 ## [0.9.3](https://github.com/metronforge/concept-map/compare/v0.9.2...v0.9.3) (2026-12-23)
 
 

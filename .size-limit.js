@@ -13,8 +13,8 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Request a narrow drawing on overflow. Measured 47877 B + 100 B.
-    limit: "47977 B",
+    // Request narrow drawings from engines and hosts. Measured 47939 B + 100 B.
+    limit: "48039 B",
   },
   {
     name: "browser player (pre-resolved map)",

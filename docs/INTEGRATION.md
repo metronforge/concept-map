@@ -129,26 +129,25 @@ when a source map needs them. Bundlers must preserve code splitting to retain
 this download behavior. Changing the attribute retries the original source,
 including inline JSON that has already been replaced by rendered markup.
 
-Both built-in engines supply the player's narrow callback using the original
-source. If both drawings have hard defects with real fonts, arrow labels move
-to the step panel. Resolved maps and host-supplied `element.layout` functions
-keep their geometry. Hosts can supply `narrowLayout` through `mount`.
-
-Alternatively, supply a function. `element.layout` takes priority over the
-attribute. Dagre remains the recommended default:
+Both engines provide their own narrow layout. Resolved maps keep their geometry.
+A host's `element.layout` takes priority over the attribute. Pair it with
+`element.narrowLayout` to offer a narrow drawing too:
 
 ```js
 import "@metronforge/concept-map/element";
-import { layout } from "@metronforge/concept-map/layout";
+import { layout, layoutNarrow } from "@metronforge/concept-map/layout";
 import { dagreEngine } from "@metronforge/concept-map/layout/dagre";
 
 const element = document.querySelector("concept-map");
 element.layout = (source) => layout(source, dagreEngine);
+element.narrowLayout = (source, widthEm, signal) =>
+  layoutNarrow(source, dagreEngine, widthEm, { signal });
 element.map = sourceMap;
 ```
 
-A source map needs an engine or callback. Changing the callback retries the
-input. Host layouts may change only [geometry](FORMAT.md#geometry).
+Each callback gets a fresh source copy. Return `undefined` for no narrow drawing.
+Changing either callback reloads the map. Set both together for one load.
+A source map needs an engine or `layout`. Host layouts may change only [geometry](FORMAT.md#geometry).
 The element reads at most 2 MB of JSON. Invalid results raise `maperror` on
 the element or player before display. The error lists the affected paths.
 Failed or superseded loads never mount an obsolete result.

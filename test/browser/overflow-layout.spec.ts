@@ -1,10 +1,14 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { layout } from "../../src/layout/index";
+import { layout, layoutNarrow } from "../../src/layout/index";
 import { dagreEngine } from "../../src/layout/dagre";
 import { expectPageSize } from "./helpers/panel-labels";
 
-async function show(page: Page, mode: "engine" | "resolved", id = "gcd") {
+async function show(
+  page: Page,
+  mode: "engine" | "host" | "resolved",
+  id = "gcd",
+) {
   const source = JSON.parse(readFileSync(`examples/${id}/map.json`, "utf8"));
   const wide = await layout(source, dagreEngine);
   await page.setViewportSize({ width: 390, height: 1000 });
@@ -16,6 +20,9 @@ async function show(page: Page, mode: "engine" | "resolved", id = "gcd") {
     concept-map .map-figure { margin-inline: 0 }
   `,
   });
+  await page.exposeFunction("hostNarrow", (map: unknown, width: number) =>
+    layoutNarrow(map, dagreEngine, width),
+  );
   await page.evaluate(
     async ({ mode, source, wide }) => {
       const { ConceptMapElement, NarrowLayout } =
@@ -39,7 +46,11 @@ async function show(page: Page, mode: "engine" | "resolved", id = "gcd") {
         }
         return get.call(this, width);
       };
-      element.setAttribute("layout", "dagre");
+      if (mode === "engine") element.setAttribute("layout", "dagre");
+      else {
+        element.layout = async () => wide;
+        element.narrowLayout = (map, width) => window.hostNarrow(map, width);
+      }
       element.map = mode === "resolved" ? wide : source;
       document.body.replaceChildren(element);
       await element.ready;
@@ -55,7 +66,7 @@ async function show(page: Page, mode: "engine" | "resolved", id = "gcd") {
   };
 }
 
-for (const mode of ["engine"] as const)
+for (const mode of ["engine", "host"] as const)
   test(`gcd: ${mode} supplies a narrow drawing and restores the wide one`, async ({
     page,
   }) => {

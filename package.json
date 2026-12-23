@@ -1,6 +1,6 @@
 {
   "name": "@metronforge/concept-map",
-  "version": "0.9.2",
+  "version": "0.9.3",
   "description": "Server-rendered concept maps with an accessible browser player",
   "keywords": [
     "diagram",

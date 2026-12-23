@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.3](https://github.com/metronforge/concept-map/compare/v0.9.2...v0.9.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* make lane outlines easier to tell apart ([f511b18](https://github.com/metronforge/concept-map/commit/f511b180f1fa9f6702a7e6a0134bd839698c2368))
+
 ## [0.9.2](https://github.com/metronforge/concept-map/compare/v0.9.1...v0.9.2) (2026-12-23)
 
 

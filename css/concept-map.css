@@ -86,7 +86,7 @@
 }
 .map-ui .lane rect {
   fill: color-mix(in srgb, var(--cmap-local-color) 6%, var(--cmap-bg));
-  stroke: color-mix(in srgb, var(--cmap-local-color) 45%, var(--cmap-bg));
+  stroke: color-mix(in srgb, var(--cmap-local-color) 70%, var(--cmap-bg));
   stroke-width: 1;
 }
 .map-ui .lane text {

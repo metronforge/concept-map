@@ -84,8 +84,7 @@ See [the colour API](COLOR.md) for fixed colours, exact accents and strict error
 
 The measured book lane labels pass text contrast; its colour pairs can still
 be confused under simulation. Generated layers are intended for lines and
-marks with area, so lane labels need a separate drawing change before they
-can use these palettes without their own text contrast check. Today's fallback
+marks with area, so lane labels need their own text contrast check. Today's fallback
 layer and accent retain their recorded hard separation defect. Generating CSS
 does not replace the defaults automatically.
 

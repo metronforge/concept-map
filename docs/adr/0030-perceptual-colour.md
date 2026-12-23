@@ -61,9 +61,9 @@ OKLab. Colours are emitted as sRGB hex for compatibility.
 lines and marks that carry meaning (1.4.11).
 APCA was dropped for licence reasons; WCAG contrast is the only contrast measure.
 
-**Not colour alone (1.4.1).** Every layer keeps a text label. Lane labels
-use the text colour; the layer colour moves to marks with area (lane tint,
-swatch). This removes the 4.5:1 constraint from layer colours.
+**Not colour alone (1.4.1).** Every layer keeps a text label. Lane labels keep
+the layer colour, so it must reach 4.5:1 there (author, 23 Dec 2026: a swatch
+separated layers hardly better than the label; the lane outline was stronger help).
 
 **Distinguishability.** Layers must differ pairwise, and from the accent, by
 at least 0.06 in OKLab under normal vision and each simulated deficiency
@@ -95,7 +95,7 @@ CSS custom properties, so runtime rendering stays CSS-only.
 
 - Hosts can get a checked palette for both themes without colour expertise,
   or check their own.
-- Lane labels change colour (visible change); a lane swatch is added.
+- The lane outline shows 70% of the layer colour instead of 45%.
 - The book can keep its colours and run the checker on them.
 - Not decided here: semantic colour names for concepts (for example red for
   failure) and a colour tab on nodes. Both wait for measurements on the book

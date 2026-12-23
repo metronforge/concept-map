@@ -11,8 +11,7 @@ candidates; each gets an ADR before work starts.
 ## Next
 
 - 0.9.0: line jumps where arrows cross, and drawing quality.
-- 0.9.1 fixes; 0.9.2-0.9.3 exact solver statuses and checks; 0.9.4 state
-  panel and lane swatches; 0.9.5 narrow layout for host-laid-out maps.
+- 0.9.4 state panel; 0.9.5 narrow layout for host-laid-out maps.
 - 1.0: the process DSL joins as `./dsl`; API and formats frozen; book moves.
 
 ## Algorithms and state machines

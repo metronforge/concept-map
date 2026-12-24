@@ -8,15 +8,19 @@ async function show(
   page: Page,
   mode: "engine" | "host" | "resolved",
   id = "gcd",
+  margin = 16,
 ) {
   const source = JSON.parse(readFileSync(`examples/${id}/map.json`, "utf8"));
   const wide = await layout(source, dagreEngine);
-  await page.setViewportSize({ width: 390, height: 1000 });
+  await page.setViewportSize({
+    width: mode === "host" ? 490 : 390,
+    height: 1000,
+  });
   await page.goto("/integration/");
   await page.addStyleTag({ path: "css/concept-map.css" });
   await page.addStyleTag({
     content: `
-    body { margin: 0 16px; font-size: 16px }
+    body { margin: 0 ${margin}px; font-size: 16px }
     concept-map .map-figure { margin-inline: 0 }
   `,
   });
@@ -70,17 +74,48 @@ for (const mode of ["engine", "host"] as const)
   test(`gcd: ${mode} supplies a narrow drawing and restores the wide one`, async ({
     page,
   }) => {
-    const { root, svg, wide } = await show(page, mode);
+    // At 390 px the engine can use the panel retry with a 368 px column.
+    // The host only offers the labelled layout, which needs a wider column.
+    const { root, svg, wide } = await show(
+      page,
+      mode,
+      "gcd",
+      mode === "engine" ? 10 : 16,
+    );
     await expect(svg).toHaveAttribute("font-size", /.+/);
     await expect(root).toHaveAttribute("data-requests", "1");
     const candidate = JSON.parse((await root.getAttribute("data-candidate"))!);
     expect(candidate).not.toBeNull();
     await expect(svg).toHaveAttribute("viewBox", "0 0 " + candidate.join(" "));
     await expect(svg).not.toHaveAttribute("viewBox", wide);
+    await expect(root.locator("[data-map-edge-labels]")).toHaveCSS(
+      "visibility",
+      mode === "engine" ? "hidden" : "visible",
+    );
+    if (mode === "engine")
+      await expect(root.locator(".arrow-labels")).toContainText("Start");
     const size = await expectPageSize(page);
     expect(size.width).toBeLessThanOrEqual(
       (await svg.evaluate((el) => el.parentElement!.clientWidth)) + 1,
     );
+    const ink = await svg.locator(".node text").evaluateAll((labels) =>
+      labels.map((label) => {
+        const box = label.closest(".node")!.querySelector("rect")!.getBBox();
+        const text = (label as SVGTextElement).getBBox();
+        return {
+          label: label.textContent,
+          inside:
+            text.width > 0 &&
+            text.height > 0 &&
+            text.x >= box.x &&
+            text.y >= box.y &&
+            text.x + text.width <= box.x + box.width &&
+            text.y + text.height <= box.y + box.height,
+        };
+      }),
+    );
+    expect(ink).toHaveLength(5);
+    expect(ink.filter((item) => !item.inside)).toEqual([]);
     await root.locator('[data-role="next"]').click();
     const next = root.locator('[data-role="next"]');
     await next.focus();
@@ -95,6 +130,19 @@ for (const mode of ["engine", "host"] as const)
     expect(await status.textContent()).toEqual(announcement);
     await expect(root).toHaveAttribute("data-requests", "1");
   });
+
+test("gcd keeps the wide drawing when the panel retry has overlapping numbers at 356 px", async ({
+  page,
+}) => {
+  const { root, svg, wide } = await show(page, "engine");
+  await expect(root).toHaveAttribute("data-candidate", "null");
+  await expect(root).toHaveAttribute("data-requests", "1");
+  await expect(svg).toHaveAttribute("viewBox", wide);
+  await expect(root.locator("[data-map-edge-labels]")).toHaveCSS(
+    "visibility",
+    "visible",
+  );
+});
 
 test("coffee keeps wide geometry and visible arrow labels after non-convergence", async ({
   page,

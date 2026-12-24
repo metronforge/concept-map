@@ -5,22 +5,34 @@
     "pairs": {
       "contact[\"label:request_cookies\",\"node:apiCookies\"]": {
         "band": "tight",
-        "depth": -0.039328765272958185
+        "depth": -0.06715068772659617
+      },
+      "contact[\"label:shared\",\"node:cookies\"]": {
+        "band": "tight",
+        "depth": -0.001488095238095238
       },
       "contact[\"line:mk_ctx\",\"node:pageFx\"]": {
         "band": "defect",
-        "depth": 1.4285714285714286
+        "depth": 1.0238095238095237
       },
       "contact[\"line:mk_page\",\"node:server\"]": {
         "band": "defect",
-        "depth": 1.7831194871794847
+        "depth": 1.8571428571428572
       },
       "ink[\"label:request_cookies\",\"node:apiCookies\"]": {
         "band": "tight",
-        "depth": -0.039328765272958185
+        "depth": -0.06715068772659617
+      },
+      "ink[\"label:shared\",\"node:app\"]": {
+        "band": "tight",
+        "depth": -0.001488095238095238
+      },
+      "ink[\"label:shared\",\"node:cookies\"]": {
+        "band": "tight",
+        "depth": -0.001488095238095238
       }
     },
-    "pinDistance": 11189.789,
+    "pinDistance": 11871.238,
     "rank": 153,
     "rawCrossings": 2,
     "rawHard": 2,
@@ -32,6 +44,10 @@
       "node-text:apiCookies:1",
       "node-text:apiCookies:2",
       "node-text:apiCookies:3",
+      "node-text:pw:1",
+      "node-text:pw:3",
+      "node-text:pw:5",
+      "node-text:pw:7",
       "node-text:request:1",
       "node-text:request:3",
       "node-text:request:5",
@@ -40,11 +56,11 @@
     "visits": {
       "ink[\"node-step:0:after-the-test-teardown-runs-in\",\"node:test\"]": {
         "band": "defect",
-        "depth": 0.505237278106506
+        "depth": 1.2661627576737504
       },
       "ink[\"node-step:2:after-the-test-teardown-runs-in\",\"node:test\"]": {
         "band": "defect",
-        "depth": 0.505237278106506
+        "depth": 1.2661627576737504
       }
     },
     "withinRank": 3
@@ -65,56 +81,62 @@
     "withinRank": 4
   },
   "1-2": {
-    "bends": 2,
+    "bends": 12,
     "broken": [],
     "pairs": {
-      "contact[\"label:browserB\",\"line:browserB\"]": {
-        "band": "tight",
-        "depth": -0.013168428977752862
-      },
       "contact[\"label:childA\",\"step:childA\"]": {
         "band": "tight",
-        "depth": -0.04099511599511494
+        "depth": -0.036620412346764955
       },
       "contact[\"label:childB\",\"step:childB\"]": {
         "band": "tight",
-        "depth": -0.04099511599511765
+        "depth": -0.1458049250784277
       },
       "contact[\"label:closed\",\"step:closed\"]": {
         "band": "tight",
-        "depth": -0.04099511599511494
+        "depth": -0.10260801550746379
       },
-      "contact[\"label:contextA\",\"step:contextA\"]": {
+      "contact[\"label:contextA\",\"line:contextA\"]": {
         "band": "tight",
-        "depth": -0.04099511599511494
+        "depth": -0.06994296845235633
       },
-      "contact[\"label:contextB\",\"step:contextB\"]": {
+      "contact[\"label:contextA\",\"line:contextB\"]": {
         "band": "tight",
-        "depth": -0.04099511599511765
+        "depth": -0.06994296845235633
       },
       "contact[\"label:mainA\",\"step:mainA\"]": {
         "band": "tight",
-        "depth": -0.04099511599511494
+        "depth": -0.10260801550746243
       },
       "contact[\"label:mainB\",\"step:mainB\"]": {
         "band": "tight",
-        "depth": -0.04099511599511765
+        "depth": -0.10260801550746243
       },
-      "contact[\"label:owns\",\"step:owns\"]": {
+      "contact[\"label:pageA\",\"line:pageA\"]": {
         "band": "tight",
-        "depth": -0.10898656898656814
+        "depth": -0.043114803586599054
+      },
+      "contact[\"label:pageB\",\"line:pageB\"]": {
+        "band": "tight",
+        "depth": -0.04311480358660447
+      },
+      "ink[\"label:browserB\",\"node:browser\"]": {
+        "band": "tight",
+        "depth": -0.001488095238095238
       }
     },
-    "pinDistance": 4595.084,
+    "pinDistance": 3928.829,
     "rank": 53,
     "rawCrossings": 0,
     "rawHard": 0,
     "refinedCrossings": 0,
     "refinedHard": 0,
-    "shared": {},
+    "shared": {
+      "shared[\"contextA\",\"contextB\"]": 0.38
+    },
     "viewport": [],
     "visits": {},
-    "withinRank": 0
+    "withinRank": 4
   },
   "1-3": {
     "bends": 3,
@@ -124,76 +146,36 @@
         "band": "tight",
         "depth": -0.001488095238095238
       },
-      "contact[\"label:belongs\",\"label:mainDOM\"]": {
+      "contact[\"label:belongs\",\"label:globals\"]": {
         "band": "tight",
         "depth": -0.001488095238095238
+      },
+      "contact[\"label:belongs\",\"label:mainDOM\"]": {
+        "band": "tight",
+        "depth": -0.0014880952381168928
       },
       "contact[\"label:belongs\",\"label:replace\"]": {
         "band": "tight",
         "depth": -0.001488095238095238
       },
-      "contact[\"label:dom\",\"label:mainDOM\"]": {
+      "contact[\"label:dom\",\"label:globals\"]": {
         "band": "tight",
         "depth": -0.001488095238095238
       },
-      "contact[\"label:dom\",\"node:retry\"]": {
+      "contact[\"label:dom\",\"label:replace\"]": {
         "band": "tight",
         "depth": -0.001488095238095238
       },
-      "contact[\"label:mainDOM\",\"node:interrupted\"]": {
-        "band": "tight",
-        "depth": -0.001488095238095238
-      },
-      "contact[\"label:mainDOM\",\"node:retry\"]": {
-        "band": "tight",
-        "depth": -0.001488095238095238
-      },
-      "contact[\"label:replace\",\"node:fresh\"]": {
-        "band": "tight",
-        "depth": -0.001488095238095238
-      },
-      "ink[\"label:belongs\",\"node:worlds\"]": {
-        "band": "tight",
-        "depth": -0.0014880952381168928
-      },
-      "ink[\"label:dom\",\"node:interrupted\"]": {
-        "band": "tight",
-        "depth": -0.001488095238095238
-      },
-      "ink[\"label:dom\",\"node:retry\"]": {
-        "band": "tight",
-        "depth": -0.001488095238095238
-      },
-      "ink[\"label:globals\",\"node:main\"]": {
-        "band": "tight",
-        "depth": -0.001488095238095238
-      },
-      "ink[\"label:mainDOM\",\"node:interrupted\"]": {
-        "band": "tight",
-        "depth": -0.001488095238095238
-      },
-      "ink[\"label:mainDOM\",\"node:navigation\"]": {
-        "band": "tight",
-        "depth": -0.001488095238095238
-      },
-      "ink[\"label:mainDOM\",\"node:retry\"]": {
+      "contact[\"label:globals\",\"label:mainDOM\"]": {
         "band": "tight",
         "depth": -0.001488095238095238
       },
       "ink[\"label:mainDOM\",\"node:worlds\"]": {
         "band": "tight",
-        "depth": -0.0014880952381168928
-      },
-      "ink[\"label:replace\",\"node:fresh\"]": {
-        "band": "tight",
-        "depth": -0.001488095238095238
-      },
-      "ink[\"label:replace\",\"node:retry\"]": {
-        "band": "tight",
         "depth": -0.001488095238095238
       }
     },
-    "pinDistance": 7231.843,
+    "pinDistance": 8180.464,
     "rank": 11,
     "rawCrossings": 0,
     "rawHard": 0,
@@ -201,49 +183,86 @@
     "refinedHard": 0,
     "shared": {},
     "viewport": [
+      "node-text:fresh:0",
+      "node-text:fresh:1",
+      "node-text:fresh:2",
+      "node-text:fresh:3",
+      "node-text:fresh:4",
+      "node-text:interrupted:0",
+      "node-text:interrupted:1",
+      "node-text:interrupted:2",
+      "node-text:interrupted:3",
+      "node-text:interrupted:4",
+      "node-text:main:0",
+      "node-text:main:1",
+      "node-text:main:2",
+      "node-text:main:3",
+      "node-text:main:4",
+      "node-text:navigation:0",
+      "node-text:navigation:1",
+      "node-text:navigation:2",
+      "node-text:navigation:3",
+      "node-text:navigation:4",
+      "node-text:retry:0",
+      "node-text:retry:1",
+      "node-text:retry:2",
+      "node-text:retry:3",
+      "node-text:retry:4",
       "node-text:stale:0",
       "node-text:stale:1",
       "node-text:stale:2",
       "node-text:stale:3",
-      "node-text:stale:4"
+      "node-text:stale:4",
+      "node-text:utility:0",
+      "node-text:utility:1",
+      "node-text:utility:2",
+      "node-text:utility:3",
+      "node-text:utility:4"
     ],
     "visits": {
+      "ink[\"node-step:2:the-old-evaluation-fails-playwri\",\"node:navigation\"]": {
+        "band": "defect",
+        "depth": 3.8131612453997885
+      },
       "ink[\"node-step:3:the-new-document-replaces-the-wo\",\"node:old\"]": {
         "band": "defect",
-        "depth": 4.193583894806049
+        "depth": 6.1984345297356285
       },
       "ink[\"node-step:3:the-old-handle-fails-a-new-handl\",\"node:fresh\"]": {
         "band": "defect",
-        "depth": 2.873606182816383
+        "depth": 6.198434529735628
       }
     },
     "withinRank": 2
   },
   "2-1": {
-    "bends": 23,
+    "bends": 22,
     "broken": [],
     "pairs": {
-      "contact[\"label:hit_retry\",\"step:hit_retry\"]": {
+      "contact[\"label:detached\",\"line:detached\"]": {
         "band": "tight",
-        "depth": -0.045298607500779464
+        "depth": -0.06460799110489493
       },
-      "ink[\"label:detached\",\"node:stable\"]": {
+      "ink[\"node:stable\",\"step:detached\"]": {
         "band": "tight",
-        "depth": -0.057776572146928
-      },
-      "ink[\"label:resolve_inner\",\"node:resolve\"]": {
-        "band": "tight",
-        "depth": -0.001488095238095238
+        "depth": -0.1336608200341624
       }
     },
-    "pinDistance": 3465.391,
+    "pinDistance": 3769.537,
     "rank": 68,
     "rawCrossings": 1,
     "rawHard": 0,
     "refinedCrossings": 1,
     "refinedHard": 0,
     "shared": {},
-    "viewport": [],
+    "viewport": [
+      "node-text:mouse:0",
+      "node-text:mouse:1",
+      "node-text:mouse:2",
+      "node-text:mouse:3",
+      "node-text:mouse:4",
+      "node-text:mouse:5"
+    ],
     "visits": {},
     "withinRank": 8
   },
@@ -253,66 +272,62 @@
     "pairs": {
       "contact[\"label:enter\",\"line:enter\"]": {
         "band": "tight",
-        "depth": -0.19341058972309794
-      },
-      "contact[\"label:enter\",\"step:enter\"]": {
-        "band": "tight",
-        "depth": -0.17379604817559505
-      },
-      "contact[\"label:filter\",\"line:filter\"]": {
-        "band": "tight",
-        "depth": -0.02190047654545424
+        "depth": -0.013297919329956932
       },
       "contact[\"label:find\",\"node:text\"]": {
         "band": "tight",
-        "depth": -0.000168250303973071
+        "depth": -0.1348800647313272
+      },
+      "contact[\"label:first\",\"line:first\"]": {
+        "band": "tight",
+        "depth": -0.2445378558557184
       },
       "contact[\"label:first\",\"step:first\"]": {
         "band": "tight",
-        "depth": -0.199651135921193
+        "depth": -0.07967331237194977
       },
-      "contact[\"label:inner\",\"step:inner\"]": {
+      "contact[\"label:inner\",\"node:role\"]": {
         "band": "tight",
-        "depth": -0.05835064352659526
+        "depth": -0.08904356296004391
       },
       "contact[\"label:inside\",\"line:inside\"]": {
         "band": "tight",
-        "depth": -0.19341058972309794
-      },
-      "contact[\"label:inside\",\"step:inside\"]": {
-        "band": "tight",
-        "depth": -0.17379604817559505
+        "depth": -0.013297919329956932
       },
       "contact[\"label:rest\",\"line:rest\"]": {
         "band": "tight",
-        "depth": -0.04734188924094053
-      },
-      "contact[\"label:rest\",\"step:rest\"]": {
-        "band": "tight",
-        "depth": -0.195682335194792
+        "depth": -0.02600927778156791
       },
       "contact[\"label:runs\",\"step:runs\"]": {
         "band": "tight",
-        "depth": -0.24281325222386468
+        "depth": -0.11802593678740132
       },
       "contact[\"label:sends\",\"step:sends\"]": {
         "band": "tight",
-        "depth": -0.22602550397345617
+        "depth": -0.11695252203062166
       },
       "contact[\"label:stores\",\"step:stores\"]": {
         "band": "tight",
-        "depth": -0.2491259944231599
+        "depth": -0.12549949741979832
       },
       "ink[\"label:find\",\"node:text\"]": {
         "band": "tight",
-        "depth": -0.000168250303973071
+        "depth": -0.1348800647313272
+      },
+      "ink[\"label:inner\",\"node:role\"]": {
+        "band": "tight",
+        "depth": -0.08904356296004391
       },
       "ink[\"node:parts\",\"step:stores\"]": {
+        "band": "tight",
+        "depth": 0
+      },
+      "ink[\"node:role\",\"step:runs\"]": {
         "band": "tight",
         "depth": -0.19047619047619047
       }
     },
-    "pinDistance": 737.988,
+    "pinDistance": 814.605,
     "rank": 52,
     "rawCrossings": 0,
     "rawHard": 0,
@@ -327,52 +342,96 @@
     "bends": 18,
     "broken": [],
     "pairs": {
-      "contact[\"label:check\",\"line:check\"]": {
+      "contact[\"label:check\",\"node:retry\"]": {
         "band": "tight",
-        "depth": -0.1702901448777349
-      },
-      "contact[\"label:check\",\"line:fresh\"]": {
-        "band": "tight",
-        "depth": -0.1702901448777349
-      },
-      "contact[\"label:check\",\"line:retry\"]": {
-        "band": "tight",
-        "depth": -0.1702901448777349
+        "depth": -0.20351781648536513
       },
       "contact[\"label:first\",\"line:first\"]": {
         "band": "tight",
-        "depth": -0.12069468439649102
+        "depth": -0.09672619047619048
       },
-      "contact[\"label:fresh\",\"node:retry\"]": {
+      "contact[\"label:first\",\"line:nextframe\"]": {
         "band": "tight",
-        "depth": -0.22633661476842667
+        "depth": -0.23056350191047786
+      },
+      "contact[\"label:first\",\"node:box\"]": {
+        "band": "tight",
+        "depth": -0.001488095238095238
+      },
+      "contact[\"label:fresh\",\"line:check\"]": {
+        "band": "tight",
+        "depth": -0.009270679583635012
+      },
+      "contact[\"label:fresh\",\"line:fresh\"]": {
+        "band": "tight",
+        "depth": -0.009270679583635012
+      },
+      "contact[\"label:fresh\",\"line:retry\"]": {
+        "band": "tight",
+        "depth": -0.009270679583635012
+      },
+      "contact[\"label:measure\",\"step:measure\"]": {
+        "band": "tight",
+        "depth": -0.12577285411131914
+      },
+      "contact[\"label:next\",\"line:nextframe\"]": {
+        "band": "tight",
+        "depth": -0.17634188688898467
       },
       "contact[\"label:next\",\"step:next\"]": {
         "band": "tight",
-        "depth": -0.24133140554218105
+        "depth": -0.08097310915426989
+      },
+      "contact[\"label:nextframe\",\"line:nextframe\"]": {
+        "band": "tight",
+        "depth": -0.128677590601469
       },
       "contact[\"label:reached\",\"node:count\"]": {
         "band": "tight",
-        "depth": -0.03586042429221726
+        "depth": -0.013041626009161129
       },
       "contact[\"label:request\",\"step:request\"]": {
         "band": "tight",
-        "depth": -0.24133140554218188
+        "depth": -0.08097310915427497
       },
-      "ink[\"label:fresh\",\"node:retry\"]": {
+      "contact[\"label:then\",\"node:enabled\"]": {
         "band": "tight",
-        "depth": -0.22633661476842667
+        "depth": -0.22824528901283192
+      },
+      "contact[\"line:nextframe\",\"node:changed\"]": {
+        "band": "tight",
+        "depth": -0.19047619047619047
+      },
+      "contact[\"line:nextframe\",\"node:compare\"]": {
+        "band": "tight",
+        "depth": -0.19047619047619047
+      },
+      "ink[\"label:check\",\"node:retry\"]": {
+        "band": "tight",
+        "depth": -0.20351781648536513
+      },
+      "ink[\"label:first\",\"node:box\"]": {
+        "band": "tight",
+        "depth": -0.001488095238095238
       },
       "ink[\"label:reached\",\"node:count\"]": {
         "band": "tight",
-        "depth": -0.03586042429221726
+        "depth": -0.013041626009161129
+      },
+      "ink[\"label:then\",\"node:enabled\"]": {
+        "band": "tight",
+        "depth": -0.22824528901283192
+      },
+      "ink[\"node:box\",\"step:measure\"]": {
+        "band": "tight",
+        "depth": -0.19047619047619047
       },
       "ink[\"node:stable\",\"step:check\"]": {
         "band": "tight",
-        "depth": -0.19047619047619047
+        "depth": 0
       }
     },
-    "pinDistance": 2412.649,
+    "pinDistance": 2550.052,
     "rank": 75,
     "rawCrossings": 1,
     "rawHard": 0,
@@ -384,20 +443,20 @@
     "withinRank": 2
   },
   "2-4": {
-    "bends": 6,
+    "bends": 8,
     "broken": [],
     "pairs": {
       "contact[\"label:again\",\"line:again\"]": {
         "band": "tight",
-        "depth": -0.11466067391996235
+        "depth": -0.10154956473189984
       },
       "contact[\"label:blocked\",\"line:blocked\"]": {
         "band": "tight",
-        "depth": -0.10025361070340534
+        "depth": -0.08649974754764787
       },
       "contact[\"label:blocked\",\"line:collect\"]": {
         "band": "tight",
-        "depth": -0.10025361070340534
+        "depth": -0.08649974754764787
       },
       "contact[\"label:collect\",\"label:retry\"]": {
         "band": "tight",
@@ -409,43 +468,43 @@
       },
       "contact[\"label:event\",\"line:event\"]": {
         "band": "tight",
-        "depth": -0.07001618227717527
+        "depth": -0.06427416980173868
       },
       "contact[\"label:frames\",\"line:frames\"]": {
         "band": "tight",
-        "depth": -0.050304253691544024
+        "depth": -0.06956134264397579
       },
       "contact[\"label:input\",\"line:input\"]": {
         "band": "tight",
-        "depth": -0.11928680443210331
+        "depth": -0.05690075700398384
       },
       "contact[\"label:miss\",\"line:miss\"]": {
         "band": "tight",
-        "depth": -0.015072984037027752
+        "depth": -0.05690075700398384
       },
       "contact[\"label:point\",\"line:point\"]": {
         "band": "tight",
-        "depth": -0.0529112450776124
+        "depth": -0.1277499701527523
       },
       "contact[\"label:pre\",\"line:pre\"]": {
         "band": "tight",
-        "depth": -0.20050960310884744
+        "depth": -0.21414407292521837
       },
       "contact[\"label:request\",\"line:request\"]": {
         "band": "tight",
-        "depth": -0.10025361070340534
+        "depth": -0.08649974754764787
       },
       "contact[\"label:retry\",\"node:result\"]": {
         "band": "tight",
-        "depth": -0.001488095238095238
+        "depth": -0.0014880952381168928
       },
       "contact[\"label:retry\",\"node:retry\"]": {
         "band": "tight",
-        "depth": -0.001488095238095238
+        "depth": -0.0014880952381168928
       },
       "contact[\"line:collect\",\"node:block\"]": {
         "band": "tight",
-        "depth": -0.11904761904761904
+        "depth": -0.16666666666666666
       },
       "ink[\"label:collect\",\"node:result\"]": {
         "band": "tight",
@@ -453,14 +512,18 @@
       },
       "ink[\"label:retry\",\"node:result\"]": {
         "band": "tight",
-        "depth": -0.001488095238095238
+        "depth": -0.0014880952381168928
       },
       "ink[\"label:retry\",\"node:retry\"]": {
         "band": "tight",
-        "depth": -0.001488095238095238
+        "depth": -0.0014880952381168928
+      },
+      "ink[\"node:result\",\"step:retry\"]": {
+        "band": "tight",
+        "depth": -0.231897959550549
       }
     },
-    "pinDistance": 838.499,
+    "pinDistance": 913.447,
     "rank": 54,
     "rawCrossings": 0,
     "rawHard": 0,
@@ -475,28 +538,64 @@
     "bends": 8,
     "broken": [],
     "pairs": {
+      "contact[\"label:force\",\"line:force\"]": {
+        "band": "tight",
+        "depth": -0.002016773222123902
+      },
       "contact[\"label:hidden\",\"line:hidden\"]": {
         "band": "tight",
-        "depth": -0.038070280495092104
+        "depth": -0.07459753606999475
+      },
+      "contact[\"label:input\",\"line:input\"]": {
+        "band": "tight",
+        "depth": -0.09708680402504147
       },
       "contact[\"label:input\",\"step:input\"]": {
         "band": "tight",
-        "depth": -0.19598314597875477
+        "depth": -0.21168151096869148
       },
       "contact[\"label:outside\",\"line:outside\"]": {
         "band": "tight",
-        "depth": -0.04388164531275422
+        "depth": -0.20902846930226543
+      },
+      "contact[\"label:point\",\"line:point\"]": {
+        "band": "tight",
+        "depth": -0.08125072349687776
+      },
+      "contact[\"label:receives\",\"line:receives\"]": {
+        "band": "tight",
+        "depth": -0.08125072349687505
+      },
+      "contact[\"label:request\",\"step:request\"]": {
+        "band": "tight",
+        "depth": -0.10517954050769095
+      },
+      "contact[\"label:scroll\",\"line:scroll\"]": {
+        "band": "tight",
+        "depth": -0.05273090712971734
+      },
+      "contact[\"label:skips\",\"line:skips\"]": {
+        "band": "tight",
+        "depth": -0.09708680402504147
       },
       "contact[\"label:skips\",\"step:skips\"]": {
         "band": "tight",
-        "depth": -0.19598314597875477
+        "depth": -0.2116815109686835
+      },
+      "ink[\"node:scroll\",\"step:hidden\"]": {
+        "band": "tight",
+        "depth": -0.026512259328356266
       },
       "ink[\"node:scroll\",\"step:scroll\"]": {
         "band": "tight",
-        "depth": -0.19047619047619047
+        "depth": 0
+      },
+      "ink[\"node:skip\",\"step:skips\"]": {
+        "band": "tight",
+        "depth": 0
       }
     },
-    "pinDistance": 373.453,
+    "pinDistance": 322.236,
     "rank": 45,
     "rawCrossings": 0,
     "rawHard": 0,
@@ -513,87 +612,121 @@
     "pairs": {
       "contact[\"label:accept\",\"label:listens\"]": {
         "band": "tight",
+        "depth": -0.0014880952381006517
+      },
+      "contact[\"label:accept\",\"node:accepted\"]": {
+        "band": "tight",
         "depth": -0.001488095238095238
+      },
+      "contact[\"label:commit\",\"node:commit\"]": {
+        "band": "tight",
+        "depth": -0.08854983049191321
+      },
+      "contact[\"label:content\",\"line:content\"]": {
+        "band": "tight",
+        "depth": -0.0045547959843393725
       },
       "contact[\"label:enable\",\"line:enable\"]": {
         "band": "tight",
-        "depth": -0.1798401124626599
+        "depth": -0.1514165961133304
       },
       "contact[\"label:enable\",\"line:skip\"]": {
         "band": "tight",
-        "depth": -0.1798401124626599
-      },
-      "contact[\"label:ignores\",\"label:input\"]": {
-        "band": "tight",
-        "depth": -0.07504500654782814
+        "depth": -0.1514165961133304
       },
       "contact[\"label:ignores\",\"line:ignores\"]": {
         "band": "tight",
-        "depth": -0.07009034094791591
+        "depth": -0.12236908295971088
       },
       "contact[\"label:ignores\",\"line:input\"]": {
         "band": "tight",
-        "depth": -0.07009034094791591
+        "depth": -0.12236908295971088
       },
-      "contact[\"label:input\",\"line:ignores\"]": {
+      "contact[\"label:load\",\"line:load\"]": {
         "band": "tight",
-        "depth": -0.004954665599912221
+        "depth": -0.09231988493284657
       },
-      "contact[\"label:input\",\"line:input\"]": {
+      "contact[\"label:load\",\"line:url_load\"]": {
         "band": "tight",
-        "depth": -0.004954665599912221
+        "depth": -0.09231988493284657
       },
       "contact[\"label:release\",\"node:load\"]": {
         "band": "tight",
-        "depth": -0.011333251908386697
+        "depth": -0.008293082776725939
       },
       "contact[\"label:request\",\"line:url_load\"]": {
         "band": "tight",
-        "depth": -0.05883327475214087
+        "depth": -0.10236465790375232
+      },
+      "contact[\"label:request\",\"node:input\"]": {
+        "band": "tight",
+        "depth": -0.001488095238095238
       },
       "contact[\"label:skip\",\"line:enable\"]": {
         "band": "tight",
-        "depth": -0.115395509003249
+        "depth": -0.025361397235656113
       },
       "contact[\"label:skip\",\"line:skip\"]": {
         "band": "tight",
-        "depth": -0.115395509003249
+        "depth": -0.025361397235656113
       },
       "contact[\"line:release\",\"node:request\"]": {
         "band": "defect",
-        "depth": 7.619047619047619
+        "depth": 8.095238095238095
       },
       "contact[\"line:url_load\",\"node:commit\"]": {
         "band": "defect",
-        "depth": 1.8530331269841251
+        "depth": 3.900652174603173
       },
       "contact[\"line:url_load\",\"node:input\"]": {
         "band": "defect",
-        "depth": 3.3421094126984134
+        "depth": 4.6278236984126995
       },
       "contact[\"line:url_load\",\"node:request\"]": {
         "band": "defect",
-        "depth": 0.9958902698412679
+        "depth": 2.853033126984125
+      },
+      "contact[\"line:url_load\",\"node:returned\"]": {
+        "band": "defect",
+        "depth": 2.444161492063491
+      },
+      "ink[\"label:accept\",\"node:accepted\"]": {
+        "band": "tight",
+        "depth": -0.001488095238095238
       },
       "ink[\"label:commit\",\"node:commit\"]": {
         "band": "tight",
-        "depth": -0.0014880952381168928
+        "depth": -0.08854983049191321
+      },
+      "ink[\"label:content\",\"node:load\"]": {
+        "band": "tight",
+        "depth": -0.001488095238095238
       },
       "ink[\"label:release\",\"node:load\"]": {
         "band": "tight",
-        "depth": -0.011333251908386697
+        "depth": -0.008293082776725939
+      },
+      "ink[\"label:request\",\"node:input\"]": {
+        "band": "tight",
+        "depth": -0.001488095238095238
       }
     },
-    "pinDistance": 5580.452,
+    "pinDistance": 6098.357,
     "rank": 84,
     "rawCrossings": 1,
-    "rawHard": 4,
+    "rawHard": 5,
     "refinedCrossings": 1,
-    "refinedHard": 4,
+    "refinedHard": 5,
     "shared": {
       "shared[\"release\",\"request\"]": 3.05
     },
     "viewport": [
+      "node-text:accepted:0",
+      "node-text:accepted:1",
+      "node-text:accepted:2",
+      "node-text:accepted:3",
+      "node-text:accepted:4",
+      "node-text:accepted:5",
       "node-text:subscribe:0",
       "node-text:subscribe:1",
       "node-text:subscribe:2",
@@ -610,7 +743,7 @@
     "pairs": {
       "contact[\"label:ad\",\"label:ba\"]": {
         "band": "tight",
-        "depth": -0.0014880952381006517
+        "depth": -0.001488095238095238
       },
       "contact[\"label:ad\",\"label:bo\"]": {
         "band": "tight",
@@ -618,47 +751,47 @@
       },
       "contact[\"label:ba\",\"node:A\"]": {
         "band": "tight",
-        "depth": -0.0014880952381006517
+        "depth": -0.001488095238095238
       },
       "contact[\"label:ba\",\"node:overrides\"]": {
         "band": "tight",
-        "depth": -0.0014880952380979448
+        "depth": -0.001488095238095238
       },
       "contact[\"label:bo\",\"node:D\"]": {
         "band": "tight",
         "depth": -0.001488095238095238
       },
-      "contact[\"label:cn\",\"line:cn\"]": {
-        "band": "tight",
-        "depth": -0.007099561817096314
-      },
       "contact[\"label:cr\",\"node:network\"]": {
         "band": "tight",
-        "depth": -0.009219712485013415
+        "depth": -0.04553625685778007
       },
       "contact[\"label:dc\",\"line:cn\"]": {
         "band": "tight",
-        "depth": -0.00846228552602822
+        "depth": -0.17538949938950413
       },
       "contact[\"label:df\",\"line:df\"]": {
         "band": "tight",
-        "depth": -0.04526412588893165
+        "depth": -0.11114569998418185
       },
       "contact[\"line:cn\",\"node:C\"]": {
         "band": "defect",
-        "depth": 1.2857142857142858
+        "depth": 1.9047619047619047
       },
       "contact[\"line:cr\",\"node:network\"]": {
         "band": "defect",
-        "depth": 0.5238095238095238
+        "depth": 1
+      },
+      "ink[\"label:ad\",\"node:D\"]": {
+        "band": "tight",
+        "depth": -0.07940650619222349
       },
       "ink[\"label:ba\",\"node:A\"]": {
         "band": "tight",
-        "depth": -0.0014880952381006517
+        "depth": -0.001488095238095238
       },
       "ink[\"label:ba\",\"node:overrides\"]": {
         "band": "tight",
-        "depth": -0.0014880952380979448
+        "depth": -0.001488095238095238
       },
       "ink[\"label:bo\",\"node:D\"]": {
         "band": "tight",
@@ -666,10 +799,10 @@
       },
       "ink[\"label:cr\",\"node:network\"]": {
         "band": "tight",
-        "depth": -0.009219712485013415
+        "depth": -0.04553625685778007
       }
     },
-    "pinDistance": 3335.517,
+    "pinDistance": 3587.21,
     "rank": 37,
     "rawCrossings": 0,
     "rawHard": 2,
@@ -691,32 +824,16 @@
     "bends": 12,
     "broken": [],
     "pairs": {
-      "contact[\"label:bh\",\"label:hr\"]": {
+      "contact[\"label:hr\",\"label:mf\"]": {
         "band": "tight",
-        "depth": -0.13299698482796343
-      },
-      "contact[\"label:hr\",\"node:headers\"]": {
-        "band": "tight",
-        "depth": -0.1995582015468764
-      },
-      "contact[\"label:mf\",\"line:ma\"]": {
-        "band": "tight",
-        "depth": -0.157490614836022
-      },
-      "contact[\"label:mf\",\"line:mf\"]": {
-        "band": "tight",
-        "depth": -0.157490614836022
-      },
-      "ink[\"label:hr\",\"node:headers\"]": {
-        "band": "tight",
-        "depth": -0.1995582015468764
+        "depth": -0.019412004032260267
       },
       "ink[\"label:mb\",\"node:match\"]": {
         "band": "tight",
-        "depth": -0.21469488666467723
+        "depth": -0.12712305061312654
       }
     },
-    "pinDistance": 2005.581,
+    "pinDistance": 2362.532,
     "rank": 43,
     "rawCrossings": 0,
     "rawHard": 0,
@@ -724,47 +841,116 @@
     "refinedHard": 0,
     "shared": {},
     "viewport": [],
-    "visits": {},
+    "visits": {
+      "ink[\"node-step:2:this-recorded-302-changes-post-t\",\"node:match\"]": {
+        "band": "defect",
+        "depth": 3.290900908412953
+      }
+    },
     "withinRank": 5
   },
   "3-3": {
     "bends": 10,
     "broken": [],
     "pairs": {
+      "contact[\"label:hook\",\"node:pageRequest\"]": {
+        "band": "tight",
+        "depth": -0.1311642324453579
+      },
+      "contact[\"label:hook\",\"node:standalone\"]": {
+        "band": "tight",
+        "depth": -0.1311642324453579
+      },
       "contact[\"label:missing\",\"node:read\"]": {
         "band": "tight",
-        "depth": -0.011983248869666698
+        "depth": -0.0028108412051784356
+      },
+      "contact[\"label:missing\",\"node:standalone\"]": {
+        "band": "tight",
+        "depth": -0.0028108412051784356
+      },
+      "contact[\"label:releaseAll\",\"node:tests\"]": {
+        "band": "tight",
+        "depth": -0.13116423244536063
+      },
+      "contact[\"label:releaseOne\",\"node:fixture\"]": {
+        "band": "tight",
+        "depth": -0.13116423244536063
       },
       "ink[\"label:hook\",\"node:fixture\"]": {
         "band": "tight",
         "depth": -0.0014880952381006517
       },
+      "ink[\"label:hook\",\"node:pageRequest\"]": {
+        "band": "tight",
+        "depth": -0.1311642324453579
+      },
       "ink[\"label:hook\",\"node:reason\"]": {
         "band": "tight",
         "depth": -0.0014880952381006517
       },
+      "ink[\"label:hook\",\"node:standalone\"]": {
+        "band": "tight",
+        "depth": -0.1311642324453579
+      },
+      "ink[\"label:missing\",\"node:fixture\"]": {
+        "band": "tight",
+        "depth": -0.12984148647828014
+      },
+      "ink[\"label:missing\",\"node:own\"]": {
+        "band": "tight",
+        "depth": -0.12984148647828014
+      },
       "ink[\"label:missing\",\"node:pageRequest\"]": {
         "band": "tight",
-        "depth": -0.011983248869666698
+        "depth": -0.0028108412051784356
       },
       "ink[\"label:missing\",\"node:read\"]": {
         "band": "tight",
-        "depth": -0.011983248869666698
+        "depth": -0.0028108412051784356
+      },
+      "ink[\"label:missing\",\"node:reason\"]": {
+        "band": "tight",
+        "depth": -0.12984148647828014
       },
       "ink[\"label:missing\",\"node:standalone\"]": {
         "band": "tight",
-        "depth": -0.011983248869666698
+        "depth": -0.0028108412051784356
       },
       "ink[\"label:releaseAll\",\"node:bodies\"]": {
         "band": "tight",
-        "depth": -0.008914325245119212
+        "depth": -0.0014880952381060655
       },
-      "ink[\"label:releaseOne\",\"node:all\"]": {
+      "ink[\"label:releaseAll\",\"node:hookEnd\"]": {
         "band": "tight",
-        "depth": -0.003937510499240272
+        "depth": -0.0014880952381168928
+      },
+      "ink[\"label:releaseAll\",\"node:one\"]": {
+        "band": "tight",
+        "depth": -0.0014880952381060655
+      },
+      "ink[\"label:releaseAll\",\"node:own\"]": {
+        "band": "tight",
+        "depth": -0.13116423244536063
+      },
+      "ink[\"label:releaseAll\",\"node:reason\"]": {
+        "band": "tight",
+        "depth": -0.13116423244536063
+      },
+      "ink[\"label:releaseAll\",\"node:tests\"]": {
+        "band": "tight",
+        "depth": -0.13116423244536063
+      },
+      "ink[\"label:releaseOne\",\"node:bodies\"]": {
+        "band": "tight",
+        "depth": -0.0014880952381060655
+      },
+      "ink[\"label:releaseOne\",\"node:fixture\"]": {
+        "band": "tight",
+        "depth": -0.13116423244536063
       }
     },
-    "pinDistance": 5851.773,
+    "pinDistance": 6867.501,
     "rank": 58,
     "rawCrossings": 0,
     "rawHard": 0,
@@ -775,35 +961,39 @@
     "visits": {
       "ink[\"node-step:0:a-standalone-context-has-its-own\",\"node:pageRequest\"]": {
         "band": "defect",
-        "depth": 7.333333333333335
+        "depth": 8.285714285714286
       },
       "ink[\"node-step:0:own-the-context-across-tests\",\"node:reason\"]": {
         "band": "defect",
-        "depth": 7.333333333333333
+        "depth": 8.285714285714286
       },
       "ink[\"node-step:1:two-responses-share-a-context\",\"node:pageRequest\"]": {
         "band": "defect",
-        "depth": 7.333333333333335
+        "depth": 8.285714285714286
       },
       "ink[\"node-step:2:fixture-and-manual-ownership\",\"node:pageRequest\"]": {
         "band": "defect",
-        "depth": 7.333333333333335
+        "depth": 8.285714285714286
       },
       "ink[\"node-step:3:later-request-fails\",\"node:fixture\"]": {
         "band": "defect",
-        "depth": 6.763245795400746
+        "depth": 8.285714285714286
       },
       "ink[\"node-step:4:create-your-own-context\",\"node:reason\"]": {
         "band": "defect",
-        "depth": 7.333333333333333
+        "depth": 8.285714285714286
+      },
+      "ink[\"node-step:4:dispose-after-reading\",\"node:own\"]": {
+        "band": "defect",
+        "depth": 8.285714285714286
       },
       "ink[\"node-step:4:dispose-after-reading\",\"node:tests\"]": {
         "band": "defect",
-        "depth": 7.333333333333333
+        "depth": 8.285714285714286
       },
       "ink[\"node-step:4:read-the-needed-bodies\",\"node:own\"]": {
         "band": "defect",
-        "depth": 7.333333333333333
+        "depth": 8.285714285714286
       }
     },
     "withinRank": 6
@@ -832,16 +1022,32 @@
     "bends": 12,
     "broken": [],
     "pairs": {
+      "contact[\"label:at\",\"line:at\"]": {
+        "band": "tight",
+        "depth": -0.11085714285714435
+      },
+      "contact[\"label:bc\",\"node:context\"]": {
+        "band": "tight",
+        "depth": -0.001488095238095238
+      },
       "ink[\"label:at\",\"node:account\"]": {
         "band": "tight",
-        "depth": -0.10891330891331022
+        "depth": -0.001488095238095238
       },
       "ink[\"label:bc\",\"node:context\"]": {
         "band": "tight",
-        "depth": -0.10891330891330751
+        "depth": -0.001488095238095238
+      },
+      "ink[\"node:account\",\"step:tt\"]": {
+        "band": "tight",
+        "depth": -0.07599279027850311
+      },
+      "ink[\"node:todoPage\",\"step:pt\"]": {
+        "band": "tight",
+        "depth": -0.07599279027850311
       }
     },
-    "pinDistance": 1537.854,
+    "pinDistance": 1705.832,
     "rank": 27,
     "rawCrossings": 0,
     "rawHard": 0,
@@ -856,16 +1062,36 @@
     "bends": 16,
     "broken": [],
     "pairs": {
-      "contact[\"label:shard\",\"line:shard\"]": {
+      "contact[\"label:hooks\",\"line:hooks\"]": {
         "band": "tight",
-        "depth": -0.10648520800851559
+        "depth": -0.13003245376370115
+      },
+      "contact[\"label:hooks\",\"line:shard\"]": {
+        "band": "tight",
+        "depth": -0.17763228515319868
+      },
+      "contact[\"label:serial\",\"line:serial\"]": {
+        "band": "tight",
+        "depth": -0.13168371895963155
+      },
+      "contact[\"line:shard\",\"node:hooks\"]": {
+        "band": "tight",
+        "depth": -0.02785638970490687
+      },
+      "ink[\"node:dispatch\",\"step:limit\"]": {
+        "band": "tight",
+        "depth": -0.19047619047619047
+      },
+      "ink[\"node:limits\",\"step:limit\"]": {
+        "band": "tight",
+        "depth": 0
       },
       "ink[\"node:replacement\",\"step:replace\"]": {
         "band": "tight",
-        "depth": -0.08945219817096779
+        "depth": -0.06957835631152792
       }
     },
-    "pinDistance": 1573.542,
+    "pinDistance": 1646.86,
     "rank": 69,
     "rawCrossings": 0,
     "rawHard": 0,
@@ -882,23 +1108,19 @@
     "pairs": {
       "contact[\"label:budget_collect\",\"line:budget_collect\"]": {
         "band": "tight",
-        "depth": -0.1439938568225898
+        "depth": -0.03366631659548061
       },
       "contact[\"label:budget_dispatch\",\"line:budget_dispatch\"]": {
         "band": "tight",
-        "depth": -0.008534048850108337
+        "depth": -0.0247782326968956
       },
-      "contact[\"label:collect_dispatch\",\"line:collect_dispatch\"]": {
-        "band": "tight",
-        "depth": -0.025514594757667163
-      },
-      "contact[\"label:copies_dispatch\",\"node:copies\"]": {
+      "contact[\"label:collect_dispatch\",\"node:copies\"]": {
         "band": "tight",
         "depth": -0.001488095238095238
       },
-      "contact[\"label:failed_later\",\"line:failed_later\"]": {
+      "contact[\"label:copies_dispatch\",\"node:dispatch\"]": {
         "band": "tight",
-        "depth": -0.23923782038214303
+        "depth": -0.050901190476192175
       },
       "contact[\"label:first_failed\",\"node:first\"]": {
         "band": "tight",
@@ -908,45 +1130,41 @@
         "band": "tight",
         "depth": -0.001488095238095238
       },
-      "contact[\"label:fresh_retry\",\"line:fresh_retry\"]": {
-        "band": "tight",
-        "depth": -0.2399897613709722
-      },
-      "contact[\"label:fresh_retry\",\"line:retry_outcome\"]": {
-        "band": "tight",
-        "depth": -0.2399897613709722
-      },
       "contact[\"label:later_stop\",\"node:later\"]": {
         "band": "tight",
-        "depth": -0.001488095238095238
+        "depth": -0.0014880952381168928
       },
       "contact[\"line:retry_outcome\",\"node:fresh\"]": {
         "band": "defect",
-        "depth": 10.285714285714286
+        "depth": 12.047619047619047
       },
       "contact[\"line:stop_budget\",\"node:collect\"]": {
         "band": "defect",
-        "depth": 13.380952380952381
+        "depth": 14.238095238095237
       },
       "contact[\"line:stop_budget\",\"node:failed\"]": {
         "band": "defect",
-        "depth": 3.3804882283272297
+        "depth": 4.976190476190476
       },
-      "ink[\"label:copies_dispatch\",\"node:collect\"]": {
+      "ink[\"label:budget_dispatch\",\"node:budget\"]": {
+        "band": "tight",
+        "depth": -0.023136825547017754
+      },
+      "ink[\"label:collect_dispatch\",\"node:collect\"]": {
         "band": "tight",
         "depth": -0.001488095238095238
       },
-      "ink[\"label:copies_dispatch\",\"node:copies\"]": {
+      "ink[\"label:collect_dispatch\",\"node:copies\"]": {
         "band": "tight",
         "depth": -0.001488095238095238
       },
-      "ink[\"label:failed_later\",\"node:stop\"]": {
+      "ink[\"label:copies_dispatch\",\"node:dispatch\"]": {
         "band": "tight",
-        "depth": -0.13125733486991262
+        "depth": -0.050901190476192175
       },
       "ink[\"label:failed_stop\",\"node:failed\"]": {
         "band": "tight",
-        "depth": -0.03750813163953483
+        "depth": -0.001488095238095238
       },
       "ink[\"label:first_failed\",\"node:first\"]": {
         "band": "tight",
@@ -956,12 +1174,16 @@
         "band": "tight",
         "depth": -0.001488095238095238
       },
+      "ink[\"label:fresh_retry\",\"node:retry\"]": {
+        "band": "tight",
+        "depth": -0.003278564887512489
+      },
       "ink[\"label:later_stop\",\"node:later\"]": {
         "band": "tight",
-        "depth": -0.001488095238095238
+        "depth": -0.0014880952381168928
       }
     },
-    "pinDistance": 5353.282,
+    "pinDistance": 5913.935,
     "rank": 42,
     "rawCrossings": 1,
     "rawHard": 3,
@@ -969,21 +1191,44 @@
     "refinedHard": 3,
     "shared": {},
     "viewport": [
+      "node-text:outcome:0",
+      "node-text:outcome:1",
+      "node-text:outcome:2",
+      "node-text:outcome:3",
+      "node-text:outcome:4",
       "node-text:retry:0",
       "node-text:retry:1",
+      "node-text:retry:2",
       "node-text:retry:3",
       "node-text:retry:4"
     ],
-    "visits": {},
+    "visits": {
+      "ink[\"node-step:3:the-copies-exist-before-any-test\",\"node:collect\"]": {
+        "band": "defect",
+        "depth": 2.4487872318157833
+      }
+    },
     "withinRank": 5
   },
   "4-5": {
     "bends": 16,
     "broken": [],
     "pairs": {
-      "contact[\"label:describe_reset\",\"label:hooks_teardown\"]": {
+      "contact[\"label:config_describe\",\"label:hooks_teardown\"]": {
+        "band": "tight",
+        "depth": -0.0014880952381385473
+      },
+      "contact[\"label:default_config\",\"label:function_value\"]": {
         "band": "tight",
         "depth": -0.001488095238095238
+      },
+      "contact[\"label:default_config\",\"node:teardown\"]": {
+        "band": "tight",
+        "depth": -0.001488095238095238
+      },
+      "contact[\"label:describe_reset\",\"label:hooks_teardown\"]": {
+        "band": "tight",
+        "depth": -0.0014880952381006517
       },
       "contact[\"label:test_requested\",\"label:worker_test\"]": {
         "band": "tight",
@@ -991,38 +1236,34 @@
       },
       "ink[\"label:config_describe\",\"node:default\"]": {
         "band": "tight",
-        "depth": -0.07021885725422787
+        "depth": -0.001488095238095238
       },
-      "ink[\"label:default_config\",\"node:describe\"]": {
+      "ink[\"label:config_describe\",\"node:describe\"]": {
         "band": "tight",
         "depth": -0.001488095238095238
       },
-      "ink[\"label:default_config\",\"node:reject\"]": {
+      "ink[\"label:default_config\",\"node:teardown\"]": {
         "band": "tight",
         "depth": -0.001488095238095238
       },
-      "ink[\"label:describe_reset\",\"node:requested\"]": {
+      "ink[\"label:default_config\",\"node:value\"]": {
         "band": "tight",
         "depth": -0.001488095238095238
       },
-      "ink[\"label:function_value\",\"node:default\"]": {
+      "ink[\"label:describe_reset\",\"node:describe\"]": {
         "band": "tight",
         "depth": -0.001488095238095238
       },
-      "ink[\"label:function_value\",\"node:describe\"]": {
+      "ink[\"label:function_value\",\"node:teardown\"]": {
         "band": "tight",
         "depth": -0.001488095238095238
       },
-      "ink[\"label:hooks_teardown\",\"node:teardown\"]": {
-        "band": "tight",
-        "depth": -0.001488095238095238
-      },
-      "ink[\"label:worker_test\",\"node:reject\"]": {
+      "ink[\"label:test_requested\",\"node:reject\"]": {
         "band": "tight",
         "depth": -0.001488095238095238
       }
     },
-    "pinDistance": 9730.023,
+    "pinDistance": 11451.073,
     "rank": 79,
     "rawCrossings": 0,
     "rawHard": 0,
@@ -1033,23 +1274,27 @@
     "visits": {
       "ink[\"node-step:2:beforeall-and-afterall-start-wor\",\"node:function\"]": {
         "band": "defect",
-        "depth": 4.401912664224689
+        "depth": 8.476190476190476
       },
       "ink[\"node-step:3:an-override-without-options-keep\",\"node:self\"]": {
         "band": "defect",
-        "depth": 7.523809523809524
+        "depth": 8.476190476190476
       },
       "ink[\"node-step:3:box-self-hides-only-the-fixture\",\"node:box\"]": {
         "band": "defect",
-        "depth": 7.523809523809524
+        "depth": 8.476190476190476
+      },
+      "ink[\"node-step:3:box-true-hides-the-fixture-step\",\"node:hooks\"]": {
+        "band": "defect",
+        "depth": 8.476190476190476
       },
       "ink[\"node-step:3:box-true-hides-the-fixture-step\",\"node:title\"]": {
         "band": "defect",
-        "depth": 7.523809523809524
+        "depth": 8.476190476190476
       },
       "ink[\"node-step:3:title-renames-the-report-step-an\",\"node:hooks\"]": {
         "band": "defect",
-        "depth": 7.523809523809524
+        "depth": 8.476190476190476
       }
     },
     "withinRank": 7
@@ -1060,47 +1305,55 @@
     "pairs": {
       "contact[\"label:after_teardown\",\"label:body_after\"]": {
         "band": "tight",
-        "depth": -0.0014880952381060655
+        "depth": -0.001488095238095238
       },
       "contact[\"label:body_after\",\"node:after\"]": {
         "band": "tight",
-        "depth": -0.001488095238095238
+        "depth": -0.0014880952381006517
+      },
+      "contact[\"label:body_after\",\"node:ownSetup\"]": {
+        "band": "tight",
+        "depth": -0.0014880952381006517
+      },
+      "contact[\"label:elapsed_body\",\"line:elapsed_body\"]": {
+        "band": "tight",
+        "depth": -0.08161005000800485
       },
       "contact[\"label:setup_body\",\"line:setup_body\"]": {
         "band": "tight",
-        "depth": -0.06250222395693669
+        "depth": -0.04090376724624391
       },
       "contact[\"label:test_setup\",\"line:test_setup\"]": {
         "band": "tight",
-        "depth": -0.06250222395695403
+        "depth": -0.057276198617304624
       },
       "contact[\"line:own_body\",\"node:teardown\"]": {
-        "band": "tight",
-        "depth": -0.07953875301006619
+        "band": "defect",
+        "depth": 0.3293370397229702
       },
       "ink[\"label:body_after\",\"node:after\"]": {
         "band": "tight",
-        "depth": -0.001488095238095238
+        "depth": -0.0014880952381006517
       },
       "ink[\"label:body_after\",\"node:ownSetup\"]": {
         "band": "tight",
-        "depth": -0.001488095238095238
+        "depth": -0.0014880952381006517
       },
       "ink[\"label:fixture_teardown\",\"node:fixture\"]": {
         "band": "tight",
-        "depth": -0.0014880952380979448
+        "depth": -0.001488095238095238
       },
       "ink[\"label:fixture_teardown\",\"node:setup\"]": {
         "band": "tight",
-        "depth": -0.0014880952380979448
+        "depth": -0.001488095238095238
       }
     },
-    "pinDistance": 2990.946,
+    "pinDistance": 3078.422,
     "rank": 33,
     "rawCrossings": 2,
-    "rawHard": 0,
+    "rawHard": 1,
     "refinedCrossings": 2,
-    "refinedHard": 0,
+    "refinedHard": 1,
     "shared": {},
     "viewport": [],
     "visits": {},
@@ -1110,48 +1363,52 @@
     "bends": 20,
     "broken": [],
     "pairs": {
+      "contact[\"label:blockRetry\",\"label:deadline\"]": {
+        "band": "tight",
+        "depth": -0.010883958630659305
+      },
       "contact[\"label:blockRetry\",\"label:record\"]": {
+        "band": "tight",
+        "depth": -0.09410488900768887
+      },
+      "contact[\"label:blockRetry\",\"label:throws\"]": {
         "band": "tight",
         "depth": -0.001488095238095238
       },
-      "contact[\"label:deadline\",\"label:record\"]": {
+      "contact[\"label:deadline\",\"label:injected\"]": {
         "band": "tight",
-        "depth": -0.10631654156435659
+        "depth": -0.001488095238095238
       },
-      "contact[\"label:deadline\",\"label:throws\"]": {
+      "contact[\"label:deadline\",\"label:pollRetry\"]": {
         "band": "tight",
-        "depth": -0.03440572415547649
+        "depth": -0.001488095238095238
       },
       "contact[\"label:injected\",\"label:pollRetry\"]": {
         "band": "tight",
         "depth": -0.001488095238095238
       },
-      "contact[\"label:match\",\"label:value\"]": {
-        "band": "tight",
-        "depth": -0.22621737488352014
-      },
-      "ink[\"label:pollRetry\",\"node:ready\"]": {
+      "contact[\"label:locatorRetry\",\"node:resolve\"]": {
         "band": "tight",
         "depth": -0.001488095238095238
       },
-      "ink[\"node:block\",\"step:blockRetry\"]": {
+      "contact[\"label:match\",\"label:value\"]": {
         "band": "tight",
-        "depth": -0.1553275498264695
+        "depth": -0.0014880952381006517
       },
-      "ink[\"node:pollPass\",\"step:pollRetry\"]": {
+      "ink[\"label:locatorRetry\",\"node:check\"]": {
         "band": "tight",
-        "depth": -0.09364032089846135
+        "depth": -0.001488095238095238
       },
-      "ink[\"node:producer\",\"step:pollRetry\"]": {
+      "ink[\"label:locatorRetry\",\"node:resolve\"]": {
         "band": "tight",
-        "depth": -0.09364032089846135
+        "depth": -0.001488095238095238
       },
-      "ink[\"node:resolve\",\"step:injected\"]": {
+      "ink[\"label:value\",\"node:producer\"]": {
         "band": "tight",
-        "depth": -0.15532754982646543
+        "depth": -0.001488095238095238
       }
     },
-    "pinDistance": 12128.057,
+    "pinDistance": 14233.224,
     "rank": 70,
     "rawCrossings": 0,
     "rawHard": 0,
@@ -1169,51 +1426,67 @@
     "visits": {
       "ink[\"node-step:0:the-final-wait-repeats\",\"node:timing\"]": {
         "band": "defect",
-        "depth": 1.40625
+        "depth": 2.263392857142857
       },
       "ink[\"node-step:0:the-timeout-defaults-differ\",\"node:block\"]": {
         "band": "defect",
-        "depth": 2.2033034025544813
+        "depth": 6.5236781157554775
       },
       "ink[\"node-step:0:the-timeout-defaults-differ\",\"node:finished\"]": {
         "band": "defect",
-        "depth": 2.2033034025544813
+        "depth": 6.5236781157554775
       },
       "ink[\"node-step:1:the-page-now-says-ready\",\"node:resolve\"]": {
         "band": "defect",
-        "depth": 7.0476190476190474
+        "depth": 7.904761904761905
+      },
+      "ink[\"node-step:2:after-the-wait-topass-runs-write\",\"node:pollPass\"]": {
+        "band": "defect",
+        "depth": 7.904761904761902
+      },
+      "ink[\"node-step:2:after-the-wait-topass-runs-write\",\"node:producer\"]": {
+        "band": "defect",
+        "depth": 7.904761904761902
+      },
+      "ink[\"node-step:2:expect-poll-calls-readcount-agai\",\"node:locator\"]": {
+        "band": "defect",
+        "depth": 2.263392857142857
       },
       "ink[\"node-step:2:expect-poll-calls-readcount-agai\",\"node:producer\"]": {
         "band": "defect",
-        "depth": 7.0476190476190474
+        "depth": 7.904761904761902
       },
       "ink[\"node-step:2:topass-runs-write-then-reads-1\",\"node:matcher\"]": {
         "band": "defect",
-        "depth": 7.0476190476190474
+        "depth": 7.904761904761905
       },
       "ink[\"node-step:3:after-failed-tries-both-wait-100\",\"node:timing\"]": {
         "band": "defect",
-        "depth": 1.40625
+        "depth": 2.263392857142857
       },
       "ink[\"node-step:3:expect-poll-uses-expect-s-timeou\",\"node:block\"]": {
         "band": "defect",
-        "depth": 2.2033034025544813
+        "depth": 6.5236781157554775
       },
       "ink[\"node-step:3:expect-poll-uses-expect-s-timeou\",\"node:finished\"]": {
         "band": "defect",
-        "depth": 2.2033034025544813
+        "depth": 6.5236781157554775
       },
       "ink[\"node-step:4:expect-count-tobe-2-fails-and-th\",\"node:matcher\"]": {
         "band": "defect",
-        "depth": 7.0476190476190474
+        "depth": 7.904761904761905
       },
       "ink[\"node-step:4:expect-soft-count-tobe-2-fails\",\"node:intervals\"]": {
         "band": "defect",
-        "depth": 7.0476190476190474
+        "depth": 7.904761904761902
+      },
+      "ink[\"node-step:4:expect-soft-count-tobe-2-fails\",\"node:timing\"]": {
+        "band": "defect",
+        "depth": 2.263392857142857
       },
       "ink[\"node-step:4:the-block-finishes-without-throw\",\"node:block\"]": {
         "band": "defect",
-        "depth": 7.0476190476190474
+        "depth": 7.904761904761902
       }
     },
     "withinRank": 7
@@ -1222,47 +1495,58 @@
     "bends": 6,
     "broken": [],
     "pairs": {
+      "contact[\"label:caught\",\"line:caught\"]": {
+        "band": "tight",
+        "depth": -0.03392335884970656
+      },
       "contact[\"label:dispatch\",\"line:dispatch\"]": {
         "band": "tight",
-        "depth": -0.14466910866912303
+        "depth": -0.008647901661074034
       },
       "contact[\"label:fail\",\"line:fail\"]": {
         "band": "tight",
-        "depth": -0.053971594128925986
+        "depth": -0.021364004615566673
+      },
+      "contact[\"label:include\",\"line:include\"]": {
+        "band": "tight",
+        "depth": -0.0309736436428861
+      },
+      "contact[\"label:offset\",\"line:offset\"]": {
+        "band": "tight",
+        "depth": -0.03392335884972281
       },
       "contact[\"label:pass\",\"line:pass\"]": {
         "band": "tight",
-        "depth": -0.14466910866911217
+        "depth": -0.008647901661063207
       },
       "contact[\"label:patchIds\",\"line:patchIds\"]": {
         "band": "tight",
-        "depth": -0.019895604395601584
+        "depth": -0.02268498168498246
       },
       "contact[\"label:toBlob\",\"line:toBlob\"]": {
         "band": "tight",
-        "depth": -0.040906264832607404
+        "depth": -0.10752288453060525
       },
       "contact[\"label:toBlob\",\"line:toList\"]": {
         "band": "tight",
-        "depth": -0.040906264832607404
-      },
-      "contact[\"label:toList\",\"line:toBlob\"]": {
-        "band": "tight",
-        "depth": -0.19088638240611727
-      },
-      "contact[\"label:toList\",\"line:toList\"]": {
-        "band": "tight",
-        "depth": -0.19088638240611727
+        "depth": -0.10752288453060525
       }
     },
-    "pinDistance": 2838.161,
+    "pinDistance": 3105.526,
     "rank": 59,
     "rawCrossings": 0,
     "rawHard": 0,
     "refinedCrossings": 0,
     "refinedHard": 0,
     "shared": {},
-    "viewport": [],
+    "viewport": [
+      "node-text:saved:0",
+      "node-text:saved:1",
+      "node-text:saved:2",
+      "node-text:saved:3",
+      "node-text:saved:4",
+      "node-text:saved:5"
+    ],
     "visits": {},
     "withinRank": 1
   },
@@ -1272,62 +1556,66 @@
     "pairs": {
       "contact[\"label:calls\",\"line:calls\"]": {
         "band": "tight",
-        "depth": -0.11228851213851872
+        "depth": -0.18629988391228428
       },
       "contact[\"label:dom\",\"line:dom\"]": {
         "band": "tight",
-        "depth": -0.06585425086739503
+        "depth": -0.23595874112975035
       },
       "contact[\"label:resources\",\"line:resources\"]": {
         "band": "tight",
-        "depth": -0.015526710067040695
+        "depth": -0.18216373307569111
       },
-      "contact[\"label:resources\",\"node:chunk\"]": {
+      "contact[\"label:save\",\"node:save\"]": {
         "band": "tight",
         "depth": -0.001488095238095238
       },
-      "contact[\"label:save\",\"node:api\"]": {
+      "contact[\"label:screen\",\"node:screen\"]": {
         "band": "tight",
-        "depth": -0.07948717948718131
-      },
-      "contact[\"label:save\",\"node:apiReset\"]": {
-        "band": "tight",
-        "depth": -0.07948717948718131
+        "depth": -0.001488095238095238
       },
       "contact[\"label:start\",\"line:start\"]": {
         "band": "tight",
-        "depth": -0.08897069597068843
+        "depth": -0.037216117216119185
       },
       "contact[\"line:save\",\"node:api\"]": {
         "band": "defect",
-        "depth": 0.9714285714285757
+        "depth": 1.304761904761909
       },
       "contact[\"line:save\",\"node:apiReset\"]": {
         "band": "defect",
-        "depth": 4.457142857142858
+        "depth": 4.790476190476186
       },
-      "ink[\"label:resources\",\"node:chunk\"]": {
+      "ink[\"label:result\",\"node:mode\"]": {
         "band": "tight",
-        "depth": -0.001488095238095238
+        "depth": -0.0014880952381168928
       },
-      "ink[\"label:result\",\"node:status\"]": {
+      "ink[\"label:result\",\"node:retry\"]": {
         "band": "tight",
-        "depth": -0.021962759462743026
+        "depth": -0.0014880952381168928
+      },
+      "ink[\"label:result\",\"node:steps\"]": {
+        "band": "tight",
+        "depth": -0.0014880952381168928
       },
       "ink[\"label:save\",\"node:api\"]": {
         "band": "tight",
-        "depth": -0.07948717948718131
+        "depth": -0.001488095238095238
       },
       "ink[\"label:save\",\"node:apiReset\"]": {
         "band": "tight",
-        "depth": -0.07948717948718131
+        "depth": -0.001488095238095238
       },
-      "ink[\"label:screen\",\"node:network\"]": {
+      "ink[\"label:save\",\"node:save\"]": {
         "band": "tight",
-        "depth": -0.027960927960943342
+        "depth": -0.001488095238095238
+      },
+      "ink[\"label:screen\",\"node:screen\"]": {
+        "band": "tight",
+        "depth": -0.001488095238095238
       }
     },
-    "pinDistance": 7171.414,
+    "pinDistance": 8247.056,
     "rank": 63,
     "rawCrossings": 0,
     "rawHard": 2,
@@ -1335,16 +1623,30 @@
     "refinedHard": 2,
     "shared": {},
     "viewport": [
+      "node-text:mode:0",
+      "node-text:mode:1",
+      "node-text:mode:2",
+      "node-text:mode:3",
+      "node-text:mode:4",
       "node-text:retry:0",
       "node-text:retry:1",
       "node-text:retry:2",
       "node-text:retry:3",
-      "node-text:retry:4"
+      "node-text:retry:4",
+      "node-text:start:0",
+      "node-text:start:1",
+      "node-text:start:2",
+      "node-text:start:3",
+      "node-text:start:4"
     ],
     "visits": {
+      "ink[\"node-step:2:api-context\",\"node:screen\"]": {
+        "band": "defect",
+        "depth": 5.1786731786731774
+      },
       "ink[\"node-step:3:later-retries-no-recording\",\"node:mode\"]": {
         "band": "defect",
-        "depth": 2.329830461538482
+        "depth": 5.1786731786731774
       }
     },
     "withinRank": 4
@@ -1357,36 +1659,28 @@
         "band": "tight",
         "depth": -0.001488095238095238
       },
+      "contact[\"label:calls\",\"node:calls\"]": {
+        "band": "tight",
+        "depth": -0.015420830326038845
+      },
       "contact[\"label:check\",\"label:merge\"]": {
         "band": "tight",
-        "depth": -0.001488095238095238
+        "depth": -0.07782179837561
       },
-      "contact[\"label:check\",\"node:calls\"]": {
+      "ink[\"label:calls\",\"node:calls\"]": {
         "band": "tight",
-        "depth": -0.001488095238095238
+        "depth": -0.015420830326038845
       },
-      "contact[\"label:check\",\"node:review\"]": {
+      "ink[\"label:fill\",\"node:calls\"]": {
         "band": "tight",
-        "depth": -0.001488095238095238
+        "depth": -0.13651791493268883
       },
-      "ink[\"label:check\",\"node:calls\"]": {
+      "ink[\"label:fill\",\"node:review\"]": {
         "band": "tight",
-        "depth": -0.001488095238095238
-      },
-      "ink[\"label:check\",\"node:review\"]": {
-        "band": "tight",
-        "depth": -0.001488095238095238
-      },
-      "ink[\"label:fill\",\"node:buffer\"]": {
-        "band": "tight",
-        "depth": -0.001488095238095238
-      },
-      "ink[\"label:fill\",\"node:fill\"]": {
-        "band": "tight",
-        "depth": -0.0014880952380979448
+        "depth": -0.13651791493268883
       }
     },
-    "pinDistance": 2983.301,
+    "pinDistance": 3521.439,
     "rank": 52,
     "rawCrossings": 0,
     "rawHard": 0,
@@ -1397,15 +1691,15 @@
     "visits": {
       "ink[\"node-step:1:rank-verify-locator\",\"node:events\"]": {
         "band": "defect",
-        "depth": 1.7061163468099385
+        "depth": 7.163340875398355
       },
       "ink[\"node-step:2:fill-current-value\",\"node:check\"]": {
         "band": "defect",
-        "depth": 4.8466285582129425
+        "depth": 7.1633408753983545
       },
       "ink[\"node-step:3:review-file-path\",\"node:calls\"]": {
         "band": "defect",
-        "depth": 1.13295211592718
+        "depth": 7.16334087539836
       }
     },
     "withinRank": 6

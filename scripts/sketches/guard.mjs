@@ -16,14 +16,19 @@
 // pin distance 339.775401 (was 226.395284), 13 hard defects (was 7), 8
 // crossings and 248 bends; narrow ELK reads 98 and 1433 pairs, distance
 // 233.942781 (was 219.807599), no defects or crossings and 602 bends.
+// Narrow levels reset on 24 Dec 2026 with author approval: box labels now get
+// the space of the size readers see, so boxes at 39 em are larger. Narrow ELK
+// reads 92 within-rank (was 98) and 1445 rank pairs (was 1433), distance
+// 257.358190 and 608 bends (was 602). Narrow dagre reads 77 within-rank (was
+// 73), distance 375.976036, 15 hard defects (was 13) and 259 bends (was 248).
 const levels = {
   elk: {
     natural: [103, 1442, 167.979903, 0, 0, 516],
-    narrow: [98, 1433, 233.942781, 0, 0, 602],
+    narrow: [92, 1445, 257.35819, 0, 0, 608],
   },
   dagre: {
     natural: [64, 1289, 220.797475, 8, 6, 154],
-    narrow: [73, 1293, 339.775401, 13, 8, 248],
+    narrow: [77, 1293, 375.976036, 15, 8, 259],
   },
 };
 

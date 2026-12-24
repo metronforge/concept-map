@@ -37,7 +37,7 @@ test.each([undefined, 10000, 10])(
       widthEm === undefined ? undefined : { measurer: host, widthEm };
     // Independent SVG left anchor: x + 10 + bearing. The base fits both;
     // the override fits before, but falls left of zero only after moving.
-    const size = Math.max(12.5, widthEm ? 300 / widthEm : 0);
+    const size = 12.5 * Math.max(1, widthEm ? 300 / widthEm / 10.5 : 1);
     expect(80 + 10 - 2 * size).toBeGreaterThanOrEqual(0);
     expect(10 + 10 - 2 * size).toBeLessThan(0);
     expect(safeJointSketch(source, before, after, host, refinement)).toBe(

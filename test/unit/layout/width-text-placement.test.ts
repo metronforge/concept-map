@@ -73,8 +73,7 @@ test("width refinement keeps numbers clear of host ink at the final scale", asyn
     const result = await layout(source, engine, { widthEm, measureLabel });
     const [x, y, , h] = result.nodes.a.box;
     const [cx, cy] = result.edges.ab.badge!;
-    const scale =
-      Math.max(12.5, widthEm ? result.viewBox[0] / widthEm : 0) / 12.5;
+    const scale = Math.max(1, widthEm ? result.viewBox[0] / widthEm / 10.5 : 1);
     // Independent SVG anchor and circle/rectangle oracle, at final scale.
     // The negative ascent puts ink below the baseline, as host metrics allow.
     const left = x + 10 - 50 * scale;

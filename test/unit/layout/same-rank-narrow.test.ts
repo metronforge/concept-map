@@ -42,30 +42,61 @@ function source(strength: "preferred" | "required") {
   });
 }
 
-test("preferred groups are dropped when final narrow refinement adds a hard contact", async () => {
-  const map = source("preferred");
-  const plain = structuredClone(map);
-  plain.layout.hints = [];
-  const options = { widthEm: 8, intent: false };
-  const before = await layout(plain, dagreEngine, options);
-  expect(
-    check(plain, before, {
-      measureLabel: atWidth(fontTableMeasurer, before, 8),
-    }).hard,
-  ).toBe(0);
-  const calls: (readonly UnsupportedHint[])[] = [];
-  const after = await layout(map, dagreEngine, {
-    ...options,
-    onUnsupportedHints: (h) => calls.push(h),
-  });
-  expect(calls).toEqual([
-    [expect.objectContaining({ reason: "unsupported", conflicts: ["quick"] })],
-  ]);
-  expect(
-    check(map, after, { measureLabel: atWidth(fontTableMeasurer, after, 8) })
-      .hard,
-  ).toBe(0);
-});
+// Shorter labels give a clean routing refusal at 7 em and a clear rank at 8.
+test.each([
+  [7, true, false],
+  [8, true, true],
+  [12, false, true],
+] as const)(
+  "preferred rank at %i em (short labels %s, honoured %s)",
+  async (widthEm, short, honoured) => {
+    const map = source("preferred");
+    if (short)
+      for (const node of Object.values(map.nodes))
+        node.label = node.label.slice(0, 2);
+    const plain = structuredClone(map);
+    plain.layout.hints = [];
+    const options = { widthEm, intent: false };
+    const before = await layout(plain, dagreEngine, options);
+    expect(
+      check(plain, before, {
+        measureLabel: atWidth(fontTableMeasurer, before, widthEm),
+      }).hard,
+    ).toBe(0);
+    const calls: (readonly UnsupportedHint[])[] = [];
+    const after = await layout(map, dagreEngine, {
+      ...options,
+      onUnsupportedHints: (h) => calls.push(h),
+    });
+    expect(calls).toEqual(
+      honoured
+        ? []
+        : [
+            [
+              expect.objectContaining({
+                reason: "unsupported",
+                conflicts: ["quick"],
+              }),
+            ],
+          ],
+    );
+    const textSize = after.viewBox.at(-2)! / widthEm;
+    expect(textSize).toBeGreaterThan(10.5);
+    const report = check(map, after, { textSize });
+    expect(report.constraints).toMatchObject([
+      { kind: "sameRank", holds: honoured },
+    ]);
+    expect(after.nodes.quick.box[0] === after.nodes.finish.box[0]).toBe(
+      honoured,
+    );
+    expect(report.hard).toBe(0);
+    expect(
+      check(map, after, {
+        measureLabel: atWidth(fontTableMeasurer, after, widthEm),
+      }).hard,
+    ).toBe(0);
+  },
+);
 
 test("refuses the 8 em drawing rather than dropping a required rank", async () => {
   await expect(

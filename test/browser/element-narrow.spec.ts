@@ -112,6 +112,11 @@ for (const engine of ["dagre", "elk"] as const)
               JSON.stringify(player.map) === JSON.stringify(reference.map),
             presentation: panel ? "panel" : "wide",
             hard: check(source, drawn, {
+              textSize: Number(
+                player.root
+                  .querySelector(".map svg")
+                  .getAttribute("font-size") ?? 10.5,
+              ),
               measureLabel: domMeasurer(player.root),
             }).hard,
           };
@@ -121,6 +126,7 @@ for (const engine of ["dagre", "elk"] as const)
           requests,
           candidates,
           sample,
+          selectedMap: () => structuredClone(player.map),
           settle,
           wide: sample(),
           initialRequests: requests.length,
@@ -160,6 +166,7 @@ for (const engine of ["dagre", "elk"] as const)
       await probe.settle();
       return {
         selected: probe.sample(),
+        map: probe.selectedMap(),
         requests: probe.requests,
         candidate: probe.candidates.at(-1),
       };
@@ -169,6 +176,7 @@ for (const engine of ["dagre", "elk"] as const)
       presentation: "panel",
       hard: 0,
     });
+    expect(result.map).toEqual(result.candidate.map);
     expect(result.candidate.width).toBeGreaterThan(0);
     const stripped = structuredClone(source);
     for (const edge of Object.values(stripped.edges)) delete edge.label;
@@ -183,31 +191,45 @@ for (const engine of ["dagre", "elk"] as const)
       await layoutNarrow(source, adapter, result.candidate.width),
     ).toBeUndefined();
 
-    // A converged drawing with six hard defects and a non-converging one
-    // both leave the wide geometry in place.
+    // At 128 px the scaled numbers now have room outside the row of boxes.
+    // At 80 px even the panel retry cannot converge.
     for (const width of [128, 80]) {
       await page.setViewportSize({ width, height: 1000 });
       await page.waitForFunction(
         (limit) => window.narrowElement.candidates.at(-1).width < limit,
         width / 16,
       );
-      const fallback = await page.evaluate(async () => {
+      const result = await page.evaluate(async () => {
         const probe = window.narrowElement;
         await probe.settle();
-        return { selected: probe.sample(), candidate: probe.candidates.at(-1) };
+        return {
+          selected: probe.sample(),
+          map: probe.selectedMap(),
+          candidate: probe.candidates.at(-1),
+        };
       });
-      expect(fallback.selected).toEqual({
-        sameDrawing: true,
+      const em = result.candidate.width;
+      const retry = await layoutNarrow(stripped, adapter, em);
+      expect(result.selected).toEqual({
+        sameDrawing: width === 80,
         presentation: "panel",
         hard: 0,
       });
-      expect(fallback.candidate.map).toBeUndefined();
-      const em = fallback.candidate.width;
-      const retry = await layoutNarrow(stripped, adapter, em);
-      if (width === 80) expect(retry).toBeUndefined();
-      else {
-        const textSize = retry!.viewBox.at(-2)! / em;
-        expect(check(stripped, retry!, { textSize }).hard).toBe(6);
+      if (width === 80) {
+        expect(result.candidate.map).toBeUndefined();
+        expect(retry).toBeUndefined();
+        continue;
+      }
+      expect(retry).toBeDefined();
+      expect(result.map).toEqual(result.candidate.map);
+      const textSize = retry!.viewBox.at(-2)! / em;
+      expect(check(stripped, retry!, { textSize }).hard).toBe(0);
+      expect(result.map.nodes).toEqual(retry!.nodes);
+      expect(result.map.viewBox).toEqual(retry!.viewBox);
+      for (const [id, edge] of Object.entries(retry!.edges)) {
+        expect(result.map.edges[id].path).toEqual(edge.path);
+        expect(result.map.edges[id].badge).toEqual(edge.badge);
+        expect(result.map.edges[id].label).toEqual(original.edges[id].label);
       }
     }
   });

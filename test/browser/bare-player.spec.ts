@@ -1,35 +1,58 @@
+import { readFileSync } from "node:fs";
+import { layout } from "../../src/layout/index";
+import { dagreEngine } from "../../src/layout/dagre";
 import { expectPageSize } from "./helpers/panel-labels";
 import { expect, test } from "@playwright/test";
 
-test("a bare element keeps page text and lets the phone page scroll", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 1000 });
-  await page.goto("/bare-player.html");
-  const figure = page.locator("concept-map figure");
-  await expect(figure).toHaveCSS(
-    "grid-template-areas",
-    '"bar" "head" "map" "more"',
-  );
-  await expect(figure).toHaveCSS("margin-inline-start", "0px");
-  await expect(figure).toHaveCSS("margin-inline-end", "0px");
-  const { figureInset, drawingInset, overflow } = await figure.evaluate(
-    async (element) => {
-      await document.fonts.ready;
-      const svg = element.querySelector(".map svg")!;
-      const figureWidth = element.getBoundingClientRect().width;
-      return {
-        figureInset: document.body.clientWidth - figureWidth,
-        drawingInset: figureWidth - svg.getBoundingClientRect().width,
-        overflow: document.scrollingElement!.scrollWidth - innerWidth,
-      };
+for (const resolved of [false, true])
+  test(
+    resolved
+      ? "a wide resolved drawing keeps page text and lets the phone page scroll"
+      : "a bare element fits the narrow coffee drawing at page text size",
+    async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 1000 });
+      if (resolved) {
+        const wide = await layout(
+          JSON.parse(readFileSync("examples/coffee/map.json", "utf8")),
+          dagreEngine,
+        );
+        await page.route("**/bare-player.json", (route) =>
+          route.fulfill({ json: wide }),
+        );
+      }
+      await page.goto("/bare-player.html");
+      const svg = page.locator("concept-map .map svg");
+      if (!resolved) await expect(svg).toHaveAttribute("font-size", /.+/);
+      const figure = page.locator("concept-map figure");
+      await expect(figure).toHaveCSS(
+        "grid-template-areas",
+        '"bar" "head" "map" "more"',
+      );
+      await expect(figure).toHaveCSS("margin-inline-start", "0px");
+      await expect(figure).toHaveCSS("margin-inline-end", "0px");
+      const { figureInset, drawingInset, overflow } = await figure.evaluate(
+        async (element) => {
+          await document.fonts.ready;
+          const svg = element.querySelector(".map svg")!;
+          const figureWidth = element.getBoundingClientRect().width;
+          return {
+            figureInset: document.body.clientWidth - figureWidth,
+            drawingInset: figureWidth - svg.getBoundingClientRect().width,
+            overflow: document.scrollingElement!.scrollWidth - innerWidth,
+          };
+        },
+      );
+      expect(figureInset).toBeCloseTo(0, 0);
+      expect((await expectPageSize(page)).narrow).toBe(!resolved);
+      if (!resolved) {
+        expect(drawingInset).toBeGreaterThanOrEqual(-1);
+        expect(overflow).toBe(0);
+        return;
+      }
+      expect(drawingInset).toBeLessThan(0);
+      expect(overflow).toBeGreaterThan(0);
     },
   );
-  expect(figureInset).toBeCloseTo(0, 0);
-  await expectPageSize(page);
-  expect(drawingInset).toBeLessThan(0);
-  expect(overflow).toBeGreaterThan(0);
-});
 
 test("a bare element uses two columns on a wide page", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 1000 });

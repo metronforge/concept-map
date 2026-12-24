@@ -612,10 +612,9 @@ drawing or an edited file produced it. Pass a map produced by
 also serve as the first argument when you check a hand drawing against its own
 source fields. The second argument takes a resolved map from `layout()` or
 `ResolvedMapSchema.parse(json)`. When `check()` detects missing source defaults,
-it throws a `LayoutError` with kind `unparsed-source` and points to the missing
-field and the schema to use before calling `check()`.
+its `LayoutError` (`unparsed-source`) names the missing field and schema to use.
 
-The report lists separate facts about the drawing.
+`backgroundArrows` is a hint only. Strict layout allows these arrows.
 
 ```js
 import { SourceMapSchema } from "@metronforge/concept-map";
@@ -632,6 +631,7 @@ report.overlaps; // pairs of boxes that overlap, with the shared area
 report.lines.shared; // pairs of arrows drawn along the same stretch of line
 report.routes; // arrows that are empty, in pieces, detached or inside their own box
 report.steps.steps; // step numbers on top of each other
+report.backgroundArrows; // scenario, step and edge IDs when a step has current nodes but neither end is current
 report.crossings.count;
 report.reading.share; // first scenario's arrows that point down or right
 const textFit = checkNodeText(source, resolved); // optional node-label and tag check

@@ -67,11 +67,14 @@ it("explains a source with all root defaults omitted", () => {
   expect(() => check(input, resolved)).toThrow(/SourceMapSchema\.parse/);
 });
 
-it.each(["show", "edges"])("explains a missing step %s default", (field) => {
-  const input = JSON.parse(JSON.stringify(source));
-  delete input.scenarios[0].steps[0][field];
-  expectParseError(input, `scenarios[0].steps[0].${field}`);
-});
+it.each(["show", "current", "edges"])(
+  "explains a missing step %s default",
+  (field) => {
+    const input = JSON.parse(JSON.stringify(source));
+    delete input.scenarios[0].steps[0][field];
+    expectParseError(input, `scenarios[0].steps[0].${field}`);
+  },
+);
 
 it.each(["at", "axes"])("explains a missing between %s default", (field) => {
   const input = JSON.parse(JSON.stringify(source));
@@ -124,4 +127,11 @@ it("judges the parsed source and parsed resolved map the same way", () => {
     expect.objectContaining({ kind: "between", holds: true }),
   ]);
   expect(check(resolved, resolved)).toEqual(report);
+});
+
+it("points to a missing current list in a later scenario", () => {
+  const input = JSON.parse(JSON.stringify(source));
+  input.scenarios.push({ ...structuredClone(input.scenarios[0]), id: "later" });
+  delete input.scenarios[1].steps[0].current;
+  expectParseError(input, "scenarios[1].steps[0].current");
 });

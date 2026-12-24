@@ -8,7 +8,10 @@ import { resolvedMaps } from "../fixtures/maps";
 test.each(resolvedMaps())(
   "hard check retains every hard defect of book map $id",
   ({ map }) => {
-    const { crossings, reading, text, ...hard } = check(map, map);
+    const { crossings, reading, backgroundArrows, text, ...hard } = check(
+      map,
+      map,
+    );
     expect(checkHard(map, map)).toEqual(hard);
   },
 );

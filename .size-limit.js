@@ -93,8 +93,8 @@ const cases = [
       "dist/layout/index.js": "{ check }",
     },
     gzip: true,
-    // Free a backward arrow only when it closes a cycle. Measured 10809 B + 100 B.
-    limit: "10909 B",
+    // Report background arrows per step. Measured 10930 B + 100 B.
+    limit: "11030 B",
   },
   {
     name: "node text containment (standalone; without DOM or Zod)",

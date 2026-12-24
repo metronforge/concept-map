@@ -113,8 +113,8 @@ defect. A required pin holds when the centre is at the requested point within
 the measurement tolerance. For preferred sketches, dagre and ELK supply starting
 positions to the same shared solver and checked routing pass.
 
-On the 23 book sketches at natural size, ELK keeps about 90% of within-rank
-order and 91% of rank order. Narrow widths and dagre are weaker. These measured
+On the six frozen sketches at natural size, ELK keeps 29 of 32 within-rank
+pairs and 438 of 460 rank pairs. These measured
 results do not promise the same agreement for every map; preferred pins may
 move or lose order. Use `required` for exact positions. See
 [sketch guarantees and measurements](LAYOUT.md#sketches-with-preferred-pins).

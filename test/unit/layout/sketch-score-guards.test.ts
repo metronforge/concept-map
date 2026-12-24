@@ -2,8 +2,8 @@ import { expect, it } from "vitest";
 import { guardSketchScores } from "../../../scripts/sketches/guard.mjs";
 
 const clear = () => ({
-  preferredWithinRankOrder: { matching: 114 },
-  preferredRankOrder: { matching: 1559 },
+  preferredWithinRankOrder: { matching: 32 },
+  preferredRankOrder: { matching: 460 },
   meanTranslatedPinDistance: 0,
   preferredHardDefects: 0,
   preferredCrossings: 0,
@@ -11,18 +11,23 @@ const clear = () => ({
 });
 
 it.each([
-  ["elk", undefined, { preferredRankOrder: { matching: 1421 } }, "rank order"],
+  ["elk", undefined, { preferredRankOrder: { matching: 437 } }, "rank order"],
   [
     "elk",
     39,
-    { preferredWithinRankOrder: { matching: 89 } },
+    { preferredWithinRankOrder: { matching: 24 } },
     "within-rank order",
   ],
-  ["dagre", undefined, { meanTranslatedPinDistance: 220.8 }, "pin distance"],
+  [
+    "dagre",
+    undefined,
+    { meanTranslatedPinDistance: 220.724341 },
+    "pin distance",
+  ],
   [
     "dagre",
     39,
-    { preferredWithinRankOrder: { matching: 53 } },
+    { preferredWithinRankOrder: { matching: 19 } },
     "within-rank order",
   ],
 ] as const)(

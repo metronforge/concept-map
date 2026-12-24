@@ -31,11 +31,11 @@ function cornerCallouts(svg: string, map: ResolvedMap) {
   }
   return svg;
 }
-test("all 1050 book renders preserve the oracle apart from documented presentation attributes", () => {
+test("all 298 book renders preserve the oracle apart from documented presentation attributes", () => {
   // Natural sizing adds only a root width presentation attribute; drawing stays unchanged.
   // Namespace and layer-colour renames change only CSS references, and callout
   // rows only move markers that shared a corner. Never regenerate the oracle.
-  expect(golden).toHaveLength(1050);
+  expect(golden).toHaveLength(298);
   const maps = Object.fromEntries(
     resolvedMaps().map(({ id, map }) => [id, map]),
   );

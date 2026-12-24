@@ -67,12 +67,12 @@ test("the plain same-rank comparison removes only the stated hint", () => {
   expect(plain).toEqual(withoutHint);
 });
 
-test("all 23 stripped sources validate, without mutating book fixtures", () => {
+test("all 6 stripped sources validate, without mutating book fixtures", () => {
   const originals = JSON.parse(
     readFileSync("test/fixtures/book-maps.json", "utf8"),
   );
   const before = JSON.stringify(originals);
-  expect(bookMaps()).toHaveLength(23);
+  expect(bookMaps()).toHaveLength(6);
   for (const { map } of originals) {
     const source = stripGeometry(comparisonCopy(map));
     expect(SourceMapSchema.safeParse(source).success).toBe(true);

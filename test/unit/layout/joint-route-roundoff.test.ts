@@ -1,3 +1,4 @@
+import { offset } from "../fixtures/route-sketches.js";
 import { expect, it } from "vitest";
 import { routeJointSketch } from "../../../src/layout/route/joint-route.js";
 import type { LayoutResult } from "../../../src/layout/types.js";
@@ -9,7 +10,7 @@ import { dagreEngine } from "../../../src/layout/dagre.js";
 import { fontTableMeasurer } from "../../../src/layout/measure.js";
 import { jointSketchPlacement } from "../../../src/layout/relations/joint-placement.js";
 import { routeBounds } from "../../../src/layout/route/channel-layout.js";
-import { bookMaps, sketchSource } from "../../../scripts/comparison/maps.mjs";
+import { sketchSource } from "../../../scripts/comparison/maps.mjs";
 
 const graph = {
   nodes: [],
@@ -94,11 +95,21 @@ it.each([1e-6, 1, 10])(
   },
 );
 
-it("routes the certified dagre book sketch with an inward original terminal", async () => {
-  const manual = bookMaps().find((map) => map.id === "2-6")!.manual;
+it("routes the certified dagre sketch with an inward original terminal", async () => {
+  const manual = offset();
   const problem = buildProblem(sketchSource(manual), fontTableMeasurer.measure);
   const original = await dagreEngine.place!(problem);
   const placement = jointSketchPlacement(problem, original)!;
+  // Reproduce a terminal one rounding error inside the source box.
+  const point = original.edges.a_b.points[0];
+  const [x, y, w, h] = original.nodes.a;
+  const axis = point[0] === x || point[0] === x + w ? 0 : 1;
+  const sign = point[axis] === [x, y][axis] ? 1 : -1;
+  point[axis] += (sign * Number.EPSILON * point[axis]) / 1.5;
+  expect(point[0]).toBeGreaterThan(x);
+  expect(point[0]).toBeLessThan(x + w);
+  expect(point[1]).toBeGreaterThan(y);
+  expect(point[1]).toBeLessThan(y + h);
   const before = structuredClone({ original, placement });
   const routed = routeJointSketch(
     problemGraph(problem),

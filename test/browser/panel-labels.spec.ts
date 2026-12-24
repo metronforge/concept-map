@@ -89,14 +89,14 @@ for (const width of [1280, 390])
         expect(await inspectPresentations(page, [map])).toEqual([]);
       });
 
-test("all 23 hand-drawn book maps at 390px have no hard presentation defect", async ({
+test("all 6 hand-drawn book maps at 390px have no hard presentation defect", async ({
   page,
 }, info) => {
   await page.setViewportSize({ width: 390, height: 1000 });
   await page.goto("/integration/");
   await page.addStyleTag({ path: "css/concept-map.css" });
   const maps = JSON.parse(readFileSync("test/fixtures/book-maps.json", "utf8"));
-  expect(maps).toHaveLength(23);
+  expect(maps).toHaveLength(6);
   const { inspectPresentationReports } = await import("./helpers/panel-labels");
   const result = await inspectPresentationReports(
     page,

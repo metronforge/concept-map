@@ -1,3 +1,9 @@
+import {
+  fork,
+  blocked,
+  diagonal,
+  routeDrawing,
+} from "../fixtures/route-sketches.js";
 import { expect, test } from "vitest";
 import { sketchOrder } from "../../../src/layout/sketch-agreement.js";
 import { bookMaps, sketchSource } from "../../../scripts/comparison/maps.mjs";
@@ -19,7 +25,7 @@ import { check } from "../../../src/layout/stages/report.js";
 import { checkConstraints } from "../../../src/layout/stages/constraints.js";
 
 test("a preferred sketch accepts only a routed drawing without new defects or crossings", async () => {
-  const { manual } = bookMaps().find((entry) => entry.id === "1-2")!;
+  const { manual } = bookMaps().find((entry) => entry.id === "2-1")!;
   const source = sketchSource(manual);
   const measure = fontTableMeasurer;
   const problem = buildProblem(source, measure.measure);
@@ -38,7 +44,7 @@ test("a preferred sketch accepts only a routed drawing without new defects or cr
 });
 
 test("a preferred sketch keeps boxes inside required lanes", async () => {
-  const { manual } = bookMaps().find((entry) => entry.id === "1-3")!;
+  const { manual } = bookMaps().find((entry) => entry.id === "1-1")!;
   const source = sketchSource(manual);
   const measure = fontTableMeasurer;
   const problem = buildProblem(source, measure.measure);
@@ -62,7 +68,7 @@ test("a preferred sketch keeps boxes inside required lanes", async () => {
 });
 
 test("a preferred sketch chooses the safer route with fewer bends", async () => {
-  const { manual } = bookMaps().find((entry) => entry.id === "6-2")!;
+  const manual = fork();
   const source = sketchSource(manual);
   const problem = buildProblem(source, fontTableMeasurer.measure);
   const graph = problemGraph(problem);
@@ -87,10 +93,10 @@ test("preferred book sketches reduce bends across the collection", async () => {
     const resolved = await layout(source, elkEngine);
     bends += geometryMetrics(source, resolved).bends;
   }
-  expect(bends).toBeLessThanOrEqual(788);
-}, 60_000); // Lays out all 23 book sketches twice (existing and joint); CI runners are slower.
+  expect(bends).toBeLessThanOrEqual(144);
+}, 60_000); // Lays out six book sketches twice (existing and joint); CI runners are slower.
 
-test("preferred sketches keep at least 91 of 114 hand-rank pairs", async () => {
+test("preferred sketches keep at least 29 of 32 hand-rank pairs", async () => {
   let matching = 0;
   let pairs = 0;
   for (const { manual } of bookMaps()) {
@@ -116,9 +122,9 @@ test("preferred sketches keep at least 91 of 114 hand-rank pairs", async () => {
         if (hand === drawn) matching++;
       }
   }
-  expect(pairs).toBe(114);
-  expect(matching).toBeGreaterThanOrEqual(91);
-}, 60_000); // Lays out all 23 book sketches; CI runners are slower.
+  expect(pairs).toBe(32);
+  expect(matching).toBeGreaterThanOrEqual(29);
+}, 60_000); // Lays out six book sketches; CI runners are slower.
 
 test("equally straight drawings move independent boxes toward their sketch pins", async () => {
   const source = {
@@ -172,7 +178,7 @@ test("equally straight drawings move independent boxes toward their sketch pins"
 });
 
 test("a sketch arrow avoids intervening boxes without adding bends", async () => {
-  const { manual } = bookMaps().find((entry) => entry.id === "4-4")!;
+  const manual = blocked();
   const source = sketchSource(manual);
   const resolved = await layout(source, dagreEngine);
   const report = check(source, resolved);
@@ -188,7 +194,7 @@ test("a sketch arrow avoids intervening boxes without adding bends", async () =>
 });
 
 test("diagonal sketch arrows keep hand order within the original bend count", async () => {
-  const { manual } = bookMaps().find((entry) => entry.id === "3-3")!;
+  const manual = diagonal();
   const source = sketchSource(manual);
   const resolved = await layout(source, dagreEngine);
   const centreX = (id: string) => {
@@ -217,12 +223,12 @@ test("a straight return keeps all eight sketch pairs within nine bends", async (
 });
 
 test.each([
-  ["4-3", 4, 10],
+  ["rows", 4, 10],
   ["6-1", 6, 8],
 ] as const)(
   "shorter arrows preserve sketch order on %s",
   async (id, matches, cap) => {
-    const { manual } = bookMaps().find((entry) => entry.id === id)!;
+    const manual = routeDrawing(id);
     const source = sketchSource(manual);
     const resolved = await layout(source, dagreEngine);
     const boxes = Object.fromEntries(

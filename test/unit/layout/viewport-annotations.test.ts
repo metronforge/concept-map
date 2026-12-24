@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { expect, test } from "vitest";
-import { bookMaps } from "../../../scripts/comparison/maps.mjs";
+
 import { check, fontTableMeasurer, refine } from "../../../src/layout/index";
 import { placeBadge } from "../../../src/layout/stages/badge-placement";
 import { fixedAnnotations } from "../../../src/layout/stages/fixed-annotations";
@@ -117,12 +117,15 @@ test("any small label placed across an edge ends inside the viewport", () => {
 });
 
 test.each([undefined, 39])(
-  "refining hand map 4-6 brings its clipped number inside at width %s",
+  "refining a hand drawing brings its clipped number inside at width %s",
   (widthEm) => {
-    const hand = bookMaps().find((map) => map.id === "4-6")!.manual;
+    const hand = ResolvedMapSchema.parse(fixture);
+    hand.viewBox = [424, 200];
+    hand.scenarios[0].repeatBadges = [];
+    hand.edges.ab.badge = [420, 70];
     const measurer = atWidth(fontTableMeasurer, hand, widthEm);
     const options = { measureLabel: measurer.measure };
-    expect(check(hand, hand, options).viewport).toEqual(["step:body_action"]);
+    expect(check(hand, hand, options).viewport).toEqual(["step:ab"]);
     const result = refine(hand, measurer);
     expect(check(hand, result, options).viewport).toEqual([]);
     expect(result.viewBox).toEqual(hand.viewBox);

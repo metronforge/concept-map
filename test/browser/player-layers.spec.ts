@@ -7,7 +7,7 @@ import {
   finishAnimations,
   mapPages,
 } from "./helpers/player";
-const references = ["0-1", "2-1", "2-4", "5-2"];
+const references = ["0-1", "2-1", "2-4", "6-1"];
 for (const mapId of references)
   for (const layout of [
     { width: 1280, theme: "light" },

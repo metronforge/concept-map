@@ -179,11 +179,10 @@ const recorded = (file: string): Record<string, DrawingReport> => {
   ) as Record<string, Omit<DrawingReport, "viewport">>;
   // Keep the recorded contact evidence; add independently checked viewport facts.
   return Object.fromEntries(
-    Object.entries(reports).map(([id, report]) => {
-      // This hand drawing puts an 8-unit-radius badge at x=420 in width 424.
-      const viewport = id === "4-6" ? ["step:body_action"] : [];
-      return [id, { ...report, hard: report.hard + viewport.length, viewport }];
-    }),
+    Object.entries(reports).map(([id, report]) => [
+      id,
+      { ...report, viewport: [] },
+    ]),
   );
 };
 const example = (name: string) =>

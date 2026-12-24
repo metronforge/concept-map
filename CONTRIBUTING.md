@@ -22,7 +22,7 @@ all three browsers; locally run them only to reproduce a CI failure. In a sandbo
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`.
 
 After `npm run build`, run `node scripts/sketches/baseline.mjs` to check all
-92 book drawings. Depth is measured against the approved baseline on `main`.
+24 frozen drawings. Depth is measured against the approved baseline on `main`.
 Only the author may re-approve it with `--approve`, in the pull request that
 changes it, listing the affected cases and the reason.
 
@@ -111,15 +111,20 @@ The player was extracted with its history from the book _The Illustrated
 Playwright_ (metronforge-site-dev `81af868`) with git-filter-repo. The extraction
 log stays in history: `git show 43a9a5c:docs/LOG.md`.
 
-`test/fixtures/book-maps.json` holds the 23 maps of the book, exported once
-by a script in the book repository:
+The six drawings in `test/fixtures/book-maps.json` are frozen regression
+fixtures. They do not track the book. The book tests its current drawings
+against the published package. Add small examples here for new cases.
 
-```sh
-cd illustrated-playwright
-node scripts/export-concept-maps.mjs /path/to/concept-map/test/fixtures/book-maps.json
-```
+| Map | Why it stays                                                                                    |
+| --- | ----------------------------------------------------------------------------------------------- |
+| 0-1 | Lines crossing a box, shared routes, line jumps and rejection of a proposal that adds crossings |
+| 1-1 | Narrow order gain, bend limit and fallback after a free arrow is dropped                        |
+| 2-1 | An arrow ending at a frame and a straight return that preserves eight pairs                     |
+| 2-2 | A certified proposal that introduces a crossing at 47 em                                        |
+| 2-4 | Repeated numbers, measured widths and a distance gain at equal bend count                       |
+| 6-1 | Separation after dropping an order constraint and rejection of a worse rank order               |
 
-`test/fixtures/render-golden.json` freezes 1,050 rendered outputs from before
+`test/fixtures/render-golden.json` freezes 298 rendered outputs from before
 the extraction. It is a regression oracle and is never regenerated from this
 library.
 

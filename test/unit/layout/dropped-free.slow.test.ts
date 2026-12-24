@@ -46,7 +46,7 @@ test.each([
   // `input` is still refused there.
   ["dagre", "1-1", dagreEngine, "input"],
   ["elk", "1-1", elkEngine, "request"],
-  ["elk", "4-2", elkEngine, "bc"],
+  ["elk", "6-1", elkEngine, "start"],
 ] as const)(
   "%s: the dropped no-pin free hint in %s does not change narrow geometry",
   async (_, id, engine, edge) => {

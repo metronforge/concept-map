@@ -5,8 +5,11 @@ import { join, resolve } from "node:path";
 import { build } from "vite";
 
 const repository = resolve(".");
-for (const peers of [["zod"], ["zod", "elkjs"]]) {
-  test(`element consumer builds with only ${peers.join(" and ")}`, async () => {
+for (const peers of [[], ["zod"], ["zod", "elkjs"]]) {
+  const name = peers.length
+    ? `element consumer builds with only ${peers.join(" and ")}`
+    : "trace consumer builds without peers";
+  test(name, async () => {
     const root = await mkdtemp(join(tmpdir(), "concept-map-consumer-"));
     try {
       // Preserve the published manifest so Vite sees the real optional peers.
@@ -27,7 +30,9 @@ for (const peers of [["zod"], ["zod", "elkjs"]]) {
         );
       await writeFile(
         join(root, "entry.js"),
-        'import "@metronforge/concept-map/element";',
+        peers.length
+          ? 'import "@metronforge/concept-map/element";'
+          : 'import { recorder } from "@metronforge/concept-map/trace"; console.log(recorder);',
       );
       await writeFile(
         join(root, "index.html"),

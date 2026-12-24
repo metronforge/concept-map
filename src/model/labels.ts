@@ -6,8 +6,12 @@ export const naturalMapWidth = (viewBoxWidth: number, fontSize = 16) =>
 export const labelMinimum = (
   viewBoxWidth: number,
   renderedWidth: number,
-  minimum = 10.55,
-) => (minimum * viewBoxWidth) / renderedWidth;
+  minimum?: number,
+) => {
+  if (minimum === undefined) return (10.55 * viewBoxWidth) / renderedWidth;
+  // Round before CSS serialization can discard a fraction of a font unit.
+  return Math.ceil((minimum * 64 * viewBoxWidth) / renderedWidth) / 64;
+};
 export function fitNodeLabels(
   [, y, , h]: number[],
   main: { y: number; height: number },

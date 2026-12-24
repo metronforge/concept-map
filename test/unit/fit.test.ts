@@ -23,7 +23,7 @@ test.each([
       )![1],
     );
     expect(step).toBe(1 / 64);
-    const floor = Math.ceil(labelMinimum(400, 400 * scale, min) / step) * step;
+    const floor = labelMinimum(400, 400 * scale, min);
     const sizes = [" > g", " .node text", " .node text.tag"].map((selector) => {
       const rule =
         ".map-ui[data-map-fit] .map svg:not([font-size])" + selector + " {";

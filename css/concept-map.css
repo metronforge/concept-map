@@ -890,7 +890,8 @@
 /* A fitted figure caps the authored width even before hydration. Convert
    the screen floor to drawing units using viewBox width / column width.
    tan(atan2(y, x)) gives y/x without requiring CSS length division.
-   The server assumes a 16px page em until the player measures the SVG. */
+   Before hydration allow one layout subpixel for SVG rounding. The server
+   assumes a 16px page em until the player measures the screen transform. */
 .map-ui[data-map-fit] .map {
   container-type: inline-size;
 }
@@ -905,7 +906,15 @@
       --cmap-label-min,
       calc(
         var(--cmap-min-text, 10.5px) *
-          max(10.5 / 16, tan(atan2(var(--cmap-view-width) * 1px, 100cqi)))
+          max(
+            10.5 / 16,
+            tan(
+              atan2(
+                var(--cmap-view-width) * 1px,
+                max(0.015625px, 100cqi - 0.015625px)
+              )
+            )
+          )
       )
     ),
     0.015625px

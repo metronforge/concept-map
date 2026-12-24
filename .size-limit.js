@@ -20,8 +20,8 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Fit hand drawings to their column. Measured 48687 B + 100 B.
-    limit: "48787 B",
+    // Fit hand drawings to their column. Measured 48723 B + 100 B.
+    limit: "48823 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -30,8 +30,8 @@ const cases = [
       "dist/dom/index.js": "{ MapPlayer, connectConcepts }",
     },
     gzip: true,
-    // Fit hand drawings to their column. Measured 25926 B + 100 B.
-    limit: "26026 B",
+    // Fit hand drawings to their column. Measured 25964 B + 100 B.
+    limit: "26064 B",
   },
   {
     name: "server render (pre-resolved map)",

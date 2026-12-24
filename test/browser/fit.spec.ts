@@ -20,17 +20,18 @@ async function column(page: Page, width: number) {
   await page.evaluate(() => document.body.replaceChildren());
 }
 
-async function inspect(page: Page, minimum = 10.5) {
-  const drawing = await page
-    .locator(".map svg")
-    .evaluate(async (element, floor) => {
+async function inspect(page: Page, minimum = 10.5, server = false) {
+  const drawing = await page.locator(".map svg").evaluate(
+    async (element, { floor, server }) => {
       await document.fonts.ready;
       for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
       const svg = element as SVGSVGElement;
       const scale = svg.getScreenCTM()!.a;
       const width = svg.getBoundingClientRect().width;
-      const minUnits =
-        Math.ceil((floor * 64 * svg.viewBox.baseVal.width) / width) / 64;
+      const ratio = server
+        ? svg.viewBox.baseVal.width / (width - 1 / 64)
+        : 1 / scale;
+      const minUnits = Math.ceil(floor * 64 * ratio) / 64;
       const text = [...svg.querySelectorAll("text")].map((label) => {
         const node = label.closest(".node");
         const units = label.matches(".tag") ? 9.5 : node ? 12.5 : 10.5;
@@ -53,7 +54,9 @@ async function inspect(page: Page, minimum = 10.5) {
         page: document.documentElement.scrollWidth,
         screen: innerWidth,
       };
-    }, minimum);
+    },
+    { floor: minimum, server },
+  );
   expect(drawing.count).toBeGreaterThan(0);
   expect(drawing.wrong).toEqual([]);
   expect(drawing.column).toBe(drawing.screen - 2); // two 1px borders
@@ -84,7 +87,7 @@ for (const { id, map } of book.filter((m) => ["0-1", "2-4"].includes(m.id))) {
           },
           renderFigure(map, { fit: true }),
         );
-        await inspect(page);
+        await inspect(page, 10.5, true);
       }
       const kept = await page.evaluate(
         async ({ mode, map }) => {
@@ -145,9 +148,7 @@ test("the boolean attribute toggles fit and respects a host minimum", async ({
   }
 });
 
-test("a clean narrow drawing wins over fitting the original", async ({
-  page,
-}) => {
+test("a clean narrow drawing wins", async ({ page }) => {
   await column(page, 456);
   const source = JSON.parse(readFileSync("examples/gcd/map.json", "utf8"));
   const wide = await layout(source, dagreEngine);
@@ -177,9 +178,7 @@ test("a clean narrow drawing wins over fitting the original", async ({
   );
 });
 
-test("MapPlayer fits the original when the host has no narrow drawing", async ({
-  page,
-}) => {
+test("MapPlayer fits the fallback", async ({ page }) => {
   await column(page, 338);
   const map = book.find((m) => m.id === "2-4")!.map;
   await page.evaluate(async (map) => {

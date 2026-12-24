@@ -1,5 +1,6 @@
+import { routeDrawing } from "../fixtures/route-sketches.js";
 import { expect, it } from "vitest";
-import { bookMaps, sketchSource } from "../../../scripts/comparison/maps.mjs";
+import { sketchSource } from "../../../scripts/comparison/maps.mjs";
 import {
   buildProblem,
   problemGraph,
@@ -17,7 +18,7 @@ import { atWidth } from "../../../src/layout/width.js";
 import { newRoutingDefects } from "../../../src/layout/routing-defects.js";
 
 async function fixture(id: string, engine = elkEngine) {
-  const source = sketchSource(bookMaps().find((map) => map.id === id)!.manual);
+  const source = sketchSource(routeDrawing(id));
   const problem = buildProblem(source, measure.measure);
   const original = await engine.place!(problem);
   return { source, problem, original };
@@ -29,11 +30,11 @@ it.each([
   ["2-2", dagreEngine, 39],
   ["2-4", dagreEngine, undefined],
   ["2-4", dagreEngine, 39],
-  ["1-3", elkEngine, undefined],
-  ["1-3", elkEngine, 39],
+  ["offset", elkEngine, undefined],
+  ["offset", elkEngine, 39],
   ["2-4", elkEngine, undefined],
   ["2-4", elkEngine, 39],
-  ["4-3", elkEngine, 39],
+  ["fork", elkEngine, 39],
   ["6-1", elkEngine, undefined],
   ["6-1", elkEngine, 39],
 ] as const)(

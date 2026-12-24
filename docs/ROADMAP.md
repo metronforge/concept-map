@@ -10,8 +10,10 @@ candidates; each gets an ADR before work starts.
 
 ## Next
 
-- 0.9.7: scenarios traced from a real execution.
-- 1.0: the process DSL joins as `./dsl`; API and formats frozen; book moves.
+The book has moved to the published package.
+
+- 1.0: freeze the API and formats.
+- 1.1: add the process DSL as `./dsl`.
 
 ## Algorithms and state machines
 

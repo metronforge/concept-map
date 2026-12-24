@@ -1,3 +1,4 @@
+import { peers, diagonal, offset } from "../fixtures/route-sketches.js";
 import { expect, test } from "vitest";
 import { SourceMapSchema } from "../../../src/schema.js";
 import { layout, check } from "../../../src/layout/index.js";
@@ -10,7 +11,7 @@ import {
 
 test("all book drawings become source sketches at their hand box centres", () => {
   const maps = bookMaps();
-  expect(maps).toHaveLength(23);
+  expect(maps).toHaveLength(6);
   for (const { manual } of maps) {
     const source = sketchSource(manual);
     expect(SourceMapSchema.parse(source)).toEqual(source);
@@ -33,8 +34,8 @@ test("all book drawings become source sketches at their hand box centres", () =>
   }
 });
 
-test("required book sketch keeps horizontal arrows between pinned peers", async () => {
-  const manual = bookMaps().find(({ id }) => id === "1-2")!.manual;
+test("required sketch keeps horizontal arrows between pinned peers", async () => {
+  const manual = peers();
   const source = sketchSource(manual, "required");
   const resolved = await layout(source, elkEngine);
   expect(check(source, resolved).hard).toBeLessThanOrEqual(
@@ -50,7 +51,7 @@ test("required book sketch keeps horizontal arrows between pinned peers", async 
 });
 
 test("required sketch moves a label clear of a node step number", async () => {
-  const manual = bookMaps().find(({ id }) => id === "3-3")!.manual;
+  const manual = diagonal();
   const source = sketchSource(manual, "required");
   const resolved = await layout(source, elkEngine);
   expect(check(source, resolved).hard).toBeLessThanOrEqual(
@@ -59,7 +60,7 @@ test("required sketch moves a label clear of a node step number", async () => {
 });
 
 test("required sketch routes labels clear of node step numbers", async () => {
-  const manual = bookMaps().find(({ id }) => id === "2-6")!.manual;
+  const manual = offset();
   const source = sketchSource(manual, "required");
   const resolved = await layout(source, elkEngine);
   expect(check(source, resolved).hard).toBeLessThanOrEqual(

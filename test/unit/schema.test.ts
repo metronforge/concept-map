@@ -10,8 +10,8 @@ test("resolved leaves use URLs and page links, root deeper has no spread wrapper
   m.scenarios[0].steps[0].sources[0].url = "not a URL";
   expect(ResolvedMapSchema.safeParse(m).success).toBe(false);
 });
-test("all 23 exported book maps conform to the resolved structure", () => {
-  expect(resolvedMaps()).toHaveLength(23);
+test("all 6 frozen book maps conform to the resolved structure", () => {
+  expect(resolvedMaps()).toHaveLength(6);
 });
 test("committed resolved JSON schema equals the generated schema", () => {
   expect(JSON.parse(readFileSync("resolved-map.schema.json", "utf8"))).toEqual(

@@ -1,3 +1,4 @@
+import { routeDrawing } from "../fixtures/route-sketches.js";
 import { expect, it } from "vitest";
 import { routeIssues } from "../../../src/layout/route/route-audit.js";
 import { routeBounds } from "../../../src/layout/route/channel-layout.js";
@@ -12,7 +13,7 @@ import { fontTableMeasurer } from "../../../src/layout/measure.js";
 import { jointSketchPlacement } from "../../../src/layout/relations/joint-placement.js";
 import { checkObjectiveCertificate } from "../../../src/layout/math/check-objective.js";
 import { normalizeRelations } from "../../../src/layout/math/normalize.js";
-import { bookMaps, sketchSource } from "../../../scripts/comparison/maps.mjs";
+import { sketchSource } from "../../../scripts/comparison/maps.mjs";
 
 it.each(["top", "right", "bottom", "left"] as const)(
   "keeps a moved %s attachment routable despite floating-point engine coordinates",
@@ -72,10 +73,10 @@ it.each(["top", "right", "bottom", "left"] as const)(
   },
 );
 
-it.each(["1-2", "4-3", "6-1", "3-3", "4-2", "4-5", "5-1"])(
-  "routes certified book sketch %s without moving its boxes",
+it.each(["fork", "rows", "6-1", "diagonal", "peers", "offset", "blocked"])(
+  "routes certified sketch %s without moving its boxes",
   async (id) => {
-    const manual = bookMaps().find((map) => map.id === id)!.manual;
+    const manual = routeDrawing(id);
     const problem = buildProblem(
       sketchSource(manual),
       fontTableMeasurer.measure,

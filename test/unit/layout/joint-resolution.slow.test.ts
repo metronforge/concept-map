@@ -1,3 +1,4 @@
+import { routeDrawing } from "../fixtures/route-sketches.js";
 import { expect, it } from "vitest";
 import { bookMaps, sketchSource } from "../../../scripts/comparison/maps.mjs";
 import {
@@ -21,19 +22,22 @@ import { atWidth } from "../../../src/layout/width.js";
 it.each([
   ["1-1", elkEngine],
   ["2-4", elkEngine],
-  ["1-2", dagreEngine],
-  ["4-5", elkEngine],
+  ["peers", dagreEngine],
+  ["rows", elkEngine],
   ["2-2", dagreEngine],
-  ["2-3", dagreEngine],
-  ["2-5", dagreEngine],
-  ["2-6", dagreEngine],
-  ["3-2", dagreEngine],
-  ["3-3", dagreEngine],
-  ["2-5", elkEngine],
-  ["2-6", elkEngine],
-  ["4-6", elkEngine],
+  ["fork", dagreEngine],
+  ["offset", dagreEngine],
+  ["diagonal", dagreEngine],
+  ["rows", dagreEngine],
+  ["blocked", dagreEngine],
+  ["offset", elkEngine],
+  ["diagonal", elkEngine],
+  ["fork", elkEngine],
 ] as const)("reserves narrow raw labels for %s with %s", async (id, engine) => {
-  const source = sketchSource(bookMaps().find((map) => map.id === id)!.manual);
+  const source = sketchSource(routeDrawing(id));
+  // A reservation case needs text even on the bare routing fixtures.
+  const firstEdge = Object.values(source.edges)[0];
+  firstEdge.label ??= "go";
   const problem = buildProblem(source, measure.measure);
   const graph = problemGraph(problem);
   const original = await engine.place!(problem);

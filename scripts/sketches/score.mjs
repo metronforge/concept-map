@@ -214,11 +214,11 @@ const summary = {
   ).length,
 };
 if (engineName === "elk") {
-  const minWithinRank = widthEm === undefined ? 103 / 114 : 84 / 114;
+  const minWithinRank = widthEm === undefined ? 29 / 32 : 25 / 32;
   if (summary.preferredWithinRankOrder.share < minWithinRank)
     throw new Error("Preferred ELK sketches lost within-rank order");
   if (widthEm === undefined) {
-    if (summary.preferredRankOrder.share < 1421 / 1559)
+    if (summary.preferredRankOrder.share < 438 / 460)
       throw new Error("Original-size ELK sketches lost rank order");
     if (summary.preferredHardDefects !== 0)
       throw new Error("Original-size ELK sketches have hard defects");

@@ -1,3 +1,4 @@
+import { fork } from "../fixtures/route-sketches.js";
 import { expect, it } from "vitest";
 import { routeJointSketch } from "../../../src/layout/route/joint-route.js";
 import { routeBounds } from "../../../src/layout/route/channel-layout.js";
@@ -10,7 +11,7 @@ import { elkEngine } from "../../../src/layout/elk.js";
 import { fontTableMeasurer } from "../../../src/layout/measure.js";
 import { jointSketchPlacement } from "../../../src/layout/relations/joint-placement.js";
 import { safeSketch } from "../../../src/layout/sketch-safety.js";
-import { bookMaps, sketchSource } from "../../../scripts/comparison/maps.mjs";
+import { sketchSource } from "../../../scripts/comparison/maps.mjs";
 
 it.each(["right", "bottom", "left", "top"] as const)(
   "orders shared %s port slots toward moved targets",
@@ -52,8 +53,8 @@ it.each(["right", "bottom", "left", "top"] as const)(
   },
 );
 
-it("routes the certified ELK multi-request sketch safely at both widths", async () => {
-  const manual = bookMaps().find((map) => map.id === "4-3")!.manual;
+it("routes the certified ELK fork sketch safely at both widths", async () => {
+  const manual = fork();
   const source = sketchSource(manual);
   const problem = buildProblem(source, fontTableMeasurer.measure);
   const graph = problemGraph(problem);

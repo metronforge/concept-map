@@ -1,7 +1,7 @@
+import { routeDrawing } from "../fixtures/route-sketches.js";
 import { expect, it } from "vitest";
 import { ResolvedMapSchema } from "../../../src/schema.js";
 import {
-  bookMaps,
   sketchSource,
   stripGeometry,
 } from "../../../scripts/comparison/maps.mjs";
@@ -31,15 +31,13 @@ function clean() {
 it.each([
   ["1-1", elkEngine, true],
   ["2-2", dagreEngine, true],
-  ["4-3", elkEngine, true],
+  ["fork", elkEngine, true],
   ["6-1", elkEngine, true],
   ["0-1", elkEngine, false],
 ] as const)(
   "checks reserved %s with %s at its final width",
   async (id, engine, safe) => {
-    const source = sketchSource(
-      bookMaps().find((map) => map.id === id)!.manual,
-    );
+    const source = sketchSource(routeDrawing(id));
     const problem = buildProblem(source, measure.measure);
     const graph = problemGraph(problem);
     const original = await engine.place!(problem);

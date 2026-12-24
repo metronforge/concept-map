@@ -402,14 +402,10 @@ it must preserve raw and refined hard defect, crossing and order counts and
 improve at least one. Lower pin distance or fewer bends can break a tie.
 Natural drawings keep their bend ceiling except for required repairs.
 
-On the 23 book sketches at natural size, ELK preserves about 90% of within-rank
-order (103/114 box pairs) and 92% of rank order (1,440/1,559 pairs), with zero
-hard defects and crossings. Within-rank order is the order across a sketched
-row or column; rank order is the order along the reading direction. At 39 em,
-ELK keeps 99/114 and 1,432/1,559 pairs. Dagre is weaker: 64/114 and 1,289/1,559
-at natural size, improving to 79/114 and 1,293/1,559 at 39 em, with remaining
-hard defects and crossings. These are measured results on this collection,
-not promises for every map. See the [measurements](evidence/sketches/README.md)
+On the six frozen sketches at natural size, ELK preserves 29 of 32 pairs
+within ranks and 438 of 460 pairs along the reading direction. Within-rank
+order is the order across a sketched row or column. Other maps can differ.
+See the [measurements](evidence/sketches/README.md)
 and [placement decision](adr/0029-preferred-sketch-placement.md).
 
 Exact positions need `required` pins, which use the shared on-demand solver

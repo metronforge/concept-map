@@ -105,7 +105,7 @@ function sortedKeys(_, value) {
 async function approve() {
   const files = new Map();
   for (const { file, maps, engine, widthEm } of groups()) {
-    if (maps.size !== 23) throw new Error("Expected 23 book maps");
+    if (maps.size !== 6) throw new Error("Expected 6 book maps");
     const records = {};
     for (const [id, manual] of maps)
       records[id] = await draw(manual, engine, widthEm);
@@ -129,8 +129,8 @@ async function main(args) {
     for (const failure of failures) console.error(failure);
     count++;
   }
-  if (count !== 92)
-    throw new Error(`Expected 92 book drawings, checked ${count}`);
+  if (count !== 24)
+    throw new Error(`Expected 24 book drawings, checked ${count}`);
   console.log(`Checked ${count} book drawings`);
 }
 

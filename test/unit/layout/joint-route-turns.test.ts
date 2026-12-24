@@ -1,3 +1,4 @@
+import { fork } from "../fixtures/route-sketches.js";
 import { expect, it } from "vitest";
 import { routeJointSketch } from "../../../src/layout/route/joint-route.js";
 import { routeBounds } from "../../../src/layout/route/channel-layout.js";
@@ -10,7 +11,7 @@ import { dagreEngine } from "../../../src/layout/dagre.js";
 import { fontTableMeasurer } from "../../../src/layout/measure.js";
 import { jointSketchPlacement } from "../../../src/layout/relations/joint-placement.js";
 import { safeSketch } from "../../../src/layout/sketch-safety.js";
-import { bookMaps, sketchSource } from "../../../scripts/comparison/maps.mjs";
+import { sketchSource } from "../../../scripts/comparison/maps.mjs";
 
 const graph = {
   nodes: [],
@@ -139,8 +140,8 @@ it("preserves external engine offsets when the boxes turn", () => {
   expect(routed!.edges.ab.points.at(-1)).toEqual([120, 8]);
 });
 
-it("avoids new crossings on the certified dagre browser sketch", async () => {
-  const manual = bookMaps().find((map) => map.id === "1-2")!.manual;
+it("avoids new crossings on the certified dagre fork sketch", async () => {
+  const manual = fork();
   const source = sketchSource(manual);
   const problem = buildProblem(source, fontTableMeasurer.measure);
   const graph = problemGraph(problem);

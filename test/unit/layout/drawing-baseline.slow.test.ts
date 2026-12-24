@@ -3,8 +3,8 @@ import { drawingChecks } from "../../../scripts/sketches/baseline.mjs";
 
 const checks = [...drawingChecks()];
 
-test("all 23 book maps run at both widths with both engines", () => {
-  expect(new Set(checks.map(({ name }) => name)).size).toBe(92);
+test("all 6 book maps run at both widths with both engines", () => {
+  expect(new Set(checks.map(({ name }) => name)).size).toBe(24);
 });
 
 test.each(checks)("$name", async ({ run }) => {

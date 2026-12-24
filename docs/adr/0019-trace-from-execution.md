@@ -1,6 +1,6 @@
 # ADR 0019: scenarios traced from a real execution
 
-Status: proposed for 0.9.7 (author's decisions of 24 Dec 2026).
+Status: accepted for 0.9.7 (author, 24 Dec 2026).
 
 ## Context
 

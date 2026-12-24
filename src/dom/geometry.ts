@@ -46,11 +46,16 @@ export function sizeLabels(
 ) {
   const svg = root.querySelector<SVGSVGElement>(".map svg")!;
   const width = sizeMap(root, svg, viewport(map.viewBox)[2]);
-  if (width)
+  if (width) {
+    const minimum =
+      root.hasAttribute("data-map-fit") && !svg.hasAttribute("font-size")
+        ? parseFloat(getComputedStyle(svg).fontSize)
+        : undefined;
     root.style.setProperty(
       "--cmap-label-min",
-      `${labelMinimum(viewport(map.viewBox)[2], width)}px`,
+      `${labelMinimum(viewport(map.viewBox)[2], width, minimum)}px`,
     );
+  }
   svg.querySelectorAll<SVGGElement>(".node").forEach((group) => {
     const node = map.nodes[group.dataset.node!];
     if (node) fitNodeText(group, node.box, geo);

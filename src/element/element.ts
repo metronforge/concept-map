@@ -11,7 +11,7 @@ import {
 
 /** A light-DOM player. Import the element entry point to register it. */
 export class ConceptMapElement extends HTMLElement {
-  static readonly observedAttributes = ["src", "layout", "line-jumps"];
+  static readonly observedAttributes = ["src", "layout", "line-jumps", "fit"];
   private assigned?: MapInput;
   private inline?: unknown;
   private resolver?: MapLayout;
@@ -123,6 +123,7 @@ export class ConceptMapElement extends HTMLElement {
       this.observer.disconnect();
       this.active = mount(this, resolved.map, {
         ...resolved,
+        fit: this.hasAttribute("fit"),
         lineJumps: lineJumpsEnabled(this, "line-jumps"),
       });
       if (!signal.aborted && this.isConnected) this.observe();

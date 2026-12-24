@@ -28,10 +28,13 @@ const player = mount(host, map);
 player.destroy();
 ```
 
-`mount` accepts a host or figure and combines `FigureOptions` with player options.
-It reuses matching markup or renders a new figure. Remounting stops the old
-player and removes its listeners. The returned `MapPlayer` supports `dispatch`,
-`replay` and `destroy`.
+`mount` reuses matching markup and stops any previous player on the host or figure.
+It returns a `MapPlayer` with `dispatch`, `replay` and `destroy`.
+
+For hand drawings, pass `{ fit: true }` to `renderFigure`, `mount` or `MapPlayer`,
+or use `<concept-map fit>`. This caps the drawing at the column width without
+moving boxes. For automatic layout prefer `narrowLayout`. With both, a clean
+narrow drawing wins and `fit` scales the fallback.
 
 `renderSvg`, `renderFigure` and `mount` draw line jumps by default. Pass
 `{ lineJumps: false }` to turn them off. `mount` keeps a matching server
@@ -98,8 +101,8 @@ The element reads `element.map` first, even if set before registration, then
 `src`, a direct child `<script type="application/json">`, or JSON in a server
 figure. Set `map = undefined` to return to URL or inline data.
 
-To reuse a server figure, put it inside `<concept-map>` with the same jump
-setting. The player fits labels, updates panels and assigns a unique SVG marker.
+Match `fit` and `line-jumps` to reuse a server figure in `<concept-map>`.
+The player fits labels, updates panels and assigns a unique SVG marker.
 
 `await element.ready` waits for the latest input and returns the player (or
 `undefined` when no input exists yet or the request was superseded).

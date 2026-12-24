@@ -37,7 +37,7 @@ export function refineDrawing(
         map: wide,
         choice: chooseLabelPresentation(
           wide,
-          checkLabels(map, wide, { measureLabel: domMeasurer(root) }),
+          checkLabels(map, wide, measurements(root, svg)),
           size?.width ?? 0,
           switchedAt,
         ),
@@ -51,6 +51,11 @@ export function refineDrawing(
     }),
   );
   return result;
+}
+
+function measurements(root: HTMLElement, svg: SvgDom) {
+  const textSize = svg.textSize;
+  return { textSize, measureLabel: domMeasurer(root, textSize) };
 }
 
 function fitDrawing(
@@ -82,10 +87,10 @@ function fitCandidates(
   size: ReturnType<typeof containerSize>,
   switchedAt?: number,
 ) {
-  const measureLabel = domMeasurer(root);
   let map = wide;
+  const original = measurements(root, svg);
   const choice = chooseResponsive(
-    checkHard(wide, wide, { measureLabel }),
+    checkHard(wide, wide, original),
     size?.excess ?? 0,
     size?.width ?? 0,
     switchedAt,
@@ -96,17 +101,14 @@ function fitCandidates(
           : narrow;
       if (!candidate || candidate === "panel") return candidate;
       map = fitDrawing(root, candidate, geo, svg);
-      return checkHard(wide, map, {
-        textSize: svg.textSize,
-        measureLabel: domMeasurer(root, svg.textSize),
-      });
+      return checkHard(wide, map, measurements(root, svg));
     },
   );
   // A rejected probe must leave neither its geometry nor its text scale.
   if (choice.presentation !== "narrow" && map !== wide) {
     map = wide;
     svg.svg.removeAttribute("font-size");
-    svg.applyGeometry(map);
+    svg.applyGeometry(map, original.textSize);
     sizeLabels(root, map, geo);
   }
   return { map, choice };
@@ -128,6 +130,13 @@ function containerSize(
     container.clientWidth -
     parseFloat(css.paddingLeft) -
     parseFloat(css.paddingRight);
+  // Test the natural width before CSS caps it. A narrow layout still uses page em.
+  if (automatic && root.hasAttribute("data-map-fit")) {
+    const em = parseFloat(view.getComputedStyle(root).fontSize);
+    return width > 0 && em > 0
+      ? { width: width / em, excess: svg.width.baseVal.value - width }
+      : undefined;
+  }
   const em = label
     ? (parseFloat(view.getComputedStyle(label).fontSize) * svg.clientWidth) /
       viewport(map.viewBox)[2]

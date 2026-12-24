@@ -21,6 +21,11 @@ function matchesFigure(
     lineJumpsEnabled(data) !== options.lineJumps
   )
     return false;
+  if (
+    options.fit !== undefined &&
+    root.hasAttribute("data-map-fit") !== options.fit
+  )
+    return false;
   return canHydrate(
     data?.textContent ?? undefined,
     map,
@@ -50,6 +55,7 @@ export function mount(
       template.innerHTML = markup;
       const figure = template.content.firstElementChild!;
       element.removeAttribute("id");
+      element.removeAttribute("data-map-fit");
       for (const attr of [...figure.attributes])
         element.setAttribute(attr.name, attr.value);
       element.innerHTML = figure.innerHTML;

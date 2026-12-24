@@ -875,6 +875,8 @@
 .map-ui .map svg text {
   font-size: inherit;
 }
+.map-ui[data-map-fit] .map .badge circle,
+.map-ui[data-map-fit] .map .callout circle,
 .map-ui .map svg[font-size] .badge circle,
 .map-ui .map svg[font-size] .callout circle {
   r: calc(1em * 8 / 10.5);
@@ -884,6 +886,33 @@
 }
 .map-ui .map svg .node text.tag {
   font-size: calc(1em * 9.5 / 10.5);
+}
+/* A fitted figure caps the authored width even before hydration. Convert
+   the screen floor to drawing units using viewBox width / column width.
+   tan(atan2(y, x)) gives y/x without requiring CSS length division.
+   The server assumes a 16px page em until the player measures the SVG. */
+.map-ui[data-map-fit] .map {
+  container-type: inline-size;
+}
+.map-ui[data-map-fit] .map svg:not([font-size]) {
+  max-width: 100%;
+  font-size: var(--cmap-min-text, 10.5px);
+  --cmap-fit-floor: var(
+    --cmap-label-min,
+    calc(
+      var(--cmap-min-text, 10.5px) *
+        max(10.5 / 16, tan(atan2(var(--cmap-view-width) * 1px, 100cqi)))
+    )
+  );
+}
+.map-ui[data-map-fit] .map svg:not([font-size]) > g {
+  font-size: max(10.5px, var(--cmap-fit-floor));
+}
+.map-ui[data-map-fit] .map svg:not([font-size]) .node text {
+  font-size: max(12.5px, var(--cmap-fit-floor));
+}
+.map-ui[data-map-fit] .map svg:not([font-size]) .node text.tag {
+  font-size: max(9.5px, var(--cmap-fit-floor));
 }
 @container (max-width: 560px) {
   .map-ui .node text.tag {

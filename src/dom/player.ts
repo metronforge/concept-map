@@ -34,6 +34,7 @@ export class MapPlayer {
     readonly root: HTMLElement,
     private drawnMap: ResolvedMap,
     options: {
+      fit?: boolean;
       animator?: Animator;
       geometry?: Geometry;
       reducedMotion?: boolean;
@@ -44,17 +45,16 @@ export class MapPlayer {
       ) => Promise<ResolvedMap | undefined>;
     } = {},
   ) {
-    const map = drawnMap;
-    if (map.format !== 3)
+    if (drawnMap.format !== 3)
       throw new Error(
-        `Unsupported concept map format ${map.format}; expected 3`,
+        `Unsupported concept map format ${drawnMap.format}; expected 3`,
       );
     const view = root.ownerDocument.defaultView!;
-    this.svg = new SvgDom(root.querySelector<SVGSVGElement>(".map svg")!);
+    this.svg = new SvgDom(root.querySelector(".map svg")!, options.fit);
     this.panel = new PanelDom(root, options.strings);
     this.geo = options.geometry ?? geometry(this.svg.svg);
     this.animator =
-      options.animator ?? new WebAnimator(this.svg.tokens, map.edges);
+      options.animator ?? new WebAnimator(this.svg.tokens, drawnMap.edges);
     this.reducedMotion =
       options.reducedMotion ??
       view.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -63,10 +63,10 @@ export class MapPlayer {
     root.addEventListener("click", this.click, { signal });
     root.addEventListener("keydown", this.key, { signal });
     this.listen(view);
-    const fit = () => this.#fit(map);
+    const fit = () => this.#fit(drawnMap);
     const narrow = options.narrowLayout;
     if (narrow)
-      this.#narrow = NarrowLayout.forMap(map, narrow, signal, fit, root);
+      this.#narrow = NarrowLayout.forMap(drawnMap, narrow, signal, fit, root);
     this.render();
     observeDrawing(this.svg.svg, signal, fit);
   }

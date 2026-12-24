@@ -11,7 +11,12 @@ export class SvgDom {
   readonly frames: Record<string, SVGGElement>;
   readonly labels: Record<string, SVGTextElement>;
   readonly tokens: SVGCircleElement[];
-  constructor(readonly svg: SVGSVGElement) {
+  constructor(
+    readonly svg: SVGSVGElement,
+    fit?: boolean,
+  ) {
+    if (fit !== undefined)
+      svg.closest(".map-ui")?.toggleAttribute("data-map-fit", fit);
     const markerId = `map-arrow-${++markerSequence}`;
     svg.querySelector("marker")!.id = markerId;
     svg
@@ -37,12 +42,17 @@ export class SvgDom {
       ...svg.querySelectorAll<SVGCircleElement>(".token, .token-glow"),
     ];
   }
-  /** The size set by the narrow probe, absent on natural drawings. */
+  /** A fitted drawing can have larger numbers even without a narrow probe. */
   get textSize() {
-    return Number(this.svg.getAttribute("font-size") ?? 10.5);
+    const narrow = this.svg.getAttribute("font-size");
+    if (!narrow && this.svg.closest("[data-map-fit]"))
+      return parseFloat(
+        getComputedStyle(this.svg.querySelector("g")!).fontSize,
+      );
+    return Number(narrow ?? 10.5);
   }
-  applyGeometry(map: ResolvedMap) {
-    updateDrawing(this.svg, map, this.textSize);
+  applyGeometry(map: ResolvedMap, size = this.textSize) {
+    updateDrawing(this.svg, map, size);
   }
   applyFrame(frame: Frame) {
     const labels = this.svg.querySelector("[data-map-edge-labels]")!;

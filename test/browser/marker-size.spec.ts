@@ -80,11 +80,14 @@ async function measure(page: Page) {
       const x = Number(circle.getAttribute("cx")),
         y = Number(circle.getAttribute("cy"));
       const css = getComputedStyle(text);
-      // Measure outlines at high resolution to avoid whole-pixel ink rounding.
-      const scale = 16;
-      ctx.font = `${css.fontWeight} ${scale * parseFloat(css.fontSize)}px ${css.fontFamily}`;
+      // Rasterize at 32x around the circle centre, leaving room for overflow.
+      const scale = 32;
+      const centre = Math.ceil(width * scale);
+      ctx.canvas.width = ctx.canvas.height = 2 * centre;
+      ctx.translate(centre, centre);
+      ctx.scale(scale, scale);
+      ctx.font = `${css.fontStyle} ${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
       ctx.textAlign = "center";
-      const ink = ctx.measureText(text.textContent!);
       // Find the alphabetic baseline used by canvas from the SVG baseline shift.
       const copy = text.cloneNode(true) as SVGTextElement;
       copy.style.dominantBaseline = "alphabetic";
@@ -92,20 +95,30 @@ async function measure(page: Page) {
       const baseline =
         Number(text.getAttribute("y")) + text.getBBox().y - copy.getBBox().y;
       copy.remove();
-      const dx = Math.max(
-        ink.actualBoundingBoxLeft / scale,
-        ink.actualBoundingBoxRight / scale,
+      ctx.fillText(
+        text.textContent!,
+        Number(text.getAttribute("x")) - x,
+        baseline - y,
       );
-      const dy = Math.max(
-        y - baseline + ink.actualBoundingBoxAscent / scale,
-        baseline - y + ink.actualBoundingBoxDescent / scale,
+      const pixels = ctx.getImageData(
+        0,
+        0,
+        ctx.canvas.width,
+        ctx.canvas.height,
       );
+      let ink = 0;
+      for (let i = 0; i < pixels.width * pixels.height; i++) {
+        if (!pixels.data[4 * i + 3]) continue;
+        const dx = (i % pixels.width) + 0.5 - centre;
+        const dy = Math.floor(i / pixels.width) + 0.5 - centre;
+        ink = Math.max(ink, Math.hypot(dx, dy) / scale);
+      }
       return {
         x,
         y,
         r: width / 2,
         ratio: width / parseFloat(css.fontSize),
-        ink: Math.hypot(dx, dy),
+        ink,
         number: text.textContent,
         callout: group.matches(".callout"),
       };
@@ -146,7 +159,9 @@ async function verifyMarkers(page: Page, narrow: boolean) {
   );
   for (const [i, m] of markers.entries()) {
     expect(m.ink).toBeGreaterThan(0);
-    expect(m.ink).toBeLessThanOrEqual(m.r);
+    expect(m.ink, `digits ${m.number} at size ${size}`).toBeLessThanOrEqual(
+      m.r,
+    );
     expect(m.ratio).toBeCloseTo(16 / 10.5, 2);
     for (const other of markers.slice(i + 1))
       expect(Math.hypot(m.x - other.x, m.y - other.y)).toBeGreaterThan(

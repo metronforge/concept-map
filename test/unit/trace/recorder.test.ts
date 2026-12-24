@@ -143,3 +143,13 @@ it("rejects a gap that would silently travel to a different box", () => {
   rec.skip();
   expect(() => rec.scenario(run)).toThrow(/step 2.*end at "a"/);
 });
+
+it("numbers a repeated arrow once in a step that travels it several times", () => {
+  const rec = recorder(graph);
+  rec.step("Wait");
+  rec.hop("b");
+  for (let i = 0; i < 3; i++) rec.hop("b", {}, [], { edge: "loop" });
+  const { flow, repeatBadges } = rec.scenario({ ...run, repeat: ["loop"] });
+  expect(flow).toHaveLength(4);
+  expect(repeatBadges).toEqual([{ edge: "loop", step: "step-1" }]);
+});

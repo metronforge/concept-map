@@ -57,12 +57,11 @@ export function scenario(run: RunStep[], options: Options) {
         "Scenario exceeds 200 hops. Use a smaller input, skip() or shorten.",
       );
     const step = `step-${steps.length + 1}`;
-    steps.push(describe(part, step, seen));
-    for (const visit of part.visits) {
-      flow.push(play(visit, step, state));
-      if (visit.edge && repeat.has(visit.edge))
-        repeatBadges.push({ edge: visit.edge, step });
-    }
+    const described = describe(part, step, seen);
+    steps.push(described);
+    for (const visit of part.visits) flow.push(play(visit, step, state));
+    for (const edge of described.edges)
+      if (repeat.has(edge)) repeatBadges.push({ edge, step });
   }
   return {
     id: options.id,

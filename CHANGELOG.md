@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.7](https://github.com/metronforge/concept-map/compare/v0.9.6...v0.9.7) (2026-12-24)
+
+
+### Features
+
+* build scenarios from a real run of the code ([bcd0402](https://github.com/metronforge/concept-map/commit/bcd04029cc94ba14ba627b567ee98fda05278e84))
+
 ## [0.9.6](https://github.com/metronforge/concept-map/compare/v0.9.5...v0.9.6) (2026-12-24)
 
 

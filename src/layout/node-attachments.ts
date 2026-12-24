@@ -6,13 +6,18 @@ import type { Vec } from "./stages/plane.js";
 export const TEXT = 10.5;
 /** Rendered step-number radius at that size. */
 export const STEP_RADIUS = 8;
+export function stepRadius(size: number) {
+  return (STEP_RADIUS / TEXT) * size;
+}
 /** Occupied radius includes the outer half of the 1.2-unit stroke. */
-export const STEP_EXTENT = STEP_RADIUS + 0.6;
+export function stepExtent(size: number) {
+  return stepRadius(size) + 0.6;
+}
 
 /** Bounds before the caller adds its outer padding on every side.
  * Include any stroke that extends beyond the space already reserved. */
-export function stepBox([x, y]: Vec, outerPadding = 0): LayoutBox {
-  const r = Math.max(STEP_RADIUS, STEP_EXTENT - outerPadding);
+export function stepBox([x, y]: Vec, outerPadding = 0, size = TEXT): LayoutBox {
+  const r = Math.max(stepRadius(size), stepExtent(size) - outerPadding);
   return [x - r, y - r, 2 * r, 2 * r];
 }
 

@@ -86,3 +86,32 @@ test("a smaller padding still reserves the full painted step", () => {
   expect(width + 0.5).toBeCloseTo(17.2);
   expect(height + 0.5).toBeCloseTo(17.2);
 });
+
+test.each([true, false])(
+  "numbers reserve the scaled circle and stroke (fixed=%s)",
+  (fixed) => {
+    const map = drawing();
+    map.edges.ab = {
+      from: "a",
+      to: "b",
+      path: "M35 40V100H135V60",
+      badge: [80, 100],
+    };
+    map.edges.ba = {
+      from: "b",
+      to: "a",
+      path: "M145 60V120H25V40",
+      badge: [100, 100],
+    };
+    map.scenarios[0].steps[0].edges = ["ab", "ba"];
+    const ids = new Set(fixed ? ["step:ab"] : []);
+    const place = (size: number) =>
+      placeNumbers(map, ids, undefined, undefined, size);
+    expect(place(10.5)).toEqual(map);
+    const result = place(21);
+    expect(result.edges.ab.badge).toEqual([80, 100]);
+    const [x, y] = result.edges.ba.badge!;
+    expect(Math.hypot(x - 80, y - 100)).toBeGreaterThanOrEqual(33.2);
+    expect(stepBox([0, 0], 0, 21)).toEqual([-16.6, -16.6, 33.2, 33.2]);
+  },
+);

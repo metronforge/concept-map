@@ -13,12 +13,15 @@ export function fixedAnnotations(
   map: ResolvedMap,
   measurer: Measurer,
   nodeText?: NodeTextMeasurer,
+  textSize = TEXT,
 ) {
   const { shapes, judge } = contactInputs(map, map, {
-    measureLabel: (text, style) => paintedSize(measurer, text, style),
+    textSize,
+    measureLabel: (text, style) =>
+      paintedSize(measurer, text, { ...style, fontSize: TEXT }),
   });
   if (nodeText)
-    shapes.nodes = Object.entries(occupiedExtents(map, TEXT, nodeText)).map(
+    shapes.nodes = Object.entries(occupiedExtents(map, textSize, nodeText)).map(
       ([id, extent]) => ({ id, box: extent.box }),
     );
   const report = {
@@ -33,7 +36,7 @@ export function fixedAnnotations(
     ),
   );
   // An annotation outside the drawing space is not eligible to stay.
-  for (const id of viewportDefects(map, shapes)) touching.add(id);
+  for (const id of viewportDefects(map, shapes, textSize)) touching.add(id);
   const ids = Object.entries(map.edges).flatMap(([id, edge]) => [
     ...(edge.label ? [`label:${id}`] : []),
     ...(edge.badge ? [`step:${id}`] : []),

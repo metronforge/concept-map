@@ -7,7 +7,7 @@ import { resolveMeasured } from "./resolve-measured.js";
 import { placeAnnotations } from "./stages/placement.js";
 import { measuredNodeText, placedNodeText } from "./measured-node-text.js";
 import { refine } from "./stages/refine.js";
-import { atWidth, needsWidthPass } from "./width.js";
+import { atWidth, drawingSize, needsWidthPass } from "./width.js";
 
 /** Reserve narrow label boxes before converting centres to baselines and
  * placing raw annotations. Node boxes and routes retain their relative geometry.
@@ -34,6 +34,8 @@ export function resolveJointSketch(
       resolved,
       undefined,
       measuredNodeText(resolved, measurer),
+      undefined,
+      drawingSize(measurer),
     );
   const reserve = (map: ResolvedMap) =>
     reserveLabels(source, graph, result, atWidth(measurer, map, widthEm));
@@ -83,5 +85,7 @@ function reserveLabels(
     resolved,
     undefined,
     measuredNodeText(resolved, enlarged),
+    undefined,
+    drawingSize(enlarged),
   );
 }

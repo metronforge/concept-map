@@ -9,6 +9,7 @@ async function show(
   mode: "engine" | "host" | "resolved",
   id = "gcd",
   width = 390,
+  overlap = false,
 ) {
   const source = JSON.parse(readFileSync(`examples/${id}/map.json`, "utf8"));
   const wide = await layout(source, dagreEngine);
@@ -24,6 +25,10 @@ async function show(
   let offered: { map: typeof wide; em: number } | undefined;
   await page.exposeFunction("hostNarrow", async (map: unknown, em: number) => {
     const result = await layoutNarrow(map, dagreEngine, em);
+    if (result && overlap) {
+      // A host may return valid geometry fields but overlapping boxes.
+      result.nodes.update.box = [...result.nodes.input.box];
+    }
     if (result) offered = { map: result, em };
     return result;
   });
@@ -134,31 +139,20 @@ for (const mode of ["engine", "host"] as const)
     await expect(root).toHaveAttribute("data-requests", "1");
   });
 
-test("gcd keeps the wide drawing when the panel retry has overlapping numbers at 356 px", async ({
-  page,
-}) => {
-  const { root, svg, wide } = await show(page, "engine");
-  await expect(root).toHaveAttribute("data-candidate", "null");
-  await expect(root).toHaveAttribute("data-requests", "1");
-  await expect(svg).toHaveAttribute("viewBox", wide);
-  await expect(root.locator("[data-map-edge-labels]")).toHaveCSS(
-    "visibility",
-    "visible",
-  );
-});
-
-test("coffee keeps wide geometry and visible arrow labels at 390 px", async ({
-  page,
-}) => {
-  const { root, svg, wide } = await show(page, "engine", "coffee");
-  await expect(root).toHaveAttribute("data-candidate", "null");
-  await expect(svg).toHaveAttribute("viewBox", wide);
-  await expect(root.locator("[data-map-edge-labels]")).toHaveCSS(
-    "visibility",
-    "visible",
-  );
-  expect((await expectPageSize(page)).narrow).toBe(false);
-});
+for (const [id, label] of [
+  ["gcd", "Start"],
+  ["door", "init"],
+  ["coffee", "Order"],
+] as const)
+  test(`${id} fits a 356 px column with arrow text in the panel`, async ({
+    page,
+  }) => {
+    const drawing = await show(page, "engine", id);
+    await expectNarrow(page, drawing, "hidden");
+    const labels = drawing.root.locator(".arrow-labels");
+    await expect(labels).toBeVisible();
+    await expect(labels).toContainText(label);
+  });
 
 test("resolved geometry makes no width request", async ({ page }) => {
   const { root, svg, wide } = await show(page, "resolved");
@@ -179,25 +173,22 @@ test("coffee at 490 px shows the narrow retry with arrow labels in the step pane
   await expect(labels).toContainText("Make coffee");
 });
 
-test("gcd at 450 px rejects a converged drawing only after scaling repeat numbers", async ({
+test("the final check rejects a non-null host candidate with overlapping boxes", async ({
   page,
 }) => {
-  const { root, svg, wide, offered } = await show(page, "host", "gcd", 450);
+  const { root, svg, wide, offered } = await show(
+    page,
+    "host",
+    "gcd",
+    490,
+    true,
+  );
   await expect(root).toHaveAttribute("data-candidate", /^\[/);
   await expect(root).toHaveAttribute("data-requests", "1");
   const { map, em } = offered()!;
   const textSize = map.viewBox.at(-2)! / em;
   expect(textSize).toBeGreaterThan(10.5);
-  expect(check(map, map).hard).toBe(0);
-  const report = check(map, map, { textSize });
-  expect(report.hard).toBe(1);
-  expect(report.steps.steps).toContainEqual(
-    expect.objectContaining({
-      a: "repeat:0:turn-1",
-      b: "repeat:0:turn-2",
-      band: "defect",
-    }),
-  );
+  expect(check(map, map, { textSize }).overlaps.length).toBeGreaterThan(0);
   await expect(svg).toHaveAttribute("viewBox", wide);
   await expect(svg).not.toHaveAttribute("font-size");
   await expect(root.locator("[data-map-edge-labels]")).toHaveCSS(

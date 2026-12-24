@@ -10,6 +10,7 @@ import { firstClear, clearOf } from "./stages/badge-placement.js";
 export function badgePositions(
   graph: LayoutGraph,
   result: LayoutResult,
+  size?: number,
 ): Record<string, LayoutPoint> {
   const obstacles: LayoutBox[] = [...Object.values(result.nodes)];
   for (const edge of graph.edges) {
@@ -30,7 +31,7 @@ export function badgePositions(
         edge.id,
         firstClear(
           routeCandidates(points),
-          (point) => obstacles.every((box) => clearOf(point, box, 4)),
+          (point) => obstacles.every((box) => clearOf(point, box, 4, size)),
           midpoint(points),
         ),
       ];

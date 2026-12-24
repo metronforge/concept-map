@@ -2,17 +2,15 @@ import type { NodeTextMeasurer } from "../occupied-extent.js";
 import { viewport } from "../../schema/viewport.js";
 import type { ResolvedMap } from "../../schema.js";
 import type { LayoutPoint, LayoutBox, LabelSize } from "../types.js";
-import { polylines } from "./paths.js";
 import { rectGap } from "./plane.js";
 import { contactReduction, lineGaps } from "./contact-reduction.js";
-import { clearOf } from "./badge-placement.js";
-import { nodeSteps, TEXT } from "./drawn.js";
-import { occupiedExtents } from "../occupied-extent.js";
 import {
   labelCandidates,
   labelCost,
   type Segment,
 } from "./label-candidates.js";
+import { TEXT } from "./drawn.js";
+import { labelObstacles } from "./label-obstacles.js";
 import { labelBox } from "./number-placement.js";
 
 /** Keep clear labels; reduce overlaps without introducing or deepening any. */
@@ -20,12 +18,13 @@ export function placeLabels(
   map: ResolvedMap,
   fixed: ReadonlySet<string> = new Set(),
   measure?: NodeTextMeasurer,
+  textSize = TEXT,
 ): ResolvedMap {
   // Every move reduces an integer penetration sum without worsening any gap,
   // so the initial finite sum bounds the number of successful passes.
   let current = map;
   for (;;) {
-    const next = placeLabelPass(current, fixed, measure);
+    const next = placeLabelPass(current, fixed, measure, textSize);
     if (
       Object.keys(next.edges).every(
         (id) => next.edges[id] === current.edges[id],
@@ -40,13 +39,14 @@ function placeLabelPass(
   map: ResolvedMap,
   fixed: ReadonlySet<string>,
   measure?: NodeTextMeasurer,
+  textSize = TEXT,
 ): ResolvedMap {
-  const { boxes, nodes, lines, steps, nodePoints } = obstacles(map, measure);
-  const gaps = lineGaps(Object.values(lines).flat());
+  const fields = labelObstacles(map, measure, textSize);
+  const gaps = lineGaps(Object.values(fields.lines).flat());
   const edges = { ...map.edges };
-  for (const [id, box] of Object.entries(boxes)) {
+  for (const [id, box] of Object.entries(fields.boxes)) {
     if (fixed.has(`label:${id}`)) continue;
-    const obstacles = nodes.concat(otherValues(boxes, id));
+    const obstacles = fields.nodes.concat(otherValues(fields.boxes, id));
     const contacts = contactReduction(box, [
       ...obstacles.map((o) => (b: LayoutBox) => rectGap(b, o)),
       ...gaps,
@@ -56,22 +56,22 @@ function placeLabelPass(
     if (
       !contacts &&
       insideViewport(box, viewport(map.viewBox)) &&
-      !requiredPinStepContact(map, edge.label!.at, size, box, nodePoints)
+      !requiredPinStepContact(map, edge.label!.at, size, box, fields.nodePoints)
     )
       continue;
     const at = position(
       edge.label!.at,
       viewport(map.viewBox),
       contacts ?? (() => 0),
-      steps,
+      fields.steps,
       size,
       obstacles,
-      lines[id],
-      otherValues(lines, id).flat(),
+      fields.lines[id],
+      otherValues(fields.lines, id).flat(),
     );
     if (at === edge.label!.at) continue;
     edges[id] = { ...edge, label: { ...edge.label!, at } };
-    boxes[id] = labelBox(at, size, 0);
+    fields.boxes[id] = labelBox(at, size, 0);
   }
   return { ...map, edges };
 }
@@ -81,7 +81,7 @@ function requiredPinStepContact(
   at: LayoutPoint,
   size: LabelSize,
   box: LayoutBox,
-  steps: LayoutPoint[],
+  steps: (box: LayoutBox, paint: LayoutBox) => boolean,
 ) {
   if (
     !map.layout?.hints.some(
@@ -90,45 +90,14 @@ function requiredPinStepContact(
   )
     return false;
   const paint = labelBox(at, size, size.padding ?? 0);
-  return steps.some((p) => !clearOf(p, box, 4) || !clearOf(p, paint, 1 / 64));
-}
-
-function obstacles(map: ResolvedMap, measure?: NodeTextMeasurer) {
-  const entries = Object.entries(map.edges);
-  const boxes = Object.fromEntries(
-    entries.flatMap(([id, edge]) =>
-      edge.label?.text
-        ? [[id, labelBox(edge.label.at, map.measurement!.labels[id], 0)]]
-        : [],
-    ),
-  );
-  const nodes = Object.values(occupiedExtents(map, TEXT, measure)).map(
-    (node) => node.box,
-  );
-  const lines = Object.fromEntries(
-    entries.map(([id, edge]) => [
-      id,
-      polylines(edge.path).flatMap((line) =>
-        line.slice(1).map((end, i) => [line[i], end] as const),
-      ),
-    ]),
-  );
-  const nodePoints = nodeSteps(map, TEXT).map((step): LayoutPoint => [
-    ...step.at,
-  ]);
-  const steps = [
-    ...entries.flatMap(([, edge]) => (edge.badge ? [edge.badge] : [])),
-    ...map.scenarios.flatMap((s) => (s.repeatBadges ?? []).map((b) => b.at)),
-    ...nodePoints,
-  ];
-  return { boxes, nodes, lines, steps, nodePoints };
+  return !steps(box, paint);
 }
 
 function position(
   at: LayoutPoint,
   viewBox: LayoutBox,
   contacts: (box: LayoutBox) => number,
-  steps: LayoutPoint[],
+  steps: (box: LayoutBox, paint: LayoutBox) => boolean,
   size: LabelSize,
   obstacles: LayoutBox[],
   own: Segment[],
@@ -147,11 +116,7 @@ function position(
     if (!insideViewport(candidate, viewBox)) continue;
     const paint = labelBox(baseline, size, size.padding ?? 0);
     const remaining = contacts(candidate);
-    if (
-      !Number.isFinite(remaining) ||
-      !steps.every((p) => clearOf(p, candidate, 4) && clearOf(p, paint, 1 / 64))
-    )
-      continue;
+    if (!Number.isFinite(remaining) || !steps(candidate, paint)) continue;
     const next =
       remaining * 8 * limit + labelCost(candidate, box, own, other, limit);
     if (next < cost) {

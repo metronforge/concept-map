@@ -1,7 +1,7 @@
 import { sketchChannels } from "./route/channel-attachments.js";
 import { viewport } from "../schema/viewport.js";
 import type { RecordSketchConflict } from "./relations/sketch-order.js";
-import { needsWidthPass } from "./width.js";
+import { drawingSize, needsWidthPass } from "./width.js";
 import { sketchOrder, meritsSketchCheck } from "./sketch-agreement.js";
 import type { SourceMap } from "../schema.js";
 import type { LayoutProblem } from "./problem.js";
@@ -14,7 +14,7 @@ import { placementRoutes } from "./sketch-placement-routes.js";
 import { shortenSketchRoutes } from "./sketch-returns.js";
 import { detours } from "./sketch-detours.js";
 import { routeDrawings, type RouteDrawings } from "./route-drawings.js";
-import { placeAnnotations } from "./stages/placement.js";
+import { placeRaw } from "./stages/placement.js";
 import { checkPlacement } from "./sketch-report.js";
 import { placementHard } from "./stages/visit-contacts.js";
 import { resolvedBends } from "./sketch-bends.js";
@@ -90,7 +90,7 @@ function chooseDetour(
   placed: LayoutResult,
   safe: ReturnType<typeof measuredSketchSafety>,
 ): LayoutResult {
-  const draw = (result: LayoutResult) => placeAnnotations(resolve(result));
+  const draw = (r: LayoutResult) => placeRaw(resolve(r), drawingSize(measurer));
   let before = draw(placed);
   const options = { measureLabel: measurer };
   const initial = checkPlacement(source, before, options);

@@ -108,18 +108,20 @@ function drawingSpace(map: SourceMap, b: LayoutBox, padding: number) {
   };
 }
 
+const padding = 16;
+
 export function resolveGeometry(
   map: SourceMap,
   graph: LayoutGraph,
   result: LayoutResult,
   measure: LabelMeasurer,
   nodeText?: NodeTextMeasurer,
+  size = 10.5,
 ): ResolvedMap {
-  const nodes = occupiedNodeExtents(map, 10.5, result.nodes, nodeText);
-  const padding = 16;
+  const nodes = occupiedNodeExtents(map, size, result.nodes, nodeText);
   const frames = frameBoxes(map, result, measure),
-    badges = badgePositions(graph, result),
-    b = viewportBounds(graph, result, frames, badges, nodes, padding);
+    badges = badgePositions(graph, result, size),
+    b = viewportBounds(graph, result, frames, badges, nodes, padding, size);
   const { move, viewBox } = drawingSpace(map, b, padding);
   const box = ([x, y, w, h]: LayoutBox): LayoutBox => [...move([x, y]), w, h];
   const edges = edgeGeometry(map, graph, result, move, badges);

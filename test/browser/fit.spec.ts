@@ -14,7 +14,8 @@ async function column(page: Page, width: number) {
   await page.goto("/integration/");
   await page.addStyleTag({ path: "css/concept-map.css" });
   await page.addStyleTag({
-    content: "body { margin:0; font-size:16px; container-type:inline-size }",
+    content: `body { margin:0; font-size:16px; container-type:inline-size }
+              concept-map { width: 100% }`,
   });
   await page.evaluate(() => document.body.replaceChildren());
 }
@@ -27,24 +28,25 @@ async function inspect(page: Page, minimum = 10.5) {
       for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
       const svg = element as SVGSVGElement;
       const scale = svg.getScreenCTM()!.a;
+      const width = svg.getBoundingClientRect().width;
+      const minUnits =
+        Math.ceil((floor * 64 * svg.viewBox.baseVal.width) / width) / 64;
       const text = [...svg.querySelectorAll("text")].map((label) => {
-        const units = label.matches(".tag")
-          ? 9.5
-          : label.closest(".node")
-            ? 12.5
-            : 10.5;
+        const node = label.closest(".node");
+        const units = label.matches(".tag") ? 9.5 : node ? 12.5 : 10.5;
         const px = parseFloat(getComputedStyle(label).fontSize) * scale;
         return {
           label: label.textContent,
           px,
-          expected: Math.max(units * scale, floor),
+          expected: Math.max(units, minUnits) * scale,
         };
       });
-      const width = svg.getBoundingClientRect().width;
       return {
         count: text.length,
         // Computed font sizes are serialized as rounded CSS decimals.
-        wrong: text.filter((t) => Math.abs(t.px - t.expected) > 0.001),
+        wrong: text.filter(
+          (t) => t.px < floor - 0.0001 || Math.abs(t.px - t.expected) > 0.001,
+        ),
         width,
         column: svg.parentElement!.clientWidth,
         natural: (svg.viewBox.baseVal.width * 16) / 10.5,
@@ -54,10 +56,9 @@ async function inspect(page: Page, minimum = 10.5) {
     }, minimum);
   expect(drawing.count).toBeGreaterThan(0);
   expect(drawing.wrong).toEqual([]);
-  expect(drawing.width).toBeCloseTo(
-    Math.min(drawing.natural, drawing.column),
-    1,
-  );
+  expect(drawing.column).toBe(drawing.screen - 2); // two 1px borders
+  const expected = Math.min(drawing.natural, drawing.column);
+  expect(drawing.width).toBeCloseTo(expected, 1);
   expect(drawing.page).toBeLessThanOrEqual(drawing.screen);
 }
 

@@ -897,12 +897,18 @@
 .map-ui[data-map-fit] .map svg:not([font-size]) {
   max-width: 100%;
   font-size: var(--cmap-min-text, 10.5px);
-  --cmap-fit-floor: var(
-    --cmap-label-min,
-    calc(
-      var(--cmap-min-text, 10.5px) *
-        max(10.5 / 16, tan(atan2(var(--cmap-view-width) * 1px, 100cqi)))
-    )
+  /* Firefox can round a font down to the nearest 1/64 SVG unit.
+     Take the next representable size when the requested floor falls between. */
+  --cmap-fit-floor: round(
+    up,
+    var(
+      --cmap-label-min,
+      calc(
+        var(--cmap-min-text, 10.5px) *
+          max(10.5 / 16, tan(atan2(var(--cmap-view-width) * 1px, 100cqi)))
+      )
+    ),
+    0.015625px
   );
 }
 .map-ui[data-map-fit] .map svg:not([font-size]) > g {

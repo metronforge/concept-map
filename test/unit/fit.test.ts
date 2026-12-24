@@ -11,13 +11,19 @@ test.each([
   [0.6, 10.5, [10.5, 10.5, 10.5]],
   [0.4, 10.5, [10.5, 10.5, 10.5]],
   [1, 8, [10.5, 12.5, 9.5]],
-  [0.6, 7, [7, 7.5, 7]],
+  [0.6, 7, [7.003125, 7.5, 7.003125]],
   [0.4, 4, [4.2, 5, 4]],
 ])(
   "at scale %s each fitted text class has its own floor of %s px",
   (scale, min, expected) => {
     // Exercise the actual three CSS maxima against the player's conversion.
-    const floor = labelMinimum(400, 400 * scale, min);
+    const step = Number(
+      css.match(
+        /--cmap-fit-floor: round\(\s*up,[^;]+?,\s*([\d.]+)px\s*\);/,
+      )![1],
+    );
+    expect(step).toBe(1 / 64);
+    const floor = Math.ceil(labelMinimum(400, 400 * scale, min) / step) * step;
     const sizes = [" > g", " .node text", " .node text.tag"].map((selector) => {
       const rule =
         ".map-ui[data-map-fit] .map svg:not([font-size])" + selector + " {";

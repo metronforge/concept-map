@@ -5,6 +5,7 @@ import { contactInputs } from "./contact-inputs.js";
 import { crossingPairs } from "./contacts.js";
 import { hardReport, contactLists } from "./hard-check.js";
 import { sharedSegments } from "./shared-segments.js";
+import { backgroundArrows } from "./background-arrows.js";
 import { reading } from "./reading.js";
 import type { CheckOptions, LayoutReport } from "./quality.js";
 export type { Band, CheckOptions, Contact, LayoutReport } from "./quality.js";
@@ -26,6 +27,7 @@ export function check(
     ...hardReport(source, resolved, input, sharedSegments),
     crossings: crossingPairs(shapes),
     reading: reading(source, resolved, tolerance),
+    backgroundArrows: backgroundArrows(source),
     text: {
       width: Math.round((viewport(resolved.viewBox)[2] / size) * 100) / 100,
       height: Math.round((viewport(resolved.viewBox)[3] / size) * 100) / 100,

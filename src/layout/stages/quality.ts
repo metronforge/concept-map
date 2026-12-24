@@ -71,6 +71,8 @@ export interface LayoutReport {
    * Each share is null when there is no non-self arrow in its denominator.
    */
   reading: Reading;
+  /** Hints for steps with current nodes where neither end of a played arrow is current. */
+  backgroundArrows: { scenario: string; step: string; edge: string }[];
   /** Size of the drawing in em of arrow-label text, at the text's own size. */
   text: { width: number; height: number };
 }

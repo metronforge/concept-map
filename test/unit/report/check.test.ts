@@ -166,10 +166,17 @@ it("gives equal reports for equal input", () => {
   for (const { map: m } of book) expect(check(m, m)).toEqual(check(m, m));
 });
 
-const recorded = (file: string): Record<string, LayoutReport> => {
+// These snapshots predate the step hints. Compare every recorded drawing field.
+type DrawingReport = Omit<LayoutReport, "backgroundArrows">;
+function drawingReport(...args: Parameters<typeof check>): DrawingReport {
+  const { backgroundArrows, ...drawing } = check(...args);
+  return drawing;
+}
+
+const recorded = (file: string): Record<string, DrawingReport> => {
   const reports = JSON.parse(
     readFileSync(`docs/evidence/quality-baseline/${file}`, "utf8"),
-  ) as Record<string, Omit<LayoutReport, "viewport">>;
+  ) as Record<string, Omit<DrawingReport, "viewport">>;
   // Keep the recorded contact evidence; add independently checked viewport facts.
   return Object.fromEntries(
     Object.entries(reports).map(([id, report]) => {
@@ -187,16 +194,18 @@ const example = (name: string) =>
 describe("recorded baseline", () => {
   it("matches the hand-drawn book maps", () => {
     for (const { id, map: m } of book)
-      expect({ [id]: check(m, m) }).toEqual(recorded(`book/${id}.json`));
+      expect({ [id]: drawingReport(m, m) }).toEqual(
+        recorded(`book/${id}.json`),
+      );
   });
   it("matches the examples laid out by each engine", async () => {
-    const reports: Record<string, LayoutReport> = {};
+    const reports: Record<string, DrawingReport> = {};
     for (const name of ["coffee", "door", "gcd"])
       for (const [id, engine] of [
         ["dagre", dagreEngine],
         ["elk", elkEngine],
       ] as const)
-        reports[`${name} ${id}`] = check(
+        reports[`${name} ${id}`] = drawingReport(
           example(name),
           await layout(example(name), engine),
         );

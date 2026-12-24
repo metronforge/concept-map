@@ -295,6 +295,11 @@ export type LayoutPoint = [number, number];
 
 // @public
 export interface LayoutReport {
+    backgroundArrows: {
+        scenario: string;
+        step: string;
+        edge: string;
+    }[];
     constraints: ConstraintVerdict[];
     crossings: {
         count: number;

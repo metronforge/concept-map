@@ -15,7 +15,7 @@ const defaultedCollections = [
   "deeper",
 ] as const satisfies readonly (keyof SourceMap)[];
 
-const stepDefaults = ["show", "edges"];
+const stepDefaults = ["show", "current", "edges"];
 const hintDefaults: Partial<
   Record<NonNullable<SourceMap["layout"]>["hints"][number]["kind"], string[]>
 > = {
@@ -37,10 +37,11 @@ function missingDefault(source: SourceMap | ResolvedMap): string | undefined {
   const root = missingField(source, defaultedCollections);
   if (root) return root;
 
-  // Reading direction can fall back to the first scenario's step arrays.
-  for (const [i, step] of source.scenarios[0].steps.entries()) {
-    const field = missingField(step, stepDefaults);
-    if (field) return `scenarios[0].steps[${i}].${field}`;
+  for (const [i, scenario] of source.scenarios.entries()) {
+    for (const [j, step] of scenario.steps.entries()) {
+      const field = missingField(step, stepDefaults);
+      if (field) return `scenarios[${i}].steps[${j}].${field}`;
+    }
   }
 
   for (const [i, hint] of (source.layout?.hints ?? []).entries()) {

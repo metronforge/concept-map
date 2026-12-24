@@ -2,6 +2,13 @@
 // Margin = min(1000 B, 3% of measured gzip), rounded down.
 const cases = [
   {
+    name: "trace recorder (without DOM or Zod)",
+    path: "dist/trace/index.js",
+    gzip: true,
+    // Record scenarios from a run. Measured 1918 B + 57 B margin.
+    limit: "1975 B",
+  },
+  {
     name: "colour palette and checks (without DOM or Zod)",
     path: "dist/color/index.js",
     gzip: true,

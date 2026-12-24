@@ -1,6 +1,22 @@
 module.exports = {
   forbidden: [
     {
+      name: "trace-only-trace-at-runtime",
+      severity: "error",
+      from: { path: "^src/trace/" },
+      to: {
+        path: "^src/",
+        pathNot: "^src/trace/",
+        dependencyTypesNot: ["type-only"],
+      },
+    },
+    {
+      name: "trace-is-independent",
+      severity: "error",
+      from: { path: "^src/", pathNot: "^src/trace/" },
+      to: { path: "^src/trace/" },
+    },
+    {
       name: "color-only-color",
       severity: "error",
       from: { path: "^src/color/" },

@@ -36,7 +36,7 @@ export function createDomMeasurer(host: HTMLElement): LabelMeasurer {
 }
 
 /** Measure the page's arrow-label style and existing wrapping. */
-export function domMeasurer(host: HTMLElement): Measurer {
+export function domMeasurer(host: HTMLElement, textSize = 10.5): Measurer {
   const fallback = createDomMeasurer(host);
   return {
     name: "dom",
@@ -45,7 +45,7 @@ export function domMeasurer(host: HTMLElement): Measurer {
         (el) =>
           style.edge ? el.dataset.edge === style.edge : el.textContent === text,
       );
-      if (!text || !label || !style.mono || style.fontSize !== 10.5)
+      if (!text || !label || !style.mono || style.fontSize !== textSize)
         return { ...fallback(text, style), uncertainty: style.fontSize / 64 };
       return measureArrow(host, label);
     },

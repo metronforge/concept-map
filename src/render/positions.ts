@@ -11,6 +11,6 @@ export function nodeText(node: ResolvedMap["nodes"][string]) {
   };
 }
 
-export function calloutPoint(box: Box, place = 0) {
-  return badgeRowPoint(box, place, "left");
+export function calloutPoint(box: Box, place = 0, size?: number) {
+  return badgeRowPoint(box, place, "left", size);
 }

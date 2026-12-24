@@ -23,7 +23,7 @@ export interface Frame {
 export function derive(
   map: ResolvedMap,
   state: PlayerState,
-  options: { labelsInPanel?: boolean } = {},
+  options: { labelsInPanel?: boolean; textSize?: number } = {},
 ): Frame {
   const s = map.scenarios[state.scenario],
     steps = s.steps,
@@ -107,7 +107,12 @@ export function derive(
       const visit = visits.get(node) ?? 0;
       visits.set(node, visit + 1);
       if (i > upto) return;
-      const [x, y] = badgeRowPoint(map.nodes[node].box, visit, "right");
+      const [x, y] = badgeRowPoint(
+        map.nodes[node].box,
+        visit,
+        "right",
+        options.textSize,
+      );
       badges.push({
         x,
         y,

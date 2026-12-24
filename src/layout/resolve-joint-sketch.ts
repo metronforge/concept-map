@@ -6,7 +6,7 @@ import { measured } from "./measured.js";
 import { resolveMeasured } from "./resolve-measured.js";
 import { placeAnnotations } from "./stages/placement.js";
 import { measuredNodeText, placedNodeText } from "./measured-node-text.js";
-import { refine } from "./stages/refine.js";
+import { refineLayout } from "./stages/refine.js";
 import { atWidth, drawingSize, needsWidthPass } from "./width.js";
 
 /** Reserve narrow label boxes before converting centres to baselines and
@@ -47,7 +47,11 @@ export function resolveJointSketch(
       ? reserve(reserved)
       : reserved;
   const finalMeasure = atWidth(measurer, final, widthEm);
-  return refine(final, finalMeasure, measuredNodeText(final, finalMeasure));
+  return refineLayout(
+    final,
+    finalMeasure,
+    measuredNodeText(final, finalMeasure),
+  );
 }
 
 function reserveLabels(

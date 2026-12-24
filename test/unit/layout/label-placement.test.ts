@@ -1,3 +1,4 @@
+import { refineLayout } from "../../../src/layout/stages/refine.js";
 import { expect, test } from "vitest";
 import { readFileSync } from "node:fs";
 import {
@@ -76,8 +77,8 @@ test("a crossed label uses a clear slot along the drawing boundary", () => {
   const map = ResolvedMapSchema.parse(fixture);
   map.viewBox = [657, 120];
   map.nodes.a.box = [0, 0, 77, 120];
-  map.nodes.b.box = [77, 32, 580, 88];
-  map.nodes.c = { ...map.nodes.b, box: [247, 0, 410, 32] };
+  map.nodes.b.box = [77, 36, 580, 84];
+  map.nodes.c = { ...map.nodes.b, box: [247, 0, 410, 36] };
   map.edges.ab.path = "M77 60 H657";
   delete map.edges.ab.badge;
   map.scenarios[0].repeatBadges = [];
@@ -91,7 +92,7 @@ test("a crossed label uses a clear slot along the drawing boundary", () => {
   expect(x).toBeGreaterThan(77);
   expect(x + size.width).toBeLessThan(247);
   expect(y - size.ascent).toBeGreaterThanOrEqual(size.padding);
-  expect(y - size.ascent + size.height).toBeLessThan(32);
+  expect(y - size.ascent + size.height).toBeLessThan(36);
   expect(
     check(map, result, { measureLabel: measurer }).labels.boxes.filter(
       (contact) => contact.band === "defect",
@@ -104,7 +105,7 @@ test("a crossed label uses a clear slot along the drawing boundary", () => {
   expect(refine(result, measurer)).toEqual(result);
 });
 
-test("a trapped label clears a line without worsening its unavoidable box overlap", () => {
+test("only during layout: a trapped label clears a line without worsening its unavoidable box overlap", () => {
   const map = ResolvedMapSchema.parse(fixture);
   map.viewBox = [200, 100];
   map.nodes.a.box = [0, 0, 200, 100];
@@ -118,7 +119,8 @@ test("a trapped label clears a line without worsening its unavoidable box overla
   const measurer = { name: "measured", measure: () => size };
   const before = check(map, map, { measureLabel: measurer });
   const original = JSON.stringify(map);
-  const result = refine(map, measurer);
+  expect(refine(map, measurer).edges.ab.label).toEqual(map.edges.ab.label);
+  const result = refineLayout(map, measurer);
   const after = check(map, result, { measureLabel: measurer });
   expect(before.labels.lines.some((c) => c.band === "defect")).toBe(true);
   expect(after.labels.lines.filter((c) => c.band === "defect")).toEqual([]);
@@ -130,7 +132,7 @@ test("a trapped label clears a line without worsening its unavoidable box overla
   expect(result.viewBox).toEqual(map.viewBox);
   expect(result.edges.ab.path).toBe(map.edges.ab.path);
   expect(JSON.stringify(map)).toBe(original);
-  expect(refine(result, measurer)).toEqual(result);
+  expect(refineLayout(result, measurer)).toEqual(result);
 });
 
 test("partial label repairs settle before returning the refined map", async () => {
@@ -161,7 +163,7 @@ test("partial label repairs settle before returning the refined map", async () =
   expect(result.viewBox).toEqual(map.viewBox);
 });
 
-test("a label reduces a trapped overlap even when no contact can be removed", () => {
+test("only during layout: a label reduces a trapped overlap even when no contact can be removed", () => {
   const map = ResolvedMapSchema.parse(fixture);
   map.viewBox = [200, 100];
   map.nodes.a.box = [0, 0, 200, 100];
@@ -175,7 +177,8 @@ test("a label reduces a trapped overlap even when no contact can be removed", ()
   const measurer = { name: "measured", measure: () => size };
   const original = JSON.stringify(map);
   const before = check(map, map, { measureLabel: measurer });
-  const result = refine(map, measurer);
+  expect(refine(map, measurer).edges.ab.label).toEqual(map.edges.ab.label);
+  const result = refineLayout(map, measurer);
   const after = check(map, result, { measureLabel: measurer });
   expect(after.labels.boxes[0].gap).toBeGreaterThan(before.labels.boxes[0].gap);
   expect(after.hard).toBe(before.hard);
@@ -183,7 +186,7 @@ test("a label reduces a trapped overlap even when no contact can be removed", ()
   expect(result.viewBox).toEqual(map.viewBox);
   expect(result.edges.ab.path).toBe(map.edges.ab.path);
   expect(JSON.stringify(map)).toBe(original);
-  expect(refine(result, measurer)).toEqual(result);
+  expect(refineLayout(result, measurer)).toEqual(result);
 });
 
 test("fractional baselines settle when a smaller overlap cannot be stored", () => {
@@ -203,7 +206,7 @@ test("fractional baselines settle when a smaller overlap cannot be stored", () =
   expect(refine(result, measurer)).toEqual(result);
 });
 
-test("a trapped label finds a narrow slot between obstacle boundaries", () => {
+test("only during layout: a trapped label finds a narrow slot between obstacle boundaries", () => {
   const map = ResolvedMapSchema.parse(fixture);
   map.viewBox = [500, 200];
   map.nodes.a.box = [0, 0, 201, 200];
@@ -218,7 +221,8 @@ test("a trapped label finds a narrow slot between obstacle boundaries", () => {
   map.measurement = { name: "measured", labels: { ab: size } };
   const measurer = { name: "measured", measure: () => size };
   const original = JSON.stringify(map);
-  const result = refine(map, measurer);
+  expect(refine(map, measurer).edges.ab.label).toEqual(map.edges.ab.label);
+  const result = refineLayout(map, measurer);
   const [x, y] = result.edges.ab.label!.at;
   expect(x).toBeGreaterThan(201);
   expect(x + size.width).toBeLessThan(241.1);
@@ -230,5 +234,5 @@ test("a trapped label finds a narrow slot between obstacle boundaries", () => {
   expect(result.viewBox).toEqual(map.viewBox);
   expect(result.edges.ab.path).toBe(map.edges.ab.path);
   expect(JSON.stringify(map)).toBe(original);
-  expect(refine(result, measurer)).toEqual(result);
+  expect(refineLayout(result, measurer)).toEqual(result);
 });

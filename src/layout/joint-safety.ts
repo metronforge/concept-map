@@ -8,7 +8,7 @@ import { drawingMeasurer, type RouteRefinement } from "./route-drawings.js";
 import { jointFacts } from "./drawing-facts.js";
 import { routingPolicy, type Policy } from "./screen-drawing.js";
 import { constraintRule, drawingDeferred } from "./drawing-constraints.js";
-import { refine } from "./stages/refine.js";
+import { refineLayout } from "./stages/refine.js";
 
 export const jointPolicy: Policy = {
   ...routingPolicy,
@@ -40,7 +40,7 @@ export function jointSafety(
           ? (textAt?.(boxesOf(map)) ?? measuredNodeText(map, measurer))
           : raw.text,
         refined: () =>
-          jointFacts(source, refine(map, host, raw.text), host, raw.text),
+          jointFacts(source, refineLayout(map, host, raw.text), host, raw.text),
       };
     },
     jointPolicy,

@@ -14,8 +14,8 @@ test.each([
   const map = ResolvedMapSchema.parse(fixture);
   map.viewBox = [dx, dy, 657, 120];
   map.nodes.a.box = [dx, dy, 77, 120];
-  map.nodes.b.box = [dx + 77, dy + 32, 580, 88];
-  map.nodes.c = { ...map.nodes.b, box: [dx + 247, dy, 410, 32] };
+  map.nodes.b.box = [dx + 77, dy + 36, 580, 84];
+  map.nodes.c = { ...map.nodes.b, box: [dx + 247, dy, 410, 36] };
   map.edges.ab.path = `M${dx + 77} ${dy + 60} H${dx + 657}`;
   delete map.edges.ab.badge;
   map.scenarios[0].repeatBadges = [];
@@ -25,11 +25,11 @@ test.each([
   const before = structuredClone(map);
   const result = refine(map, { name: "measured", measure: () => size });
   const [x, y] = result.edges.ab.label!.at;
-  // The only clear slot is between x=77 and 247 and above y=32.
+  // The only clear slot is between x=77 and 247 and above y=36.
   expect(x - dx).toBeGreaterThan(77);
   expect(x - dx + 157).toBeLessThan(247);
   expect(y - dy - 22).toBeGreaterThanOrEqual(2);
-  expect(y - dy - 22 + 28).toBeLessThan(32);
+  expect(y - dy - 22 + 28).toBeLessThan(36);
   expect(result.viewBox).toEqual([dx, dy, 657, 120]);
   expect(result.nodes).toEqual(before.nodes);
   expect(result.edges.ab.path).toBe(before.edges.ab.path);

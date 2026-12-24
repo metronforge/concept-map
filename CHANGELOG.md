@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.9.5](https://github.com/metronforge/concept-map/compare/v0.9.4...v0.9.5) (2026-12-24)
+
+
+### Features
+
+* let a host layout offer a narrow layout ([4cdc5e5](https://github.com/metronforge/concept-map/commit/4cdc5e536c8128aca68779ded726326596b042e7))
+
+
+### Bug Fixes
+
+* keep box text inside its box in narrow layouts ([e1508ec](https://github.com/metronforge/concept-map/commit/e1508ecb7492d4e4714e850753120bd261ef4ad7))
+* scale step numbers with their text in narrow layouts ([50e8f67](https://github.com/metronforge/concept-map/commit/50e8f67965ba700b217de5c5931cfb95627a70bc))
+* use a narrow layout when a drawing does not fit ([4cdc5e5](https://github.com/metronforge/concept-map/commit/4cdc5e536c8128aca68779ded726326596b042e7))
+
 ## [0.9.4](https://github.com/metronforge/concept-map/compare/v0.9.3...v0.9.4) (2026-12-23)
 
 

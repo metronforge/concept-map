@@ -6,7 +6,15 @@ export function paintContacts(page: Page) {
   return page.evaluate(async () => {
     const { check } = await import("/assets/integration.js");
     const player = document.querySelector("concept-map")!.player;
-    return check(player.map, player.map, {
+    const drawn = structuredClone(player.map);
+    for (const label of player.root.querySelectorAll(".etext")) {
+      if (getComputedStyle(label).visibility === "hidden")
+        delete drawn.edges[label.dataset.edge].label;
+    }
+    return check(player.map, drawn, {
+      textSize: Number(
+        player.root.querySelector(".map svg").getAttribute("font-size") ?? 10.5,
+      ),
       margin: 0,
       tolerance: 0,
       measureLabel(_text, style) {

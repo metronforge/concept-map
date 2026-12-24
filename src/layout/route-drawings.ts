@@ -8,10 +8,10 @@ import type {
 } from "./types.js";
 import { resolveMeasured } from "./resolve-measured.js";
 import { labels, TEXT } from "./stages/drawn.js";
-import { placeAnnotations } from "./stages/placement.js";
+import { placeAnnotations, placeRaw } from "./stages/placement.js";
 import { byDrawing } from "./drawing-cache.js";
 import { routesWithCrossings } from "./route-facts.js";
-import { atWidth } from "./width.js";
+import { atWidth, drawingSize } from "./width.js";
 import { refine } from "./stages/refine.js";
 
 export interface RouteRefinement {
@@ -30,7 +30,7 @@ export function drawingMeasurer(
   const host = atWidth(refinement.measurer, map, refinement.widthEm);
   const labels = new Map<string, LabelSize>();
   return {
-    name: host.name,
+    ...host,
     measure(text, style) {
       if (style.edge === undefined) return host.measure(text, style);
       const size = labels.get(style.edge) ?? host.measure(text, style);
@@ -69,7 +69,11 @@ export function routeDrawings(
   );
   const draw = byDrawing((result: LayoutResult) => {
     const reserved = resolve(result);
-    return routeFacts(source, placeAnnotations(reserved), measure(reserved));
+    return routeFacts(
+      source,
+      placeRaw(reserved, drawingSize(measurer)),
+      measure(reserved),
+    );
   });
   return {
     source,
@@ -101,6 +105,7 @@ export function alignedDrawings(routes: RouteDrawings): RouteDrawings {
       undefined,
       undefined,
       displayedLabels(reserved),
+      drawingSize(routes.measurer),
     );
     return routeFacts(routes.source, map, routes.measure(reserved));
   });

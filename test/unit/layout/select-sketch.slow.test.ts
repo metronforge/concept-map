@@ -111,8 +111,8 @@ it("keeps the existing drawing when the certified proposal adds crossings", asyn
 });
 
 it("rejects an uncertified fallback even when its pin distance is better", async () => {
-  // At 45 em the incumbent still has the engine route and a larger pin error.
-  const f = await fixture("1-1", elkEngine, 45);
+  // At 39 em the incumbent still has the engine route and a larger pin error.
+  const f = await fixture("1-1", elkEngine, 39);
   // An interior terminal makes the one-route proposal fail. Its engine fallback
   // still has better pin distance, so geometry scores alone would accept it.
   const edge = f.problem.edges[0];
@@ -148,7 +148,7 @@ it("rejects an uncertified fallback even when its pin distance is better", async
       bends: 32,
     },
   });
-  expect(selected.choice.existing.pinDistance).toBeCloseTo(1237.9002199931306);
+  expect(selected.choice.existing.pinDistance).toBeCloseTo(1336.8500263210751);
   expect(selected.choice.joint.pinDistance).toBeLessThan(
     selected.choice.existing.pinDistance,
   );

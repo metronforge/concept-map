@@ -31,6 +31,7 @@ export function viewportBounds(
   badges: Record<string, LayoutPoint>,
   nodes: ReturnType<typeof occupiedNodeExtents>,
   padding: number,
+  size?: number,
 ): LayoutBox {
   const boxes = [
     ...Object.values(nodes).map((extent) => extent.box),
@@ -42,7 +43,7 @@ export function viewportBounds(
       [...Object.values(result.lanes), ...Object.values(frames)],
       BAND_OUTLINE - padding,
     ),
-    ...Object.values(badges).map((at) => stepBox(at, padding)),
+    ...Object.values(badges).map((at) => stepBox(at, padding, size)),
   ];
   for (const e of graph.edges) {
     const r = result.edges[e.id];

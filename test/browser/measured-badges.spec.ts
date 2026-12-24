@@ -25,6 +25,15 @@ for (const width of [1280, 390])
       await el.ready;
       await document.fonts.ready;
     }, source);
+    const start = page.locator('.etext[data-edge="start"]');
+    if (width === 390) {
+      await expect(page.locator(".map svg")).toHaveAttribute("font-size", /.+/);
+      await expect(start).toHaveCSS("visibility", "hidden");
+      await expect(page.locator(".arrow-labels")).toBeVisible();
+      await expect(page.locator(".arrow-labels")).toContainText(
+        source.edges.start.label,
+      );
+    } else await expect(start).toBeVisible();
     for (let step = 0; step < source.scenarios[0].steps.length; step++) {
       await page.evaluate(
         (step) =>
@@ -41,8 +50,11 @@ for (const width of [1280, 390])
       const { domMeasurer } = await import("/assets/integration.js");
       const player = document.querySelector("concept-map")!.player;
       const edge = player.map.edges.start;
-      const size = domMeasurer(player.root).measure(edge.label.text, {
-        fontSize: 10.5,
+      const textSize = Number(
+        player.root.querySelector(".map svg").getAttribute("font-size") ?? 10.5,
+      );
+      const size = domMeasurer(player.root, textSize).measure(edge.label.text, {
+        fontSize: textSize,
         mono: true,
         edge: "start",
       });
@@ -51,9 +63,15 @@ for (const width of [1280, 390])
         edge.label.at[1] - size.ascent + size.height / 2,
       ];
       player.dispatch({ type: "mode", mode: "all" });
+      // Make this one collision visible even in the panel presentation.
+      player.root.querySelector('.etext[data-edge="start"]').style.visibility =
+        "visible";
     });
+    await expect(start).toBeVisible();
     expect(
-      (await paintContacts(page)).some((contact) => contact.b === "step:start"),
+      (await paintContacts(page)).some(
+        (contact) => contact.a === "label:start" && contact.b === "step:start",
+      ),
     ).toBe(true);
   });
 

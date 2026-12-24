@@ -6,7 +6,7 @@ import {
   chooseResponsive,
 } from "../layout/stages/presentation.js";
 import { checkHard } from "../layout/stages/hard-check.js";
-import { refine, nodeTextBounds } from "../layout/stages/refine.js";
+import { refine, nodeTextBounds, labelSize } from "../layout/stages/refine.js";
 import { readyNodeTextMeasurer } from "./nodeTextMeasurer.js";
 import { domMeasurer } from "./measureLabel.js";
 import { sizeLabels, type Geometry } from "./geometry.js";
@@ -62,9 +62,10 @@ function fitDrawing(
   svg.applyGeometry(map);
   sizeLabels(root, map, geo, true);
   const measure = readyNodeTextMeasurer(root, map);
+  const labels = { ...domMeasurer(root), [labelSize]: svg.textSize };
   const result = refine(
     map,
-    domMeasurer(root),
+    labels,
     measure ? nodeTextBounds(map, measure) : undefined,
   );
   svg.applyGeometry(result);

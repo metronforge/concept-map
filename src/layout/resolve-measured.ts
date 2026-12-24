@@ -1,3 +1,4 @@
+import { drawingSize } from "./width.js";
 import type { SourceMap } from "../schema.js";
 import type { Measurer } from "./ports.js";
 import type { LayoutGraph, LayoutResult } from "./types.js";
@@ -18,6 +19,7 @@ export function resolveMeasured(
     result,
     measurer.measure.bind(measurer),
     nodeText,
+    drawingSize(measurer),
   );
   resolved.measurement = {
     name: measurer.name,

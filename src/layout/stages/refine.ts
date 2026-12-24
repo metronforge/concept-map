@@ -1,3 +1,4 @@
+import { drawingSize } from "../width.js";
 import type { ResolvedMap } from "../../schema.js";
 import type { Measurer } from "../ports.js";
 import type { NodeTextMeasurer } from "../occupied-extent.js";
@@ -46,6 +47,7 @@ export function refine(
   measurer: Measurer,
   nodeText?: NodeTextMeasurer,
 ): ResolvedMap {
+  const size = drawingSize(measurer);
   const text = labels(map, measurer);
   const measuredMap = {
     ...map,
@@ -54,10 +56,13 @@ export function refine(
   };
   return placeAnnotations(
     measuredMap,
-    fixedAnnotations(measuredMap, measurer, nodeText),
+    fixedAnnotations(measuredMap, measurer, nodeText, size),
     nodeText,
+    undefined,
+    size,
   );
 }
 
 // Shared variant adapter for the browser refinement boundary.
 export { nodeTextBounds } from "../node-text-variants.js";
+export { labelSize } from "../width.js";

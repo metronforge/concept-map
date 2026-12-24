@@ -28,7 +28,9 @@ const levels = {
   },
   dagre: {
     natural: [64, 1289, 220.797475, 8, 6, 154],
-    narrow: [77, 1293, 375.976036, 15, 8, 259],
+    // 24 Dec 2026, approved scaled step numbers. Map 3-3 selects another
+    // variant and 4-4 takes another route. Measured distance 403.66076035.
+    narrow: [75, 1292, 403.660761, 17, 9, 251],
   },
 };
 

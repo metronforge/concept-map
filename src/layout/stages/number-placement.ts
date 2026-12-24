@@ -26,10 +26,16 @@ export function placeNumbers(
   fixed: ReadonlySet<string> = new Set(),
   measure?: NodeTextMeasurer,
   displayedLabels?: LayoutBox[],
+  size = TEXT,
 ): ResolvedMap {
   const states = visibility(map);
-  const placed = fixedNumberBoxes(map, fixed);
-  const { obstacles, search } = numberObstacles(map, measure, displayedLabels);
+  const placed = fixedNumberBoxes(map, fixed, size);
+  const { obstacles, search } = numberObstacles(
+    map,
+    measure,
+    displayedLabels,
+    size,
+  );
   const badge = (id: string, at: LayoutPoint) => {
     const near = placed
       .filter((other) => together(map, states, id, other.id))
@@ -39,8 +45,9 @@ export function placeNumbers(
       obstacles.concat(near),
       map.viewBox,
       search.concat(near),
+      size,
     );
-    placed.push({ id, box: stepBox(point) });
+    placed.push({ id, box: stepBox(point, 0, size) });
     return point;
   };
   const result = JSON.parse(JSON.stringify(map)) as ResolvedMap;
@@ -59,8 +66,9 @@ function numberObstacles(
   map: ResolvedMap,
   measure?: NodeTextMeasurer,
   displayedLabels?: LayoutBox[],
+  size = TEXT,
 ) {
-  const obstacles = Object.values(occupiedExtents(map, TEXT, measure)).map(
+  const obstacles = Object.values(occupiedExtents(map, size, measure)).map(
     (n) => n.box,
   );
   if (displayedLabels) obstacles.push(...displayedLabels);
@@ -77,7 +85,11 @@ function numberObstacles(
   return { obstacles, search };
 }
 
-function fixedNumberBoxes(map: ResolvedMap, fixed: ReadonlySet<string>) {
+function fixedNumberBoxes(
+  map: ResolvedMap,
+  fixed: ReadonlySet<string>,
+  size: number,
+) {
   const points = Object.entries(map.edges).flatMap(([id, edge]) =>
     edge.badge && fixed.has(`step:${id}`)
       ? [{ id: `step:${id}`, at: edge.badge }]
@@ -88,5 +100,5 @@ function fixedNumberBoxes(map: ResolvedMap, fixed: ReadonlySet<string>) {
       const id = `repeat:${i}:${repeat.step}`;
       if (fixed.has(id)) points.push({ id, at: repeat.at });
     }
-  return points.map(({ id, at }) => ({ id, box: stepBox(at) }));
+  return points.map(({ id, at }) => ({ id, box: stepBox(at, 0, size) }));
 }

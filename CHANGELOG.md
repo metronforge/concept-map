@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.9.6](https://github.com/metronforge/concept-map/compare/v0.9.5...v0.9.6) (2026-12-24)
+
+
+### Features
+
+* report arrows that touch none of a step's current nodes ([0ea6aef](https://github.com/metronforge/concept-map/commit/0ea6aef8a27ccf6d70befb4d891208de311730b3))
+
+
+### Bug Fixes
+
+* keep step numbers apart in narrow layouts ([8446841](https://github.com/metronforge/concept-map/commit/8446841bc522613e51aad606fed9fa87b4476012))
+
 ## [0.9.5](https://github.com/metronforge/concept-map/compare/v0.9.4...v0.9.5) (2026-12-24)
 
 

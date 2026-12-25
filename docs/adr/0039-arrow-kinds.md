@@ -35,5 +35,5 @@ Status: accepted by the author on 25 Dec 2026. Follows
 - A fixed set of meanings: rejected, subjects differ.
 - The accent colour for the current arrow: rejected, the meaning would vanish
   at the step that explains it.
-- A legend or special arrowheads: not now. Both can be added later without a
+- A legend (#533) or special arrowheads: not now. Both can be added later without a
   change to existing maps.

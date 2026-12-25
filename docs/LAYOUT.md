@@ -1,270 +1,170 @@
 # Layout for format 3
 
-The [proposed exact placement specification](https://github.com/metronforge/concept-map/blob/022bff7/docs/exact-placement/README.md)
-defines the mathematical contracts under review in issue #318.
-
-Layout is an explicit asynchronous step before rendering. Install the engine
-you intend to use; neither engine is loaded by the package root or player.
+Choose an engine object and await layout before rendering. Install the optional peer
+`@dagrejs/dagre@^3.1.3` (recommended) or `elkjs@^0.12.1` for `elkEngine` from
+`@metronforge/concept-map/layout/elk`. Neither root nor player loads one. For source maps set
+`layout="dagre"`, `layout="elk"` or `element.layout` on the [element](INTEGRATION.md) ([ADR
+0024](adr/0024-lazy-element-layout.md)).
 
 ```ts
-import { layout } from "@metronforge/concept-map/layout";
+import { SourceMapSchema } from "@metronforge/concept-map";
+import { layout, check, layoutNarrow } from "@metronforge/concept-map/layout";
 import { dagreEngine } from "@metronforge/concept-map/layout/dagre";
 
+const source = SourceMapSchema.parse(json);
 const resolved = await layout(source, dagreEngine);
 ```
 
-Engines are objects: pass `dagreEngine` itself, without calling it.
-Alternatively import `elkEngine` from
-`@metronforge/concept-map/layout/elk` and pass it as the second argument.
-The optional peers are `@dagrejs/dagre@^3.1.3` and `elkjs@^0.12.1`.
-`layout()` requires an explicit engine; dagre is the recommended starting
-choice. The custom element also requires a choice for source maps: set
-`layout="dagre"` or `layout="elk"`, or supply an `element.layout` callback.
-See [integration](INTEGRATION.md).
-
 ## Validation boundary
 
-Before measuring or calling an engine, `layout()` parses the map and checks
-every node, lane, edge, scenario, step, definition and code reference. Errors
-include a source path and unknown ID, for example:
+`layout` parses and checks references before measuring or calling the engine. It preserves
+complete hand geometry, rejects partial geometry and never mutates input. For parsed maps call
+`validateReferences(map)` separately. Parsing alone does not validate node, lane, edge,
+scenario, step, definition and code references. Errors identify the path and ID, e.g.
+`scenarios[0].steps[1].show: unknown node “gest”`. Scenario IDs must be unique, step IDs
+unique within each scenario. Concept links use their explicit scenario, then
+`conceptScenario`, then the first scenario.
 
-```text
-scenarios[0].steps[1].show: unknown node “gest”
+## Layout options
+
+- `intent` defaults to true. False removes only derived order, main path and free-edge
+  preferences on both passes. Direction, lanes and stated hints remain.
+- `onUnsupportedHints` receives dropped hints with reasons and available conflicts.
+- `strict` defaults to false. True runs the [drawing check](#check-a-drawing) with the
+  supplied measurer adjusted for final scale and throws on hard defects.
+- `signal` is optional. Both layout functions check `signal.aborted` between attempts
+  (`AbortError`). A call permits 1,000 placement solves or channel routings across draws and
+  retries.
+- `measureLabel` and `widthEm` control measurement and scaling below.
+
+### Layout for a known width
+
+`widthEm` is available width divided by on-page arrow text size in the same units (360 px / 16
+px = 22.5). Supply a finite positive number.
+
+```ts
+const proposal = await layout(source, dagreEngine, { widthEm: 22.5 });
+const narrow = await layoutNarrow(source, dagreEngine, 22.5, { signal });
 ```
 
-Scenario IDs and step IDs within a scenario must be unique. Concept step links
-use their explicit scenario, then `conceptScenario`, then the first scenario.
-`validateReferences()` is also available for already parsed maps.
+Omit `widthEm` for natural size. A fitting drawing or hand geometry stays as is. Otherwise the
+ordinary width pass uses at most two draws. The first determines text reservations for the
+second. Refine labels and numbers at the returned scale. Hint stages can make further engine
+calls. Check the proposal with real fonts.
 
-Fully resolved maps retain their hand geometry after validation; partial geometry
-is rejected. The input is never mutated. A resolved map with an invalid reference
-is rejected, even if the renderer previously tolerated it. Schema parsing alone
-does not provide this semantic validation.
+`layoutNarrow` takes only `signal` as an option. Divide viewBox width by widthEm to get label
+size. Return natural at ≤10.5 units. Otherwise resize up to six times with font tables,
+yielding between draws. Return `undefined` above 1.5 times the starting size or without
+convergence (relative change below 2%).
+
+With `narrowLayout` (automatic for built-in element engines on source maps), the player tries
+a narrow drawing for overflow beyond 1 px or placement defects. Prefer clean fitting wide,
+then clean narrow, then a successful narrow panel retry. Overflow alone keeps wide labels
+visible if no alternative works. See [ADR 0035](adr/0035-placement-mathematics.md).
 
 ## Measurement
 
-The default DOM-free measurer uses a committed DejaVu Sans advance table covering ASCII, printable Latin-1, Latin Extended-A,
-Greek/Coptic, Cyrillic and General Punctuation,
-a fixed mono advance and a conservative one-em fallback for other characters.
-It measures plain text without evaluating markup. It is deterministic, but cannot
-guarantee a match to arbitrary host fonts. The font attribution is shipped beside
-the table. Node boxes also reserve space for tags and scenario-specific labels.
-
-For host-font measurements, wait for fonts to load and inject the browser adapter:
+`layout` and `check` accept a `measureLabel` function or a `Measurer` with `name` and
+`measure(text, style)`. The deterministic `fontTableMeasurer` uses DejaVu Sans advances for
+ASCII, printable Latin-1, Latin Extended-A, Greek/Coptic, Cyrillic and General Punctuation, a
+fixed mono advance and a one-em fallback. It measures plain text. Fonts can change geometry.
+Attribution accompanies the table.
 
 ```ts
 import { createDomMeasurer } from "@metronforge/concept-map/layout/browser";
 
 await host.ownerDocument.fonts.ready;
-const resolved = await layout(source, dagreEngine, {
+const map = await layout(source, dagreEngine, {
   measureLabel: createDomMeasurer(host),
 });
 ```
 
-The host must be connected and visible, with the intended `--cmap-font-sans`
-and `--cmap-font-mono` values. Measurement removes its temporary elements.
-Different fonts or measurers can produce different geometry.
-
-### Layout for a known width
-
-Pass `widthEm` to reserve space for text that grows relative to a map when
-the drawing shrinks to its container. The value is the available width divided
-by the intended on-page arrow-label font size, in the same units. For example,
-a 360 px container with 16 px arrow text has `widthEm: 22.5`.
-
-```ts
-const narrow = await layout(source, dagreEngine, { widthEm: 22.5 });
-```
-
-The width must be finite and positive. When the natural drawing is wider,
-layout uses its scale to reserve larger text in a second engine pass, then
-refines arrow labels and step numbers at the returned drawing's scale using
-the shared placement stage. Engine calls are bounded at two: some graphs
-cannot fit their text at the requested width. The result remains a proposal;
-check it with the actual drawn font before choosing it over panel labels.
-`strict` checks using the final scale and the supplied measurer.
-
-Omitting the option, or supplying a width at least as large as the natural
-drawing, preserves the default result. Resolved hand drawings retain their
-geometry even when a width is supplied. With a `narrowLayout` callback, the
-player requests and checks a narrow candidate when the wide drawing overflows
-or has hard defects. Custom elements with a source map and an explicit engine attribute
-supply that callback automatically. See [integration](INTEGRATION.md).
+Use a connected, visible host with the intended `--cmap-font-sans` and `--cmap-font-mono`. The
+adapter returns a function and removes temporary elements.
 
 ### Node text containment
 
-Node occupied extents combine the rectangle and attachments with supplied bounds
-for all base and scenario labels and tags at the current position and text size.
-The result is `measured` if every variant is measured and `estimated` otherwise.
-Without a measurer, layout loads no font tables for containment and assumes
-`unmeasured` text fits. Automatic containment requires a measurer.
-
-`checkNodeText(source, resolved, measure?)` lists labels and tags extending past
-resolved node boxes, including scenario overrides. Empty overrides give no finding.
-Each finding gives `node`, `scenario` (`null` for base text), `kind`, `text`, `measurement`,
-`uncertainty` and `overflow` per side in the text's em. Even overflow within the
-allowance appears. Zero uncertainty means the adapter supplied no allowance.
-Default `estimated` bounds use font tables, SVG anchors, CSS font floors, collapsed
-whitespace and tag letter spacing. Browser fitting, fonts, host styles and scaling
-can change these bounds.
-
-An optional `measure(variant)` supplies positioned bounds for each node, scenario,
-kind and text. Return a `TextMeasurement` (also called `NodeTextMeasurement`) with
-`{ box: [x, y, w, h], fontSize, measurement, uncertainty }` in map units. Reserve
-`measured` for real fonts after fitting. The checker ignores saved measurements and
-engine fit claims. Arrow-label contacts still use `measureLabel` independently.
-Request the advisory report explicitly in the player.
+`checkNodeText(source, resolved, measure?)` reports every overflow, even within allowance, for
+nonempty base and scenario labels and tags. Findings give `node`, `scenario` (null for base),
+`kind`, `text`, `measurement`, `uncertainty` and per-side `overflow` in text em. Estimates use
+font tables, SVG anchors, CSS floors, collapsed whitespace and tag spacing. Host styles and
+fitting can differ. Ignore saved metrics and engine claims. Arrow contacts use `measureLabel`
+separately.
 
 ```ts
 import { checkNodeText } from "@metronforge/concept-map/layout";
 import { createNodeTextMeasurer } from "@metronforge/concept-map/layout/browser";
 
-const measureNodeText = await createNodeTextMeasurer(player.root, player.map);
-const textFit = checkNodeText(player.map, player.map, measureNodeText);
+const measure = await createNodeTextMeasurer(player.root, player.map);
+const findings = checkNodeText(player.map, player.map, measure);
 ```
 
-The adapter waits for `document.fonts.ready`, then measures each variant in an
-invisible SVG node clone with the player's styles and tag fitting. It removes
-each clone even if measurement fails, without navigating the player. Bounds and
-font sizes use SVG map units, so narrow drawings retain the same em convention.
-The allowance is 1/64 em; it is not a guarantee of font accuracy. The player must
-be connected and visible. Run the check immediately after awaiting the adapter;
-request it again after changing fonts, width, styles or the map.
+`measure({node, scenario, kind, text})` returns a `TextMeasurement` (alias
+`NodeTextMeasurement`) with `{box: [x,y,w,h], fontSize, measurement, uncertainty}` in SVG
+units. Reserve `measured` for fitted real fonts. Zero means no allowance. The browser adapter
+waits for fonts and measures styled invisible SVG clones including tag fitting without
+navigating. It removes clones even on failure. Use immediately on a connected visible player.
+Recreate after font, style, width or map changes.
 
-For automatic maps, initial arrow-label and number placement, joint-sketch
-annotation placement and final width refinement use the same measurer supplied
-to `layout` for node sizing. Width refinement recomputes the occupied text bounds at the returned drawing's scale.
-Positioned estimates include every scenario label and tag, with supplied ink
-offsets and ascents, in the shared node occupied extent. Positioning uses only
-the supplied measurer; fallback font tables stay in the estimating adapter.
-These remain `estimated` bounds: they combine host font metrics with
-server-rendered text anchors, rather than measuring a live node.
-Automatic layout and joint-sketch resolution include those bounds when
-constructing the viewport, before translating the drawing. The shared resolver
-accepts a bounds function; without it, only rectangles and attachments contribute
-to node extents. It does not import text positioning or font tables. Required
-pins keep their coordinates while the viewport includes the supplied ink.
-Hand drawings retain their coordinates. Joint-sketch acceptance also passes these
-bounds into the shared viewport check at each drawing's own width. It rejects a
-candidate that newly clips a node text variant, while allowing existing clipping
-to remain or be repaired. This guard does not resize the viewport or guarantee
-containment for arbitrary host fonts throughout automatic layout.
-When checking the refined candidate against the engine fallback, joint-sketch
-acceptance uses the same occupied text bounds as annotation placement. This
-keeps its contact verdict tied to the drawing that refinement actually produces.
-Raw and refined sketch acceptance also check arrow labels and numbers against
-the occupied node extents, including every scenario text variant. A new hard
-annotation contact rejects the candidate; an existing contact may remain or be
-repaired. These internal guards keep the public hard report unchanged.
+[Occupied extents](adr/0031-object-geometry.md) combine rectangles, attachments and all
+supplied variants. They are `measured` if all variants are measured, `estimated` otherwise.
+Without bounds the resolver assumes `unmeasured` text fits and loads no tables. Automatic
+sizing reserves tags and scenario labels. Initial and joint sketch annotations and final
+refinement use the sizing measurer, including supplied ink offsets and ascents at server
+anchors. These estimates are recomputed at the returned scale. Include ink in the viewport
+before translation, keeping required pins fixed.
+
+Joint sketch checks use these same bounds at each drawing's width. Reject new clipping of any
+variant and new hard label or number contacts with occupied extents, checking raw and refined
+geometry against fallback. Existing issues may remain or improve. These guards neither resize
+the viewport nor change public `hard` or guarantee containment with arbitrary fonts.
 
 ### Lane and frame headings
 
-`checkHeadings(source, resolved, measure?)` reports headings clipped by their
-own box or touching another heading, a node box, an arrow path or label, or a
-step number; members inside a background and text on its own border are fine. A
-finding names the `heading` and gives per-side `overflow`, or the `other` object
-and `overlap` in em (0 for a touch). Default bounds are `estimated` from CSS
-font metrics and can miss a touch; `createHeadingMeasurer(player.root)` from
-`./layout/browser` measures drawn headings after fonts load, and any `measure({
-kind, id, text })` may return a `TextMeasurement`. Both text checks are
-advisory: `check()`, `LayoutReport`, `hard` and `strict` layout do not change.
+`checkHeadings(source, resolved, measure?)` lists own-box clipping or contacts with another
+heading, node box, arrow path or label, or step number. Members inside a background and text
+on its own border are allowed. Each `heading` has per-side `overflow` or an `other` object and
+`overlap` in em (zero for touch). CSS estimates can miss touches. Supply `measure({kind, id,
+text})` returning a `TextMeasurement`, e.g. `await createHeadingMeasurer(player.root)` from
+`./layout/browser` after fonts load. Both text checks are advisory and separate from `check`,
+`LayoutReport`, `hard` and strict layout.
 
 ### Refinement after fonts load
 
-`Measurer` is an object with a `name` and `measure(text, style)` method.
-`fontTableMeasurer` is the server adapter. Both `layout` and `check` accept
-this object or the existing plain function in `measureLabel`.
-`createDomMeasurer(host)` keeps returning a plain function.
-
 ```ts
-import { refine, check } from "@metronforge/concept-map/layout";
+import { refine, nodeTextBounds } from "@metronforge/concept-map/layout";
 import { domMeasurer } from "@metronforge/concept-map/layout/browser";
 
-await host.ownerDocument.fonts.ready;
-const measurer = domMeasurer(host);
-const drawn = refine(resolved, measurer);
+const measurer = domMeasurer(player.root);
+const drawn = refine(player.map, measurer, nodeTextBounds(player.map, measure));
 const report = check(source, drawn, { measureLabel: measurer });
 ```
 
-`domMeasurer` reads the player's actual arrow-label font and wrapping when
-markup is present, and otherwise uses the host's font variables. The player
-refines after fonts become ready, after later fonts load and on resize.
-`player.map` retains the refined geometry and all semantic arrow labels,
-including labels currently presented in the panel. DOM code still handles text wrapping,
-node-text fitting and the SVG's size; only the core chooses arrow-label and
-step-number positions.
+`domMeasurer` reads the player's arrow font and wrapping or falls back to host font variables.
+The DOM sizes SVG, wraps and fits text. The core positions annotations. The player refreshes
+real bounds after fonts load, including later loads, and on container or drawing changes.
+`player.map` retains all labels.
 
-Measurements may include `uncertainty`, an allowance for Euclidean boundary displacement in
-map units. The DOM adapter uses 1/64 of the rendered font size for subpixel
-measurement differences. This is an allowance, not a guarantee that different
-fonts have equal metrics. The checker adds the allowances of the text blocks
-in a contact: it calls the contact `clear` or `defect` only when the whole
-gap interval lies in that band, otherwise `tight`. Each recorded contact
-includes its nominal `gap` and, when nonzero, `uncertainty`, both in em.
-The checker measures independently; it never trusts saved uncertainty.
-Font tables and legacy functions omit the allowance, preserving their reports.
-Uncertainty applies only to contacts involving text. Step numbers against
-boxes or other step numbers remain exact.
+The optional third argument is a `NodeTextMeasurer` returning a readonly array of positioned
+measurements per node at current size and fonts. `nodeTextBounds` includes every nonempty base
+and scenario label and tag with origin and allowance. Without it refinement assumes text fits
+and loads no tables.
 
-Boxes, arrows, labels, lanes and frames are always painted (unrevealed ones
-as ghosts), but a step number is painted only in the states that show it: one
-scenario, in step mode at one step or in whole-map mode. Two step numbers are
-checked against each other, and kept apart by number placement, only when
-some state paints both; their contact names that state in `when`, with
-`scenario` and, in step mode, `step`.
-
-`refine` returns a new map. It keeps clear anchors and uses saved measurements
-to preserve label centres when fonts change. A blocked number slides along its
-arrow, first seeking 3 units of clearance, then trying without the margin.
-Moved labels must clear boxes by the normal check margin. With no suitable
-position, the annotation stays put and `check` reports remaining contacts.
-Boxes, lanes, frames, paths and the view box stay fixed. Measurements occupy
-one optional resolved field, described in [FORMAT](FORMAT.md#text-measurements).
-
-The optional third argument, `refine(resolved, measurer, nodeText)`, supplies
-positioned node text bounds for annotation placement. The `NodeTextMeasurer`
-callback, `nodeText(nodeId)`, returns all nonempty base/scenario label and tag
-measurements as a readonly `TextMeasurement[]`. Supply bounds at the current node
-positions, fonts and displayed text size. Refinement uses the shared occupied
-extent both to decide which annotations can stay and to place those that move.
-Clear annotations keep their anchors. Without this argument, node text is
-unmeasured and assumed to fit its box. Refinement does not load font tables or
-measure node text itself. The browser player supplies real-font bounds by default
-once fonts are loaded, and refreshes them on drawing, container and font changes.
-
-Browser callers can obtain this input from the connected drawing:
-
-```ts
-import { nodeTextBounds } from "@metronforge/concept-map/layout";
-import { createNodeTextMeasurer } from "@metronforge/concept-map/layout/browser";
-
-const measure = await createNodeTextMeasurer(player.root, player.map);
-const nodeText = nodeTextBounds(player.map, measure);
-const refined = refine(player.map, measurer, nodeText);
-```
-
-`nodeTextBounds(source, measure)` adapts a positioned variant measurer to the
-per-node callback used by occupied extents. It includes every nonempty base and
-scenario label/tag, preserving the measurement origin and uncertainty. In this
-example the browser measurer waits for fonts and supplies `measured` bounds. Use
-it immediately and recreate it after map, font, style or width changes. The
-player supplies this argument automatically during browser refinement.
+`refine` returns a new map with unchanged boxes, lanes, frames, paths and viewBox. Keep clear
+anchors and use [saved measurements](FORMAT.md#text-measurements) to preserve label centres
+across fonts. Blocked numbers slide along their own arrow seeking 3 units of clearance, then
+trying without margin. Moved labels must clear boxes by the normal check margin. Without a
+suitable position keep the annotation and report contacts ([ADR
+0026](adr/0026-authored-annotations.md)).
 
 ### Arrow labels in the panel
 
-After refinement, `labelsInPanel(resolved, report)` returns true for hard
-arrow-label contacts with lines, boxes, other labels or step numbers. Tight
-contacts and unrelated defects do not trigger it. The player checks again on
-resize and font changes. Labels return to the drawing only when it is clear
-and the container is at least 1 em wider than when they moved to the panel.
-That em uses the drawn arrow text's size, so a small resize near the boundary
-does not repeatedly switch presentations. Boxes, lanes, frames, routes and
-the view box stay fixed.
+`labelsInPanel(drawn, report)` detects hard arrow-label contacts with lines, boxes, labels or
+numbers. Tight or unrelated contacts alone do not trigger it. Recheck on font changes and
+resize. Return to clear wide geometry only after gaining at least 1 em of drawn arrow text
+since switching.
 
 ```ts
-import { labelsInPanel } from "@metronforge/concept-map/layout";
-import { derive, renderSvg, renderPanelParts } from "@metronforge/concept-map";
-
 const frame = derive(drawn, state, {
   labelsInPanel: labelsInPanel(drawn, report),
 });
@@ -272,437 +172,226 @@ const svg = renderSvg(drawn, { frame });
 const panel = renderPanelParts(drawn, frame);
 ```
 
-The selected frame has `panel.arrowLabels`, an ordered list of `{ step, text }`.
-In step mode it contains the current step's labelled arrows, in authored order.
-Whole-map mode groups labels beneath each step title. An arrow used again appears
-beside each step that uses it. Empty labels produce no rows. Inline code, emphasis
-and strong text use the same escaped renderer as step explanations.
-
-The SVG label group becomes hidden and excluded from the accessibility tree;
-the text appears once in the panel. Hidden SVG elements remain available for
-measurement, so resizing can restore the drawing. Width and font changes update
-only label rows, preserving keyboard focus, playback, and the flow log.
-
-`check` judges the geometry supplied to it. To check a presentation with labels
-in the panel, copy the resolved map and omit its edge `label` fields; keep the
-original labels for rendering the panel. The browser acceptance checks read which
-SVG labels are actually visible before constructing that drawing.
-
-Node step numbers mark a scenario's visits to a node. The k-th visit to the
-same node in a scenario sits k row steps (20 units at the arrow-label size)
-left of the box's top-right corner, so repeated visits stay separate. The
-checker compares them with labels, with other boxes, with step numbers painted
-at the same time and with callout markers. Their intended contact with their
-own node is not a defect, but a row that runs past the box's left edge is
-reported as `node-row-end:<node>`. Layout does not yet reserve room for these
-numbers at the displayed text size, so it does not choose between drawings on
-those contacts; `check` still reports them. Curves and arcs are checked as
-chords within 1/1024 unit of the path, a bound subtracted from every gap;
-paths without a stroke contribute no line segments.
+`frame.panel.arrowLabels` lists `{step, text}` in authored order for the current step or
+grouped under each whole-map step title. Repeat reused labels, omit empty ones and escape
+inline formatting as for explanations. Hide SVG labels from view and accessibility but keep
+them measurable. Updating label rows preserves focus, playback and log. To check panel
+geometry omit edge `label` fields from a drawing copy and retain the originals for panel
+rendering.
 
 ## Port contract
 
-`LayoutEngine.layout(LayoutGraph)` returns a promise of `LayoutResult`.
-The graph contains measured nodes, directed edges with optional measured labels,
-and lanes in declaration order. Results contain node/lane boxes and edge
-polylines; optional edge label positions are centres. Coordinates must be finite,
-boxes positive, IDs complete and exact, and nodes must fit their measured sizes
-and assigned lanes. Lanes follow the declared direction: top to bottom for `down`, left to right for
-`right`. Unassigned nodes follow them.
+`LayoutEngine.layout(LayoutGraph)` returns a promise of `LayoutResult`. Supply measured nodes,
+directed edges with optional measured labels and lanes in declaration order. Return positive
+node and lane boxes, edge polylines and optional label centres. Use finite coordinates and
+complete, exact IDs. Nodes must fit their measurements and assigned lanes. Ordered disjoint
+lanes run top to bottom (`direction: "down"`, default) or left to right (`"right"`).
+Unassigned nodes follow. Empty lanes reserve space through internal anchors. Layout verifies
+lanes from source even without strict mode. Direction guides cycles without imposing order.
+Layout derives frames, annotations and viewport.
 
-Both adapters accept the source map’s optional `direction: "down" | "right"`;
-omission means `down`. This sets the axis, not a required order for cyclic graphs. ELK uses native layered partitions and
-orthogonal routing. Dagre lays out the graph, stacks lane groups, translates
-within-lane routes and generates orthogonal cross-lane routes. Empty lanes reserve
-space via internal anchors. These are constraints, not claims about visual quality.
-The resolver derives frames, labels, badges, repeat badges and the viewport.
+ELK uses layered partitions and orthogonal routing. Dagre stacks lane groups, translates
+routes within lanes and generates orthogonal routes between them. Both try compact loops on
+all four sides with measured labels and 12 units of clearance to neighbouring boxes and
+earlier loops. If any fails, keep the engine routes for all loops. These can exceed node size.
 
-Regenerate the table with `python3 scripts/font-metrics.py` (Pillow) and format
-it with Prettier. The browser regression loads the pinned DejaVu Sans fixture,
-so its five-percent Cyrillic tolerance is independent of installed host fonts.
+[ADR 0025](adr/0025-layout-pipeline.md) defines the shared measured problem. Custom engines
+use the same obligations and gap policy. Internally a strength covers both derived and stated
+constraints unless specified per origin. For example `free: { stated: "required" }` supports
+only stated exclusion. Missing origins inherit nothing. Both built-ins declare `free: {}`.
 
-Both adapters try compact self-transitions on all four sides of each node,
-keeping measured labels beside their loops and checking neighboring node boxes
-and earlier loops with a twelve-unit margin. If a crowded graph has no clear
-compact candidate, the adapters retain the original engine routing for all
-self-transitions in that graph. This conservative fallback preserves existing
-routes instead of introducing known collisions; it is not general obstacle
-routing, and those exceptional loops may be larger than their nodes.
+First-scenario preferences guide cycle breaking by node order (dagre insertion order). Both
+reverse returns for ranking and restore travel direction. Returns still influence ranks. Dagre
+excludes loops and weights main-path arrows higher, including returns. ELK prioritises forward
+direction and main-path straightness. Lane requirements take precedence.
 
-Internally, pure measurement builds one `LayoutProblem` for every placer:
-measured nodes and arrow labels, lane groups, and typed constraints. Direction
-is preferred; ordered, disjoint lanes containing their assigned nodes are
-required. Both built-in placers declare these capabilities. The existing
-`LayoutEngine` interface and adapter exports are unchanged; custom engines
-are bridged using the direction and lane obligations of that interface.
+For stated `free`, place again without those arrows, route around placed boxes and apply
+same-rank groups. Accept only if raw and refined checks find no new hard defects. Otherwise
+report unsupported preferences or fail requirements.
 
-An internal capability declared as a strength applies to both derived and
-stated constraints. An adapter can instead declare the strengths separately,
-for example `free: { stated: "required" }`: that promises rank exclusion only
-for stated free hints, while derived free constraints remain unsupported.
-An omitted origin has no support; it never inherits the other origin's strength.
-This lets an adapter add literal rank exclusion without claiming that its
-existing derived reversal excludes edges from ranks. Both built-in adapters
-currently declare `free: {}`, supporting neither origin directly. The shared
-layout pipeline supports stated `free` hints by placing without those arrows
-and routing them afterward.
+### Alignment and pins
 
-`layout()` places stated `sameRank` groups and required pins after the engine,
-in the same on-demand placement state as stated relations. This supports
-preferred and required groups with either engine without adding engine rank
-options. Rank and cross-axis minimum gaps use the built-in engines' 64 and 32
-units. Required lane order and containment take precedence. Boxes move to the
-point nearest the engine drawing; moving a box that no hint names costs far
-more than moving a group member. Box sizes are always the measured ones, even
-when the engine proposes larger boxes. Arrows of moved boxes route through
-channels first; stretching their engine routes is checked as a fallback.
-When required hints are placed but an arrow cannot be routed, a box in the
-corridor between the arrow's ends is kept apart from one of its ends on a
-chosen axis and side, and the placement is tried again; single changes come
-before pairs of changes, within a small fixed number of tries. Custom engines use the same shared gap
-policy. See [hint support and refusals](FORMAT.md#layout-hints). Maps without
-same-rank groups, required pins or stated relations do not load this stage.
+After engine placement, load the shared stage for `sameRank`, required pins or stated
+relations. Use measured sizes even if proposed boxes are larger. Seek positions close to the
+engine drawing, penalising moves of unnamed boxes more heavily. Rank and cross-axis minimum
+gaps are 64 and 32 drawing units. Lane containment and order take priority. See [hint
+support](FORMAT.md#layout-hints).
 
-For drawn rank equality, `check()` uses the same 1/128-unit tolerance as
-stated relations: the spread (maximum minus minimum leading edge) of a
-`sameRank` group must be at most 1/128 unit. Preferred-pin rank groups already
-compare every pair with this tolerance. Larger spreads fail.
-This permits small off-grid offsets in hand drawings. Synthesis stays exact
-on the 1/64 grid; preferred-pin group membership still uses rounded sketch
-ticks, and within-rank order still follows the sketch's cross-axis order.
+Route moved boxes through channels first, then check stretched engine routes. On failure after
+placing requirements, try separating a corridor box from an endpoint on a chosen side and
+axis. Try single changes before pairs within a fixed retry bound. Failure from this start does
+not prove infeasibility.
 
-The first scenario supplies preferred node order, main-path arrows, and
-return arrows that should not influence ranks. Dagre uses the node order
-when inserting nodes into its graph, guiding where it breaks cycles. This
-is a preference, not a guarantee of ranks. Dagre reverses return arrows for
-ranking, then restores their travel direction; self-loops remain outside rank
-assignment. Dagre gives every main-path arrow a higher weight, including
-reversed returns, to favour shorter, straighter routes. ELK gives main-path
-arrows higher straightness priority during node placement. ELK uses scenario
-node order to guide cycle breaking and gives forward arrows higher direction
-priority. Required lane order takes precedence. Like dagre, it reverses return
-arrows for ranking and restores their travel direction afterwards. Both adapters
-keep this derived reversal preference; reversing an arrow still lets it
-influence ranks. For maps with stated `free` hints, `layout()` places again
-without the free arrows and routes them around the placed boxes, then places
-any `sameRank` groups in the placement state. It uses the routed drawing only if raw and
-refined checks find no new hard defects. Otherwise preferred hints are listed
-as unsupported and required hints fail.
+Synthesis uses exact 1/64-unit ticks. Drawn `sameRank` leading-edge spread must be ≤1/128
+unit. Preferred sketch ranks use the same pairwise tolerance, rounded pin ticks for membership
+and cross-axis sketch order within ranks.
 
 ### Sketches with preferred pins
 
-ELK and dagre supply starting positions to the same shared sketch pass. ELK
-also uses interactive layering and node placement for its starting drawing.
-Pin centres on the same rank tick suggest a preferred row or column; sketch
-order and distance to pins guide the relation solver. After fitting labels to
-the available width, layout compares the existing drawing with one certified
-joint proposal over both axes. A safe proposal that fixes a missed requirement
-and meets all others wins even if it adds bends or loses sketch order. Otherwise
-it must preserve raw and refined hard defect, crossing and order counts and
-improve at least one. Lower pin distance or fewer bends can break a tie.
-Natural drawings keep their bend ceiling except for required repairs.
+Both engines seed shared sketch placement. ELK also uses interactive layering and node
+placement. Equal rank ticks suggest a row or column. Order and pin distance guide placement.
+Use required pins for exact centres.
 
-On the six frozen sketches at natural size, ELK preserves 29 of 32 pairs
-within ranks and 438 of 460 pairs along the reading direction. Within-rank
-order is the order across a sketched row or column. Other maps can differ.
-See the [measurements](evidence/sketches/README.md)
-and [placement decision](adr/0029-preferred-sketch-placement.md).
+Compare the final width-aware drawing with one certified two-axis proposal. A safe repair
+meeting every requirement wins even with extra bends or lost order. Otherwise preserve kept
+preferences, the natural bend ceiling and raw and refined hard and crossing counts and order
+within and across ranks. Improve at least one count or break a tie with lower pin distance or
+fewer bends. An exact tie keeps the existing drawing. See
+[measurements](evidence/sketches/README.md) and [ADR
+0029](adr/0029-preferred-sketch-placement.md).
 
-Exact positions need `required` pins, which use the shared on-demand solver
-with either engine. Preferred pins can move. When their order or rank group
-contradicts arrows or lanes, `onUnsupportedHints` reports the affected pins
-with `reason: "contradiction"` and the checked cycle in `conflicts`.
-`check()` independently judges preferred sketch ranks and within-rank order
-from the drawing, marks affected pins `holds: false`, and reports centre
-distance. A missed preference is not a hard defect. The callback explains
-proposal conflicts; the checker judges the final geometry.
-
-Intent is enabled by default. To compare an engine's graph-only placement
-with these preferences, pass `{ intent: false }` to `layout()`. This omits
-only the derived order, main path and free-edge constraints; direction and
-required lane constraints still apply. The option also applies to the second
-layout pass when `widthEm` is supplied. Hand geometry is retained with either
-setting.
-
-`npm run comparison:build` builds `comparison-dist/index.html` with both
-settings for each engine, a server `check()` report beside every drawing,
-and the unchanged hand references where available. Coffee, door and gcd use
-the exact sources in `examples/`; the original coffee comparison remains
-separately labelled because its source differs from the current example.
-The [relations example](../examples/relations/README.md) compares all four stated
-relation kinds with both engines. Both intent settings retain stated hints;
-`intent: false` removes only derived scenario preferences. Its required equal
-spacing and right-of gap combine with preferred alignment and a midpoint.
-A successful candidate does not prove uniqueness or visual quality.
-The page's reports judge saved geometry with font tables. Players may refine
-labels or move them to the panel at the displayed width, so these reports
-do not replace the browser acceptance checks.
-
-Before placement, unsupported required constraints name the constraint and
-placer in an error. Unsupported preferences are listed in the internal
-placement outcome. An engine exception, an unsupported capability, and a
-rejected result are separate tagged outcomes. After placement, the
-checker verifies lanes from the original source and resolved geometry, even
-without `strict`; `check(source, resolved)` uses the same rule. It uses the
-renderer's viewport defaults for hand-drawn lanes without explicit widths.
-`check()` also lists objects crossing the display viewport in `viewport`, with
-one hard defect per object. It compares node and frame boxes, lane boxes,
-measured arrow labels, route polylines and the full radius of step and repeat
-numbers against all four boundaries. Exact boundary contact is allowed.
-Four-number viewports use their stated origin; geometry and required pins
-are never translated by the checker.
-
-Direction remains descriptive in the `reading` report. Its existing `edges`,
-`forward` and `share` fields count non-self arrows of the first scenario in
-travel direction, including returns. Each edge/direction pair counts once.
-The flow supplies travel direction; steps supply arrows when the flow has none.
-
-`reading.nonReturn` has the same three fields for arrows not classified as
-`free` by derived intent or a stated hint. Use its `share` to judge forward progress without
-penalizing intentional returns. Classification comes from the source scenario and hints,
-even when the drawing was made with `{ intent: false }` or by hand.
-`reading.returns` reports `edges` (non-self return traversals), `backward`
-(those travelled against the reading direction), and their `share`.
-`selfLoops` separately counts self-loop traversals. Add it to `edges` for the
-total number of returns. A return at the same rank is not backward: node
-centres must differ by more than the existing measurement tolerance.
-All shares are rounded to three decimals and are `null` for an empty denominator.
-These are descriptive facts; they add no hard defects or layout requirements.
+`onUnsupportedHints` reports pins whose rank or order contradicts arrows or lanes with
+`reason: "contradiction"` and a checked cycle in `conflicts`. `check` independently reports
+centre distance and `holds: false` for missed ranks or order. A dropped preference can still
+hold in the final drawing.
 
 ### Stated relations
 
-Maps that state `relation`, `align`, `between` or `equalSpacing` hints load
-one more stage on demand, after the engine and the other hint stages. It
-works per axis on exact rows in 1/64 ticks: the hints, required pins,
-accepted same-rank groups and lane order are fixed; the engine's coordinates
-and the order of boxes that overlap across an axis are kept only as far as
-they allow. The heuristic releases engine anchors named by conflicts,
-prioritizing the boxes the hints position. It then tries a bounded sequence
-of offsets around each released box’s engine position, keeping the first
-checked feasible choice. This is not a globally nearest placement and does
-not minimize the number of moved boxes or the drawing’s area.
+`relation`, `align`, `between` and `equalSpacing` use exact per-axis rows on demand with
+either engine, alongside pins, lanes and accepted rank groups. See the
+[example](../examples/relations/README.md). Required rows come first. Take preferences in
+source order, accepting each on all its axes or dropping it whole. Report `contradiction` with
+checked source paths in `conflicts` or `undecided`. A preference conflict alone never proves
+source contradiction.
 
-Required relations are placed first and must all hold; preferred relations
-follow in source order and are each accepted whole, on every axis they name,
-or dropped. A dropped relation reaches `onUnsupportedHints` with `reason`
-`contradiction` (with `conflicts` naming the source paths in a checked
-certificate) or `undecided`. Arrows of moved boxes are rerouted as for
-same-rank alignment. There is no promise that the placement is the most
-compact one; settling only tries to keep it close to the engine drawing.
-A checked candidate proves feasibility in the placement model; anchoring a
-compact candidate does not prove uniqueness. Mathematically determined
-coordinates need coincident finite lower and upper bounds, as described in
-[the relation explanation decision](adr/0027-two-sided-relation-bounds.md).
+For automatic maps with stated relations, round engine positions to nearest tick (ties toward
+positive infinity, even for negatives), dimensions up. Positions change by at most 1/128 unit
+before solving, sizes grow by less than 1/64 so measured text fits. Use the same sizes and
+held positions for solving and drawing, even for unaffected boxes. Solving can move boxes
+further. A common translation may fit the viewBox unless required centres prevent it. An
+implied off-grid leading edge at a required pin gives `undecided`. Hand geometry and other
+automatic maps skip this normalisation.
 
-The shared stage supports the four stated hint kinds with either built-in
-engine, alongside required pins, same-rank groups and lanes. Custom engines
-use the same shared stage and gap policy after satisfying the graph port
-contract above. It is not a general integer solver: axis order, conditional
-separations, bounded row elimination and nearby grid search limit which
-placements it can find. A refusal can occur even when a placement exists.
+Keep engine coordinates and order where boxes overlap across an axis as far as possible.
+Release conflicting anchors prioritising hinted boxes. Try bounded nearby offsets, keeping the
+first checked feasible choice. Axis order, conditional separations, bounded row elimination
+and grid search can miss solutions. No guarantee of nearest placement, fewest moves, minimum
+area or uniqueness. Fixed coordinates require equal finite bounds ([ADR
+0027](adr/0027-two-sided-relation-bounds.md)).
 
-Rerouting after relation placement retains required side hints, free arrows
-and exact pins. Before selecting a route, an independent check verifies
-required endpoint sides and pin centres, including boxes without arrows.
-It also rejects new hard contacts involving arrows, labels or step numbers,
-comparing each contact's identity with the drawing before relation placement
-rather than comparing only defect totals. If the channel route fails these
-checks, the stretched engine route is checked as an alternative. Earlier
-stages check only the hints they apply; required pins placed with relations
-are checked after that placement.
+Retain free arrows, required sides and exact pins on rerouting. Stages check the hints they
+apply. After placement verify sides and centres independently, including isolated pins. Reject
+new hard arrow, label or number contacts by identity against pre-placement geometry. Check
+stretched routes if channels fail. Drop accepted preferences in reverse source order for
+routing, at most one retry each. Keep the first routable set, possibly required-only. Preserve
+prior diagnostics. Report each routing drop as `unsupported` with conflicting arrow IDs and
+“arrows could not be routed”. Drops need not be minimal.
 
-If routing fails, accepted preferences are dropped one at a time in reverse
-source order, with at most one retry per accepted preference. The first
-routable set is kept, or the required-only result if all preferences must
-be dropped. Earlier placement diagnostics are preserved. Each preference
-dropped for routing has `reason: "unsupported"`, the conflicting arrow ids,
-and a message saying "arrows could not be routed". This bounded search does
-not promise a minimal set of dropped preferences. If required-only geometry
-cannot be routed, layout reports a routing failure, not infeasibility.
+### Lane boundaries
 
-For automatic maps with stated relations, engine-produced node boxes are
-normalized before relation placement. Positions round to the nearest 1/64
-unit, with half-tick ties toward positive infinity (including negative
-coordinates); widths and heights round up to the grid. The exact solver and
-returned boxes use these same values, including boxes no relation moves.
-Normalization changes a position by at most 1/128 unit and grows each size
-by less than 1/64 unit; text still fits. Solving relations can move positions
-further. Final drawing coordinates may share a translation to fit the view
-box. Required pin centres remain exact and prevent that translation: if a
-pin implies an off-grid leading edge with the normalized size, layout returns
-a typed `undecided` refusal. Authored resolved maps and automatic maps without
-stated relations keep their existing geometry contract.
+Source rows require earlier members to end before later members start (gap ≥0). Preferences
+and engine padding are conditional. Intervening empty lanes add zero source minimum
+(`emptyLaneExtent: 0`). Initially reserve 32 rank units each or engine padding if larger. Rows
+name the last intervening empty lane. Release padding when necessary, retaining non-overlap.
+Check the drawing separately.
 
-Preferred relation and same-rank rows are conditional placement choices.
-They stay in the engine placement model but are excluded from the source
-model used to classify and independently check contradiction certificates.
-Engine lane padding is conditional too. Source lane rows require only that
-members of earlier lanes end before members of later lanes start (gap ≥ 0).
-Empty lanes between them add no source minimum: the placement model first
-keeps **32 drawing units** along the rank axis for each of them
-(`EMPTY_LANE_EXTENT`), or the engine padding if larger, as a conditional row
-that yields when the source rows need the space. These separation rows name
-the last intervening empty lane. The certificate policy records
-`emptyLaneExtent: 0`. Whether the empty lanes can then be drawn is checked
-with the drawing.
-For example, a required gap of 24 is source-feasible even when the engine
-reserved 20 units on each side of the boundary. When that padding prevents
-placement, layout drops the padded margin while retaining member non-overlap.
-If the fitted lane padding then overlaps, the shared boundary is halfway
-between the trailing member of the earlier lane and the leading member of
-the next lane. Interior empty lanes form a centred block in that free space,
-with each lane 32 units wide along the rank axis, or an equal share of the
-space when the members leave less. Neighbouring member
-lanes trim their padding to leave that block clear. Exterior empty lanes keep
-their engine positions and extents (at least 32 units) unless a moved member
-lane requires them to move outwards. Nodes without a lane are not moved by
-boundary fitting. Padding on the outside member edges remains as drawn by the
-engine.
-A conflict involving only these preferences and otherwise feasible required
-rows is a branch conflict, not a source contradiction.
-When its checked proof uses no engine rows, a dropped preference still reports
-`reason: "contradiction"`; that diagnostic describes the preference conflict
-and does not certify a source contradiction.
+Split overlapping padding halfway between adjacent member edges. Centre interior empty lanes
+in that space, each 32 units or an equal share if less. Trim adjacent padding to clear them.
+Exterior empty lanes retain engine extents (minimum 32) and positions unless forced outward.
+Preserve outer member padding and leave unassigned nodes alone. Conditional failure on
+feasible requirements is local.
 
-The `model` field identifies the certificate version. Its value is
-`concept-map/stated-relations/grid-1-64/v3`. Changing proof rules or certificate
-fields requires a new model string. Readers may rely on `model`, `axis`,
-`rows[].path` and `rows[].weight`. The internal checker rejects unknown models
-and unknown fields.
+### Certificates
 
-Rows record strength, origin, axis and tier. Source proofs admit required
-relations and contractual pins, same-rank groups and lane structure, excluding
-conditional choices. The checker compares each box's dimensions rounded up to
-1/64 ticks, row metadata and a detached copy of required hints, pins, required
-same-rank groups, lane order and membership, direction and default gaps before
-checking the exact weighted sum. Policy covers grid, rounding, exact centre
-pins, leading-edge rank alignment, doubled centres and zero lane gap.
-Malformed claims return `false` without throwing. Rows must be distinct, on the
-declared x or y axis and of known kinds. Weights require a canonical integer
-numerator and positive denominator (no `1/00`, `01/1` or `-0/1`).
-Engine coordinates, lane margins, preferences and search budgets are excluded
-from this proof model, so changing those choices cannot invalidate a source proof.
+The version is `model: "concept-map/stated-relations/grid-1-64/v3"`. Changing fields or proof
+rules requires a new model string. Readers may rely on `model`, `axis`, `rows[].path` and
+`rows[].weight`. The internal checker rejects unknown models and fields. Malformed claims
+return false without throwing.
 
-`check()` supports drawn coordinates and extents (box `x + w`, path points
-after relative moves, curves and arcs, label boxes, step numbers, `viewBox`)
-within ±10⁹ map units. Outside that domain, or when a derived value is not
-finite, it throws a `RangeError` naming the edge, box or step instead of
-returning a verdict; a non-finite contact gap is never reported as clear.
-
-The certificate is a statement about the exact grid model, not about
-`check()`. A midpoint between two boxes an odd number of grid steps apart
-has no exact grid placement, yet a drawing with the midpoint half a step off
-passes the midpoint verdict in `check()`, whose tolerance is 1/128 unit.
-The midpoint alone can return `undecided` when no grid point is found. An
-additional exact alignment to a pinned box can instead yield a checked
-`contradiction`, even though both tolerant drawing verdicts pass. Certificates
-depend on the recorded measurements and source model; changed ones need a new check.
+Check dimensions rounded up to ticks, row strength, origin, axis and tier, and detached
+required hints, pins, rank groups, lane order and membership, direction and default gaps
+before the exact weighted sum. Policy covers grid, rounding, exact centre pins, leading-edge
+rank alignment, doubled centres and zero lane gap. Rows must be distinct, known and on the
+declared x or y axis. Use canonical integer numerators and positive denominators (no `1/00`,
+`01/1` or `-0/1`). Source proofs exclude engine coordinates, margins, preferences and search
+budgets. Changing those cannot invalidate a source proof. Recheck after source model or
+measurement changes.
 
 ### Check a drawing
 
-`check(source, resolved)` judges any laid-out map, whether an engine, a hand
-drawing or an edited file produced it. Pass a map produced by
-`SourceMapSchema.parse(json)` as the first argument. A parsed resolved map can
-also serve as the first argument when you check a hand drawing against its own
-source fields. The second argument takes a resolved map from `layout()` or
-`ResolvedMapSchema.parse(json)`. When `check()` detects missing source defaults,
-its `LayoutError` (`unparsed-source`) names the missing field and schema to use.
-
-`backgroundArrows` is a hint only. Strict layout allows these arrows.
-
-```js
-import { SourceMapSchema } from "@metronforge/concept-map";
-import { check, checkNodeText, layout } from "@metronforge/concept-map/layout";
-import { dagreEngine } from "@metronforge/concept-map/layout/dagre";
-
-const source = SourceMapSchema.parse(json);
-const resolved = await layout(source, dagreEngine);
-const report = check(source, resolved);
-report.hard; // clear contact defects, overlapping boxes, broken routes and broken required constraints
-report.constraints; // per-hint and lane verdicts; free hints have holds: null
-report.labels.lines; // arrow labels crossed by a line
-report.overlaps; // pairs of boxes that overlap, with the shared area
-report.lines.shared; // pairs of arrows drawn along the same stretch of line
-report.routes; // arrows that are empty, in pieces, detached or inside their own box
-report.steps.steps; // step numbers on top of each other
-report.backgroundArrows; // scenario, step and edge IDs when a step has current nodes but neither end is current
-report.crossings.count;
-report.reading.share; // first scenario's arrows that point down or right
-const textFit = checkNodeText(source, resolved); // optional node-label and tag check
+```ts
+const options = { textSize: 10.5, margin: 0.25, tolerance: 0.1 };
+const result = check(source, resolved, options);
+const problems = describeDefects(result);
 ```
 
-Each contact is `tight` or `defect`; clear ones are not listed. Two boxes
-overlap when they share more than 1/128 unit in both directions; touching
-edges do not count, and each overlapping pair is one hard defect. So are two
-arrows along one line beyond the tolerance (`length` in em), except a stub into
-a common end box that is not two loops on that box. Every arrow must draw one continuous line from the boundary of its source box to the
-boundary of its target box; there is no invisible-arrow exception. A route is
-`empty` with no segment of positive length (a lone moveto, identical
-endpoints), `disconnected` when a subpath starts away from the previous end,
-`detached` when an end stops more than 0.4 em outside its box (room for the
-arrow marker), and `penetrates` when it runs inside its own source or target
-box by more than the contact tolerance; touching or travelling along a
-boundary is fine, and a self-loop is judged once against its box. Each such
-route is one hard defect. Empty routes still render. Contact
-thresholds are fractions of the arrow-label text size rather than fixed pixel
-distances. This is a check of the specified geometric contract, not a
-comparison of all semantic content in the two maps. Its tolerant drawing
-verdicts differ from exact grid synthesis: a drawing can pass even when no exact
-grid solution was found. A zero hard-defect count does not prove visual
-quality; crossings and reading direction are separate facts.
+Use a parsed source or resolved map first and a layout result or
+`ResolvedMapSchema.parse(json)` second. For hand drawings pass the parsed map twice. Missing
+defaults detected in the first argument give `LayoutError` (`unparsed-source`) with path and
+schema. Check geometry independently of schema and reference validation. Node and edge IDs and
+endpoints must agree. Other semantics can differ. Even zero `hard` cannot
+guarantee quality. Inspect with real fonts. A tolerant midpoint can pass half a tick off even
+with no exact grid solution.
 
-`layout(source, dagreEngine, { strict: true })` runs the same check and throws an
-error carrying the report when there are hard defects. Successful layout
-without `strict` does not promise a drawing free of hard defects. Text is
-measured with built-in font tables; pass `measureLabel` to use your own.
-`check()` does not measure node text. `checkNodeText()` does, as a separate
-advisory list; see [node text containment](#node-text-containment).
-Check again with the actual fonts in the browser before accepting a drawing.
+Defaults above are in map units for positive arrow `textSize` and em of that size for
+nonnegative clear margin and tolerated overlap. Nonfinite or invalid thresholds and overflow
+throw `RangeError`. Coordinates and extents including path points, curves, arcs, relative
+moves, boxes, labels, numbers and viewport must stay within ±10⁹ map units. Outside this
+domain or for nonfinite derived values expect `RangeError` naming the object.
+
+Contacts record nominal `gap` (negative for overlap) and nonzero `uncertainty` in em. Sum text
+boundary displacement allowances (Euclidean map units, DOM 1/64 em, tables and legacy
+functions zero). Remeasure independently. Only intervals wholly at or above margin are `clear`
+(omitted). Only overlap beyond tolerance throughout is `defect`. Otherwise report `tight`.
+Number comparisons against numbers and boxes are exact. Check curves and arcs as chords within
+1/1024 unit, subtracting that bound from gaps. Unstroked paths add no segments.
+
+Each of these contributes one to `hard`:
+
+- Each defect in `labels` against labels, lines or boxes, `steps` against labels, boxes or
+  steps, and `lines.boxes`. Include ghosts. Compare and separate numbers only if visible
+  together (`when.scenario` and in step mode `when.step`).
+- Each `overlaps` pair sharing more than 1/128 unit on both axes. Touching is fine.
+- Each `lines.shared` pair beyond tolerance (`length` in em), except a common endpoint stub
+  unless both arrows loop there.
+- Each broken `routes` entry. Require a continuous boundary-to-boundary line. `empty` means no
+  positive segment (still rendered), `disconnected` a displaced subpath start, `detached` an
+  end more than 0.4 em outside, `penetrates` entry into its own box beyond tolerance.
+  Following the boundary is allowed. Judge a loop once against its box.
+- Each `viewport` object crossing any boundary. Check node, frame and lane boxes, measured
+  arrow labels, route polylines and full step and repeat circles. Allow touching. Honour
+  four-value origins and renderer lane width defaults without translation.
+- Each broken required constraint including lane rules. `constraints` gives `kind`,
+  `strength`, `message` and boolean `holds`. For stated `free` use null even when required
+  (rank exclusion cannot be verified visually). No penalty for missed preferences.
+
+Visit numbers run left from the top right, inset 2, callouts right from the top left, inset 4,
+spaced 20 units at size 10.5 and scaled proportionally. Ignore intended own-node contact.
+Check other boxes, labels and simultaneous numbers including callouts. Report left overflow as
+`node-row-end:<node>`. Placement discounts visit contacts against boxes and numbers and shared
+segments. They remain in the public report.
+
+`crossings` gives count and pairs, `text` gives width and height in em. `backgroundArrows`
+lists scenario, step and edge IDs when neither endpoint is current in a step with current
+nodes. This hint never fails strict layout.
+
+`reading` describes first-scenario travel, counting each non-loop arrow/direction once from
+flow or step edges if flow supplies none. `edges`, `forward` and `share` include returns.
+`nonReturn` repeats these fields excluding stated or derived free arrows even for hand
+drawings or disabled intent. `returns` gives non-loop `edges`, `backward` (centre displacement
+against direction beyond tolerance), `share` and separate `selfLoops`. Add loops for total
+returns. Shares round to three decimals, null for empty denominators. Reading and crossings
+add no hard defects.
 
 ### Layout errors and constraint reports
 
-`check(source, resolved)` verifies the specified geometric contract and
-reports contacts, crossings and reading facts. It does not compare all semantic content
-between the two maps or replace schema and reference validation. A successful
-`layout()` is not proof of visual quality; inspect the drawing with real fonts
-and use the report to identify remaining defects.
+`./layout` exports `LayoutError` with `kind` and `data`, subclasses below and `is…` guards
+using names and kinds across package copies.
 
-`check(source, resolved)` returns `constraints` verdicts with `kind`,
-`strength`, `holds` and `message`. Geometric verdicts use boolean `holds`;
-stated `free` hints use `holds: null` because rank exclusion is not verifiable
-from the drawing. Such a verdict adds no hard defect, even when required.
-A broken required lane rule adds one to
-`hard`; it does not throw. This applies to hand drawings too. Direction still
-uses the existing `reading` facts, not a forward-edge requirement.
-
-`layout()` converts pipeline data to exceptions at its public boundary:
-`EngineFailedError` carries `placer` and `cause`, `ResultRejectedError`
-carries `placer` and `constraint` for a rejected proposed drawing, and
-`UnsupportedConstraintsError` carries `placer` and `constraints`.
-`LayoutDefectsError` retains its name and full `report` for strict quality
-failures. `SameRankContradictionError` names the required hints and ordered
-source paths of hints and lanes, and arrow ids, in the checked conflict;
-`SameRankRoutingError` names the hints of the attempted placement and lists
-the arrows that could not be routed. These hints are contributors to the
-attempted placement, not a minimal cause of failure. Maps without stated
-relations keep these two kinds; a refusal that is neither a source
-contradiction nor a routing failure is a `ResultRejectedError`. Every routing failure explains that no
-routable placement was found from the engine drawing; another starting drawing
-may succeed. Their `data` properties have
-the public types `SameRankContradictionData` and `SameRankRoutingData`.
-`StatedRelationsError` reports required stated relations (`relation`,
-`align`, `between`, `equalSpacing`) that were not placed. Its `data.status`
-says which statement layout makes: `contradiction` carries a certificate,
-checked independently, whose rows name hint paths, pins, same-rank groups and
-lanes with exact weights, and proves that no exact placement on the 1/64 grid
-exists; `grid` means an independently checked equality certificate rules out
-every solution on the 1/64 grid. It reports the supporting source paths and
-keeps that certificate internal. `branch` means the source-only model has a checked grid point, but
-no placement was found from the engine's choices;
-`undecided` means no grid placement was found, which proves nothing about the
-map; `routing` means the boxes were placed but arrows could not be routed.
-Its `data` has the public type `StatedRelationsData`.
-They extend `LayoutError`, which carries `kind` and `data`.
-All classes and their `is…` guards are exported by the layout entry point.
-Guards check names and kinds rather than prototypes, so duplicate bundles
-work. Rejection of a drawing is not proof that the map is contradictory.
+- `LayoutBudgetError` (`layout-budget`): attempt limit, feasibility undecided.
+- `EngineFailedError` (`engine-failed`): placer and cause.
+- `ResultRejectedError` (`result-rejected`): placer and constraint, including refusals outside
+  contradiction and routing for maps without stated relations.
+- `UnsupportedConstraintsError` (`unsupported-constraints`): placer and unsupported
+  requirements before placement.
+- `LayoutDefectsError` (`layout-defects`): full strict `report`.
+- `SameRankContradictionError` (`same-rank-contradiction`): required hints, ordered hint and
+  lane paths and arrow IDs in a checked conflict (`SameRankContradictionData`).
+- `SameRankRoutingError` (`same-rank-routing`): attempted hints and unroutable arrows
+  (`SameRankRoutingData`). Contributors need not be a minimal cause.
+- `StatedRelationsError` (`stated-relations`): `StatedRelationsData.status` for unplaced
+  required relations. `contradiction` carries an independently checked weighted source
+  certificate ruling out exact placement. `grid` gives supporting paths for a checked equality
+  exclusion on the grid (certificate internal). `branch` means a checked source grid point but
+  no placement from engine choices. `undecided` means none found, proving nothing. `routing`
+  means boxes placed but unroutable. Another starting drawing may route successfully.

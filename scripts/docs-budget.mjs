@@ -10,8 +10,8 @@ const budgets = [
     name: "docs without evidence",
     covers: (file) =>
       file.startsWith("docs/") && !file.startsWith("docs/evidence/"),
-    // Node kinds, icon paths, public hooks and contrast. Measured 5899 lines.
-    limit: 5899,
+    // Reference and contributor rules. Measured 4590 lines plus 100 spare.
+    limit: 4690,
   },
   {
     name: "docs/evidence",

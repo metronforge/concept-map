@@ -1,6 +1,6 @@
 # ADR 0020: node shapes and nesting
 
-Status: proposed for 0.3.0
+Status: nesting proposed; shapes replaced by ADR 0037
 
 ## Context
 
@@ -11,9 +11,7 @@ of 0.2.0 shows the gap.
 
 ## Proposal
 
-- Node `shape`: `box` (default), `rounded`, `circle`, `bullseye`, `diamond`,
-  `bar` (fork/join). Shapes change drawing and the box size the measurer
-  asks for; ports and flow stay the same.
+- Shapes: decided in [ADR 0037](0037-node-kinds-icons-and-shapes.md).
 - Node `parent`: the id of a composite node. Layout lays children out inside
   the parent (ELK compound nodes; dagre `setParent`), the parent's box is
   derived from its children. Edges may end on a composite node's border

@@ -1,8 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
-async function openMap(page: Page, list = false) {
-  const source = JSON.parse(readFileSync("examples/gcd/map.json", "utf8"));
+async function openMap(
+  page: Page,
+  { example = "gcd", list = false, extraVariable = "" } = {},
+) {
+  const source = JSON.parse(
+    readFileSync(`examples/${example}/map.json`, "utf8"),
+  );
+  if (extraVariable) source.scenarios[0].variables.push(extraVariable);
   if (list)
     source.scenarios[0].flow[0].set.a = Array(12).fill("abcdefghij".repeat(6));
   await page.goto("/integration/");
@@ -87,7 +93,7 @@ test("reduced motion renders the last hop without stale highlights", async ({
 
 test("a full list wraps at 320 pixels", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
-  const root = await openMap(page, true);
+  const root = await openMap(page, { list: true });
   const cell = root.locator(".state td").first();
   await expect(cell).toContainText('["' + "abcdefghij".repeat(6) + '",');
   expect(
@@ -108,4 +114,65 @@ test("a full list wraps at 320 pixels", async ({ page }) => {
   expect(bounds.left).toBeGreaterThanOrEqual(0);
   expect(bounds.right).toBeGreaterThanOrEqual(0);
   expect(bounds.overflow).toBeLessThanOrEqual(0);
+});
+
+for (const [example, width] of [
+  ["agent", 1280],
+  ["agent", 375],
+  ["gcd", 375],
+] as const) {
+  test(`${example} at ${width}px keeps short variable names on one line at every step`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const root = await openMap(page, { example });
+    const names = root.locator(".state th");
+    await expect(names).toHaveText(
+      example === "agent" ? ["attempt", "decision"] : ["a", "b", "r"],
+    );
+    const scenarios = root.locator("[data-scenario]");
+    for (const scenario of await scenarios.all()) {
+      await scenario.click();
+      const column = (await names.first().boundingBox())!.width;
+      for (const step of await root.locator(".stepper [data-seg]").all()) {
+        await step.click();
+        await expect(step).toHaveAttribute("aria-current", "step");
+        const headers = await names.evaluateAll((cells) =>
+          cells.map((cell) => {
+            const text = document.createRange();
+            text.selectNodeContents(cell);
+            return {
+              lines: text.getClientRects().length,
+              width: cell.getBoundingClientRect().width,
+            };
+          }),
+        );
+        expect(headers).toEqual(
+          Array.from({ length: example === "agent" ? 2 : 3 }, () => ({
+            lines: 1,
+            width: column,
+          })),
+        );
+      }
+    }
+  });
+}
+
+test("a 40-letter variable name wraps without widening the table", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  const plain = await openMap(page);
+  const width = (await plain.locator(".state").boundingBox())!.width;
+  const name = "a".repeat(40);
+  const root = await openMap(page, { extraVariable: name });
+  const header = root.getByRole("rowheader", { name, exact: true });
+  await expect(header).toBeVisible();
+  const lines = await header.evaluate((cell) => {
+    const text = document.createRange();
+    text.selectNodeContents(cell);
+    return text.getClientRects().length;
+  });
+  expect(lines).toBeGreaterThan(1);
+  expect((await root.locator(".state").boundingBox())!.width).toBe(width);
 });

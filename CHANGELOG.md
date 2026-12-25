@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0](https://github.com/metronforge/concept-map/compare/v0.11.0...v1.0.0) (2026-12-25)
+
+
+### Features
+
+* declare the public API and the map format stable ([dd091c0](https://github.com/metronforge/concept-map/commit/dd091c0359b22842706e662fb434be29abc34d74))
+
 ## [0.11.0](https://github.com/metronforge/concept-map/compare/v0.10.0...v0.11.0) (2026-12-25)
 
 

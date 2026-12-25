@@ -10,15 +10,13 @@ candidates; each gets an ADR before work starts.
 
 ## Next in 1.1
 
-- Give node kinds colours and icons ([#476](https://github.com/metronforge/concept-map/issues/476)),
-  including SVG and PNG images ([#477](https://github.com/metronforge/concept-map/issues/477)).
+- Node kinds with icons, then node shapes ([ADR 0037](adr/0037-node-kinds-icons-and-shapes.md)).
 - Add the process DSL as `./dsl` ([#463](https://github.com/metronforge/concept-map/issues/463)).
 
 ## Later
 
-- **Node shapes and nesting** ([ADR 0020](adr/0020-node-shapes-and-nesting.md)):
-  initial / final / choice pseudostates; composite states laid out inside
-  their parent.
+- SVG and PNG images as node icons ([#477](https://github.com/metronforge/concept-map/issues/477)).
+- **Nesting** ([ADR 0020](adr/0020-node-shapes-and-nesting.md)): composite states laid out inside their parent.
 - How hosts load and bundle a layout engine (CDN, bundler, worker,
   build-time layout), with an example for each.
 - Stage B debt that remains (ARCHITECTURE §7, DEBT.md).

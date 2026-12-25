@@ -11,6 +11,7 @@
     "src/model/**/*.ts",
     "src/trace/**/*.ts",
     "src/color/**/*.ts",
+    "src/dsl/index.ts",
     "src/render/**/*.ts",
     "src/layout/**/*.ts"
   ]

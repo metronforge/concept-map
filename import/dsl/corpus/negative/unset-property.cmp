@@ -1,8 +1,0 @@
-// expect-error: charles.bodyTemp is not set
-use "../thermometer.cmp"
-
-scenario "Check before measuring" {
-  end "Fever detected" {
-    fever(charles)
-  }
-}

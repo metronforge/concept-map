@@ -1,8 +1,0 @@
-// expect-error: email.content is not true or false
-use "../login-form.cmp"
-
-scenario "Use text as a condition" {
-  end "Address entered" {
-    email.content
-  }
-}

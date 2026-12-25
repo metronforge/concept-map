@@ -1,0 +1,14 @@
+// expect-error: unknown step label "Fry"
+// Anna waits for a step that Boris's lane does not contain.
+use "../../../examples/dsl/corpus/kitchen.cmp"
+
+scenario "Missing frying step" {
+  parallel {
+    lane anna {
+      step "Serve": serve(steak, potatoes) by anna after "Fry"
+    }
+    lane boris {
+      step "Turn on the fryer": turnOn(burner2) by boris
+    }
+  }
+}

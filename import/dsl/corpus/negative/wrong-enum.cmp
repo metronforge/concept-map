@@ -1,8 +1,0 @@
-// expect-error: burner1.heat must be one of off | low | high, got cut
-use "../kitchen.cmp"
-
-scenario "Set the heat to a food state" {
-  start {
-    burner1.heat = cut
-  }
-}

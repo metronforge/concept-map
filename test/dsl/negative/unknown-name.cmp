@@ -1,0 +1,6 @@
+// expect-error: unknown name "send"
+use "../../../examples/dsl/corpus/login-form.cmp"
+
+scenario "Click an undeclared button" {
+  step "Sign in": click(send) by test
+}

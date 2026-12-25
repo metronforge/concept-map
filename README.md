@@ -113,3 +113,17 @@ or [map format 3](docs/FORMAT.md#compatibility-in-1x) requires a new major versi
 See the [changelog](CHANGELOG.md) for changes by release.
 
 [Contributing](CONTRIBUTING.md) · [Roadmap](docs/ROADMAP.md) · MIT
+
+## Write a map as text
+
+The experimental DSL runs scenarios and turns their traces into maps. Install
+`chevrotain@^13.4.0` alongside the package. Save this as `light.cmp` and run
+`concept-map map light.cmp`. See the [DSL reference](docs/dsl/REFERENCE.md).
+
+```text
+entity Light { on: boolean = false }
+op switchOn(l: Light) { effect l.on := true }
+lamp: Light
+scenario "Turn on the light" { view states lamp
+  step "Switch on": switchOn(lamp) end "Lit" { lamp.on } }
+```

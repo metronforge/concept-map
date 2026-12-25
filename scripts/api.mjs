@@ -32,6 +32,7 @@ try {
     browser: "dom/measureLabel",
     trace: "trace/index",
     color: "color/index",
+    dsl: "dsl/index",
   })) {
     const config = ExtractorConfig.prepare({
       configObject: {

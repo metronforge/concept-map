@@ -1,8 +1,0 @@
-// expect-error: Element has no property "contents"
-use "../login-form.cmp"
-
-scenario "Check the email field" {
-  end "Address entered" {
-    email.contents != ""
-  }
-}

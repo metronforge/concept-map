@@ -1,6 +1,0 @@
-// expect-error: unknown name "send"
-use "../login-form.cmp"
-
-scenario "Click an undeclared button" {
-  step "Sign in": click(send) by test
-}

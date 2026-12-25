@@ -32,6 +32,8 @@ const expected = {
   "./trace": "recorder",
   "./color":
     "ColorDefect ColorError ColorReport ContrastMetric PairMetric Palette PaletteOptions Theme Vision checkColors palette",
+  "./dsl":
+    "Assignment BinaryOp Change DefineDecl DslError DslModelError DslScenarioError DslSyntaxError EndDecl EntityDecl ErrorContext Expr FileAst FlatScenario FlatStep InstanceDecl Lane OpDecl Order OrderItem Outcome Parallel Param PlaceDecl Program Property Relation Repeat ScenarioDecl ScenarioItem Span State Step StepTrace Trace TypeRef UseDecl Val ValueDecl ValueDef isDslError loadProgram parse print runAll runScenario toSourceMap",
 };
 test("the built entries export exactly the reviewed names", async (t) => {
   assert.deepEqual(

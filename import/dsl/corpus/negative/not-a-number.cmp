@@ -1,8 +1,0 @@
-// expect-error: email.content is not a number
-use "../login-form.cmp"
-
-scenario "Compare an address to a number" {
-  end "Address entered" {
-    email.content > 0
-  }
-}

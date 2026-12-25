@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { paintContacts } from "./paint-check.js";
-for (const example of ["coffee", "door", "gcd"])
+for (const example of ["coffee", "door", "gcd", "agent"])
   test(`${example}: visible badges do not cover label text`, async ({
     page,
   }) => {

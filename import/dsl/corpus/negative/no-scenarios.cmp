@@ -1,3 +1,0 @@
-// expect-error: the file has no scenarios to draw
-// Mapping requires a scenario in the main file.
-use "../login-form.cmp"

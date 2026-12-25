@@ -1,0 +1,14 @@
+// expect-error: fries in c.skills (anna.skills is { meat })
+// The cook who only knows meat tries to fry potatoes.
+use "../../../examples/dsl/corpus/kitchen.cmp"
+
+scenario "Wrong cook" {
+  start {
+    anna.skills = { meat }
+    burner2.heat = high
+    fryer.on = burner2
+    fryer.oilTemp = 175
+    potatoes.form = cut
+  }
+  step "Fry": fry(potatoes, fryer) by anna
+}

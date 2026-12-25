@@ -1,0 +1,8 @@
+// expect-error: thermo.reading = 45 is outside 35..42
+use "../../../examples/dsl/corpus/thermometer.cmp"
+
+scenario "Exceed the thermometer scale" {
+  start {
+    thermo.reading = 45
+  }
+}

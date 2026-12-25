@@ -1,8 +1,0 @@
-// expect-error: cannot assign to "email": name an entity's property
-use "../login-form.cmp"
-
-scenario "Assign text directly to a field" {
-  start {
-    email = "ann@example.com"
-  }
-}

@@ -1,0 +1,10 @@
+// expect-error: expected outcome hidden, but the state gives no outcome
+use "../../../examples/dsl/corpus/login-form.cmp"
+
+op inspect(e: Element) {
+  outcome hidden when not e.visible
+}
+
+scenario "Expect a visible button to be hidden" {
+  step "Inspect the button": inspect(signIn) outcome hidden
+}

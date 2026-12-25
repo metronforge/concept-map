@@ -10,8 +10,8 @@ const budgets = [
     name: "docs without evidence",
     covers: (file) =>
       file.startsWith("docs/") && !file.startsWith("docs/evidence/"),
-    // Reference and contributor rules. Measured 4590 lines plus 100 spare.
-    limit: 4690,
+    // Reference and contributor rules. DSL reference, authoring guide and ADR add 597 lines.
+    limit: 5290,
   },
   {
     name: "docs/evidence",

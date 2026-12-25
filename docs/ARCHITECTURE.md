@@ -82,6 +82,7 @@ The [map format](FORMAT.md) has its own version. API reports record exports for 
 Internal modules, private markup, library-written style values, exact drawing
 coordinates and explicitly experimental APIs may change within 1.x.
 The schema factories `mapSchema` and `sourceMapSchema` are experimental.
+The `./dsl` entry, its language and the `concept-map` command are experimental.
 
 ### Player interaction
 

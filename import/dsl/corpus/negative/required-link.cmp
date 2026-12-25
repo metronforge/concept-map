@@ -1,8 +1,0 @@
-// expect-error: submit.selects cannot be none
-use "../auto-waiting.cmp"
-
-scenario "Leave the selection empty" {
-  start {
-    submit.selects = none
-  }
-}

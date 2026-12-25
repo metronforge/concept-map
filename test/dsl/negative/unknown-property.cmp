@@ -1,0 +1,8 @@
+// expect-error: Element has no property "contents"
+use "../../../examples/dsl/corpus/login-form.cmp"
+
+scenario "Check the email field" {
+  end "Address entered" {
+    email.contents != ""
+  }
+}

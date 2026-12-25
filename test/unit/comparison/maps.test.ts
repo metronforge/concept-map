@@ -19,6 +19,7 @@ test("standalone comparison sources include defaults before reference validation
     "coffee",
     "door",
     "gcd",
+    "agent",
     "side-hints",
     "relations",
     "free",

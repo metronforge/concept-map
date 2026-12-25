@@ -1,0 +1,8 @@
+// expect-error: email.content is not a number
+use "../../../examples/dsl/corpus/login-form.cmp"
+
+scenario "Compare an address to a number" {
+  end "Address entered" {
+    email.content > 0
+  }
+}

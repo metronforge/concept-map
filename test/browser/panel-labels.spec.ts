@@ -70,7 +70,7 @@ test("resizing moves labels to the panel and restores them without changing stat
 });
 
 for (const width of [1280, 390])
-  for (const name of ["coffee", "door", "gcd"])
+  for (const name of ["coffee", "door", "gcd", "agent"])
     for (const engine of ["dagre", "elk"] as const)
       test(`${name} ${engine} ${width}px: every shown presentation has no hard arrow-label contact`, async ({
         page,

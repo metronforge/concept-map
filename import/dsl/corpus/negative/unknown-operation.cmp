@@ -1,6 +1,0 @@
-// expect-error: unknown operation "submitForm"
-use "../login-form.cmp"
-
-scenario "Submit the form" {
-  step "Sign in": submitForm(signIn) by test
-}

@@ -1,0 +1,12 @@
+// expect-error: actionable(l.target)
+// Clicking without waiting: the button is still hidden.
+use "../../../examples/dsl/corpus/auto-waiting.cmp"
+
+scenario "Click too early" {
+  start {
+    button.visible = false
+    submit.selects = button
+    submit.target = button
+  }
+  step "Click": performClick(submit) by playwright
+}

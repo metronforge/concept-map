@@ -1,6 +1,0 @@
-// expect-error: render has no performer, but the step names "playwright"
-use "../auto-waiting.cmp"
-
-scenario "Give the page event a performer" {
-  step "The button appears": render(button) by playwright
-}

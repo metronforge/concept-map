@@ -1,0 +1,4 @@
+// expect-error: instance "email" is already declared at
+use "../../../examples/dsl/corpus/login-form.cmp"
+
+email: Element

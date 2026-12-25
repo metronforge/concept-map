@@ -1,0 +1,16 @@
+// expect-error: lane boris
+// A step in Boris's lane is performed by Anna.
+use "../../../examples/dsl/corpus/kitchen.cmp"
+
+scenario "Crossed lanes" {
+  start {
+    anna.skills = { meat }
+    boris.skills = { fries }
+    burner2.heat = off
+  }
+  parallel {
+    lane boris {
+      step "Turn on the fryer": turnOn(burner2) by anna
+    }
+  }
+}

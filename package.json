@@ -37,6 +37,7 @@
     "dist/",
     "src/",
     "css/",
+    "examples/dsl/stdlib/",
     "source-map.schema.json",
     "resolved-map.schema.json",
     "README.md",
@@ -82,15 +83,20 @@
     "./color": {
       "types": "./dist/color/index.d.ts",
       "import": "./dist/color/index.js"
+    },
+    "./dsl": {
+      "types": "./dist/dsl/index.d.ts",
+      "import": "./dist/dsl/index.js"
     }
   },
   "peerDependencies": {
-    "zod": "^4",
     "@dagrejs/dagre": "^3.1.3",
-    "elkjs": "^0.12.1"
+    "chevrotain": "^13.4.0",
+    "elkjs": "^0.12.1",
+    "zod": "^4"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node scripts/build-dsl-player.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.core.json",
     "test": "node scripts/check-test-budget.mjs",
     "test:slow": "vitest run --config vitest.slow.config.ts",
@@ -122,8 +128,10 @@
     "@size-limit/preset-small-lib": "^14.3.0",
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/vitest-runner": "^10.1.1",
+    "@types/node": "^22.20.8",
     "ajv": "8.18.0",
     "ajv-formats": "3.0.1",
+    "chevrotain": "^13.4.0",
     "dependency-cruiser": "^18.7.2",
     "elkjs": "0.12.1",
     "eslint": "^10.15.0",
@@ -144,6 +152,9 @@
     },
     "elkjs": {
       "optional": true
+    },
+    "chevrotain": {
+      "optional": true
     }
   },
   "sideEffects": [
@@ -160,5 +171,8 @@
     "typed-rest-client": {
       "qs": "^6.17.1"
     }
+  },
+  "bin": {
+    "concept-map": "./dist/dsl/cli.js"
   }
 }

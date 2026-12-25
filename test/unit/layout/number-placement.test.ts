@@ -15,7 +15,7 @@ for (const [name, engine] of [
   ["elk", elkEngine],
 ] as const)
   test(`${name}: shared placement separates repeated numbers and agrees with same-font refinement`, async () => {
-    for (const example of ["coffee", "door", "gcd"]) {
+    for (const example of ["coffee", "door", "gcd", "agent"]) {
       const source = JSON.parse(
         readFileSync(`examples/${example}/map.json`, "utf8"),
       );

@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.10.0](https://github.com/metronforge/concept-map/compare/v0.9.8...v0.10.0) (2026-12-25)
+
+
+### ⚠ BREAKING CHANGES
+
+* Use the player for playback, compose panels from their two parts and import shared measurement types from the layout entry. Update imports and options as follows.
+
+### Features
+
+* reduce the public API before 1.0 ([535fecc](https://github.com/metronforge/concept-map/commit/535fecca9917a24250a13fa47257edd4c72560d8))
+
 ## [0.9.8](https://github.com/metronforge/concept-map/compare/v0.9.7...v0.9.8) (2026-12-25)
 
 

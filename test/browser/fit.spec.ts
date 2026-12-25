@@ -20,18 +20,16 @@ async function column(page: Page, width: number) {
   await page.evaluate(() => document.body.replaceChildren());
 }
 
-async function inspect(page: Page, minimum = 10.5, server = false) {
-  const drawing = await page.locator(".map svg").evaluate(
-    async (element, { floor, server }) => {
+async function inspect(page: Page, minimum = 10.5) {
+  const drawing = await page
+    .locator(".map svg")
+    .evaluate(async (element, floor) => {
       await document.fonts.ready;
       for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
       const svg = element as SVGSVGElement;
       const scale = svg.getScreenCTM()!.a;
       const width = svg.getBoundingClientRect().width;
-      const ratio = server
-        ? svg.viewBox.baseVal.width / (width - 1 / 64)
-        : 1 / scale;
-      const minUnits = Math.ceil(floor * 64 * ratio) / 64;
+      const minUnits = Math.ceil((floor * 64) / scale) / 64;
       const text = [...svg.querySelectorAll("text")].map((label) => {
         const node = label.closest(".node");
         const units = label.matches(".tag") ? 9.5 : node ? 12.5 : 10.5;
@@ -54,9 +52,7 @@ async function inspect(page: Page, minimum = 10.5, server = false) {
         page: document.documentElement.scrollWidth,
         screen: innerWidth,
       };
-    },
-    { floor: minimum, server },
-  );
+    }, minimum);
   expect(drawing.count).toBeGreaterThan(0);
   expect(drawing.wrong).toEqual([]);
   expect(drawing.column).toBe(drawing.screen - 2); // two 1px borders
@@ -87,7 +83,7 @@ for (const { id, map } of book.filter((m) => ["0-1", "2-4"].includes(m.id))) {
           },
           renderFigure(map, { fit: true }),
         );
-        await inspect(page, 10.5, true);
+        await inspect(page, 0); // Proportional text until hydration.
       }
       const kept = await page.evaluate(
         async ({ mode, map }) => {

@@ -42,14 +42,9 @@ export class SvgDom {
       ...svg.querySelectorAll<SVGCircleElement>(".token, .token-glow"),
     ];
   }
-  /** A fitted drawing can have larger numbers even without a narrow probe. */
+  /** Only a narrow layout changes annotation geometry in drawing units. */
   get textSize() {
-    const narrow = this.svg.getAttribute("font-size");
-    if (!narrow && this.svg.closest("[data-map-fit]"))
-      return parseFloat(
-        getComputedStyle(this.svg.querySelector("g")!).fontSize,
-      );
-    return Number(narrow ?? 10.5);
+    return Number(this.svg.getAttribute("font-size") ?? 10.5);
   }
   applyGeometry(map: ResolvedMap, size = this.textSize) {
     updateDrawing(this.svg, map, size);

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { calloutAnchors } from "../../src/layout/node-attachments";
 import { boundedPolylines } from "../../src/layout/stages/paths";
 import { segmentCircleGap, type Vec } from "../../src/layout/stages/plane";
 import { derive } from "../../src/model/frame";
@@ -78,7 +79,16 @@ for (const { id, map } of book.filter((m) => ["0-1", "2-4"].includes(m.id))) {
     );
     checkArrows(drawn);
     expect(callouts.length).toBeGreaterThan(0);
-    for (const c of callouts) expect(c.radius).toBe(8);
+    const boxes = Object.fromEntries(
+      Object.entries(map.nodes).map(([id, node]) => [id, node.box]),
+    );
+    expect(callouts).toEqual(
+      calloutAnchors(map, 10.5, boxes).map(({ at: [x, y] }) => ({
+        x,
+        y,
+        radius: 8,
+      })),
+    );
     scenarios.forEach((circles, scenario) => {
       const frame = derive(drawn, { scenario, mode: "all", step: 0 });
       expect(circles.length).toBeGreaterThan(0);

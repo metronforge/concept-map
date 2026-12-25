@@ -95,7 +95,6 @@ These properties are set by the library; hosts must not set them:
 
 - `--cmap-local-color` — the selected layer colour on a node, lane or concept group.
 - `--cmap-label-min` — the minimum label size calculated for the rendered SVG width.
-- `--cmap-view-width` and `--cmap-fit-floor` — the authored width and fitted floor.
 
 ## Existing host integration
 
@@ -112,10 +111,11 @@ The old frame colour input becomes `--cmap-frame`, and the successful code-line
 colour becomes `--cmap-success`. Their neutral defaults are unchanged.
 
 At natural width, 10.5 drawing units equal one page em (16px on the server).
-By default a wide drawing can overflow. With `fit`, it shrinks to the column.
+With `fit`, the drawing and text scale down together before hydration.
 The player converts `--cmap-min-text` to `--cmap-label-min` in drawing units.
 Box text (12.5), tags (9.5) and other labels (10.5) each take the larger of
-their own size and this floor. Before hydration CSS uses the column width.
+their own size and this floor. Circles keep their authored radius, so two
+digits can extend beyond the circle on a small screen.
 
 Arrow labels moved to the panel use `.arrow-labels`, `.n` and `.label`.
 Their text inherits the panel's font size, including inline code, and wraps

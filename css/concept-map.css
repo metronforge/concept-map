@@ -875,8 +875,6 @@
 .map-ui .map svg text {
   font-size: inherit;
 }
-.map-ui[data-map-fit] .map .badge circle,
-.map-ui[data-map-fit] .map .callout circle,
 .map-ui .map svg[font-size] .badge circle,
 .map-ui .map svg[font-size] .callout circle {
   r: calc(1em * 8 / 10.5);
@@ -887,47 +885,20 @@
 .map-ui .map svg .node text.tag {
   font-size: calc(1em * 9.5 / 10.5);
 }
-/* A fitted figure caps the authored width even before hydration. Convert
-   the screen floor to drawing units using viewBox width / column width.
-   tan(atan2(y, x)) gives y/x without requiring CSS length division.
-   Before hydration allow one layout subpixel for SVG rounding. The server
-   assumes a 16px page em until the player measures the screen transform. */
-.map-ui[data-map-fit] .map {
-  container-type: inline-size;
-}
+/* Fit proportionally until the player measures the SVG. The text floor
+   applies separately to each class and leaves marker geometry alone. */
 .map-ui[data-map-fit] .map svg:not([font-size]) {
   max-width: 100%;
   font-size: var(--cmap-min-text, 10.5px);
-  /* Firefox can round a font down to the nearest 1/64 SVG unit.
-     Take the next representable size when the requested floor falls between. */
-  --cmap-fit-floor: round(
-    up,
-    var(
-      --cmap-label-min,
-      calc(
-        var(--cmap-min-text, 10.5px) *
-          max(
-            10.5 / 16,
-            tan(
-              atan2(
-                var(--cmap-view-width) * 1px,
-                max(0.015625px, 100cqi - 0.015625px)
-              )
-            )
-          )
-      )
-    ),
-    0.015625px
-  );
 }
 .map-ui[data-map-fit] .map svg:not([font-size]) > g {
-  font-size: max(10.5px, var(--cmap-fit-floor));
+  font-size: max(10.5px, var(--cmap-label-min, 0px));
 }
 .map-ui[data-map-fit] .map svg:not([font-size]) .node text {
-  font-size: max(12.5px, var(--cmap-fit-floor));
+  font-size: max(12.5px, var(--cmap-label-min, 0px));
 }
 .map-ui[data-map-fit] .map svg:not([font-size]) .node text.tag {
-  font-size: max(9.5px, var(--cmap-fit-floor));
+  font-size: max(9.5px, var(--cmap-label-min, 0px));
 }
 @container (max-width: 560px) {
   .map-ui .node text.tag {

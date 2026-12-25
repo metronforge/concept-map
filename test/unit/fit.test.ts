@@ -17,19 +17,14 @@ test.each([
   "at scale %s each fitted text class has its own floor of %s px",
   (scale, min, expected) => {
     // Exercise the actual three CSS maxima against the player's conversion.
-    const step = Number(
-      css.match(
-        /--cmap-fit-floor: round\(\s*up,[^;]+?,\s*([\d.]+)px\s*\);/,
-      )![1],
-    );
-    expect(step).toBe(1 / 64);
     const floor = labelMinimum(400, 400 * scale, min);
+    expect(floor).toBe(Math.ceil((min * 64) / scale) / 64);
     const sizes = [" > g", " .node text", " .node text.tag"].map((selector) => {
       const rule =
         ".map-ui[data-map-fit] .map svg:not([font-size])" + selector + " {";
       const declaration = css.split(rule)[1].split("}")[0];
       const match = declaration.match(
-        /font-size: max\(([\d.]+)px, var\(--cmap-fit-floor\)\)/,
+        /font-size: max\(([\d.]+)px, var\(--cmap-label-min, 0px\)\)/,
       );
       expect(match).not.toBeNull();
       return Math.max(Number(match![1]), floor) * scale;
@@ -38,14 +33,13 @@ test.each([
   },
 );
 
-test("only fitted server figures carry the authored width, including a shifted viewBox", () => {
+test("fit adds only the figure attribute, even with a shifted viewBox", () => {
   const map = resolvedFixture();
   map.viewBox = [-20, 10, 424, 700];
   const html = renderFigure(map);
   expect(renderFigure(map, { fit: false })).toBe(html);
   expect(html).not.toContain("data-map-fit");
-  expect(html).not.toContain("--cmap-view-width");
   const fitted = renderFigure(map, { fit: true });
-  expect(fitted).toContain("data-map-fit");
-  expect(fitted).toContain("--cmap-view-width:424");
+  expect(fitted).toContain(" data-map-fit");
+  expect(fitted.replace(" data-map-fit", "")).toBe(html);
 });

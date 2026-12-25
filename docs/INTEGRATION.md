@@ -32,9 +32,9 @@ player.destroy();
 It returns a `MapPlayer` with `dispatch`, `replay` and `destroy`.
 
 For hand drawings, pass `{ fit: true }` to `renderFigure`, `mount` or `MapPlayer`,
-or use `<concept-map fit>`. This caps the drawing at the column width without
-moving boxes. For automatic layout prefer `narrowLayout`. With both, a clean
-narrow drawing wins and `fit` scales the fallback.
+or use `<concept-map fit>`. CSS fits the drawing to its column. The player then
+applies `--cmap-min-text` to text alone. For automatic layout use `narrowLayout`.
+With both, a clean narrow drawing wins and `fit` scales the fallback.
 
 `renderSvg`, `renderFigure` and `mount` draw line jumps by default. Pass
 `{ lineJumps: false }` to turn them off. `mount` keeps a matching server

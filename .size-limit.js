@@ -27,8 +27,8 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Node shapes. Measured 52107 B + 72 B.
-    limit: "52179 B",
+    // Follow the moving dot. Measured 52592 B + 100 B.
+    limit: "52692 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -37,8 +37,8 @@ const cases = [
       "dist/dom/index.js": "{ MapPlayer, connectConcepts }",
     },
     gzip: true,
-    // Node shapes. Measured 27627 B + 100 B.
-    limit: "27727 B",
+    // Follow the moving dot. Measured 28132 B + 100 B.
+    limit: "28232 B",
   },
   {
     name: "server render (pre-resolved map)",
@@ -69,8 +69,8 @@ const cases = [
       "dist/layout/index.js": "{ layout, fontTableMeasurer }",
     },
     gzip: true,
-    // Node shapes. Measured 34010 B + 67 B.
-    limit: "34077 B",
+    // Scale node label positions. Measured 34131 B + 100 B.
+    limit: "34231 B",
   },
   {
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",

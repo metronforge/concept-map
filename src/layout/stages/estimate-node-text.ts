@@ -8,6 +8,7 @@ export function estimateNodeText(
   variant: NodeTextVariant,
   minimum: number,
   measure: LabelMeasurer = measureLabel,
+  scale = 1,
 ) {
-  return positionedNodeText(map, variant, minimum, measure);
+  return positionedNodeText(map, variant, minimum, measure, scale);
 }

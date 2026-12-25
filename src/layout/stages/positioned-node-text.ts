@@ -10,12 +10,13 @@ export function positionedNodeText(
   variant: NodeTextVariant,
   minimum: number,
   measure: LabelMeasurer,
+  scale = 1,
 ): NodeTextMeasurement {
   const node = map.nodes[variant.node];
 
   const tag = variant.kind === "tag";
   const fontSize = Math.max(tag ? 9.5 : 12.5, minimum);
-  const position = nodeText(map, node);
+  const position = nodeText(map, node, Math.max(12.5, minimum) * scale);
   const [x, baseline] = position[tag ? "tag" : "main"];
   const result = positionedText(
     variant.text,
@@ -29,5 +30,5 @@ export function positionedNodeText(
     measure,
   );
   if (position.centered) result.box[0] -= result.box[2] / 2;
-  return result;
+  return { ...result, fontSize: fontSize * scale };
 }

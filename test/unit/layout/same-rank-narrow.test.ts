@@ -98,21 +98,25 @@ test.each([
   },
 );
 
-test("refuses the 8 em drawing rather than dropping a required rank", async () => {
-  await expect(
-    layout(source("required"), dagreEngine, { widthEm: 8, intent: false }),
-  ).rejects.toMatchObject({
-    kind: "result-rejected",
-    constraint: "sameRank",
-  });
-});
+test.each([8, 9.5])(
+  "refuses the %s em drawing rather than dropping a required rank",
+  async (widthEm) => {
+    await expect(
+      layout(source("required"), dagreEngine, { widthEm, intent: false }),
+    ).rejects.toMatchObject({
+      kind: "result-rejected",
+      constraint: "sameRank",
+    });
+  },
+);
 
-test("required groups survive final narrow refinement at 9.5 em", async () => {
+test("required groups survive final narrow refinement at 12 em", async () => {
   const map = source("required");
-  const after = await layout(map, dagreEngine, { widthEm: 9.5, intent: false });
+  const widthEm = 12;
+  const after = await layout(map, dagreEngine, { widthEm, intent: false });
   expect(after.nodes.quick.box[0]).toBe(after.nodes.finish.box[0]);
   const report = check(map, after, {
-    measureLabel: atWidth(fontTableMeasurer, after, 9.5),
+    textSize: after.viewBox.at(-2)! / widthEm,
   });
   expect(report.hard).toBe(0);
   expect(report.constraints.every(({ holds }) => holds)).toBe(true);

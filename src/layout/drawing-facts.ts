@@ -11,6 +11,7 @@ import { occupiedExtents } from "./occupied-extent.js";
 import { nodeTextContacts } from "./node-text-contacts.js";
 import { nodeTextVariants } from "./node-text-variants.js";
 import { positionedNodeText } from "./stages/positioned-node-text.js";
+import { drawingSize } from "./width.js";
 import { TEXT } from "./stages/drawn.js";
 import { boxOverlaps } from "./stages/node-overlaps.js";
 import { viewportFromExtents } from "./stages/viewport-check.js";
@@ -19,11 +20,12 @@ import { viewportFromExtents } from "./stages/viewport-check.js";
  * positioned measurement for each nonempty variant used by checkNodeText. */
 export function scenarioText(map: ResolvedMap, measurer: Measurer) {
   const measure = measurer.measure.bind(measurer);
+  const scale = drawingSize(measurer) / TEXT;
   const bounds = new Map(
     Object.keys(map.nodes).map((node) => [
       node,
       nodeTextVariants(map, node).map((variant) => ({
-        ...positionedNodeText(map, variant, TEXT, measure),
+        ...positionedNodeText(map, variant, TEXT, measure, scale),
         ...variant,
         id: "text" + JSON.stringify([node, variant.scenario, variant.kind]),
       })),

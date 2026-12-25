@@ -11,19 +11,24 @@ const pkg = JSON.parse(readFileSync("package.json", "utf8")) as {
   version: string;
 };
 const cdn = `https://esm.sh/@metronforge/concept-map@${pkg.version}`;
-const source = (name: string) =>
-  SourceMapSchema.parse(JSON.parse(read(name, "map.json")));
+const source = (name: string, file = "map.json") =>
+  SourceMapSchema.parse(JSON.parse(read(name, file)));
+/** The map that the example's page plays. */
+const pageMap = (name: string) =>
+  name === "door" ? "shapes.json" : "map.json";
 
 describe("standalone examples", () => {
   for (const name of ["coffee", "door", "gcd", "agent"]) {
     it(`${name} has a coordinate-free map and a single CDN script`, async () => {
-      const map = source(name);
+      const map = source(name, pageMap(name));
       const resolved = await layout(map, dagreEngine);
       expect(Object.keys(resolved.nodes)).toEqual(Object.keys(map.nodes));
       const html = read(name, "index.html");
       expect(html.match(/<script\b/g)).toHaveLength(1);
       expect(html.match(/<concept-map\b/g)).toHaveLength(1);
-      expect(html).toMatch(/<concept-map src="\.\/map\.json" layout="dagre">/);
+      expect(html).toContain(
+        `<concept-map src="./${pageMap(name)}" layout="dagre">`,
+      );
       expect(html).toContain(`src="${cdn}/element"`);
       expect(html).toContain(`href="${cdn}/css"`);
       const readme = read(name, "README.md");

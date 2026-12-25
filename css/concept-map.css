@@ -158,17 +158,21 @@
 }
 .map-ui .edge path {
   fill: none;
-  stroke: var(--cmap-muted-fg);
+  stroke: var(--cmap-edge-stroke, var(--cmap-muted-fg));
   stroke-width: 1.4;
 }
 .map-ui .edge.dash path {
   stroke-dasharray: 4 3;
 }
+.map-ui .edge.dotted path {
+  stroke-dasharray: 1 4;
+  stroke-linecap: round;
+}
 .map-ui .edge.ghost {
   opacity: 0.2;
 }
 .map-ui .edge.cur path {
-  stroke: var(--cmap-accent);
+  stroke: var(--cmap-edge-stroke, var(--cmap-accent));
   stroke-width: 2.4;
 }
 .map-ui .badge circle {
@@ -746,12 +750,20 @@
   margin-bottom: 20px;
 }
 .map-ui .edge.trail path {
-  stroke: var(--cmap-accent);
+  stroke: var(--cmap-edge-stroke, var(--cmap-accent));
   stroke-width: 2;
   opacity: 1;
 }
 .map-ui .edge.trail {
   opacity: 1;
+}
+@media (forced-colors: active) {
+  .map-ui .edge[data-kind] path {
+    stroke: CanvasText;
+  }
+  .map-ui marker[data-kind] path {
+    fill: CanvasText;
+  }
 }
 .map-ui .node.visit :is(rect, polygon, :where(.dot)) {
   stroke: var(--cmap-accent);

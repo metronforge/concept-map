@@ -17,11 +17,7 @@ export class SvgDom {
   ) {
     if (fit !== undefined)
       svg.closest(".map-ui")?.toggleAttribute("data-map-fit", fit);
-    const markerId = `map-arrow-${++markerSequence}`;
-    svg.querySelector("marker")!.id = markerId;
-    svg
-      .querySelectorAll("[marker-end]")
-      .forEach((path) => path.setAttribute("marker-end", `url(#${markerId})`));
+    scopeMarkers(svg);
     const groups = (selector: string, key: string) =>
       Object.fromEntries(
         [...svg.querySelectorAll<SVGGElement>(selector)].map((e) => [
@@ -101,4 +97,18 @@ export class SvgDom {
     flow.visited.forEach((id) => this.nodes[id].classList.add("visit"));
     flow.failed.forEach((id) => this.nodes[id].classList.add("failnow"));
   }
+}
+
+function scopeMarkers(svg: SVGSVGElement) {
+  const prefix = `map-arrow-${++markerSequence}`;
+  const ids = new Map<string, string>();
+  svg.querySelectorAll("marker").forEach((marker, i) => {
+    const id = i === 0 ? prefix : `${prefix}-${i}`;
+    ids.set(`url(#${marker.id})`, `url(#${id})`);
+    marker.id = id;
+  });
+  svg.querySelectorAll("[marker-end]").forEach((path) => {
+    const id = ids.get(path.getAttribute("marker-end")!);
+    if (id) path.setAttribute("marker-end", id);
+  });
 }

@@ -17,13 +17,25 @@ export const icons: Record<string, string> = {
   lock: "M5.5 11h13v9.5h-13ZM8 11V7.5a4 4 0 0 1 8 0V11",
 };
 
+type EdgeKinds = {
+  edges: Record<string, { kind?: string }>;
+  edgeKinds?: Record<string, unknown>;
+};
+type NameIssue = (path: string[], message: string) => void;
+
+export function edgeKindReferences(map: EdgeKinds, error: NameIssue) {
+  for (const [id, { kind }] of Object.entries(map.edges))
+    if (kind !== undefined && !Object.hasOwn(map.edgeKinds ?? {}, kind))
+      error(["edges", id, "kind"], `Unknown kind: ${kind}`);
+}
+
 export function kindReferences(
   map: {
     nodes: Record<string, { kind?: string }>;
     kinds?: Record<string, { icon?: string; shape?: string }>;
     icons?: Record<string, unknown>;
-  },
-  error: (path: string[], message: string) => void = (path, message) => {
+  } & EdgeKinds,
+  error: NameIssue = (path, message) => {
     throw new Error(path.join(".") + ": " + message);
   },
 ) {
@@ -40,4 +52,5 @@ export function kindReferences(
   for (const [id, { kind }] of Object.entries(map.nodes))
     if (kind && !Object.hasOwn(map.kinds ?? {}, kind))
       error(["nodes", id, "kind"], `Unknown kind: ${kind}`);
+  edgeKindReferences(map, error);
 }

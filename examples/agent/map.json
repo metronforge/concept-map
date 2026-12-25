@@ -36,15 +36,30 @@
     "verify": { "label": "Verify", "layer": "host", "kind": "verify" },
     "answer": { "label": "Answer", "layer": "model", "kind": "answer" }
   },
+  "edgeKinds": {
+    "approved": { "label": "Approved", "color": "#2e7d4f", "line": "solid" },
+    "rejected": { "label": "Rejected", "color": "#b3261e", "line": "dashed" },
+    "feedback": { "label": "Feedback", "color": "#7a4fb5", "line": "dotted" }
+  },
   "edges": {
     "read": { "from": "goal", "to": "context" },
     "plan": { "from": "context", "to": "model" },
     "ask": { "from": "model", "to": "policy" },
-    "allowed": { "from": "policy", "to": "tools", "label": "allowed" },
+    "allowed": {
+      "kind": "approved",
+      "from": "policy",
+      "to": "tools",
+      "label": "allowed"
+    },
     "result": { "from": "tools", "to": "verify" },
-    "pass": { "from": "verify", "to": "answer" },
-    "blocked": { "from": "policy", "to": "model", "label": "blocked" },
-    "retry": { "from": "verify", "to": "context" }
+    "pass": { "kind": "approved", "from": "verify", "to": "answer" },
+    "blocked": {
+      "kind": "rejected",
+      "from": "policy",
+      "to": "model",
+      "label": "blocked"
+    },
+    "retry": { "kind": "feedback", "from": "verify", "to": "context" }
   },
   "scenarios": [
     {

@@ -210,6 +210,20 @@ const scenario = fc
 
 export const fileAst: fc.Arbitrary<FileAst> = fc.record({
   file,
+  arrows: list(
+    fc.record(
+      {
+        op: name,
+        outcome: name,
+        label,
+        line: fc.constantFrom("dotted", "dashed", "solid"),
+        color: fc.constant("#b3261e"),
+        span,
+      },
+      { requiredKeys: ["op", "label", "span"] },
+    ),
+    1,
+  ),
   looks: list(
     fc.record(
       {

@@ -5,8 +5,8 @@ const cases = [
     name: "experimental DSL (with Chevrotain and Zod)",
     path: "dist/dsl/index.js",
     gzip: true,
-    // Measured 57126 B + 100 B.
-    limit: "57226 B",
+    // Arrow kinds. Measured 57769 B + 100 B.
+    limit: "57869 B",
   },
   {
     name: "trace recorder (without DOM or Zod)",
@@ -27,8 +27,8 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Follow the moving dot. Measured 52592 B + 100 B.
-    limit: "52692 B",
+    // Arrow kinds. Measured 53267 B + 100 B.
+    limit: "53367 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -37,8 +37,8 @@ const cases = [
       "dist/dom/index.js": "{ MapPlayer, connectConcepts }",
     },
     gzip: true,
-    // Follow the moving dot. Measured 28132 B + 100 B.
-    limit: "28232 B",
+    // Arrow kinds. Measured 28241 B + 100 B.
+    limit: "28341 B",
   },
   {
     name: "server render (pre-resolved map)",
@@ -48,8 +48,8 @@ const cases = [
         "{ renderSvg, renderPanelParts, renderConcepts, derive, initialState }",
     },
     gzip: true,
-    // Node shapes. Measured 8084 B + 100 B.
-    limit: "8184 B",
+    // Arrow kinds. Measured 8467 B + 100 B.
+    limit: "8567 B",
   },
   {
     name: "source and resolved validation (with Zod)",
@@ -134,8 +134,8 @@ const cases = [
     name: "complete root API (with Zod)",
     path: "dist/index.js",
     gzip: true,
-    // Node shapes. Measured 21375 B + 100 B.
-    limit: "21475 B",
+    // Arrow kinds. Measured 21804 B + 100 B.
+    limit: "21904 B",
   },
 ];
 export default cases.map((check) => ({

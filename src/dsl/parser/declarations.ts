@@ -1,4 +1,5 @@
 import type {
+  ArrowDecl,
   DefineDecl,
   EntityDecl,
   Expr,
@@ -18,6 +19,7 @@ import { ExpressionRules } from "./expressions.js";
 import * as T from "./tokens.js";
 
 export type TopDecl =
+  | { kind: "arrow"; decl: ArrowDecl }
   | { kind: "look"; decl: LookDecl }
   | { kind: "icon"; decl: IconDecl }
   | { kind: "use"; decl: UseDecl }

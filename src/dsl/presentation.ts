@@ -1,7 +1,7 @@
 import { icons as builtIns } from "../schema/icons.js";
 import { Icons } from "../schema/kinds.js";
 import type { SourceMap } from "../schema.js";
-import type { ShowPath, Span } from "./ast.js";
+import type { ArrowDecl, ShowPath, Span } from "./ast.js";
 import { DslModelError } from "./errors.js";
 import type { Program } from "./program-types.js";
 
@@ -96,4 +96,36 @@ export function validateShow(program: Program, paths: readonly ShowPath[]) {
       throw new DslModelError(`show: repeated path "${path}"`, span);
     seen.add(path);
   }
+}
+
+type EdgeKind = NonNullable<SourceMap["edgeKinds"]>[string];
+
+function arrowRow({ label, line, color, span }: ArrowDecl): EdgeKind {
+  if (
+    line !== undefined &&
+    line !== "solid" &&
+    line !== "dashed" &&
+    line !== "dotted"
+  )
+    throw new DslModelError(`unknown line "${line}"`, span);
+  if (color !== undefined && !/^#[0-9a-f]{6}$/i.test(color))
+    throw new DslModelError(`invalid color "${color}"`, span);
+  return { label, ...(line && { line }), ...(color && { color }) };
+}
+
+export function arrowStyles(program: Program) {
+  const kinds = new Map<string, EdgeKind>();
+  if (!program.arrows) return kinds;
+  const seen = new Set<string>();
+  for (const decl of program.arrows) {
+    const { op, outcome, span } = decl;
+    const operation = program.ops.find((item) => item.name === op);
+    if (!operation) throw new DslModelError(`unknown operation "${op}"`, span);
+    if (outcome && !operation.outcomes.some((item) => item.name === outcome))
+      throw new DslModelError(`${op} has no outcome "${outcome}"`, span);
+    const target = outcome ? `${op} / ${outcome}` : op;
+    uniqueInFile(seen, target, "arrow for", span);
+    kinds.set(target, arrowRow(decl));
+  }
+  return kinds;
 }

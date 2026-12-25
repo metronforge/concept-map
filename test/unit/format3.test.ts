@@ -180,7 +180,7 @@ test("both committed JSON Schemas describe author input including defaults", () 
       target: "draft-2020-12",
       io: "input",
     });
-    for (const field of ["kinds", "icons"])
+    for (const field of ["kinds", "icons", "edgeKinds"])
       Object.assign(shape.properties![field], { maxProperties: 100 });
     expect(JSON.parse(readFileSync(`${name}-map.schema.json`, "utf8"))).toEqual(
       {

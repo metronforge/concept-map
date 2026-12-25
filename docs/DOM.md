@@ -16,7 +16,7 @@ player. Do not edit generated controls or SVG geometry during playback.
 - Drawing: `.lane`, `.frame`, `.node`, `.outline` (explicit shapes), `.edge`, `.etext`, `.badge`, `.callout`, `.tag`,
   `.token`, `.token-glow`. Use `data-node`, `data-edge`, `data-lane`, `data-frame`
   and `data-callout` to find items. The host can set `data-callout-active`.
-- Nodes with a kind carry `data-kind`. Their optional `.kind-icon` uses the kind label as its accessible name.
+- Nodes with a kind carry `data-kind`. Their optional `.kind-icon` uses the kind label as its accessible name. Arrows with a kind carry the same attribute and use its label as their accessible name.
 - Drawing states: `.ghost`, `.cur`, `.trail`, `.visit`, `.failnow`, `.oknow`, `.hl`,
   `.custom`, `.dash`, `.mono`, `.fail`.
 - Panel: `.count`, `.now`, `.done`, `.log`, `.line`, `.old`, `.new`, `.err`, `.code`,

@@ -1,4 +1,5 @@
 import type {
+  ArrowDecl,
   Assignment,
   EntityDecl,
   DefineDecl,
@@ -66,6 +67,7 @@ function operation(op: OpDecl): string {
 import { scenario } from "./scenario.js";
 
 type Kind =
+  | "arrow"
   | "look"
   | "icon"
   | "use"
@@ -85,6 +87,7 @@ const GROUPED = new Set<Kind>([
   "instance",
   "place",
   "look",
+  "arrow",
   "icon",
 ]);
 
@@ -126,6 +129,15 @@ function look(decl: LookDecl): string {
   return line(decl.span, parts.join(" "));
 }
 
+function arrow({ op, outcome, label, line: pattern, color, span }: ArrowDecl) {
+  const parts = ["arrow", op];
+  if (outcome) parts.push("outcome", outcome);
+  parts.push(quote(label));
+  if (pattern) parts.push("line", pattern);
+  if (color !== undefined) parts.push("color", quote(color));
+  return line(span, parts.join(" "));
+}
+
 /** Print one file, retaining the source order across declaration kinds.
  * @beta
  * @experimental
@@ -141,6 +153,7 @@ export function print(ast: FileAst): string {
     add("value", v, line(v.span, `value ${v.name} = ${valueType(v.def)}`));
   for (const e of ast.entities) add("entity", e, entity(e));
   for (const d of ast.defines) add("define", d, definition(d));
+  for (const decl of ast.arrows ?? []) add("arrow", decl, arrow(decl));
   for (const decl of ast.looks ?? []) add("look", decl, look(decl));
   for (const icon of ast.icons ?? [])
     add("icon", icon, line(icon.span, `icon ${icon.id} ${quote(icon.path)}`));

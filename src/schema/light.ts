@@ -1,5 +1,7 @@
 import type { ResolvedMap } from "../schema.js";
 import { parsePath } from "./path-syntax.js";
+import { edgeKindReferences } from "./icons.js";
+import { tableLimit } from "./table-limit.js";
 import { checkReferences } from "./references.js";
 
 function pathProblems(map: ResolvedMap, errors: string[], caps: string[]) {
@@ -66,6 +68,7 @@ export function checkResolvedMap(map: ResolvedMap, issues?: string[]) {
           `${key === "concepts" ? `concepts[${id}]` : `${key}.${id}`}.layer: unknown layer “${item.layer}”`,
         );
   const caps: string[] = [];
+  edgeKindProblems(map, errors, caps);
   pathProblems(map, errors, caps);
   fields(map, "", errors, caps);
   const limit = (path: string, count: number, max: number) => {
@@ -86,4 +89,21 @@ export function checkResolvedMap(map: ResolvedMap, issues?: string[]) {
   limit("layout.hints", map.layout?.hints.length ?? 0, 1000);
   errors.push(...caps);
   if (!issues && errors.length) throw new Error(errors.join("\n"));
+}
+
+function edgeKindProblems(map: ResolvedMap, errors: string[], caps: string[]) {
+  edgeKindReferences(map, (path, message) =>
+    errors.push(path.join(".") + ": " + message),
+  );
+  const kinds = Object.entries(map.edgeKinds ?? {});
+  if (kinds.length > tableLimit)
+    caps.push(`edgeKinds: more than ${tableLimit} entries`);
+  for (const [id, { label, color, line }] of kinds) {
+    if (typeof label !== "string")
+      errors.push(`edgeKinds.${id}.label: expected a string`);
+    if (color !== undefined && !/^#[0-9a-f]{6}$/i.test(color))
+      errors.push(`edgeKinds.${id}.color: expected #rrggbb`);
+    if (line !== undefined && !["solid", "dashed", "dotted"].includes(line))
+      errors.push(`edgeKinds.${id}.line: expected solid, dashed or dotted`);
+  }
 }

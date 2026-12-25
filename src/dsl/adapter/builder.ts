@@ -16,6 +16,7 @@ interface MapNode {
 }
 
 interface MapEdge {
+  kind?: string;
   from: string;
   to: string;
   label?: string;

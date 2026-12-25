@@ -16,6 +16,7 @@ candidates; each gets an ADR before work starts.
 
 ## Later
 
+- Arrow-kind legend ([#533](https://github.com/metronforge/concept-map/issues/533)).
 - 1.4 SVG and PNG icons ([#477](https://github.com/metronforge/concept-map/issues/477)).
 - 1.5 Stricter drawing checks ([#461](https://github.com/metronforge/concept-map/issues/461), [#468](https://github.com/metronforge/concept-map/issues/468), [#469](https://github.com/metronforge/concept-map/issues/469), [#471](https://github.com/metronforge/concept-map/issues/471)).
 - 1.6 Own DSL parser ([#524](https://github.com/metronforge/concept-map/issues/524)).

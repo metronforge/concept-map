@@ -1,4 +1,5 @@
 import type {
+  ArrowDecl,
   DefineDecl,
   EntityDecl,
   IconDecl,
@@ -17,6 +18,7 @@ import type { FlatScenario } from "./lanes.js";
  * @experimental
  */
 export interface Program {
+  readonly arrows?: readonly ArrowDecl[];
   readonly looks?: readonly LookDecl[];
   readonly icons?: readonly IconDecl[];
   readonly file: string;

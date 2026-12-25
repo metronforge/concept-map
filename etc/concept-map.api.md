@@ -281,6 +281,15 @@ export function mapSchema<T extends z.core.$ZodType, S extends z.core.$ZodType, 
         }>>;
         color: z.ZodMiniOptional<z.ZodMiniString<string>>;
     }, z.core.$strict>>>;
+    edgeKinds: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
+        label: z.ZodMiniString<string>;
+        color: z.ZodMiniOptional<z.ZodMiniString<string>>;
+        line: z.ZodMiniOptional<z.ZodMiniEnum<{
+            dashed: "dashed";
+            solid: "solid";
+            dotted: "dotted";
+        }>>;
+    }, z.core.$strict>>>;
     icons: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         path: z.ZodMiniString<string>;
     }, z.core.$strict>>>;
@@ -328,6 +337,7 @@ export function mapSchema<T extends z.core.$ZodType, S extends z.core.$ZodType, 
         box: z.ZodMiniTuple<readonly [z.ZodMiniNumber<number>, z.ZodMiniNumber<number>, z.ZodMiniNumber<number>, z.ZodMiniNumber<number>], null>;
     }, z.core.$strict>>;
     edges: z.ZodMiniDefault<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
+        kind: z.ZodMiniOptional<z.ZodMiniString<string>>;
         from: z.ZodMiniString<string>;
         to: z.ZodMiniString<string>;
         dashed: z.ZodMiniOptional<z.ZodMiniBoolean<boolean>>;
@@ -582,6 +592,15 @@ export const ResolvedMapSchema: z.ZodMiniObject<{
         }>>;
         color: z.ZodMiniOptional<z.ZodMiniString<string>>;
     }, z.core.$strict>>>;
+    edgeKinds: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
+        label: z.ZodMiniString<string>;
+        color: z.ZodMiniOptional<z.ZodMiniString<string>>;
+        line: z.ZodMiniOptional<z.ZodMiniEnum<{
+            dashed: "dashed";
+            solid: "solid";
+            dotted: "dotted";
+        }>>;
+    }, z.core.$strict>>>;
     icons: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         path: z.ZodMiniString<string>;
     }, z.core.$strict>>>;
@@ -629,6 +648,7 @@ export const ResolvedMapSchema: z.ZodMiniObject<{
         box: z.ZodMiniTuple<readonly [z.ZodMiniNumber<number>, z.ZodMiniNumber<number>, z.ZodMiniNumber<number>, z.ZodMiniNumber<number>], null>;
     }, z.core.$strict>>;
     edges: z.ZodMiniDefault<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
+        kind: z.ZodMiniOptional<z.ZodMiniString<string>>;
         from: z.ZodMiniString<string>;
         to: z.ZodMiniString<string>;
         dashed: z.ZodMiniOptional<z.ZodMiniBoolean<boolean>>;
@@ -859,6 +879,15 @@ export const SourceMapSchema: z.ZodMiniObject<{
         }>>;
         color: z.ZodMiniOptional<z.ZodMiniString<string>>;
     }, z.core.$strict>>>;
+    edgeKinds: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
+        label: z.ZodMiniString<string>;
+        color: z.ZodMiniOptional<z.ZodMiniString<string>>;
+        line: z.ZodMiniOptional<z.ZodMiniEnum<{
+            dashed: "dashed";
+            solid: "solid";
+            dotted: "dotted";
+        }>>;
+    }, z.core.$strict>>>;
     icons: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         path: z.ZodMiniString<string>;
     }, z.core.$strict>>>;
@@ -884,6 +913,7 @@ export const SourceMapSchema: z.ZodMiniObject<{
         custom: z.ZodMiniOptional<z.ZodMiniBoolean<boolean>>;
     }, z.core.$strict>>;
     edges: z.ZodMiniDefault<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
+        kind: z.ZodMiniOptional<z.ZodMiniString<string>>;
         from: z.ZodMiniString<string>;
         to: z.ZodMiniString<string>;
         label: z.ZodMiniOptional<z.ZodMiniString<string>>;
@@ -1104,6 +1134,15 @@ export function sourceMapSchema<T extends z.core.$ZodType, S extends z.core.$Zod
         }>>;
         color: z.ZodMiniOptional<z.ZodMiniString<string>>;
     }, z.core.$strict>>>;
+    edgeKinds: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
+        label: z.ZodMiniString<string>;
+        color: z.ZodMiniOptional<z.ZodMiniString<string>>;
+        line: z.ZodMiniOptional<z.ZodMiniEnum<{
+            dashed: "dashed";
+            solid: "solid";
+            dotted: "dotted";
+        }>>;
+    }, z.core.$strict>>>;
     icons: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         path: z.ZodMiniString<string>;
     }, z.core.$strict>>>;
@@ -1129,6 +1168,7 @@ export function sourceMapSchema<T extends z.core.$ZodType, S extends z.core.$Zod
         custom: z.ZodMiniOptional<z.ZodMiniBoolean<boolean>>;
     }, z.core.$strict>>;
     edges: z.ZodMiniDefault<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
+        kind: z.ZodMiniOptional<z.ZodMiniString<string>>;
         from: z.ZodMiniString<string>;
         to: z.ZodMiniString<string>;
         label: z.ZodMiniOptional<z.ZodMiniString<string>>;

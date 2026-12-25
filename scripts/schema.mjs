@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { z } from "zod";
 import { SourceMapSchema, ResolvedMapSchema } from "../dist/index.js";
-import { tableLimit } from "../dist/schema/kinds.js";
+import { tableLimit } from "../dist/schema/table-limit.js";
 for (const [name, schema] of [
   ["source", SourceMapSchema],
   ["resolved", ResolvedMapSchema],
@@ -13,7 +13,7 @@ for (const [name, schema] of [
     target: "draft-2020-12",
     io: "input",
   });
-  for (const field of ["kinds", "icons"])
+  for (const field of ["kinds", "icons", "edgeKinds"])
     shape.properties[field].maxProperties = tableLimit;
   const json =
     JSON.stringify(

@@ -101,6 +101,7 @@ ESM only, Node ≥ 22.14, `zod` 4. The layout engine is optional: use
 
 ## Documentation
 
+- [Proposed stability policy for 1.x](docs/ARCHITECTURE.md#proposed-stability-policy-for-1x)
 - [Map format](docs/FORMAT.md): every field, text marks and layout hints
 - [Layout](docs/LAYOUT.md): engines, fonts, narrow screens and errors
 - [Check a drawing](docs/LAYOUT.md#check-a-drawing): find overlaps, broken arrows and crossed labels

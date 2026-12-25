@@ -39,6 +39,7 @@ export const escapeHtml: (text: string) => string;
 
 // @public (undocumented)
 export interface FigureOptions {
+    fit?: boolean;
     id?: string;
     lineJumps?: boolean;
     // (undocumented)

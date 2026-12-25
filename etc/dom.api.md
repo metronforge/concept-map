@@ -52,6 +52,7 @@ export interface Geometry {
 export class MapPlayer {
     // Warning: (ae-forgotten-export) The symbol "ResolvedMap" needs to be exported by the entry point index.d.ts
     constructor(root: HTMLElement, drawnMap: ResolvedMap, options?: {
+        fit?: boolean;
         animator?: Animator;
         geometry?: Geometry;
         reducedMotion?: boolean;
@@ -98,7 +99,7 @@ export interface Playback {
 
 // Warnings were encountered during analysis:
 //
-// src/dom/player.ts:40:7 - (ae-forgotten-export) The symbol "UiStrings" needs to be exported by the entry point index.d.ts
+// src/dom/player.ts:41:7 - (ae-forgotten-export) The symbol "UiStrings" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

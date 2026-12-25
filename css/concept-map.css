@@ -885,6 +885,21 @@
 .map-ui .map svg .node text.tag {
   font-size: calc(1em * 9.5 / 10.5);
 }
+/* Fit proportionally until the player measures the SVG. The text floor
+   applies separately to each class and leaves marker geometry alone. */
+.map-ui[data-map-fit] .map svg:not([font-size]) {
+  max-width: 100%;
+  font-size: var(--cmap-min-text, 10.5px);
+}
+.map-ui[data-map-fit] .map svg:not([font-size]) > g {
+  font-size: max(10.5px, var(--cmap-label-min, 0px));
+}
+.map-ui[data-map-fit] .map svg:not([font-size]) .node text {
+  font-size: max(12.5px, var(--cmap-label-min, 0px));
+}
+.map-ui[data-map-fit] .map svg:not([font-size]) .node text.tag {
+  font-size: max(9.5px, var(--cmap-label-min, 0px));
+}
 @container (max-width: 560px) {
   .map-ui .node text.tag {
     font-family: var(--cmap-font-sans);

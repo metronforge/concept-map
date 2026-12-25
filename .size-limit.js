@@ -20,8 +20,8 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Keep authored numbers on arrows and labels clear of boxes. Measured 49169 B + 100 B.
-    limit: "49269 B",
+    // Fit hand drawings and keep authored markers. Measured 49345 B + 100 B.
+    limit: "49445 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -30,8 +30,8 @@ const cases = [
       "dist/dom/index.js": "{ MapPlayer, connectConcepts }",
     },
     gzip: true,
-    // Keep authored numbers on arrows and labels clear of boxes. Measured 26227 B + 100 B.
-    limit: "26327 B",
+    // Fit hand drawings and keep authored markers. Measured 26378 B + 100 B.
+    limit: "26478 B",
   },
   {
     name: "server render (pre-resolved map)",

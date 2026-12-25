@@ -29,6 +29,7 @@ and put `container-type: inline-size` on an ancestor with an available width.
 
 Set these properties on the figure or a host rule. Defaults are neutral.
 
+- `--cmap-min-text` — minimum screen size for each kind of fitted text (default 10.5px).
 - `--cmap-accent` — host colour.
 - `--cmap-accent-low` — host colour.
 - `--cmap-frame` — frame outline colour.
@@ -109,14 +110,12 @@ Book spacing remains the host's responsibility.
 The old frame colour input becomes `--cmap-frame`, and the successful code-line
 colour becomes `--cmap-success`. Their neutral defaults are unchanged.
 
-The SVG's natural width scales its viewBox by the figure's computed font size
-relative to the layout's 10.5-unit edge labels. Server rendering assumes 16px
-page text; mounting updates the width after fonts are ready and on resize.
-Small diagrams therefore keep labels near page-text size. Larger diagrams shrink
-to fit their container. The diagram is centered with `max-width: 100%` and
-`height: auto`. Width is an SVG presentation attribute, so ordinary host CSS
-such as `.map-ui .map svg { width: 100%; }` can override it without `!important`
-or inline style permissions.
+At natural width, 10.5 drawing units equal one page em (16px on the server).
+With `fit`, the drawing and text scale down together before hydration.
+The player converts `--cmap-min-text` to `--cmap-label-min` in drawing units.
+Box text (12.5), tags (9.5) and other labels (10.5) each take the larger of
+their own size and this floor. Circles keep their authored radius, so two
+digits can extend beyond the circle on a small screen.
 
 Arrow labels moved to the panel use `.arrow-labels`, `.n` and `.label`.
 Their text inherits the panel's font size, including inline code, and wraps

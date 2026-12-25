@@ -196,6 +196,7 @@ test("browser playback ignores inherited measured line breaks and keeps own ones
       selector === ".etext" ? [label] : [],
   };
   const root = {
+    hasAttribute: () => false,
     querySelector: () => svg,
     style: { setProperty() {} },
     ownerDocument: {

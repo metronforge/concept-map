@@ -35,7 +35,18 @@ function sizeMap(root: HTMLElement, svg: SVGSVGElement, viewBoxWidth: number) {
     root.ownerDocument.defaultView!.getComputedStyle(root).fontSize,
   );
   svg.setAttribute("width", String(naturalMapWidth(viewBoxWidth, fontSize)));
-  return svg.getBoundingClientRect().width;
+  const width = svg.getBoundingClientRect().width;
+  if (!width) return;
+  const fit =
+    root.hasAttribute("data-map-fit") && !svg.hasAttribute("font-size");
+  // A rounded SVG height can constrain the viewBox more than its CSS width.
+  const scale = fit && svg.getScreenCTM()?.a;
+  const drawnWidth = scale && scale > 0 ? viewBoxWidth * scale : width;
+  const minimum = fit ? parseFloat(getComputedStyle(svg).fontSize) : undefined;
+  root.style.setProperty(
+    "--cmap-label-min",
+    `${labelMinimum(viewBoxWidth, drawnWidth, minimum)}px`,
+  );
 }
 /** Measurements are browser-owned; all fitting decisions are pure model math. */
 export function sizeLabels(
@@ -45,12 +56,7 @@ export function sizeLabels(
   rewrap = false,
 ) {
   const svg = root.querySelector<SVGSVGElement>(".map svg")!;
-  const width = sizeMap(root, svg, viewport(map.viewBox)[2]);
-  if (width)
-    root.style.setProperty(
-      "--cmap-label-min",
-      `${labelMinimum(viewport(map.viewBox)[2], width)}px`,
-    );
+  sizeMap(root, svg, viewport(map.viewBox)[2]);
   svg.querySelectorAll<SVGGElement>(".node").forEach((group) => {
     const node = map.nodes[group.dataset.node!];
     if (node) fitNodeText(group, node.box, geo);

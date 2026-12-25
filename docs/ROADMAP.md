@@ -19,7 +19,7 @@ candidates; each gets an ADR before work starts.
 - **Nesting** ([ADR 0020](adr/0020-node-shapes-and-nesting.md)): composite states laid out inside their parent.
 - How hosts load and bundle a layout engine (CDN, bundler, worker,
   build-time layout), with an example for each.
-- Stage B debt that remains (ARCHITECTURE §7, DEBT.md).
+- [Open implementation debt](DEBT.md).
 - Parallel regions and history states in state machines.
 - A second renderer, "scene", for algorithms over arrays and other data
   layouts (sorting, two pointers), driven by the same player: steps and

@@ -31,6 +31,7 @@ function fields(
   errors: string[],
   caps: string[],
 ) {
+  if (path === "$schema") return;
   if (typeof value === "number" && outside(value))
     errors.push(`${path}: coordinate outside ±1e9`);
   if (

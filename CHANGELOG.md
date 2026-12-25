@@ -5,7 +5,7 @@
 
 ### ⚠ BREAKING CHANGES
 
-* Use the player for playback, compose panels from their two parts and import shared measurement types from the layout entry. Update imports and options as follows.
+* Use the player for playback, compose panels from their two parts and import shared measurement types from the layout entry. See [Migration to 0.10.0](docs/INTEGRATION.md#migration-to-0100).
 
 ### Features
 

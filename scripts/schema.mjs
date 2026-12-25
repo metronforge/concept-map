@@ -8,7 +8,18 @@ for (const [name, schema] of [
   const path = new URL(`../${name}-map.schema.json`, import.meta.url);
   const json =
     JSON.stringify(
-      z.toJSONSchema(schema, { target: "draft-2020-12", io: "input" }),
+      {
+        $id: `https://unpkg.com/@metronforge/concept-map@1/${name}-map.schema.json`,
+        title:
+          name === "source"
+            ? "Source map (format 3)"
+            : "Resolved map (format 3)",
+        description:
+          name === "source"
+            ? "Concept map content and layout hints without drawing geometry."
+            : "Concept map with drawing geometry for rendering and playback.",
+        ...z.toJSONSchema(schema, { target: "draft-2020-12", io: "input" }),
+      },
       null,
       2,
     ) + "\n";

@@ -21,6 +21,8 @@ export function parseMap(input: unknown): SourceMap | ResolvedMap {
         .map((i) => `${path(i.path) || "map"}: ${i.message}`)
         .join("\n"),
     );
+  // The parser owns this copy. The editor hint is outside the drawing.
+  delete result.data.$schema;
   return result.data;
 }
 function keys(actual: object, ids: string[], field: string) {

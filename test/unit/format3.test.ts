@@ -177,7 +177,12 @@ test("both committed JSON Schemas describe author input including defaults", () 
     ["resolved", ResolvedMapSchema],
   ] as const) {
     expect(JSON.parse(readFileSync(`${name}-map.schema.json`, "utf8"))).toEqual(
-      z.toJSONSchema(schema, { target: "draft-2020-12", io: "input" }),
+      {
+        $id: `https://unpkg.com/@metronforge/concept-map@1/${name}-map.schema.json`,
+        title: expect.stringMatching(/\S/),
+        description: expect.stringMatching(/\S/),
+        ...z.toJSONSchema(schema, { target: "draft-2020-12", io: "input" }),
+      },
     );
   }
 });

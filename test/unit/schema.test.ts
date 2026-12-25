@@ -14,7 +14,13 @@ test("all 6 frozen book maps conform to the resolved structure", () => {
   expect(resolvedMaps()).toHaveLength(6);
 });
 test("committed resolved JSON schema equals the generated schema", () => {
-  expect(JSON.parse(readFileSync("resolved-map.schema.json", "utf8"))).toEqual(
-    z.toJSONSchema(ResolvedMapSchema, { target: "draft-2020-12", io: "input" }),
-  );
+  expect(JSON.parse(readFileSync("resolved-map.schema.json", "utf8"))).toEqual({
+    $id: "https://unpkg.com/@metronforge/concept-map@1/resolved-map.schema.json",
+    title: "Resolved map (format 3)",
+    description: expect.stringMatching(/\S/),
+    ...z.toJSONSchema(ResolvedMapSchema, {
+      target: "draft-2020-12",
+      io: "input",
+    }),
+  });
 });

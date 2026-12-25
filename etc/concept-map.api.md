@@ -138,12 +138,12 @@ export function mapSchema<T extends z.core.$ZodType, S extends z.core.$ZodType, 
     definitions: z.ZodMiniDefault<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         term: z.ZodMiniString<string>;
         text: T;
-    }, z.core.$strip>>>;
+    }, z.core.$strict>>>;
     code: z.ZodMiniDefault<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         title: z.ZodMiniString<string>;
         source: z.ZodMiniOptional<S>;
         lines: z.ZodMiniArray<z.ZodMiniString<string>>;
-    }, z.core.$strip>>>;
+    }, z.core.$strict>>>;
     conceptScenario: z.ZodMiniOptional<z.ZodMiniString<string>>;
     concepts: z.ZodMiniDefault<z.ZodMiniArray<z.ZodMiniObject<{
         label: z.ZodMiniString<string>;
@@ -155,13 +155,14 @@ export function mapSchema<T extends z.core.$ZodType, S extends z.core.$ZodType, 
             step: z.ZodMiniObject<{
                 scenario: z.ZodMiniOptional<z.ZodMiniString<string>>;
                 step: z.ZodMiniString<string>;
-            }, z.core.$strip>;
+            }, z.core.$strict>;
             source: z.ZodMiniOptional<S>;
-        }, z.core.$strip>>;
-    }, z.core.$strip>>>;
+        }, z.core.$strict>>;
+    }, z.core.$strict>>>;
     callouts: z.ZodMiniDefault<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniDefault<z.ZodMiniArray<z.ZodMiniString<string>>>>>;
     deeper: z.ZodMiniDefault<z.ZodMiniArray<D>>;
     format: z.ZodMiniLiteral<3>;
+    $schema: z.ZodMiniOptional<z.ZodMiniString<string>>;
     id: z.ZodMiniString<string>;
     title: z.ZodMiniString<string>;
     direction: z.ZodMiniOptional<z.ZodMiniEnum<{
@@ -268,7 +269,7 @@ export function mapSchema<T extends z.core.$ZodType, S extends z.core.$ZodType, 
     }, z.core.$strict>>;
     layers: z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         label: z.ZodMiniString<string>;
-    }, z.core.$strip>>;
+    }, z.core.$strict>>;
     viewBox: z.ZodMiniUnion<readonly [z.ZodMiniTuple<readonly [z.ZodMiniNumber<number>, z.ZodMiniNumber<number>], null>, z.ZodMiniTuple<readonly [z.ZodMiniNumber<number>, z.ZodMiniNumber<number>, z.ZodMiniNumber<number>, z.ZodMiniNumber<number>], null>]>;
     measurement: z.ZodMiniOptional<z.ZodMiniObject<{
         name: z.ZodMiniString<string>;
@@ -282,9 +283,9 @@ export function mapSchema<T extends z.core.$ZodType, S extends z.core.$ZodType, 
             wrap: z.ZodMiniOptional<z.ZodMiniObject<{
                 lines: z.ZodMiniArray<z.ZodMiniString<string>>;
                 lineHeight: z.ZodMiniNumber<number>;
-            }, z.core.$strip>>;
-        }, z.core.$strip>>;
-    }, z.core.$strip>>;
+            }, z.core.$strict>>;
+        }, z.core.$strict>>;
+    }, z.core.$strict>>;
     lanes: z.ZodMiniDefault<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         label: z.ZodMiniString<string>;
         layer: z.ZodMiniString<string>;
@@ -317,7 +318,7 @@ export function mapSchema<T extends z.core.$ZodType, S extends z.core.$ZodType, 
         label: z.ZodMiniOptional<z.ZodMiniObject<{
             at: z.ZodMiniTuple<readonly [z.ZodMiniNumber<number>, z.ZodMiniNumber<number>], null>;
             text: z.ZodMiniString<string>;
-        }, z.core.$strip>>;
+        }, z.core.$strict>>;
     }, z.core.$strict>>>;
     scenarios: z.ZodMiniArray<z.ZodMiniObject<{
         id: z.ZodMiniString<string>;
@@ -334,12 +335,12 @@ export function mapSchema<T extends z.core.$ZodType, S extends z.core.$ZodType, 
                 incremental: "incremental";
                 cumulative: "cumulative";
             }>>;
-        }, z.core.$strip>>;
+        }, z.core.$strict>>;
         nodeLabels: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniString<string>>>;
         whole: z.ZodMiniOptional<z.ZodMiniObject<{
             title: z.ZodMiniOptional<z.ZodMiniString<string>>;
             text: z.ZodMiniOptional<T>;
-        }, z.core.$strip>>;
+        }, z.core.$strict>>;
         steps: z.ZodMiniArray<z.ZodMiniObject<{
             id: z.ZodMiniString<string>;
             title: z.ZodMiniString<string>;
@@ -353,7 +354,7 @@ export function mapSchema<T extends z.core.$ZodType, S extends z.core.$ZodType, 
             fix: z.ZodMiniOptional<T>;
             sources: z.ZodMiniDefault<z.ZodMiniArray<S>>;
             deeper: z.ZodMiniDefault<z.ZodMiniArray<D>>;
-        }, z.core.$strip>>;
+        }, z.core.$strict>>;
         variables: z.ZodMiniOptional<z.ZodMiniArray<z.ZodMiniString<string>>>;
         flow: z.ZodMiniOptional<z.ZodMiniArray<z.ZodMiniObject<{
             node: z.ZodMiniString<string>;
@@ -363,13 +364,13 @@ export function mapSchema<T extends z.core.$ZodType, S extends z.core.$ZodType, 
             reverse: z.ZodMiniOptional<z.ZodMiniBoolean<boolean>>;
             fail: z.ZodMiniOptional<z.ZodMiniBoolean<boolean>>;
             set: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniUnion<readonly [z.ZodMiniUnion<readonly [z.ZodMiniNumber<number>, z.ZodMiniString<string>, z.ZodMiniBoolean<boolean>]>, z.ZodMiniArray<z.ZodMiniUnion<readonly [z.ZodMiniNumber<number>, z.ZodMiniString<string>, z.ZodMiniBoolean<boolean>]>>]>>>;
-        }, z.core.$strip>>>;
+        }, z.core.$strict>>>;
         repeatBadges: z.ZodMiniOptional<z.ZodMiniArray<z.ZodMiniObject<{
             edge: z.ZodMiniString<string>;
             step: z.ZodMiniString<string>;
             at: z.ZodMiniTuple<readonly [z.ZodMiniNumber<number>, z.ZodMiniNumber<number>], null>;
         }, z.core.$strict>>>;
-    }, z.core.$strip>>;
+    }, z.core.$strict>>;
 }, z.core.$strict>;
 
 // @public (undocumented)
@@ -415,15 +416,15 @@ export const ResolvedMapSchema: z.ZodMiniObject<{
     definitions: z.ZodMiniDefault<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         term: z.ZodMiniString<string>;
         text: z.ZodMiniString<string>;
-    }, z.core.$strip>>>;
+    }, z.core.$strict>>>;
     code: z.ZodMiniDefault<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         title: z.ZodMiniString<string>;
         source: z.ZodMiniOptional<z.ZodMiniObject<{
             label: z.ZodMiniString<string>;
             url: z.ZodMiniURL;
-        }, z.core.$strip>>;
+        }, z.core.$strict>>;
         lines: z.ZodMiniArray<z.ZodMiniString<string>>;
-    }, z.core.$strip>>>;
+    }, z.core.$strict>>>;
     conceptScenario: z.ZodMiniOptional<z.ZodMiniString<string>>;
     concepts: z.ZodMiniDefault<z.ZodMiniArray<z.ZodMiniObject<{
         label: z.ZodMiniString<string>;
@@ -435,15 +436,16 @@ export const ResolvedMapSchema: z.ZodMiniObject<{
             step: z.ZodMiniObject<{
                 scenario: z.ZodMiniOptional<z.ZodMiniString<string>>;
                 step: z.ZodMiniString<string>;
-            }, z.core.$strip>;
+            }, z.core.$strict>;
             source: z.ZodMiniOptional<z.ZodMiniObject<{
                 label: z.ZodMiniString<string>;
                 url: z.ZodMiniURL;
-            }, z.core.$strip>>;
-        }, z.core.$strip>>;
-    }, z.core.$strip>>>;
+            }, z.core.$strict>>;
+        }, z.core.$strict>>;
+    }, z.core.$strict>>>;
     callouts: z.ZodMiniDefault<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniDefault<z.ZodMiniArray<z.ZodMiniString<string>>>>>;
     format: z.ZodMiniLiteral<3>;
+    $schema: z.ZodMiniOptional<z.ZodMiniString<string>>;
     id: z.ZodMiniString<string>;
     title: z.ZodMiniString<string>;
     direction: z.ZodMiniOptional<z.ZodMiniEnum<{
@@ -550,7 +552,7 @@ export const ResolvedMapSchema: z.ZodMiniObject<{
     }, z.core.$strict>>;
     layers: z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         label: z.ZodMiniString<string>;
-    }, z.core.$strip>>;
+    }, z.core.$strict>>;
     viewBox: z.ZodMiniUnion<readonly [z.ZodMiniTuple<readonly [z.ZodMiniNumber<number>, z.ZodMiniNumber<number>], null>, z.ZodMiniTuple<readonly [z.ZodMiniNumber<number>, z.ZodMiniNumber<number>, z.ZodMiniNumber<number>, z.ZodMiniNumber<number>], null>]>;
     measurement: z.ZodMiniOptional<z.ZodMiniObject<{
         name: z.ZodMiniString<string>;
@@ -564,9 +566,9 @@ export const ResolvedMapSchema: z.ZodMiniObject<{
             wrap: z.ZodMiniOptional<z.ZodMiniObject<{
                 lines: z.ZodMiniArray<z.ZodMiniString<string>>;
                 lineHeight: z.ZodMiniNumber<number>;
-            }, z.core.$strip>>;
-        }, z.core.$strip>>;
-    }, z.core.$strip>>;
+            }, z.core.$strict>>;
+        }, z.core.$strict>>;
+    }, z.core.$strict>>;
     lanes: z.ZodMiniDefault<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         label: z.ZodMiniString<string>;
         layer: z.ZodMiniString<string>;
@@ -599,7 +601,7 @@ export const ResolvedMapSchema: z.ZodMiniObject<{
         label: z.ZodMiniOptional<z.ZodMiniObject<{
             at: z.ZodMiniTuple<readonly [z.ZodMiniNumber<number>, z.ZodMiniNumber<number>], null>;
             text: z.ZodMiniString<string>;
-        }, z.core.$strip>>;
+        }, z.core.$strict>>;
     }, z.core.$strict>>>;
     scenarios: z.ZodMiniArray<z.ZodMiniObject<{
         id: z.ZodMiniString<string>;
@@ -616,12 +618,12 @@ export const ResolvedMapSchema: z.ZodMiniObject<{
                 incremental: "incremental";
                 cumulative: "cumulative";
             }>>;
-        }, z.core.$strip>>;
+        }, z.core.$strict>>;
         nodeLabels: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniString<string>>>;
         whole: z.ZodMiniOptional<z.ZodMiniObject<{
             title: z.ZodMiniOptional<z.ZodMiniString<string>>;
             text: z.ZodMiniOptional<z.ZodMiniString<string>>;
-        }, z.core.$strip>>;
+        }, z.core.$strict>>;
         steps: z.ZodMiniArray<z.ZodMiniObject<{
             id: z.ZodMiniString<string>;
             title: z.ZodMiniString<string>;
@@ -636,12 +638,12 @@ export const ResolvedMapSchema: z.ZodMiniObject<{
             sources: z.ZodMiniDefault<z.ZodMiniArray<z.ZodMiniObject<{
                 label: z.ZodMiniString<string>;
                 url: z.ZodMiniURL;
-            }, z.core.$strip>>>;
+            }, z.core.$strict>>>;
             deeper: z.ZodMiniDefault<z.ZodMiniArray<z.ZodMiniObject<{
                 title: z.ZodMiniString<string>;
                 href: z.ZodMiniString<string>;
-            }, z.core.$strip>>>;
-        }, z.core.$strip>>;
+            }, z.core.$strict>>>;
+        }, z.core.$strict>>;
         variables: z.ZodMiniOptional<z.ZodMiniArray<z.ZodMiniString<string>>>;
         flow: z.ZodMiniOptional<z.ZodMiniArray<z.ZodMiniObject<{
             node: z.ZodMiniString<string>;
@@ -651,18 +653,18 @@ export const ResolvedMapSchema: z.ZodMiniObject<{
             reverse: z.ZodMiniOptional<z.ZodMiniBoolean<boolean>>;
             fail: z.ZodMiniOptional<z.ZodMiniBoolean<boolean>>;
             set: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniUnion<readonly [z.ZodMiniUnion<readonly [z.ZodMiniNumber<number>, z.ZodMiniString<string>, z.ZodMiniBoolean<boolean>]>, z.ZodMiniArray<z.ZodMiniUnion<readonly [z.ZodMiniNumber<number>, z.ZodMiniString<string>, z.ZodMiniBoolean<boolean>]>>]>>>;
-        }, z.core.$strip>>>;
+        }, z.core.$strict>>>;
         repeatBadges: z.ZodMiniOptional<z.ZodMiniArray<z.ZodMiniObject<{
             edge: z.ZodMiniString<string>;
             step: z.ZodMiniString<string>;
             at: z.ZodMiniTuple<readonly [z.ZodMiniNumber<number>, z.ZodMiniNumber<number>], null>;
         }, z.core.$strict>>>;
-    }, z.core.$strip>>;
+    }, z.core.$strict>>;
     deeper: z.ZodMiniDefault<z.ZodMiniArray<z.ZodMiniObject<{
         title: z.ZodMiniString<string>;
         href: z.ZodMiniString<string>;
         why: z.ZodMiniString<string>;
-    }, z.core.$strip>>>;
+    }, z.core.$strict>>>;
 }, z.core.$strict>;
 
 // @public (undocumented)
@@ -673,15 +675,15 @@ export const SourceMapSchema: z.ZodMiniObject<{
     definitions: z.ZodMiniDefault<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         term: z.ZodMiniString<string>;
         text: z.ZodMiniString<string>;
-    }, z.core.$strip>>>;
+    }, z.core.$strict>>>;
     code: z.ZodMiniDefault<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         title: z.ZodMiniString<string>;
         source: z.ZodMiniOptional<z.ZodMiniObject<{
             label: z.ZodMiniString<string>;
             url: z.ZodMiniURL;
-        }, z.core.$strip>>;
+        }, z.core.$strict>>;
         lines: z.ZodMiniArray<z.ZodMiniString<string>>;
-    }, z.core.$strip>>>;
+    }, z.core.$strict>>>;
     conceptScenario: z.ZodMiniOptional<z.ZodMiniString<string>>;
     concepts: z.ZodMiniDefault<z.ZodMiniArray<z.ZodMiniObject<{
         label: z.ZodMiniString<string>;
@@ -693,15 +695,16 @@ export const SourceMapSchema: z.ZodMiniObject<{
             step: z.ZodMiniObject<{
                 scenario: z.ZodMiniOptional<z.ZodMiniString<string>>;
                 step: z.ZodMiniString<string>;
-            }, z.core.$strip>;
+            }, z.core.$strict>;
             source: z.ZodMiniOptional<z.ZodMiniObject<{
                 label: z.ZodMiniString<string>;
                 url: z.ZodMiniURL;
-            }, z.core.$strip>>;
-        }, z.core.$strip>>;
-    }, z.core.$strip>>>;
+            }, z.core.$strict>>;
+        }, z.core.$strict>>;
+    }, z.core.$strict>>>;
     callouts: z.ZodMiniDefault<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniDefault<z.ZodMiniArray<z.ZodMiniString<string>>>>>;
     format: z.ZodMiniLiteral<3>;
+    $schema: z.ZodMiniOptional<z.ZodMiniString<string>>;
     id: z.ZodMiniString<string>;
     title: z.ZodMiniString<string>;
     direction: z.ZodMiniOptional<z.ZodMiniEnum<{
@@ -808,7 +811,7 @@ export const SourceMapSchema: z.ZodMiniObject<{
     }, z.core.$strict>>;
     layers: z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         label: z.ZodMiniString<string>;
-    }, z.core.$strip>>;
+    }, z.core.$strict>>;
     lanes: z.ZodMiniDefault<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         label: z.ZodMiniString<string>;
         layer: z.ZodMiniString<string>;
@@ -847,12 +850,12 @@ export const SourceMapSchema: z.ZodMiniObject<{
                 incremental: "incremental";
                 cumulative: "cumulative";
             }>>;
-        }, z.core.$strip>>;
+        }, z.core.$strict>>;
         nodeLabels: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniString<string>>>;
         whole: z.ZodMiniOptional<z.ZodMiniObject<{
             title: z.ZodMiniOptional<z.ZodMiniString<string>>;
             text: z.ZodMiniOptional<z.ZodMiniString<string>>;
-        }, z.core.$strip>>;
+        }, z.core.$strict>>;
         steps: z.ZodMiniArray<z.ZodMiniObject<{
             id: z.ZodMiniString<string>;
             title: z.ZodMiniString<string>;
@@ -867,12 +870,12 @@ export const SourceMapSchema: z.ZodMiniObject<{
             sources: z.ZodMiniDefault<z.ZodMiniArray<z.ZodMiniObject<{
                 label: z.ZodMiniString<string>;
                 url: z.ZodMiniURL;
-            }, z.core.$strip>>>;
+            }, z.core.$strict>>>;
             deeper: z.ZodMiniDefault<z.ZodMiniArray<z.ZodMiniObject<{
                 title: z.ZodMiniString<string>;
                 href: z.ZodMiniString<string>;
-            }, z.core.$strip>>>;
-        }, z.core.$strip>>;
+            }, z.core.$strict>>>;
+        }, z.core.$strict>>;
         variables: z.ZodMiniOptional<z.ZodMiniArray<z.ZodMiniString<string>>>;
         flow: z.ZodMiniOptional<z.ZodMiniArray<z.ZodMiniObject<{
             node: z.ZodMiniString<string>;
@@ -882,17 +885,17 @@ export const SourceMapSchema: z.ZodMiniObject<{
             reverse: z.ZodMiniOptional<z.ZodMiniBoolean<boolean>>;
             fail: z.ZodMiniOptional<z.ZodMiniBoolean<boolean>>;
             set: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniUnion<readonly [z.ZodMiniUnion<readonly [z.ZodMiniNumber<number>, z.ZodMiniString<string>, z.ZodMiniBoolean<boolean>]>, z.ZodMiniArray<z.ZodMiniUnion<readonly [z.ZodMiniNumber<number>, z.ZodMiniString<string>, z.ZodMiniBoolean<boolean>]>>]>>>;
-        }, z.core.$strip>>>;
+        }, z.core.$strict>>>;
         repeatBadges: z.ZodMiniOptional<z.ZodMiniArray<z.ZodMiniObject<{
             edge: z.ZodMiniString<string>;
             step: z.ZodMiniString<string>;
         }, z.core.$strict>>>;
-    }, z.core.$strip>>;
+    }, z.core.$strict>>;
     deeper: z.ZodMiniDefault<z.ZodMiniArray<z.ZodMiniObject<{
         title: z.ZodMiniString<string>;
         href: z.ZodMiniString<string>;
         why: z.ZodMiniString<string>;
-    }, z.core.$strip>>>;
+    }, z.core.$strict>>>;
 }, z.core.$strict>;
 
 // @public
@@ -904,12 +907,12 @@ export function sourceMapSchema<T extends z.core.$ZodType, S extends z.core.$Zod
     definitions: z.ZodMiniDefault<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         term: z.ZodMiniString<string>;
         text: T;
-    }, z.core.$strip>>>;
+    }, z.core.$strict>>>;
     code: z.ZodMiniDefault<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         title: z.ZodMiniString<string>;
         source: z.ZodMiniOptional<S>;
         lines: z.ZodMiniArray<z.ZodMiniString<string>>;
-    }, z.core.$strip>>>;
+    }, z.core.$strict>>>;
     conceptScenario: z.ZodMiniOptional<z.ZodMiniString<string>>;
     concepts: z.ZodMiniDefault<z.ZodMiniArray<z.ZodMiniObject<{
         label: z.ZodMiniString<string>;
@@ -921,13 +924,14 @@ export function sourceMapSchema<T extends z.core.$ZodType, S extends z.core.$Zod
             step: z.ZodMiniObject<{
                 scenario: z.ZodMiniOptional<z.ZodMiniString<string>>;
                 step: z.ZodMiniString<string>;
-            }, z.core.$strip>;
+            }, z.core.$strict>;
             source: z.ZodMiniOptional<S>;
-        }, z.core.$strip>>;
-    }, z.core.$strip>>>;
+        }, z.core.$strict>>;
+    }, z.core.$strict>>>;
     callouts: z.ZodMiniDefault<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniDefault<z.ZodMiniArray<z.ZodMiniString<string>>>>>;
     deeper: z.ZodMiniDefault<z.ZodMiniArray<D>>;
     format: z.ZodMiniLiteral<3>;
+    $schema: z.ZodMiniOptional<z.ZodMiniString<string>>;
     id: z.ZodMiniString<string>;
     title: z.ZodMiniString<string>;
     direction: z.ZodMiniOptional<z.ZodMiniEnum<{
@@ -1034,7 +1038,7 @@ export function sourceMapSchema<T extends z.core.$ZodType, S extends z.core.$Zod
     }, z.core.$strict>>;
     layers: z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         label: z.ZodMiniString<string>;
-    }, z.core.$strip>>;
+    }, z.core.$strict>>;
     lanes: z.ZodMiniDefault<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         label: z.ZodMiniString<string>;
         layer: z.ZodMiniString<string>;
@@ -1073,12 +1077,12 @@ export function sourceMapSchema<T extends z.core.$ZodType, S extends z.core.$Zod
                 incremental: "incremental";
                 cumulative: "cumulative";
             }>>;
-        }, z.core.$strip>>;
+        }, z.core.$strict>>;
         nodeLabels: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniString<string>>>;
         whole: z.ZodMiniOptional<z.ZodMiniObject<{
             title: z.ZodMiniOptional<z.ZodMiniString<string>>;
             text: z.ZodMiniOptional<T>;
-        }, z.core.$strip>>;
+        }, z.core.$strict>>;
         steps: z.ZodMiniArray<z.ZodMiniObject<{
             id: z.ZodMiniString<string>;
             title: z.ZodMiniString<string>;
@@ -1092,7 +1096,7 @@ export function sourceMapSchema<T extends z.core.$ZodType, S extends z.core.$Zod
             fix: z.ZodMiniOptional<T>;
             sources: z.ZodMiniDefault<z.ZodMiniArray<S>>;
             deeper: z.ZodMiniDefault<z.ZodMiniArray<D>>;
-        }, z.core.$strip>>;
+        }, z.core.$strict>>;
         variables: z.ZodMiniOptional<z.ZodMiniArray<z.ZodMiniString<string>>>;
         flow: z.ZodMiniOptional<z.ZodMiniArray<z.ZodMiniObject<{
             node: z.ZodMiniString<string>;
@@ -1102,12 +1106,12 @@ export function sourceMapSchema<T extends z.core.$ZodType, S extends z.core.$Zod
             reverse: z.ZodMiniOptional<z.ZodMiniBoolean<boolean>>;
             fail: z.ZodMiniOptional<z.ZodMiniBoolean<boolean>>;
             set: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniUnion<readonly [z.ZodMiniUnion<readonly [z.ZodMiniNumber<number>, z.ZodMiniString<string>, z.ZodMiniBoolean<boolean>]>, z.ZodMiniArray<z.ZodMiniUnion<readonly [z.ZodMiniNumber<number>, z.ZodMiniString<string>, z.ZodMiniBoolean<boolean>]>>]>>>;
-        }, z.core.$strip>>>;
+        }, z.core.$strict>>>;
         repeatBadges: z.ZodMiniOptional<z.ZodMiniArray<z.ZodMiniObject<{
             edge: z.ZodMiniString<string>;
             step: z.ZodMiniString<string>;
         }, z.core.$strict>>>;
-    }, z.core.$strip>>;
+    }, z.core.$strict>>;
 }, z.core.$strict>;
 
 // @public

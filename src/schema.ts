@@ -24,11 +24,12 @@ export function sourceMapSchema<
 >(leaf: { text: T; source: S; deeper: D }) {
   return z.strictObject({
     format: z.literal(3),
+    $schema: z.optional(z.string()),
     id: z.string().check(z.minLength(1)),
     title: z.string(),
     direction: z.optional(z.enum(["down", "right"])),
     layout: LayoutHints,
-    layers: record(z.object({ label: z.string() })),
+    layers: record(z.strictObject({ label: z.string() })),
     lanes: z._default(record(Lane), {}),
     frames: z._default(record(Frame), {}),
     nodes: record(Node),
@@ -65,7 +66,7 @@ export function mapSchema<
         z.extend(Edge, {
           path: z.string(),
           badge: z.optional(Point),
-          label: z.optional(z.object({ at: Point, text: z.string() })),
+          label: z.optional(z.strictObject({ at: Point, text: z.string() })),
         }),
       ),
       {},
@@ -75,8 +76,14 @@ export function mapSchema<
       .check(z.minLength(1)),
   });
 }
-export const ResolvedSource = z.object({ label: z.string(), url: z.url() });
-export const ResolvedDeeper = z.object({ title: z.string(), href: z.string() });
+export const ResolvedSource = z.strictObject({
+  label: z.string(),
+  url: z.url(),
+});
+export const ResolvedDeeper = z.strictObject({
+  title: z.string(),
+  href: z.string(),
+});
 const leaves = {
   text: z.string(),
   source: ResolvedSource,

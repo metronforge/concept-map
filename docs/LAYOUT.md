@@ -564,24 +564,22 @@ When its checked proof uses no engine rows, a dropped preference still reports
 `reason: "contradiction"`; that diagnostic describes the preference conflict
 and does not certify a source contradiction.
 
-Certificate model `concept-map/stated-relations/grid-1-64/v3` records each
-row's strength, origin, axis and tier: authored required relations,
-contractual pins/same-rank groups/lane structure, or conditional choices.
-Source certificates admit only the first two tiers. They also record every
-box's measured width and height in ticks, rounded up to the 1/64 grid;
-the checker rejects changed sizes or row metadata before checking the exact
-weighted sum. Each certificate preserves a detached copy of its required
-hints, pins, required same-rank groups, lane order and membership, direction,
-and default axis gaps. Its policy records the grid, size rounding, exact centre
-pins, leading-edge same-rank alignment, doubled centres and zero lane gap.
-The checker compares these inputs as well as checking the weighted rows;
-it rejects changed source inputs even if the contradiction still holds.
-Certificates are untrusted data: a malformed shape (missing or non-list rows,
-an axis other than `x`/`y`, a row on another axis, an unknown row kind,
-duplicate rows) or a weight outside the canonical `numerator/denominator`
-form (integer numerator, positive denominator, no leading zeros, so `1/00`,
-`01/1` and `-0/1` are rejected) makes the checker return `false`; it never
-throws on such input.
+The certificate version is its `model` string, currently
+`concept-map/stated-relations/grid-1-64/v3`. Changing proof rules or certificate
+fields requires a new model string. Readers may rely on `model`, `axis`,
+`rows[].path` and `rows[].weight`. The internal checker rejects unknown models
+and unknown fields.
+
+Rows record strength, origin, axis and tier. Source proofs admit required
+relations and contractual pins, same-rank groups and lane structure, excluding
+conditional choices. The checker compares each box's dimensions rounded up to
+1/64 ticks, row metadata and a detached copy of required hints, pins, required
+same-rank groups, lane order and membership, direction and default gaps before
+checking the exact weighted sum. Policy covers grid, rounding, exact centre
+pins, leading-edge rank alignment, doubled centres and zero lane gap.
+Malformed claims return `false` without throwing. Rows must be distinct, on the
+declared x or y axis and of known kinds. Weights require a canonical integer
+numerator and positive denominator (no `1/00`, `01/1` or `-0/1`).
 Engine coordinates, lane margins, preferences and search budgets are excluded
 from this proof model, so changing those choices cannot invalidate a source proof.
 

@@ -16,7 +16,7 @@ export const Layer = Id;
 export const ids = () => z._default(z.array(Id), []);
 export const record = <T extends z.core.$ZodType>(value: T) =>
   z.record(Id, value);
-export const Display = z.object({
+export const Display = z.strictObject({
   counterLabel: z._default(z.boolean(), true),
   edges: z._default(z.enum(["progressive", "all"]), "progressive"),
   edgeBadges: z._default(z.boolean(), true),
@@ -44,7 +44,7 @@ export const RepeatBadge = z.strictObject({ edge: Id, step: Id });
 /** One simple value of a variable, or a short list of them. */
 const Scalar = z.union([z.number(), z.string(), z.boolean()]);
 const VariableValue = z.union([Scalar, z.array(Scalar).check(z.maxLength(12))]);
-export const Hop = z.object({
+export const Hop = z.strictObject({
   node: Id,
   step: Id,
   log: z._default(z.array(z.string()), []),

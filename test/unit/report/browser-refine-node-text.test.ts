@@ -28,13 +28,17 @@ function host(map: ReturnType<typeof drawing>) {
     defaultView: { getComputedStyle: () => ({ fontSize: "10px" }) },
   };
   const groups = Object.entries(map.nodes).map(([id, node]) => {
+    let baseline = node.box[1] + node.box[3] / 2 + 4.5;
     const text = {
       textContent: node.label,
       ownerDocument: doc,
+      setAttribute(name: string, value: string) {
+        if (name === "y") baseline = Number(value);
+      },
       getBBox() {
         return {
           x: node.box[0] + 10,
-          y: node.box[1] + node.box[3] / 2 - 5.5,
+          y: baseline - 10,
           width: this.textContent.length * 10,
           height: 12,
         };

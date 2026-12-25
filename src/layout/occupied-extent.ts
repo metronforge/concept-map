@@ -50,7 +50,11 @@ export function occupiedNodeExtents(
   if (map.kinds)
     for (const [id, box] of Object.entries(boxes)) {
       if (!iconSpace(map, map.nodes[id])) continue;
-      const icon = nodeText(map, { ...map.nodes[id], box }).icon;
+      const icon = nodeText(
+        map,
+        { ...map.nodes[id], box },
+        (12.5 * size) / 10.5,
+      ).icon;
       if (icon[0] + icon[2] > box[0] + box[2] || icon[3] > box[3])
         parts[id].push({ id: `icon:${id}`, box: icon });
     }

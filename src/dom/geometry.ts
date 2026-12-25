@@ -72,8 +72,16 @@ export function fitNodeText(
   node: ResolvedMap["nodes"][string],
   geo: Geometry,
 ) {
+  const label = group.querySelector<SVGTextElement>("text:not(.tag)");
+  if (!label) return;
   const tag = group.querySelector<SVGTextElement>(".tag");
-  if (!tag) return;
+  if (!tag) {
+    const size = parseFloat(
+      label.ownerDocument.defaultView!.getComputedStyle(label).fontSize,
+    );
+    label.setAttribute("y", String(nodeText(map, node, size).main[1]));
+    return;
+  }
   tag.removeAttribute("textLength");
   const { box } = node;
   const icon = iconSpace(map, node);
@@ -82,7 +90,6 @@ export function fitNodeText(
     tag.setAttribute("textLength", String(available));
     tag.setAttribute("lengthAdjust", "spacing");
   }
-  const label = group.querySelector<SVGTextElement>("text:not(.tag)")!;
   const positions = nodeText(map, node);
   const baseline = { main: positions.main[1], tag: positions.tag[1] };
   label.setAttribute("y", String(baseline.main));

@@ -1,6 +1,7 @@
 import type { FlowPlan, Segment } from "../model/flow.js";
 import type { ResolvedMap } from "../schema.js";
 import { retargetFlow } from "../model/retarget-flow.js";
+import { followDot } from "./follow-dot.js";
 import { clearTokenStyles, placeTokens, tokenFrames } from "./token.js";
 export interface Playback {
   stop(): void;
@@ -110,10 +111,11 @@ export class WebAnimator implements Animator {
 export function play(
   animator: Animator,
   plan: FlowPlan,
-  hooks: FlowHooks & { root: EventTarget; active(): boolean; stop(): void },
+  hooks: FlowHooks & { root: HTMLElement; active(): boolean; stop(): void },
 ): Playback {
   let hop = 0;
   let completed = false;
+  let unfollow: (() => void) | undefined;
   const playback = animator.play(plan, {
     onHopStart(i) {
       hop = i;
@@ -127,18 +129,34 @@ export function play(
     onHopEnd: hooks.onHopEnd,
     onDone() {
       completed = true;
+      unfollow?.();
       hooks.onDone();
     },
   });
-  void playback.finished.catch((cause: unknown) => {
-    if (completed || !hooks.active()) return;
-    hooks.stop();
-    hooks.root.dispatchEvent(
-      new CustomEvent("maperror", {
-        detail: new Error(`animation failed for hop ${hop + 1}`, { cause }),
-        bubbles: true,
-      }),
-    );
+  if (!completed) unfollow = followDot(hooks.root.querySelector(".token"));
+  void playback.finished.then(unfollow, (cause: unknown) => {
+    unfollow?.();
+    if (!completed && hooks.active()) playbackError(hooks, hop, cause);
   });
-  return playback;
+  return {
+    finished: playback.finished,
+    stop() {
+      unfollow?.();
+      playback.stop();
+    },
+  };
+}
+
+function playbackError(
+  hooks: { root: EventTarget; stop(): void },
+  hop: number,
+  cause: unknown,
+) {
+  hooks.stop();
+  hooks.root.dispatchEvent(
+    new CustomEvent("maperror", {
+      detail: new Error(`animation failed for hop ${hop + 1}`, { cause }),
+      bubbles: true,
+    }),
+  );
 }

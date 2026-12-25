@@ -31,7 +31,7 @@ export function updateDrawing(
   textSize: number,
 ) {
   attributes(svg, { viewBox: `${viewport(map.viewBox).join(" ")}` });
-  updateNodes(svg, map);
+  updateNodes(svg, map, (12.5 * textSize) / 10.5);
   svg.querySelectorAll<SVGGElement>(".lane[data-lane]").forEach((group) => {
     const lane = laneGeometry(map.lanes[group.dataset.lane!], map);
     box(group, lane.box);
@@ -75,10 +75,10 @@ function updateEdges(svg: SVGSVGElement, map: ResolvedMap) {
   });
 }
 
-function updateNodes(svg: SVGSVGElement, map: ResolvedMap) {
+function updateNodes(svg: SVGSVGElement, map: ResolvedMap, labelSize: number) {
   svg.querySelectorAll<SVGGElement>(".node[data-node]").forEach((group) => {
     const node = map.nodes[group.dataset.node!];
-    const text = nodeText(map, node);
+    const text = nodeText(map, node, labelSize);
     const s = shape(map, node);
     if (s) {
       attributes(group.querySelector(".outline")!, drawing(s, node.box));

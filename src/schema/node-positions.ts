@@ -5,6 +5,7 @@ import { iconBox, iconSpace } from "./viewport.js";
 export function nodeText(
   map: Pick<SourceMap, "kinds">,
   node: ResolvedMap["nodes"][string],
+  labelSize = 12.5,
 ) {
   const [, y, , h] = node.box;
   const s = shape(map, node),
@@ -24,7 +25,13 @@ export function nodeText(
   return {
     centered,
     icon,
-    main: [start, y + (node.tag ? 17 + offset : h / 2 + 4.5)],
+    main: [
+      start,
+      y +
+        (node.tag
+          ? 17 + offset
+          : h / 2 + (4.5 * Math.max(12.5, labelSize)) / 12.5),
+    ],
     tag: [start, y + 32 + offset],
   };
 }

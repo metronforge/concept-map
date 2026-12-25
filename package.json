@@ -122,6 +122,8 @@
     "@size-limit/preset-small-lib": "^14.3.0",
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/vitest-runner": "^10.1.1",
+    "ajv": "8.18.0",
+    "ajv-formats": "3.0.1",
     "dependency-cruiser": "^18.7.2",
     "elkjs": "0.12.1",
     "eslint": "^10.15.0",

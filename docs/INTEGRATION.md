@@ -11,8 +11,7 @@ const map = ResolvedMapSchema.parse(data);
 const html = renderFigure(map, { id: "coffee" });
 ```
 
-The figure includes the SVG, controls, live status, panels, concepts, further
-reading and escaped JSON. Give each copy a unique `id` for its SVG marker.
+Give each figure a unique `id` for its SVG marker.
 `strings` accepts the same panel translations as `MapPlayer`.
 
 Place the figure in a [size query container](CSS.md#responsive-player) for a
@@ -186,6 +185,12 @@ transitions. Errors name the scenario, step, rule and edge or nodes involved.
 | `@metronforge/concept-map/css`                      | the player stylesheet                        |
 | `@metronforge/concept-map/source-map.schema.json`   | JSON Schema of the source map                |
 | `@metronforge/concept-map/resolved-map.schema.json` | JSON Schema of the resolved map              |
+
+## Migration to 0.11.0
+
+Remove unknown fields from format 3 maps, including nested objects. Use the
+reported path to fix typos. Keep host metadata separately. An optional root
+`$schema` string is allowed. Send certificates without extra fields.
 
 ## Migration to 0.10.0
 

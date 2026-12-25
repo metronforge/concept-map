@@ -1,10 +1,16 @@
 {
+  "$id": "https://unpkg.com/@metronforge/concept-map@1/resolved-map.schema.json",
+  "title": "Resolved map (format 3)",
+  "description": "Concept map with drawing geometry for rendering and playback.",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {
     "format": {
       "type": "number",
       "const": 3
+    },
+    "$schema": {
+      "type": "string"
     },
     "id": {
       "type": "string",
@@ -409,7 +415,8 @@
         },
         "required": [
           "label"
-        ]
+        ],
+        "additionalProperties": false
       }
     },
     "lanes": {
@@ -609,7 +616,8 @@
             "required": [
               "at",
               "text"
-            ]
+            ],
+            "additionalProperties": false
           },
           "dashed": {
             "type": "boolean"
@@ -685,7 +693,8 @@
                   "cumulative"
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           "nodeLabels": {
             "type": "object",
@@ -706,7 +715,8 @@
               "text": {
                 "type": "string"
               }
-            }
+            },
+            "additionalProperties": false
           },
           "steps": {
             "minItems": 1,
@@ -786,7 +796,8 @@
                     "required": [
                       "label",
                       "url"
-                    ]
+                    ],
+                    "additionalProperties": false
                   }
                 },
                 "deeper": {
@@ -805,7 +816,8 @@
                     "required": [
                       "title",
                       "href"
-                    ]
+                    ],
+                    "additionalProperties": false
                   }
                 }
               },
@@ -813,7 +825,8 @@
                 "id",
                 "title",
                 "text"
-              ]
+              ],
+              "additionalProperties": false
             }
           },
           "variables": {
@@ -887,7 +900,8 @@
               "required": [
                 "node",
                 "step"
-              ]
+              ],
+              "additionalProperties": false
             }
           },
           "repeatBadges": {
@@ -931,7 +945,8 @@
           "id",
           "label",
           "steps"
-        ]
+        ],
+        "additionalProperties": false
       }
     },
     "definitions": {
@@ -954,7 +969,8 @@
         "required": [
           "term",
           "text"
-        ]
+        ],
+        "additionalProperties": false
       }
     },
     "code": {
@@ -984,7 +1000,8 @@
             "required": [
               "label",
               "url"
-            ]
+            ],
+            "additionalProperties": false
           },
           "lines": {
             "type": "array",
@@ -996,7 +1013,8 @@
         "required": [
           "title",
           "lines"
-        ]
+        ],
+        "additionalProperties": false
       }
     },
     "conceptScenario": {
@@ -1050,7 +1068,8 @@
                   },
                   "required": [
                     "step"
-                  ]
+                  ],
+                  "additionalProperties": false
                 },
                 "source": {
                   "type": "object",
@@ -1066,14 +1085,16 @@
                   "required": [
                     "label",
                     "url"
-                  ]
+                  ],
+                  "additionalProperties": false
                 }
               },
               "required": [
                 "definition",
                 "short",
                 "step"
-              ]
+              ],
+              "additionalProperties": false
             }
           }
         },
@@ -1081,7 +1102,8 @@
           "label",
           "layer",
           "items"
-        ]
+        ],
+        "additionalProperties": false
       }
     },
     "callouts": {
@@ -1119,7 +1141,8 @@
           "title",
           "href",
           "why"
-        ]
+        ],
+        "additionalProperties": false
       }
     },
     "viewBox": {
@@ -1220,20 +1243,23 @@
                 "required": [
                   "lines",
                   "lineHeight"
-                ]
+                ],
+                "additionalProperties": false
               }
             },
             "required": [
               "width",
               "height"
-            ]
+            ],
+            "additionalProperties": false
           }
         }
       },
       "required": [
         "name",
         "labels"
-      ]
+      ],
+      "additionalProperties": false
     }
   },
   "required": [

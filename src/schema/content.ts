@@ -13,7 +13,7 @@ function stepSchema<
   S extends z.core.$ZodType,
   D extends z.core.$ZodType,
 >(leaf: Leaves<T, S, D>) {
-  return z.object({
+  return z.strictObject({
     id: Id,
     title: z.string(),
     text: leaf.text,
@@ -34,13 +34,16 @@ export function scenarioSchema<
   D extends z.core.$ZodType,
   B extends z.core.$ZodType,
 >(leaf: Leaves<T, S, D>, badge: B) {
-  return z.object({
+  return z.strictObject({
     id: Id,
     label: z.string(),
     display: z.prefault(Display, {}),
     nodeLabels: z.optional(record(z.string())),
     whole: z.optional(
-      z.object({ title: z.optional(z.string()), text: z.optional(leaf.text) }),
+      z.strictObject({
+        title: z.optional(z.string()),
+        text: z.optional(leaf.text),
+      }),
     ),
     steps: z.array(stepSchema(leaf)).check(z.minLength(1)),
     /** Names of the variables that flow hops may set, in display order. */
@@ -54,15 +57,15 @@ export function conceptSchema<
   S extends z.core.$ZodType,
   D extends z.core.$ZodType,
 >(leaf: Leaves<T, S, D>) {
-  return z.object({
+  return z.strictObject({
     label: z.string(),
     layer: Layer,
     items: z.array(
-      z.object({
+      z.strictObject({
         definition: Id,
         short: leaf.text,
         nodes: ids(),
-        step: z.object({ scenario: z.optional(Id), step: Id }),
+        step: z.strictObject({ scenario: z.optional(Id), step: Id }),
         source: z.optional(leaf.source),
       }),
     ),
@@ -75,12 +78,12 @@ export function contentSchema<
 >(leaf: Leaves<T, S, D>) {
   return {
     definitions: z._default(
-      record(z.object({ term: z.string(), text: leaf.text })),
+      record(z.strictObject({ term: z.string(), text: leaf.text })),
       {},
     ),
     code: z._default(
       record(
-        z.object({
+        z.strictObject({
           title: z.string(),
           source: z.optional(leaf.source),
           lines: z.array(z.string()),

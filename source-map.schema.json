@@ -1,10 +1,16 @@
 {
+  "$id": "https://unpkg.com/@metronforge/concept-map@1/source-map.schema.json",
+  "title": "Source map (format 3)",
+  "description": "Concept map content and layout hints without drawing geometry.",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {
     "format": {
       "type": "number",
       "const": 3
+    },
+    "$schema": {
+      "type": "string"
     },
     "id": {
       "type": "string",
@@ -409,7 +415,8 @@
         },
         "required": [
           "label"
-        ]
+        ],
+        "additionalProperties": false
       }
     },
     "lanes": {
@@ -582,7 +589,8 @@
                   "cumulative"
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           "nodeLabels": {
             "type": "object",
@@ -603,7 +611,8 @@
               "text": {
                 "type": "string"
               }
-            }
+            },
+            "additionalProperties": false
           },
           "steps": {
             "minItems": 1,
@@ -683,7 +692,8 @@
                     "required": [
                       "label",
                       "url"
-                    ]
+                    ],
+                    "additionalProperties": false
                   }
                 },
                 "deeper": {
@@ -702,7 +712,8 @@
                     "required": [
                       "title",
                       "href"
-                    ]
+                    ],
+                    "additionalProperties": false
                   }
                 }
               },
@@ -710,7 +721,8 @@
                 "id",
                 "title",
                 "text"
-              ]
+              ],
+              "additionalProperties": false
             }
           },
           "variables": {
@@ -784,7 +796,8 @@
               "required": [
                 "node",
                 "step"
-              ]
+              ],
+              "additionalProperties": false
             }
           },
           "repeatBadges": {
@@ -813,7 +826,8 @@
           "id",
           "label",
           "steps"
-        ]
+        ],
+        "additionalProperties": false
       }
     },
     "definitions": {
@@ -836,7 +850,8 @@
         "required": [
           "term",
           "text"
-        ]
+        ],
+        "additionalProperties": false
       }
     },
     "code": {
@@ -866,7 +881,8 @@
             "required": [
               "label",
               "url"
-            ]
+            ],
+            "additionalProperties": false
           },
           "lines": {
             "type": "array",
@@ -878,7 +894,8 @@
         "required": [
           "title",
           "lines"
-        ]
+        ],
+        "additionalProperties": false
       }
     },
     "conceptScenario": {
@@ -932,7 +949,8 @@
                   },
                   "required": [
                     "step"
-                  ]
+                  ],
+                  "additionalProperties": false
                 },
                 "source": {
                   "type": "object",
@@ -948,14 +966,16 @@
                   "required": [
                     "label",
                     "url"
-                  ]
+                  ],
+                  "additionalProperties": false
                 }
               },
               "required": [
                 "definition",
                 "short",
                 "step"
-              ]
+              ],
+              "additionalProperties": false
             }
           }
         },
@@ -963,7 +983,8 @@
           "label",
           "layer",
           "items"
-        ]
+        ],
+        "additionalProperties": false
       }
     },
     "callouts": {
@@ -1001,7 +1022,8 @@
           "title",
           "href",
           "why"
-        ]
+        ],
+        "additionalProperties": false
       }
     }
   },

@@ -18,7 +18,7 @@ export function compareContent(
   path: string,
   errors: string[],
 ) {
-  if (a === b || geometry.test(path)) return;
+  if (a === b || path === "$schema" || geometry.test(path)) return;
   if (/^edges\.[^.]+\.label$/.test(path)) {
     if (label(a) === label(b)) return;
     if (a !== undefined && b !== undefined) path += ".text";

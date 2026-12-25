@@ -29,12 +29,32 @@ function weight(text: string): Rational | null {
   return match ? ratio(BigInt(match[1]), BigInt(match[2])) : null;
 }
 
+const certificateKeys = new Set<string>([
+  "model",
+  "axis",
+  "source",
+  "sizes",
+  "rows",
+] satisfies (keyof StatedCertificate)[]);
+const rowKeys = new Set<string>([
+  "id",
+  "path",
+  "role",
+  "origin",
+  "tier",
+  "strength",
+  "axis",
+  "kind",
+  "reverse",
+  "weight",
+] satisfies (keyof CertificateRow)[]);
 const isText = (value: unknown): value is string => typeof value === "string";
 /** Untrusted certificate data: check its shape before any arithmetic, so a
  * malformed or tampered claim is rejected rather than thrown. */
 function wellFormed(certificate: unknown): certificate is StatedCertificate {
   if (typeof certificate !== "object" || certificate === null) return false;
   const c = certificate as Record<string, unknown>;
+  if (!Object.keys(c).every((k) => certificateKeys.has(k))) return false;
   if (!isText(c.model) || (c.axis !== "x" && c.axis !== "y")) return false;
   if (typeof c.source !== "object" || c.source === null) return false;
   if (typeof c.sizes !== "object" || c.sizes === null) return false;
@@ -49,6 +69,7 @@ function wellFormed(certificate: unknown): certificate is StatedCertificate {
     ids.add(key);
     return (
       fresh &&
+      Object.keys(r).every((k) => rowKeys.has(k)) &&
       fields.every(isText) &&
       (r.kind === "bound" || r.kind === "equality") &&
       (r.reverse === undefined || r.reverse === true) &&

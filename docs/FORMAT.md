@@ -8,32 +8,25 @@ and [0013](adr/0013-format-3-schema-details.md) define this boundary.
 ```js
 import { SourceMapSchema, ResolvedMapSchema } from "@metronforge/concept-map";
 
-const source = SourceMapSchema.parse({
-  format: 3,
-  id: "coffee-shop",
-  title: "Coffee shop",
-  layers: { service: { label: "Service" } },
-  nodes: { guest: { label: "Guest", layer: "service" } },
-  scenarios: [
-    {
-      id: "normal",
-      label: "Normal",
-      steps: [
-        {
-          id: "order",
-          title: "Order",
-          text: "Ask for **coffee**",
-          show: ["guest"],
-        },
-      ],
-    },
-  ],
-});
+const source = SourceMapSchema.parse(sourceData);
+const resolved = ResolvedMapSchema.parse(drawingData);
 ```
 
-This item supplies schemas, not automatic layout. Before playback, supply
-`viewBox` and node boxes (and geometry for any lanes, frames or edges), then
-parse with `ResolvedMapSchema`. Do not pass source maps directly to `MapPlayer`.
+Pass a resolved map to `MapPlayer`. Use `layout()` or supply the geometry yourself.
+
+## Compatibility in 1.x
+
+Every valid format 3 map stays valid and keeps its meaning. Minor releases may
+add optional fields or values. Older packages reject maps using them and name
+the field. Removing or changing a field requires a new format
+number and a major release. Fixed objects reject unknown keys. Records allow
+user IDs, and custom leaves keep the host schema's rules.
+
+The optional root `$schema` string helps editors. It has no effect on validation,
+certificates or drawings. `layout()` omits it. These addresses work from 1.0:
+
+- https://unpkg.com/@metronforge/concept-map@1/source-map.schema.json
+- https://unpkg.com/@metronforge/concept-map@1/resolved-map.schema.json
 
 The exported schemas are Zod Mini schemas. `SourceMapSchema.parse(value)` and
 `SourceMapSchema.safeParse(value)` remain available, as do the corresponding

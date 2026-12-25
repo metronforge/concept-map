@@ -96,3 +96,22 @@ test("malformed certificates are rejected without throwing", () => {
   for (const value of [null, undefined, 3, "x", []])
     expect(check(value)).toBe(false);
 });
+
+test("the v3 checker rejects other models and unknown certificate fields", () => {
+  const cert = valid();
+  expect(cert.model).toBe("concept-map/stated-relations/grid-1-64/v3");
+  expect(check({ ...cert, model: cert.model + "-future" })).toBe(false);
+  for (const [name, target] of [
+    ["root", (c: Cert) => c],
+    ["row", (c: Cert) => c.rows[0]],
+    ["source", (c: Cert) => c.source],
+    ["policy", (c: Cert) => c.source.policy],
+    ["hint", (c: Cert) => c.source.hints[0]],
+    ["pin", (c: Cert) => c.source.pins[0]],
+    ["sizes", (c: Cert) => c.sizes],
+  ] as const) {
+    const changed = structuredClone(cert);
+    Object.assign(target(changed), { futureField: true });
+    expect.soft(check(changed), name).toBe(false);
+  }
+});

@@ -1018,7 +1018,7 @@
   vertical-align: top;
 }
 .map-ui .state th {
-  width: 4.5em;
+  width: clamp(4.5em, 30%, 12em);
   text-align: start;
   font-weight: 400;
   color: var(--cmap-muted-fg);

@@ -144,15 +144,15 @@ Rules, each enforced in CI (ADR 0003):
 
 ## 5. Contracts
 
-The public surface is four contracts. Each has one source file, one test,
-and a place in the versioning policy (ADR 0004).
+### Proposed stability policy for 1.x
 
-| Contract       | Source of truth                                                   | Checked by                                                                                    |
-| -------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Data format    | `schema` → generated source/resolved JSON Schemas, field `format` | freshness check in CI; book maps as fixtures                                                  |
-| TypeScript API | entry points `.` and `./dom`                                      | `api-extractor` report `etc/concept-map.api.md` in the repository; a change shows in the diff |
-| DOM contract   | `docs/DOM.md` (from SPEC §6): elements, `data-*`, classes, ARIA   | browser tests assert the table, not ad-hoc selectors                                          |
-| Styling        | `docs/CSS.md`: custom properties `--cmap-*`                       | a test lists properties used in `css/` and compares with the doc                              |
+From 1.0, breaking a documented stable contract requires a major release.
+This covers package paths, exports, types, options and defaults, element
+attributes, properties and events, [DOM hooks](DOM.md) and [host CSS inputs](CSS.md).
+Compatible additions, including new classes and colour properties, can ship in minor releases.
+The [map format](FORMAT.md) has its own version. API reports record exports for review.
+Internal modules, private markup, library-written style values, exact drawing
+coordinates and explicitly experimental APIs may change within 1.x.
 
 ## 6. Invariants
 

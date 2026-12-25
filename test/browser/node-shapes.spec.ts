@@ -49,13 +49,38 @@ for (const [name, engine] of [
                   const p = path.getPointAtLength(
                     i ? path.getTotalLength() : 0,
                   );
-                  // Ask the browser about its rendered geometry with a half-unit on each side.
-                  const old = o.style.cssText;
-                  o.style.strokeWidth = "1";
-                  o.style.strokeDasharray = "none";
-                  const hit = o.isPointInStroke(p);
-                  o.style.cssText = old;
-                  return hit;
+                  // Measure the actual SVG in user units. A one-unit stroke
+                  // can be thinner than a device pixel in the fitted drawing.
+                  if (o instanceof SVGPolygonElement) {
+                    const vertices = Array.from(o.points);
+                    return vertices.some((a, k) => {
+                      const b = vertices[(k + 1) % vertices.length];
+                      const dx = b.x - a.x,
+                        dy = b.y - a.y;
+                      const t = Math.max(
+                        0,
+                        Math.min(
+                          1,
+                          ((p.x - a.x) * dx + (p.y - a.y) * dy) /
+                            (dx * dx + dy * dy),
+                        ),
+                      );
+                      return (
+                        Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy) <=
+                        0.5
+                      );
+                    });
+                  }
+                  if (!(o instanceof SVGRectElement)) throw new Error(node);
+                  const { x, y, width, height } = o.getBBox();
+                  const r = o.rx.baseVal.value;
+                  const u = Math.min(p.x - x, x + width - p.x);
+                  const v = Math.min(p.y - y, y + height - p.y);
+                  const error =
+                    u < r && v < r
+                      ? Math.hypot(r - u, r - v) - r
+                      : Math.min(u, v);
+                  return Math.abs(error) <= 0.5;
                 });
               });
               const marks = ["initial", "final", "bar"].map((id) => {

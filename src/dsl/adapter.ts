@@ -13,6 +13,9 @@ import { SourceMapSchema } from "../schema.js";
 import { Builder, slug, unique } from "./adapter/builder.js";
 import { assignLanes, interactionSteps } from "./adapter/interaction.js";
 import { changingProperties, statesSteps } from "./adapter/states.js";
+import { scenarioFlow } from "./adapter/flow.js";
+import { variables } from "./adapter/variables.js";
+import { appearance } from "./presentation.js";
 import { repeatBadges } from "./adapter/steps.js";
 import { DslModelError } from "./errors.js";
 import type { Trace } from "./interpreter.js";
@@ -41,6 +44,7 @@ function sharedView(traces: readonly Trace[]): View {
 }
 
 function buildScenarios(
+  program: Program,
   builder: Builder,
   view: View,
   traces: readonly Trace[],
@@ -53,10 +57,14 @@ function buildScenarios(
         ? statesSteps(builder, trace, props)
         : interactionSteps(builder, trace);
     const badges = repeatBadges(steps);
+    const { selected } = variables(trace);
+    const flow = scenarioFlow(program, builder, trace, steps, selected);
     return {
       id: unique(slug(trace.scenario), scenarioIds),
       label: trace.scenario,
       steps,
+      ...(selected.length && { variables: selected.map((v) => v.name) }),
+      ...(flow.length && { flow }),
       ...(badges.length > 0 ? { repeatBadges: badges } : {}),
     };
   });
@@ -90,22 +98,32 @@ export function toSourceMap(
 ): SourceMap {
   const view = sharedView(traces);
   const builder = new Builder(program);
-  const scenarios = buildScenarios(builder, view, traces);
+  const scenarios = buildScenarios(program, builder, view, traces);
   const lanes = view === "interaction" ? assignLanes(builder, traces) : {};
   const firstScenario = traces[0]!.scenario;
   const usableHints = layoutHints(program, builder, view);
+
+  const styling = appearance(program);
+  for (const node of Object.values(builder.nodes))
+    if (!node.fail && styling.kinds && Object.hasOwn(styling.kinds, node.layer))
+      node.kind = node.layer;
 
   const map = {
     format: 3,
     id: slug(title ?? firstScenario),
     title: title ?? firstScenario,
     layers: builder.layers,
+    ...styling,
     ...(Object.keys(lanes).length > 0 ? { lanes } : {}),
     nodes: builder.nodes,
     edges: builder.edges,
     scenarios,
     ...(usableHints.length > 0 ? { layout: { hints: usableHints } } : {}),
   };
+  return checkedMap(map);
+}
+
+function checkedMap(map: unknown): SourceMap {
   const parsed = SourceMapSchema.safeParse(map);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];

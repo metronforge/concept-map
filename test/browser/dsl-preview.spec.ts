@@ -1,26 +1,13 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page, type TestInfo } from "@playwright/test";
 
 for (const example of ["auto-waiting", "kitchen"])
   for (const width of [900, 375])
     test(`${example} preview keeps node text in bounds at ${width}px`, async ({
       page,
     }, info) => {
-      const file = info.outputPath(`${example}.html`);
-      execFileSync(process.execPath, [
-        "dist/dsl/cli.js",
-        "preview",
-        `examples/dsl/corpus/${example}.cmp`,
-        "-o",
-        file,
-      ]);
-      await page.setViewportSize({ width, height: 800 });
-      await page.route("**/*", (route) => route.abort());
-      await page.setContent(readFileSync(file, "utf8"));
-      await page.evaluate(() => document.fonts.ready.then(() => undefined));
-      const diagram = page.locator("figure[data-map-fit] .map");
-      await expect(diagram.locator("svg")).toBeVisible();
+      const diagram = await openPreview(page, info, example, width);
       // Navigation also checks that the preview player works offline.
       await page.locator('[data-role="next"]').click();
       await expect(page.locator('[data-seg="1"]')).toHaveAttribute(
@@ -50,6 +37,64 @@ for (const example of ["auto-waiting", "kitchen"])
       if (example === "auto-waiting" && width === 375)
         expect(reachable.scrolled).toBe(true);
     });
+
+async function openPreview(
+  page: Page,
+  info: TestInfo,
+  example: string,
+  width: number,
+  height = 800,
+) {
+  const file = info.outputPath(`${example}.html`);
+  execFileSync(process.execPath, [
+    "dist/dsl/cli.js",
+    "preview",
+    `examples/dsl/corpus/${example}.cmp`,
+    "-o",
+    file,
+  ]);
+  await page.setViewportSize({ width, height });
+  await page.route("**/*", (route) => route.abort());
+  await page.setContent(readFileSync(file, "utf8"));
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const diagram = page.locator("figure[data-map-fit] .map");
+  await expect(diagram.locator("svg")).toBeVisible();
+  return diagram;
+}
+
+for (const width of [900, 375])
+  test(`kitchen plays its arrows and updates variables at ${width}px`, async ({
+    page,
+  }, info) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const diagram = await openPreview(page, info, "kitchen", width);
+    const heat = page.locator('[data-variable="burner1.heat"] td');
+    await page.locator('[data-mode="all"]').click();
+    await expect(heat).toContainText("off");
+    const dot = diagram.locator(".token");
+    await expect(dot).toHaveAttribute("visibility", "visible");
+    await expect
+      .poll(() => dot.evaluate((circle) => getComputedStyle(circle).offsetPath))
+      .toMatch(/^path/);
+    await expect(heat).toContainText("high", { timeout: 15_000 });
+  });
+
+test("kitchen starts in the upper half of a phone in both modes", async ({
+  page,
+}, info) => {
+  const diagram = await openPreview(page, info, "kitchen", 375, 740);
+  for (const mode of ["step", "all"]) {
+    const button = page.locator(`[data-mode="${mode}"]`);
+    await button.click();
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    // Measure from the document top even if clicking scrolls the button into view.
+    expect(
+      await diagram.evaluate(
+        (el) => el.getBoundingClientRect().top + window.scrollY,
+      ),
+    ).toBeLessThan(370);
+  }
+});
 
 function textOutsideBoxes(labels: (SVGElement | HTMLElement)[]): string[] {
   return labels.flatMap((label) => {

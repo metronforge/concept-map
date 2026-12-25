@@ -1,0 +1,6 @@
+// expect-error: show: repeated path "burner1.heat"
+use "../../../examples/dsl/corpus/kitchen.cmp"
+
+scenario "Watch it twice" {
+  show burner1.heat, burner1.heat
+}

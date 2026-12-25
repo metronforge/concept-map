@@ -162,7 +162,11 @@ export interface FileAst {
     // (undocumented)
     readonly file: string;
     // (undocumented)
+    readonly icons?: readonly IconDecl[];
+    // (undocumented)
     readonly instances: readonly InstanceDecl[];
+    // (undocumented)
+    readonly looks?: readonly LookDecl[];
     // (undocumented)
     readonly ops: readonly OpDecl[];
     // (undocumented)
@@ -186,6 +190,16 @@ export interface FlatScenario extends Omit<ScenarioDecl, "items"> {
 export interface FlatStep extends Step {
     // (undocumented)
     readonly lane?: string;
+}
+
+// @beta @experimental (undocumented)
+export interface IconDecl {
+    // (undocumented)
+    readonly id: string;
+    // (undocumented)
+    readonly path: string;
+    // (undocumented)
+    readonly span: Span;
 }
 
 // @beta @experimental (undocumented)
@@ -214,6 +228,20 @@ export interface Lane {
 
 // @beta @experimental
 export function loadProgram(path: string, read: (path: string) => string): Program;
+
+// @beta @experimental (undocumented)
+export interface LookDecl {
+    // (undocumented)
+    readonly color?: string;
+    // (undocumented)
+    readonly entity: string;
+    // (undocumented)
+    readonly icon?: string;
+    // (undocumented)
+    readonly shape?: string;
+    // (undocumented)
+    readonly span: Span;
+}
 
 // @beta @experimental (undocumented)
 export interface OpDecl {
@@ -299,7 +327,11 @@ export interface Program {
     // (undocumented)
     readonly file: string;
     // (undocumented)
+    readonly icons?: readonly IconDecl[];
+    // (undocumented)
     readonly instances: readonly InstanceDecl[];
+    // (undocumented)
+    readonly looks?: readonly LookDecl[];
     // (undocumented)
     readonly ops: readonly OpDecl[];
     // (undocumented)
@@ -348,6 +380,7 @@ export interface ScenarioDecl {
     readonly items: readonly ScenarioItem[];
     // (undocumented)
     readonly name: string;
+    readonly show?: readonly ShowPath[];
     // (undocumented)
     readonly span: Span;
     // (undocumented)
@@ -359,6 +392,14 @@ export interface ScenarioDecl {
 
 // @beta @experimental (undocumented)
 export type ScenarioItem = Step | Repeat | Parallel;
+
+// @beta @experimental (undocumented)
+export interface ShowPath {
+    // (undocumented)
+    readonly names: readonly string[];
+    // (undocumented)
+    readonly span: Span;
+}
 
 // @beta @experimental (undocumented)
 export interface Span {
@@ -432,6 +473,8 @@ export interface Trace {
     readonly end?: string;
     // (undocumented)
     readonly scenario: string;
+    // (undocumented)
+    readonly show?: readonly ShowPath[];
     // (undocumented)
     readonly start: State;
     // (undocumented)

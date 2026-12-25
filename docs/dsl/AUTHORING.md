@@ -45,6 +45,12 @@ In a state view, the label `Electric kettle: water boiled · not powered` names 
 A check can loop on the same state. A step that changes only objects outside the view appears in the log.
 In either view, a reused arrow shows the number of each step that uses it.
 
+Use `look Cook icon user` to give all cooks an icon. Define a custom
+outline with `icon flame "M12 3L18 16L15 21H9L6 16Z"`.
+Use `show burner1.heat, steak.coreTemp` after `view` to show the facts that
+matter to the story. `show none` hides the table. Play the whole map to
+check that the dot follows the arrows and the values change with the log.
+
 ## Readiness and completion
 
 - **Automatic action.** Guard shutoff with `requires k.powered and k.water == boiled` and give it `effect k.powered

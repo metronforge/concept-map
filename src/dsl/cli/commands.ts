@@ -1,6 +1,8 @@
 /// <reference types="node" />
 import { readFileSync, writeFileSync } from "node:fs";
 import { basename } from "node:path";
+import { variables } from "../adapter/variables.js";
+import type { Trace } from "../interpreter.js";
 import { toSourceMap } from "../adapter.js";
 import { DslError } from "../errors.js";
 import { runAll, runScenario } from "../interpreter.js";
@@ -36,12 +38,24 @@ export function format(files: string[], checkOnly: boolean): number {
   return status;
 }
 
+function reportOmitted(file: string, traces: readonly Trace[]): void {
+  for (const trace of traces) {
+    const { omitted } = variables(trace);
+    if (omitted)
+      console.error(
+        `${file}: scenario "${trace.scenario}": ${omitted} ${omitted === 1 ? "variable" : "variables"} left out of the table`,
+      );
+  }
+}
+
 export function check(files: string[]): number {
   let failed = 0;
   for (const file of files) {
     try {
       const program = loadProgram(file);
-      for (const trace of runAll(program)) {
+      const traces = runAll(program);
+      reportOmitted(file, traces);
+      for (const trace of traces) {
         const end = trace.end === undefined ? "" : ` -> ${trace.end}`;
         console.log(
           `ok    ${file}: "${trace.scenario}" (${trace.steps.length} steps)${end}`,
@@ -65,12 +79,10 @@ export function compile(file: string): number {
 
 export function printMap(file: string): number {
   const program = loadProgram(file);
+  const traces = runAll(program);
+  reportOmitted(file, traces);
   console.log(
-    JSON.stringify(
-      toSourceMap(program, runAll(program), titleOf(file)),
-      null,
-      2,
-    ),
+    JSON.stringify(toSourceMap(program, traces, titleOf(file)), null, 2),
   );
   return 0;
 }
@@ -82,7 +94,9 @@ export async function preview(
 ): Promise<number> {
   const program = loadProgram(file);
   const { previewHtml } = await import("../preview.js");
-  const html = await previewHtml(program, runAll(program), titleOf(file));
+  const traces = runAll(program);
+  reportOmitted(file, traces);
+  const html = await previewHtml(program, traces, titleOf(file));
   const target =
     flag === "-o" && out !== undefined
       ? out

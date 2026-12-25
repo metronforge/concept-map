@@ -70,7 +70,9 @@ Root `deeper` entries are `{ title, href, why }`; step links are `{ title, href 
 Source links are `{ label, url }`.
 
 A value in `set` is a number, a string, a boolean or a list of at most 12 of
-these. Setting a name that `variables` does not list is an error.
+these. Names in `variables` and keys in `set` can be IDs or dotted ID
+paths like `burner1.heat`. Leading, trailing and consecutive dots are invalid.
+Setting a name that `variables` does not list is an error.
 
 ### Node kinds
 

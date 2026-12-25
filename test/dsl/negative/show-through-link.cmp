@@ -1,0 +1,6 @@
+// expect-error: show path "thermo.placedOn.bodyTemp" goes through a link
+use "../../../examples/dsl/corpus/thermometer.cmp"
+
+scenario "Watch through a link" {
+  show thermo.placedOn.bodyTemp
+}

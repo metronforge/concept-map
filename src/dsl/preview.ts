@@ -16,11 +16,23 @@ import type { Program } from "./program.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-function stylesheet(): string {
-  return readFileSync(
+function stylesheet(width: number): string {
+  const base = readFileSync(
     fileURLToPath(import.meta.resolve("@metronforge/concept-map/css")),
     "utf8",
   );
+  return `${base}\nbody { margin: 0; padding: 1rem; font-family: system-ui, sans-serif; }
+#map-host { container-type: inline-size; max-width: 52rem; margin: 0 auto; }
+#map-host .map { overflow-x: auto; }
+#map-host .map svg:not([font-size]) { min-width: ${width}px; }
+#map-host .map-figure {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "map" "head" "more";
+  grid-template-rows: auto;
+  row-gap: 12px;
+}
+#map-host .map-figure > section { display: block; }
+`;
 }
 
 function playerScript(): string {
@@ -46,11 +58,7 @@ export async function previewHtml(
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)}</title>
 <style>
-${stylesheet()}
-body { margin: 0; padding: 1rem; font-family: system-ui, sans-serif; }
-#map-host { container-type: inline-size; max-width: 52rem; margin: 0 auto; }
-#map-host .map { overflow-x: auto; }
-#map-host .map svg:not([font-size]) { min-width: ${width}px; }
+${stylesheet(width)}
 </style>
 </head>
 <body>

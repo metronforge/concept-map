@@ -1,0 +1,4 @@
+// expect-error: invalid color "#xyz"
+use "../../../examples/dsl/corpus/kitchen.cmp"
+
+look Cook color "#xyz"

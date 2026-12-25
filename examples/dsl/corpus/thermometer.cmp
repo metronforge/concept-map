@@ -8,6 +8,10 @@ entity Person {
   bodyTemp: Temperature
 }
 
+icon thermometer "M10 4.5a2 2 0 0 1 4 0V13a4.5 4.5 0 1 1-4 0ZM12 9v8"
+
+look Thermometer icon thermometer shape rounded
+
 entity Thermometer {
   reading: Temperature
   location: Place
@@ -45,6 +49,7 @@ thermo: Thermometer
 
 scenario "Measuring temperature" {
   view states
+  show charles.bodyTemp, thermo.reading
   start {
     charles.bodyTemp = 38.2
     thermo.reading = 36.9

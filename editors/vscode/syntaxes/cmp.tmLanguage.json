@@ -5,6 +5,7 @@
   "patterns": [
     { "include": "#comment" },
     { "include": "#string" },
+    { "include": "#presentation" },
     { "include": "#declaration" },
     { "include": "#keyword" },
     { "include": "#constant" },
@@ -20,6 +21,36 @@
       "end": "\"",
       "patterns": [
         { "name": "constant.character.escape.cmp", "match": "\\\\." }
+      ]
+    },
+    "presentation": {
+      "patterns": [
+        {
+          "begin": "^(\\s*)(look)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s+(?=(?:icon|shape|color)\\b)",
+          "beginCaptures": {
+            "2": { "name": "keyword.control.cmp" },
+            "3": { "name": "entity.name.type.cmp" }
+          },
+          "end": "(?=//|$)",
+          "patterns": [
+            { "include": "#string" },
+            {
+              "match": "\\b(icon|shape|color)\\b(?=\\s+)",
+              "name": "keyword.control.cmp"
+            }
+          ]
+        },
+        {
+          "match": "^\\s*(icon)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s+(?=\")",
+          "captures": {
+            "1": { "name": "keyword.control.cmp" },
+            "2": { "name": "entity.name.type.cmp" }
+          }
+        },
+        {
+          "match": "^\\s*show(?=\\s+(?:none\\b|[A-Za-z_][A-Za-z0-9_]*\\.))",
+          "name": "keyword.control.cmp"
+        }
       ]
     },
     "declaration": {

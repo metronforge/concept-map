@@ -1,15 +1,9 @@
-// Abstract syntax of a .cmp file. Every node is plain JSON, so the loaded
-// program can be printed as the intermediate representation as it is.
-
+// Abstract syntax of a .cmp file, as plain JSON.
 import type { Expr } from "./ast/expressions.js";
 export type { Expr, BinaryOp } from "./ast/expressions.js";
 
-/** @beta @experimental */
-export interface Span {
-  readonly file: string;
-  readonly line: number;
-  readonly column: number;
-}
+import type { IconDecl, LookDecl, ShowPath, Span } from "./ast/presentation.js";
+export type { IconDecl, LookDecl, ShowPath, Span } from "./ast/presentation.js";
 
 /** @beta @experimental */
 export type TypeRef =
@@ -170,6 +164,8 @@ export interface ScenarioDecl {
   readonly view?: string;
   /** For `view states`: the entities to draw; all changing entities when empty. */
   readonly viewOf?: readonly string[];
+  /** An empty list hides the variable table. */
+  readonly show?: readonly ShowPath[];
   readonly start: readonly Assignment[];
   readonly items: readonly ScenarioItem[];
   readonly ends: readonly EndDecl[];
@@ -184,6 +180,8 @@ export interface UseDecl {
 
 /** @beta @experimental */
 export interface FileAst {
+  readonly looks?: readonly LookDecl[];
+  readonly icons?: readonly IconDecl[];
   readonly file: string;
   readonly uses: readonly UseDecl[];
   readonly values: readonly ValueDecl[];

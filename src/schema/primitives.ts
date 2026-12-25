@@ -1,6 +1,9 @@
 import * as z from "zod/mini";
 z.config(z.locales.en());
 export const Id = z.string().check(z.regex(/^[A-Za-z][A-Za-z0-9_-]*$/));
+export const VariableName = z
+  .string()
+  .check(z.regex(/^[A-Za-z][A-Za-z0-9_-]*(\.[A-Za-z][A-Za-z0-9_-]*)*$/));
 export const Point = z.tuple([z.number(), z.number()]);
 export const Box = z.tuple([
   z.number(),
@@ -53,7 +56,7 @@ export const Hop = z.strictObject({
   reverse: z.optional(z.boolean()),
   fail: z.optional(z.boolean()),
   /** Variables this hop changes, with their values after it. */
-  set: z.optional(record(VariableValue)),
+  set: z.optional(z.record(VariableName, VariableValue)),
 });
 export interface Leaves<
   T extends z.core.$ZodType,

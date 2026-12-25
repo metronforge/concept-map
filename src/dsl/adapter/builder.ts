@@ -9,6 +9,7 @@ import type { Program } from "../program.js";
 
 interface MapNode {
   label: string;
+  kind?: string;
   layer: string;
   lane?: string;
   fail?: boolean;
@@ -57,6 +58,7 @@ export function formatValue(
   if (typeof v === "object") {
     if ("enum" in v) return v.enum;
     if ("ref" in v) return labelOf(v.ref);
+    if (!v.set.length) return "{ }";
     return `{ ${v.set.map((x) => formatValue(x, labelOf)).join(", ")} }`;
   }
   return String(v);
@@ -89,7 +91,14 @@ export class Builder {
   }
 
   stateValue(state: State, entity: string, name: string): Val | undefined {
-    const value = state[entity]?.[name];
+    return this.valueOrImplicit(state[entity]?.[name], entity, name);
+  }
+
+  private valueOrImplicit(
+    value: Val | undefined,
+    entity: string,
+    name: string,
+  ) {
     if (value !== undefined) return value;
     const type = this.typeOf(entity);
     const decl = this.program.entities.find((e) => e.name === type);
@@ -161,7 +170,10 @@ export class Builder {
   private readonly conflictIds = new Set<string>();
 
   describe(change: Change): string {
-    const from = formatValue(change.from, this.labelOf);
+    const from = formatValue(
+      this.valueOrImplicit(change.from, change.entity, change.property),
+      this.labelOf,
+    );
     const to = formatValue(change.to, this.labelOf);
     return `${this.labelOf(change.entity)}.${change.property}: ${from} → ${to}`;
   }

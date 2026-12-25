@@ -1,6 +1,7 @@
 import * as z from "zod/mini";
 import {
   Id,
+  VariableName,
   Layer,
   Display,
   Hop,
@@ -47,7 +48,7 @@ export function scenarioSchema<
     ),
     steps: z.array(stepSchema(leaf)).check(z.minLength(1)),
     /** Names of the variables that flow hops may set, in display order. */
-    variables: z.optional(z.array(Id).check(z.minLength(1))),
+    variables: z.optional(z.array(VariableName).check(z.minLength(1))),
     flow: z.optional(z.array(Hop)),
     repeatBadges: z.optional(z.array(badge)),
   });

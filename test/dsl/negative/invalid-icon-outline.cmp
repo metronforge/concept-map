@@ -1,0 +1,4 @@
+// expect-error: invalid outline or name for icon "flame"
+use "../../../examples/dsl/corpus/kitchen.cmp"
+
+icon flame "L0 0"

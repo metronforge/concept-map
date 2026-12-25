@@ -11,10 +11,10 @@ import type {
   ValueDecl,
 } from "../ast.js";
 import type { TopDecl } from "./declarations.js";
-import { ScenarioRules } from "./scenarios.js";
+import { LookRules } from "./looks.js";
 import * as T from "./tokens.js";
 
-export class CmpParser extends ScenarioRules {
+export class CmpParser extends LookRules {
   constructor() {
     super();
     this.performSelfAnalysis();
@@ -29,6 +29,14 @@ export class CmpParser extends ScenarioRules {
         { ALT: () => this.SUBRULE(this.entityDecl) },
         { ALT: () => this.SUBRULE(this.defineDecl) },
         { ALT: () => this.SUBRULE(this.opDecl) },
+        {
+          GATE: () => this.declarationWord("look"),
+          ALT: () => this.SUBRULE(this.lookDecl),
+        },
+        {
+          GATE: () => this.declarationWord("icon"),
+          ALT: () => this.SUBRULE(this.iconDecl),
+        },
         { ALT: () => this.SUBRULE(this.instanceDecl) },
         { ALT: () => this.SUBRULE(this.placeDecl) },
         { ALT: () => this.SUBRULE(this.scenarioDecl) },
@@ -90,7 +98,7 @@ export class CmpParser extends ScenarioRules {
 }
 
 export function collect(file: string, decls: TopDecl[]): FileAst {
-  const ast = {
+  const ast: MutableFile = {
     file,
     uses: [] as UseDecl[],
     values: [] as ValueDecl[],
@@ -101,17 +109,25 @@ export function collect(file: string, decls: TopDecl[]): FileAst {
     places: [] as PlaceDecl[],
     scenarios: [] as ScenarioDecl[],
   };
-  for (const d of decls) collectDeclaration(ast, d);
+  for (const d of decls) {
+    if (d.kind === "look") (ast.looks ??= []).push(d.decl);
+    else if (d.kind === "icon") (ast.icons ??= []).push(d.decl);
+    else collectDeclaration(ast, d);
+  }
   return ast;
 }
 
+type MutableFile = {
+  -readonly [K in keyof FileAst]: NonNullable<
+    FileAst[K]
+  > extends readonly (infer T)[]
+    ? T[]
+    : FileAst[K];
+};
+
 function collectDeclaration(
-  ast: {
-    [K in keyof FileAst]: FileAst[K] extends readonly (infer T)[]
-      ? T[]
-      : FileAst[K];
-  },
-  d: TopDecl,
+  ast: MutableFile,
+  d: Exclude<TopDecl, { kind: "look" | "icon" }>,
 ): void {
   switch (d.kind) {
     case "use":

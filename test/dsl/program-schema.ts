@@ -190,6 +190,9 @@ const Scenario = z.strictObject({
   name: z.string(),
   view: z.optional(Identifier),
   viewOf: z.optional(z.array(Identifier)),
+  show: z.optional(
+    z.array(z.strictObject({ names: z.array(Identifier), span: Span })),
+  ),
   start: z.array(Assignment),
   steps: z.array(Step),
   order: z.optional(Order),
@@ -200,6 +203,20 @@ const Scenario = z.strictObject({
 /** The JSON emitted by compile, with imports resolved and repeats expanded. */
 export const ProgramSchema = z.strictObject({
   file: z.string(),
+  looks: z.optional(
+    z.array(
+      z.strictObject({
+        entity: Identifier,
+        icon: z.optional(Identifier),
+        shape: z.optional(Identifier),
+        color: z.optional(z.string()),
+        span: Span,
+      }),
+    ),
+  ),
+  icons: z.optional(
+    z.array(z.strictObject({ id: Identifier, path: z.string(), span: Span })),
+  ),
   // Only programFromSource retains the parser's empty import list.
   uses: z.optional(z.array(z.never()).check(z.maxLength(0))),
   values: z.array(

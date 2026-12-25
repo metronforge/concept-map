@@ -1,0 +1,5 @@
+// expect-error: duplicate look for "Cook"
+use "../../../examples/dsl/corpus/kitchen.cmp"
+
+look Cook icon user
+look Cook shape box

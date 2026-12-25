@@ -3,6 +3,8 @@ import type {
   EntityDecl,
   Expr,
   InstanceDecl,
+  IconDecl,
+  LookDecl,
   OpDecl,
   PlaceDecl,
   Property,
@@ -16,6 +18,8 @@ import { ExpressionRules } from "./expressions.js";
 import * as T from "./tokens.js";
 
 export type TopDecl =
+  | { kind: "look"; decl: LookDecl }
+  | { kind: "icon"; decl: IconDecl }
   | { kind: "use"; decl: UseDecl }
   | { kind: "value"; decl: ValueDecl }
   | { kind: "entity"; decl: EntityDecl }

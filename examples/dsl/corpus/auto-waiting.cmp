@@ -4,6 +4,9 @@
 // library and property defaults.
 use "../stdlib/playwright.cmp"
 
+look Element icon browser
+look Timer icon clock
+
 // The test asks for a click. The request itself changes nothing.
 op callClick(l: Locator) by t: Test
 

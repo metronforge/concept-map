@@ -86,7 +86,7 @@ export abstract class OperandRules extends PrimaryRules {
     }));
   });
 
-  private path = this.RULE("path", (): { names: string[]; span: Span } => {
+  protected path = this.RULE("path", (): { names: string[]; span: Span } => {
     const previous = this.LA(0);
     const first = this.CONSUME1(T.Identifier);
     const names: string[] = [];

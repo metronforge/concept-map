@@ -1,4 +1,4 @@
-import type { TypeRef } from "../ast.js";
+import type { ShowPath, TypeRef } from "../ast.js";
 
 /** Values as they appear in traces: plain JSON.
  * @beta
@@ -52,6 +52,7 @@ export interface Trace {
   readonly scenario: string;
   readonly view?: string;
   readonly viewOf?: readonly string[];
+  readonly show?: readonly ShowPath[];
   readonly start: State;
   readonly steps: readonly StepTrace[];
   /** Label of the end state reached; undefined when the scenario declares none. */

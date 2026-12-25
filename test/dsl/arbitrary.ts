@@ -202,11 +202,28 @@ const scenario = fc
       span,
     }),
     view,
+    fc.option(list(fc.record({ names: list(name, 2), span })), {
+      nil: undefined,
+    }),
   )
-  .map(([s, v]) => ({ ...s, ...v }));
+  .map(([s, v, show]) => ({ ...s, ...v, ...(show !== undefined && { show }) }));
 
 export const fileAst: fc.Arbitrary<FileAst> = fc.record({
   file,
+  looks: list(
+    fc.record(
+      {
+        entity: name,
+        icon: name,
+        shape: fc.constantFrom("box", "rounded", "circle", "diamond"),
+        color: fc.constant("#123abc"),
+        span,
+      },
+      { requiredKeys: ["entity", "shape", "span"] },
+    ),
+    1,
+  ),
+  icons: list(fc.record({ id: name, path: fc.constant("M1 1L2 2"), span }), 1),
   uses: list(fc.record({ path: label, span })),
   values: list(fc.record({ name, def, span })),
   entities: list(fc.record({ name, properties: list(property), span })),

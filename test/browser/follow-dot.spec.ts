@@ -4,6 +4,7 @@ test.use({ viewport: { width: 375, height: 740 } });
 
 const wide = {
   format: 3,
+  id: "wide-route",
   title: "A wide route",
   viewBox: [1000, 100],
   layers: { activity: { label: "Activity" } },

@@ -6,7 +6,8 @@ automatic.
 
 ![The coffee shop map in Whole map mode: a dot travels from the guest to the cashier, the barista and back](https://raw.githubusercontent.com/metronforge/concept-map/main/docs/media/coffee-whole-map.gif)
 
-**Try it:** [coffee shop](https://metronforge.github.io/concept-map/examples/coffee/) ·
+**Try it:** [an AI agent with a policy check](https://metronforge.github.io/concept-map/examples/agent/) ·
+[coffee shop](https://metronforge.github.io/concept-map/examples/coffee/) ·
 [door, a state machine](https://metronforge.github.io/concept-map/examples/door/) ·
 [Euclid's algorithm](https://metronforge.github.io/concept-map/examples/gcd/)
 

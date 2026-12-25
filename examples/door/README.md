@@ -5,7 +5,7 @@
 Follow states and transitions. A label reads event [guard] / action; pushing a locked door returns to the same state.
 
 `index.html` has one module script from esm.sh and one
-`<concept-map src="./map.json" layout="dagre">`. `map.json` contains meaning only:
+`<concept-map src="./shapes.json" layout="dagre">`. `shapes.json` contains meaning only:
 no boxes, paths or label positions. No build tool or page-side adapter code is needed.
 
 ## Run locally
@@ -18,12 +18,11 @@ as a `file:` URL: the component fetches its JSON. Internet access is needed for 
 
 - Rightward layout gives long transition labels more room than downward layout.
   It can still produce crowded routes; no coordinates are patched by the page.
-- Initial and final pseudostates use short ordinary rectangular nodes (Start and End). There are no circle, bullseye or diamond shapes, and the source format does not offer a custom node size.
+- The initial and final states use the `initial` and `final` shapes, which need
+  version 1.1.0. `map.json` is the older map with ordinary boxes.
 - The transition labels are text, not executable guards or actions. The scenario records a path; it does not simulate arbitrary input events.
-- The locked-door push is a real self-edge, traversed once in the authored flow.
-  In the current dagre output its route appears as a detached segment beside
-  Locked rather than a loop attached to the box. The step text and log explicitly
-  say that the state stays Locked; the page does not patch the generated path.
+- The locked-door push is a real self-edge, traversed once in the authored flow. It is drawn
+  as a loop on Locked. The step text and log say that the state stays Locked.
 
 - The page stacks the diagram and explanation and caps the SVG at its natural width.
   A narrow viewport shrinks the diagram to fit without horizontal scrolling.

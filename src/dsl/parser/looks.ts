@@ -63,6 +63,47 @@ export abstract class LookRules extends ScenarioRules {
     };
   }
 
+  protected arrowDecl = this.RULE("arrowDecl", (): TopDecl => {
+    const kw = this.CONSUME1(T.Identifier);
+    const op = this.CONSUME2(T.Identifier);
+    let outcome: string | undefined;
+    let line: string | undefined;
+    let color: string | undefined;
+    this.OPTION(() => {
+      this.CONSUME(T.OutcomeKw);
+      const name = this.CONSUME3(T.Identifier);
+      this.ACTION(() => (outcome = name.image));
+    });
+    const label = this.CONSUME1(T.StringLit);
+    this.OPTION2({
+      GATE: () => this.declarationWord("line"),
+      DEF: () => {
+        this.CONSUME4(T.Identifier);
+        const value = this.CONSUME5(T.Identifier);
+        this.ACTION(() => (line = value.image));
+      },
+    });
+    this.OPTION3({
+      GATE: () => this.declarationWord("color"),
+      DEF: () => {
+        this.CONSUME6(T.Identifier);
+        const value = this.CONSUME2(T.StringLit);
+        this.ACTION(() => (color = T.unquote(value.image)));
+      },
+    });
+    return this.ACTION(() => ({
+      kind: "arrow",
+      decl: {
+        op: op.image,
+        label: T.unquote(label.image),
+        span: this.span(kw),
+        ...(outcome && { outcome }),
+        ...(line && { line }),
+        ...(color !== undefined && { color }),
+      },
+    }));
+  });
+
   protected iconDecl = this.RULE("iconDecl", (): TopDecl => {
     const kw = this.CONSUME1(T.Identifier);
     const id = this.CONSUME2(T.Identifier);

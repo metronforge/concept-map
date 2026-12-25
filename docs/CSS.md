@@ -95,6 +95,7 @@ does not replace the defaults automatically.
 These properties are set by the library; hosts must not set them:
 
 - `--cmap-local-color` — the selected layer colour on a node, lane or concept group.
+- `--cmap-edge-stroke` — the resolved stroke on an arrow with a coloured kind.
 - `--cmap-label-min` — the minimum label size calculated for the rendered SVG width.
 
 ## Fitted drawings

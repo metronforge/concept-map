@@ -37,6 +37,10 @@ export class CmpParser extends LookRules {
           GATE: () => this.declarationWord("icon"),
           ALT: () => this.SUBRULE(this.iconDecl),
         },
+        {
+          GATE: () => this.declarationWord("arrow"),
+          ALT: () => this.SUBRULE(this.arrowDecl),
+        },
         { ALT: () => this.SUBRULE(this.instanceDecl) },
         { ALT: () => this.SUBRULE(this.placeDecl) },
         { ALT: () => this.SUBRULE(this.scenarioDecl) },
@@ -112,6 +116,7 @@ export function collect(file: string, decls: TopDecl[]): FileAst {
   for (const d of decls) {
     if (d.kind === "look") (ast.looks ??= []).push(d.decl);
     else if (d.kind === "icon") (ast.icons ??= []).push(d.decl);
+    else if (d.kind === "arrow") (ast.arrows ??= []).push(d.decl);
     else collectDeclaration(ast, d);
   }
   return ast;
@@ -127,7 +132,7 @@ type MutableFile = {
 
 function collectDeclaration(
   ast: MutableFile,
-  d: Exclude<TopDecl, { kind: "look" | "icon" }>,
+  d: Exclude<TopDecl, { kind: "look" | "icon" | "arrow" }>,
 ): void {
   switch (d.kind) {
     case "use":

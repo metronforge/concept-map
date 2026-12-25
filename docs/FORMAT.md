@@ -99,6 +99,13 @@ Each table allows 100 entries. Unknown references are errors.
 Allow 26 extra units in a hand-drawn box for the 20-unit icon and gap.
 See the [coffee example](../examples/coffee/kinds.json).
 
+### Arrow kinds
+
+Edge `kind` names an `edgeKinds` row `{ label, color?, line? }` (up to 100 rows).
+The label is accessible text. Colour is `#rrggbb` and can be overridden with
+`--cmap-edge-kind-<id>` on the figure. Line is `solid`, `dashed` or `dotted` and overrides `dashed`.
+See the [agent example](../examples/agent/map.json).
+
 ### Layout hints
 
 An optional `layout.hints` array states layout intent in source order. Each hint

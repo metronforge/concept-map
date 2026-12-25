@@ -1,9 +1,14 @@
 // Abstract syntax of a .cmp file, as plain JSON.
 import type { Expr } from "./ast/expressions.js";
 export type { Expr, BinaryOp } from "./ast/expressions.js";
-
-import type { IconDecl, LookDecl, ShowPath, Span } from "./ast/presentation.js";
-export type { IconDecl, LookDecl, ShowPath, Span } from "./ast/presentation.js";
+import type {
+  ArrowDecl,
+  IconDecl,
+  LookDecl,
+  ShowPath,
+  Span,
+} from "./ast/presentation.js";
+export type * from "./ast/presentation.js";
 
 /** @beta @experimental */
 export type TypeRef =
@@ -180,6 +185,7 @@ export interface UseDecl {
 
 /** @beta @experimental */
 export interface FileAst {
+  readonly arrows?: readonly ArrowDecl[];
   readonly looks?: readonly LookDecl[];
   readonly icons?: readonly IconDecl[];
   readonly file: string;

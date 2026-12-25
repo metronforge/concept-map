@@ -26,3 +26,13 @@ export interface ShowPath {
   readonly names: readonly string[];
   readonly span: Span;
 }
+
+/** @beta @experimental */
+export interface ArrowDecl {
+  readonly op: string;
+  readonly outcome?: string;
+  readonly label: string;
+  readonly line?: string;
+  readonly color?: string;
+  readonly span: Span;
+}

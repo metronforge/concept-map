@@ -18,7 +18,7 @@ test("committed resolved JSON schema equals the generated schema", () => {
     target: "draft-2020-12",
     io: "input",
   });
-  for (const field of ["kinds", "icons"])
+  for (const field of ["kinds", "icons", "edgeKinds"])
     Object.assign(shape.properties![field], { maxProperties: 100 });
   expect(JSON.parse(readFileSync("resolved-map.schema.json", "utf8"))).toEqual({
     $id: "https://unpkg.com/@metronforge/concept-map@1/resolved-map.schema.json",

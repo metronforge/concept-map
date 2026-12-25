@@ -38,6 +38,7 @@ export const Node = z.strictObject({
   custom: z.optional(z.boolean()),
 });
 export const Edge = z.strictObject({
+  kind: z.optional(Id),
   from: Id,
   to: Id,
   label: z.optional(z.string()),

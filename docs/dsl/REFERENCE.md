@@ -111,7 +111,8 @@ In the grammar below, quotes mark literal tokens, brackets enclose an optional p
 repetitions.
 
 ```
-file        = { use | value | entity | define | op | instance | place | look | iconDecl | scenario } ;
+file        = { use | value | entity | define | op | instance | place | look | iconDecl | arrowDecl | scenario } ;
+arrowDecl   = "arrow" ID [ "outcome" ID ] STRING [ "line" ID ] [ "color" STRING ] ;
 look        = "look" ID [ "icon" ID ] [ "shape" ID ] [ "color" STRING ] ;
 iconDecl    = "icon" ID STRING ;
 use         = "use" STRING ;
@@ -208,6 +209,11 @@ The dashed actual-result arrow comes last and marks a failed hop.
 The adapter turns all traces of one file into a format 3 source map validated by `SourceMapSchema` from
 `@metronforge/concept-map`. Each trace becomes a map scenario. All scenarios must use the same view, which defaults
 to `interaction`. An entity's type determines its layer and its instance label defaults to its name.
+
+Use `arrow checkAccess outcome denied "Denied" line dashed color "#b3261e"`
+to style a named operation or outcome. An outcome takes precedence over the
+operation, and the main file replaces an imported declaration for the same
+target. `arrow`, `line` and `color` remain valid identifiers.
 
 ### Interaction view
 

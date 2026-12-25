@@ -440,6 +440,38 @@
       },
       "maxProperties": 100
     },
+    "edgeKinds": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "line": {
+            "type": "string",
+            "enum": [
+              "solid",
+              "dashed",
+              "dotted"
+            ]
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "maxProperties": 100
+    },
     "icons": {
       "type": "object",
       "propertyNames": {
@@ -649,6 +681,10 @@
       "additionalProperties": {
         "type": "object",
         "properties": {
+          "kind": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          },
           "from": {
             "type": "string",
             "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"

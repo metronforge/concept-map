@@ -15,7 +15,7 @@ import { assignLanes, interactionSteps } from "./adapter/interaction.js";
 import { changingProperties, statesSteps } from "./adapter/states.js";
 import { scenarioFlow } from "./adapter/flow.js";
 import { variables } from "./adapter/variables.js";
-import { appearance } from "./presentation.js";
+import { appearance, arrowStyles } from "./presentation.js";
 import { repeatBadges } from "./adapter/steps.js";
 import { DslModelError } from "./errors.js";
 import type { Trace } from "./interpreter.js";
@@ -114,6 +114,7 @@ export function toSourceMap(
     title: title ?? firstScenario,
     layers: builder.layers,
     ...styling,
+    ...styleArrows(program, builder.edges),
     ...(Object.keys(lanes).length > 0 ? { lanes } : {}),
     nodes: builder.nodes,
     edges: builder.edges,
@@ -132,4 +133,25 @@ function checkedMap(map: unknown): SourceMap {
     );
   }
   return parsed.data;
+}
+
+function styleArrows(program: Program, edges: Builder["edges"]) {
+  if (!program.arrows?.length) return;
+  const styles = arrowStyles(program);
+  const ids = new Map<string, string>();
+  const taken = new Set<string>();
+  const edgeKinds: NonNullable<SourceMap["edgeKinds"]> = {};
+  for (const edge of Object.values(edges)) {
+    if (!edge.label || edge.dashed) continue;
+    const target = styles.has(edge.label)
+      ? edge.label
+      : edge.label.split(" / ")[0]!;
+    const row = styles.get(target);
+    if (!row) continue;
+    const id = ids.get(target) ?? unique(slug(target), taken);
+    ids.set(target, id);
+    edge.kind = id;
+    edgeKinds[id] = row;
+  }
+  if (ids.size) return { edgeKinds };
 }

@@ -1,4 +1,4 @@
-import { Kinds, Icons } from "./schema/kinds.js";
+import { Kinds, Icons, EdgeKinds } from "./schema/kinds.js";
 import { kindReferences } from "./schema/icons.js";
 import { Measurement } from "./schema/measurement.js";
 import { LayoutHints } from "./schema/hints.js";
@@ -32,6 +32,7 @@ export function sourceMapSchema<
     direction: z.optional(z.enum(["down", "right"])),
     layout: LayoutHints,
     kinds: Kinds,
+    edgeKinds: EdgeKinds,
     icons: Icons,
     layers: record(z.strictObject({ label: z.string() })),
     lanes: z._default(record(Lane), {}),
@@ -99,10 +100,11 @@ const deeper = z._default(
 );
 /** Check the map's layer, kind and icon names before layout or playback. */
 function checkNames(
-  map: Pick<
-    z.infer<ReturnType<typeof sourceMapSchema>>,
-    "kinds" | "icons" | "layers" | "nodes" | "lanes" | "concepts"
-  >,
+  map: Parameters<typeof kindReferences>[0] &
+    Pick<
+      z.infer<ReturnType<typeof sourceMapSchema>>,
+      "layers" | "nodes" | "lanes" | "concepts"
+    >,
   ctx: z.core.$RefinementCtx,
 ) {
   kindReferences(map, (path, message) =>

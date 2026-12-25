@@ -7,6 +7,22 @@
 import type { SourceMap } from '@metronforge/concept-map';
 
 // @beta @experimental (undocumented)
+export interface ArrowDecl {
+    // (undocumented)
+    readonly color?: string;
+    // (undocumented)
+    readonly label: string;
+    // (undocumented)
+    readonly line?: string;
+    // (undocumented)
+    readonly op: string;
+    // (undocumented)
+    readonly outcome?: string;
+    // (undocumented)
+    readonly span: Span;
+}
+
+// @beta @experimental (undocumented)
 export interface Assignment {
     // (undocumented)
     readonly span: Span;
@@ -155,6 +171,8 @@ export type Expr = {
 
 // @beta @experimental (undocumented)
 export interface FileAst {
+    // (undocumented)
+    readonly arrows?: readonly ArrowDecl[];
     // (undocumented)
     readonly defines: readonly DefineDecl[];
     // (undocumented)
@@ -320,6 +338,8 @@ export { print_2 as print }
 
 // @beta @experimental
 export interface Program {
+    // (undocumented)
+    readonly arrows?: readonly ArrowDecl[];
     // (undocumented)
     readonly defines: readonly DefineDecl[];
     // (undocumented)

@@ -7,6 +7,9 @@ use "../stdlib/playwright.cmp"
 look Element icon browser
 look Timer icon clock
 
+arrow checkActionable outcome notReady "Wait and retry" line dotted color "#7a4fb5"
+arrow checkActionable outcome timedOut "Time limit reached" line dashed color "#b3261e"
+
 // The test asks for a click. The request itself changes nothing.
 op callClick(l: Locator) by t: Test
 

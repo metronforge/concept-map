@@ -5,7 +5,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { check, describeDefects } from "../../src/layout/index";
 
 for (const width of [1280, 390])
-  for (const name of ["coffee", "door", "gcd", "side-hints"])
+  for (const name of ["coffee", "door", "gcd", "agent", "side-hints"])
     for (const variant of ["dagre", "dagre-plain", "elk", "elk-plain"])
       test(`${name} ${variant} ${width}px: the checker judges the map drawn after fonts load`, async ({
         page,
@@ -147,8 +147,11 @@ for (const width of [1280, 390])
           expect(holds).toEqual([true, true, true, true]);
         }
         if (width === 1280) {
-          // The two-column page leaves less than 806 px for Dagre's coffee map.
-          const overflow = name === "coffee" && variant.startsWith("dagre");
+          // The two-column page cannot fit Dagre coffee (806 px) or
+          // the agent without ELK scenario intent (663 px at 16 px text).
+          const overflow =
+            (name === "coffee" && variant.startsWith("dagre")) ||
+            (name === "agent" && variant === "elk-plain");
           if (overflow) expect(result.requested).toBe(true);
           const expected =
             overflow && result.presentation === "narrow"

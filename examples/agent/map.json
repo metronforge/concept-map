@@ -1,0 +1,465 @@
+{
+  "format": 3,
+  "id": "agent",
+  "title": "Where is order 42?",
+  "direction": "down",
+  "layers": {
+    "host": { "label": "Host controls" },
+    "model": { "label": "Model choices" }
+  },
+  "kinds": {
+    "goal": { "label": "Buyer request", "icon": "user" },
+    "context": { "label": "Order record", "icon": "database" },
+    "model": { "label": "Action choice", "shape": "circle" },
+    "policy": { "label": "Access check", "icon": "lock", "shape": "diamond" },
+    "tools": { "label": "Order lookup", "icon": "script" },
+    "verify": { "label": "Result check", "icon": "tick" },
+    "answer": { "label": "Reply", "icon": "message" }
+  },
+  "icons": { "tick": { "path": "M3 12l6 6L21 5" } },
+  "nodes": {
+    "goal": { "label": "Goal", "layer": "host", "kind": "goal" },
+    "context": {
+      "label": "Context",
+      "layer": "host",
+      "kind": "context",
+      "tag": "facts and history"
+    },
+    "model": { "label": "Model", "layer": "model", "kind": "model" },
+    "policy": { "label": "Allowed?", "layer": "host", "kind": "policy" },
+    "tools": {
+      "label": "Tools",
+      "layer": "host",
+      "kind": "tools",
+      "tag": "limited rights"
+    },
+    "verify": { "label": "Verify", "layer": "host", "kind": "verify" },
+    "answer": { "label": "Answer", "layer": "model", "kind": "answer" }
+  },
+  "edges": {
+    "read": { "from": "goal", "to": "context" },
+    "plan": { "from": "context", "to": "model" },
+    "ask": { "from": "model", "to": "policy" },
+    "allowed": { "from": "policy", "to": "tools", "label": "allowed" },
+    "result": { "from": "tools", "to": "verify" },
+    "pass": { "from": "verify", "to": "answer" },
+    "blocked": { "from": "policy", "to": "model", "label": "blocked" },
+    "retry": { "from": "verify", "to": "context" }
+  },
+  "scenarios": [
+    {
+      "id": "allowed",
+      "label": "Allowed",
+      "variables": ["attempt", "decision"],
+      "display": { "log": "cumulative" },
+      "steps": [
+        {
+          "id": "order",
+          "title": "Find the order",
+          "text": "A buyer asks where order 42 is. The host checks that it belongs to the signed-in buyer.",
+          "show": ["goal", "context"],
+          "current": ["goal", "context"],
+          "edges": ["read"],
+          "log": ["Where is order 42?", "Order 42 belongs to this buyer."]
+        },
+        {
+          "id": "choose",
+          "title": "Choose a tool",
+          "text": "The model needs a delivery update, so it asks for the shipping status of order 42.",
+          "show": ["model"],
+          "current": ["model"],
+          "edges": ["plan"],
+          "log": ["Look up order 42."]
+        },
+        {
+          "id": "allow",
+          "title": "Check access",
+          "text": "The host allows the request because it names only the buyer\u2019s order.",
+          "show": ["policy"],
+          "current": ["policy"],
+          "edges": ["ask"],
+          "log": ["One order in scope."]
+        },
+        {
+          "id": "lookup",
+          "title": "Read the status",
+          "text": "The tool can read shipping updates but cannot change an order. It reports that order 42 is out for delivery.",
+          "show": ["tools"],
+          "current": ["tools"],
+          "edges": ["allowed"],
+          "log": ["Order 42 is out for delivery."]
+        },
+        {
+          "id": "match",
+          "title": "Check the result",
+          "text": "The host compares the returned order number with the request. They match, so the model can use the result.",
+          "show": ["verify"],
+          "current": ["verify"],
+          "edges": ["result"],
+          "log": ["Order 42 confirmed."]
+        },
+        {
+          "id": "reply",
+          "title": "Tell the buyer",
+          "text": "The model replies with the verified status so the buyer knows to expect the parcel today.",
+          "show": ["answer"],
+          "current": ["answer"],
+          "edges": ["pass"],
+          "log": ["Your order is out for delivery."]
+        }
+      ],
+      "flow": [
+        {
+          "node": "goal",
+          "step": "order",
+          "log": ["Where is order 42?"],
+          "set": { "attempt": 1, "decision": "pending" }
+        },
+        {
+          "node": "context",
+          "step": "order",
+          "log": ["Order 42 belongs to this buyer."],
+          "edge": "read"
+        },
+        {
+          "node": "model",
+          "step": "choose",
+          "log": ["Look up order 42."],
+          "edge": "plan"
+        },
+        {
+          "node": "policy",
+          "step": "allow",
+          "log": ["One order in scope."],
+          "edge": "ask",
+          "set": { "decision": "allowed" }
+        },
+        {
+          "node": "tools",
+          "step": "lookup",
+          "log": ["Order 42 is out for delivery."],
+          "edge": "allowed"
+        },
+        {
+          "node": "verify",
+          "step": "match",
+          "log": ["Order 42 confirmed."],
+          "edge": "result",
+          "set": { "decision": "verified" }
+        },
+        {
+          "node": "answer",
+          "step": "reply",
+          "log": ["Your order is out for delivery."],
+          "edge": "pass"
+        }
+      ]
+    },
+    {
+      "id": "blocked",
+      "label": "Blocked",
+      "variables": ["attempt", "decision"],
+      "display": { "log": "cumulative" },
+      "steps": [
+        {
+          "id": "order",
+          "title": "Find the order",
+          "text": "A buyer asks where order 42 is. The host checks that it belongs to the signed-in buyer.",
+          "show": ["goal", "context"],
+          "current": ["goal", "context"],
+          "edges": ["read"],
+          "log": ["Where is order 42?", "Order 42 belongs to this buyer."]
+        },
+        {
+          "id": "list",
+          "title": "Ask for all orders",
+          "text": "The model asks for all orders to find the right one. The host blocks the request because it would expose other buyers\u2019 data.",
+          "show": ["model", "policy"],
+          "current": ["model", "policy"],
+          "edges": ["plan", "ask"],
+          "log": ["List all orders.", "Access denied."]
+        },
+        {
+          "id": "limit",
+          "title": "Use the reason",
+          "text": "The host tells the model it may read only this buyer\u2019s order. The model asks for the status of order 42 alone.",
+          "show": [],
+          "current": ["model"],
+          "edges": ["blocked"],
+          "log": ["Try again with just order 42."]
+        },
+        {
+          "id": "allow",
+          "title": "Check access",
+          "text": "The host allows the request because it names only the buyer\u2019s order.",
+          "show": [],
+          "current": ["policy"],
+          "edges": ["ask"],
+          "log": ["One order in scope."]
+        },
+        {
+          "id": "lookup",
+          "title": "Read the status",
+          "text": "The tool can read shipping updates but cannot change an order. It reports that order 42 is out for delivery.",
+          "show": ["tools"],
+          "current": ["tools"],
+          "edges": ["allowed"],
+          "log": ["Order 42 is out for delivery."]
+        },
+        {
+          "id": "match",
+          "title": "Check the result",
+          "text": "The host compares the returned order number with the request. They match, so the model can use the result.",
+          "show": ["verify"],
+          "current": ["verify"],
+          "edges": ["result"],
+          "log": ["Order 42 confirmed."]
+        },
+        {
+          "id": "reply",
+          "title": "Tell the buyer",
+          "text": "The model replies with the verified status so the buyer knows to expect the parcel today.",
+          "show": ["answer"],
+          "current": ["answer"],
+          "edges": ["pass"],
+          "log": ["Your order is out for delivery."]
+        }
+      ],
+      "flow": [
+        {
+          "node": "goal",
+          "step": "order",
+          "log": ["Where is order 42?"],
+          "set": { "attempt": 1, "decision": "pending" }
+        },
+        {
+          "node": "context",
+          "step": "order",
+          "log": ["Order 42 belongs to this buyer."],
+          "edge": "read"
+        },
+        {
+          "node": "model",
+          "step": "list",
+          "log": ["List all orders."],
+          "edge": "plan"
+        },
+        {
+          "node": "policy",
+          "step": "list",
+          "log": ["Access denied."],
+          "edge": "ask",
+          "set": { "decision": "blocked" }
+        },
+        {
+          "node": "model",
+          "step": "limit",
+          "log": ["Try again with just order 42."],
+          "edge": "blocked",
+          "set": { "attempt": 2, "decision": "pending" }
+        },
+        {
+          "node": "policy",
+          "step": "allow",
+          "log": ["One order in scope."],
+          "edge": "ask",
+          "set": { "decision": "allowed" }
+        },
+        {
+          "node": "tools",
+          "step": "lookup",
+          "log": ["Order 42 is out for delivery."],
+          "edge": "allowed"
+        },
+        {
+          "node": "verify",
+          "step": "match",
+          "log": ["Order 42 confirmed."],
+          "edge": "result",
+          "set": { "decision": "verified" }
+        },
+        {
+          "node": "answer",
+          "step": "reply",
+          "log": ["Your order is out for delivery."],
+          "edge": "pass"
+        }
+      ],
+      "repeatBadges": [{ "edge": "ask", "step": "allow" }]
+    },
+    {
+      "id": "failed-check",
+      "label": "Failed check",
+      "variables": ["attempt", "decision"],
+      "display": { "log": "cumulative" },
+      "steps": [
+        {
+          "id": "order",
+          "title": "Find the order",
+          "text": "A buyer asks where order 42 is. The host checks that it belongs to the signed-in buyer.",
+          "show": ["goal", "context"],
+          "current": ["goal", "context"],
+          "edges": ["read"],
+          "log": ["Where is order 42?", "Order 42 belongs to this buyer."]
+        },
+        {
+          "id": "choose",
+          "title": "Choose a tool",
+          "text": "The model needs a delivery update, so it asks for the shipping status of order 42.",
+          "show": ["model"],
+          "current": ["model"],
+          "edges": ["plan"],
+          "log": ["Look up order 42."]
+        },
+        {
+          "id": "allow",
+          "title": "Check access",
+          "text": "The host allows the request because it names only the buyer\u2019s order.",
+          "show": ["policy"],
+          "current": ["policy"],
+          "edges": ["ask"],
+          "log": ["One order in scope."]
+        },
+        {
+          "id": "stale",
+          "title": "Catch a stale result",
+          "text": "The tool returns a saved result for order 24. The host spots the wrong number and withholds the result.",
+          "show": ["tools", "verify"],
+          "current": ["tools", "verify"],
+          "edges": ["allowed", "result"],
+          "log": ["Read saved status.", "Expected 42, got 24."]
+        },
+        {
+          "id": "reason",
+          "title": "Save the reason",
+          "text": "The host adds the mismatch to the history so the next request can avoid old data.",
+          "show": [],
+          "current": ["context"],
+          "edges": ["retry"],
+          "log": ["Saved status was for another order."]
+        },
+        {
+          "id": "again",
+          "title": "Ask for fresh data",
+          "text": "The model asks for a fresh lookup of order 42. The host checks access again because this is a new call.",
+          "show": [],
+          "current": ["model", "policy"],
+          "edges": ["plan", "ask"],
+          "log": ["Bypass saved results.", "One order in scope."]
+        },
+        {
+          "id": "lookup",
+          "title": "Read the status",
+          "text": "The tool can read shipping updates but cannot change an order. It reports that order 42 is out for delivery.",
+          "show": [],
+          "current": ["tools"],
+          "edges": ["allowed"],
+          "log": ["Order 42 is out for delivery."]
+        },
+        {
+          "id": "match",
+          "title": "Check the result",
+          "text": "The host compares the returned order number with the request. They match, so the model can use the result.",
+          "show": [],
+          "current": ["verify"],
+          "edges": ["result"],
+          "log": ["Order 42 confirmed."]
+        },
+        {
+          "id": "reply",
+          "title": "Tell the buyer",
+          "text": "The model replies with the verified status so the buyer knows to expect the parcel today.",
+          "show": ["answer"],
+          "current": ["answer"],
+          "edges": ["pass"],
+          "log": ["Your order is out for delivery."]
+        }
+      ],
+      "flow": [
+        {
+          "node": "goal",
+          "step": "order",
+          "log": ["Where is order 42?"],
+          "set": { "attempt": 1, "decision": "pending" }
+        },
+        {
+          "node": "context",
+          "step": "order",
+          "log": ["Order 42 belongs to this buyer."],
+          "edge": "read"
+        },
+        {
+          "node": "model",
+          "step": "choose",
+          "log": ["Look up order 42."],
+          "edge": "plan"
+        },
+        {
+          "node": "policy",
+          "step": "allow",
+          "log": ["One order in scope."],
+          "edge": "ask",
+          "set": { "decision": "allowed" }
+        },
+        {
+          "node": "tools",
+          "step": "stale",
+          "log": ["Read saved status."],
+          "edge": "allowed"
+        },
+        {
+          "node": "verify",
+          "step": "stale",
+          "log": ["Expected 42, got 24."],
+          "edge": "result",
+          "set": { "decision": "failed" }
+        },
+        {
+          "node": "context",
+          "step": "reason",
+          "log": ["Saved status was for another order."],
+          "edge": "retry"
+        },
+        {
+          "node": "model",
+          "step": "again",
+          "log": ["Bypass saved results."],
+          "edge": "plan",
+          "set": { "attempt": 2, "decision": "pending" }
+        },
+        {
+          "node": "policy",
+          "step": "again",
+          "log": ["One order in scope."],
+          "edge": "ask",
+          "set": { "decision": "allowed" }
+        },
+        {
+          "node": "tools",
+          "step": "lookup",
+          "log": ["Order 42 is out for delivery."],
+          "edge": "allowed"
+        },
+        {
+          "node": "verify",
+          "step": "match",
+          "log": ["Order 42 confirmed."],
+          "edge": "result",
+          "set": { "decision": "verified" }
+        },
+        {
+          "node": "answer",
+          "step": "reply",
+          "log": ["Your order is out for delivery."],
+          "edge": "pass"
+        }
+      ],
+      "repeatBadges": [
+        { "edge": "plan", "step": "again" },
+        { "edge": "ask", "step": "again" },
+        { "edge": "allowed", "step": "lookup" },
+        { "edge": "result", "step": "match" }
+      ]
+    }
+  ]
+}

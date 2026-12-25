@@ -18,7 +18,7 @@ test.each(resolvedMaps())(
   },
 );
 
-test.each(["coffee", "door", "gcd"])(
+test.each(["coffee", "door", "gcd", "agent"])(
   "label check of %s equals the label part of check on both engines",
   async (name) => {
     const source = SourceMapSchema.parse(

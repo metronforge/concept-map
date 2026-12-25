@@ -5,7 +5,7 @@ import { layoutNarrow, check } from "../../../src/layout/index";
 import { dagreEngine } from "../../../src/layout/dagre";
 import { viewport } from "../../../src/schema/viewport";
 
-for (const id of ["coffee", "door", "gcd"])
+for (const id of ["coffee", "door", "gcd", "agent"])
   test.each([22, 24, 26])(
     `${id} clears arrow numbers at %i em`,
     async (width) => {

@@ -98,7 +98,9 @@ test("moves a number that covers measured text and rejects invalid sizes", () =>
 
 const book = resolvedMaps().map(({ map }) => map);
 const examples = await Promise.all(
-  ["coffee", "door", "gcd"].map((name) => layout(source(name), dagreEngine)),
+  ["coffee", "door", "gcd", "agent"].map((name) =>
+    layout(source(name), dagreEngine),
+  ),
 );
 function fixedGeometry(map: ResolvedMap) {
   return JSON.stringify({

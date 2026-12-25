@@ -6,6 +6,8 @@
     ".": {
       "extra-files": [
         "README.md",
+        "examples/agent/README.md",
+        "examples/agent/index.html",
         "examples/coffee/README.md",
         "examples/coffee/index.html",
         "examples/door/README.md",

@@ -91,21 +91,21 @@ dinner. The order describes logical time. Elapsed time matters only when the mod
 
 ## Grammar and stability
 
-Stability applies to each rule independently. A stable `step` can include an experimental `after` clause.
+The entire language is experimental. The table distinguishes the core grammar from provisional extensions.
 
-| Constructs                                                                                                                                    | Status           |
-| --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| `ID`, `NUM`, `STRING`, comments and whitespace                                                                                                | **stable**       |
-| `file`, `use`, `entity`, `property` and defaults, `instance` and labels                                                                       | **stable**       |
-| `value`, `type`, `number`, ranges, `unit`, `boolean`, `text`, enumerations, `set of` and optional types (`?`)                                 | **stable**       |
-| `define`, `op`, `params`, `param`, `by`, `requires`, `effects` (`effect`), `assignment`, `outcome`, `when`                                    | **stable**       |
-| `scenario`, `start`, `item`, `parallel`, `lane`, `repeat`, `step`, `end`                                                                      | **stable**       |
-| `path`, `args`, `primary`, `postfix`, grouping, function calls including `min` and `max`, literals including sets, `true`, `false` and `none` | **stable**       |
-| `expr` (`or`), `conjunction` (`and`), `negation` (`not`), `comparison` (including `in`), `sum`, `product`, `unary` and their operators        | **stable**       |
-| `view` (`interaction`, `states` and the list of watched instances)                                                                            | **experimental** |
-| `place` (`right-of`, `left-of`, `above`, `below`)                                                                                             | **experimental** |
-| `details` on an operation                                                                                                                     | **experimental** |
-| `actual`, `note` and `after` on a step                                                                                                        | **experimental** |
+| Constructs                                                                                                                                    | Status      |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `ID`, `NUM`, `STRING`, comments and whitespace                                                                                                | Core        |
+| `file`, `use`, `entity`, `property` and defaults, `instance` and labels                                                                       | Core        |
+| `value`, `type`, `number`, ranges, `unit`, `boolean`, `text`, enumerations, `set of` and optional types (`?`)                                 | Core        |
+| `define`, `op`, `params`, `param`, `by`, `requires`, `effects` (`effect`), `assignment`, `outcome`, `when`                                    | Core        |
+| `scenario`, `start`, `item`, `parallel`, `lane`, `repeat`, `step`, `end`                                                                      | Core        |
+| `path`, `args`, `primary`, `postfix`, grouping, function calls including `min` and `max`, literals including sets, `true`, `false` and `none` | Core        |
+| `expr` (`or`), `conjunction` (`and`), `negation` (`not`), `comparison` (including `in`), `sum`, `product`, `unary` and their operators        | Core        |
+| `view` (`interaction`, `states` and the list of watched instances)                                                                            | Provisional |
+| `place` (`right-of`, `left-of`, `above`, `below`)                                                                                             | Provisional |
+| `details` on an operation                                                                                                                     | Provisional |
+| `actual`, `note` and `after` on a step                                                                                                        | Provisional |
 
 In the grammar below, quotes mark literal tokens, brackets enclose an optional part and braces enclose zero or more
 repetitions.
@@ -374,11 +374,11 @@ These files pass `check`. Run `concept-map map` on them to exercise the adapter 
 These errors depend on how the caller invokes the tool. The command examples use
 [kitchen.cmp](../../examples/dsl/corpus/kitchen.cmp).
 
-| Message                                                          | Negative example                                                                                    |
-| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `no scenario named "Lunch"`                                      | `concept-map run examples/dsl/corpus/kitchen.cmp --scenario Lunch`                                  |
-| `Usage:` followed by the supported commands                      | `concept-map draw examples/dsl/corpus/kitchen.cmp`                                                  |
-| `` `use` needs a file path; load the program with loadProgram `` | Pass the text of [login-form.cmp](../../examples/dsl/corpus/login-form.cmp) to `programFromSource`. |
+| Message                                                          | Negative example                                                                                                             |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `no scenario named "Lunch"`                                      | `concept-map run examples/dsl/corpus/kitchen.cmp --scenario Lunch`                                                           |
+| `Usage:` followed by the supported commands                      | `concept-map draw examples/dsl/corpus/kitchen.cmp`                                                                           |
+| `` `use` needs a file path; load the program with loadProgram `` | Pass the text of [login-form.cmp](../../examples/dsl/corpus/login-form.cmp) to the internal test helper `programFromSource`. |
 
 The interpreter also checks program objects supplied directly by callers. The file loader catches these mistakes
 earlier. For each example below, start with a fresh `const p = loadProgram("examples/dsl/corpus/thermometer.cmp",

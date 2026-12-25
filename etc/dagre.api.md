@@ -4,8 +4,8 @@
 
 ```ts
 
-// Warning: (ae-forgotten-export) The symbol "LayoutEngine" needs to be exported by the entry point dagre.d.ts
-//
+import type { LayoutEngine } from '@metronforge/concept-map/layout';
+
 // @public
 export const dagreEngine: LayoutEngine;
 

@@ -1,4 +1,4 @@
-import type { ResolvedMap, SourceMap } from "../schema.js";
+import type { ResolvedMap, SourceMap } from "@metronforge/concept-map";
 import { LayoutError } from "./errors.js";
 import { check as checkDrawing } from "./stages/report.js";
 import type { CheckOptions, LayoutReport } from "./stages/report.js";

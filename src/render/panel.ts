@@ -21,8 +21,25 @@ export const defaultStrings = {
   step: "Step",
   nextScenario: "Next scenario:",
   hint: "Use ‹ › or the bars to move through this figure. Keyboard: ← →.",
+} satisfies UiStrings;
+export type UiStrings = {
+  variables: string;
+  previousValue: string;
+  unset: string;
+  replay: string;
+  callLog: string;
+  fix: string;
+  source: string;
+  sourceLink: string;
+  newOnMap: string;
+  goDeeper: string;
+  previousStep: string;
+  nextStep: string;
+  stepsGroup: string;
+  step: string;
+  nextScenario: string;
+  hint: string;
 };
-export type UiStrings = typeof defaultStrings;
 /** Plain text for the figure's live status: announced on each step or view
  *  change instead of the whole panel, so controls and hints stay silent. */
 export function statusText(frame: Frame): string {

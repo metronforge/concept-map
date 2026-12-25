@@ -1,10 +1,6 @@
 import { expect, test, vi } from "vitest";
-import {
-  layout,
-  check,
-  measureLabel,
-  LayoutDefectsError,
-} from "../../../src/layout/index";
+import { measureLabel } from "../../../src/layout/measure.js";
+import { layout, check, LayoutDefectsError } from "../../../src/layout/index";
 import { dagreEngine } from "../../../src/layout/dagre";
 import { elkEngine } from "../../../src/layout/elk";
 import { ResolvedMapSchema } from "../../../src/schema";

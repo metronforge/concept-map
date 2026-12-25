@@ -15,7 +15,8 @@ import {
 } from "./schema/primitives.js";
 import { contentSchema, scenarioSchema } from "./schema/content.js";
 export { Id, Point, Box, Layer, Display } from "./schema/primitives.js";
-/** Shared semantic structure; source maps deliberately reject geometry. */
+/** Shared semantic structure; source maps deliberately reject geometry.
+ * @experimental */
 export function sourceMapSchema<
   T extends z.core.$ZodType,
   S extends z.core.$ZodType,
@@ -36,7 +37,8 @@ export function sourceMapSchema<
     ...contentSchema(leaf),
   });
 }
-/** The adapter specializes leaves; resolved maps additionally require geometry. */
+/** The adapter specializes leaves; resolved maps additionally require geometry.
+ * @experimental */
 export function mapSchema<
   T extends z.core.$ZodType,
   S extends z.core.$ZodType,

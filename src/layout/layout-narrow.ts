@@ -1,4 +1,4 @@
-import type { ResolvedMap } from "../schema.js";
+import type { ResolvedMap } from "@metronforge/concept-map";
 import { viewport } from "../schema/viewport.js";
 import { drawLayout } from "./layout.js";
 import { layoutWork } from "./work.js";

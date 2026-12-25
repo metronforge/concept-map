@@ -4,16 +4,12 @@
 
 ```ts
 
-import * as z from 'zod/mini';
+import type { MapPlayer } from '@metronforge/concept-map/dom';
+import type { ResolvedMap } from '@metronforge/concept-map';
+import type { SourceMap } from '@metronforge/concept-map';
 
 // @public
 export class ConceptMapElement extends HTMLElement {
-    // (undocumented)
-    attributeChangedCallback(): void;
-    // (undocumented)
-    connectedCallback(): void;
-    // (undocumented)
-    disconnectedCallback(): void;
     // (undocumented)
     get layout(): MapLayout | undefined;
     set layout(value: MapLayout | undefined);
@@ -23,16 +19,10 @@ export class ConceptMapElement extends HTMLElement {
     get narrowLayout(): MapNarrowLayout | undefined;
     set narrowLayout(value: MapNarrowLayout | undefined);
     // (undocumented)
-    static readonly observedAttributes: string[];
-    // (undocumented)
     get player(): MapPlayer | undefined;
-    // Warning: (ae-forgotten-export) The symbol "MapPlayer" needs to be exported by the entry point element.d.ts
     ready: Promise<MapPlayer | undefined>;
 }
 
-// Warning: (ae-forgotten-export) The symbol "ResolvedMap" needs to be exported by the entry point element.d.ts
-// Warning: (ae-forgotten-export) The symbol "SourceMap" needs to be exported by the entry point element.d.ts
-//
 // @public (undocumented)
 export type MapInput = ResolvedMap | SourceMap;
 

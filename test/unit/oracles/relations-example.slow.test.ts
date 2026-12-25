@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { dagreEngine } from "../../../src/layout/dagre.js";
 import { elkEngine } from "../../../src/layout/elk.js";
-import { layout, measureLabel } from "../../../src/layout/index.js";
+import { measureLabel } from "../../../src/layout/measure.js";
+import { layout } from "../../../src/layout/index.js";
 import { SourceMapSchema } from "../../../src/schema.js";
 import {
   attachmentBox,

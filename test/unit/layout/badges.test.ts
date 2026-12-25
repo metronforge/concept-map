@@ -1,6 +1,7 @@
 import { test, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { layout, measureLabel } from "../../../src/layout/index";
+import { measureLabel } from "../../../src/layout/measure.js";
+import { layout } from "../../../src/layout/index";
 import { dagreEngine } from "../../../src/layout/dagre";
 import { elkEngine } from "../../../src/layout/elk";
 for (const [name, engine] of [

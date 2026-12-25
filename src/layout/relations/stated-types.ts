@@ -1,8 +1,8 @@
 import type { RelationSystem } from "../math/types.js";
 import type { LinearRelation } from "../math/linear.js";
 import type { Axis, RowOrigin } from "./stated-rows.js";
-import type { StatedRelation, AttemptCounter } from "../problem.js";
-
+import type { StatedHint } from "../types.js";
+import type { AttemptCounter } from "../problem.js";
 export type Box = readonly [number, number, number, number];
 /** One side of a pair of boxes: separated on `axis`, `first` before. */
 export interface Side {
@@ -11,7 +11,6 @@ export interface Side {
 }
 /** Exact model the certificates speak about. */
 export const STATED_MODEL = "concept-map/stated-relations/grid-1-64/v3";
-
 /** Source-hard inputs only; engine coordinates and search limits are not facts. */
 export interface StatedProofSource {
   /** Map direction; it decides which axis is the rank axis. */
@@ -41,7 +40,10 @@ export interface StatedProofSource {
     strength: "required" | "preferred";
   }[];
   /** The stated relation hints the model was built from. */
-  hints: readonly StatedRelation[];
+  hints: readonly Extract<
+    StatedHint,
+    { kind: "relation" | "align" | "between" | "equalSpacing" }
+  >[];
   /** Fixed rules of the exact model, recorded so a proof can be rebuilt. */
   policy: {
     /** Grid ticks per drawing unit. */
@@ -115,7 +117,24 @@ export interface StatedInput extends AttemptCounter {
 }
 
 /** One weighted row of a checked Farkas certificate, in source terms. */
-export interface CertificateRow extends RowOrigin {
+export interface CertificateRow {
+  /** Source path of the hint, pin, group or lane the row comes from. */
+  path: string;
+  /** Proofs use only authored (required hints) and contractual rows. */
+  tier: "authored" | "contractual" | "conditional";
+  strength: "required" | "preferred";
+  axis: "x" | "y";
+  role:
+    | "relation"
+    | "align"
+    | "between"
+    | "spacing"
+    | "spacing-minimum"
+    | "pin"
+    | "same-rank"
+    | "separation";
+  /** Who stated the row: the author, the map structure or the engine. */
+  origin: "authored" | "structural" | "engine";
   /** Stable row id: the hint path and row number, or a structural name. */
   id: string;
   /** A bound is an inequality row; an equality may carry either sign. */
@@ -131,7 +150,7 @@ export interface StatedCertificate {
   /** Version of the exact model the proof speaks about. */
   model: string;
   /** The axis on which the rows contradict each other. */
-  axis: Axis;
+  axis: CertificateRow["axis"];
   /** Hard source inputs and the exact normalization policy used by the proof. */
   source: StatedProofSource;
   /** Measured width and height, rounded up to exact 1/64-unit ticks. */

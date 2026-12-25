@@ -1,4 +1,4 @@
-import { derivePanel, type StepPanel, type AllPanel } from "./panel.js";
+import { derivePanel } from "./panel.js";
 export type { LogLine, StepPanel, AllPanel } from "./panel.js";
 import { panelLabels } from "./panel-labels.js";
 import type { ResolvedMap } from "../schema.js";
@@ -17,8 +17,65 @@ export interface Frame {
   lanes: Record<string, { revealed: boolean }>;
   frames: Record<string, { revealed: boolean }>;
   edgeLabels: Record<string, { revealed: boolean; lines: string[] }>;
-  badges: Badge[];
-  panel: StepPanel | AllPanel;
+  badges: {
+    x: number;
+    y: number;
+    n: number;
+    current: boolean;
+  }[];
+  panel:
+    | {
+        kind: "step";
+        variables?: {
+          name: string;
+          /** Missing until a hop sets the variable. */
+          value?: string | number | boolean | (string | number | boolean)[];
+          /** The span ended with another value than it started with. */
+          changed: boolean;
+          /** The value before the span; only on a changed row that had one. */
+          previous?: string | number | boolean | (string | number | boolean)[];
+        }[];
+        arrowLabels?: {
+          step: number;
+          text: string;
+        }[];
+        count: string;
+        title: string;
+        text: string;
+        log: {
+          text: string;
+          kind: "old" | "new" | "err";
+        }[];
+        fix?: string;
+        code?: ResolvedMap["code"][string];
+        defs: ResolvedMap["definitions"][string][];
+        sources: ResolvedMap["scenarios"][number]["steps"][number]["sources"];
+        deeper: ResolvedMap["scenarios"][number]["steps"][number]["deeper"];
+        canBack: boolean;
+        canNext: boolean;
+        nextScenario?: string;
+      }
+    | {
+        kind: "all";
+        variables?: {
+          name: string;
+          /** Missing until a hop sets the variable. */
+          value?: string | number | boolean | (string | number | boolean)[];
+          /** The span ended with another value than it started with. */
+          changed: boolean;
+          /** The value before the span; only on a changed row that had one. */
+          previous?: string | number | boolean | (string | number | boolean)[];
+        }[];
+        arrowLabels?: {
+          step: number;
+          text: string;
+        }[];
+        count: string;
+        title: string;
+        text: string;
+        steps: string[];
+        hasFlowLog: boolean;
+      };
 }
 export function derive(
   map: ResolvedMap,

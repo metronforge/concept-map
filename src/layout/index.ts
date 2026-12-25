@@ -40,8 +40,12 @@ export { nodeTextBounds } from "./node-text-variants.js";
 export type { NodeTextMeasurer } from "./occupied-extent.js";
 export type { ConstraintVerdict, Strength } from "./problem.js";
 export type * from "./types.js";
-export { measureLabel, fontTableMeasurer } from "./measure.js";
-export { validateReferences } from "../schema/references.js";
+export { fontTableMeasurer } from "./measure.js";
+import { validateReferences as validate } from "../schema/references.js";
+import type { SourceMap, ResolvedMap } from "@metronforge/concept-map";
+/** Check references and scenario transitions before layout. */
+export const validateReferences: (map: SourceMap | ResolvedMap) => void =
+  validate;
 export { check } from "./check-report.js";
 export { describeDefects } from "./stages/report.js";
 export type {

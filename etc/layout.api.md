@@ -4,24 +4,29 @@
 
 ```ts
 
-import * as z from 'zod/mini';
+import type { ResolvedMap } from '@metronforge/concept-map';
+import type { SourceMap } from '@metronforge/concept-map';
 
 // @public
 export type Band = "clear" | "tight" | "defect";
 
-// Warning: (ae-forgotten-export) The symbol "RowOrigin" needs to be exported by the entry point index.d.ts
-//
 // @public
-export interface CertificateRow extends RowOrigin {
+export interface CertificateRow {
+    // (undocumented)
+    axis: "x" | "y";
     id: string;
     kind: "bound" | "equality";
+    origin: "authored" | "structural" | "engine";
+    path: string;
     reverse?: true;
+    // (undocumented)
+    role: "relation" | "align" | "between" | "spacing" | "spacing-minimum" | "pin" | "same-rank" | "separation";
+    // (undocumented)
+    strength: "required" | "preferred";
+    tier: "authored" | "contractual" | "conditional";
     weight: string;
 }
 
-// Warning: (ae-forgotten-export) The symbol "SourceMap" needs to be exported by the entry point index.d.ts
-// Warning: (ae-forgotten-export) The symbol "ResolvedMap" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function check(source: SourceMap | ResolvedMap, resolved: ResolvedMap, options?: CheckOptions): LayoutReport;
 
@@ -41,8 +46,6 @@ export interface CheckOptions {
     tolerance?: number;
 }
 
-// Warning: (ae-forgotten-export) The symbol "StatedRelation" needs to be exported by the entry point index.d.ts
-//
 // @public
 export type ConstraintVerdict = {
     message: string;
@@ -69,7 +72,9 @@ export type ConstraintVerdict = {
     kind: "side";
 }> | Extract<StatedHint, {
     kind: "pin";
-}> | StatedRelation)));
+}> | Extract<StatedHint, {
+    kind: "relation" | "align" | "between" | "equalSpacing";
+}>)));
 
 // @public
 export interface Contact {
@@ -316,8 +321,22 @@ export interface LayoutReport {
         shared: SharedSegment[];
     };
     overlaps: NodeOverlap[];
-    // Warning: (ae-forgotten-export) The symbol "Reading" needs to be exported by the entry point index.d.ts
-    reading: Reading;
+    reading: {
+        edges: number;
+        forward: number;
+        share: number | null;
+        nonReturn: {
+            edges: number;
+            forward: number;
+            share: number | null;
+        };
+        returns: {
+            edges: number;
+            backward: number;
+            share: number | null;
+            selfLoops: number;
+        };
+    };
     routes: RouteDefect[];
     steps: {
         labels: Contact[];
@@ -348,9 +367,6 @@ export interface LayoutRoute {
     // (undocumented)
     points: LayoutPoint[];
 }
-
-// @public
-export const measureLabel: LabelMeasurer;
 
 // @public
 export interface Measurer {
@@ -483,8 +499,7 @@ export interface SharedSegment {
 
 // @public
 export interface StatedCertificate {
-    // Warning: (ae-forgotten-export) The symbol "Axis" needs to be exported by the entry point index.d.ts
-    axis: Axis;
+    axis: CertificateRow["axis"];
     model: string;
     rows: CertificateRow[];
     sizes: Record<string, readonly [number, number]>;
@@ -501,7 +516,9 @@ export type StatedHint = NonNullable<SourceMap["layout"]>["hints"][number] & {
 export interface StatedProofSource {
     crossGap: number;
     direction: "down" | "right";
-    hints: readonly StatedRelation[];
+    hints: readonly Extract<StatedHint, {
+        kind: "relation" | "align" | "between" | "equalSpacing";
+    }>[];
     lanes: {
         id: string;
         nodes: readonly string[];
@@ -590,7 +607,7 @@ export type UnsupportedHint = StatedHint & {
 };
 
 // @public
-export function validateReferences(map: SourceMap | ResolvedMap): void;
+export const validateReferences: (map: SourceMap | ResolvedMap) => void;
 
 // (No @packageDocumentation comment for this package)
 

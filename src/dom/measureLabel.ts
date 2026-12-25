@@ -1,12 +1,5 @@
-import type { Measurer } from "../layout/ports.js";
+import type { LabelMeasurer, Measurer } from "@metronforge/concept-map/layout";
 import { paintPadding } from "./textBounds.js";
-import type { LabelMeasurer } from "../layout/types.js";
-export type {
-  Measurer,
-  LabelMeasurer,
-  LabelSize,
-  LabelStyle,
-} from "../layout/measurement.js";
 /** Call after host.ownerDocument.fonts.ready; uses the host's --cmap font inputs. */
 export function createDomMeasurer(host: HTMLElement): LabelMeasurer {
   return (text, style) => {
@@ -126,9 +119,3 @@ function measureLine(span: HTMLSpanElement, text: string) {
 
 export { createNodeTextMeasurer } from "./nodeTextMeasurer.js";
 export { createHeadingMeasurer } from "./headingMeasurer.js";
-export type {
-  NodeTextMeasurement,
-  NodeTextVariant,
-} from "../layout/stages/node-text-fit.js";
-
-export type { TextMeasurement } from "../layout/text-measurement.js";

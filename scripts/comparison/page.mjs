@@ -5,8 +5,8 @@ import {
   derive,
   renderPanelParts,
   statusText,
-  escapeHtml as esc,
 } from "../../dist/index.js";
+import { escapeHtml as esc } from "../../dist/render/inline.js";
 import { variants as definitions } from "./variants.mjs";
 const variantNames = (entry) =>
   Object.keys(definitions).filter((name) => name in entry.variants);

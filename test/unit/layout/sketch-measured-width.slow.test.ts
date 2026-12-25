@@ -2,7 +2,8 @@ import { expect, test } from "vitest";
 import { bookMaps, sketchSource } from "../../../scripts/comparison/maps.mjs";
 import { dagreEngine } from "../../../src/layout/dagre.js";
 import { elkEngine } from "../../../src/layout/elk.js";
-import { layout, measureLabel } from "../../../src/layout/index.js";
+import { measureLabel } from "../../../src/layout/measure.js";
+import { layout } from "../../../src/layout/index.js";
 
 test.each([dagreEngine, elkEngine])(
   "$name late sketch retains the current width pass attachments",

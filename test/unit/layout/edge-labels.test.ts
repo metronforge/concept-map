@@ -49,7 +49,8 @@ for (const direction of ["down", "right"] as const)
 
 test("dagre keeps a self-transition label in its reserved gap", async () => {
   const { readFileSync } = await import("node:fs");
-  const { layout, measureLabel } = await import("../../../src/layout/index");
+  const { measureLabel } = await import("../../../src/layout/measure");
+  const { layout } = await import("../../../src/layout/index");
   const source = JSON.parse(readFileSync("examples/door/map.json", "utf8"));
   const map = await layout(source, dagreEngine),
     label = map.edges.blocked.label!;

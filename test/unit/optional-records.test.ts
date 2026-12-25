@@ -1,12 +1,12 @@
 import { expect, test, vi } from "vitest";
 import { sizeLabels, type Geometry } from "../../src/dom/geometry.js";
 import fc from "fast-check";
+import { reduce } from "../../src/model/state.js";
 import {
   SourceMapSchema,
   ResolvedMapSchema,
   derive,
   initialState,
-  reduce,
   renderSvg,
 } from "../../src/index.js";
 import { layout, refine, fontTableMeasurer } from "../../src/layout/index.js";

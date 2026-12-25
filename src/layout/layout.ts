@@ -1,5 +1,5 @@
 import { layoutWork, type DrawingOptions } from "./work.js";
-import type { ResolvedMap, SourceMap } from "../schema.js";
+import type { ResolvedMap, SourceMap } from "@metronforge/concept-map";
 import { validateReferences } from "../schema/references.js";
 import { parseMap } from "./check.js";
 import type { Measurer } from "./ports.js";

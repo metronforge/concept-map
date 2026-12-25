@@ -74,6 +74,9 @@ export type ConstraintVerdict = { message: string } & (
         }
       | Extract<StatedHint, { kind: "side" }>
       | Extract<StatedHint, { kind: "pin" }>
-      | StatedRelation
+      | Extract<
+          StatedHint,
+          { kind: "relation" | "align" | "between" | "equalSpacing" }
+        >
     ))
 );

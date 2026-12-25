@@ -1,5 +1,4 @@
-import type { Heading } from "../layout/heading-extents.js";
-import type { TextMeasurement } from "../layout/text-measurement.js";
+import type { Heading, TextMeasurement } from "@metronforge/concept-map/layout";
 import { measureSvgText } from "./textBounds.js";
 
 /**

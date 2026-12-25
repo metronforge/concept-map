@@ -4,14 +4,36 @@
 
 ```ts
 
-// Warning: (ae-forgotten-export) The symbol "Graph" needs to be exported by the entry point index.d.ts
-//
 // @public
-export function recorder(map: Graph): {
+export function recorder(map: {
+    nodes: Record<string, {
+        label: string;
+    }>;
+    edges: Record<string, {
+        from: string;
+        to: string;
+    }>;
+}): {
     step: (title: string, text?: string) => void;
-    hop: (node: string, values?: Record<string, string | number | boolean | (string | number | boolean)[]> | undefined, log?: string | readonly string[] | undefined, travel?: Travel | undefined) => void;
+    hop: (node: string, values?: Record<string, string | number | boolean | (string | number | boolean)[]> | undefined, log?: string | readonly string[] | undefined, travel?: {
+        edge?: string;
+        reverse?: boolean;
+        fail?: boolean;
+    } | undefined) => void;
     skip: () => void;
-    scenario: (options: Options) => {
+    scenario: (options: {
+        id: string;
+        label: string;
+        repeat?: readonly string[];
+        shorten?: {
+            first: number;
+            last: number;
+        };
+        gap?: (count: number) => {
+            title: string;
+            text: string;
+        };
+    }) => {
         repeatBadges?: {
             edge: string;
             step: string;
@@ -39,11 +61,6 @@ export function recorder(map: Graph): {
         }[];
     };
 };
-
-// Warnings were encountered during analysis:
-//
-// src/trace/index.ts:47:10 - (ae-forgotten-export) The symbol "Travel" needs to be exported by the entry point index.d.ts
-// src/trace/index.ts:49:10 - (ae-forgotten-export) The symbol "Options" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

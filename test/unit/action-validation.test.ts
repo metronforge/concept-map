@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { test as property, fc } from "@fast-check/vitest";
-import { reduce, derive, initialState, type Action } from "../../src/index";
+import { reduce } from "../../src/model/state.js";
+import { derive, initialState, type Action } from "../../src/index";
 import { resolvedFixture } from "./fixtures/map";
 
 const fields = [

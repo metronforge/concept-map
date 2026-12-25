@@ -1,4 +1,4 @@
-import type { SourceMap } from "../schema.js";
+import type { SourceMap } from "@metronforge/concept-map";
 import type { TextMeasurement } from "./text-measurement.js";
 
 /** One text variant to measure in its rendered position, in map units. */

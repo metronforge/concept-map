@@ -9,7 +9,7 @@ export function connectConcepts(
     signal = abort.signal;
   for (const row of container.querySelectorAll<HTMLElement>("li[data-nodes]")) {
     const highlight = (on: boolean) =>
-      player.highlight(row.dataset.nodes!.split(" "), on);
+      player["highlight"](row.dataset.nodes!.split(" "), on);
     row.addEventListener("mouseenter", () => highlight(true), { signal });
     row.addEventListener("mouseleave", () => highlight(false), { signal });
     row.addEventListener("focusin", () => highlight(true), { signal });

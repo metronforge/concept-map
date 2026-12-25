@@ -1,5 +1,5 @@
 import { placementHard } from "./visit-contacts.js";
-import type { ResolvedMap } from "../../schema.js";
+import type { ResolvedMap } from "@metronforge/concept-map";
 import type { LayoutReport } from "./quality.js";
 
 /** Keep fixed geometry readable by moving conflicting arrow text to the panel. */

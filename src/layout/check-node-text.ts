@@ -1,4 +1,4 @@
-import type { ResolvedMap, SourceMap } from "../schema.js";
+import type { ResolvedMap, SourceMap } from "@metronforge/concept-map";
 import { estimateNodeText } from "./stages/estimate-node-text.js";
 import {
   nodeTextFit,

@@ -61,7 +61,9 @@ export class SvgDom {
     for (const [id, n] of Object.entries(frame.nodes)) {
       this.nodes[id].classList.toggle("ghost", !n.revealed);
       this.nodes[id].classList.toggle("cur", n.current);
-      this.nodes[id].querySelector("text")!.textContent = n.label;
+      const label = this.nodes[id].querySelector("text");
+      if (label) label.textContent = n.label;
+      else this.nodes[id].setAttribute("aria-label", n.label);
     }
     for (const [id, e] of Object.entries(frame.edges)) {
       this.edges[id].classList.toggle("ghost", !e.revealed);

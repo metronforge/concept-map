@@ -1,4 +1,4 @@
-import { derive } from "../model/frame.js";
+import { derive } from "../frame.js";
 import type { PlayerState } from "../model/state.js";
 import type { SvgDom } from "../dom/svgDom.js";
 import { panelDrawing } from "../dom/narrowLayout.js";

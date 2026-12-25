@@ -1,6 +1,7 @@
+import { shape, rim } from "../schema/outline.js";
+import type { Vec } from "./stages/plane.js";
 import type { SourceMap } from "../schema.js";
 import type { LayoutBox, LayoutResult } from "./types.js";
-import type { Vec } from "./stages/plane.js";
 
 /** Arrow-label size used by layout and rendering. */
 export const TEXT = 10.5;
@@ -26,10 +27,11 @@ export const ROW_STEP = 20;
 
 /** Node step numbers sit on their box's top edge. The k-th number of the
  * same node in a scenario sits k row steps further left, in step order; a
- * row that runs past the box is reported, never shrunk. The player places
- * them by its own copy of this rule; the checker compares the two. */
+ * row that runs past the box is reported, never shrunk. The player and checker
+ * project these box positions onto the same outline. */
 export function nodeStepAnchors(
-  map: Pick<SourceMap, "scenarios">,
+  map: Pick<SourceMap, "scenarios"> &
+    Partial<Pick<SourceMap, "nodes" | "kinds">>,
   size: number,
   boxes: LayoutResult["nodes"],
 ) {
@@ -49,7 +51,10 @@ export function nodeStepAnchors(
           id: `node-step:${i}:${s.id}`,
           node,
           scenario: i,
-          at: [x + w - inset - visit * step, y + inset] as Vec,
+          at: rim(shape(map, map.nodes?.[node]), boxes[node], [
+            x + w - inset - visit * step,
+            y + inset,
+          ]),
         },
       ];
     });
@@ -58,10 +63,11 @@ export function nodeStepAnchors(
 
 /** Callout markers: always drawn, in a row rightwards from the first
  * target's top-left corner, one row step per earlier marker on that target,
- * scaled with the text like step numbers. The player places them by its own
- * copy of this rule; the checker compares the two. */
+ * scaled with the text like step numbers. The same outline projection
+ * is used for rendering and checking. */
 export function calloutAnchors(
-  map: Pick<SourceMap, "callouts">,
+  map: Pick<SourceMap, "callouts"> &
+    Partial<Pick<SourceMap, "nodes" | "kinds">>,
   size: number,
   boxes: LayoutResult["nodes"],
 ) {
@@ -78,7 +84,10 @@ export function calloutAnchors(
       {
         id: `callout:${number}`,
         node,
-        at: [box[0] + inset + place * step, box[1] + inset] as Vec,
+        at: rim(shape(map, map.nodes?.[node]), box, [
+          box[0] + inset + place * step,
+          box[1] + inset,
+        ]),
         radius: (CALLOUT_RADIUS * size) / TEXT,
       },
     ];

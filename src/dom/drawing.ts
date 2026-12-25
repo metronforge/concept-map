@@ -1,3 +1,5 @@
+import { drawing, dot } from "../render/outline.js";
+import { shape, rim } from "../schema/outline.js";
 import { viewport } from "../schema/viewport.js";
 import type { ResolvedMap } from "../schema.js";
 import { jumpPaths } from "../render/jumps.js";
@@ -29,16 +31,7 @@ export function updateDrawing(
   textSize: number,
 ) {
   attributes(svg, { viewBox: `${viewport(map.viewBox).join(" ")}` });
-  svg.querySelectorAll<SVGGElement>(".node[data-node]").forEach((group) => {
-    const node = map.nodes[group.dataset.node!];
-    const text = nodeText(map, node);
-    box(group, node.box);
-    const icon = group.querySelector(".kind-icon");
-    if (icon) attributes(icon, { transform: iconTransform(text.icon) });
-    move(group.querySelector("text")!, text.main);
-    const tag = group.querySelector(".tag");
-    if (tag) move(tag, text.tag);
-  });
+  updateNodes(svg, map);
   svg.querySelectorAll<SVGGElement>(".lane[data-lane]").forEach((group) => {
     const lane = laneGeometry(map.lanes[group.dataset.lane!], map);
     box(group, lane.box);
@@ -56,7 +49,11 @@ export function updateDrawing(
     .forEach((group) => {
       const number = group.dataset.callout!;
       const node = map.nodes[map.callouts[number][0]];
-      const [cx, cy] = calloutPoint(node.box, rows.get(number), textSize);
+      const [cx, cy] = rim(
+        shape(map, node),
+        node.box,
+        calloutPoint(node.box, rows.get(number), textSize),
+      );
       attributes(group.querySelector("circle")!, { cx, cy });
       move(group.querySelector("text")!, [cx, cy + 0.5]);
     });
@@ -75,5 +72,24 @@ function updateEdges(svg: SVGSVGElement, map: ResolvedMap) {
   });
   svg.querySelectorAll<SVGTextElement>(".etext[data-edge]").forEach((label) => {
     move(label, map.edges[label.dataset.edge!].label!.at);
+  });
+}
+
+function updateNodes(svg: SVGSVGElement, map: ResolvedMap) {
+  svg.querySelectorAll<SVGGElement>(".node[data-node]").forEach((group) => {
+    const node = map.nodes[group.dataset.node!];
+    const text = nodeText(map, node);
+    const s = shape(map, node);
+    if (s) {
+      attributes(group.querySelector(".outline")!, drawing(s, node.box));
+      if (s === "final")
+        attributes(group.querySelector(".dot")!, dot(node.box));
+    } else box(group, node.box);
+    if (!group.querySelector("text")) return;
+    const icon = group.querySelector(".kind-icon");
+    if (icon) attributes(icon, { transform: iconTransform(text.icon) });
+    move(group.querySelector("text")!, text.main);
+    const tag = group.querySelector(".tag");
+    if (tag) move(tag, text.tag);
   });
 }

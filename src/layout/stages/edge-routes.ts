@@ -1,3 +1,9 @@
+import {
+  shape,
+  outline,
+  distance as gapToShape,
+  type Outline,
+} from "../../schema/outline.js";
 import type { Rect, Vec } from "./plane.js";
 import { reportDistance } from "./report-distance.js";
 
@@ -20,7 +26,21 @@ export type RouteDefect =
   | { edge: string; kind: "detached"; end: "from" | "to"; gap: number }
   | { edge: string; kind: "penetrates"; node: string; depth: number };
 
-type Nodes = Readonly<Record<string, { box: Rect }>>;
+type Nodes = Readonly<Record<string, { box: Rect; kind?: string }>>;
+type Kinds = Parameters<typeof shape>[0]["kinds"];
+// Signed distance is convex on a segment. Minimise it on the closed interval.
+function depthOnShape(a: Vec, b: Vec, o: Outline) {
+  const gap = (t: number) =>
+    gapToShape(o, [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+  let lo = 0,
+    hi = 1;
+  for (let i = 0; i < 60; i++) {
+    const t = (hi - lo) / 3;
+    if (gap(lo + t) < gap(hi - t)) hi -= t;
+    else lo += t;
+  }
+  return -Math.min(gap(0), gap(1), gap((lo + hi) / 2));
+}
 
 interface Route {
   id: string;
@@ -61,11 +81,16 @@ function segmentDepth(a: Vec, b: Vec, box: Rect): number {
   );
 }
 
-function routeDepth(lines: Vec[][], box: Rect): number {
+function routeDepth(lines: Vec[][], box: Rect, o?: Outline): number {
   let depth = -Infinity;
   for (const line of lines)
     for (let k = 1; k < line.length; k++)
-      depth = Math.max(depth, segmentDepth(line[k - 1], line[k], box));
+      depth = Math.max(
+        depth,
+        o
+          ? depthOnShape(line[k - 1], line[k], o)
+          : segmentDepth(line[k - 1], line[k], box),
+      );
   return depth;
 }
 
@@ -77,9 +102,10 @@ export function routeDefects(
   size: number,
   tolerance: number,
   distance = reportDistance,
+  kinds?: Kinds,
 ): RouteDefect[] {
   return routes.flatMap((route) =>
-    judgeRoute(route, nodes, size, tolerance, distance),
+    judgeRoute(route, nodes, size, tolerance, distance, kinds),
   );
 }
 
@@ -89,6 +115,7 @@ function judgeRoute(
   size: number,
   tolerance: number,
   distance: (em: number) => number,
+  kinds?: Kinds,
 ): RouteDefect[] {
   if (!lines.length) return [{ edge: id, kind: "empty" }];
   const out: RouteDefect[] = [];
@@ -97,20 +124,14 @@ function judgeRoute(
       k && pointGap(line[0], [...lines[k - 1].at(-1)!, 0, 0]) > tolerance,
   );
   if (breaks) out.push({ edge: id, kind: "disconnected" });
-  const ends = [
-    ["from", lines[0][0], from],
-    ["to", lines.at(-1)!.at(-1)!, to],
-  ] as const;
-  for (const [end, point, node] of ends) {
-    const box = nodes[node]?.box;
-    const gap = box ? pointGap(point, box) : 0;
-    if (gap > ATTACH_TOLERANCE * size)
-      out.push({ edge: id, kind: "detached", end, gap: distance(gap / size) });
-  }
+  checkEnds({ id, from, to, lines }, nodes, kinds, size, distance, out);
   for (const node of new Set([from, to])) {
     const box = nodes[node]?.box;
-    const depth = box ? routeDepth(lines, box) : -Infinity;
-    if (depth > tolerance)
+    const s = shape({ kinds }, nodes[node]);
+    const depth = box
+      ? routeDepth(lines, box, s ? outline(s, box) : undefined)
+      : -Infinity;
+    if (depth > (s ? Math.min(0.5, tolerance) : tolerance))
       out.push({
         edge: id,
         kind: "penetrates",
@@ -119,4 +140,29 @@ function judgeRoute(
       });
   }
   return out;
+}
+
+function checkEnds(
+  { id, from, to, lines }: Route,
+  nodes: Nodes,
+  kinds: Kinds,
+  size: number,
+  distance: (n: number) => number,
+  out: RouteDefect[],
+) {
+  const ends = [
+    ["from", lines[0][0], from],
+    ["to", lines.at(-1)!.at(-1)!, to],
+  ] as const;
+  for (const [end, point, node] of ends) {
+    const box = nodes[node]?.box;
+    const s = shape({ kinds }, nodes[node]);
+    const gap = s
+      ? gapToShape(outline(s, box), point)
+      : box
+        ? pointGap(point, box)
+        : 0;
+    if (gap > (s ? 0.5 : ATTACH_TOLERANCE * size))
+      out.push({ edge: id, kind: "detached", end, gap: distance(gap / size) });
+  }
 }

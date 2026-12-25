@@ -1,3 +1,4 @@
+import { mark, shape } from "../schema/outline.js";
 import type { SourceMap } from "@metronforge/concept-map";
 import type { TextMeasurement } from "./text-measurement.js";
 
@@ -12,10 +13,11 @@ export interface NodeTextVariant {
 
 /** Nonempty labels and tags, including the tag at every scenario's position. */
 export function nodeTextVariants(
-  source: Pick<SourceMap, "nodes" | "scenarios">,
+  source: Pick<SourceMap, "nodes" | "scenarios" | "kinds">,
   node: string,
 ): NodeTextVariant[] {
   const data = source.nodes[node];
+  if (mark(shape(source, data))) return [];
   return [
     { scenario: null, text: data.label },
     ...source.scenarios.map((s) => ({

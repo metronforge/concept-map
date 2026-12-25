@@ -25,6 +25,17 @@ export const Kinds = table(
   z.strictObject({
     label: z.string(),
     icon: z.optional(Id),
+    shape: z.optional(
+      z.enum([
+        "box",
+        "rounded",
+        "circle",
+        "diamond",
+        "initial",
+        "final",
+        "bar",
+      ]),
+    ),
     color: z.optional(z.string().check(z.regex(/^#[0-9a-fA-F]{6}$/))),
   }),
 );

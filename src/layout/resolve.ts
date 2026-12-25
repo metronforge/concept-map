@@ -1,3 +1,4 @@
+import { attachOutlines } from "./attach-outline.js";
 import type { SourceMap, ResolvedMap } from "../schema.js";
 import { ResolvedMapSchema } from "../schema.js";
 import type {
@@ -118,8 +119,9 @@ export function resolveGeometry(
   nodeText?: NodeTextMeasurer,
   size = 10.5,
 ): ResolvedMap {
-  const nodes = occupiedNodeExtents(map, size, result.nodes, nodeText);
-  const frames = frameBoxes(map, result, measure),
+  result = attachOutlines(map, result);
+  const nodes = occupiedNodeExtents(map, size, result.nodes, nodeText),
+    frames = frameBoxes(map, result, measure),
     badges = badgePositions(graph, result, size),
     b = viewportBounds(graph, result, frames, badges, nodes, padding, size);
   const { move, viewBox } = drawingSpace(map, b, padding);
@@ -134,18 +136,7 @@ export function resolveGeometry(
         { ...n, box: box(result.nodes[id]) },
       ]),
     ),
-    lanes: Object.fromEntries(
-      Object.entries(map.lanes).map(([id, l]) => {
-        const [x, y, w, h] = box(result.lanes[id]);
-        return [id, { ...l, x, y, w, h }];
-      }),
-    ),
-    frames: Object.fromEntries(
-      Object.entries(map.frames).map(([id, f]) => [
-        id,
-        { ...f, box: box(frames[id]) },
-      ]),
-    ),
+    ...containers(map, result, frames, box),
     edges,
     scenarios: resolvedScenarios(map, (id) => edges[id].badge),
   });
@@ -162,4 +153,26 @@ function labelBaseline(
         ? size.height / 3
         : size.ascent - size.height / 2),
   ];
+}
+
+function containers(
+  map: SourceMap,
+  result: LayoutResult,
+  frames: Record<string, LayoutBox>,
+  box: (b: LayoutBox) => LayoutBox,
+) {
+  return {
+    lanes: Object.fromEntries(
+      Object.entries(map.lanes).map(([id, l]) => {
+        const [x, y, w, h] = box(result.lanes[id]);
+        return [id, { ...l, x, y, w, h }];
+      }),
+    ),
+    frames: Object.fromEntries(
+      Object.entries(map.frames).map(([id, f]) => [
+        id,
+        { ...f, box: box(frames[id]) },
+      ]),
+    ),
+  };
 }

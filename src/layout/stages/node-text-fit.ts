@@ -1,3 +1,4 @@
+import { shape, outline, distance } from "../../schema/outline.js";
 import type { ResolvedMap, SourceMap } from "../../schema.js";
 import type { Rect } from "./plane.js";
 import type { TextMeasurement } from "../text-measurement.js";
@@ -30,13 +31,42 @@ export function nodeTextFit(
 ): NodeTextOverflow[] {
   return Object.keys(source.nodes).flatMap((node) =>
     nodeTextVariants(source, node).flatMap((variant) => {
-      const result = containment(resolved.nodes[node].box, measure(variant));
+      const result = shaped(
+        resolved.nodes[node].box,
+        measure(variant),
+        shape(resolved, resolved.nodes[node]),
+      );
       return result ? [{ ...variant, ...result }] : [];
     }),
   );
 }
 
-export function containment(box: Rect, text: TextMeasurement) {
+function shaped(box: Rect, text: TextMeasurement, s?: string) {
+  return containment(box, text, (overflow) => {
+    const [tx, ty, tw, th] = text.box,
+      em = text.fontSize;
+    if (s) {
+      const o = outline(s, box);
+      for (const [side, x] of [
+        ["left", tx],
+        ["right", tx + tw],
+      ] as const)
+        for (const [edge, y] of [
+          ["top", ty],
+          ["bottom", ty + th],
+        ] as const) {
+          const d = distance(o, [x, y]) / em;
+          overflow[side] = Math.max(overflow[side], d);
+          overflow[edge] = Math.max(overflow[edge], d);
+        }
+    }
+  });
+}
+export function containment(
+  box: Rect,
+  text: TextMeasurement,
+  extra?: (overflow: NodeTextOverflow["overflow"]) => void,
+) {
   validate(text);
   const [x, y, w, h] = box;
   const [tx, ty, tw, th] = text.box;
@@ -47,6 +77,7 @@ export function containment(box: Rect, text: TextMeasurement) {
     right: Math.max(0, (tx + tw - x - w) / em),
     bottom: Math.max(0, (ty + th - y - h) / em),
   };
+  extra?.(overflow);
   const uncertainty = text.uncertainty / em;
   if (![...Object.values(overflow), uncertainty].every(Number.isFinite))
     throw new RangeError("Invalid node text measurement");

@@ -4,6 +4,7 @@ import type {
   DefineDecl,
   FileAst,
   OpDecl,
+  LookDecl,
   Param,
   Span,
   TypeRef,
@@ -65,6 +66,8 @@ function operation(op: OpDecl): string {
 import { scenario } from "./scenario.js";
 
 type Kind =
+  | "look"
+  | "icon"
   | "use"
   | "value"
   | "entity"
@@ -75,7 +78,15 @@ type Kind =
   | "scenario";
 
 /** Kinds that print on one line and read best as a group. */
-const GROUPED = new Set<Kind>(["use", "value", "define", "instance", "place"]);
+const GROUPED = new Set<Kind>([
+  "use",
+  "value",
+  "define",
+  "instance",
+  "place",
+  "look",
+  "icon",
+]);
 
 /**
  * One blank line between declarations, except inside a run of one-line
@@ -107,6 +118,14 @@ function definition(d: DefineDecl): string {
   );
 }
 
+function look(decl: LookDecl): string {
+  const parts = ["look", decl.entity];
+  if (decl.icon) parts.push("icon", decl.icon);
+  if (decl.shape) parts.push("shape", decl.shape);
+  if (decl.color !== undefined) parts.push("color", quote(decl.color));
+  return line(decl.span, parts.join(" "));
+}
+
 /** Print one file, retaining the source order across declaration kinds.
  * @beta
  * @experimental
@@ -122,6 +141,9 @@ export function print(ast: FileAst): string {
     add("value", v, line(v.span, `value ${v.name} = ${valueType(v.def)}`));
   for (const e of ast.entities) add("entity", e, entity(e));
   for (const d of ast.defines) add("define", d, definition(d));
+  for (const decl of ast.looks ?? []) add("look", decl, look(decl));
+  for (const icon of ast.icons ?? [])
+    add("icon", icon, line(icon.span, `icon ${icon.id} ${quote(icon.path)}`));
   for (const op of ast.ops) add("op", op, operation(op));
   for (const i of ast.instances) {
     add(

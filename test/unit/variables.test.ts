@@ -154,3 +154,21 @@ test("a list holds at most 12 simple values", () => {
   expect(() => source([hop("input", { a: [[1]] })], ["a"])).toThrow();
   expect(() => source([hop("input", { a: null })], ["a"])).toThrow();
 });
+
+test("variable names can be paths with more than one dot", () => {
+  const name = "burner1.sensor.heat";
+  const s = scenario([hop("input", { [name]: 80 })], [name]);
+  expect(variableRows(s, stepSpan(s, 0))).toEqual([
+    { name, value: 80, changed: true },
+  ]);
+});
+
+test.each([".burner1", "burner1.", "burner1..heat"])(
+  "rejects malformed variable path %s both as a name and as a set key",
+  (name) => {
+    expect(() => source([hop("input")], [name])).toThrow(/variables/);
+    expect(() => source([hop("input", { [name]: 1 })], ["burner1"])).toThrow(
+      /set/,
+    );
+  },
+);

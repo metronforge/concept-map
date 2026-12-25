@@ -119,6 +119,7 @@ export function runScenario(program: Program, scenario: FlatScenario): Trace {
     scenario: scenario.name,
     ...(scenario.view !== undefined ? { view: scenario.view } : {}),
     ...(scenario.viewOf !== undefined ? { viewOf: scenario.viewOf } : {}),
+    ...(scenario.show !== undefined ? { show: scenario.show } : {}),
     start,
     steps,
     ...(end !== undefined ? { end } : {}),

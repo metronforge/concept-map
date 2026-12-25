@@ -10,6 +10,12 @@ entity Cook {
   skills: set of Skill
 }
 
+look Cook icon user
+
+icon flame "M12 3L16 10L18 16L15 21H9L6 16L8 10Z"
+
+look Burner icon flame color "#b55324"
+
 entity Burner {
   heat: Heat
 }

@@ -5,6 +5,7 @@ import type {
   Expr,
   ScenarioDecl,
   ScenarioItem,
+  ShowPath,
 } from "../ast.js";
 import type { TopDecl } from "./declarations.js";
 import { ScenarioItemRules } from "./scenario-items.js";
@@ -19,6 +20,8 @@ export abstract class ScenarioRules extends ScenarioItemRules {
     this.CONSUME(T.LCurly);
     const viewToken = this.LA(1);
     const view = this.viewClause();
+    const showToken = this.LA(1);
+    const show = this.showClause();
     const start = this.startBlock();
     this.MANY2(() => {
       const item = this.SUBRULE(this.scenarioItem);
@@ -33,6 +36,9 @@ export abstract class ScenarioRules extends ScenarioItemRules {
       const decl = {
         name: T.unquote(name.image),
         ...view,
+        ...(show !== undefined
+          ? { show: this.comments.mark(show, showToken) }
+          : {}),
         start,
         items,
         ends,
@@ -50,15 +56,55 @@ export abstract class ScenarioRules extends ScenarioItemRules {
       this.CONSUME(T.View);
       const v = this.CONSUME1(T.Identifier);
       this.ACTION(() => (view = v.image));
-      this.MANY4(() => {
-        const of = this.CONSUME2(T.Identifier);
-        this.ACTION(() => viewOf.push(of.image));
+      this.MANY4({
+        GATE: () => !this.startsShow(),
+        DEF: () => {
+          const of = this.CONSUME2(T.Identifier);
+          this.ACTION(() => viewOf.push(of.image));
+        },
       });
     });
     return {
       ...(view !== undefined ? { view } : {}),
       ...(viewOf.length > 0 ? { viewOf } : {}),
     };
+  }
+
+  private startsShow(): boolean {
+    return (
+      this.LA(1).image === "show" &&
+      (this.LA(2).tokenType === T.None ||
+        (this.LA(2).tokenType === T.Identifier &&
+          this.LA(3).tokenType === T.Dot))
+    );
+  }
+
+  private showClause(): ShowPath[] | undefined {
+    let paths: ShowPath[] | undefined;
+    this.OPTION3({
+      GATE: () => this.LA(1).image === "show",
+      DEF: () => {
+        this.CONSUME(T.Identifier);
+        this.ACTION(() => {
+          paths = [];
+        });
+        this.OR([
+          { ALT: () => this.CONSUME(T.None) },
+          {
+            ALT: () => {
+              const first = this.SUBRULE(this.path);
+              this.ACTION(() => paths!.push(first));
+              this.MANY5(() => {
+                this.CONSUME(T.Comma);
+                const next = this.SUBRULE2(this.path);
+                this.ACTION(() => paths!.push(next));
+              });
+            },
+          },
+        ]);
+      },
+    });
+    return paths;
   }
 
   private startBlock(): Assignment[] {

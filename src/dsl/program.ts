@@ -59,8 +59,12 @@ export function loadWithPaths(
   const files: FileAst[] = [];
   loadDeclarations(main, new Set(), files, read, paths);
   const mainAst = files[files.length - 1]!;
+  const looks = files.flatMap((file) => file.looks ?? []);
+  const icons = files.flatMap((file) => file.icons ?? []);
   const program: Program = {
     file: mainAst.file,
+    ...(looks.length > 0 && { looks }),
+    ...(icons.length > 0 && { icons }),
     values: files.flatMap((f) => f.values),
     entities: files.flatMap((f) => f.entities),
     defines: files.flatMap((f) => f.defines),

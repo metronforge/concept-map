@@ -795,7 +795,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]*(\\.[A-Za-z][A-Za-z0-9_-]*)*$"
             }
           },
           "flow": {
@@ -832,7 +832,7 @@
                   "type": "object",
                   "propertyNames": {
                     "type": "string",
-                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*(\\.[A-Za-z][A-Za-z0-9_-]*)*$"
                   },
                   "additionalProperties": {
                     "anyOf": [

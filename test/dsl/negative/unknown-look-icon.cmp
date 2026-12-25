@@ -1,0 +1,4 @@
+// expect-error: unknown icon "absent"
+use "../../../examples/dsl/corpus/kitchen.cmp"
+
+look Cook icon absent

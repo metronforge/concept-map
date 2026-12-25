@@ -1,7 +1,8 @@
 import type {
   DefineDecl,
   EntityDecl,
-  FileAst,
+  IconDecl,
+  LookDecl,
   InstanceDecl,
   OpDecl,
   PlaceDecl,
@@ -16,6 +17,8 @@ import type { FlatScenario } from "./lanes.js";
  * @experimental
  */
 export interface Program {
+  readonly looks?: readonly LookDecl[];
+  readonly icons?: readonly IconDecl[];
   readonly file: string;
   readonly values: readonly ValueDecl[];
   readonly entities: readonly EntityDecl[];

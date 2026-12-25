@@ -9,6 +9,7 @@ import type { Program } from "../program.js";
 
 interface MapNode {
   label: string;
+  kind?: string;
   layer: string;
   lane?: string;
   fail?: boolean;

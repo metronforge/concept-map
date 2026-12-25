@@ -6,6 +6,7 @@ import {
   readFileSync,
   rmSync,
   symlinkSync,
+  writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -81,6 +82,40 @@ test("missing peers produce one actionable line", () => {
     expect(noEngine.stderr).toMatch(
       /^.*npm install @dagrejs\/dagre@\^3\.1\.3\n$/,
     );
+  } finally {
+    rmSync(dir, { force: true, recursive: true });
+  }
+});
+
+test("check, map and preview report variables left out of the table", () => {
+  const dir = mkdtempSync(join(tmpdir(), "concept-map-variable-cap-"));
+  try {
+    const input = join(dir, "many.cmp");
+    const properties = Array.from({ length: 9 }, (_, i) => `p${i + 1}`);
+    writeFileSync(
+      input,
+      `
+entity Gauge { ${properties.map((p) => `${p}: number = 0`).join("\n")} }
+gauge: Gauge
+op record(g: Gauge) {
+  ${properties.map((p) => `effect g.${p} := 1`).join("\n")}
+}
+scenario "Read" { step "Read all": record(gauge) }
+`,
+    );
+    for (const args of [
+      ["check", input],
+      ["map", input],
+      ["preview", input, "-o", join(dir, "p.html")],
+    ]) {
+      const result = command(...args);
+      expect(result.status, result.stderr).toBe(0);
+      expect(result.stderr).toMatch(/: 1 variable left out of the table\n$/);
+      if (args[0] === "map")
+        expect(JSON.parse(result.stdout).scenarios[0].variables).toEqual(
+          properties.slice(0, 8).map((p) => `gauge.${p}`),
+        );
+    }
   } finally {
     rmSync(dir, { force: true, recursive: true });
   }

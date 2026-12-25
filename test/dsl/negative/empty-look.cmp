@@ -1,0 +1,4 @@
+// expect-error: look needs an icon, shape or color
+use "../../../examples/dsl/corpus/kitchen.cmp"
+
+look Cook

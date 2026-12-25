@@ -38,7 +38,8 @@ function reservedName(
 
     // Reaching the end of this prefix means the name was accepted, even if
     // the rest of the declaration still needs more tokens.
-    const prefix = tokens.slice(0, at + 1);
+    const end = tokens[at + 1]?.tokenType === Colon ? at + 2 : at + 1;
+    const prefix = tokens.slice(0, end);
     prefix[index] = {
       ...word,
       tokenType: Identifier,

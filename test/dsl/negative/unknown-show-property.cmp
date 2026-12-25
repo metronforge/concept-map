@@ -1,0 +1,6 @@
+// expect-error: show: unknown property "burner1.missing"
+use "../../../examples/dsl/corpus/kitchen.cmp"
+
+scenario "Watch a missing property" {
+  show burner1.missing
+}

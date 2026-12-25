@@ -111,7 +111,9 @@ In the grammar below, quotes mark literal tokens, brackets enclose an optional p
 repetitions.
 
 ```
-file        = { use | value | entity | define | op | instance | place | scenario } ;
+file        = { use | value | entity | define | op | instance | place | look | iconDecl | scenario } ;
+look        = "look" ID [ "icon" ID ] [ "shape" ID ] [ "color" STRING ] ;
+iconDecl    = "icon" ID STRING ;
 use         = "use" STRING ;
 value       = "value" ID "=" ( "number" [ NUM ".." NUM ] [ "unit" STRING ]
                              | "boolean" | "text" | ID { "|" ID } ) ;
@@ -129,7 +131,8 @@ assignment  = path ":=" expr ;
 outcome     = "outcome" ID [ "when" expr ] [ "{" { effects } "}" ] ;
 instance    = ID ":" ID [ STRING ] ;
 place       = "place" ID ( "right-of" | "left-of" | "above" | "below" ) ID ;
-scenario    = "scenario" STRING "{" [ view ] [ start ] { item } { end } "}" ;
+show        = "show" ( "none" | path { "," path } ) ;
+scenario    = "scenario" STRING "{" [ view ] [ show ] [ start ] { item } { end } "}" ;
 view        = "view" ID { ID } ;
 start       = "start" "{" { path "=" expr } "}" ;
 item        = step | parallel | repeat ;
@@ -170,6 +173,35 @@ Composite values will come in a later version. The language reserves named field
 `value Money = { amount: number, currency: Currency }` and in literals such as `{ amount = 5, currency = usd }`. For
 both forms, the parser reports `composite values are not supported yet` at the opening brace. Set literals such as
 `{}` and `{ usd, eur }` keep their existing meaning.
+
+### Appearance and playback
+
+```cmp
+icon flame "M12 3L18 16L15 21H9L6 16Z"
+look Burner icon flame shape rounded color "#b55324"
+look Cook icon user
+```
+
+A `look` needs at least one attribute. Use a built-in icon or declare an
+[SVG outline](../FORMAT.md#node-kinds). Shapes are `box`, `rounded`, `circle`
+and `diamond`. A look can target an imported entity. The main file's look
+replaces the imported look, and a file can define only one look per entity.
+The type becomes a map kind. Actual-result nodes have no kind.
+`look`, `icon`, `shape`, `color` and `show` remain valid names.
+
+After `view` in a scenario, `show burner1.heat, steak.coreTemp` selects table
+rows in that order. Select direct instance properties once each. Paths
+through links are errors. Use `show none` to hide the table.
+Without `show`, the table takes the first eight changed properties by change
+order. The `map`, `preview` and `check` commands report omissions on stderr.
+Names use dotted IDs. A segment that starts with an underscore gains an `s-`
+prefix to make it a valid map ID. Numbers with units show their units.
+
+Whole map follows each step's arrows in order and jumps between disconnected
+endpoints. A step without an arrow lights its current node. The start hop
+seeds values, and the final hop of each step records its changes and log.
+A first step can need a separate start hop to show values before its changes.
+The dashed actual-result arrow comes last and marks a failed hop.
 
 ## Mapping to concept-map
 

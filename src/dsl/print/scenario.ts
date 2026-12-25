@@ -50,6 +50,13 @@ export function scenario(s: ScenarioDecl): string {
   const body: string[] = [];
   if (s.view)
     body.push(line(s, ["view", s.view, ...(s.viewOf ?? [])].join(" ")));
+  if (s.show)
+    body.push(
+      line(
+        s.show,
+        "show " + (s.show.map((p) => p.names.join(".")).join(", ") || "none"),
+      ),
+    );
   if (s.start.length || position(s.start)) {
     const start = s.start.map((a) =>
       line(a.span, a.target.join(".") + " = " + expression(a.value)),

@@ -26,6 +26,7 @@ function wording(value: Val | undefined, program: Program): string {
         ?.label ?? value.ref
     );
   if ("enum" in value) return value.enum;
+  if (!value.set.length) return "{ }";
   return `{ ${value.set.map((item) => wording(item, program)).join(", ")} }`;
 }
 
@@ -46,7 +47,7 @@ function expectedValue(program: Program, state: Trace["start"], path: string) {
       : value;
   }
   if (typeof value === "boolean") return value;
-  if (value === undefined && type.kind === "set") return "{  }";
+  if (value === undefined && type.kind === "set") return "{ }";
   if (value === undefined && type.kind === "named" && type.optional)
     return "none";
   return wording(value, program);
@@ -179,4 +180,36 @@ scenario "Names" {
   const text = print(parse(source));
   expect(print(parse(text))).toBe(text);
   verifyPlayback(programFromSource(text));
+});
+
+test("the table, step text and log agree on implicit values", () => {
+  const map = verifyPlayback(
+    programFromSource(`
+value Mark = tagged | clear
+entity Tray {}
+entity Sample { inside: Tray? marks: set of Mark count: number }
+sample: Sample
+tray: Tray
+op load(s: Sample, t: Tray) {
+  effect s.inside := t
+  effect s.marks := {tagged}
+  effect s.count := 1
+}
+scenario "Load" { step "Put away": load(sample, tray) }
+`),
+  );
+  const story = map.scenarios[0]!;
+  expect(story.flow?.[0]?.set).toEqual({
+    "sample.inside": "none",
+    "sample.marks": "{ }",
+    "sample.count": "unset",
+  });
+  const changes = [
+    "sample.inside: none → tray",
+    "sample.marks: { } → { tagged }",
+    "sample.count: unset → 1",
+  ];
+  expect(story.steps[0]?.log).toEqual(changes);
+  expect(story.flow?.at(-1)?.log).toEqual(changes);
+  for (const line of changes) expect(story.steps[0]?.text).toContain(line);
 });

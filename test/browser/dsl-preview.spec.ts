@@ -43,6 +43,7 @@ async function openPreview(
   info: TestInfo,
   example: string,
   width: number,
+  height = 800,
 ) {
   const file = info.outputPath(`${example}.html`);
   execFileSync(process.execPath, [
@@ -52,7 +53,7 @@ async function openPreview(
     "-o",
     file,
   ]);
-  await page.setViewportSize({ width, height: 800 });
+  await page.setViewportSize({ width, height });
   await page.route("**/*", (route) => route.abort());
   await page.setContent(readFileSync(file, "utf8"));
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
@@ -77,6 +78,23 @@ for (const width of [900, 375])
       .toMatch(/^path/);
     await expect(heat).toContainText("high", { timeout: 15_000 });
   });
+
+test("kitchen starts in the upper half of a phone in both modes", async ({
+  page,
+}, info) => {
+  const diagram = await openPreview(page, info, "kitchen", 375, 740);
+  for (const mode of ["step", "all"]) {
+    const button = page.locator(`[data-mode="${mode}"]`);
+    await button.click();
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    // Measure from the document top even if clicking scrolls the button into view.
+    expect(
+      await diagram.evaluate(
+        (el) => el.getBoundingClientRect().top + window.scrollY,
+      ),
+    ).toBeLessThan(370);
+  }
+});
 
 function textOutsideBoxes(labels: (SVGElement | HTMLElement)[]): string[] {
   return labels.flatMap((label) => {

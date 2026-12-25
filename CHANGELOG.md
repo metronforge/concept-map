@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.3.0](https://github.com/metronforge/concept-map/compare/v1.2.0...v1.3.0) (2026-12-25)
+
+
+### Features
+
+* give arrows kinds with a colour and a line pattern ([ba090ce](https://github.com/metronforge/concept-map/commit/ba090ce2b24f8833158c970964ebb9b2998f0758))
+
+
+### Bug Fixes
+
+* centre node labels when the text is scaled up ([06eba07](https://github.com/metronforge/concept-map/commit/06eba07b68e83c92836a8bc1541f1ccc9009455c))
+* keep the moving dot in view when the map area scrolls ([06eba07](https://github.com/metronforge/concept-map/commit/06eba07b68e83c92836a8bc1541f1ccc9009455c))
+
 ## [1.2.0](https://github.com/metronforge/concept-map/compare/v1.1.0...v1.2.0) (2026-12-25)
 
 

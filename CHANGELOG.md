@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.11.0](https://github.com/metronforge/concept-map/compare/v0.10.0...v0.11.0) (2026-12-25)
+
+
+### ⚠ BREAKING CHANGES
+
+* Remove unknown fields from format 3 maps and certificates. Fix misspellings at the reported paths and store host metadata outside the map. See [Migration to 0.11.0](https://github.com/metronforge/concept-map/blob/main/docs/INTEGRATION.md#migration-to-0110).
+
+### Features
+
+* reject unknown map fields everywhere ([bf5d3d1](https://github.com/metronforge/concept-map/commit/bf5d3d1f90ec2c54642e415d4b221adab36674b8))
+
 ## [0.10.0](https://github.com/metronforge/concept-map/compare/v0.9.8...v0.10.0) (2026-12-25)
 
 

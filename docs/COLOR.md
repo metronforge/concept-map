@@ -25,6 +25,11 @@ Empty lists are allowed. Generated colours are lower-case six-digit sRGB hex.
 Fixed colours retain their spelling and participate in the search. They are
 not repaired; check the result when supplying host colours.
 
+Pass `kinds: { store: "#777777" }` in a theme for `checkColors` or in the
+options for `palette`. Each icon colour needs 3:1 contrast against the node.
+The palette checks both themes, throws `ColorError` on failure and emits
+`--cmap-kind-<id>` for each supplied colour on success.
+
 `accentHue` is an OKLCH angle in degrees (default 255; whole turns wrap).
 To preserve an exact host accent, pass `accent: { light: "#285bb5" }` and/or
 `accent.dark`. Its measured hue determines the layer exclusion window in that

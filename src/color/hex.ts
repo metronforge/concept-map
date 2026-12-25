@@ -36,8 +36,11 @@ export function parseTheme(theme: Theme): Colors {
   ) {
     throw new ColorError("Expected a colour record at layers", "layers");
   }
-  for (const [id, hex] of Object.entries(theme.layers)) {
-    colors.set(`layers.${id}`, parseHex(hex, `layers.${id}`));
+  for (const group of ["layers", "kinds"] as const) {
+    for (const [id, hex] of Object.entries(theme[group] ?? {})) {
+      const path = `${group}.${id}`;
+      colors.set(path, parseHex(hex, path));
+    }
   }
   if (theme.ghost !== undefined) {
     for (const key of ["text", "line"] as const) {

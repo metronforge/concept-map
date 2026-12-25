@@ -16,8 +16,8 @@ export function fitNodeLabels(
   [, y, , h]: number[],
   main: { y: number; height: number },
   tag: { y: number; height: number },
+  baseline = { main: y + 17, tag: y + 32 },
 ) {
-  const baseline = { main: y + 17, tag: y + 32 };
   if (
     main.y >= y &&
     main.y + main.height <= tag.y &&

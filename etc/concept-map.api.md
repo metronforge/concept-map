@@ -267,6 +267,14 @@ export function mapSchema<T extends z.core.$ZodType, S extends z.core.$ZodType, 
             }>>;
         }, z.core.$strict>]>>;
     }, z.core.$strict>>;
+    kinds: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
+        label: z.ZodMiniString<string>;
+        icon: z.ZodMiniOptional<z.ZodMiniString<string>>;
+        color: z.ZodMiniOptional<z.ZodMiniString<string>>;
+    }, z.core.$strict>>>;
+    icons: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
+        path: z.ZodMiniString<string>;
+    }, z.core.$strict>>>;
     layers: z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         label: z.ZodMiniString<string>;
     }, z.core.$strict>>;
@@ -300,6 +308,7 @@ export function mapSchema<T extends z.core.$ZodType, S extends z.core.$ZodType, 
         box: z.ZodMiniTuple<readonly [z.ZodMiniNumber<number>, z.ZodMiniNumber<number>, z.ZodMiniNumber<number>, z.ZodMiniNumber<number>], null>;
     }, z.core.$strict>>>;
     nodes: z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
+        kind: z.ZodMiniOptional<z.ZodMiniString<string>>;
         label: z.ZodMiniString<string>;
         layer: z.ZodMiniString<string>;
         lane: z.ZodMiniOptional<z.ZodMiniString<string>>;
@@ -550,6 +559,14 @@ export const ResolvedMapSchema: z.ZodMiniObject<{
             }>>;
         }, z.core.$strict>]>>;
     }, z.core.$strict>>;
+    kinds: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
+        label: z.ZodMiniString<string>;
+        icon: z.ZodMiniOptional<z.ZodMiniString<string>>;
+        color: z.ZodMiniOptional<z.ZodMiniString<string>>;
+    }, z.core.$strict>>>;
+    icons: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
+        path: z.ZodMiniString<string>;
+    }, z.core.$strict>>>;
     layers: z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         label: z.ZodMiniString<string>;
     }, z.core.$strict>>;
@@ -583,6 +600,7 @@ export const ResolvedMapSchema: z.ZodMiniObject<{
         box: z.ZodMiniTuple<readonly [z.ZodMiniNumber<number>, z.ZodMiniNumber<number>, z.ZodMiniNumber<number>, z.ZodMiniNumber<number>], null>;
     }, z.core.$strict>>>;
     nodes: z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
+        kind: z.ZodMiniOptional<z.ZodMiniString<string>>;
         label: z.ZodMiniString<string>;
         layer: z.ZodMiniString<string>;
         lane: z.ZodMiniOptional<z.ZodMiniString<string>>;
@@ -809,6 +827,14 @@ export const SourceMapSchema: z.ZodMiniObject<{
             }>>;
         }, z.core.$strict>]>>;
     }, z.core.$strict>>;
+    kinds: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
+        label: z.ZodMiniString<string>;
+        icon: z.ZodMiniOptional<z.ZodMiniString<string>>;
+        color: z.ZodMiniOptional<z.ZodMiniString<string>>;
+    }, z.core.$strict>>>;
+    icons: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
+        path: z.ZodMiniString<string>;
+    }, z.core.$strict>>>;
     layers: z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         label: z.ZodMiniString<string>;
     }, z.core.$strict>>;
@@ -821,6 +847,7 @@ export const SourceMapSchema: z.ZodMiniObject<{
         showWith: z.ZodMiniDefault<z.ZodMiniArray<z.ZodMiniString<string>>>;
     }, z.core.$strict>>>;
     nodes: z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
+        kind: z.ZodMiniOptional<z.ZodMiniString<string>>;
         label: z.ZodMiniString<string>;
         layer: z.ZodMiniString<string>;
         lane: z.ZodMiniOptional<z.ZodMiniString<string>>;
@@ -1036,6 +1063,14 @@ export function sourceMapSchema<T extends z.core.$ZodType, S extends z.core.$Zod
             }>>;
         }, z.core.$strict>]>>;
     }, z.core.$strict>>;
+    kinds: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
+        label: z.ZodMiniString<string>;
+        icon: z.ZodMiniOptional<z.ZodMiniString<string>>;
+        color: z.ZodMiniOptional<z.ZodMiniString<string>>;
+    }, z.core.$strict>>>;
+    icons: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
+        path: z.ZodMiniString<string>;
+    }, z.core.$strict>>>;
     layers: z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         label: z.ZodMiniString<string>;
     }, z.core.$strict>>;
@@ -1048,6 +1083,7 @@ export function sourceMapSchema<T extends z.core.$ZodType, S extends z.core.$Zod
         showWith: z.ZodMiniDefault<z.ZodMiniArray<z.ZodMiniString<string>>>;
     }, z.core.$strict>>>;
     nodes: z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
+        kind: z.ZodMiniOptional<z.ZodMiniString<string>>;
         label: z.ZodMiniString<string>;
         layer: z.ZodMiniString<string>;
         lane: z.ZodMiniOptional<z.ZodMiniString<string>>;

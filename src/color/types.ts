@@ -11,6 +11,8 @@ export interface Theme {
   };
   accent: string;
   layers: Record<string, string>;
+  /** Icon colours by kind id. Omitted colours inherit the layer. */
+  kinds?: Record<string, string>;
   ghost?: { text: string; line: string };
 }
 

@@ -1,0 +1,70 @@
+{
+  "format": 3,
+  "id": "coffee-kinds",
+  "title": "From order to cup",
+  "layers": { "process": { "label": "Coffee shop" } },
+  "kinds": {
+    "customer": { "label": "Customer", "icon": "user" },
+    "register": { "label": "Order terminal", "icon": "browser" },
+    "ticket": { "label": "Order queue", "icon": "queue" },
+    "drink": { "label": "Prepared drink", "icon": "cup", "color": "#965137" }
+  },
+  "icons": {
+    "cup": {
+      "path": "M4 9H17V15A5 5 0 0 1 12 20H9A5 5 0 0 1 4 15ZM17 10H19A3 3 0 0 1 19 16H17M8 3V6M13 3V6"
+    }
+  },
+  "nodes": {
+    "guest": { "label": "Guest", "layer": "process", "kind": "customer" },
+    "cashier": {
+      "label": "Cashier",
+      "tag": "Register",
+      "layer": "process",
+      "kind": "register"
+    },
+    "barista": {
+      "label": "Barista",
+      "tag": "Orders",
+      "layer": "process",
+      "kind": "ticket"
+    },
+    "coffee": { "label": "Coffee", "layer": "process", "kind": "drink" }
+  },
+  "edges": {
+    "order": { "from": "guest", "to": "cashier" },
+    "ticket": { "from": "cashier", "to": "barista" },
+    "brew": { "from": "barista", "to": "coffee" }
+  },
+  "scenarios": [
+    {
+      "id": "serve",
+      "label": "Order coffee",
+      "steps": [
+        {
+          "id": "order",
+          "title": "Take the order",
+          "text": "The guest orders a coffee at the register.",
+          "show": ["guest", "cashier"],
+          "current": ["cashier"],
+          "edges": ["order"]
+        },
+        {
+          "id": "send",
+          "title": "Queue the ticket",
+          "text": "The barista takes the next ticket.",
+          "show": ["barista"],
+          "current": ["barista"],
+          "edges": ["ticket"]
+        },
+        {
+          "id": "serve",
+          "title": "Serve the coffee",
+          "text": "The barista sets the cup on the counter.",
+          "show": ["coffee"],
+          "current": ["coffee"],
+          "edges": ["brew"]
+        }
+      ]
+    }
+  ]
+}

@@ -38,6 +38,8 @@ function specimen(root: Shape) {
   const paths = new Map<Shape, Path>();
   function fill(s: Shape, path: Path): unknown {
     if (Array.isArray(s.type)) return fill({ ...s, type: s.type[0] }, path);
+    if (path[0] === "icons" && path.at(-1) === "path") return "M0 0";
+    if (path[0] === "kinds" && path.at(-1) === "color") return "#123456";
     if (s.const !== undefined) return s.const;
     if (s.enum) return s.enum[0];
     if (s.anyOf) return fill(s.anyOf[0], path);

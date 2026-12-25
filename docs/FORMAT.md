@@ -51,7 +51,7 @@ Nodes, lanes and concept groups refer to a declared layer key.
 | Field                                                        | Meaning / default                                                                              |
 | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
 | `layers`                                                     | Record of layer id → `{ label }`; no built-in layer vocabulary                                 |
-| `nodes`                                                      | Record of `{ label, layer, lane?, tag?, mono?, fail?, custom? }`                               |
+| `nodes`                                                      | Record of `{ label, layer, kind?, lane?, tag?, mono?, fail?, custom? }`                        |
 | `lanes`                                                      | Record of `{ label, layer }`; defaults to `{}`                                                 |
 | `frames`                                                     | Record of `{ label, showWith }`; defaults to `{}`, `showWith` to `[]`                          |
 | `edges`                                                      | Record of `{ from, to, label?, dashed? }`; defaults to `{}`                                    |
@@ -71,6 +71,31 @@ Source links are `{ label, url }`.
 
 A value in `set` is a number, a string, a boolean or a list of at most 12 of
 these. Setting a name that `variables` does not list is an error.
+
+### Node kinds
+
+A node may name a `kind`. The optional `kinds` record maps each id to
+`{ label, icon?, color? }`. The label describes the icon. Use `#rrggbb` for
+the icon colour. The outline still identifies the layer.
+
+```json
+{
+  "kinds": {
+    "store": { "label": "Storage", "icon": "database", "color": "#39766b" }
+  },
+  "nodes": {
+    "orders": { "label": "Orders", "layer": "service", "kind": "store" }
+  }
+}
+```
+
+Built-ins are `database`, `cloud`, `service`, `server`, `script`, `queue`, `user`,
+`browser`, `file`, `message`, `clock` and `lock`. A map's optional `icons` record
+takes precedence. Each id maps to `{ path }` with SVG path data starting with
+`M` or `m` (up to 2,000 characters). Draw strokes on a 24 × 24 grid.
+Each table allows 100 entries. Unknown references are errors.
+Allow 26 extra units in a hand-drawn box for the 20-unit icon and gap.
+See the [coffee example](../examples/coffee/kinds.json).
 
 ### Layout hints
 

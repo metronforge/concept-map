@@ -1,6 +1,9 @@
+import { kindReferences } from "../schema/icons.js";
+import { renderIcon } from "./icon.js";
 import { viewport } from "../schema/viewport.js";
 import { frameText, laneGeometry } from "../schema/heading-positions.js";
-import { nodeText, calloutPoint } from "./positions.js";
+import { nodeText } from "../schema/node-positions.js";
+import { calloutPoint } from "./positions.js";
 import { jumpPaths } from "./jumps.js";
 import { renderArrowLabel } from "./arrow-label.js";
 import { naturalMapWidth } from "../model/labels.js";
@@ -21,6 +24,7 @@ export function renderSvg(
   map: ResolvedMap,
   options: { frame?: Frame; markerId?: string; lineJumps?: boolean } = {},
 ): string {
+  kindReferences(map);
   const frame = options.frame ?? derive(map, initialState),
     marker = esc(
       options.markerId ?? `map-arrow-${map.id.replaceAll(".", "-")}`,
@@ -35,11 +39,11 @@ export function renderSvg(
   for (const [id, n] of Object.entries(map.nodes)) {
     const [x, y, w, h] = n.box,
       f = frame.nodes[id],
-      text = nodeText(n);
+      text = nodeText(map, n);
     const numbers = Object.entries(map.callouts)
       .filter(([, ids]) => ids.includes(id))
       .map(([number]) => number);
-    html += `<g class="node${n.custom ? " custom" : ""}${n.fail ? " fail" : ""}${f.revealed ? "" : " ghost"}${f.current ? " cur" : ""}" style="--cmap-local-color:var(--cmap-layer-${esc(n.layer)},var(--cmap-layer))" data-node="${esc(id)}"${numbers.length ? ` data-callout="${esc(numbers.join(" "))}"` : ""}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5"></rect><text x="${text.main[0]}" y="${text.main[1]}" class="${n.mono ? "mono" : ""}">${esc(f.label)}</text>${n.tag ? `<text x="${text.tag[0]}" y="${text.tag[1]}" class="tag">${esc(n.tag)}</text>` : ""}</g>`;
+    html += `<g class="node${n.custom ? " custom" : ""}${n.fail ? " fail" : ""}${f.revealed ? "" : " ghost"}${f.current ? " cur" : ""}" style="--cmap-local-color:var(--cmap-layer-${esc(n.layer)},var(--cmap-layer))" data-node="${esc(id)}"${n.kind ? ` data-kind="${esc(n.kind)}"` : ""}${numbers.length ? ` data-callout="${esc(numbers.join(" "))}"` : ""}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5"></rect>${renderIcon(map, n.kind, text.icon)}<text x="${text.main[0]}" y="${text.main[1]}" class="${n.mono ? "mono" : ""}">${esc(f.label)}</text>${n.tag ? `<text x="${text.tag[0]}" y="${text.tag[1]}" class="tag">${esc(n.tag)}</text>` : ""}</g>`;
   }
   html += `</g><g data-map-edge-labels${frame.panel.arrowLabels ? ' visibility="hidden" aria-hidden="true"' : ""}>`;
   for (const [id, e] of Object.entries(map.edges))

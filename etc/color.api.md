@@ -96,6 +96,7 @@ export interface PaletteOptions {
         light?: Record<string, string>;
         dark?: Record<string, string>;
     };
+    kinds?: Theme["kinds"];
 }
 
 // @public
@@ -115,6 +116,7 @@ export interface Theme {
         text: string;
         line: string;
     };
+    kinds?: Record<string, string>;
     // (undocumented)
     layers: Record<string, string>;
 }

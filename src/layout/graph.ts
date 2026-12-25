@@ -6,6 +6,7 @@ import type {
   LayoutGraph,
   LayoutNode,
 } from "./types.js";
+import { iconSpace } from "../schema/viewport.js";
 import { measured } from "./measured.js";
 function nodeTextWidth(size: LabelSize): number {
   return size.width + Math.max(0, size.left ?? 0) + 24;
@@ -34,7 +35,8 @@ function nodeSize(
     id,
     ...(n.lane ? { lane: n.lane } : {}),
     width: Math.ceil(
-      Math.max(60, ...sizes.map(nodeTextWidth), nodeTextWidth(tag)),
+      iconSpace(map, n) +
+        Math.max(60, ...sizes.map(nodeTextWidth), nodeTextWidth(tag)),
     ),
     height: Math.ceil(
       Math.max(

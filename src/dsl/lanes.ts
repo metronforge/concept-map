@@ -1,14 +1,20 @@
 import type { ScenarioDecl, ScenarioItem, Step } from "./ast.js";
 import { DslModelError, DslScenarioError } from "./errors.js";
 
+/** @beta @experimental */
 export interface FlatStep extends Step {
   readonly lane?: string;
 }
 
-/** Numbers index the scenario's steps. Each parallel block has its own label scope. */
+/** Numbers index the scenario's steps. Each parallel block has its own label scope.
+ * @beta
+ * @experimental
+ */
 export type OrderItem = number | { readonly lanes: readonly Order[] };
+/** @beta @experimental */
 export type Order = readonly OrderItem[];
 
+/** @beta @experimental */
 export interface FlatScenario extends Omit<ScenarioDecl, "items"> {
   readonly steps: readonly FlatStep[];
   /** Only scenarios with waits need to keep lane boundaries until execution. */

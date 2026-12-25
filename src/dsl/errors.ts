@@ -2,7 +2,10 @@ import type { Span } from "./ast.js";
 
 const dslError = Symbol.for("@metronforge/concept-map.DslError");
 
-/** Base class for every error the language reports. */
+/** Base class for every error the language reports.
+ * @beta
+ * @experimental
+ */
 export class DslError<K extends string = string, D = unknown> extends Error {
   constructor(
     readonly kind: K,
@@ -15,6 +18,7 @@ export class DslError<K extends string = string, D = unknown> extends Error {
   }
 }
 
+/** @beta @experimental */
 export interface ErrorContext {
   readonly span?: Span;
   readonly scenario?: string;
@@ -31,7 +35,10 @@ function diagnostic(
   return `${where}scenario "${scenario}"${action}: ${message}`;
 }
 
-/** The text is not a valid .cmp file. */
+/** The text is not a valid .cmp file.
+ * @beta
+ * @experimental
+ */
 export class DslSyntaxError extends DslError<
   "syntax",
   { readonly span: Span }
@@ -42,7 +49,10 @@ export class DslSyntaxError extends DslError<
   }
 }
 
-/** The file parses, but its declarations do not fit together. */
+/** The file parses, but its declarations do not fit together.
+ * @beta
+ * @experimental
+ */
 export class DslModelError extends DslError<"model", ErrorContext> {
   constructor(
     message: string,
@@ -54,7 +64,10 @@ export class DslModelError extends DslError<"model", ErrorContext> {
   }
 }
 
-/** A scenario cannot be executed against the model. */
+/** A scenario cannot be executed against the model.
+ * @beta
+ * @experimental
+ */
 export class DslScenarioError extends DslError<
   "scenario",
   { readonly scenario: string; readonly step?: string; readonly span?: Span }
@@ -70,7 +83,10 @@ export class DslScenarioError extends DslError<
   }
 }
 
-/** Recognises language errors from another copy of the package. @experimental */
+/** Recognises language errors from another copy of the package.
+ * @beta
+ * @experimental
+ */
 export function isDslError(error: unknown): error is DslError {
   return (
     typeof error === "object" &&

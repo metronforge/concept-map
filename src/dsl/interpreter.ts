@@ -87,7 +87,10 @@ function reachedEnd(
   );
 }
 
-/** Runs one scenario. Throws DslScenarioError when a step cannot be executed. */
+/** Runs one scenario. Throws DslScenarioError when a step cannot be executed.
+ * @beta
+ * @experimental
+ */
 export function runScenario(program: Program, scenario: FlatScenario): Trace {
   const machine = new Machine(program);
   function withContext<T>(step: FlatStep | undefined, run: () => T): T {
@@ -122,6 +125,7 @@ export function runScenario(program: Program, scenario: FlatScenario): Trace {
   };
 }
 
+/** @beta @experimental */
 export function runAll(program: Program): Trace[] {
   return program.scenarios.map((s) => runScenario(program, s));
 }

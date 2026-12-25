@@ -1,3 +1,4 @@
+/** @beta @experimental */
 export type Expr =
   | { readonly kind: "number"; readonly value: number; readonly text: string }
   | { readonly kind: "string"; readonly value: string; readonly text: string }
@@ -35,6 +36,7 @@ export type Expr =
       readonly text: string;
     };
 
+/** @beta @experimental */
 export type BinaryOp =
   | "or"
   | "and"

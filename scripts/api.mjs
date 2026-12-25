@@ -39,7 +39,11 @@ try {
         ...base,
         projectFolder: process.cwd(),
         mainEntryPointFilePath: `<projectFolder>/${root}/dist/${entry}.d.ts`,
-        apiReport: { ...base.apiReport, reportFileName: `${name}.api.md` },
+        apiReport: {
+          ...base.apiReport,
+          reportFileName: `${name}.api.md`,
+          ...(name === "dsl" && { tagsToReport: { "@experimental": true } }),
+        },
       },
       configObjectFullPath: process.cwd() + "/api-extractor.json",
       packageJsonFullPath: process.cwd() + "/package.json",

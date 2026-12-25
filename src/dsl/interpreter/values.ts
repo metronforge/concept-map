@@ -1,6 +1,9 @@
 import type { TypeRef } from "../ast.js";
 
-/** Values as they appear in traces: plain JSON. */
+/** Values as they appear in traces: plain JSON.
+ * @beta
+ * @experimental
+ */
 export type Val =
   | null
   | number
@@ -10,6 +13,7 @@ export type Val =
   | { readonly ref: string }
   | { readonly set: readonly Val[] };
 
+/** @beta @experimental */
 export type State = Record<string, Record<string, Val>>;
 
 /** Traces omit implicit values until a property is assigned. */
@@ -19,6 +23,7 @@ export function implicitValue(type: TypeRef): Val | undefined {
   return undefined;
 }
 
+/** @beta @experimental */
 export interface Change {
   readonly entity: string;
   readonly property: string;
@@ -26,6 +31,7 @@ export interface Change {
   readonly to: Val;
 }
 
+/** @beta @experimental */
 export interface StepTrace {
   readonly index: number;
   readonly label: string;
@@ -41,6 +47,7 @@ export interface StepTrace {
   readonly state: State;
 }
 
+/** @beta @experimental */
 export interface Trace {
   readonly scenario: string;
   readonly view?: string;

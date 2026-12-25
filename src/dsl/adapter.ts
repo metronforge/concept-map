@@ -79,7 +79,10 @@ function layoutHints(program: Program, builder: Builder, view: View) {
   return hints.filter((h) => builder.nodes[h.node] && builder.nodes[h.of]);
 }
 
-/** Builds one source map from all scenarios of a program. */
+/** Builds one source map from all scenarios of a program.
+ * @beta
+ * @experimental
+ */
 export function toSourceMap(
   program: Program,
   traces: readonly Trace[],

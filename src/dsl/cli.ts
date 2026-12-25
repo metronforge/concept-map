@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /// <reference types="node" />
+import { readFileSync } from "node:fs";
 import { isDslError } from "./errors.js";
 
 const USAGE = `Usage:
@@ -61,12 +62,23 @@ async function dispatch(
   }
 }
 
+function peerSpecifier(name: string): string {
+  const manifest = readFileSync(
+    new URL("../../package.json", import.meta.url),
+    "utf8",
+  );
+  const { peerDependencies } = JSON.parse(manifest) as {
+    peerDependencies: Record<string, string>;
+  };
+  return `${name}@${peerDependencies[name]}`;
+}
+
 async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
   const missing = missingPeer(command);
   if (missing) {
     console.error(
-      `Install ${missing} to use concept-map ${command ?? "DSL"}: npm install ${missing}`,
+      `Install ${missing} to use concept-map ${command ?? "DSL"}: npm install ${peerSpecifier(missing)}`,
     );
     return 1;
   }

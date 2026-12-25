@@ -12,6 +12,8 @@ import type { FlatScenario } from "./lanes.js";
 /**
  * A loaded program: every declaration reachable through `use`, plus the
  * scenarios of the main file. This is the JSON intermediate representation.
+ * @beta
+ * @experimental
  */
 export interface Program {
   readonly file: string;

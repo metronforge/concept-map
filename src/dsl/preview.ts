@@ -5,6 +5,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { viewport } from "../schema/viewport.js";
 import { escapeHtml } from "../render/inline.js";
 import { renderFigure } from "../render/figure.js";
 import { layout } from "../layout/index.js";
@@ -34,6 +35,7 @@ export async function previewHtml(
 ): Promise<string> {
   const source = toSourceMap(program, traces, title);
   const resolved = await layout(source, dagreEngine);
+  const width = viewport(resolved.viewBox)[2];
   const figure = renderFigure(resolved, { id: source.id, fit: true });
   const script = playerScript().replace(/<\/script/gi, "<\\/script");
   const sourceJson = JSON.stringify(source).replace(/</g, "\\u003c");
@@ -47,6 +49,8 @@ export async function previewHtml(
 ${stylesheet()}
 body { margin: 0; padding: 1rem; font-family: system-ui, sans-serif; }
 #map-host { container-type: inline-size; max-width: 52rem; margin: 0 auto; }
+#map-host .map { overflow-x: auto; }
+#map-host .map svg:not([font-size]) { min-width: ${width}px; }
 </style>
 </head>
 <body>

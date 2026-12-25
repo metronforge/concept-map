@@ -39,7 +39,10 @@ function loadDeclarations(
   into.push(ast);
 }
 
-/** Loads a file with everything it uses, and checks that the model fits together. */
+/** Loads a file with everything it uses, and checks that the model fits together.
+ * @beta
+ * @experimental
+ */
 export function loadProgram(
   path: string,
   read: (path: string) => string,

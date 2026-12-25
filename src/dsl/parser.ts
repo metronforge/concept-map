@@ -66,7 +66,10 @@ function errorPosition(
   };
 }
 
-/** Parses one .cmp source text. Throws DslSyntaxError on the first problem. */
+/** Parses one .cmp source text. Throws DslSyntaxError on the first problem.
+ * @beta
+ * @experimental
+ */
 export function parse(source: string, file = "<input>"): FileAst {
   const lexed = lexer.tokenize(source);
   const lexError = lexed.errors[0];

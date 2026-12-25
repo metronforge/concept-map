@@ -6,7 +6,7 @@
 
 import type { SourceMap } from '@metronforge/concept-map';
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export interface Assignment {
     // (undocumented)
     readonly span: Span;
@@ -16,10 +16,10 @@ export interface Assignment {
     readonly value: Expr;
 }
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export type BinaryOp = "or" | "and" | "==" | "!=" | "<" | "<=" | ">" | ">=" | "in" | "+" | "-" | "*" | "/";
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export interface Change {
     // (undocumented)
     readonly entity: string;
@@ -31,7 +31,7 @@ export interface Change {
     readonly to: Val;
 }
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export interface DefineDecl {
     // (undocumented)
     readonly body: Expr;
@@ -43,7 +43,7 @@ export interface DefineDecl {
     readonly span: Span;
 }
 
-// @public
+// @beta @experimental
 export class DslError<K extends string = string, D = unknown> extends Error {
     constructor(kind: K, data: D, message: string);
     // (undocumented)
@@ -52,7 +52,7 @@ export class DslError<K extends string = string, D = unknown> extends Error {
     readonly kind: K;
 }
 
-// @public
+// @beta @experimental
 export class DslModelError extends DslError<"model", ErrorContext> {
     constructor(message: string, span?: Span, context?: {
         scenario: string;
@@ -60,7 +60,7 @@ export class DslModelError extends DslError<"model", ErrorContext> {
     });
 }
 
-// @public
+// @beta @experimental
 export class DslScenarioError extends DslError<"scenario", {
     readonly scenario: string;
     readonly step?: string;
@@ -69,14 +69,14 @@ export class DslScenarioError extends DslError<"scenario", {
     constructor(scenario: string, step: string | undefined, message: string, span?: Span);
 }
 
-// @public
+// @beta @experimental
 export class DslSyntaxError extends DslError<"syntax", {
     readonly span: Span;
 }> {
     constructor(message: string, span: Span);
 }
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export interface EndDecl {
     // (undocumented)
     readonly conditions: readonly Expr[];
@@ -86,7 +86,7 @@ export interface EndDecl {
     readonly span: Span;
 }
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export interface EntityDecl {
     // (undocumented)
     readonly name: string;
@@ -96,7 +96,7 @@ export interface EntityDecl {
     readonly span: Span;
 }
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export interface ErrorContext {
     // (undocumented)
     readonly scenario?: string;
@@ -106,7 +106,7 @@ export interface ErrorContext {
     readonly step?: string;
 }
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export type Expr = {
     readonly kind: "number";
     readonly value: number;
@@ -153,7 +153,7 @@ export type Expr = {
     readonly text: string;
 };
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export interface FileAst {
     // (undocumented)
     readonly defines: readonly DefineDecl[];
@@ -175,20 +175,20 @@ export interface FileAst {
     readonly values: readonly ValueDecl[];
 }
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export interface FlatScenario extends Omit<ScenarioDecl, "items"> {
     readonly order?: Order;
     // (undocumented)
     readonly steps: readonly FlatStep[];
 }
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export interface FlatStep extends Step {
     // (undocumented)
     readonly lane?: string;
 }
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export interface InstanceDecl {
     readonly label?: string;
     // (undocumented)
@@ -199,10 +199,10 @@ export interface InstanceDecl {
     readonly type: string;
 }
 
-// @public
+// @beta @experimental
 export function isDslError(error: unknown): error is DslError;
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export interface Lane {
     // (undocumented)
     readonly actor: string;
@@ -212,10 +212,10 @@ export interface Lane {
     readonly span: Span;
 }
 
-// @public
+// @beta @experimental
 export function loadProgram(path: string, read: (path: string) => string): Program;
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export interface OpDecl {
     // (undocumented)
     readonly details?: string;
@@ -235,15 +235,15 @@ export interface OpDecl {
     readonly span: Span;
 }
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export type Order = readonly OrderItem[];
 
-// @public
+// @beta @experimental
 export type OrderItem = number | {
     readonly lanes: readonly Order[];
 };
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export interface Outcome {
     // (undocumented)
     readonly effects: readonly Assignment[];
@@ -253,7 +253,7 @@ export interface Outcome {
     readonly when?: Expr;
 }
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export interface Parallel {
     // (undocumented)
     readonly kind: "parallel";
@@ -263,7 +263,7 @@ export interface Parallel {
     readonly span: Span;
 }
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export interface Param {
     // (undocumented)
     readonly name: string;
@@ -271,10 +271,10 @@ export interface Param {
     readonly type: TypeRef;
 }
 
-// @public
+// @beta @experimental
 export function parse(source: string, file?: string): FileAst;
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export interface PlaceDecl {
     // (undocumented)
     readonly reference: string;
@@ -286,11 +286,11 @@ export interface PlaceDecl {
     readonly subject: string;
 }
 
-// @public
+// @beta @experimental
 function print_2(ast: FileAst): string;
 export { print_2 as print }
 
-// @public
+// @beta @experimental
 export interface Program {
     // (undocumented)
     readonly defines: readonly DefineDecl[];
@@ -310,7 +310,7 @@ export interface Program {
     readonly values: readonly ValueDecl[];
 }
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export interface Property {
     readonly default?: Expr;
     // (undocumented)
@@ -319,10 +319,10 @@ export interface Property {
     readonly type: TypeRef;
 }
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export type Relation = "right-of" | "left-of" | "above" | "below";
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export interface Repeat {
     // (undocumented)
     readonly items: readonly ScenarioItem[];
@@ -334,13 +334,13 @@ export interface Repeat {
     readonly times: number;
 }
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export function runAll(program: Program): Trace[];
 
-// @public
+// @beta @experimental
 export function runScenario(program: Program, scenario: FlatScenario): Trace;
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export interface ScenarioDecl {
     // (undocumented)
     readonly ends: readonly EndDecl[];
@@ -357,10 +357,10 @@ export interface ScenarioDecl {
     readonly viewOf?: readonly string[];
 }
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export type ScenarioItem = Step | Repeat | Parallel;
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export interface Span {
     // (undocumented)
     readonly column: number;
@@ -370,10 +370,10 @@ export interface Span {
     readonly line: number;
 }
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export type State = Record<string, Record<string, Val>>;
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export interface Step {
     // (undocumented)
     readonly actual?: string;
@@ -396,7 +396,7 @@ export interface Step {
     readonly span: Span;
 }
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export interface StepTrace {
     // (undocumented)
     readonly actual?: string;
@@ -424,10 +424,10 @@ export interface StepTrace {
     readonly state: State;
 }
 
-// @public
+// @beta @experimental
 export function toSourceMap(program: Program, traces: readonly Trace[], title?: string): SourceMap;
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export interface Trace {
     readonly end?: string;
     // (undocumented)
@@ -442,7 +442,7 @@ export interface Trace {
     readonly viewOf?: readonly string[];
 }
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export type TypeRef = {
     readonly kind: "number";
 } | {
@@ -458,7 +458,7 @@ export type TypeRef = {
     readonly of: string;
 };
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export interface UseDecl {
     // (undocumented)
     readonly path: string;
@@ -466,7 +466,7 @@ export interface UseDecl {
     readonly span: Span;
 }
 
-// @public
+// @beta @experimental
 export type Val = null | number | boolean | string | {
     readonly enum: string;
 } | {
@@ -475,7 +475,7 @@ export type Val = null | number | boolean | string | {
     readonly set: readonly Val[];
 };
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export interface ValueDecl {
     // (undocumented)
     readonly def: ValueDef;
@@ -485,7 +485,7 @@ export interface ValueDecl {
     readonly span: Span;
 }
 
-// @public (undocumented)
+// @beta @experimental (undocumented)
 export type ValueDef = {
     readonly kind: "number";
     readonly min?: number;

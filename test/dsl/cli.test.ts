@@ -6,7 +6,6 @@ import {
   readFileSync,
   rmSync,
   symlinkSync,
-  writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -58,17 +57,19 @@ test("the preview command writes an offline page with a fitted figure", () => {
 test("missing peers produce one actionable line", () => {
   const dir = mkdtempSync(join(tmpdir(), "concept-map-peers-"));
   try {
-    const isolated = join(dir, "cli.js");
+    const cliDir = join(dir, "dist", "dsl");
+    mkdirSync(cliDir, { recursive: true });
+    const isolated = join(cliDir, "cli.js");
     copyFileSync(cli, isolated);
-    copyFileSync("dist/dsl/errors.js", join(dir, "errors.js"));
-    writeFileSync(join(dir, "package.json"), '{"type":"module"}');
+    copyFileSync("dist/dsl/errors.js", join(cliDir, "errors.js"));
+    copyFileSync("package.json", join(dir, "package.json"));
     const run = () =>
       spawnSync(process.execPath, [isolated, "preview", kitchen], {
         encoding: "utf8",
       });
     const noParser = run();
     expect(noParser.status).toBe(1);
-    expect(noParser.stderr).toMatch(/^.*npm install chevrotain\n$/);
+    expect(noParser.stderr).toMatch(/^.*npm install chevrotain@\^13\.4\.0\n$/);
     mkdirSync(join(dir, "node_modules"));
     symlinkSync(
       resolve("node_modules/chevrotain"),
@@ -77,7 +78,9 @@ test("missing peers produce one actionable line", () => {
     );
     const noEngine = run();
     expect(noEngine.status).toBe(1);
-    expect(noEngine.stderr).toMatch(/^.*npm install @dagrejs\/dagre\n$/);
+    expect(noEngine.stderr).toMatch(
+      /^.*npm install @dagrejs\/dagre@\^3\.1\.3\n$/,
+    );
   } finally {
     rmSync(dir, { force: true, recursive: true });
   }

@@ -4,14 +4,14 @@
 import type { Expr } from "./ast/expressions.js";
 export type { Expr, BinaryOp } from "./ast/expressions.js";
 
+/** @beta @experimental */
 export interface Span {
   readonly file: string;
   readonly line: number;
   readonly column: number;
 }
 
-// ---------- Types ----------
-
+/** @beta @experimental */
 export type TypeRef =
   | { readonly kind: "number" }
   | { readonly kind: "boolean" }
@@ -23,6 +23,7 @@ export type TypeRef =
     }
   | { readonly kind: "set"; readonly of: string };
 
+/** @beta @experimental */
 export type ValueDef =
   | {
       readonly kind: "number";
@@ -34,12 +35,14 @@ export type ValueDef =
   | { readonly kind: "text" }
   | { readonly kind: "enum"; readonly members: readonly string[] };
 
+/** @beta @experimental */
 export interface ValueDecl {
   readonly name: string;
   readonly def: ValueDef;
   readonly span: Span;
 }
 
+/** @beta @experimental */
 export interface Property {
   readonly name: string;
   readonly type: TypeRef;
@@ -47,25 +50,27 @@ export interface Property {
   readonly default?: Expr;
 }
 
+/** @beta @experimental */
 export interface EntityDecl {
   readonly name: string;
   readonly properties: readonly Property[];
   readonly span: Span;
 }
 
+/** @beta @experimental */
 export interface Param {
   readonly name: string;
   readonly type: TypeRef;
 }
 
-// ---------- Declarations ----------
-
+/** @beta @experimental */
 export interface Assignment {
   readonly target: readonly string[];
   readonly value: Expr;
   readonly span: Span;
 }
 
+/** @beta @experimental */
 export interface DefineDecl {
   readonly name: string;
   readonly params: readonly Param[];
@@ -73,12 +78,14 @@ export interface DefineDecl {
   readonly span: Span;
 }
 
+/** @beta @experimental */
 export interface Outcome {
   readonly name: string;
   readonly when?: Expr;
   readonly effects: readonly Assignment[];
 }
 
+/** @beta @experimental */
 export interface OpDecl {
   readonly name: string;
   readonly params: readonly Param[];
@@ -90,6 +97,7 @@ export interface OpDecl {
   readonly span: Span;
 }
 
+/** @beta @experimental */
 export interface InstanceDecl {
   readonly name: string;
   readonly type: string;
@@ -98,8 +106,10 @@ export interface InstanceDecl {
   readonly span: Span;
 }
 
+/** @beta @experimental */
 export type Relation = "right-of" | "left-of" | "above" | "below";
 
+/** @beta @experimental */
 export interface PlaceDecl {
   readonly subject: string;
   readonly relation: Relation;
@@ -107,8 +117,7 @@ export interface PlaceDecl {
   readonly span: Span;
 }
 
-// ---------- Scenarios ----------
-
+/** @beta @experimental */
 export interface Step {
   readonly kind: "step";
   readonly label: string;
@@ -123,6 +132,7 @@ export interface Step {
   readonly span: Span;
 }
 
+/** @beta @experimental */
 export interface Repeat {
   readonly kind: "repeat";
   readonly times: number;
@@ -130,26 +140,31 @@ export interface Repeat {
   readonly span: Span;
 }
 
+/** @beta @experimental */
 export interface Lane {
   readonly actor: string;
   readonly items: readonly ScenarioItem[];
   readonly span: Span;
 }
 
+/** @beta @experimental */
 export interface Parallel {
   readonly kind: "parallel";
   readonly lanes: readonly Lane[];
   readonly span: Span;
 }
 
+/** @beta @experimental */
 export type ScenarioItem = Step | Repeat | Parallel;
 
+/** @beta @experimental */
 export interface EndDecl {
   readonly label: string;
   readonly conditions: readonly Expr[];
   readonly span: Span;
 }
 
+/** @beta @experimental */
 export interface ScenarioDecl {
   readonly name: string;
   readonly view?: string;
@@ -161,11 +176,13 @@ export interface ScenarioDecl {
   readonly span: Span;
 }
 
+/** @beta @experimental */
 export interface UseDecl {
   readonly path: string;
   readonly span: Span;
 }
 
+/** @beta @experimental */
 export interface FileAst {
   readonly file: string;
   readonly uses: readonly UseDecl[];

@@ -107,7 +107,10 @@ function definition(d: DefineDecl): string {
   );
 }
 
-/** Print one file, retaining the source order across declaration kinds. */
+/** Print one file, retaining the source order across declaration kinds.
+ * @beta
+ * @experimental
+ */
 export function print(ast: FileAst): string {
   const parts: { kind: Kind; span: Span; text: string }[] = [];
   function add(kind: Kind, { span }: { span: Span }, text: string): void {

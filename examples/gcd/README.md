@@ -51,10 +51,10 @@ The recorder accepts at most 100,000 hops before shortening.
 
 <!-- x-release-please-start-version -->
 
-The module and stylesheet use the published npm version 0.11.0 through esm.sh:
+The module and stylesheet use the published npm version 1.0.0 through esm.sh:
 
-- Module: `https://esm.sh/@metronforge/concept-map@0.11.0/element`
-- Stylesheet: `https://esm.sh/@metronforge/concept-map@0.11.0/css`
+- Module: `https://esm.sh/@metronforge/concept-map@1.0.0/element`
+- Stylesheet: `https://esm.sh/@metronforge/concept-map@1.0.0/css`
 
 <!-- x-release-please-end -->
 

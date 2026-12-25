@@ -22,7 +22,9 @@ export function kindReferences(
     kinds?: Record<string, { icon?: string }>;
     icons?: Record<string, unknown>;
   },
-  error: (path: string[], message: string) => void,
+  error: (path: string[], message: string) => void = (path, message) => {
+    throw new Error(path.join(".") + ": " + message);
+  },
 ) {
   for (const [id, { icon }] of Object.entries(map.kinds ?? {}))
     if (

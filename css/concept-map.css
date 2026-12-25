@@ -79,7 +79,7 @@
   background: var(--cmap-bg);
   padding: 6px;
 }
-.map-ui .map > svg {
+.map-ui .map svg {
   display: block;
   margin-inline: auto;
   height: auto;
@@ -1045,7 +1045,7 @@
 .map-ui .node.hl .kind-icon,
 .map-ui .node[data-callout-active] .kind-icon {
   opacity: 1;
-  stroke-width: 2.4;
+  stroke-width: 2.1;
 }
 .map-ui .node.fail:not(.ghost) .kind-icon,
 .map-ui .node.failnow .kind-icon {

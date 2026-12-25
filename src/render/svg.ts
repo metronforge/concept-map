@@ -1,3 +1,4 @@
+import { kindReferences } from "../schema/icons.js";
 import { renderIcon } from "./icon.js";
 import { viewport } from "../schema/viewport.js";
 import { frameText, laneGeometry } from "../schema/heading-positions.js";
@@ -23,6 +24,7 @@ export function renderSvg(
   map: ResolvedMap,
   options: { frame?: Frame; markerId?: string; lineJumps?: boolean } = {},
 ): string {
+  kindReferences(map);
   const frame = options.frame ?? derive(map, initialState),
     marker = esc(
       options.markerId ?? `map-arrow-${map.id.replaceAll(".", "-")}`,

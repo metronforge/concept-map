@@ -28,13 +28,13 @@ for (const width of [1280, 375]) {
         const read = () =>
           [...document.querySelectorAll<SVGGElement>(".node[data-kind]")].map(
             (g) => {
-              const icon = g.querySelector<SVGSVGElement>(".kind-icon")!;
+              const icon = g.querySelector<SVGGElement>("g.kind-icon")!;
               return {
                 id: g.dataset.node,
-                x: icon.x.baseVal.value,
-                y: icon.y.baseVal.value,
-                width: icon.width.baseVal.value,
-                height: icon.height.baseVal.value,
+                transform: icon.getAttribute("transform"),
+                baselines: [...g.querySelectorAll("text")].map(
+                  (t) => t.y.baseVal.getItem(0).value,
+                ),
                 name: icon.getAttribute("aria-label"),
                 stroke: getComputedStyle(icon.querySelector("path")!).stroke,
                 text: [...g.querySelectorAll("text")].map(
@@ -43,6 +43,20 @@ for (const width of [1280, 375]) {
               };
             },
           );
+        // Hold the outer SVG at the host's dimensions so only unintended
+        // changes inside the drawing can affect the comparison.
+        const style = document.createElement("style");
+        document.head.append(style);
+        const rule = "{ width: 100%; height: auto; border: 1px solid }";
+        style.textContent = ".map-ui .map > svg " + rule;
+        const bounds = () =>
+          [...document.querySelectorAll(".node .kind-icon")].map((icon) => {
+            const { x, y, width, height } = icon.getBoundingClientRect();
+            return [x, y, width, height];
+          });
+        const original = bounds();
+        style.textContent = ".map-ui .map svg " + rule;
+        const styled = bounds();
         const before = read();
         const player = mount(document.body, map, { fit: true });
         await document.fonts.ready;
@@ -57,10 +71,16 @@ for (const width of [1280, 375]) {
         const fresh = mount(document.body, map, { fit: true });
         const drawn = read();
         fresh.destroy();
-        return { before, after, kept, drawn, overflow };
+        return { original, styled, before, after, kept, drawn, overflow };
       },
       { map, html: renderFigure(map, { fit: true }) },
     );
+    expect(result.original).toHaveLength(4);
+    for (const [, , w, h] of result.original) {
+      expect(w).toBeGreaterThan(0);
+      expect(h).toBeGreaterThan(0);
+    }
+    expect(result.styled).toEqual(result.original);
     expect(result.kept).toBe(true);
     expect(result.before).toHaveLength(4);
     expect(result.after).toEqual(result.before);
@@ -70,10 +90,13 @@ for (const width of [1280, 375]) {
       const node = map.nodes[id!];
       const [x, y, , h] = node.box;
       expect(icon).toMatchObject({
-        x: x + 10,
-        y: y + h / 2 - 10,
-        width: 20,
-        height: 20,
+        transform: `translate(${x + 10} ${y + h / 2 - 10}) scale(${20 / 24})`,
+        baselines: node.tag
+          ? [
+              y + 17 + Math.max(0, (h - 42) / 2),
+              y + 32 + Math.max(0, (h - 42) / 2),
+            ]
+          : [y + h / 2 + 4.5],
         name: source.kinds[node.kind!].label,
         text: node.tag ? [x + 36, x + 36] : [x + 36],
       });

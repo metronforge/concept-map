@@ -3,6 +3,7 @@ import type { ResolvedMap } from "../schema.js";
 import { jumpPaths } from "../render/jumps.js";
 import { lineJumpsEnabled } from "./line-jumps.js";
 import { frameText, laneGeometry } from "../schema/heading-positions.js";
+import { iconTransform } from "../render/icon.js";
 import { nodeText } from "../schema/node-positions.js";
 import { calloutPoint } from "../render/positions.js";
 import { calloutRows } from "../model/badge-row.js";
@@ -33,7 +34,7 @@ export function updateDrawing(
     const text = nodeText(map, node);
     box(group, node.box);
     const icon = group.querySelector(".kind-icon");
-    if (icon) move(icon, text.icon);
+    if (icon) attributes(icon, { transform: iconTransform(text.icon) });
     move(group.querySelector("text")!, text.main);
     const tag = group.querySelector(".tag");
     if (tag) move(tag, text.tag);

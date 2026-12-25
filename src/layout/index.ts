@@ -48,9 +48,7 @@ import type { SourceMap, ResolvedMap } from "@metronforge/concept-map";
 export const validateReferences: (map: SourceMap | ResolvedMap) => void = (
   map,
 ) => {
-  kindReferences(map, (path, message) => {
-    throw new Error(path.join(".") + ": " + message);
-  });
+  kindReferences(map);
   validate(map);
 };
 export { check } from "./check-report.js";

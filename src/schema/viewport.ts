@@ -16,7 +16,7 @@ export function iconSpace(
   return node.kind && map.kinds?.[node.kind]?.icon ? iconSlot : 0;
 }
 
-/** A nested SVG clips even a custom path to this viewport. */
+/** The nominal icon bounds inside the node. */
 export function iconBox([x, y, , h]: number[]): [
   number,
   number,

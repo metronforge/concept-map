@@ -7,10 +7,12 @@ export function nodeText(
 ) {
   const [, y, , h] = node.box;
   const icon = iconBox(node.box),
-    start = icon[0] + iconSpace(map, node);
+    slot = iconSpace(map, node),
+    start = icon[0] + slot,
+    offset = slot && node.tag ? Math.max(0, (h - 42) / 2) : 0;
   return {
     icon,
-    main: [start, y + (node.tag ? 17 : h / 2 + 4.5)],
-    tag: [start, y + 32],
+    main: [start, y + (node.tag ? 17 + offset : h / 2 + 4.5)],
+    tag: [start, y + 32 + offset],
   };
 }

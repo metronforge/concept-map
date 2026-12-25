@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/metronforge/concept-map/compare/v1.1.0...v1.2.0) (2026-12-25)
+
+
+### Features
+
+* show variables, icons and the moving dot in maps written as text ([acd3fdd](https://github.com/metronforge/concept-map/commit/acd3fdd596a1a2409613468fe771ca338a7327f0))
+
 ## [1.1.0](https://github.com/metronforge/concept-map/compare/v1.0.0...v1.1.0) (2026-12-25)
 
 

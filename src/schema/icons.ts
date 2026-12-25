@@ -1,3 +1,4 @@
+import { mark } from "./outline.js";
 // Stroke paths on a 24-unit grid.
 export const icons: Record<string, string> = {
   database:
@@ -19,20 +20,23 @@ export const icons: Record<string, string> = {
 export function kindReferences(
   map: {
     nodes: Record<string, { kind?: string }>;
-    kinds?: Record<string, { icon?: string }>;
+    kinds?: Record<string, { icon?: string; shape?: string }>;
     icons?: Record<string, unknown>;
   },
   error: (path: string[], message: string) => void = (path, message) => {
     throw new Error(path.join(".") + ": " + message);
   },
 ) {
-  for (const [id, { icon }] of Object.entries(map.kinds ?? {}))
+  for (const [id, { icon }] of Object.entries(map.kinds ?? {})) {
+    if (icon && mark(map.kinds?.[id].shape))
+      error(["kinds", id, "icon"], "State marks cannot have icons");
     if (
       icon &&
       !Object.hasOwn(map.icons ?? {}, icon) &&
       !Object.hasOwn(icons, icon)
     )
       error(["kinds", id, "icon"], `Unknown icon: ${icon}`);
+  }
   for (const [id, { kind }] of Object.entries(map.nodes))
     if (kind && !Object.hasOwn(map.kinds ?? {}, kind))
       error(["nodes", id, "kind"], `Unknown kind: ${kind}`);

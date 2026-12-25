@@ -5,7 +5,7 @@ import type {
   Action,
 } from "@metronforge/concept-map";
 import { initialState, reduce } from "../model/state.js";
-import { derive, type LogLine } from "../model/frame.js";
+import { derive, type LogLine } from "../frame.js";
 import { planFlow, reducedFlow, appendLog } from "../model/flow.js";
 import { SvgDom } from "./svgDom.js";
 import { PanelDom } from "./panelDom.js";

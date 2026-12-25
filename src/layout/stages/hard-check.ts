@@ -71,6 +71,7 @@ export function pairReport(
       size,
       tolerance,
       distance,
+      resolved.kinds,
     ),
   };
 }

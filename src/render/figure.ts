@@ -1,5 +1,5 @@
 import type { ResolvedMap } from "../schema.js";
-import { derive } from "../model/frame.js";
+import { derive } from "../frame.js";
 import { initialState } from "../model/state.js";
 import { renderSvg } from "./svg.js";
 import { renderPanelParts, statusText, type UiStrings } from "./panel.js";

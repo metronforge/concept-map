@@ -112,7 +112,7 @@ export function followStep(
     return;
   const node = map.scenarios[state.scenario].steps[state.step].current[0];
   if (node)
-    drawing.nodes[node].querySelector("rect")!.scrollIntoView({
+    drawing.nodes[node].querySelector("rect,.outline")!.scrollIntoView({
       block: "nearest",
       inline: "center",
       behavior: reduced ? "auto" : "smooth",

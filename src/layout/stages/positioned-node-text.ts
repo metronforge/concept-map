@@ -15,8 +15,9 @@ export function positionedNodeText(
 
   const tag = variant.kind === "tag";
   const fontSize = Math.max(tag ? 9.5 : 12.5, minimum);
-  const [x, baseline] = nodeText(map, node)[tag ? "tag" : "main"];
-  return positionedText(
+  const position = nodeText(map, node);
+  const [x, baseline] = position[tag ? "tag" : "main"];
+  const result = positionedText(
     variant.text,
     {
       fontSize,
@@ -27,4 +28,6 @@ export function positionedNodeText(
     baseline,
     measure,
   );
+  if (position.centered) result.box[0] -= result.box[2] / 2;
+  return result;
 }

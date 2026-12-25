@@ -28,7 +28,7 @@ export type Action = {
     type: "reset";
 };
 
-// @public (undocumented)
+// @public
 export function derive(map: ResolvedMap, state: PlayerState, options?: {
     labelsInPanel?: boolean;
     textSize?: number;
@@ -270,6 +270,15 @@ export function mapSchema<T extends z.core.$ZodType, S extends z.core.$ZodType, 
     kinds: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         label: z.ZodMiniString<string>;
         icon: z.ZodMiniOptional<z.ZodMiniString<string>>;
+        shape: z.ZodMiniOptional<z.ZodMiniEnum<{
+            box: "box";
+            rounded: "rounded";
+            circle: "circle";
+            diamond: "diamond";
+            initial: "initial";
+            final: "final";
+            bar: "bar";
+        }>>;
         color: z.ZodMiniOptional<z.ZodMiniString<string>>;
     }, z.core.$strict>>>;
     icons: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
@@ -562,6 +571,15 @@ export const ResolvedMapSchema: z.ZodMiniObject<{
     kinds: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         label: z.ZodMiniString<string>;
         icon: z.ZodMiniOptional<z.ZodMiniString<string>>;
+        shape: z.ZodMiniOptional<z.ZodMiniEnum<{
+            box: "box";
+            rounded: "rounded";
+            circle: "circle";
+            diamond: "diamond";
+            initial: "initial";
+            final: "final";
+            bar: "bar";
+        }>>;
         color: z.ZodMiniOptional<z.ZodMiniString<string>>;
     }, z.core.$strict>>>;
     icons: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
@@ -830,6 +848,15 @@ export const SourceMapSchema: z.ZodMiniObject<{
     kinds: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         label: z.ZodMiniString<string>;
         icon: z.ZodMiniOptional<z.ZodMiniString<string>>;
+        shape: z.ZodMiniOptional<z.ZodMiniEnum<{
+            box: "box";
+            rounded: "rounded";
+            circle: "circle";
+            diamond: "diamond";
+            initial: "initial";
+            final: "final";
+            bar: "bar";
+        }>>;
         color: z.ZodMiniOptional<z.ZodMiniString<string>>;
     }, z.core.$strict>>>;
     icons: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
@@ -1066,6 +1093,15 @@ export function sourceMapSchema<T extends z.core.$ZodType, S extends z.core.$Zod
     kinds: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         label: z.ZodMiniString<string>;
         icon: z.ZodMiniOptional<z.ZodMiniString<string>>;
+        shape: z.ZodMiniOptional<z.ZodMiniEnum<{
+            box: "box";
+            rounded: "rounded";
+            circle: "circle";
+            diamond: "diamond";
+            initial: "initial";
+            final: "final";
+            bar: "bar";
+        }>>;
         color: z.ZodMiniOptional<z.ZodMiniString<string>>;
     }, z.core.$strict>>>;
     icons: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{

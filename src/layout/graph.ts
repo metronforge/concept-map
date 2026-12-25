@@ -1,3 +1,4 @@
+import { shape } from "../schema/outline.js";
 import type { SourceMap } from "../schema.js";
 import type {
   LabelMeasurer,
@@ -31,7 +32,7 @@ function nodeSize(
     mono: true,
     letterSpacing: 0.525,
   });
-  return {
+  const block = {
     id,
     ...(n.lane ? { lane: n.lane } : {}),
     width: Math.ceil(
@@ -45,6 +46,27 @@ function nodeSize(
       ),
     ),
   };
+  return sizeForShape(block, shape(map, n), map.direction);
+}
+function sizeForShape(block: LayoutNode, s?: string, direction?: string) {
+  const { width: w, height: h } = block;
+  const size = (width: number, height = width) => ({ ...block, width, height });
+  switch (s) {
+    case "initial":
+      return size(16);
+    case "final":
+      return size(20);
+    case "bar":
+      return direction === "right" ? size(6, 60) : size(60, 6);
+    case "diamond":
+      return size(2 * w, 2 * h);
+    case "circle":
+      return size(Math.ceil(Math.hypot(w, h)));
+    case "rounded":
+      return size(w + 36, h);
+    default:
+      return block;
+  }
 }
 export function layoutGraph(
   map: SourceMap,

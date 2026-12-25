@@ -1,4 +1,5 @@
-import { iconBox, iconSpace } from "../schema/viewport.js";
+import { nodeText } from "../schema/node-positions.js";
+import { iconSpace } from "../schema/viewport.js";
 import type { SourceMap, ResolvedMap } from "../schema.js";
 import type { LayoutBox, LayoutResult } from "./types.js";
 import type { TextMeasurement } from "./text-measurement.js";
@@ -49,7 +50,7 @@ export function occupiedNodeExtents(
   if (map.kinds)
     for (const [id, box] of Object.entries(boxes)) {
       if (!iconSpace(map, map.nodes[id])) continue;
-      const icon = iconBox(box);
+      const icon = nodeText(map, { ...map.nodes[id], box }).icon;
       if (icon[0] + icon[2] > box[0] + box[2] || icon[3] > box[3])
         parts[id].push({ id: `icon:${id}`, box: icon });
     }

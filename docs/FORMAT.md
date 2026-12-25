@@ -74,9 +74,9 @@ these. Setting a name that `variables` does not list is an error.
 
 ### Node kinds
 
-A node may name a `kind`. The optional `kinds` record maps each id to
-`{ label, icon?, color? }`. The label describes the icon. Use `#rrggbb` for
-the icon colour. The outline still identifies the layer.
+Node `kind` names a `kinds` row `{ label, icon?, color?, shape? }`. Colour is `#rrggbb`.
+Shapes are `box` (default), `rounded`, `circle`, `diamond`, `initial`, `final` and `bar`.
+The last three hide text, retain the accessible label and forbid icons. See [door](../examples/door/shapes.json).
 
 ```json
 {

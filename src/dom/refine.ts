@@ -10,7 +10,7 @@ import { refine, nodeTextBounds, labelSize } from "../layout/stages/refine.js";
 import { readyNodeTextMeasurer } from "./nodeTextMeasurer.js";
 import { domMeasurer } from "./measureLabel.js";
 import { sizeLabels, type Geometry } from "./geometry.js";
-import { derive } from "../model/frame.js";
+import { derive } from "../frame.js";
 import type { PlayerState } from "../model/state.js";
 import type { SvgDom } from "./svgDom.js";
 

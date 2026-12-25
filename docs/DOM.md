@@ -13,7 +13,7 @@ player. Do not edit generated controls or SVG geometry during playback.
   back, next, replay and nextscenario.
 - Accessibility: group, img and status roles, `aria-current="step"`, `aria-pressed`,
   `aria-expanded`, `aria-label`, `aria-hidden` and `aria-busy`. Only the status announces changes.
-- Drawing: `.lane`, `.frame`, `.node`, `.edge`, `.etext`, `.badge`, `.callout`, `.tag`,
+- Drawing: `.lane`, `.frame`, `.node`, `.outline` (explicit shapes), `.edge`, `.etext`, `.badge`, `.callout`, `.tag`,
   `.token`, `.token-glow`. Use `data-node`, `data-edge`, `data-lane`, `data-frame`
   and `data-callout` to find items. The host can set `data-callout-active`.
 - Nodes with a kind carry `data-kind`. Their optional `.kind-icon` uses the kind label as its accessible name.

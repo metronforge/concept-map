@@ -116,12 +116,13 @@
 .map-ui .frame.ghost {
   opacity: 0.25;
 }
-.map-ui .node rect {
+.map-ui .node :is(rect, polygon, :where(.dot)) {
   fill: var(--cmap-node);
   stroke: var(--cmap-local-color);
+  color: var(--cmap-local-color);
   stroke-width: 1.4;
 }
-.map-ui .node.custom rect {
+.map-ui .node.custom :is(rect, polygon, :where(.dot)) {
   stroke-dasharray: 4 3;
 }
 .map-ui .node text {
@@ -136,9 +137,10 @@
   letter-spacing: 0.05em;
   fill: var(--cmap-muted-fg);
 }
-.map-ui .node.ghost rect {
+.map-ui .node.ghost :is(rect, polygon, :where(.dot)) {
   fill: var(--cmap-bg);
   stroke: var(--cmap-border);
+  color: var(--cmap-border);
   stroke-dasharray: none;
   stroke-width: 1;
 }
@@ -148,8 +150,9 @@
 .map-ui .node.ghost text.tag {
   opacity: 0.3;
 }
-.map-ui .node.cur rect {
+.map-ui .node.cur :is(rect, polygon, :where(.dot)) {
   stroke: var(--cmap-accent);
+  color: var(--cmap-accent);
   stroke-width: 2.6;
   fill: color-mix(in srgb, var(--cmap-accent) 10%, var(--cmap-node));
 }
@@ -187,7 +190,7 @@
   fill: var(--cmap-bg);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .map-ui .node rect,
+  .map-ui .node :is(rect, polygon),
   .map-ui .node text,
   .map-ui .edge,
   .map-ui .lane rect,
@@ -541,14 +544,16 @@
 .map-ui .seg.scenarios {
   flex-wrap: wrap;
 }
-.map-ui .node.fail rect {
+.map-ui .node.fail :is(rect, polygon, :where(.dot)) {
   stroke: var(--cmap-fail);
+  color: var(--cmap-fail);
 }
 .map-ui .node.fail text:first-of-type {
   fill: var(--cmap-fail);
 }
-.map-ui .node.fail.ghost rect {
+.map-ui .node.fail.ghost :is(rect, polygon, :where(.dot)) {
   stroke: var(--cmap-border);
+  color: var(--cmap-border);
 }
 .map-ui .node.fail.ghost text:first-of-type {
   fill: var(--cmap-fg);
@@ -673,8 +678,9 @@
     grid-row: 2;
   }
 }
-.map-ui .node.hl rect {
+.map-ui .node.hl :is(rect, polygon, :where(.dot)) {
   stroke: var(--cmap-accent);
+  color: var(--cmap-accent);
   stroke-width: 2.6;
   fill: color-mix(in srgb, var(--cmap-accent) 12%, var(--cmap-node));
 }
@@ -747,17 +753,20 @@
 .map-ui .edge.trail {
   opacity: 1;
 }
-.map-ui .node.visit rect {
+.map-ui .node.visit :is(rect, polygon, :where(.dot)) {
   stroke: var(--cmap-accent);
+  color: var(--cmap-accent);
   stroke-width: 2;
 }
-.map-ui .node.failnow rect {
+.map-ui .node.failnow :is(rect, polygon, :where(.dot)) {
   stroke: var(--cmap-fail);
+  color: var(--cmap-fail);
   stroke-width: 2.6;
   fill: color-mix(in srgb, var(--cmap-fail) 12%, var(--cmap-node));
 }
-.map-ui .node.oknow rect {
+.map-ui .node.oknow :is(rect, polygon, :where(.dot)) {
   stroke: var(--cmap-accent);
+  color: var(--cmap-accent);
   stroke-width: 2.6;
   fill: color-mix(in srgb, var(--cmap-accent) 12%, var(--cmap-node));
 }
@@ -842,8 +851,9 @@
 .map-ui [data-figure-callout]:not(:has(> .callout[data-callout-active])) {
   display: none;
 }
-.map-ui .node[data-callout-active] rect {
+.map-ui .node[data-callout-active] :is(rect, polygon, :where(.dot)) {
   stroke: var(--cmap-accent);
+  color: var(--cmap-accent);
   stroke-width: 2.6;
   fill: color-mix(in srgb, var(--cmap-accent) 12%, var(--cmap-node));
 }
@@ -1050,4 +1060,12 @@
 .map-ui .node.fail:not(.ghost) .kind-icon,
 .map-ui .node.failnow .kind-icon {
   stroke: var(--cmap-fail);
+}
+
+.map-ui .node .outline:is(.shape-initial, .shape-bar),
+.map-ui .node .shape-final + .dot {
+  fill: currentColor;
+}
+.map-ui .node .shape-final + .dot {
+  stroke: none;
 }

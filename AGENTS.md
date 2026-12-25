@@ -83,23 +83,18 @@ in ordinary words.
 The type says what changes **for a user of the package**, not what kind of
 files you touched.
 
-| Type             | Use when                                                                              | Release          |
-| ---------------- | ------------------------------------------------------------------------------------- | ---------------- |
-| `feat`           | a user can do something new: an API, an option, a format field, an entry point        | patch before 1.0 |
-| `fix`            | published behaviour was wrong and now is right                                        | patch            |
-| `feat!` / `fix!` | a user must change their code or maps (renamed export, format change, removed option) | minor before 1.0 |
-| `perf`           | same behaviour, measurably faster or smaller                                          | patch            |
-| `docs`           | README, docs/, ADRs, tasks, evidence                                                  | none             |
-| `test`           | tests and fixtures only                                                               | none             |
-| `refactor`       | internal structure, no change visible to users                                        | none             |
-| `ci`             | workflows, release automation                                                         | none             |
-| `build`          | package.json scripts, tsconfig, bundling, guards                                      | none             |
-| `chore`          | anything else that users never see                                                    | none             |
-
-Before 1.0 the minor version marks a planned milestone, not the type of the
-last commit: the author picks it with a `Release-As: 0.N.0` footer in the
-commit that completes the milestone (0.7 solver, 0.8 trust model, 0.9 drawing
-quality). Breaking changes still bump the minor version.
+| Type             | Use when                                                                              | Release |
+| ---------------- | ------------------------------------------------------------------------------------- | ------- |
+| `feat`           | a user can do something new: an API, an option, a format field, an entry point        | minor   |
+| `fix`            | published behaviour was wrong and now is right                                        | patch   |
+| `feat!` / `fix!` | a user must change their code or maps (renamed export, format change, removed option) | major   |
+| `perf`           | same behaviour, measurably faster or smaller                                          | patch   |
+| `docs`           | README, docs/, ADRs, tasks, evidence                                                  | none    |
+| `test`           | tests and fixtures only                                                               | none    |
+| `refactor`       | internal structure, no change visible to users                                        | none    |
+| `ci`             | workflows, release automation                                                         | none    |
+| `build`          | package.json scripts, tsconfig, bundling, guards                                      | none    |
+| `chore`          | anything else that users never see                                                    | none    |
 
 Examples from this repository:
 

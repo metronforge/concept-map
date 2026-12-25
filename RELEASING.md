@@ -13,8 +13,9 @@ No npm token or local publishing is needed.
    The **Validate PR title** check rejects invalid titles and reruns when the
    title changes or commits are pushed. It reads metadata only, including for
    forks; it never checks out PR code.
-2. Squash-merge with the PR title as the commit title. Before 1.0, `feat` and
-   breaking changes (`!`) bump the minor version; `fix` bumps the patch.
+2. Squash-merge with the PR title as the commit title. In 1.x and later,
+   `fix` bumps the patch version and `feat` bumps the minor version.
+   A breaking change marked with `!` bumps the major version.
    Other non-breaking types such as `docs`, `test`, `refactor` and `chore`
    do not by themselves request a release. Do not edit versions or create tags
    by hand.

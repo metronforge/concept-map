@@ -101,7 +101,6 @@ ESM only, Node ≥ 22.14, `zod` 4. The layout engine is optional: use
 
 ## Documentation
 
-- [Stability policy for 1.x](docs/ARCHITECTURE.md#stability-policy-for-1x)
 - [Map format](docs/FORMAT.md): every field, text marks and layout hints
 - [Layout](docs/LAYOUT.md): engines, fonts, narrow screens and errors
 - [Check a drawing](docs/LAYOUT.md#check-a-drawing): find overlaps, broken arrows and crossed labels
@@ -109,5 +108,8 @@ ESM only, Node ≥ 22.14, `zod` 4. The layout engine is optional: use
 - [CSS properties](docs/CSS.md): match your site's colours and fonts
 - [Layout comparison](https://metronforge.github.io/concept-map/): by hand, dagre and ELK
 
-Before 1.0 a minor version may change the API; see the [changelog](CHANGELOG.md).
+In 1.x, breaking the [documented stable API](docs/ARCHITECTURE.md#stability-policy-for-1x)
+or [map format 3](docs/FORMAT.md#compatibility-in-1x) requires a new major version.
+See the [changelog](CHANGELOG.md) for changes by release.
+
 [Contributing](CONTRIBUTING.md) · [Roadmap](docs/ROADMAP.md) · MIT

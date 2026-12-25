@@ -23,7 +23,7 @@ The decision records explain [the five kernel concepts](adr/0001-kernel.md),
 | Entity    | An instance with identity and named properties                                     | `thermo: Thermometer`                                     |
 | Value     | Immutable data without identity                                                    | `36.9` or `armpit`                                        |
 | Property  | A typed slot on an entity, possibly a link to another entity                       | `reading: Temperature`, `placedOn: Person?`               |
-| Operation | An action with parameters, optional performer, preconditions, outcomes and effects | `putIn(thermo) by mira`                                   |
+| Operation | An action with parameters, optional performer, preconditions, outcomes and effects | `putIn(thermo) by charles`                                |
 | Order     | A partial order on actions                                                         | Shake the thermometer down before putting it in place     |
 
 A **fact** is one property value, such as `thermo.reading == 36.9`.
@@ -360,7 +360,7 @@ scenario and step when available.
 
 | Message                                                             | Negative example                                                  |
 | ------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `mira.bodyTemp must be a number, got "warm"`                        | [expected-number.cmp](../corpus/negative/expected-number.cmp)     |
+| `charles.bodyTemp must be a number, got "warm"`                     | [expected-number.cmp](../corpus/negative/expected-number.cmp)     |
 | `email.enabled must be true or false, got "yes"`                    | [expected-boolean.cmp](../corpus/negative/expected-boolean.cmp)   |
 | `argument "v" of fill must be text, got 1234`                       | [expected-text.cmp](../corpus/negative/expected-text.cmp)         |
 | `anna.skills must be a set of Skill, got meat`                      | [expected-set.cmp](../corpus/negative/expected-set.cmp)           |
@@ -377,7 +377,7 @@ scenario and step when available.
 | --------------------------------------------------------------- | --------------------------------------------------------------- |
 | `unknown name "send"`                                           | [unknown-name.cmp](../corpus/negative/unknown-name.cmp)         |
 | `Element has no property "contents"`                            | [unknown-property.cmp](../corpus/negative/unknown-property.cmp) |
-| `mira.bodyTemp is not set`                                      | [unset-property.cmp](../corpus/negative/unset-property.cmp)     |
+| `charles.bodyTemp is not set`                                   | [unset-property.cmp](../corpus/negative/unset-property.cmp)     |
 | `submit.target is none, so submit.target.visible has no value`  | [read-none.cmp](../corpus/negative/read-none.cmp)               |
 | `email.content is not an entity`                                | [read-scalar.cmp](../corpus/negative/read-scalar.cmp)           |
 | `email.content is not a number`                                 | [not-a-number.cmp](../corpus/negative/not-a-number.cmp)         |

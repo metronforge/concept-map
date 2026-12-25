@@ -4,9 +4,9 @@ use "../thermometer.cmp"
 
 scenario "Forgot to shake it down" {
   start {
-    mira.bodyTemp = 38.2
+    charles.bodyTemp = 38.2
     thermo.reading = 36.9
     thermo.location = case
   }
-  step "Put it in place": putIn(thermo) by mira
+  step "Put it in place": putIn(thermo) by charles
 }

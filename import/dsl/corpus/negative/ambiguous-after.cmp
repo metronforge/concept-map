@@ -5,9 +5,9 @@ anna: Person
 
 scenario "Wait for a repeated reading" {
   parallel {
-    lane mira {
+    lane charles {
       repeat 2 {
-        step "Read": read(thermo) by mira
+        step "Read": read(thermo) by charles
       }
     }
     lane anna {

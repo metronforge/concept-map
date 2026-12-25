@@ -26,7 +26,7 @@ and execution rules. A file is ready only when `concept-map check` passes.
    - `define` for facts derived from properties (`ready`, `fever`);
    - `op` for every action, with `requires`, `outcome … when …` and
      `effect`.
-5. **Declare the instances** (`mira: Person "Mira"`). Give a label when
+5. **Declare the instances** (`charles: Person "Charles"`). Give a label when
    the name is not good English for a reader.
 6. **Write the scenarios.** `start` lists only values that differ from the
    defaults. One `step` per action. End with every `end` state that makes

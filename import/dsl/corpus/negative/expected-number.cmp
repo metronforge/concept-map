@@ -1,8 +1,8 @@
-// expect-error: mira.bodyTemp must be a number, got "warm"
+// expect-error: charles.bodyTemp must be a number, got "warm"
 use "../thermometer.cmp"
 
 scenario "Describe a temperature in words" {
   start {
-    mira.bodyTemp = "warm"
+    charles.bodyTemp = "warm"
   }
 }

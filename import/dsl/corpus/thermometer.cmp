@@ -40,23 +40,23 @@ op remove(t: Thermometer) by p: Person {
 
 op read(t: Thermometer) by p: Person // query: no effects
 
-mira: Person
+charles: Person
 thermo: Thermometer
 
 scenario "Measuring temperature" {
   view states
   start {
-    mira.bodyTemp = 38.2
+    charles.bodyTemp = 38.2
     thermo.reading = 36.9
     thermo.location = case
   }
-  step "Shake it down": shakeDown(thermo) by mira
-  step "Put it in place": putIn(thermo) by mira
+  step "Shake it down": shakeDown(thermo) by charles
+  step "Put it in place": putIn(thermo) by charles
   step "Mercury rises": equilibrate(thermo)
-  step "Take it out": remove(thermo) by mira
-  step "Read it": read(thermo) by mira
+  step "Take it out": remove(thermo) by charles
+  step "Read it": read(thermo) by charles
   end "Measured" {
     thermo.location == case
-    fever(mira)
+    fever(charles)
   }
 }

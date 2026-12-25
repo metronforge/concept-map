@@ -5,7 +5,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { check, describeDefects } from "../../src/layout/index";
 
 for (const width of [1280, 390])
-  for (const name of ["coffee", "door", "gcd", "side-hints"])
+  for (const name of ["coffee", "door", "gcd", "agent", "side-hints"])
     for (const variant of ["dagre", "dagre-plain", "elk", "elk-plain"])
       test(`${name} ${variant} ${width}px: the checker judges the map drawn after fonts load`, async ({
         page,

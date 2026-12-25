@@ -23,7 +23,7 @@ for (const [id, report] of Object.entries(book))
   write(`book/${id}.json`, { [id]: report });
 
 const examples = {};
-for (const name of ["coffee", "door", "gcd"]) {
+for (const name of ["coffee", "door", "gcd", "agent"]) {
   const source = SourceMapSchema.parse(
     JSON.parse(readFileSync(`examples/${name}/map.json`, "utf8")),
   );

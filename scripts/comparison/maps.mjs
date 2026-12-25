@@ -78,6 +78,7 @@ export function exampleMaps() {
     "coffee",
     "door",
     "gcd",
+    "agent",
     "side-hints",
     "relations",
     "free",

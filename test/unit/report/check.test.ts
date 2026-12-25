@@ -211,7 +211,7 @@ describe("recorded baseline", () => {
     expect(reports).toEqual(recorded("examples.json"));
   });
   it("keeps automatic examples clear with and without scenario intent", async () => {
-    for (const name of ["coffee", "door", "gcd"])
+    for (const name of ["coffee", "door", "gcd", "agent"])
       for (const engine of [dagreEngine, elkEngine]) {
         const source = example(name);
         const without = check(
@@ -225,7 +225,10 @@ describe("recorded baseline", () => {
         expect(withIntent.reading.nonReturn.share).toBeGreaterThanOrEqual(
           without.reading.nonReturn.share!,
         );
-        expect(withIntent.reading.returns.share).toBe(1);
+        // The first agent run succeeds without a return trip.
+        expect(withIntent.reading.returns.share).toBe(
+          name === "agent" ? null : 1,
+        );
         expect(withIntent.crossings.count).toBeLessThanOrEqual(
           without.crossings.count,
         );

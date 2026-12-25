@@ -101,14 +101,19 @@ function parsedMaps() {
     resolved: hash(JSON.stringify(ResolvedMapSchema.parse(map))),
     source: hash(JSON.stringify(stripGeometry(map))),
   }));
-  const examples = ["coffee", "door", "gcd", "side-hints", "same-rank"].map(
-    (id) => ({
-      id,
-      source: hash(
-        JSON.stringify(SourceMapSchema.parse(read(`examples/${id}/map.json`))),
-      ),
-    }),
-  );
+  const examples = [
+    "coffee",
+    "door",
+    "gcd",
+    "agent",
+    "side-hints",
+    "same-rank",
+  ].map((id) => ({
+    id,
+    source: hash(
+      JSON.stringify(SourceMapSchema.parse(read(`examples/${id}/map.json`))),
+    ),
+  }));
   return {
     book: maps,
     examples,

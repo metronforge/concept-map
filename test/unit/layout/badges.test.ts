@@ -8,7 +8,7 @@ for (const [name, engine] of [
   ["dagre", dagreEngine],
   ["elk", elkEngine],
 ] as const)
-  for (const example of ["coffee", "door", "gcd"])
+  for (const example of ["coffee", "door", "gcd", "agent"])
     test(`${name} ${example}: step and repeat badges clear every label`, async () => {
       const source = JSON.parse(
         readFileSync(`examples/${example}/map.json`, "utf8"),

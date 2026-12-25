@@ -12,7 +12,7 @@ import { bookMaps, stripGeometry } from "../../../scripts/comparison/maps.mjs";
 // Idempotence below still includes all original, unmodified book drawings.
 const sources = [
   ...bookMaps().map(({ manual }) => stripGeometry(manual)),
-  ...["coffee", "door", "gcd"].map((name) =>
+  ...["coffee", "door", "gcd", "agent"].map((name) =>
     SourceMapSchema.parse(
       JSON.parse(readFileSync(`examples/${name}/map.json`, "utf8")),
     ),

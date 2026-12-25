@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Where is order 42?</title>
+    <link rel="icon" href="data:," />
+    <!-- x-release-please-start-version -->
+    <link
+      rel="stylesheet"
+      href="https://esm.sh/@metronforge/concept-map@1.0.0/css"
+    />
+    <!-- x-release-please-end -->
+    <style>
+      body {
+        font: 16px/1.6 system-ui;
+        max-width: 960px;
+        margin: 32px auto;
+        padding: 0 16px;
+        color: #182536;
+        background: #faf9f6;
+      }
+      a {
+        color: #24558c;
+      }
+      concept-map {
+        display: block;
+        container-type: inline-size;
+      }
+      .map-ui {
+        --cmap-bg: #fff;
+        --cmap-fg: #182536;
+        --cmap-border: #c4cbd2;
+        --cmap-muted-fg: #526174;
+        --cmap-layer-host: #39766b;
+        --cmap-layer-model: #674395;
+      }
+      .map-figure {
+        margin: 28px 0;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "map" "head" "more";
+        grid-template-rows: auto;
+        row-gap: 12px;
+      }
+      .map-figure > section {
+        display: block;
+      }
+      .map-ui .panel.head,
+      .map-ui .panel.more {
+        border: 1px solid var(--cmap-border);
+        border-radius: 8px;
+      }
+      .map-ui .map {
+        overflow-x: auto;
+      }
+    </style>
+    <!-- x-release-please-start-version -->
+    <script
+      type="module"
+      src="https://esm.sh/@metronforge/concept-map@1.0.0/element"
+    ></script>
+    <!-- x-release-please-end -->
+  </head>
+  <body>
+    <h1>Where is order 42?</h1>
+    <p>
+      An AI assistant can ask for an order update. The host decides what it may
+      read and checks the result before the assistant replies.
+    </p>
+    <p>
+      Try Blocked and Failed check. Which one stops the tool from running?
+      Follow the return arrows to see what changes on the next attempt.
+    </p>
+    <concept-map src="./map.json" layout="dagre"></concept-map>
+    <p>
+      <a href="./map.json">Source map without coordinates</a> ·
+      <a href="./README.md">Authoring notes</a>
+    </p>
+    <noscript
+      >Enable JavaScript to play the map, or read the source map
+      above.</noscript
+    >
+  </body>
+</html>

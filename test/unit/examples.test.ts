@@ -15,7 +15,7 @@ const source = (name: string) =>
   SourceMapSchema.parse(JSON.parse(read(name, "map.json")));
 
 describe("standalone examples", () => {
-  for (const name of ["coffee", "door", "gcd"]) {
+  for (const name of ["coffee", "door", "gcd", "agent"]) {
     it(`${name} has a coordinate-free map and a single CDN script`, async () => {
       const map = source(name);
       const resolved = await layout(map, dagreEngine);
@@ -78,7 +78,7 @@ describe("pinned package versions", () => {
   const files = config.packages["."]["extra-files"];
 
   it("lists every file that pins a version", () => {
-    for (const name of ["coffee", "door", "gcd"])
+    for (const name of ["coffee", "door", "gcd", "agent"])
       for (const file of ["index.html", "README.md"])
         expect(files).toContain(`examples/${name}/${file}`);
     expect(files).toContain("README.md");

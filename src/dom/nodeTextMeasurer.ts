@@ -62,6 +62,6 @@ function measureVariant(
   const tag = group.querySelector<SVGTextElement>(".tag");
   if (tag) tag.textContent = variant.kind === "tag" ? variant.text : node.tag!;
   // geometry.textBox reads SVG-local bounds, independent of viewport scaling.
-  fitNodeText(group, node.box, geometry(group.ownerSVGElement!));
+  fitNodeText(group, map, node, geometry(group.ownerSVGElement!));
   return measureSvgText(variant.kind === "tag" ? tag! : label);
 }

@@ -1,4 +1,5 @@
-import { viewport, iconSlot } from "../schema/viewport.js";
+import { nodeText } from "../schema/node-positions.js";
+import { viewport, iconSpace } from "../schema/viewport.js";
 import type { ResolvedMap } from "../schema.js";
 import {
   labelMinimum,
@@ -59,26 +60,39 @@ export function sizeLabels(
   sizeMap(root, svg, viewport(map.viewBox)[2]);
   svg.querySelectorAll<SVGGElement>(".node").forEach((group) => {
     const node = map.nodes[group.dataset.node!];
-    if (node) fitNodeText(group, node.box, geo);
+    if (node) fitNodeText(group, map, node, geo);
   });
   fitEdgeLabels(root, map, svg, rewrap);
 }
 
 /** Fit one node exactly as the player does, including tag spacing. */
-export function fitNodeText(group: SVGGElement, box: number[], geo: Geometry) {
+export function fitNodeText(
+  group: SVGGElement,
+  map: ResolvedMap,
+  node: ResolvedMap["nodes"][string],
+  geo: Geometry,
+) {
   const tag = group.querySelector<SVGTextElement>(".tag");
   if (!tag) return;
   tag.removeAttribute("textLength");
-  const icon = group.querySelector(".kind-icon");
-  const available = box[2] - 16 - (icon ? iconSlot : 0);
+  const { box } = node;
+  const icon = iconSpace(map, node);
+  const available = box[2] - 16 - icon;
   if ((!icon || available > 0) && tag.getComputedTextLength() > available) {
     tag.setAttribute("textLength", String(available));
     tag.setAttribute("lengthAdjust", "spacing");
   }
   const label = group.querySelector<SVGTextElement>("text:not(.tag)")!;
-  label.setAttribute("y", String(box[1] + 17));
-  tag.setAttribute("y", String(box[1] + 32));
-  const fitted = fitNodeLabels(box, geo.textBox(label), geo.textBox(tag));
+  const positions = nodeText(map, node);
+  const baseline = { main: positions.main[1], tag: positions.tag[1] };
+  label.setAttribute("y", String(baseline.main));
+  tag.setAttribute("y", String(baseline.tag));
+  const fitted = fitNodeLabels(
+    box,
+    geo.textBox(label),
+    geo.textBox(tag),
+    baseline,
+  );
   label.setAttribute("y", String(fitted.main));
   tag.setAttribute("y", String(fitted.tag));
 }

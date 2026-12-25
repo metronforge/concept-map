@@ -20,7 +20,7 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Node kinds and icons. Measured 50648 B + 31 B.
+    // Node kinds and icons. Measured 50678 B + 1 B.
     limit: "50679 B",
   },
   {
@@ -30,7 +30,7 @@ const cases = [
       "dist/dom/index.js": "{ MapPlayer, connectConcepts }",
     },
     gzip: true,
-    // Node kinds and icons. Measured 26623 B + 56 B.
+    // Node kinds and icons. Measured 26654 B + 25 B.
     limit: "26679 B",
   },
   {

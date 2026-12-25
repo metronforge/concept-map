@@ -19,12 +19,13 @@ export function placeLabels(
   fixed: ReadonlySet<string> = new Set(),
   measure?: NodeTextMeasurer,
   textSize = TEXT,
+  margin?: number,
 ): ResolvedMap {
   // Every move reduces an integer penetration sum without worsening any gap,
   // so the initial finite sum bounds the number of successful passes.
   let current = map;
   for (;;) {
-    const next = placeLabelPass(current, fixed, measure, textSize);
+    const next = placeLabelPass(current, fixed, measure, textSize, margin);
     if (
       Object.keys(next.edges).every(
         (id) => next.edges[id] === current.edges[id],
@@ -40,6 +41,7 @@ function placeLabelPass(
   fixed: ReadonlySet<string>,
   measure?: NodeTextMeasurer,
   textSize = TEXT,
+  margin?: number,
 ): ResolvedMap {
   const fields = labelObstacles(map, measure, textSize);
   const gaps = lineGaps(Object.values(fields.lines).flat());
@@ -47,10 +49,7 @@ function placeLabelPass(
   for (const [id, box] of Object.entries(fields.boxes)) {
     if (fixed.has(`label:${id}`)) continue;
     const obstacles = fields.nodes.concat(otherValues(fields.boxes, id));
-    const contacts = contactReduction(box, [
-      ...obstacles.map((o) => (b: LayoutBox) => rectGap(b, o)),
-      ...gaps,
-    ]);
+    const contacts = reductions(box, obstacles, gaps);
     const edge = map.edges[id];
     const size = map.measurement!.labels[id];
     if (
@@ -63,7 +62,7 @@ function placeLabelPass(
       edge.label!.at,
       viewport(map.viewBox),
       contacts ?? (() => 0),
-      fields.steps,
+      clearMove(fields, size, margin),
       size,
       obstacles,
       fields.lines[id],
@@ -74,6 +73,30 @@ function placeLabelPass(
     fields.boxes[id] = labelBox(at, size, 0);
   }
   return { ...map, edges };
+}
+
+function reductions(
+  box: LayoutBox,
+  obstacles: LayoutBox[],
+  gaps: ReturnType<typeof lineGaps>,
+) {
+  return contactReduction(box, [
+    ...obstacles.map((o) => (b: LayoutBox) => rectGap(b, o)),
+    ...gaps,
+  ]);
+}
+
+// The 1/64-unit penetration grid orders repairs. It is not a visual gap.
+function clearMove(
+  fields: ReturnType<typeof labelObstacles>,
+  size: LabelSize,
+  margin?: number,
+) {
+  if (margin === undefined) return fields.steps;
+  const gap = margin + (size.uncertainty ?? 0);
+  return (box: LayoutBox, paint: LayoutBox) =>
+    fields.steps(box, paint) &&
+    fields.nodes.every((node) => rectGap(paint, node) >= gap);
 }
 
 function requiredPinStepContact(

@@ -20,8 +20,8 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Reserve arrow numbers at the drawn size. Measured 48488 B + 100 B.
-    limit: "48588 B",
+    // Keep authored numbers on arrows and labels clear of boxes. Measured 49169 B + 100 B.
+    limit: "49269 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -30,8 +30,8 @@ const cases = [
       "dist/dom/index.js": "{ MapPlayer, connectConcepts }",
     },
     gzip: true,
-    // Reserve arrow numbers at the drawn size. Measured 25787 B + 100 B.
-    limit: "25887 B",
+    // Keep authored numbers on arrows and labels clear of boxes. Measured 26227 B + 100 B.
+    limit: "26327 B",
   },
   {
     name: "server render (pre-resolved map)",
@@ -62,8 +62,8 @@ const cases = [
       "dist/layout/index.js": "{ layout, measureLabel }",
     },
     gzip: true,
-    // Reserve arrow numbers at the drawn size. Measured 31484 B + 100 B.
-    limit: "31584 B",
+    // Share number placement between layout and refinement. Measured 31588 B + 100 B.
+    limit: "31688 B",
   },
   {
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",

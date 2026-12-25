@@ -12,7 +12,7 @@ import { placeAnnotations, placeRaw } from "./stages/placement.js";
 import { byDrawing } from "./drawing-cache.js";
 import { routesWithCrossings } from "./route-facts.js";
 import { atWidth, drawingSize } from "./width.js";
-import { refine } from "./stages/refine.js";
+import { refineLayout } from "./stages/refine.js";
 
 export interface RouteRefinement {
   measurer: Measurer;
@@ -124,7 +124,7 @@ function routeFacts(
     refined: () =>
       (final ??= routesWithCrossings(
         source,
-        refine(map, measureLabel),
+        refineLayout(map, measureLabel),
         { measureLabel },
         raw,
       )),

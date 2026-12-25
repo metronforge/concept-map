@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.1.0](https://github.com/metronforge/concept-map/compare/v1.0.0...v1.1.0) (2026-12-25)
+
+
+### Features
+
+* draw nodes as circles, diamonds and state-machine marks ([08bdbea](https://github.com/metronforge/concept-map/commit/08bdbea5ecee322fc76f7ae61578d1a4af91e6b9))
+* mark what a node stands for with a kind and an icon ([1967bbd](https://github.com/metronforge/concept-map/commit/1967bbdb8915ae45c5753039dac86de67861f6cf))
+* write maps as text with the experimental dsl entry ([63db2d6](https://github.com/metronforge/concept-map/commit/63db2d692fc83afa408e0a82ad5e5ca8f8859a75))
+
+
+### Bug Fixes
+
+* keep short variable names on one line ([6e6a004](https://github.com/metronforge/concept-map/commit/6e6a00423104b97b53a333511c340af442b296b2))
+
 ## [1.0.0](https://github.com/metronforge/concept-map/compare/v0.11.0...v1.0.0) (2026-12-25)
 
 

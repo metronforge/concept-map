@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { ResolvedMapSchema } from "../../../src/schema.js";
 import { stripGeometry } from "../../../scripts/comparison/maps.mjs";
 import { safeJointSketch } from "../../../src/layout/joint-safety.js";
-import { refine } from "../../../src/layout/stages/refine.js";
+import { refine, refineLayout } from "../../../src/layout/stages/refine.js";
 import type { NodeTextMeasurer } from "../../../src/layout/occupied-extent.js";
 import fixture from "../../fixtures/map.json" with { type: "json" };
 
@@ -40,7 +40,12 @@ test("rejects a contact exposed by refinement with scenario ink", () => {
     id === "a"
       ? [{ box: [-10, -90.5, 250, 500], measurement: "estimated" }]
       : [];
-  const actual = refine(after, host, ink);
+  // No clear place exists in the viewport. Display refinement keeps the
+  // measured centre at 90 + 150 + 10, while layout still tries partial repair.
+  const display = refine(after, host, ink);
+  expect(display.edges.ab.label!.at).toEqual([240, 120]);
+  expect(refine(display, host, ink)).toEqual(display);
+  const actual = refineLayout(after, host, ink);
   const [x, baseline] = actual.edges.ab.label!.at;
   // Intersect the final 20 by 10 ink rectangle with node a directly.
   expect(Math.min(x + 20, 60) - Math.max(x, 10)).toBeCloseTo(10);

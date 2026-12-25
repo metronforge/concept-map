@@ -20,8 +20,8 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Fit hand drawings to their column. Measured 48723 B + 100 B.
-    limit: "48823 B",
+    // Fit hand drawings and keep authored markers. Measured 49401 B + 100 B.
+    limit: "49501 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -30,8 +30,8 @@ const cases = [
       "dist/dom/index.js": "{ MapPlayer, connectConcepts }",
     },
     gzip: true,
-    // Fit hand drawings to their column. Measured 25964 B + 100 B.
-    limit: "26064 B",
+    // Fit hand drawings and keep authored markers. Measured 26403 B + 100 B.
+    limit: "26503 B",
   },
   {
     name: "server render (pre-resolved map)",
@@ -62,8 +62,8 @@ const cases = [
       "dist/layout/index.js": "{ layout, measureLabel }",
     },
     gzip: true,
-    // Reserve arrow numbers at the drawn size. Measured 31484 B + 100 B.
-    limit: "31584 B",
+    // Share number placement between layout and refinement. Measured 31588 B + 100 B.
+    limit: "31688 B",
   },
   {
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",

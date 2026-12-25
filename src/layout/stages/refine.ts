@@ -5,6 +5,10 @@ import type { NodeTextMeasurer } from "../occupied-extent.js";
 import type { LabelSize, LayoutPoint } from "../types.js";
 import { measured } from "../measured.js";
 import { placeAnnotations } from "./placement.js";
+import { positionNumbers, numberObstacles } from "./number-placement.js";
+import { placeLabels } from "./label-placement.js";
+import { slideNumber } from "./slide-number.js";
+import { checkThresholds } from "./contact-inputs.js";
 import { fixedAnnotations } from "./fixed-annotations.js";
 const style = { fontSize: 10.5, mono: true };
 
@@ -48,19 +52,60 @@ export function refine(
   nodeText?: NodeTextMeasurer,
 ): ResolvedMap {
   const size = drawingSize(measurer);
-  const text = labels(map, measurer);
-  const measuredMap = {
-    ...map,
-    measurement: { name: measurer.name, labels: text.sizes },
-    edges: text.edges,
+  const current = remeasure(map, measurer);
+  const fixed = fixedAnnotations(
+    current,
+    measurer,
+    nodeText ?? (() => []),
+    size,
+  );
+  const numbers = (input: ResolvedMap) => {
+    const { obstacles } = numberObstacles(input, nodeText, undefined, size);
+    return positionNumbers(input, fixed, (at, near, path) =>
+      slideNumber(at, obstacles, input.viewBox, near, size, path),
+    );
   };
+  const numbered = numbers(current);
+  const result = placeLabels(
+    numbered,
+    fixed,
+    nodeText,
+    size,
+    checkThresholds({ textSize: size }).margin,
+  );
+  // A label may have vacated the only usable stretch of an arrow.
+  return Object.keys(result.edges).some(
+    (id) => result.edges[id] !== numbered.edges[id],
+  )
+    ? numbers(result)
+    : result;
+}
+
+/** During automatic layout the engine is still choosing the drawing. Keep
+ * its existing free placement and scoring separate from display repair. */
+export function refineLayout(
+  map: ResolvedMap,
+  measurer: Measurer,
+  nodeText?: NodeTextMeasurer,
+) {
+  const size = drawingSize(measurer);
+  const current = remeasure(map, measurer);
   return placeAnnotations(
-    measuredMap,
-    fixedAnnotations(measuredMap, measurer, nodeText, size),
+    current,
+    fixedAnnotations(current, measurer, nodeText, size),
     nodeText,
     undefined,
     size,
   );
+}
+
+function remeasure(map: ResolvedMap, measurer: Measurer) {
+  const text = labels(map, measurer);
+  return {
+    ...map,
+    measurement: { name: measurer.name, labels: text.sizes },
+    edges: text.edges,
+  };
 }
 
 // Shared variant adapter for the browser refinement boundary.

@@ -3,7 +3,7 @@ import type { ResolvedMap, SourceMap } from "../schema.js";
 import type { Measurer } from "./ports.js";
 import type { SketchMeasures } from "./sketch-choice.js";
 import { sketchReport } from "./sketch-report.js";
-import { refine } from "./stages/refine.js";
+import { refineLayout } from "./stages/refine.js";
 import { atWidth } from "./width.js";
 import { resolvedBends } from "./sketch-bends.js";
 import { rankTick } from "./relations/sketch-ranks.js";
@@ -24,7 +24,7 @@ export function measureSketch(
   const final =
     widthEm === undefined
       ? raw
-      : sketchReport(source, refine(resolved, measure), options);
+      : sketchReport(source, refineLayout(resolved, measure), options);
   const pins = (source.layout?.hints ?? []).flatMap((hint) =>
     hint.kind === "pin" && hint.strength === "preferred"
       ? [{ at: hint.at, box: resolved.nodes[hint.node].box }]

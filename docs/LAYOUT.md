@@ -213,12 +213,12 @@ checked against each other, and kept apart by number placement, only when
 some state paints both; their contact names that state in `when`, with
 `scenario` and, in step mode, `step`.
 
-`refine` is pure: it returns a new map. Without recorded measurements, it keeps
-authored label anchors and records the measured sizes. Later refinements preserve
-label centres using the previous measurements. It moves a step number only when it covers measured text, its paint clearance, or a node box. It uses the
-existing outward candidate search. Node boxes, lanes, frames, paths and the
-view box stay unchanged. It does not fix lines crossing labels or overlapping
-numbers; `check` reports remaining defects. Measurement provenance occupies
+`refine` returns a new map. It keeps clear anchors and uses saved measurements
+to preserve label centres when fonts change. A blocked number slides along its
+arrow, first seeking 3 units of clearance, then trying without the margin.
+Moved labels must clear boxes by the normal check margin. With no suitable
+position, the annotation stays put and `check` reports remaining contacts.
+Boxes, lanes, frames, paths and the view box stay fixed. Measurements occupy
 one optional resolved field, described in [FORMAT](FORMAT.md#text-measurements).
 
 The optional third argument, `refine(resolved, measurer, nodeText)`, supplies

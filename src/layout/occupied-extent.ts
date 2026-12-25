@@ -1,3 +1,4 @@
+import { iconBox, iconSpace } from "../schema/viewport.js";
 import type { SourceMap, ResolvedMap } from "../schema.js";
 import type { LayoutBox, LayoutResult } from "./types.js";
 import type { TextMeasurement } from "./text-measurement.js";
@@ -36,7 +37,7 @@ export function occupiedExtents(
 
 /** Candidate boxes use the same attachment geometry as resolved drawings. */
 export function occupiedNodeExtents(
-  map: Pick<SourceMap, "scenarios" | "callouts">,
+  map: Pick<SourceMap, "scenarios" | "callouts" | "nodes" | "kinds">,
   size: number,
   boxes: LayoutResult["nodes"],
   measure?: NodeTextMeasurer,
@@ -44,6 +45,14 @@ export function occupiedNodeExtents(
   const parts: Record<string, Part[]> = Object.fromEntries(
     Object.entries(boxes).map(([id, box]) => [id, [{ id: `node:${id}`, box }]]),
   );
+  // Automatic boxes contain the icon. A smaller authored box stays fixed.
+  if (map.kinds)
+    for (const [id, box] of Object.entries(boxes)) {
+      if (!iconSpace(map, map.nodes[id])) continue;
+      const icon = iconBox(box);
+      if (icon[0] + icon[2] > box[0] + box[2] || icon[3] > box[3])
+        parts[id].push({ id: `icon:${id}`, box: icon });
+    }
   const circle = (node: string, id: string, at: Vec, r: number) =>
     parts[node].push({
       id,

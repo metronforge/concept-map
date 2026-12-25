@@ -1,11 +1,20 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { z } from "zod";
 import { SourceMapSchema, ResolvedMapSchema } from "../dist/index.js";
+import { tableLimit } from "../dist/schema/kinds.js";
 for (const [name, schema] of [
   ["source", SourceMapSchema],
   ["resolved", ResolvedMapSchema],
 ]) {
   const path = new URL(`../${name}-map.schema.json`, import.meta.url);
+  // Record cardinality is a runtime refinement. Supply the equivalent JSON
+  // keyword here so clients do not have to bundle Zod's metadata registry.
+  const shape = z.toJSONSchema(schema, {
+    target: "draft-2020-12",
+    io: "input",
+  });
+  for (const field of ["kinds", "icons"])
+    shape.properties[field].maxProperties = tableLimit;
   const json =
     JSON.stringify(
       {
@@ -18,7 +27,7 @@ for (const [name, schema] of [
           name === "source"
             ? "Concept map content and layout hints without drawing geometry."
             : "Concept map with drawing geometry for rendering and playback.",
-        ...z.toJSONSchema(schema, { target: "draft-2020-12", io: "input" }),
+        ...shape,
       },
       null,
       2,

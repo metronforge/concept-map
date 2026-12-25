@@ -8,6 +8,7 @@ export function checkRoles(colors: Colors, report: ColorReport): void {
     const ghost = path.startsWith("ghost.");
     const minimum = minimumContrast(path);
     for (const background of ["base.bg", "base.node"]) {
+      if (path.startsWith("kinds.") && background !== "base.node") continue;
       const ratio = contrast(color, colors.get(background)!);
       report.metrics.contrasts.push({
         path,

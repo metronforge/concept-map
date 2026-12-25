@@ -176,12 +176,18 @@ test("both committed JSON Schemas describe author input including defaults", () 
     ["source", SourceMapSchema],
     ["resolved", ResolvedMapSchema],
   ] as const) {
+    const shape = z.toJSONSchema(schema, {
+      target: "draft-2020-12",
+      io: "input",
+    });
+    for (const field of ["kinds", "icons"])
+      Object.assign(shape.properties![field], { maxProperties: 100 });
     expect(JSON.parse(readFileSync(`${name}-map.schema.json`, "utf8"))).toEqual(
       {
         $id: `https://unpkg.com/@metronforge/concept-map@1/${name}-map.schema.json`,
         title: expect.stringMatching(/\S/),
         description: expect.stringMatching(/\S/),
-        ...z.toJSONSchema(schema, { target: "draft-2020-12", io: "input" }),
+        ...shape,
       },
     );
   }

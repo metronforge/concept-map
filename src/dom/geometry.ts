@@ -1,4 +1,4 @@
-import { viewport } from "../schema/viewport.js";
+import { viewport, iconSlot } from "../schema/viewport.js";
 import type { ResolvedMap } from "../schema.js";
 import {
   labelMinimum,
@@ -69,8 +69,10 @@ export function fitNodeText(group: SVGGElement, box: number[], geo: Geometry) {
   const tag = group.querySelector<SVGTextElement>(".tag");
   if (!tag) return;
   tag.removeAttribute("textLength");
-  if (tag.getComputedTextLength() > box[2] - 16) {
-    tag.setAttribute("textLength", String(box[2] - 16));
+  const icon = group.querySelector(".kind-icon");
+  const available = box[2] - 16 - (icon ? iconSlot : 0);
+  if ((!icon || available > 0) && tag.getComputedTextLength() > available) {
+    tag.setAttribute("textLength", String(available));
     tag.setAttribute("lengthAdjust", "spacing");
   }
   const label = group.querySelector<SVGTextElement>("text:not(.tag)")!;

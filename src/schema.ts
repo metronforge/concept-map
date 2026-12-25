@@ -1,3 +1,5 @@
+import { Kinds, Icons } from "./schema/kinds.js";
+import { kindReferences } from "./schema/icons.js";
 import { Measurement } from "./schema/measurement.js";
 import { LayoutHints } from "./schema/hints.js";
 import * as z from "zod/mini";
@@ -29,6 +31,8 @@ export function sourceMapSchema<
     title: z.string(),
     direction: z.optional(z.enum(["down", "right"])),
     layout: LayoutHints,
+    kinds: Kinds,
+    icons: Icons,
     layers: record(z.strictObject({ label: z.string() })),
     lanes: z._default(record(Lane), {}),
     frames: z._default(record(Frame), {}),
@@ -93,14 +97,17 @@ const deeper = z._default(
   z.array(z.extend(ResolvedDeeper, { why: z.string() })),
   [],
 );
-/** Layer identifiers are CSS-safe keys declared by this map, never a fixed enum. */
-function checkLayers(
+/** Check the map's layer, kind and icon names before layout or playback. */
+function checkNames(
   map: Pick<
     z.infer<ReturnType<typeof sourceMapSchema>>,
-    "layers" | "nodes" | "lanes" | "concepts"
+    "kinds" | "icons" | "layers" | "nodes" | "lanes" | "concepts"
   >,
   ctx: z.core.$RefinementCtx,
 ) {
+  kindReferences(map, (path, message) =>
+    ctx.addIssue({ code: "custom", path, message }),
+  );
   for (const field of ["nodes", "lanes", "concepts"] as const) {
     for (const [key, item] of Object.entries(map[field])) {
       if (!Object.hasOwn(map.layers, item.layer))
@@ -114,9 +121,9 @@ function checkLayers(
 }
 export const SourceMapSchema = z
   .extend(sourceMapSchema(leaves), { deeper })
-  .check(z.superRefine(checkLayers));
+  .check(z.superRefine(checkNames));
 export const ResolvedMapSchema = z
   .extend(mapSchema(leaves), { deeper })
-  .check(z.superRefine(checkLayers));
+  .check(z.superRefine(checkNames));
 export type SourceMap = z.infer<typeof SourceMapSchema>;
 export type ResolvedMap = z.infer<typeof ResolvedMapSchema>;

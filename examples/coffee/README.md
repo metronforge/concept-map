@@ -36,3 +36,7 @@ The module and stylesheet use the published npm version 1.0.0 through esm.sh:
 
 The page also supplies a readable width, a container for the player and host colours;
 the package CSS is loaded separately from the script.
+
+[From order to cup](./kinds.html) shows four node kinds in one order.
+The [source map](./kinds.json) uses the built-in user, browser and queue
+icons and supplies its own cup path. The outline still identifies the layer.

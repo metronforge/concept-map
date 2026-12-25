@@ -79,7 +79,7 @@
   background: var(--cmap-bg);
   padding: 6px;
 }
-.map-ui .map svg {
+.map-ui .map > svg {
   display: block;
   margin-inline: auto;
   height: auto;
@@ -1033,4 +1033,21 @@
   display: block;
   clear: both;
   color: var(--cmap-muted-fg);
+}
+
+.map-ui .node .kind-icon {
+  stroke-width: 1.8;
+}
+.map-ui .node.ghost .kind-icon {
+  opacity: 0.38;
+}
+.map-ui .node.cur .kind-icon,
+.map-ui .node.hl .kind-icon,
+.map-ui .node[data-callout-active] .kind-icon {
+  opacity: 1;
+  stroke-width: 2.4;
+}
+.map-ui .node.fail:not(.ghost) .kind-icon,
+.map-ui .node.failnow .kind-icon {
+  stroke: var(--cmap-fail);
 }

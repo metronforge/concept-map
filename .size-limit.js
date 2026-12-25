@@ -12,16 +12,16 @@ const cases = [
     name: "colour palette and checks (without DOM or Zod)",
     path: "dist/color/index.js",
     gzip: true,
-    // Measured 3416 B + 100 B.
-    limit: "3516 B",
+    // Node kinds and icons. Measured 3578 B + 100 B.
+    limit: "3678 B",
   },
   {
     name: "web component (pre-resolved map; with Zod)",
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Measured 49350 B + 100 B.
-    limit: "49450 B",
+    // Node kinds and icons. Measured 50579 B + 100 B.
+    limit: "50679 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -30,8 +30,8 @@ const cases = [
       "dist/dom/index.js": "{ MapPlayer, connectConcepts }",
     },
     gzip: true,
-    // Measured 26381 B + 100 B.
-    limit: "26481 B",
+    // Node kinds and icons. Measured 26579 B + 100 B.
+    limit: "26679 B",
   },
   {
     name: "server render (pre-resolved map)",
@@ -41,8 +41,8 @@ const cases = [
         "{ renderSvg, renderPanelParts, renderConcepts, derive, initialState }",
     },
     gzip: true,
-    // Measured 6372 B + 100 B.
-    limit: "6472 B",
+    // Node kinds and icons. Measured 7141 B + 100 B.
+    limit: "7241 B",
   },
   {
     name: "source and resolved validation (with Zod)",
@@ -51,8 +51,8 @@ const cases = [
       "dist/index.js": "{ SourceMapSchema, ResolvedMapSchema }",
     },
     gzip: true,
-    // Measured 12138 B + 100 B.
-    limit: "12238 B",
+    // Node kinds and icons. Measured 13429 B + 100 B.
+    limit: "13529 B",
   },
   {
     name: "layout port (with Zod; engine supplied by host)",
@@ -62,29 +62,29 @@ const cases = [
       "dist/layout/index.js": "{ layout, fontTableMeasurer }",
     },
     gzip: true,
-    // Measured 31588 B + 100 B.
-    limit: "31688 B",
+    // Node kinds and icons. Measured 32477 B + 100 B.
+    limit: "32577 B",
   },
   {
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",
     path: "dist/layout/place-stated-request.js",
     gzip: true,
-    // Measured 50959 B + 100 B.
-    limit: "51059 B",
+    // Node kinds and icons. Measured 51915 B + 100 B.
+    limit: "52015 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",
     path: "dist/layout/place-sketch.js",
     gzip: true,
-    // Measured 39258 B + 100 B.
-    limit: "39358 B",
+    // Node kinds and icons. Measured 40150 B + 100 B.
+    limit: "40250 B",
   },
   {
     name: "joint sketch selection (standalone on-demand entry)",
     path: "dist/layout/finish-sketch.js",
     gzip: true,
-    // Measured 41676 B + 100 B.
-    limit: "41776 B",
+    // Node kinds and icons. Measured 42621 B + 100 B.
+    limit: "42721 B",
   },
   {
     name: "channel routing (standalone on-demand entry)",
@@ -110,8 +110,8 @@ const cases = [
       "dist/layout/index.js": "{ checkNodeText }",
     },
     gzip: true,
-    // Measured 2672 B + 100 B.
-    limit: "2772 B",
+    // Node kinds and icons. Measured 2778 B + 100 B.
+    limit: "2878 B",
   },
   {
     name: "lane and frame heading contacts (standalone; without DOM or Zod)",
@@ -127,8 +127,8 @@ const cases = [
     name: "complete root API (with Zod)",
     path: "dist/index.js",
     gzip: true,
-    // Measured 19018 B + 100 B.
-    limit: "19118 B",
+    // Node kinds and icons. Measured 20486 B + 100 B.
+    limit: "20586 B",
   },
 ];
 export default cases.map((check) => ({

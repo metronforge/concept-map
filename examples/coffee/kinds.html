@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Coffee shop with node kinds</title>
+    <link
+      rel="stylesheet"
+      href="https://esm.sh/@metronforge/concept-map@1/css"
+    />
+    <script
+      type="module"
+      src="https://esm.sh/@metronforge/concept-map@1/element"
+    ></script>
+    <style>
+      body {
+        margin: 1rem auto;
+        max-width: 56rem;
+        padding: 0 1rem;
+        font-family: system-ui, sans-serif;
+      }
+      concept-map {
+        --cmap-layer-process: #39766b;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>From order to cup</h1>
+    <p>
+      The guest, register and queue use built-in icons. The cup is drawn in the
+      map.
+    </p>
+    <concept-map src="./kinds.json" layout="dagre"></concept-map>
+    <p>
+      <a href="./kinds.json">Source map</a> ·
+      <a href="./index.html">Original coffee shop</a>
+    </p>
+  </body>
+</html>

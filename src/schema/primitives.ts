@@ -25,6 +25,7 @@ export const Display = z.strictObject({
 });
 export const Lane = z.strictObject({ label: z.string(), layer: Layer });
 export const Node = z.strictObject({
+  kind: z.optional(Id),
   label: z.string(),
   layer: Layer,
   lane: z.optional(Id),

@@ -6,7 +6,7 @@ import { positionedNodeText } from "./stages/positioned-node-text.js";
 
 /** Compose host font metrics with the shared positioned scenario estimates. */
 export function measuredNodeText(
-  map: Pick<ResolvedMap, "nodes"> & Pick<SourceMap, "scenarios">,
+  map: Pick<ResolvedMap, "nodes" | "kinds"> & Pick<SourceMap, "scenarios">,
   measurer: Measurer,
 ) {
   const measure = measurer.measure.bind(measurer);
@@ -24,6 +24,7 @@ export function placedNodeText(
   return measuredNodeText(
     {
       scenarios: source.scenarios,
+      kinds: source.kinds,
       nodes: Object.fromEntries(
         Object.entries(source.nodes).map(([id, node]) => [
           id,

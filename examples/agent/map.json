@@ -284,7 +284,8 @@
           "log": ["Your order is out for delivery."],
           "edge": "pass"
         }
-      ]
+      ],
+      "repeatBadges": [{ "edge": "ask", "step": "allow" }]
     },
     {
       "id": "failed-check",
@@ -452,6 +453,12 @@
           "log": ["Your order is out for delivery."],
           "edge": "pass"
         }
+      ],
+      "repeatBadges": [
+        { "edge": "plan", "step": "again" },
+        { "edge": "ask", "step": "again" },
+        { "edge": "allowed", "step": "lookup" },
+        { "edge": "result", "step": "match" }
       ]
     }
   ]

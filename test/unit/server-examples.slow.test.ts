@@ -7,9 +7,9 @@ import { renderFigure } from "../../src/render/figure";
 
 // SHA-256 of each complete figure rendered on main at 4cdc5e5.
 const figures = {
-  // First published with the agent example.
+  // Agent example with repeat step numbers.
   "examples/agent/map.json":
-    "5a1dcc527410cd9df892b3c08e6c8ddc2b4f55474774cf5906b21362a1028fb4",
+    "4a75d14a8b80ea60ed181ca7980e6202dc5ae40c522d7ea1834f524cd8a98ef8",
   "examples/sketch/map.json":
     "188d8c7cff642536999730e6e537d902a8f4612172f08be4b80f8a040a03c01e",
   "examples/side-hints/map.json":

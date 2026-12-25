@@ -1,4 +1,5 @@
-import { expect, test } from "vitest";
+import { resolvedFixture } from "../fixtures/map";
+import { expect, test, vi } from "vitest";
 import * as api from "../../../src/layout/index";
 
 test("error guards accept copies by name and kind, not their prototype", () => {
@@ -78,4 +79,40 @@ test("unsupported required constraints become their own boundary exception", asy
     constraints: [expect.objectContaining({ kind: "lanes" })],
   });
   expect(api.isEngineFailedError(error)).toBe(false);
+});
+
+test("isLayoutError covers every constructor, also from a second package copy", async () => {
+  vi.resetModules();
+  const copy = await import("../../../src/layout/index");
+  expect(copy.LayoutError).not.toBe(api.LayoutError);
+  const report = api.check(resolvedFixture(), resolvedFixture());
+  for (const lib of [api, copy]) {
+    const base = { placer: "stub", message: "failed" };
+    const group = { hints: [], conflicts: [], message: "failed" };
+    const errors = [
+      new lib.LayoutError("custom", null, "failed"),
+      new lib.LayoutBudgetError(3),
+      new lib.EngineFailedError({ ...base, cause: null }),
+      new lib.ResultRejectedError({ ...base, constraint: "lanes" }),
+      new lib.UnsupportedConstraintsError({ ...base, constraints: [] }),
+      new lib.LayoutDefectsError(report, "failed"),
+      new lib.SameRankContradictionError({ ...group, status: "contradictory" }),
+      new lib.SameRankRoutingError({ ...group, status: "routing-failed" }),
+      new lib.StatedRelationsError({
+        status: "branch",
+        paths: [],
+        message: "failed",
+      }),
+    ];
+    for (const error of errors) {
+      expect(api.isLayoutError(error), error.name).toBe(true);
+      expect(copy.isLayoutError(error), error.name).toBe(true);
+    }
+  }
+  expect(
+    api.isLayoutError({ name: "StatedRelationsError", kind: "other" }),
+  ).toBe(false);
+  expect(api.isLayoutError({ name: "Other", kind: "stated-relations" })).toBe(
+    false,
+  );
 });

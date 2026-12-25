@@ -1,11 +1,8 @@
 import { expect, test, vi } from "vitest";
 import { test as property, fc } from "@fast-check/vitest";
 import { check } from "../../../src/layout/stages/report.js";
-import {
-  layout,
-  measureLabel,
-  validateReferences,
-} from "../../../src/layout/index";
+import { measureLabel } from "../../../src/layout/measure.js";
+import { layout, validateReferences } from "../../../src/layout/index";
 import { dagreEngine } from "../../../src/layout/dagre";
 import { elkEngine } from "../../../src/layout/elk";
 import { SourceMapSchema, ResolvedMapSchema } from "../../../src/schema";

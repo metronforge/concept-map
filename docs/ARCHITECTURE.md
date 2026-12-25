@@ -144,7 +144,7 @@ Rules, each enforced in CI (ADR 0003):
 
 ## 5. Contracts
 
-### Proposed stability policy for 1.x
+### Stability policy for 1.x
 
 From 1.0, breaking a documented stable contract requires a major release.
 This covers package paths, exports, types, options and defaults, element

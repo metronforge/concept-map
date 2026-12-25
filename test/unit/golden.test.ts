@@ -3,10 +3,10 @@ import { createHash } from "node:crypto";
 import golden from "../fixtures/render-golden.json" with { type: "json" };
 import fixes from "../fixtures/transition-fixes.json" with { type: "json" };
 import { resolvedMaps } from "./fixtures/maps";
+import { renderPanel } from "../../src/render/panel.js";
 import {
   derive,
   renderSvg,
-  renderPanel,
   renderConcepts,
   renderDeeper,
 } from "../../src/index";

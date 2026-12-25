@@ -1,10 +1,7 @@
 import { layoutLevel } from "../schema/level.js";
 import { selectMapInput } from "../model/input.js";
-import {
-  SourceMapSchema,
-  type ResolvedMap,
-  type SourceMap,
-} from "../schema.js";
+import { SourceMapSchema } from "../schema.js";
+import type { SourceMap, ResolvedMap } from "@metronforge/concept-map";
 import { acceptResolvedMap } from "../schema/accept.js";
 
 export type MapInput = ResolvedMap | SourceMap;

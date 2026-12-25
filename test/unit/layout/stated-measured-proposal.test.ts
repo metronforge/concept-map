@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { check, layout, measureLabel } from "../../../src/layout/index.js";
+import { measureLabel } from "../../../src/layout/measure.js";
+import { check, layout } from "../../../src/layout/index.js";
 import type { LayoutEngine } from "../../../src/layout/types.js";
 import { exactSource } from "./exact-source-fixture.js";
 

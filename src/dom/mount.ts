@@ -1,7 +1,7 @@
 import { connectConcepts } from "./concepts.js";
 import { canHydrate } from "../render/hydration.js";
-import type { ResolvedMap } from "../schema.js";
-import { renderFigure, type FigureOptions } from "../render/figure.js";
+import type { FigureOptions, ResolvedMap } from "@metronforge/concept-map";
+import { renderFigure } from "../render/figure.js";
 import { MapPlayer } from "./player.js";
 import { lineJumpsEnabled } from "./line-jumps.js";
 

@@ -1,7 +1,8 @@
 import { readFileSync, globSync } from "node:fs";
 import { expect, test } from "vitest";
 import { SourceMapSchema } from "../../../src/schema";
-import { layoutNarrow, measureLabel } from "../../../src/layout/index";
+import { measureLabel } from "../../../src/layout/measure.js";
+import { layoutNarrow } from "../../../src/layout/index";
 import { dagreEngine } from "../../../src/layout/dagre";
 import { nodeTextVariants } from "../../../src/layout/node-text-variants";
 import { viewport } from "../../../src/schema/viewport";

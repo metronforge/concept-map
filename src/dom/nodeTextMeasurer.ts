@@ -1,8 +1,8 @@
-import type { ResolvedMap } from "../schema.js";
+import type { ResolvedMap } from "@metronforge/concept-map";
 import type {
   NodeTextMeasurement,
   NodeTextVariant,
-} from "../layout/stages/node-text-fit.js";
+} from "@metronforge/concept-map/layout";
 import { measureSvgText } from "./textBounds.js";
 import { fitNodeText, geometry } from "./geometry.js";
 

@@ -172,22 +172,36 @@ transitions. Errors name the scenario, step, rule and edge or nodes involved.
 
 ## Entry points
 
-| Entry                                               | Contents                                         |
-| --------------------------------------------------- | ------------------------------------------------ |
-| `@metronforge/concept-map`                          | schemas, model and server renderers              |
-| `@metronforge/concept-map/dom`                      | `mount`, `MapPlayer`, concepts and browser ports |
-| `@metronforge/concept-map/element`                  | registers `<concept-map>`                        |
-| `@metronforge/concept-map/layout`                   | `layout`, `check`, `checkNodeText`, `refine`     |
-| `@metronforge/concept-map/layout/dagre`             | `dagreEngine`                                    |
-| `@metronforge/concept-map/layout/elk`               | `elkEngine`                                      |
-| `@metronforge/concept-map/layout/browser`           | text measurement with the page's fonts           |
-| `@metronforge/concept-map/color`                    | palette generator and colour checks              |
-| `@metronforge/concept-map/css`                      | the player stylesheet                            |
-| `@metronforge/concept-map/source-map.schema.json`   | JSON Schema of the source map                    |
-| `@metronforge/concept-map/resolved-map.schema.json` | JSON Schema of the resolved map                  |
+| Entry                                               | Contents                                     |
+| --------------------------------------------------- | -------------------------------------------- |
+| `@metronforge/concept-map`                          | schemas, model and server renderers          |
+| `@metronforge/concept-map/dom`                      | `mount`, `MapPlayer`, and `connectConcepts`  |
+| `@metronforge/concept-map/element`                  | registers `<concept-map>`                    |
+| `@metronforge/concept-map/layout`                   | `layout`, `check`, `checkNodeText`, `refine` |
+| `@metronforge/concept-map/layout/dagre`             | `dagreEngine`                                |
+| `@metronforge/concept-map/layout/elk`               | `elkEngine`                                  |
+| `@metronforge/concept-map/layout/browser`           | text measurement with the page's fonts       |
+| `@metronforge/concept-map/trace`                    | record a scenario from a run                 |
+| `@metronforge/concept-map/color`                    | palette generator and colour checks          |
+| `@metronforge/concept-map/css`                      | the player stylesheet                        |
+| `@metronforge/concept-map/source-map.schema.json`   | JSON Schema of the source map                |
+| `@metronforge/concept-map/resolved-map.schema.json` | JSON Schema of the resolved map              |
 
-## Move existing imports
+## Migration to 0.10.0
 
-Import `MapPlayer`, `connectConcepts`, `Animator`, `Playback`, `FlowHooks` and
-`Geometry` from `@metronforge/concept-map/dom`. This move from the root is
-a breaking API change. Layout subpaths and map format 3 stay the same.
+The map format is unchanged. Keep using `renderDeeper` and `data-map-fit`.
+The schema factories `mapSchema` and `sourceMapSchema` are experimental.
+
+| Old name                                                                                                            | What to do instead                                                                  |
+| ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `reduce`                                                                                                            | Call `MapPlayer.dispatch` and read `state`.                                         |
+| `planFlow`, `reducedFlow`                                                                                           | Use player playback and the `reducedMotion` option.                                 |
+| `renderPanel`                                                                                                       | Place both parts from `renderPanelParts`.                                           |
+| `escapeHtml`, `renderInline`                                                                                        | Escape host templates yourself and pass map text to the renderers.                  |
+| `Animator`, `Geometry`, `animator`, `geometry`                                                                      | Omit these options on `mount` and `MapPlayer`. The player measures and animates.    |
+| `FlowHooks`, `Playback`                                                                                             | Listen for `mapchange` and use `replay` or `destroy`. There is no segment callback. |
+| `MapPlayer.highlight`                                                                                               | Bind the concept list with `connectConcepts`.                                       |
+| `observedAttributes`, `connectedCallback`, `disconnectedCallback`, `attributeChangedCallback`                       | Let the browser manage the element lifecycle.                                       |
+| `measureLabel` export                                                                                               | Use `fontTableMeasurer.measure`. The option keeps its name.                         |
+| `LabelMeasurer`, `LabelSize`, `LabelStyle`, `Measurer`, `NodeTextMeasurement`, `NodeTextVariant`, `TextMeasurement` | Import types from `@metronforge/concept-map/layout` instead of `/layout/browser`.   |
+| Private DOM selectors and `--cmap-label-min`                                                                        | Use the public figure hooks and set `--cmap-min-text` with `fit`.                   |

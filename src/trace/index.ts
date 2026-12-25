@@ -1,9 +1,7 @@
-import { graph, type Graph } from "./graph.js";
-import type { Options, RunStep, Values, Visit } from "./record.js";
+import { graph } from "./graph.js";
+import type { RunStep, Values, Visit } from "./record.js";
 import { scenario } from "./scenario.js";
 import { snapshot } from "./values.js";
-
-type Travel = { edge?: string; reverse?: boolean; fail?: boolean };
 
 function requireVisits(steps: RunStep[]) {
   if (steps.at(-1)?.visits.length === 0)
@@ -17,7 +15,7 @@ function visitor(arrow: ReturnType<typeof graph>["arrow"]) {
     node: string,
     values: Values = {},
     log: string | readonly string[] = [],
-    travel: Travel = {},
+    travel: { edge?: string; reverse?: boolean; fail?: boolean } = {},
   ): Visit {
     if (count >= 100_000)
       throw new Error("Hop 100001: raw record exceeds 100,000 hops");
@@ -37,18 +35,19 @@ function visitor(arrow: ReturnType<typeof graph>["arrow"]) {
 }
 
 /** Record visits to the boxes of an authored map. Each scenario reads the run afresh. */
-export function recorder(map: Graph) {
+export function recorder(map: {
+  nodes: Record<string, { label: string }>;
+  edges: Record<string, { from: string; to: string }>;
+}) {
   const { labels, edges, arrow } = graph(map);
   const steps: RunStep[] = [];
   let explicit = false;
   const visit = visitor(arrow);
-
   function step(title: string, text?: string) {
     requireVisits(steps);
     explicit = true;
     steps.push({ title, text, visits: [] });
   }
-
   function hop(...args: Parameters<typeof visit>) {
     const next = visit(...args);
     if (!explicit) steps.push({ title: labels.get(next.node)!, visits: [] });
@@ -60,7 +59,13 @@ export function recorder(map: Graph) {
     steps.at(-1)!.skip = true;
   }
 
-  function read(options: Options) {
+  function read(options: {
+    id: string;
+    label: string;
+    repeat?: readonly string[];
+    shorten?: { first: number; last: number };
+    gap?: (count: number) => { title: string; text: string };
+  }) {
     if (!steps.length) throw new Error("Cannot build a scenario without steps");
     requireVisits(steps);
     for (const id of options.repeat ?? [])

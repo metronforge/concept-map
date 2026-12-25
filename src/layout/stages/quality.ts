@@ -1,6 +1,5 @@
 import type { ConstraintVerdict } from "../problem.js";
 import type { LabelMeasurer } from "../types.js";
-import type { Reading } from "./reading.js";
 
 /**
  * `clear`: the gap is at least the margin. `defect`: the shapes overlap by
@@ -70,7 +69,20 @@ export interface LayoutReport {
    * stated or derived free edges; `returns` judges them separately and counts self-loops.
    * Each share is null when there is no non-self arrow in its denominator.
    */
-  reading: Reading;
+  reading: {
+    edges: number;
+    forward: number;
+    share: number | null;
+    /** First-scenario traversals excluding stated or derived free (return) edges. */
+    nonReturn: { edges: number; forward: number; share: number | null };
+    /** Non-self returns travelled against the reading direction; loops separate. */
+    returns: {
+      edges: number;
+      backward: number;
+      share: number | null;
+      selfLoops: number;
+    };
+  };
   /** Hints for steps with current nodes where neither end of a played arrow is current. */
   backgroundArrows: { scenario: string; step: string; edge: string }[];
   /** Size of the drawing in em of arrow-label text, at the text's own size. */

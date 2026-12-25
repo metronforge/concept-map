@@ -1,10 +1,10 @@
+import type { LayoutEngine } from "@metronforge/concept-map/layout";
 import type { Placer } from "./ports.js";
 import { orderedGraph } from "./build-problem.js";
 import { reverseFreeEdges, restoreFreeEdges } from "./free-edges.js";
 import dagre from "@dagrejs/dagre";
 import type { GraphLabel, NodeLabel, EdgeLabel, Point } from "@dagrejs/dagre";
 import type {
-  LayoutEngine,
   LayoutResult,
   LayoutPoint,
   LayoutGraph,

@@ -25,7 +25,7 @@ container a width, for example `inline-size: 30rem; max-inline-size: 100%`.
 To size the element from its content, set `container-type: normal` on it
 and put `container-type: inline-size` on an ancestor with an available width.
 
-## Custom properties
+## Public custom properties
 
 Set these properties on the figure or a host rule. Defaults are neutral.
 
@@ -89,26 +89,16 @@ marks with area, so lane labels need their own text contrast check. Today's fall
 layer and accent retain their recorded hard separation defect. Generating CSS
 does not replace the defaults automatically.
 
-## Internal properties
+## Private output properties
 
 These properties are set by the library; hosts must not set them:
 
 - `--cmap-local-color` — the selected layer colour on a node, lane or concept group.
 - `--cmap-label-min` — the minimum label size calculated for the rendered SVG width.
 
-## Existing host integration
+## Fitted drawings
 
-The old named properties (for example `--cmap-<old-layer>`) and internal aliases
-(for example `--client`), and concept references to `--pw-*`, are removed.
-Hosts can map existing colours to `--cmap-layer-<id>` themselves.
-Arrowheads use `--cmap-muted-fg`, matching arrow lines. Hosts that previously
-styled arrowheads through `--muted-fg` must use `--cmap-muted-fg` instead.
-The library no longer declares or reads `--muted-fg`.
-DOM classes and functional layout are unchanged.
-Book spacing remains the host's responsibility.
-
-The old frame colour input becomes `--cmap-frame`, and the successful code-line
-colour becomes `--cmap-success`. Their neutral defaults are unchanged.
+Hosts no longer need to read the internal floor. Use `fit` and set `--cmap-min-text`.
 
 At natural width, 10.5 drawing units equal one page em (16px on the server).
 With `fit`, the drawing and text scale down together before hydration.

@@ -1,5 +1,5 @@
 import { drawingSize } from "../width.js";
-import type { ResolvedMap } from "../../schema.js";
+import type { ResolvedMap } from "@metronforge/concept-map";
 import type { Measurer } from "../ports.js";
 import type { NodeTextMeasurer } from "../occupied-extent.js";
 import type { LabelSize, LayoutPoint } from "../types.js";

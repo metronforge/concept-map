@@ -1,6 +1,6 @@
 import { mount } from "../dom/mount.js";
 import { lineJumpsEnabled } from "../dom/line-jumps.js";
-import type { MapPlayer } from "../dom/player.js";
+import type { MapPlayer } from "@metronforge/concept-map/dom";
 import {
   readInput,
   resolveInput,
@@ -11,7 +11,12 @@ import {
 
 /** A light-DOM player. Import the element entry point to register it. */
 export class ConceptMapElement extends HTMLElement {
-  static readonly observedAttributes = ["src", "layout", "line-jumps", "fit"];
+  private static readonly observedAttributes = [
+    "src",
+    "layout",
+    "line-jumps",
+    "fit",
+  ];
   private assigned?: MapInput;
   private inline?: unknown;
   private resolver?: MapLayout;
@@ -66,7 +71,7 @@ export class ConceptMapElement extends HTMLElement {
     return this.active;
   }
 
-  connectedCallback() {
+  private connectedCallback() {
     for (const key of ["map", "layout", "narrowLayout"] as const) {
       if (!Object.prototype.hasOwnProperty.call(this, key)) continue;
       const value = this[key];
@@ -76,14 +81,14 @@ export class ConceptMapElement extends HTMLElement {
     this.observe();
     this.reload();
   }
-  disconnectedCallback() {
+  private disconnectedCallback() {
     this.observer.disconnect();
     this.request?.abort();
     this.active?.destroy();
     this.active = undefined;
     this.removeAttribute("aria-busy");
   }
-  attributeChangedCallback() {
+  private attributeChangedCallback() {
     this.reload();
   }
 

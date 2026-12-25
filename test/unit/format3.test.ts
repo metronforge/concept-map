@@ -6,8 +6,8 @@ import {
   ResolvedMapSchema,
   mapSchema,
 } from "../../src/schema";
+import { renderPanel } from "../../src/render/panel.js";
 import {
-  renderPanel,
   renderConcepts,
   renderDeeper,
   renderSvg,

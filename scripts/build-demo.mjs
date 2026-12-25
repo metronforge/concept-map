@@ -16,8 +16,8 @@ import {
   derive,
   initialState,
   statusText,
-  escapeHtml as esc,
 } from "../dist/index.js";
+import { escapeHtml as esc } from "../dist/render/inline.js";
 const maps = JSON.parse(readFileSync("test/fixtures/book-maps.json", "utf8"));
 const pages = JSON.parse(readFileSync("test/fixtures/pages.json", "utf8"));
 rmSync(".demo", { recursive: true, force: true });

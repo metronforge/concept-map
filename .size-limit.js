@@ -1,27 +1,27 @@
 // Size Limit externalizes peer dependencies by default. Measure actual consumer bytes.
-// Margin = min(1000 B, 3% of measured gzip), rounded down.
+// Public API review: reserve 100 bytes above each measured gzip size.
 const cases = [
   {
     name: "trace recorder (without DOM or Zod)",
     path: "dist/trace/index.js",
     gzip: true,
-    // Record scenarios from a run. Measured 1918 B + 57 B margin.
-    limit: "1975 B",
+    // Measured 1920 B + 100 B.
+    limit: "2020 B",
   },
   {
     name: "colour palette and checks (without DOM or Zod)",
     path: "dist/color/index.js",
     gzip: true,
-    // Measured 3416 B + 102 B margin.
-    limit: "3518 B",
+    // Measured 3416 B + 100 B.
+    limit: "3516 B",
   },
   {
     name: "web component (pre-resolved map; with Zod)",
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Fit hand drawings and keep authored markers. Measured 49345 B + 100 B.
-    limit: "49445 B",
+    // Measured 49350 B + 100 B.
+    limit: "49450 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -30,8 +30,8 @@ const cases = [
       "dist/dom/index.js": "{ MapPlayer, connectConcepts }",
     },
     gzip: true,
-    // Fit hand drawings and keep authored markers. Measured 26378 B + 100 B.
-    limit: "26478 B",
+    // Measured 26381 B + 100 B.
+    limit: "26481 B",
   },
   {
     name: "server render (pre-resolved map)",
@@ -41,8 +41,8 @@ const cases = [
         "{ renderSvg, renderPanelParts, renderConcepts, derive, initialState }",
     },
     gzip: true,
-    // Show variable values while a scenario plays. Measured 6339 B + 100 B.
-    limit: "6439 B",
+    // Measured 6372 B + 100 B.
+    limit: "6472 B",
   },
   {
     name: "source and resolved validation (with Zod)",
@@ -51,46 +51,46 @@ const cases = [
       "dist/index.js": "{ SourceMapSchema, ResolvedMapSchema }",
     },
     gzip: true,
-    // Measured 12080 B + 362 B margin (stated relation hints).
-    limit: "12442 B",
+    // Measured 12138 B + 100 B.
+    limit: "12238 B",
   },
   {
     name: "layout port (with Zod; engine supplied by host)",
     entry: ["index"],
     path: "dist/layout/index.js",
     import: {
-      "dist/layout/index.js": "{ layout, measureLabel }",
+      "dist/layout/index.js": "{ layout, fontTableMeasurer }",
     },
     gzip: true,
-    // Share number placement between layout and refinement. Measured 31588 B + 100 B.
+    // Measured 31588 B + 100 B.
     limit: "31688 B",
   },
   {
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",
     path: "dist/layout/place-stated-request.js",
     gzip: true,
-    // Reserve arrow numbers at the drawn size. Measured 50869 B + 100 B.
-    limit: "50969 B",
+    // Measured 50959 B + 100 B.
+    limit: "51059 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",
     path: "dist/layout/place-sketch.js",
     gzip: true,
-    // Reserve arrow numbers at the drawn size. Measured 39166 B + 100 B.
-    limit: "39266 B",
+    // Measured 39258 B + 100 B.
+    limit: "39358 B",
   },
   {
     name: "joint sketch selection (standalone on-demand entry)",
     path: "dist/layout/finish-sketch.js",
     gzip: true,
-    // Reserve arrow numbers at the drawn size. Measured 41592 B + 100 B.
-    limit: "41692 B",
+    // Measured 41676 B + 100 B.
+    limit: "41776 B",
   },
   {
     name: "channel routing (standalone on-demand entry)",
     path: "dist/layout/route/channel-layout.js",
     gzip: true,
-    // Check channel paths and spaced tracks against circles. Measured 4734 B + 100 B.
+    // Measured 4734 B + 100 B.
     limit: "4834 B",
   },
   {
@@ -100,7 +100,7 @@ const cases = [
       "dist/layout/index.js": "{ check }",
     },
     gzip: true,
-    // Report background arrows per step. Measured 10930 B + 100 B.
+    // Measured 10930 B + 100 B.
     limit: "11030 B",
   },
   {
@@ -110,8 +110,8 @@ const cases = [
       "dist/layout/index.js": "{ checkNodeText }",
     },
     gzip: true,
-    // Measured 2630 B + 78 B margin.
-    limit: "2708 B",
+    // Measured 2672 B + 100 B.
+    limit: "2772 B",
   },
   {
     name: "lane and frame heading contacts (standalone; without DOM or Zod)",
@@ -120,15 +120,15 @@ const cases = [
       "dist/layout/index.js": "{ checkHeadings }",
     },
     gzip: true,
-    // Measured 5199 B + 155 B margin.
-    limit: "5354 B",
+    // Measured 5222 B + 100 B.
+    limit: "5322 B",
   },
   {
     name: "complete root API (with Zod)",
     path: "dist/index.js",
     gzip: true,
-    // Show variable values while a scenario plays. Measured 20268 B + 100 B.
-    limit: "20368 B",
+    // Measured 19018 B + 100 B.
+    limit: "19118 B",
   },
 ];
 export default cases.map((check) => ({

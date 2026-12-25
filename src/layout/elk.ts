@@ -1,3 +1,4 @@
+import type { LayoutEngine } from "@metronforge/concept-map/layout";
 import type { Placer } from "./ports.js";
 import { orderedGraph } from "./build-problem.js";
 import { reverseFreeEdges, restoreFreeEdges } from "./free-edges.js";
@@ -8,7 +9,6 @@ import type {
   ELK as ElkApi,
 } from "elkjs/lib/elk-api.js";
 import type {
-  LayoutEngine,
   LayoutGraph,
   LayoutResult,
   LayoutRoute,

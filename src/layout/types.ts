@@ -1,5 +1,5 @@
 import type { Measurer, LabelMeasurer, LabelSize } from "./measurement.js";
-import type { SourceMap } from "../schema.js";
+import type { SourceMap } from "@metronforge/concept-map";
 export type { LabelMeasurer, LabelSize, LabelStyle } from "./measurement.js";
 /** Coordinates in SVG user units, relative to the graph origin. */
 export type LayoutPoint = [number, number];

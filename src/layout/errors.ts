@@ -191,6 +191,7 @@ export const isLayoutError = (value: unknown): value is LayoutError =>
   isLayoutDefectsError(value) ||
   isSameRankContradictionError(value) ||
   isSameRankRoutingError(value) ||
+  matches(value, "StatedRelationsError", "stated-relations") ||
   (typeof value === "object" &&
     value !== null &&
     "kind" in value &&

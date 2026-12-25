@@ -4,69 +4,27 @@
 
 ```ts
 
-import * as z from 'zod/mini';
-
-// @public (undocumented)
-export interface Animator {
-    // Warning: (ae-forgotten-export) The symbol "FlowPlan" needs to be exported by the entry point index.d.ts
-    //
-    // (undocumented)
-    play(plan: FlowPlan, hooks: FlowHooks): Playback;
-}
+import type { Action } from '@metronforge/concept-map';
+import type { FigureOptions } from '@metronforge/concept-map';
+import type { PlayerState } from '@metronforge/concept-map';
+import type { ResolvedMap } from '@metronforge/concept-map';
+import type { UiStrings } from '@metronforge/concept-map';
 
 // @public (undocumented)
 export function connectConcepts(player: MapPlayer, container: HTMLElement): () => void;
 
 // @public (undocumented)
-export interface FlowHooks {
-    // (undocumented)
-    onDone(): void;
-    // (undocumented)
-    onHop(i: number): void;
-    // (undocumented)
-    onHopEnd?(i: number): void;
-    // (undocumented)
-    onHopStart?(i: number): void;
-    // Warning: (ae-forgotten-export) The symbol "Segment" needs to be exported by the entry point index.d.ts
-    //
-    // (undocumented)
-    onSegment?(segment: Segment): void;
-}
-
-// @public (undocumented)
-export interface Geometry {
-    // (undocumented)
-    pathLength(edge: string): number;
-    // (undocumented)
-    pointAt(edge: string, t: number): [number, number];
-    // (undocumented)
-    textBox(el: SVGGraphicsElement): {
-        x: number;
-        y: number;
-        width: number;
-        height: number;
-    };
-}
-
-// @public (undocumented)
 export class MapPlayer {
-    // Warning: (ae-forgotten-export) The symbol "ResolvedMap" needs to be exported by the entry point index.d.ts
     constructor(root: HTMLElement, drawnMap: ResolvedMap, options?: {
         fit?: boolean;
-        animator?: Animator;
-        geometry?: Geometry;
         reducedMotion?: boolean;
         strings?: Partial<UiStrings>;
         narrowLayout?: (widthEm: number, signal: AbortSignal) => Promise<ResolvedMap | undefined>;
     });
     // (undocumented)
     destroy(): void;
-    // Warning: (ae-forgotten-export) The symbol "Action" needs to be exported by the entry point index.d.ts
-    //
     // (undocumented)
     dispatch(action: Action): void;
-    // (undocumented)
-    highlight(nodes: string[], on: boolean): void;
     // (undocumented)
     get map(): ResolvedMap;
     // (undocumented)
@@ -75,8 +33,6 @@ export class MapPlayer {
     replay(): void;
     // (undocumented)
     readonly root: HTMLElement;
-    // Warning: (ae-forgotten-export) The symbol "PlayerState" needs to be exported by the entry point index.d.ts
-    //
     // (undocumented)
     get state(): PlayerState;
 }
@@ -84,22 +40,8 @@ export class MapPlayer {
 // @public
 export function mount(element: HTMLElement, map: ResolvedMap, options?: MountOptions): MapPlayer;
 
-// Warning: (ae-forgotten-export) The symbol "FigureOptions" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export type MountOptions = FigureOptions & ConstructorParameters<typeof MapPlayer>[2];
-
-// @public (undocumented)
-export interface Playback {
-    // (undocumented)
-    readonly finished: Promise<void>;
-    // (undocumented)
-    stop(): void;
-}
-
-// Warnings were encountered during analysis:
-//
-// src/dom/player.ts:41:7 - (ae-forgotten-export) The symbol "UiStrings" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

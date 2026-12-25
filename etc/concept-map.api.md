@@ -35,9 +35,6 @@ export function derive(map: ResolvedMap, state: PlayerState, options?: {
 }): Frame;
 
 // @public (undocumented)
-export const escapeHtml: (text: string) => string;
-
-// @public (undocumented)
 export interface FigureOptions {
     fit?: boolean;
     id?: string;
@@ -48,10 +45,13 @@ export interface FigureOptions {
 
 // @public (undocumented)
 export interface Frame {
-    // Warning: (ae-forgotten-export) The symbol "Badge" needs to be exported by the entry point index.d.ts
-    //
     // (undocumented)
-    badges: Badge[];
+    badges: {
+        x: number;
+        y: number;
+        n: number;
+        current: boolean;
+    }[];
     // (undocumented)
     edgeLabels: Record<string, {
         revealed: boolean;
@@ -76,11 +76,52 @@ export interface Frame {
         current: boolean;
         label: string;
     }>;
-    // Warning: (ae-forgotten-export) The symbol "StepPanel" needs to be exported by the entry point index.d.ts
-    // Warning: (ae-forgotten-export) The symbol "AllPanel" needs to be exported by the entry point index.d.ts
-    //
     // (undocumented)
-    panel: StepPanel | AllPanel;
+    panel: {
+        kind: "step";
+        variables?: {
+            name: string;
+            value?: string | number | boolean | (string | number | boolean)[];
+            changed: boolean;
+            previous?: string | number | boolean | (string | number | boolean)[];
+        }[];
+        arrowLabels?: {
+            step: number;
+            text: string;
+        }[];
+        count: string;
+        title: string;
+        text: string;
+        log: {
+            text: string;
+            kind: "old" | "new" | "err";
+        }[];
+        fix?: string;
+        code?: ResolvedMap["code"][string];
+        defs: ResolvedMap["definitions"][string][];
+        sources: ResolvedMap["scenarios"][number]["steps"][number]["sources"];
+        deeper: ResolvedMap["scenarios"][number]["steps"][number]["deeper"];
+        canBack: boolean;
+        canNext: boolean;
+        nextScenario?: string;
+    } | {
+        kind: "all";
+        variables?: {
+            name: string;
+            value?: string | number | boolean | (string | number | boolean)[];
+            changed: boolean;
+            previous?: string | number | boolean | (string | number | boolean)[];
+        }[];
+        arrowLabels?: {
+            step: number;
+            text: string;
+        }[];
+        count: string;
+        title: string;
+        text: string;
+        steps: string[];
+        hasFlowLog: boolean;
+    };
     // (undocumented)
     state: PlayerState;
 }
@@ -334,13 +375,6 @@ export function mapSchema<T extends z.core.$ZodType, S extends z.core.$ZodType, 
 // @public (undocumented)
 export type Mode = "step" | "all";
 
-// Warning: (ae-forgotten-export) The symbol "FlowPlan" needs to be exported by the entry point index.d.ts
-//
-// @public (undocumented)
-export function planFlow(map: ResolvedMap, scenario: number, geo: {
-    length(edge: string): number;
-}): FlowPlan;
-
 // @public (undocumented)
 export interface PlayerState {
     // (undocumented)
@@ -352,18 +386,6 @@ export interface PlayerState {
 }
 
 // @public (undocumented)
-export function reduce(map: ResolvedMap, s: PlayerState, a: Action): PlayerState;
-
-// @public (undocumented)
-export function reducedFlow(map: ResolvedMap, scenario: number): {
-    trail: string[];
-    visited: string[];
-    failed: string[];
-    log: LogLine[];
-    lastStep: number;
-};
-
-// @public (undocumented)
 export function renderConcepts(map: ResolvedMap): string;
 
 // @public (undocumented)
@@ -371,12 +393,6 @@ export function renderDeeper(map: ResolvedMap): string;
 
 // @public
 export function renderFigure(map: ResolvedMap, options?: FigureOptions): string;
-
-// @public
-export function renderInline(input: string): string;
-
-// @public (undocumented)
-export function renderPanel(map: ResolvedMap, frame: Frame, strings?: Partial<UiStrings>): string;
 
 // @public (undocumented)
 export function renderPanelParts(map: ResolvedMap, frame: Frame, strings?: Partial<UiStrings>): {
@@ -1097,14 +1113,25 @@ export function sourceMapSchema<T extends z.core.$ZodType, S extends z.core.$Zod
 // @public
 export function statusText(frame: Frame): string;
 
-// Warning: (ae-forgotten-export) The symbol "defaultStrings" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
-export type UiStrings = typeof defaultStrings;
-
-// Warnings were encountered during analysis:
-//
-// src/model/flow.ts:95:3 - (ae-forgotten-export) The symbol "LogLine" needs to be exported by the entry point index.d.ts
+export type UiStrings = {
+    variables: string;
+    previousValue: string;
+    unset: string;
+    replay: string;
+    callLog: string;
+    fix: string;
+    source: string;
+    sourceLink: string;
+    newOnMap: string;
+    goDeeper: string;
+    previousStep: string;
+    nextStep: string;
+    stepsGroup: string;
+    step: string;
+    nextScenario: string;
+    hint: string;
+};
 
 // (No @packageDocumentation comment for this package)
 

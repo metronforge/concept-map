@@ -1,6 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { dagreEngine } from "../../../src/layout/dagre.js";
-import { check, layout, measureLabel } from "../../../src/layout/index.js";
+import { measureLabel } from "../../../src/layout/measure.js";
+import { check, layout } from "../../../src/layout/index.js";
 import * as sketches from "../../../src/layout/relations/joint-placement.js";
 import * as proposals from "../../../src/layout/relations/stated-solve.js";
 import type { UnsupportedHint } from "../../../src/layout/types.js";

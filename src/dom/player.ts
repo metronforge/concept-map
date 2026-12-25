@@ -1,13 +1,12 @@
-import type { ResolvedMap } from "../schema.js";
-import {
-  initialState,
-  reduce,
-  type PlayerState,
-  type Action,
-} from "../model/state.js";
+import type {
+  ResolvedMap,
+  UiStrings,
+  PlayerState,
+  Action,
+} from "@metronforge/concept-map";
+import { initialState, reduce } from "../model/state.js";
 import { derive, type LogLine } from "../model/frame.js";
 import { planFlow, reducedFlow, appendLog } from "../model/flow.js";
-import type { UiStrings } from "../render/panel.js";
 import { SvgDom } from "./svgDom.js";
 import { PanelDom } from "./panelDom.js";
 import { geometry, sizeLabels, type Geometry } from "./geometry.js";
@@ -35,8 +34,6 @@ export class MapPlayer {
     private drawnMap: ResolvedMap,
     options: {
       fit?: boolean;
-      animator?: Animator;
-      geometry?: Geometry;
       reducedMotion?: boolean;
       strings?: Partial<UiStrings>;
       narrowLayout?: (
@@ -52,9 +49,10 @@ export class MapPlayer {
     const view = root.ownerDocument.defaultView!;
     this.svg = new SvgDom(root.querySelector(".map svg")!, options.fit);
     this.panel = new PanelDom(root, options.strings);
-    this.geo = options.geometry ?? geometry(this.svg.svg);
+    const ports = options as { geometry?: Geometry; animator?: Animator };
+    this.geo = ports.geometry ?? geometry(this.svg.svg);
     this.animator =
-      options.animator ?? new WebAnimator(this.svg.tokens, drawnMap.edges);
+      ports.animator ?? new WebAnimator(this.svg.tokens, drawnMap.edges);
     this.reducedMotion =
       options.reducedMotion ??
       view.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -152,7 +150,7 @@ export class MapPlayer {
     )
       this.startFlow();
   }
-  highlight(nodes: string[], on: boolean) {
+  private highlight(nodes: string[], on: boolean) {
     if (!this.destroyed) this.svg.highlight(nodes, on);
   }
   replay() {

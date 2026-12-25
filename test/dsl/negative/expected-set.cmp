@@ -1,0 +1,8 @@
+// expect-error: anna.skills must be a set of Skill, got meat
+use "../../../examples/dsl/corpus/kitchen.cmp"
+
+scenario "Give Anna one skill" {
+  start {
+    anna.skills = meat
+  }
+}

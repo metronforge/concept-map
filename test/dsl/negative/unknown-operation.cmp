@@ -1,0 +1,6 @@
+// expect-error: unknown operation "submitForm"
+use "../../../examples/dsl/corpus/login-form.cmp"
+
+scenario "Submit the form" {
+  step "Sign in": submitForm(signIn) by test
+}

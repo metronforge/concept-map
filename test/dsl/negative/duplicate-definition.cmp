@@ -1,0 +1,4 @@
+// expect-error: definition "ready" is already declared at
+use "../../../examples/dsl/corpus/thermometer.cmp"
+
+define ready(t: Thermometer) = t.location == case

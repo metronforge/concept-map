@@ -1,0 +1,62 @@
+// Measuring body temperature with a mercury thermometer.
+// Checks: entities, properties, a derived fact, an operation without a
+// performer, an expression effect, start and end states.
+value Temperature = number 35..42 unit "°C"
+value Place = case | armpit
+
+entity Person {
+  bodyTemp: Temperature
+}
+
+entity Thermometer {
+  reading: Temperature
+  location: Place
+  placedOn: Person? // link, may be empty
+}
+
+define fever(p: Person) = p.bodyTemp > 37
+define ready(t: Thermometer) = t.reading == 35
+
+op shakeDown(t: Thermometer) by p: Person {
+  effect t.reading := 35
+}
+
+op putIn(t: Thermometer) by p: Person {
+  requires t.location == case and ready(t)
+  effect t.location := armpit
+  effect t.placedOn := p
+}
+
+op equilibrate(t: Thermometer) { // no performer: physics
+  requires t.placedOn != none
+  effect t.reading := max(t.reading, t.placedOn.bodyTemp)
+}
+
+op remove(t: Thermometer) by p: Person {
+  requires t.placedOn == p
+  effect t.location := case
+  effect t.placedOn := none
+}
+
+op read(t: Thermometer) by p: Person // query: no effects
+
+charles: Person
+thermo: Thermometer
+
+scenario "Measuring temperature" {
+  view states
+  start {
+    charles.bodyTemp = 38.2
+    thermo.reading = 36.9
+    thermo.location = case
+  }
+  step "Shake it down": shakeDown(thermo) by charles
+  step "Put it in place": putIn(thermo) by charles
+  step "Mercury rises": equilibrate(thermo)
+  step "Take it out": remove(thermo) by charles
+  step "Read it": read(thermo) by charles
+  end "Measured" {
+    thermo.location == case
+    fever(charles)
+  }
+}

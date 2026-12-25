@@ -1,6 +1,65 @@
 module.exports = {
   forbidden: [
     {
+      name: "dsl-is-independent",
+      severity: "error",
+      from: { path: "^src/", pathNot: "^src/dsl/" },
+      to: { path: "^src/dsl/" },
+    },
+    {
+      name: "dsl-runtime-only-schema",
+      severity: "error",
+      from: {
+        path: "^src/dsl/",
+        pathNot: "^src/dsl/(cli([.]ts$|/)|preview[.]ts$|watch[.]ts$)",
+      },
+      to: {
+        path: "^src/",
+        pathNot: "^src/(dsl/|schema([.]ts$|/))",
+        dependencyTypesNot: ["type-only"],
+      },
+    },
+    {
+      name: "dsl-command-runtime",
+      severity: "error",
+      from: { path: "^src/dsl/(cli([.]ts$|/)|preview[.]ts$|watch[.]ts$)" },
+      to: {
+        path: "^src/",
+        pathNot: "^src/(dsl/|schema([.]ts$|/)|layout/|render/|dom/)",
+        dependencyTypesNot: ["type-only"],
+      },
+    },
+    {
+      name: "dsl-entry-no-command",
+      severity: "error",
+      from: {
+        path: "^src/dsl/",
+        pathNot: "^src/dsl/(cli([.]ts$|/)|preview[.]ts$|watch[.]ts$)",
+      },
+      to: { path: "^src/dsl/(cli([.]ts$|/)|preview[.]ts$|watch[.]ts$)" },
+    },
+    {
+      name: "dsl-parser-only-chevrotain",
+      severity: "error",
+      from: {
+        path: "^src/dsl/",
+        pathNot: "^src/dsl/(cli([.]ts$|/)|preview[.]ts$|watch[.]ts$)",
+      },
+      to: {
+        dependencyTypes: [
+          "core",
+          "npm",
+          "npm-dev",
+          "npm-optional",
+          "npm-peer",
+          "npm-bundled",
+          "npm-no-pkg",
+        ],
+        pathNot: "(^|/)node_modules/chevrotain/",
+        dependencyTypesNot: ["type-only"],
+      },
+    },
+    {
       name: "trace-only-trace-at-runtime",
       severity: "error",
       from: { path: "^src/trace/" },
@@ -70,7 +129,8 @@ module.exports = {
       severity: "error",
       from: {
         path: "^src/",
-        pathNot: "^src/(layout/|element/layout[.]ts$|dom/refine[.]ts$)",
+        pathNot:
+          "^src/(layout/|element/layout[.]ts$|dom/refine[.]ts$|dsl/(preview[.]ts$|cli/player[.]ts$))",
       },
       to: { path: "^src/layout/", dependencyTypesNot: ["type-only"] },
     },
@@ -91,7 +151,8 @@ module.exports = {
       severity: "error",
       from: {
         path: "^src/",
-        pathNot: "^src/schema([.]ts$|/)|^src/layout/(dagre|elk)[.]ts$",
+        pathNot:
+          "^src/schema([.]ts$|/)|^src/layout/(dagre|elk)[.]ts$|^src/dsl/",
       },
       to: {
         dependencyTypes: [

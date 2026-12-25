@@ -1,0 +1,8 @@
+// expect-error: charles.bodyTemp must be a number, got "warm"
+use "../../../examples/dsl/corpus/thermometer.cmp"
+
+scenario "Describe a temperature in words" {
+  start {
+    charles.bodyTemp = "warm"
+  }
+}

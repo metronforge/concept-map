@@ -1,0 +1,6 @@
+// expect-error: unknown function "average"
+scenario "Average two readings" {
+  end "Above zero" {
+    average(3, 5) > 0
+  }
+}

@@ -1,0 +1,119 @@
+// Cooking meat with French fries, two cooks working in parallel.
+// Checks: skills as properties, preconditions on the performer, parallel
+// lanes, a wait for another lane, a shared resource (burners), derived readiness.
+value Temperature = number 0..250 unit "°C"
+value Skill = meat | fries
+value Form = whole | peeled | cut | fried
+value Heat = off | low | high
+
+entity Cook {
+  skills: set of Skill
+}
+
+entity Burner {
+  heat: Heat
+}
+
+entity Pan {
+  on: Burner? // at most one burner per pan
+}
+
+entity Fryer {
+  on: Burner?
+  oilTemp: Temperature
+}
+
+entity Meat {
+  coreTemp: Temperature
+  inside: Pan?
+}
+
+entity Potatoes {
+  form: Form
+  inside: Fryer?
+}
+
+define oilReady(f: Fryer) = f.oilTemp >= 175
+define meatDone(m: Meat) = m.coreTemp >= 63
+define dinnerReady(m: Meat, p: Potatoes) = meatDone(m) and p.form == fried
+
+op turnOn(b: Burner) by c: Cook {
+  effect b.heat := high
+}
+
+op sear(m: Meat, p: Pan) by c: Cook {
+  requires meat in c.skills and p.on != none and p.on.heat != off
+  effect m.inside := p
+}
+
+op cookThrough(m: Meat) { // no performer: heat
+  requires m.inside != none and m.inside.on.heat != off
+  effect m.coreTemp := 63
+}
+
+op heatOil(f: Fryer) { // no performer: heat
+  requires f.on != none and f.on.heat != off
+  effect f.oilTemp := 175
+}
+
+op peel(p: Potatoes) by c: Cook {
+  requires fries in c.skills and p.form == whole
+  effect p.form := peeled
+}
+
+op cut(p: Potatoes) by c: Cook {
+  requires fries in c.skills and p.form == peeled
+  effect p.form := cut
+}
+
+op fry(p: Potatoes, f: Fryer) by c: Cook {
+  requires fries in c.skills and oilReady(f) and p.form == cut
+  effect p.inside := f
+  effect p.form := fried
+}
+
+op serve(m: Meat, p: Potatoes) by c: Cook {
+  requires dinnerReady(m, p)
+}
+
+anna: Cook
+boris: Cook
+burner1: Burner
+burner2: Burner
+pan: Pan
+fryer: Fryer
+steak: Meat
+potatoes: Potatoes
+
+scenario "Dinner" {
+  view interaction
+  start {
+    anna.skills = { meat }
+    boris.skills = { fries }
+    burner1.heat = off
+    burner2.heat = off
+    pan.on = burner1
+    fryer.on = burner2
+    fryer.oilTemp = 20
+    steak.coreTemp = 5
+    potatoes.form = whole
+  }
+  parallel {
+    lane anna {
+      step "Turn on the burner": turnOn(burner1) by anna
+      step "Sear the steak": sear(steak, pan) by anna
+      step "Steak cooks through": cookThrough(steak)
+      step "Serve": serve(steak, potatoes) by anna after "Fry"
+    }
+    lane boris {
+      step "Turn on the fryer": turnOn(burner2) by boris
+      step "Peel potatoes": peel(potatoes) by boris
+      step "Oil heats up": heatOil(fryer)
+      step "Cut potatoes": cut(potatoes) by boris
+      step "Fry": fry(potatoes, fryer) by boris
+    }
+  }
+  end "Dinner is served" {
+    dinnerReady(steak, potatoes)
+  }
+}

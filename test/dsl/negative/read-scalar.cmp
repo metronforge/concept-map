@@ -1,0 +1,8 @@
+// expect-error: email.content is not an entity
+use "../../../examples/dsl/corpus/login-form.cmp"
+
+scenario "Treat text as an object" {
+  end "Address entered" {
+    email.content.length > 0
+  }
+}

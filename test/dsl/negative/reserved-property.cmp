@@ -1,0 +1,5 @@
+// expect-error: 4:3: "value" is a reserved word; choose another name
+// A field cannot use a keyword as its property name.
+entity Field {
+  value: text
+}

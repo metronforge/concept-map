@@ -1,0 +1,8 @@
+// expect-error: actionable takes 1 argument(s), got 0
+use "../../../examples/dsl/corpus/login-form.cmp"
+
+scenario "Check readiness without a target" {
+  end "Ready" {
+    actionable()
+  }
+}

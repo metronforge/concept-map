@@ -1,0 +1,5 @@
+// expect-error: operation inspect declares outcome "ready" twice
+op inspect() {
+  outcome ready
+  outcome ready
+}

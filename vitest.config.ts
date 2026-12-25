@@ -12,7 +12,7 @@ export const resolve = {
 export default defineConfig({
   resolve,
   test: {
-    include: ["test/unit/**/*.test.ts"],
+    include: ["test/unit/**/*.test.ts", "test/dsl/**/*.test.ts"],
     exclude: ["test/unit/**/*.slow.test.ts", "**/node_modules/**"],
     environment: "node",
     // Property tests can exceed the 5 s default under shared CPU load.

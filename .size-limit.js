@@ -2,6 +2,13 @@
 // Public API review: reserve 100 bytes above each measured gzip size.
 const cases = [
   {
+    name: "experimental DSL (with Chevrotain and Zod)",
+    path: "dist/dsl/index.js",
+    gzip: true,
+    // Measured 55223 B + 100 B.
+    limit: "55323 B",
+  },
+  {
     name: "trace recorder (without DOM or Zod)",
     path: "dist/trace/index.js",
     gzip: true,

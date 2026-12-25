@@ -1,0 +1,5 @@
+// expect-error: entity Light declares "powered" twice
+entity Light {
+  powered: boolean = false
+  powered: boolean = true
+}

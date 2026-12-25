@@ -1,0 +1,10 @@
+// expect-error: no end state
+// The scenario stops before any declared end is reached.
+use "../../../examples/dsl/corpus/login-form.cmp"
+
+scenario "Stopped half way" {
+  step "Fill in the email": fill(email, "ann@example.com") by test
+  end "Signed in" {
+    signIn.clicked
+  }
+}

@@ -1,0 +1,4 @@
+// expect-error: instance light: "Power" is not an entity
+value Power = off | on
+
+light: Power

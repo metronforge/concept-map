@@ -11,7 +11,6 @@ candidates; each gets an ADR before work starts.
 ## Next in 1.1
 
 - Node kinds with icons, then node shapes ([ADR 0037](adr/0037-node-kinds-icons-and-shapes.md)).
-- Add the process DSL as `./dsl` ([#463](https://github.com/metronforge/concept-map/issues/463)).
 
 ## Later
 

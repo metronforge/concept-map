@@ -1,0 +1,9 @@
+// expect-error: the outcome of toss is not determined by the state; name one with "outcome"
+op toss() {
+  outcome heads
+  outcome tails
+}
+
+scenario "Leave the result open" {
+  step "Toss a coin": toss()
+}

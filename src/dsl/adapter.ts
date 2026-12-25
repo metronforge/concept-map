@@ -1,0 +1,117 @@
+// Turns the traces of one .cmp file into a concept-map source map (format 3).
+// The map holds no geometry; @metronforge/concept-map lays it out.
+//
+// Two views, chosen per scenario with `view`:
+// - interaction: a node per instance; an arrow from the performer of a step
+//   to each entity it acts on.
+// - states: a node per distinct state of every entity that changes; an arrow
+//   from the state before a step to the state after it, or a loop when the
+//   step changes nothing.
+
+import type { SourceMap } from "@metronforge/concept-map";
+import { SourceMapSchema } from "../schema.js";
+import { Builder, slug, unique } from "./adapter/builder.js";
+import { assignLanes, interactionSteps } from "./adapter/interaction.js";
+import { changingProperties, statesSteps } from "./adapter/states.js";
+import { repeatBadges } from "./adapter/steps.js";
+import { DslModelError } from "./errors.js";
+import type { Trace } from "./interpreter.js";
+import type { Program } from "./program.js";
+
+export { formatValue, slug } from "./adapter/builder.js";
+
+type View = "interaction" | "states";
+
+function sharedView(traces: readonly Trace[]): View {
+  if (traces.length === 0)
+    throw new DslModelError("the file has no scenarios to draw");
+  const views = new Set(traces.map((t) => t.view ?? "interaction"));
+  if (views.size > 1) {
+    throw new DslModelError(
+      `all scenarios of one map must use the same view, found: ${[...views].join(", ")}`,
+    );
+  }
+  const view = [...views][0];
+  if (view !== "interaction" && view !== "states") {
+    throw new DslModelError(
+      `unknown view "${view}"; use interaction or states`,
+    );
+  }
+  return view;
+}
+
+function buildScenarios(
+  builder: Builder,
+  view: View,
+  traces: readonly Trace[],
+) {
+  const scenarioIds = new Set<string>();
+  const props = changingProperties(traces);
+  return traces.map((trace) => {
+    const steps =
+      view === "states"
+        ? statesSteps(builder, trace, props)
+        : interactionSteps(builder, trace);
+    const badges = repeatBadges(steps);
+    return {
+      id: unique(slug(trace.scenario), scenarioIds),
+      label: trace.scenario,
+      steps,
+      ...(badges.length > 0 ? { repeatBadges: badges } : {}),
+    };
+  });
+}
+
+function layoutHints(program: Program, builder: Builder, view: View) {
+  if (view !== "interaction") return [];
+  const sides = {
+    "right-of": "right",
+    "left-of": "left",
+    above: "above",
+    below: "below",
+  } as const;
+  const hints = program.places.map((p) => ({
+    kind: "relation" as const,
+    node: slug(p.subject),
+    side: sides[p.relation],
+    of: slug(p.reference),
+  }));
+  return hints.filter((h) => builder.nodes[h.node] && builder.nodes[h.of]);
+}
+
+/** Builds one source map from all scenarios of a program.
+ * @beta
+ * @experimental
+ */
+export function toSourceMap(
+  program: Program,
+  traces: readonly Trace[],
+  title?: string,
+): SourceMap {
+  const view = sharedView(traces);
+  const builder = new Builder(program);
+  const scenarios = buildScenarios(builder, view, traces);
+  const lanes = view === "interaction" ? assignLanes(builder, traces) : {};
+  const firstScenario = traces[0]!.scenario;
+  const usableHints = layoutHints(program, builder, view);
+
+  const map = {
+    format: 3,
+    id: slug(title ?? firstScenario),
+    title: title ?? firstScenario,
+    layers: builder.layers,
+    ...(Object.keys(lanes).length > 0 ? { lanes } : {}),
+    nodes: builder.nodes,
+    edges: builder.edges,
+    scenarios,
+    ...(usableHints.length > 0 ? { layout: { hints: usableHints } } : {}),
+  };
+  const parsed = SourceMapSchema.safeParse(map);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    throw new DslModelError(
+      `the generated map is not a valid concept-map source: ${issue?.path.join(".")}: ${issue?.message}`,
+    );
+  }
+  return parsed.data;
+}

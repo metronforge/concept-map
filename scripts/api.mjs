@@ -32,13 +32,18 @@ try {
     browser: "dom/measureLabel",
     trace: "trace/index",
     color: "color/index",
+    dsl: "dsl/index",
   })) {
     const config = ExtractorConfig.prepare({
       configObject: {
         ...base,
         projectFolder: process.cwd(),
         mainEntryPointFilePath: `<projectFolder>/${root}/dist/${entry}.d.ts`,
-        apiReport: { ...base.apiReport, reportFileName: `${name}.api.md` },
+        apiReport: {
+          ...base.apiReport,
+          reportFileName: `${name}.api.md`,
+          ...(name === "dsl" && { tagsToReport: { "@experimental": true } }),
+        },
       },
       configObjectFullPath: process.cwd() + "/api-extractor.json",
       packageJsonFullPath: process.cwd() + "/package.json",

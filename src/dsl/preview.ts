@@ -1,0 +1,67 @@
+// A self-contained HTML page: the map laid out with dagre, rendered on the
+// server, with the concept-map player and stylesheet inlined.
+
+/// <reference types="node" />
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { viewport } from "../schema/viewport.js";
+import { escapeHtml } from "../render/inline.js";
+import { renderFigure } from "../render/figure.js";
+import { layout } from "../layout/index.js";
+import { dagreEngine } from "../layout/dagre.js";
+import { toSourceMap } from "./adapter.js";
+import type { Trace } from "./interpreter.js";
+import type { Program } from "./program.js";
+
+const here = dirname(fileURLToPath(import.meta.url));
+
+function stylesheet(): string {
+  return readFileSync(
+    fileURLToPath(import.meta.resolve("@metronforge/concept-map/css")),
+    "utf8",
+  );
+}
+
+function playerScript(): string {
+  // The build emits a self-contained browser script beside this module.
+  return readFileSync(join(here, "preview-player.js"), "utf8");
+}
+
+export async function previewHtml(
+  program: Program,
+  traces: readonly Trace[],
+  title: string,
+): Promise<string> {
+  const source = toSourceMap(program, traces, title);
+  const resolved = await layout(source, dagreEngine);
+  const width = viewport(resolved.viewBox)[2];
+  const figure = renderFigure(resolved, { id: source.id, fit: true });
+  const script = playerScript().replace(/<\/script/gi, "<\\/script");
+  const sourceJson = JSON.stringify(source).replace(/</g, "\\u003c");
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(title)}</title>
+<style>
+${stylesheet()}
+body { margin: 0; padding: 1rem; font-family: system-ui, sans-serif; }
+#map-host { container-type: inline-size; max-width: 52rem; margin: 0 auto; }
+#map-host .map { overflow-x: auto; }
+#map-host .map svg:not([font-size]) { min-width: ${width}px; }
+</style>
+</head>
+<body>
+<main id="map-host">
+${figure}
+</main>
+<script type="application/json" id="source-map">${sourceJson}</script>
+<script>
+${script}
+</script>
+</body>
+</html>
+`;
+}

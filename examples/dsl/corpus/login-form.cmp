@@ -1,0 +1,21 @@
+// Filling a login form with Playwright, at the level of ready-made blocks.
+// Checks: blocks from the standard library, "details" links to the map that
+// expands them, the interaction view, instance labels.
+use "../stdlib/playwright.cmp"
+
+test: Test "Test"
+email: Element "Email field"
+password: Element "Password field"
+signIn: Element "Sign in button"
+
+place password below email
+
+scenario "Log in" {
+  view interaction
+  step "Fill in the email": fill(email, "ann@example.com") by test
+  step "Fill in the password": fill(password, "secret") by test
+  step "Sign in": click(signIn) by test
+  end "Signed in" {
+    signIn.clicked
+  }
+}

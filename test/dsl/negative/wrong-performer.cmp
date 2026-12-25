@@ -1,0 +1,6 @@
+// expect-error: performer of click must be a Test, got email
+use "../../../examples/dsl/corpus/login-form.cmp"
+
+scenario "Assign a click to the email field" {
+  step "Sign in": click(signIn) by email
+}

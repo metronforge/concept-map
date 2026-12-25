@@ -1,0 +1,4 @@
+// expect-error: entity "Button" is already declared at
+entity Button {}
+
+entity Button {}

@@ -1,0 +1,4 @@
+// expect-error: unexpected "="
+entity Light {
+  powered = false
+}

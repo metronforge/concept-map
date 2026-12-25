@@ -1,0 +1,78 @@
+// Playwright auto-waiting before a click.
+// Checks: operation outcomes, repetition, a timer, a reference (locator),
+// two end states, the states view, the "actual" annotation, the standard
+// library and property defaults.
+use "../stdlib/playwright.cmp"
+
+// The test asks for a click. The request itself changes nothing.
+op callClick(l: Locator) by t: Test
+
+test: Test
+playwright: Playwright
+button: Element
+submit: Locator
+timer: Timer
+
+scenario "Element appears after a delay" {
+  view states button timer
+  start {
+    button.attached = false
+    button.visible = false
+    button.stable = false
+    submit.selects = button
+  }
+  step "Test calls click()": callClick(submit) by test
+  step "Not in the DOM yet": resolve(submit) by playwright outcome notFound
+  step "Page renders the button": render(button)
+  step "Locator resolves": resolve(submit) by playwright outcome found
+  step "Hidden, so not ready": checkActionable(submit, timer) by playwright outcome notReady
+  step "Button becomes visible": becomeVisible(button)
+  step "Animation ends": settle(button)
+  step "Ready": checkActionable(submit, timer) by playwright outcome ready
+  step "Click": performClick(submit) by playwright
+  end "Clicked" {
+    button.clicked
+  }
+  end "Timed out" {
+    timer.state == expired and not button.clicked
+  }
+}
+
+scenario "Element never becomes visible" {
+  view states button timer
+  start {
+    button.visible = false
+    button.stable = false
+    submit.selects = button
+  }
+  step "Test calls click()": callClick(submit) by test
+  step "Locator resolves": resolve(submit) by playwright outcome found
+  repeat 2 {
+    step "Hidden, retry": checkActionable(submit, timer) by playwright outcome notReady
+  }
+  step "Timeout elapses": expire(timer)
+  step "Give up": checkActionable(submit, timer) by playwright outcome timedOut
+  end "Clicked" {
+    button.clicked
+  }
+  end "Timed out" {
+    timer.state == expired and not button.clicked
+  }
+}
+
+// The documented behaviour is drawn, and the observed one is shown beside it.
+scenario "Documentation and code disagree" {
+  view states button timer
+  start {
+    submit.selects = button
+  }
+  step "Test calls click()": callClick(submit) by test
+  step "Locator resolves": resolve(submit) by playwright outcome found
+  step "Ready": checkActionable(submit, timer) by playwright outcome ready
+    actual "Timeout: the overlay still covered the button"
+    note "Docs 1.x vs observed behaviour in 1.y"
+  step "Click": performClick(submit) by playwright
+  end "Clicked" {
+    button.clicked
+  }
+}

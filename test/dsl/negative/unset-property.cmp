@@ -1,0 +1,8 @@
+// expect-error: charles.bodyTemp is not set
+use "../../../examples/dsl/corpus/thermometer.cmp"
+
+scenario "Check before measuring" {
+  end "Fever detected" {
+    fever(charles)
+  }
+}

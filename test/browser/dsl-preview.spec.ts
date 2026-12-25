@@ -1,0 +1,67 @@
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { expect, test } from "@playwright/test";
+
+for (const example of ["auto-waiting", "kitchen"])
+  for (const width of [900, 375])
+    test(`${example} preview keeps node text in bounds at ${width}px`, async ({
+      page,
+    }, info) => {
+      const file = info.outputPath(`${example}.html`);
+      execFileSync(process.execPath, [
+        "dist/dsl/cli.js",
+        "preview",
+        `examples/dsl/corpus/${example}.cmp`,
+        "-o",
+        file,
+      ]);
+      await page.setViewportSize({ width, height: 800 });
+      await page.route("**/*", (route) => route.abort());
+      await page.setContent(readFileSync(file, "utf8"));
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      const diagram = page.locator("figure[data-map-fit] .map");
+      await expect(diagram.locator("svg")).toBeVisible();
+      // Navigation also checks that the preview player works offline.
+      await page.locator('[data-role="next"]').click();
+      await expect(page.locator('[data-seg="1"]')).toHaveAttribute(
+        "aria-current",
+        "step",
+      );
+      const labels = diagram.locator("svg .node text");
+      expect(await labels.count()).toBeGreaterThan(0);
+      await expect.poll(() => labels.evaluateAll(textOutsideBoxes)).toEqual([]);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+
+      const reachable = await diagram.evaluate((column) => {
+        const svg = column.querySelector("svg")!;
+        const host = column.getBoundingClientRect();
+        const left = host.left + column.clientLeft;
+        const right = left + column.clientWidth;
+        column.scrollLeft = 0;
+        const startsInside = svg.getBoundingClientRect().left >= left - 1;
+        column.scrollLeft = column.scrollWidth;
+        const endsInside = svg.getBoundingClientRect().right <= right + 1;
+        return { startsInside, endsInside, scrolled: column.scrollLeft > 0 };
+      });
+      expect(reachable.startsInside).toBe(true);
+      expect(reachable.endsInside).toBe(true);
+      if (example === "auto-waiting" && width === 375)
+        expect(reachable.scrolled).toBe(true);
+    });
+
+function textOutsideBoxes(labels: (SVGElement | HTMLElement)[]): string[] {
+  return labels.flatMap((label) => {
+    if (!(label instanceof SVGTextElement) || !label.textContent) return [];
+    const box = label.closest(".node")!.querySelector("rect")!.getBBox();
+    const ink = label.getBBox();
+    const epsilon = 1 / 64;
+    const overflow =
+      ink.x < box.x - epsilon ||
+      ink.y < box.y - epsilon ||
+      ink.x + ink.width > box.x + box.width + epsilon ||
+      ink.y + ink.height > box.y + box.height + epsilon;
+    return overflow ? [label.textContent] : [];
+  });
+}

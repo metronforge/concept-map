@@ -1,0 +1,6 @@
+// expect-error: argument "v" of fill must be text, got 1234
+use "../../../examples/dsl/corpus/login-form.cmp"
+
+scenario "Enter a numeric password" {
+  step "Fill in the password": fill(password, 1234) by test
+}

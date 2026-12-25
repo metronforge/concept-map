@@ -1,0 +1,18 @@
+// expect-error: all scenarios of one map must use the same view, found: interaction, states
+use "../login-form.cmp"
+
+scenario "The test clicks" {
+  view interaction
+  step "Sign in": click(signIn) by test
+  end "Clicked" {
+    signIn.clicked
+  }
+}
+
+scenario "The button changes" {
+  view states signIn
+  step "Sign in": click(signIn) by test
+  end "Clicked" {
+    signIn.clicked
+  }
+}

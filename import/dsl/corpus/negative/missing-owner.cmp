@@ -1,0 +1,8 @@
+// expect-error: submit.target.enabled: the owner is none or not an entity
+use "../auto-waiting.cmp"
+
+scenario "Enable an unresolved target" {
+  start {
+    submit.target.enabled = true
+  }
+}

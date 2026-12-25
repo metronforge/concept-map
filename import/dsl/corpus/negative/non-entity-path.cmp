@@ -1,0 +1,8 @@
+// expect-error: email.content.font.size: font is reached through a non-entity
+use "../login-form.cmp"
+
+scenario "Change a property through text" {
+  start {
+    email.content.font.size = 12
+  }
+}

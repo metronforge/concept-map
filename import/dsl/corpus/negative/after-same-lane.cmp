@@ -1,0 +1,11 @@
+// expect-error: after "Start the burner" must name a step in another lane
+use "../kitchen.cmp"
+
+scenario "Wait for the same cook" {
+  parallel {
+    lane anna {
+      step "Start the burner": turnOn(burner1) by anna
+      step "Start the fryer": turnOn(burner2) by anna after "Start the burner"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+// expect-error: an element of anna.skills must be one of meat | fries, got fried
+use "../kitchen.cmp"
+
+scenario "Mix up a skill and a food state" {
+  start {
+    anna.skills = { meat, fried }
+  }
+}

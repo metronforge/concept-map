@@ -1,0 +1,6 @@
+// expect-error: fill takes 2 argument(s), got 1
+use "../login-form.cmp"
+
+scenario "Omit the field content" {
+  step "Enter the email address": fill(email) by test
+}

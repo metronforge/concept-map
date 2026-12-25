@@ -1,0 +1,116 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { basename } from "node:path";
+import { toSourceMap } from "../adapter.js";
+import { DslError } from "../errors.js";
+import { runAll, runScenario } from "../interpreter.js";
+import { parse } from "../parser.js";
+import { loadProgram } from "../program.js";
+import { previewHtml } from "../preview.js";
+import { print } from "../print/index.js";
+import { watchPreview } from "../watch.js";
+
+const titleOf = (file: string) => basename(file, ".cmp");
+
+export function format(files: string[], checkOnly: boolean): number {
+  let status = 0;
+  for (const file of files) {
+    try {
+      const source = readFileSync(file, "utf8");
+      const formatted = print(parse(source, file));
+      if (source === formatted) continue;
+      if (checkOnly) {
+        console.log(file);
+        status = 1;
+      } else {
+        writeFileSync(file, formatted);
+      }
+    } catch (error) {
+      if (!(
+        error instanceof DslError ||
+        (error instanceof Error && "code" in error)
+      ))
+        throw error;
+      console.error(error.message);
+      status = 1;
+    }
+  }
+  return status;
+}
+
+export function check(files: string[]): number {
+  let failed = 0;
+  for (const file of files) {
+    try {
+      const program = loadProgram(file);
+      for (const trace of runAll(program)) {
+        const end = trace.end === undefined ? "" : ` -> ${trace.end}`;
+        console.log(
+          `ok    ${file}: "${trace.scenario}" (${trace.steps.length} steps)${end}`,
+        );
+      }
+      if (program.scenarios.length === 0)
+        console.log(`ok    ${file}: no scenarios`);
+    } catch (error) {
+      if (!(error instanceof DslError)) throw error;
+      failed++;
+      console.log(`FAIL  ${error.message}`);
+    }
+  }
+  return failed === 0 ? 0 : 1;
+}
+
+export function compile(file: string): number {
+  console.log(JSON.stringify(loadProgram(file), null, 2));
+  return 0;
+}
+
+export function printMap(file: string): number {
+  const program = loadProgram(file);
+  console.log(
+    JSON.stringify(
+      toSourceMap(program, runAll(program), titleOf(file)),
+      null,
+      2,
+    ),
+  );
+  return 0;
+}
+
+export async function preview(
+  file: string,
+  flag?: string,
+  out?: string,
+): Promise<number> {
+  const program = loadProgram(file);
+  const html = await previewHtml(program, runAll(program), titleOf(file));
+  const target =
+    flag === "-o" && out !== undefined
+      ? out
+      : file.replace(/\.cmp$/, "") + ".html";
+  writeFileSync(target, html);
+  console.log(`wrote ${target}`);
+  return 0;
+}
+
+export function watch(file: string, flag?: string, port?: string): number {
+  watchPreview(
+    file,
+    flag === "--port" && port !== undefined ? Number(port) : 4321,
+  );
+  return 0;
+}
+
+export function run(file: string, flag?: string, name?: string): number {
+  const program = loadProgram(file);
+  if (flag === "--scenario") {
+    const scenario = program.scenarios.find((s) => s.name === name);
+    if (!scenario) {
+      console.error(`no scenario named "${name}"`);
+      return 1;
+    }
+    console.log(JSON.stringify(runScenario(program, scenario), null, 2));
+  } else {
+    console.log(JSON.stringify(runAll(program), null, 2));
+  }
+  return 0;
+}

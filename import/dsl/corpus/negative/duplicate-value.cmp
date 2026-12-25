@@ -1,0 +1,3 @@
+// expect-error: value type "Power" is already declared at
+value Power = off | on
+value Power = boolean

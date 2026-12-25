@@ -1,0 +1,17 @@
+// expect-error: after "Read" requires a unique label in this parallel block
+use "../thermometer.cmp"
+
+anna: Person
+
+scenario "Wait for a repeated reading" {
+  parallel {
+    lane mira {
+      repeat 2 {
+        step "Read": read(thermo) by mira
+      }
+    }
+    lane anna {
+      step "Reset the thermometer": shakeDown(thermo) by anna after "Read"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+// expect-error: max() needs at least one argument
+scenario "Compare missing readings" {
+  end "Above zero" {
+    max() > 0
+  }
+}

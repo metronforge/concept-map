@@ -1,0 +1,4 @@
+// expect-error: operation "click" is already declared at
+use "../login-form.cmp"
+
+op click(button: Element) by t: Test

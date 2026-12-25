@@ -1,0 +1,14 @@
+// expect-error: lanes wait for each other: "Start the stove", "Start the fryer"
+// Both cooks wait for the other to turn on a burner first.
+use "../kitchen.cmp"
+
+scenario "Neither cook starts" {
+  parallel {
+    lane anna {
+      step "Start the stove": turnOn(burner1) by anna after "Start the fryer"
+    }
+    lane boris {
+      step "Start the fryer": turnOn(burner2) by boris after "Start the stove"
+    }
+  }
+}

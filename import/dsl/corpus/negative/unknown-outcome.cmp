@@ -1,0 +1,9 @@
+// expect-error: resolve has no outcome "ready"
+use "../auto-waiting.cmp"
+
+scenario "Expect readiness from a lookup" {
+  start {
+    submit.selects = button
+  }
+  step "Locate the button": resolve(submit) by playwright outcome ready
+}

@@ -1,0 +1,3 @@
+// expect-error: unexpected character "#"
+# Turn on the light
+entity Light {}

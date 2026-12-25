@@ -1,0 +1,81 @@
+// Standard library: Playwright.
+// Shared entities and operations for maps about Playwright. Blocks such as
+// fill and click are taken whole; their "details" link leads to the map that
+// expands them.
+value TimerState = running | expired
+
+entity Test {}
+
+entity Playwright {}
+
+entity Element {
+  attached: boolean = true
+  visible: boolean = true
+  stable: boolean = true
+  enabled: boolean = true
+  clicked: boolean = false
+  content: text = ""
+}
+
+entity Locator {
+  selects: Element // what the locator describes
+  target: Element? // what it resolved to, if anything
+}
+
+entity Timer {
+  state: TimerState = running
+}
+
+define actionable(e: Element) = e.attached and e.visible and e.stable and e.enabled
+
+// ---------- Blocks ----------
+op fill(e: Element, v: text) by t: Test details "Auto-waiting" {
+  requires e.attached and e.visible and e.enabled
+  effect e.content := v
+}
+
+op click(e: Element) by t: Test details "Auto-waiting" {
+  requires actionable(e)
+  effect e.clicked := true
+}
+
+// ---------- Inside auto-waiting ----------
+op resolve(l: Locator) by p: Playwright {
+  outcome found when l.selects.attached {
+    effect l.target := l.selects
+  }
+  outcome notFound when not l.selects.attached {
+    effect l.target := none
+  }
+}
+
+op checkActionable(l: Locator, timer: Timer) by p: Playwright {
+  requires l.target != none
+  outcome ready when actionable(l.target)
+  outcome notReady when not actionable(l.target) and timer.state == running
+  outcome timedOut when not actionable(l.target) and timer.state == expired
+}
+
+op performClick(l: Locator) by p: Playwright {
+  requires l.target != none and actionable(l.target)
+  effect l.target.clicked := true
+}
+
+// Page events: no performer.
+op render(e: Element) {
+  effect e.attached := true
+}
+
+op becomeVisible(e: Element) {
+  requires e.attached
+  effect e.visible := true
+}
+
+op settle(e: Element) {
+  requires e.visible
+  effect e.stable := true
+}
+
+op expire(t: Timer) {
+  effect t.state := expired
+}

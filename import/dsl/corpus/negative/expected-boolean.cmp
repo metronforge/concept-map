@@ -1,0 +1,8 @@
+// expect-error: email.enabled must be true or false, got "yes"
+use "../login-form.cmp"
+
+scenario "Enable the email field" {
+  start {
+    email.enabled = "yes"
+  }
+}

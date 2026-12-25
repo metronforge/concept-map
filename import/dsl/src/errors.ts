@@ -1,0 +1,68 @@
+import type { Span } from "./ast.js";
+
+/** Base class for every error the language reports. */
+export class DslError<K extends string = string, D = unknown> extends Error {
+  constructor(
+    readonly kind: K,
+    readonly data: D,
+    message: string,
+  ) {
+    super(message);
+    this.name = new.target.name;
+  }
+}
+
+interface ErrorContext {
+  readonly span?: Span;
+  readonly scenario?: string;
+  readonly step?: string;
+}
+
+function diagnostic(
+  message: string,
+  { span, scenario, step }: ErrorContext,
+): string {
+  const where = span ? `${span.file}:${span.line}:${span.column}: ` : "";
+  if (scenario === undefined) return where + message;
+  const action = step === undefined ? "" : `, step "${step}"`;
+  return `${where}scenario "${scenario}"${action}: ${message}`;
+}
+
+/** The text is not a valid .cmp file. */
+export class DslSyntaxError extends DslError<
+  "syntax",
+  { readonly span: Span }
+> {
+  constructor(message: string, span: Span) {
+    const data = { span };
+    super("syntax", data, diagnostic(message, data));
+  }
+}
+
+/** The file parses, but its declarations do not fit together. */
+export class DslModelError extends DslError<"model", ErrorContext> {
+  constructor(
+    message: string,
+    span?: Span,
+    context?: { scenario: string; step: string },
+  ) {
+    const data = { span, ...context };
+    super("model", data, diagnostic(message, data));
+  }
+}
+
+/** A scenario cannot be executed against the model. */
+export class DslScenarioError extends DslError<
+  "scenario",
+  { readonly scenario: string; readonly step?: string; readonly span?: Span }
+> {
+  constructor(
+    scenario: string,
+    step: string | undefined,
+    message: string,
+    span?: Span,
+  ) {
+    const data = { scenario, step, span };
+    super("scenario", data, diagnostic(message, data));
+  }
+}

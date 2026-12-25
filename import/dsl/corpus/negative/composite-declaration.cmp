@@ -1,0 +1,5 @@
+// expect-error: composite values are not supported yet
+// Money groups an amount and a currency in one value type.
+value Currency = usd | eur
+
+value Money = { amount: number, currency: Currency }

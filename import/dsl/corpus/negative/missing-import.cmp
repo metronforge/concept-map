@@ -1,0 +1,2 @@
+// expect-error: cannot read file
+use "missing-model.cmp"

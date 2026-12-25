@@ -1,0 +1,8 @@
+// expect-error: mira.bodyTemp is not set
+use "../thermometer.cmp"
+
+scenario "Check before measuring" {
+  end "Fever detected" {
+    fever(mira)
+  }
+}

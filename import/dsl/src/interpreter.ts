@@ -1,0 +1,127 @@
+import { DslScenarioError } from "./errors.js";
+import { Machine } from "./interpreter/evaluation.js";
+import { because, explain } from "./interpreter/explain.js";
+import { apply } from "./interpreter/operations.js";
+import {
+  Fault,
+  type State,
+  type StepTrace,
+  type Trace,
+} from "./interpreter/values.js";
+import { executionOrder } from "./lanes.js";
+import type { FlatScenario, FlatStep, Program } from "./program.js";
+
+export {
+  implicitValue,
+  type Change,
+  type State,
+  type StepTrace,
+  type Trace,
+  type Val,
+} from "./interpreter/values.js";
+
+function initialize(machine: Machine, scenario: FlatScenario): State {
+  const { program } = machine;
+  // Property defaults first, then the scenario's own start values.
+  const defaults = program.instances.flatMap((i) => {
+    const entity = program.entities.find((e) => e.name === i.type);
+    return (entity?.properties ?? []).flatMap((p) =>
+      p.default === undefined
+        ? []
+        : [{ target: [i.name, p.name], value: p.default, span: i.span }],
+    );
+  });
+  machine.assign(defaults, new Map());
+  machine.assign(scenario.start, new Map());
+  return machine.snapshot();
+}
+
+function runStep(machine: Machine, step: FlatStep, index: number): StepTrace {
+  if (
+    step.lane !== undefined &&
+    step.by !== undefined &&
+    step.by !== step.lane
+  ) {
+    throw new Fault(
+      `the step is in lane ${step.lane} but is performed by ${step.by}`,
+    );
+  }
+  const op = machine.program.ops.find((o) => o.name === step.op)!;
+  const args = step.args.map((a) => machine.evaluate(a, new Map()));
+  const { outcome, changes } = apply(machine, op, step, args);
+  return {
+    index,
+    label: step.label,
+    ...(step.lane !== undefined ? { lane: step.lane } : {}),
+    op: step.op,
+    args,
+    ...(step.by !== undefined ? { by: step.by } : {}),
+    ...(outcome !== undefined ? { outcome } : {}),
+    ...(op.details !== undefined ? { details: op.details } : {}),
+    ...(step.actual !== undefined ? { actual: step.actual } : {}),
+    ...(step.note !== undefined ? { note: step.note } : {}),
+    changes,
+    state: machine.snapshot(),
+  };
+}
+
+function reachedEnd(
+  machine: Machine,
+  scenario: FlatScenario,
+): string | undefined {
+  if (scenario.ends.length === 0) return undefined;
+  const end = scenario.ends.find((e) =>
+    e.conditions.every((c) => machine.test(c, new Map())),
+  );
+  if (end !== undefined) return end.label;
+
+  const labels = scenario.ends.map((e) => `"${e.label}"`).join(", ");
+  const facts = scenario.ends.flatMap((e) =>
+    e.conditions.flatMap((c) => explain(machine, c, new Map())),
+  );
+  throw new DslScenarioError(
+    scenario.name,
+    undefined,
+    `no end state reached (declared: ${labels})${because([...new Set(facts)])}`,
+    scenario.span,
+  );
+}
+
+/** Runs one scenario. Throws DslScenarioError when a step cannot be executed. */
+export function runScenario(program: Program, scenario: FlatScenario): Trace {
+  const machine = new Machine(program);
+  function withContext<T>(step: FlatStep | undefined, run: () => T): T {
+    try {
+      return run();
+    } catch (error) {
+      if (error instanceof Fault) {
+        throw new DslScenarioError(
+          scenario.name,
+          step?.label,
+          error.message,
+          step?.span ?? scenario.span,
+        );
+      }
+      throw error;
+    }
+  }
+
+  const start = withContext(undefined, () => initialize(machine, scenario));
+  const steps: StepTrace[] = [];
+  for (const step of executionOrder(scenario)) {
+    steps.push(withContext(step, () => runStep(machine, step, steps.length)));
+  }
+  const end = withContext(undefined, () => reachedEnd(machine, scenario));
+  return {
+    scenario: scenario.name,
+    ...(scenario.view !== undefined ? { view: scenario.view } : {}),
+    ...(scenario.viewOf !== undefined ? { viewOf: scenario.viewOf } : {}),
+    start,
+    steps,
+    ...(end !== undefined ? { end } : {}),
+  };
+}
+
+export function runAll(program: Program): Trace[] {
+  return program.scenarios.map((s) => runScenario(program, s));
+}

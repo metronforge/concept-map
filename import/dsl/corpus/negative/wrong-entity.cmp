@@ -1,0 +1,6 @@
+// expect-error: argument "b" of turnOn must be a Burner, got anna
+use "../kitchen.cmp"
+
+scenario "Pass a cook as the burner" {
+  step "Turn on the stove": turnOn(anna) by boris
+}

@@ -1,0 +1,4 @@
+// expect-error: instance "email" is already declared at
+use "../login-form.cmp"
+
+email: Element

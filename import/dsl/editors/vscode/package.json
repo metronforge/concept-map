@@ -1,0 +1,37 @@
+{
+  "name": "cmp-language",
+  "displayName": "Concept Map for Processes (.cmp)",
+  "description": "Syntax highlighting for .cmp files",
+  "version": "0.1.0",
+  "publisher": "metronforge",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "cmp",
+        "aliases": [
+          "Concept Map for Processes",
+          "cmp"
+        ],
+        "extensions": [
+          ".cmp"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "cmp",
+        "scopeName": "source.cmp",
+        "path": "./syntaxes/cmp.tmLanguage.json"
+      }
+    ]
+  }
+}

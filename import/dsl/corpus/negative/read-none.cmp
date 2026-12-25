@@ -1,0 +1,8 @@
+// expect-error: submit.target is none, so submit.target.visible has no value
+use "../auto-waiting.cmp"
+
+scenario "Inspect an unresolved locator" {
+  end "Visible" {
+    submit.target.visible
+  }
+}

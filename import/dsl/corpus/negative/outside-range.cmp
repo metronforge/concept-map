@@ -1,0 +1,8 @@
+// expect-error: thermo.reading = 45 is outside 35..42
+use "../thermometer.cmp"
+
+scenario "Exceed the thermometer scale" {
+  start {
+    thermo.reading = 45
+  }
+}

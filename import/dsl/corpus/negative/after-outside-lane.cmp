@@ -1,0 +1,7 @@
+// expect-error: after is only allowed inside a lane
+use "../kitchen.cmp"
+
+scenario "Wait outside parallel work" {
+  step "Turn on the burner": turnOn(burner1) by anna
+  step "Start the fryer": turnOn(burner2) by boris after "Turn on the burner"
+}

@@ -1,0 +1,6 @@
+// expect-error: click needs a performer: add "by <Test>"
+use "../login-form.cmp"
+
+scenario "Omit the test" {
+  step "Sign in": click(signIn)
+}

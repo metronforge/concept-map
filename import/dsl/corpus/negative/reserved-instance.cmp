@@ -1,0 +1,5 @@
+// expect-error: 5:1: "start" is a reserved word; choose another name
+// A keyword cannot name an instance.
+entity Button {}
+
+start: Button

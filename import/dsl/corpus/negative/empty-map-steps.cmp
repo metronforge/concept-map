@@ -1,0 +1,10 @@
+// expect-error: the generated map is not a valid concept-map source: scenarios.0.steps
+// An interaction map needs at least one step.
+use "../login-form.cmp"
+
+scenario "No interaction" {
+  view interaction
+  end "Idle" {
+    not signIn.clicked
+  }
+}

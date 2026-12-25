@@ -1,0 +1,5 @@
+// expect-error: composite values are not supported yet
+// A price supplies both fields in a single literal.
+value Currency = usd | eur
+
+define price() = { amount = 5, currency = usd }

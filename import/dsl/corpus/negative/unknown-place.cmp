@@ -1,0 +1,4 @@
+// expect-error: place: unknown instance "confirm"
+use "../login-form.cmp"
+
+place confirm below password

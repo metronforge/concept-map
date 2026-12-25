@@ -1,0 +1,12 @@
+// expect-error: expected outcome hidden, but the state gives visible or enabled
+use "../login-form.cmp"
+
+op inspect(e: Element) {
+  outcome hidden when not e.visible
+  outcome visible when e.visible
+  outcome enabled when e.enabled
+}
+
+scenario "Expect the only inapplicable outcome" {
+  step "Inspect the button": inspect(signIn) outcome hidden
+}

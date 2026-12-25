@@ -1,0 +1,8 @@
+// expect-error: email.content is not a set
+use "../login-form.cmp"
+
+scenario "Check membership in text" {
+  end "Address entered" {
+    "@" in email.content
+  }
+}

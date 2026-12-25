@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.9.8](https://github.com/metronforge/concept-map/compare/v0.9.7...v0.9.8) (2026-12-25)
+
+
+### Features
+
+* fit a hand-drawn map to its column ([5f583d3](https://github.com/metronforge/concept-map/commit/5f583d37efe349013d4d46597793462557655730))
+
+
+### Bug Fixes
+
+* keep authored numbers on their arrows ([bf71a14](https://github.com/metronforge/concept-map/commit/bf71a14bd67e4f73a9d0c51476eede47cc408eda))
+
 ## [0.9.7](https://github.com/metronforge/concept-map/compare/v0.9.6...v0.9.7) (2026-12-24)
 
 

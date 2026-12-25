@@ -146,13 +146,14 @@ Rules, each enforced in CI (ADR 0003):
 
 ### Stability policy for 1.x
 
-From 1.0, breaking a documented stable contract requires a major release.
+Breaking a documented stable contract requires a major release.
 This covers package paths, exports, types, options and defaults, element
 attributes, properties and events, [DOM hooks](DOM.md) and [host CSS inputs](CSS.md).
 Compatible additions, including new classes and colour properties, can ship in minor releases.
 The [map format](FORMAT.md) has its own version. API reports record exports for review.
 Internal modules, private markup, library-written style values, exact drawing
 coordinates and explicitly experimental APIs may change within 1.x.
+The schema factories `mapSchema` and `sourceMapSchema` are experimental.
 
 ## 6. Invariants
 

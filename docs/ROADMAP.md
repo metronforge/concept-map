@@ -8,28 +8,21 @@ it step by step; the flow token shows the motion.
 Done versions are in [CHANGELOG.md](../CHANGELOG.md). Items below are
 candidates; each gets an ADR before work starts.
 
-## Next
+## Next in 1.1
 
-The book has moved to the published package.
-
-- 1.0: freeze the API and formats.
-- 1.1: add the process DSL as `./dsl`.
-
-## Algorithms and state machines
-
-- **Trace from execution** ([ADR 0019](adr/0019-trace-from-execution.md)):
-  run a real implementation with trace points and build scenarios from the
-  record, so the animation cannot disagree with the code (0.9.7).
-- **Node shapes and nesting** ([ADR 0020](adr/0020-node-shapes-and-nesting.md)):
-  initial / final / choice pseudostates; composite states laid out inside
-  their parent.
+- Give node kinds colours and icons ([#476](https://github.com/metronforge/concept-map/issues/476)),
+  including SVG and PNG images ([#477](https://github.com/metronforge/concept-map/issues/477)).
+- Add the process DSL as `./dsl` ([#463](https://github.com/metronforge/concept-map/issues/463)).
 
 ## Later
 
+- **Node shapes and nesting** ([ADR 0020](adr/0020-node-shapes-and-nesting.md)):
+  initial / final / choice pseudostates; composite states laid out inside
+  their parent.
 - How hosts load and bundle a layout engine (CDN, bundler, worker,
   build-time layout), with an example for each.
 - Stage B debt that remains (ARCHITECTURE §7, DEBT.md).
 - Parallel regions and history states in state machines.
 - A second renderer, "scene", for algorithms over arrays and other data
   layouts (sorting, two pointers), driven by the same player: steps and
-  scenarios stay, the picture changes. Not before 1.0.
+  scenarios stay, the picture changes.

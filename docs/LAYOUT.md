@@ -564,7 +564,7 @@ When its checked proof uses no engine rows, a dropped preference still reports
 `reason: "contradiction"`; that diagnostic describes the preference conflict
 and does not certify a source contradiction.
 
-The certificate version is its `model` string, currently
+The `model` field identifies the certificate version. Its value is
 `concept-map/stated-relations/grid-1-64/v3`. Changing proof rules or certificate
 fields requires a new model string. Readers may rely on `model`, `axis`,
 `rows[].path` and `rows[].weight`. The internal checker rejects unknown models

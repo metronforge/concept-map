@@ -23,7 +23,7 @@ number and a major release. Fixed objects reject unknown keys. Records allow
 user IDs, and custom leaves keep the host schema's rules.
 
 The optional root `$schema` string helps editors. It has no effect on validation,
-certificates or drawings. `layout()` omits it. These addresses work from 1.0:
+certificates or drawings. `layout()` omits it. Editors can load the 1.x schemas at these URLs.
 
 - https://unpkg.com/@metronforge/concept-map@1/source-map.schema.json
 - https://unpkg.com/@metronforge/concept-map@1/resolved-map.schema.json

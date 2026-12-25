@@ -1,3 +1,4 @@
+import { attach } from "./resolve.js";
 import type { ResolvedMap, SourceMap } from "../schema.js";
 import { validateReferences } from "../schema/references.js";
 import type { Measurer } from "./ports.js";
@@ -25,6 +26,10 @@ export async function resolveSource(
   options: DrawingOptions,
   refinement?: RouteRefinement,
 ) {
+  if (map.kinds && Object.values(map.kinds).some((k) => k.shape))
+    map = Object.assign({}, map, {
+      [attach]: (await import("./attach-outline.js")).attachOutlines,
+    });
   const placer = asPlacer(engine);
   const problem = {
     ...measuredSourceProblem(map, measurer, options.intent),

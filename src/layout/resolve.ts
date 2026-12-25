@@ -1,4 +1,4 @@
-import { attachOutlines } from "./attach-outline.js";
+import type { attachOutlines } from "./attach-outline.js";
 import type { SourceMap, ResolvedMap } from "../schema.js";
 import { ResolvedMapSchema } from "../schema.js";
 import type {
@@ -111,15 +111,19 @@ function drawingSpace(map: SourceMap, b: LayoutBox, padding: number) {
 
 const padding = 16;
 
+/** Request-local projection inherited by hint and sketch copies. The parsed
+ * drawing never serialises it. Plain maps need no outline routing code. */
+export const attach = Symbol("outline attachment");
+
 export function resolveGeometry(
-  map: SourceMap,
+  map: SourceMap & { [attach]?: typeof attachOutlines },
   graph: LayoutGraph,
   result: LayoutResult,
   measure: LabelMeasurer,
   nodeText?: NodeTextMeasurer,
   size = 10.5,
 ): ResolvedMap {
-  result = attachOutlines(map, result);
+  result = map[attach]?.(map, result) ?? result;
   const nodes = occupiedNodeExtents(map, size, result.nodes, nodeText),
     frames = frameBoxes(map, result, measure),
     badges = badgePositions(graph, result, size),

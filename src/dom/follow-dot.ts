@@ -21,36 +21,60 @@ export function followDot(dot: SVGCircleElement | null) {
     return;
   const view = area.ownerDocument.defaultView!;
   const events = new AbortController();
-  const { signal } = events;
+  // Cancel any smooth scroll that followStep started before playback.
+  area.scrollLeft = area.scrollLeft;
+  let left = area.scrollLeft;
+  let top = area.scrollTop;
+  let touched = false;
   let frame: number;
   const tick = () => {
-    if (dot.getAttribute("visibility") === "visible") scrollToDot(area, dot);
+    const { scrollLeft, scrollTop } = area;
+    if (
+      touched &&
+      (Math.abs(scrollLeft - left) > 1 || Math.abs(scrollTop - top) > 1)
+    )
+      return stop();
+    if (dot.getAttribute("visibility") === "visible")
+      scrollToDot(area, dot, scrollLeft, scrollTop);
+    left = area.scrollLeft;
+    top = area.scrollTop;
     frame = view.requestAnimationFrame(tick);
   };
   const stop = () => {
     events.abort();
     view.cancelAnimationFrame(frame);
   };
+  watchInput(area, events.signal, () => {
+    touched = true;
+  });
+  frame = view.requestAnimationFrame(tick);
+  return stop;
+}
+
+function watchInput(area: HTMLElement, signal: AbortSignal, touch: () => void) {
   for (const input of ["wheel", "touchstart", "pointerdown"])
-    area.addEventListener(input, stop, { signal, passive: true });
+    area.addEventListener(input, touch, { signal, passive: true });
   area.addEventListener(
     "keydown",
     (event) => {
       if (
         /^(Arrow(Left|Right|Up|Down)|Page(Up|Down)|Home|End| )$/.test(event.key)
       )
-        stop();
+        touch();
     },
     { signal },
   );
-  frame = view.requestAnimationFrame(tick);
-  return stop;
 }
 
-function scrollToDot(area: HTMLElement, dot: SVGCircleElement) {
+function scrollToDot(
+  area: HTMLElement,
+  dot: SVGCircleElement,
+  scrollLeft: number,
+  scrollTop: number,
+) {
   const box = area.getBoundingClientRect();
   const token = dot.getBoundingClientRect();
-  const { scrollLeft, scrollTop, clientWidth, clientHeight } = area;
+  const { clientWidth, clientHeight } = area;
   const left = followOffset(
     scrollLeft,
     token.left + token.width / 2 - box.left - area.clientLeft,

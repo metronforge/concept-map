@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 test.use({ viewport: { width: 375, height: 740 } });
 
@@ -63,12 +63,9 @@ async function playWholeMap(page: Page) {
     .evaluate((button: HTMLElement) => button.click());
 }
 
-test("follows every frame of a wide playback without scrolling the page", async ({
-  page,
-}) => {
-  const area = await openWide(page);
-  const result = await area.evaluate(
-    (el) =>
+function samplePlayback(area: Locator, stepScroll = false) {
+  return area.evaluate(
+    (el, stepScroll) =>
       new Promise<{
         samples: number;
         misses: number;
@@ -107,13 +104,47 @@ test("follows every frame of a wide playback without scrolling the page", async 
             return resolve({ samples, misses, scrolled, pageMoved });
           requestAnimationFrame(sample);
         };
+        if (stepScroll) el.scrollTo({ left: 240, behavior: "smooth" });
         (document.querySelector('[data-mode="all"]') as HTMLElement).click();
         requestAnimationFrame(sample);
       }),
+    stepScroll,
   );
+}
+
+test("follows every frame of a wide playback without scrolling the page", async ({
+  page,
+}) => {
+  const result = await samplePlayback(await openWide(page));
   expect(result.samples).toBeGreaterThan(10);
   expect(result).toMatchObject({ misses: 0, scrolled: true, pageMoved: false });
 });
+
+for (const readerInput of ["vertical wheel", "tap"] as const)
+  test(`keeps following after a ${readerInput} over the map`, async ({
+    page,
+  }) => {
+    const area = await openWide(page);
+    await page.addStyleTag({ content: "body { padding-bottom: 100vh }" });
+    await area.hover();
+    const playback = samplePlayback(area, readerInput === "tap");
+    await expect(area.locator(".token")).toHaveAttribute(
+      "visibility",
+      "visible",
+    );
+    if (readerInput === "vertical wheel") await page.mouse.wheel(0, 40);
+    else {
+      await page.mouse.down();
+      await page.mouse.up();
+    }
+    const result = await playback;
+    expect(result.samples).toBeGreaterThan(10);
+    expect(result).toMatchObject({
+      misses: 0,
+      scrolled: true,
+      pageMoved: readerInput === "vertical wheel",
+    });
+  });
 
 test("wheel yields control until replay", async ({ page }) => {
   const area = await openWide(page);

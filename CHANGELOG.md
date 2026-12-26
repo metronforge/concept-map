@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.7.0](https://github.com/metronforge/concept-map/compare/v1.6.0...v1.7.0) (2026-12-26)
+
+
+### Features
+
+* check the drawing of a process ([#591](https://github.com/metronforge/concept-map/issues/591)) ([e5d2b09](https://github.com/metronforge/concept-map/commit/e5d2b0990c312b0eb71bbde785ab56b83e1901d0))
+* follow a hint that repairs the drawing and report the others ([1f7d0a6](https://github.com/metronforge/concept-map/commit/1f7d0a692e4ba8c2a88387dcb66d9c000182d88e))
+
+
+### Bug Fixes
+
+* route an arrow around a box that it passes through ([dac9945](https://github.com/metronforge/concept-map/commit/dac99451143829bf8802bd8beeb4f0350ecf7dc4))
+
 ## [1.6.0](https://github.com/metronforge/concept-map/compare/v1.5.0...v1.6.0) (2026-12-26)
 
 

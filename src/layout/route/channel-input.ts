@@ -10,7 +10,7 @@ type Side = "top" | "right" | "bottom" | "left";
 
 /** Preserve the engine's ports while translating them with their boxes. */
 export function channelInput(
-  graph: LayoutGraph,
+  graph: Pick<LayoutGraph, "edges">,
   original: LayoutResult,
   nodes: LayoutResult["nodes"],
   sides: Record<string, { from: Side; to: Side }> = {},

@@ -5,7 +5,7 @@ import { channelSides } from "./channel-sides.js";
 
 /** Route omitted arrows using their placed boxes and stated side hints. */
 export function routeFree(
-  graph: LayoutGraph,
+  graph: Parameters<typeof routeLayout>[0],
   original: LayoutResult,
   viewBox: LayoutPoint,
   constraints: readonly Constraint[],

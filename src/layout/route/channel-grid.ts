@@ -12,6 +12,8 @@ export type Obstacle = {
   id: string;
   box: [number, number, number, number];
   circle?: Circle;
+  /** A reserved track only blocks links in its own direction. */
+  along?: 0 | 1;
 };
 type Connection = { from: Terminal; to: Terminal };
 /** Shared corridors see every extent. A single path keeps its two ports. */
@@ -58,11 +60,12 @@ function axis(
 function blocked(
   a: Point,
   b: Point,
-  { id, box, circle }: Obstacle,
+  { id, box, circle, along: track }: Obstacle,
   ends: Terminal[],
 ) {
   const along = a[0] === b[0] ? 1 : 0,
     across = 1 - along;
+  if (track !== undefined && track !== along) return false;
   if (a[across] < box[across] || a[across] > box[across] + box[across + 2])
     return false;
   const lo = Math.max(Math.min(a[along], b[along]), box[along]);

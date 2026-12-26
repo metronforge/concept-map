@@ -1,4 +1,9 @@
-import { layoutWork, type DrawingOptions } from "./work.js";
+import {
+  layoutWork,
+  narrowWidthEm,
+  type DrawingOptions,
+  type LayoutPassOptions,
+} from "./work.js";
 import type { ResolvedMap, SourceMap } from "@metronforge/concept-map";
 import { validateReferences } from "../schema/references.js";
 import { parseMap } from "./check.js";
@@ -25,7 +30,7 @@ export async function drawLayout(
   input: unknown,
   engine: LayoutEngine,
   work: ReturnType<typeof layoutWork>,
-  options: LayoutOptions = {},
+  options: LayoutPassOptions = {},
 ) {
   work.check();
   try {
@@ -39,7 +44,7 @@ export async function drawLayout(
 async function draw(
   input: unknown,
   engine: LayoutEngine,
-  options: LayoutOptions,
+  options: LayoutPassOptions,
   work: ReturnType<typeof layoutWork>,
 ) {
   const map = parseMap(input);
@@ -54,6 +59,7 @@ async function draw(
       ? map
       : await resolveAtWidth(map, engine, measurer, {
           widthEm,
+          [narrowWidthEm]: options[narrowWidthEm],
           ...work,
           intent: options.intent,
           onUnsupportedHints: options.onUnsupportedHints,
@@ -88,7 +94,7 @@ async function resolveAtWidth(
   map: SourceMap,
   engine: LayoutEngine,
   measurer: Measurer,
-  options: LayoutOptions & ReturnType<typeof layoutWork>,
+  options: LayoutPassOptions & ReturnType<typeof layoutWork>,
 ): Promise<ResolvedMap> {
   const current = await resolveFreeAtWidth(map, engine, measurer, options);
   let { resolved, hints } = current;
@@ -114,7 +120,15 @@ async function resolveAtWidth(
   }
   options.check();
   if (hints.length) options.onUnsupportedHints?.(hints);
-  return resolved;
+  return map.layout?.routing === "right-angled"
+    ? (await import("./route/right-angled.js")).rightAngledDrawing(
+        map,
+        resolved,
+        asPlacer(engine).name,
+        measurer,
+        options,
+      )
+    : resolved;
 }
 
 /** Keep the sketch start from the current measured engine pass. */

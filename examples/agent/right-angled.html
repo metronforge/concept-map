@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Where is order 42? · Right-angled routes</title>
+    <link rel="icon" href="data:," />
+    <!-- x-release-please-start-version -->
+    <link
+      rel="stylesheet"
+      href="https://esm.sh/@metronforge/concept-map@1.3.1/css"
+    />
+    <!-- x-release-please-end -->
+    <style>
+      body {
+        font: 16px/1.6 system-ui;
+        max-width: 960px;
+        margin: 32px auto;
+        padding: 0 16px;
+      }
+      concept-map,
+      .map-ui.map-figure {
+        display: block;
+      }
+      .map-ui .map {
+        overflow-x: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <nav aria-label="Examples"><a href="./">Original agent example</a></nav>
+    <h1>Where is order 42?</h1>
+    <p>Follow the return arrows to see how the agent handles each outcome.</p>
+    <concept-map layout="dagre"></concept-map>
+    <!-- x-release-please-start-version -->
+    <script type="module">
+      import "https://esm.sh/@metronforge/concept-map@1.3.1/element";
+      import { SourceMapSchema } from "https://esm.sh/@metronforge/concept-map@1.3.1";
+
+      const diagram = document.querySelector("concept-map");
+      try {
+        const response = await fetch("./map.json");
+        if (!response.ok) throw new Error("Could not load the agent map");
+        const map = await response.json();
+        const routed = {
+          ...map,
+          layout: { ...map.layout, routing: "right-angled" },
+        };
+        diagram.map = SourceMapSchema.safeParse(routed).success ? routed : map;
+      } catch {
+        diagram.setAttribute("src", "./map.json");
+      }
+    </script>
+    <!-- x-release-please-end -->
+  </body>
+</html>

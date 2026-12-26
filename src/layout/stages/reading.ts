@@ -52,7 +52,9 @@ function directions(
 ) {
   const axis = (source.direction ?? "down") === "right" ? 0 : 1;
   const centre = (id: string) => {
-    const b = resolved.nodes[id].box;
+    const b = Object.hasOwn(resolved.nodes, id)
+      ? resolved.nodes[id].box
+      : resolved.frames[id].box;
     return b[axis] + b[axis + 2] / 2;
   };
   const free = new Set(

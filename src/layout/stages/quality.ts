@@ -50,6 +50,8 @@ export interface LayoutReport {
   lines: {
     boxes: Contact[];
     shared: import("./shared-segments.js").SharedSegment[];
+    /** Slanted arrows in an opted-in drawing, ordered by edge. Advisory only. */
+    slanted?: string[];
   };
   /**
    * Pairs of boxes that overlap by more than 1/128 unit in both directions;

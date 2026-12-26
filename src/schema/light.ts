@@ -69,6 +69,7 @@ export function checkResolvedMap(map: ResolvedMap, issues?: string[]) {
         );
   const caps: string[] = [];
   edgeKindProblems(map, errors, caps);
+  routingProblems(map, errors);
   pathProblems(map, errors, caps);
   fields(map, "", errors, caps);
   const limit = (path: string, count: number, max: number) => {
@@ -86,7 +87,7 @@ export function checkResolvedMap(map: ResolvedMap, issues?: string[]) {
     map.scenarios.reduce((n, s) => n + s.steps.length, 0),
     5000,
   );
-  limit("layout.hints", map.layout?.hints.length ?? 0, 1000);
+  limit("layout.hints", map.layout?.hints?.length ?? 0, 1000);
   errors.push(...caps);
   if (!issues && errors.length) throw new Error(errors.join("\n"));
 }
@@ -106,4 +107,10 @@ function edgeKindProblems(map: ResolvedMap, errors: string[], caps: string[]) {
     if (line !== undefined && !["solid", "dashed", "dotted"].includes(line))
       errors.push(`edgeKinds.${id}.line: expected solid, dashed or dotted`);
   }
+}
+
+function routingProblems(map: ResolvedMap, errors: string[]) {
+  const routing = map.layout?.routing;
+  if (routing !== undefined && routing !== "right-angled")
+    errors.push('layout.routing: expected "right-angled"');
 }

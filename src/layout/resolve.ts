@@ -8,7 +8,7 @@ import type {
   LayoutResult,
   LayoutPoint,
 } from "./types.js";
-import { bounds, midpoint } from "./geometry.js";
+import { bounds, midpoint, polylinePath, labelBaseline } from "./geometry.js";
 import { badgePositions } from "./badges.js";
 import { measured } from "./measured.js";
 import { viewportBounds } from "./viewport-bounds.js";
@@ -57,9 +57,7 @@ function edgeGeometry(
         e.id,
         {
           ...source,
-          path: points
-            .map(([x, y], i) => `${i ? "L" : "M"}${x},${y}`)
-            .join(" "),
+          path: polylinePath(points),
           badge,
           ...(e.label
             ? {
@@ -144,19 +142,6 @@ export function resolveGeometry(
     edges,
     scenarios: resolvedScenarios(map, (id) => edges[id].badge),
   });
-}
-
-function labelBaseline(
-  [x, y]: LayoutPoint,
-  size: import("./types.js").LabelSize,
-): LayoutPoint {
-  return [
-    x - size.width / 2 - (size.left ?? 0),
-    y +
-      (size.ascent === undefined
-        ? size.height / 3
-        : size.ascent - size.height / 2),
-  ];
 }
 
 function containers(

@@ -1,7 +1,7 @@
 import type { ResolvedMap } from "@metronforge/concept-map";
 import { viewport } from "../schema/viewport.js";
 import { drawLayout } from "./layout.js";
-import { layoutWork } from "./work.js";
+import { layoutWork, narrowWidthEm } from "./work.js";
 import { fontTableMeasurer } from "./measure.js";
 import type { LayoutEngine, LayoutOptions } from "./types.js";
 import { atWidth } from "./width.js";
@@ -27,6 +27,7 @@ export async function layoutNarrow(
     await new Promise<void>((resume) => setTimeout(resume, 0));
     return drawLayout(input, engine, work, {
       measureLabel: atWidth(fontTableMeasurer, previous, widthEm),
+      [narrowWidthEm]: widthEm,
     });
   });
 }

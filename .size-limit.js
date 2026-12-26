@@ -27,8 +27,8 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Arrow kinds. Measured 53267 B + 100 B.
-    limit: "53367 B",
+    // Right-angled routing. Measured 54126 B + 100 B.
+    limit: "54226 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -58,8 +58,8 @@ const cases = [
       "dist/index.js": "{ SourceMapSchema, ResolvedMapSchema }",
     },
     gzip: true,
-    // Node shapes. Measured 13532 B + 100 B.
-    limit: "13632 B",
+    // Right-angled routing. Measured 13635 B + 100 B.
+    limit: "13735 B",
   },
   {
     name: "layout port (with Zod; engine supplied by host)",
@@ -101,14 +101,21 @@ const cases = [
     limit: "5465 B",
   },
   {
+    name: "right-angled routing (standalone on-demand entry)",
+    path: "dist/layout/route/right-angled.js",
+    gzip: true,
+    // Check and widen right-angled corridors. Measured 31216 B + 100 B.
+    limit: "31316 B",
+  },
+  {
     name: "layout check (quality report with font tables, without Zod)",
     path: "dist/layout/index.js",
     import: {
       "dist/layout/index.js": "{ check }",
     },
     gzip: true,
-    // Node shapes. Measured 11788 B + 100 B.
-    limit: "11888 B",
+    // Right-angled routing. Measured 11925 B + 100 B.
+    limit: "12025 B",
   },
   {
     name: "node text containment (standalone; without DOM or Zod)",

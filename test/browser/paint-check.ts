@@ -2,7 +2,11 @@ import type { Page } from "@playwright/test";
 
 /** Independently read drawn glyph ink, then use check() to reject any paint overlap.
  * No uncertainty is allowed here; SVG glyph-cell rectangles include unpainted space. */
-export function paintContacts(page: Page) {
+export async function paintContacts(page: Page) {
+  return (await paintReport(page)).steps.labels;
+}
+
+export function paintReport(page: Page) {
   return page.evaluate(async () => {
     const { check } = await import("/assets/integration.js");
     const player = document.querySelector("concept-map")!.player;
@@ -59,6 +63,6 @@ export function paintContacts(page: Page) {
           height: Math.max(...boxes.map((b) => b[3])) + stroke - top,
         };
       },
-    }).steps.labels;
+    });
   });
 }

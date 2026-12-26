@@ -108,6 +108,9 @@ See the [agent example](../examples/agent/map.json).
 
 ### Layout hints
 
+Set `layout.routing` to `"right-angled"` to request [right-angled arrows](LAYOUT.md#right-angled-arrows)
+in automatic layout. You can specify it with or without hints.
+
 An optional `layout.hints` array states layout intent in source order. Each hint
 defaults to `"strength": "preferred"`; explicit `preferred` is also accepted.
 Use `"strength": "required"` when layout must refuse an engine that cannot honour

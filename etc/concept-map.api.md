@@ -170,7 +170,8 @@ export function mapSchema<T extends z.core.$ZodType, S extends z.core.$ZodType, 
         down: "down";
     }>>;
     layout: z.ZodMiniOptional<z.ZodMiniObject<{
-        hints: z.ZodMiniArray<z.ZodMiniUnion<readonly [z.ZodMiniObject<{
+        routing: z.ZodMiniOptional<z.ZodMiniLiteral<"right-angled">>;
+        hints: z.ZodMiniDefault<z.ZodMiniArray<z.ZodMiniUnion<readonly [z.ZodMiniObject<{
             kind: z.ZodMiniLiteral<"free">;
             edge: z.ZodMiniString<string>;
             strength: z.ZodMiniDefault<z.ZodMiniEnum<{
@@ -265,7 +266,7 @@ export function mapSchema<T extends z.core.$ZodType, S extends z.core.$ZodType, 
                 preferred: "preferred";
                 required: "required";
             }>>;
-        }, z.core.$strict>]>>;
+        }, z.core.$strict>]>>>;
     }, z.core.$strict>>;
     kinds: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         label: z.ZodMiniString<string>;
@@ -481,7 +482,8 @@ export const ResolvedMapSchema: z.ZodMiniObject<{
         down: "down";
     }>>;
     layout: z.ZodMiniOptional<z.ZodMiniObject<{
-        hints: z.ZodMiniArray<z.ZodMiniUnion<readonly [z.ZodMiniObject<{
+        routing: z.ZodMiniOptional<z.ZodMiniLiteral<"right-angled">>;
+        hints: z.ZodMiniDefault<z.ZodMiniArray<z.ZodMiniUnion<readonly [z.ZodMiniObject<{
             kind: z.ZodMiniLiteral<"free">;
             edge: z.ZodMiniString<string>;
             strength: z.ZodMiniDefault<z.ZodMiniEnum<{
@@ -576,7 +578,7 @@ export const ResolvedMapSchema: z.ZodMiniObject<{
                 preferred: "preferred";
                 required: "required";
             }>>;
-        }, z.core.$strict>]>>;
+        }, z.core.$strict>]>>>;
     }, z.core.$strict>>;
     kinds: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         label: z.ZodMiniString<string>;
@@ -768,7 +770,8 @@ export const SourceMapSchema: z.ZodMiniObject<{
         down: "down";
     }>>;
     layout: z.ZodMiniOptional<z.ZodMiniObject<{
-        hints: z.ZodMiniArray<z.ZodMiniUnion<readonly [z.ZodMiniObject<{
+        routing: z.ZodMiniOptional<z.ZodMiniLiteral<"right-angled">>;
+        hints: z.ZodMiniDefault<z.ZodMiniArray<z.ZodMiniUnion<readonly [z.ZodMiniObject<{
             kind: z.ZodMiniLiteral<"free">;
             edge: z.ZodMiniString<string>;
             strength: z.ZodMiniDefault<z.ZodMiniEnum<{
@@ -863,7 +866,7 @@ export const SourceMapSchema: z.ZodMiniObject<{
                 preferred: "preferred";
                 required: "required";
             }>>;
-        }, z.core.$strict>]>>;
+        }, z.core.$strict>]>>>;
     }, z.core.$strict>>;
     kinds: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         label: z.ZodMiniString<string>;
@@ -1023,7 +1026,8 @@ export function sourceMapSchema<T extends z.core.$ZodType, S extends z.core.$Zod
         down: "down";
     }>>;
     layout: z.ZodMiniOptional<z.ZodMiniObject<{
-        hints: z.ZodMiniArray<z.ZodMiniUnion<readonly [z.ZodMiniObject<{
+        routing: z.ZodMiniOptional<z.ZodMiniLiteral<"right-angled">>;
+        hints: z.ZodMiniDefault<z.ZodMiniArray<z.ZodMiniUnion<readonly [z.ZodMiniObject<{
             kind: z.ZodMiniLiteral<"free">;
             edge: z.ZodMiniString<string>;
             strength: z.ZodMiniDefault<z.ZodMiniEnum<{
@@ -1118,7 +1122,7 @@ export function sourceMapSchema<T extends z.core.$ZodType, S extends z.core.$Zod
                 preferred: "preferred";
                 required: "required";
             }>>;
-        }, z.core.$strict>]>>;
+        }, z.core.$strict>]>>>;
     }, z.core.$strict>>;
     kinds: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         label: z.ZodMiniString<string>;

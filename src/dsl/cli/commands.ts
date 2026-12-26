@@ -7,7 +7,7 @@ import { toSourceMap } from "../adapter.js";
 import { DslError } from "../errors.js";
 import { runAll, runScenario } from "../interpreter.js";
 import { parse } from "../parser.js";
-import { loadProgram } from "./read.js";
+import { isMapFile, loadProgram } from "./read.js";
 import { print } from "../print/index.js";
 
 const titleOf = (file: string) => basename(file, ".cmp");
@@ -48,9 +48,14 @@ function reportOmitted(file: string, traces: readonly Trace[]): void {
   }
 }
 
-export function check(files: string[]): number {
+export async function check(files: string[]): Promise<number> {
   let failed = 0;
   for (const file of files) {
+    if (isMapFile(file)) {
+      const { checkMapFile } = await import("./map-file.js");
+      if (!(await checkMapFile(file))) failed++;
+      continue;
+    }
     try {
       const program = loadProgram(file);
       const traces = runAll(program);

@@ -20,7 +20,7 @@ export {
   type Val,
 } from "./interpreter/values.js";
 
-function initialize(machine: Machine, scenario: FlatScenario): State {
+export function initialize(machine: Machine, scenario: FlatScenario): State {
   const { program } = machine;
   // Property defaults first, then the scenario's own start values.
   const defaults = program.instances.flatMap((i) => {
@@ -36,7 +36,11 @@ function initialize(machine: Machine, scenario: FlatScenario): State {
   return machine.snapshot();
 }
 
-function runStep(machine: Machine, step: FlatStep, index: number): StepTrace {
+export function runStep(
+  machine: Machine,
+  step: FlatStep,
+  index: number,
+): StepTrace {
   if (
     step.lane !== undefined &&
     step.by !== undefined &&
@@ -65,7 +69,7 @@ function runStep(machine: Machine, step: FlatStep, index: number): StepTrace {
   };
 }
 
-function reachedEnd(
+export function reachedEnd(
   machine: Machine,
   scenario: FlatScenario,
 ): string | undefined {
@@ -87,34 +91,44 @@ function reachedEnd(
   );
 }
 
+export function withContext<T>(
+  scenario: FlatScenario,
+  step: FlatStep | undefined,
+  run: () => T,
+): T {
+  try {
+    return run();
+  } catch (error) {
+    if (error instanceof Fault) {
+      throw new DslScenarioError(
+        scenario.name,
+        step?.label,
+        error.message,
+        step?.span ?? scenario.span,
+      );
+    }
+    throw error;
+  }
+}
+
 /** Runs one scenario. Throws DslScenarioError when a step cannot be executed.
  * @beta
  * @experimental
  */
 export function runScenario(program: Program, scenario: FlatScenario): Trace {
   const machine = new Machine(program);
-  function withContext<T>(step: FlatStep | undefined, run: () => T): T {
-    try {
-      return run();
-    } catch (error) {
-      if (error instanceof Fault) {
-        throw new DslScenarioError(
-          scenario.name,
-          step?.label,
-          error.message,
-          step?.span ?? scenario.span,
-        );
-      }
-      throw error;
-    }
-  }
-
-  const start = withContext(undefined, () => initialize(machine, scenario));
+  const start = withContext(scenario, undefined, () =>
+    initialize(machine, scenario),
+  );
   const steps: StepTrace[] = [];
   for (const step of executionOrder(scenario)) {
-    steps.push(withContext(step, () => runStep(machine, step, steps.length)));
+    steps.push(
+      withContext(scenario, step, () => runStep(machine, step, steps.length)),
+    );
   }
-  const end = withContext(undefined, () => reachedEnd(machine, scenario));
+  const end = withContext(scenario, undefined, () =>
+    reachedEnd(machine, scenario),
+  );
   return {
     scenario: scenario.name,
     ...(scenario.view !== undefined ? { view: scenario.view } : {}),

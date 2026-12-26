@@ -259,13 +259,13 @@ stay lit.
 
 ## Tools
 
-Install `@metronforge/concept-map`. Preview and watch also require `@dagrejs/dagre`. Run
-`concept-map` from the package's bin directory, or use `node dist/dsl/cli.js` after building a checkout.
+Install `@metronforge/concept-map` and add `@dagrejs/dagre` for preview and watch. Run the package's `concept-map` command or use `node dist/dsl/cli.js` after building a checkout.
 
 | Command                                         | Result                                                                                                                            |
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `concept-map check <files>`                     | Loads and runs every scenario. Reports reached ends or the first failure per file.                                                |
 | `concept-map check --coverage [--json] <files>` | Reports unused operations, unreached outcomes and ends, and unseen enum values by file. Incomplete coverage exits 0.              |
+| `concept-map check --all-orders <files>`        | Checks up to 50,000 states per scenario, reporting a shortest failure or an incomplete check. Cannot combine with `--coverage`.   |
 | `concept-map fmt <files>`                       | Formats each file in place, preserving comments. Only the file's syntax is needed.                                                |
 | `concept-map fmt --check <files>`               | Lists the files that would change and exits with 1 if any need formatting. Writes no files.                                       |
 | `concept-map compile <file>`                    | Prints the loaded program as JSON with imports resolved and repeats expanded.                                                     |

@@ -122,7 +122,7 @@ function relationReferences(
 function hints(map: MapData, check: Check, errors: string[]) {
   const required = new Map<string, { side: string; path: string }>();
   const pins = new Map<string, string>();
-  map.layout?.hints.forEach((hint, i) => {
+  map.layout?.hints?.forEach((hint, i) => {
     const path = `layout.hints[${i}]`;
     if (hint.kind === "sameRank") {
       unique(hint.nodes, `${path}.nodes`, "node", errors, "");

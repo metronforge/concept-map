@@ -27,8 +27,8 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Arrow kinds. Measured 53267 B + 100 B.
-    limit: "53367 B",
+    // Right-angled routing validation. Measured 53390 B + 100 B.
+    limit: "53490 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -58,8 +58,8 @@ const cases = [
       "dist/index.js": "{ SourceMapSchema, ResolvedMapSchema }",
     },
     gzip: true,
-    // Node shapes. Measured 13532 B + 100 B.
-    limit: "13632 B",
+    // Right-angled routing validation. Measured 13635 B + 100 B.
+    limit: "13735 B",
   },
   {
     name: "layout port (with Zod; engine supplied by host)",

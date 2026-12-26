@@ -1,8 +1,9 @@
 # @metronforge/concept-map
 
-Diagrams your readers can play: step through a process, switch scenarios and
-watch a dot follow the flow. You write JSON without coordinates; the layout is
-automatic.
+Step-by-step maps of processes, with a check that the story can really happen.
+
+Readers step through a process, switch scenarios and watch a dot follow the
+flow. You never write coordinates; the layout is automatic.
 
 ![The coffee shop map in Whole map mode: a dot travels from the guest to the cashier, the barista and back](https://raw.githubusercontent.com/metronforge/concept-map/main/docs/media/coffee-whole-map.gif)
 
@@ -10,6 +11,69 @@ automatic.
 [coffee shop](https://metronforge.github.io/concept-map/examples/coffee/) ·
 [door, a state machine](https://metronforge.github.io/concept-map/examples/door/) ·
 [Euclid's algorithm](https://metronforge.github.io/concept-map/examples/gcd/)
+
+## A story that cannot happen
+
+A customer pays while the store packs and ships. Save this as `order.cmp`:
+
+```text
+entity Order {
+  paid: boolean = false
+  packed: boolean = false
+  shipped: boolean = false
+}
+
+rule paidBeforeShipping = not order.shipped or order.paid
+
+op pay(o: Order) { effect o.paid := true }
+op pack(o: Order) { effect o.packed := true }
+op ship(o: Order) { requires o.packed effect o.shipped := true }
+
+order: Order "Order"
+
+scenario "Buy a book" {
+  view states order
+  parallel {
+    lane customer { step "Pay": pay(order) }
+    lane store {
+      step "Pack": pack(order)
+      step "Ship": ship(order)
+    }
+  }
+  end "Shipped" { order.shipped }
+}
+```
+
+Told in this order, the story is fine. But the two lanes run side by side, so
+the check also tries the other orders:
+
+```sh
+npm install @metronforge/concept-map zod @dagrejs/dagre
+npx concept-map check --all-orders order.cmp
+```
+
+<!-- prettier-ignore -->
+```text
+FAIL  order.cmp:21:7: scenario "Buy a book", step "Ship": rule broken: paidBeforeShipping (order.paid is false; order.shipped is true), declared at order.cmp:7:1
+      order: "Pack" -> "Ship"
+      "Ship" needs after "Pay"
+```
+
+Write `step "Ship": ship(order) after "Pay"` and the check passes. Then
+`npx concept-map preview order.cmp` writes a page with the map.
+
+## Three ways to get a map
+
+- **Describe a process** in the text language above. Its scenarios are executed,
+  so a step whose conditions do not hold is an error.
+  [Guide](docs/dsl/AUTHORING.md) · [Reference](docs/dsl/REFERENCE.md)
+- **Record a run** of your own code with `/trace`, so the map shows what
+  happened. [Example](examples/gcd/)
+- **Write JSON** yourself, as in the quick start below. Here the library checks
+  names and the drawing, not the logic of the story.
+
+The text language is experimental and can change in a minor version. A check
+speaks about the scenarios you describe, not about your real system.
 
 ## Quick start
 
@@ -63,14 +127,6 @@ for example with `python3 -m http.server`:
       type="module"
       src="https://esm.sh/@metronforge/concept-map@1.4.0/element"
     ></script>
-    <!-- Remove this style when updating both CDN pins to a release
-         with the built-in responsive defaults. -->
-    <style>
-      concept-map {
-        display: block;
-        container-type: inline-size;
-      }
-    </style>
   </head>
   <body>
     <concept-map src="./map.json" layout="dagre"></concept-map>
@@ -114,16 +170,3 @@ or [map format 3](docs/FORMAT.md#compatibility-in-1x) requires a new major versi
 See the [changelog](CHANGELOG.md) for changes by release.
 
 [Contributing](CONTRIBUTING.md) · [Roadmap](docs/ROADMAP.md) · MIT
-
-## Write a map as text
-
-The experimental DSL runs scenarios and turns their traces into maps. Save this as `light.cmp` and run
-`concept-map map light.cmp`. See the [DSL reference](docs/dsl/REFERENCE.md).
-
-```text
-entity Light { on: boolean = false }
-op switchOn(l: Light) { effect l.on := true }
-lamp: Light
-scenario "Turn on the light" { view states lamp
-  step "Switch on": switchOn(lamp) end "Lit" { lamp.on } }
-```

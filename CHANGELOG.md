@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1](https://github.com/metronforge/concept-map/compare/v1.3.0...v1.3.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* bound the work of the arrow router on maps with many fixed boxes ([08a07f4](https://github.com/metronforge/concept-map/commit/08a07f4875e1eaf0a326a775c5c3bde7f9ced424))
+
 ## [1.3.0](https://github.com/metronforge/concept-map/compare/v1.2.0...v1.3.0) (2026-12-25)
 
 

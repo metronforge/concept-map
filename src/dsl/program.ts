@@ -54,6 +54,7 @@ export function loadWithPaths(
   path: string,
   read: ReadFile,
   paths: FilePaths,
+  flatten = flattenScenario,
 ): Program {
   const main = paths.main(path);
   const files: FileAst[] = [];
@@ -74,7 +75,7 @@ export function loadWithPaths(
     instances: files.flatMap((f) => f.instances),
     places: files.flatMap((f) => f.places),
     // Only the main file's scenarios: `use` imports declarations.
-    scenarios: mainAst.scenarios.map(flattenScenario),
+    scenarios: mainAst.scenarios.map((scenario) => flatten(scenario)),
   };
   validate(program);
   return program;
@@ -91,7 +92,7 @@ export function programFromSource(source: string, file = "<input>"): Program {
   }
   const program: Program = {
     ...ast,
-    scenarios: ast.scenarios.map(flattenScenario),
+    scenarios: ast.scenarios.map((scenario) => flattenScenario(scenario)),
   };
   validate(program);
   return program;

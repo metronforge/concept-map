@@ -1,12 +1,13 @@
 import type { ResolvedMap, SourceMap } from "../../schema.js";
-import { badgePositions } from "../badges.js";
-import { labelBaseline, polylinePath } from "../geometry.js";
-import { placeMeasuredAnnotations } from "../place-measured-annotations.js";
 import type { Measurer } from "../ports.js";
 import { polylines } from "../stages/paths.js";
 import type { LayoutGraph, LayoutResult } from "../types.js";
-import { drawingSize } from "../width.js";
-import type { DrawingOptions } from "../work.js";
+import { atWidth, drawingSize } from "../width.js";
+import { fontTableMeasurer } from "../measure.js";
+import { TEXT } from "../node-attachments.js";
+import type { LabelMeasurer } from "../measurement.js";
+import { routeEdges, publishRoutes } from "./right-angle-annotations.js";
+import { narrowWidthEm, type DrawingOptions } from "../work.js";
 import { routeLayout } from "./channel-layout.js";
 import { parallelGroups, separateTracks } from "./right-angle-tracks.js";
 import { deriveIntent } from "../intent.js";
@@ -21,19 +22,17 @@ export async function rightAngledDrawing(
   measure: Measurer,
   work: DrawingOptions,
 ) {
-  if (
-    placer !== "dagre" ||
-    work.widthEm !== undefined ||
-    drawingSize(measure) !== 10.5
-  )
-    return drawing;
+  if (placer !== "dagre") return drawing;
   const space = channelSpace(drawing);
-  const graph = { edges: routeEdges(drawing) };
+  const display = displayMeasure(drawing, measure, work);
+  const graph = {
+    edges: routeEdges(drawing, display === measure ? undefined : display),
+  };
   const parallel = parallelGroups(graph.edges);
   const original = drawInput(drawing, parallel.length > 0, space);
   if (!original) return drawing;
-  const geometry = rightAngleObstacles(source, drawingSize(measure));
-  const plans = rightAngledGraph(graph, source, parallel, measure, work);
+  const geometry = rightAngleObstacles(source, drawingSize(display));
+  const plans = rightAngledGraph(graph, source, parallel, display, work);
   const candidate = tryChannels(
     { ...plans, geometry },
     original,
@@ -42,8 +41,23 @@ export async function rightAngledDrawing(
   if (!candidate) return drawing;
   const attached = await finishPorts(source, drawing, space.restore(candidate));
   if (!attached) return drawing;
-  const proposed = publishRoutes(drawing, graph, attached, measure);
-  return selectRightAngled(source, drawing, proposed, measure);
+  const proposed = publishRoutes(drawing, graph, attached, display);
+  return selectRightAngled(source, drawing, proposed, display);
+}
+
+function displayMeasure(
+  drawing: ResolvedMap,
+  measure: Measurer,
+  work: DrawingOptions,
+) {
+  const width = work[narrowWidthEm] ?? work.widthEm;
+  return width === undefined
+    ? measure
+    : atWidth(
+        work[narrowWidthEm] === undefined ? measure : fontTableMeasurer,
+        drawing,
+        width,
+      );
 }
 
 function tryChannels(
@@ -82,7 +96,15 @@ async function selectRightAngled(
   proposed: ResolvedMap,
   measure: Measurer,
 ) {
-  const options = { measureLabel: measure };
+  const textSize = drawingSize(measure);
+  // The report gives the final text size to the measurer. The placement
+  // measurer already has that scale, so give it the nominal style.
+  const measureLabel: LabelMeasurer = (text, style) =>
+    measure.measure(text, {
+      ...style,
+      fontSize: (style.fontSize / textSize) * TEXT,
+    });
+  const options = { textSize, measureLabel };
   const { check } = await import("../stages/report.js");
   const report = check(source, proposed, options);
   if (
@@ -103,7 +125,10 @@ function rightAngledGraph(
   measure: Measurer,
   work: DrawingOptions,
 ) {
-  const ordinary = { ...graph, attempt: work.attempt };
+  const ordinary = {
+    edges: graph.edges.map(({ id, from, to }) => ({ id, from, to })),
+    attempt: work.attempt,
+  };
   if (!parallel.length) return ordinary;
   const main =
     work.intent === false
@@ -144,51 +169,4 @@ function drawInput(
   }
   if (!slanted && !needsTracks) return;
   return { nodes: space.nodes, edges, lanes: {} };
-}
-
-function routeEdges(drawing: ResolvedMap): LayoutGraph["edges"] {
-  const labels = drawing.measurement?.labels;
-  return Object.entries(drawing.edges).map(([id, { from, to }]) => ({
-    id,
-    from,
-    to,
-    label: labels && Object.hasOwn(labels, id) ? labels[id] : undefined,
-  }));
-}
-
-function publishRoutes(
-  drawing: ResolvedMap,
-  graph: Pick<LayoutGraph, "edges">,
-  candidate: LayoutResult,
-  measure: Measurer,
-) {
-  const badges = badgePositions(graph, candidate);
-  const edges: ResolvedMap["edges"] = Object.create(null);
-  for (const { id, label } of graph.edges) {
-    const before = drawing.edges[id];
-    const route = candidate.edges[id];
-    edges[id] = {
-      ...before,
-      path: polylinePath(route.points),
-      badge: badges[id],
-    };
-    if (before.label && label && route.label)
-      edges[id].label = {
-        ...before.label,
-        at: labelBaseline(route.label, label),
-      };
-  }
-  const scenarios = drawing.scenarios.map((scenario) =>
-    scenario.repeatBadges
-      ? {
-          ...scenario,
-          repeatBadges: scenario.repeatBadges.map((repeat) => ({
-            ...repeat,
-            at: badges[repeat.edge],
-          })),
-        }
-      : scenario,
-  );
-  return placeMeasuredAnnotations({ ...drawing, edges, scenarios }, measure)
-    .resolved;
 }

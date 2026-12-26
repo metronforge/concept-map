@@ -158,3 +158,5 @@ These words cannot be names in `.cmp`, even for properties. `use`, `value`, `ent
 | `charles.bodyTemp is not set`                                            | Run the measurement step first or supply a start value.         |
 | `click needs a performer`                                                | Put `by` and the test instance after the operation call.        |
 | `no end state reached (declared: "Signed in") (signIn.clicked is false)` | Add the missing sign-in step or fix the intended end condition. |
+| `no order ends at "Cancelled"`                                           | Fix its condition, move it above a wider end or remove it.      |
+| `not all orders checked (50000 states)`                                  | Split the scenario or add `after` where the order is fixed.     |

@@ -1,13 +1,10 @@
+import type { EndDecl } from "../ast.js";
 import { DslScenarioError } from "../errors.js";
-import {
-  reachedEnd,
-  runStep,
-  scenarioFault,
-  withContext,
-} from "../interpreter.js";
+import { runStep, scenarioFault, withContext } from "../interpreter.js";
 import { RuleFault } from "../interpreter/rules.js";
 import type { State } from "../interpreter/values.js";
 import type { FlatScenario, Program } from "../program.js";
+import { finalEnd } from "./order-ends.js";
 import { afterCandidates, available, orderGraph } from "./order-graph.js";
 import { OrderMachine, startState, stateKey } from "./order-state.js";
 
@@ -24,7 +21,7 @@ type Limit = { remaining: number };
 type Result = {
   complete: boolean;
   visited: number;
-  ends: Set<string>;
+  ends: Set<EndDecl>;
   failure?: Failure;
   after?: { step: number; prerequisite: number };
 };
@@ -42,26 +39,6 @@ function failedVisit(
   for (let node: Visit | undefined = visit; node; node = node.parent)
     if (node.via !== undefined) order.push(node.via);
   return { order: order.reverse(), error, step };
-}
-
-function finish(
-  machine: OrderMachine,
-  scenario: FlatScenario,
-  visit: Visit,
-): string {
-  machine.restore(visit.state);
-  const end = withContext(scenario, undefined, () =>
-    reachedEnd(machine, scenario),
-  );
-  if (end === undefined)
-    throw new DslScenarioError(
-      scenario.name,
-      undefined,
-      "no end state declared",
-      scenario.span,
-      { code: "no-end" },
-    );
-  return end;
 }
 
 function expand(
@@ -93,11 +70,11 @@ function nextSteps(
   scenario: FlatScenario,
   visit: Visit,
   needs: readonly (readonly number[])[],
-  ends: Set<string>,
+  ends: Set<EndDecl>,
 ): number[] {
   if (visit.depth !== needs.length)
     return available(needs, (index) => includes(visit.done, index), scenario);
-  ends.add(finish(machine, scenario, visit));
+  ends.add(finalEnd(machine, scenario, visit.state));
   return [];
 }
 
@@ -111,7 +88,7 @@ function explore(
   const root = { done: 0n, state: start, depth: 0 };
   const queue: Visit[] = [root];
   const known = new Set([visitKey(root)]);
-  const ends = new Set<string>();
+  const ends = new Set<EndDecl>();
   const result = { complete: false, visited: 0, ends };
   if (limit.remaining === 0) return result;
   result.visited++;

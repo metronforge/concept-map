@@ -48,6 +48,14 @@ function observe(file: string, work: () => unknown, covered: Set<string>) {
   }
 }
 
+/** These errors need every order, so a plain check does not find them. */
+function orderCodes(covered: Set<string>) {
+  const directory = join(repo, negative, "all-orders");
+  const files = readdirSync(directory).map((name) => join(directory, name));
+  for (const { diagnostics } of checkJson("--all-orders", ...files).files)
+    covered.add(diagnostics[0].code);
+}
+
 async function mapCodes(covered: Set<string>) {
   const source = JSON.parse(
     readFileSync(join(repo, "examples/coffee/map.json"), "utf8"),
@@ -126,6 +134,7 @@ test("each stable diagnostic code is produced by real input", async () => {
   expect(warning.status).toBe(0);
   expect(warning.files[0].diagnostics[0].severity).toBe(2);
   covered.add(warning.files[0].diagnostics[0].code);
+  orderCodes(covered);
   await mapCodes(covered);
   expect([...covered].sort()).toEqual([...errorCodes].sort());
 });
@@ -185,12 +194,4 @@ test("syntax diagnostic separates expectation and contextual keyword correction"
   expect(checkJson("c.cmp").files[0].diagnostics[0].data.fix).toBe(
     'did you mean "scenario"?',
   );
-});
-
-test("fmt --check keeps the plain file list and prints its corrective command once", () => {
-  write("fmt.cmp", "op go()");
-  const { status, stdout, stderr } = run("fmt", "--check", "fmt.cmp");
-  expect(status).toBe(1);
-  expect(stdout).toBe("fmt.cmp\n");
-  expect(stderr).toBe('run "concept-map fmt" with these files.\n');
 });

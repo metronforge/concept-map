@@ -29,7 +29,12 @@
     "layout": {
       "type": "object",
       "properties": {
+        "routing": {
+          "type": "string",
+          "const": "right-angled"
+        },
         "hints": {
+          "default": [],
           "type": "array",
           "items": {
             "anyOf": [
@@ -395,9 +400,6 @@
           }
         }
       },
-      "required": [
-        "hints"
-      ],
       "additionalProperties": false
     },
     "kinds": {

@@ -19,58 +19,62 @@ const Axes = z._default(
 /** Optional author intent, retained as metadata when geometry is supplied. */
 export const LayoutHints = z.optional(
   z.strictObject({
-    hints: z.array(
-      z.union([
-        z.strictObject({ kind: z.literal("free"), edge: Id, strength }),
-        z.strictObject({
-          kind: z.literal("sameRank"),
-          nodes: z.array(Id).check(z.minLength(2)),
-          strength,
-        }),
-        z.strictObject({
-          kind: z.literal("pin"),
-          node: Id,
-          at: Point,
-          strength,
-        }),
-        z.strictObject({
-          kind: z.literal("side"),
-          edge: Id,
-          end: z.enum(["from", "to"]),
-          side: z.enum(["top", "right", "bottom", "left"]),
-          strength,
-        }),
-        z.strictObject({
-          kind: z.literal("relation"),
-          node: Id,
-          side: z.enum(["right", "left", "above", "below"]),
-          of: Id,
-          gap: z.optional(Gap),
-          exact: z._default(z.boolean(), false),
-          strength,
-        }),
-        z.strictObject({
-          kind: z.literal("align"),
-          nodes: z.array(Id).check(z.minLength(2)),
-          same: Axis,
-          anchor: z._default(z.enum(["centre", "start", "end"]), "centre"),
-          strength,
-        }),
-        z.strictObject({
-          kind: z.literal("between"),
-          node: Id,
-          of: z.tuple([Id, Id]),
-          at: z._default(Fraction, [1, 2]),
-          axes: Axes,
-          strength,
-        }),
-        z.strictObject({
-          kind: z.literal("equalSpacing"),
-          nodes: z.array(Id).check(z.minLength(3)),
-          axis: Axis,
-          strength,
-        }),
-      ]),
+    routing: z.optional(z.literal("right-angled")),
+    hints: z._default(
+      z.array(
+        z.union([
+          z.strictObject({ kind: z.literal("free"), edge: Id, strength }),
+          z.strictObject({
+            kind: z.literal("sameRank"),
+            nodes: z.array(Id).check(z.minLength(2)),
+            strength,
+          }),
+          z.strictObject({
+            kind: z.literal("pin"),
+            node: Id,
+            at: Point,
+            strength,
+          }),
+          z.strictObject({
+            kind: z.literal("side"),
+            edge: Id,
+            end: z.enum(["from", "to"]),
+            side: z.enum(["top", "right", "bottom", "left"]),
+            strength,
+          }),
+          z.strictObject({
+            kind: z.literal("relation"),
+            node: Id,
+            side: z.enum(["right", "left", "above", "below"]),
+            of: Id,
+            gap: z.optional(Gap),
+            exact: z._default(z.boolean(), false),
+            strength,
+          }),
+          z.strictObject({
+            kind: z.literal("align"),
+            nodes: z.array(Id).check(z.minLength(2)),
+            same: Axis,
+            anchor: z._default(z.enum(["centre", "start", "end"]), "centre"),
+            strength,
+          }),
+          z.strictObject({
+            kind: z.literal("between"),
+            node: Id,
+            of: z.tuple([Id, Id]),
+            at: z._default(Fraction, [1, 2]),
+            axes: Axes,
+            strength,
+          }),
+          z.strictObject({
+            kind: z.literal("equalSpacing"),
+            nodes: z.array(Id).check(z.minLength(3)),
+            axis: Axis,
+            strength,
+          }),
+        ]),
+      ),
+      [],
     ),
   }),
 );

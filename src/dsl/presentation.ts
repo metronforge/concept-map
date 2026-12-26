@@ -7,7 +7,8 @@ import { DslModelError } from "./errors.js";
 import type { Program } from "./program-types.js";
 
 type Appearance = NonNullable<SourceMap["kinds"]>[string];
-type Shape = "box" | "rounded" | "circle" | "diamond";
+const shapes = ["box", "rounded", "circle", "diamond"] as const;
+const lines = ["solid", "dashed", "dotted"] as const;
 
 function uniqueInFile(
   seen: Set<string>,
@@ -23,17 +24,13 @@ function uniqueInFile(
   seen.add(key);
 }
 
-function shapeOf(name: string | undefined, span: Span): Shape | undefined {
+function shapeOf(name: string | undefined, span: Span) {
   if (name === undefined) return;
-  if (
-    name === "box" ||
-    name === "rounded" ||
-    name === "circle" ||
-    name === "diamond"
-  )
-    return name;
+  const shape = shapes.find((value) => value === name);
+  if (shape) return shape;
   throw new DslModelError(`unknown shape "${name}"`, span, undefined, {
     code: "invalid-appearance",
+    fix: suggest(name, shapes),
   });
 }
 
@@ -58,6 +55,7 @@ function buildLook(
   if (icon !== undefined && !own.has(icon) && !Object.hasOwn(builtIns, icon))
     throw new DslModelError(`unknown icon "${icon}"`, span, undefined, {
       code: "invalid-appearance",
+      fix: suggest(icon, [...own.keys(), ...Object.keys(builtIns)]),
     });
   if (color !== undefined && !/^#[0-9a-f]{6}$/i.test(color))
     throw new DslModelError(`invalid color "${color}"`, span, undefined, {
@@ -105,20 +103,17 @@ export function appearance(program: Program) {
 type EdgeKind = NonNullable<SourceMap["edgeKinds"]>[string];
 
 function arrowRow({ label, line, color, span }: ArrowDecl): EdgeKind {
-  if (
-    line !== undefined &&
-    line !== "solid" &&
-    line !== "dashed" &&
-    line !== "dotted"
-  )
+  const pattern = lines.find((value) => value === line);
+  if (line !== undefined && pattern === undefined)
     throw new DslModelError(`unknown line "${line}"`, span, undefined, {
       code: "invalid-appearance",
+      fix: suggest(line, lines),
     });
   if (color !== undefined && !/^#[0-9a-f]{6}$/i.test(color))
     throw new DslModelError(`invalid color "${color}"`, span, undefined, {
       code: "invalid-appearance",
     });
-  return { label, ...(line && { line }), ...(color && { color }) };
+  return { label, ...(pattern && { line: pattern }), ...(color && { color }) };
 }
 
 export function arrowStyles(program: Program) {

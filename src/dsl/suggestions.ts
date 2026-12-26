@@ -44,6 +44,7 @@ function distance(a: string, b: string): number {
 export function suggest(
   word: string,
   candidates: Iterable<string>,
+  display: (candidate: string) => string = (candidate) => candidate,
 ): string | undefined {
   let best = Infinity;
   let match: string | undefined;
@@ -61,5 +62,5 @@ export function suggest(
   }
   return match === undefined
     ? undefined
-    : `did you mean ${JSON.stringify(match)}?`;
+    : `did you mean ${JSON.stringify(display(match))}?`;
 }

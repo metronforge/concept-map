@@ -4,10 +4,16 @@ import { DslSyntaxError } from "../errors.js";
 import { CommentCollector } from "./comments.js";
 import { endToken, unquote, type Token } from "./tokens.js";
 
+interface ClauseLead {
+  readonly token: Token;
+  readonly expected: readonly string[];
+}
+
 export class UnexpectedToken extends Error {
   constructor(
     readonly token: Token,
     readonly expected: readonly string[] = [],
+    readonly previousClause?: ClauseLead,
   ) {
     super();
   }
@@ -24,6 +30,8 @@ export class Reader {
   private readonly end: Token;
   private seen?: Token;
   private choices = new Set<string>();
+  private clause?: ClauseLead;
+  private previousClause?: ClauseLead;
   readonly comments = new CommentCollector();
 
   constructor(
@@ -52,9 +60,17 @@ export class Reader {
     return kinds.includes(this.peek().kind);
   }
 
+  /** A name here can be consumed by the preceding clause's variable-length part. */
+  clauseStarts(expected: readonly string[]): void {
+    const token = this.peek();
+    if (token.kind === "name" && this.peek(-1).endLine < token.startLine)
+      this.clause = { token, expected };
+  }
+
   take(...kinds: string[]): Token {
     const token = this.peek();
-    if (!this.at(...kinds)) throw new UnexpectedToken(token, [...this.choices]);
+    if (!this.at(...kinds))
+      throw new UnexpectedToken(token, [...this.choices], this.previousClause);
     if (
       token.kind === "number literal" &&
       !Number.isFinite(Number(token.image))
@@ -63,6 +79,8 @@ export class Reader {
         code: "number-too-large",
         end: this.tokenEnd(token),
       });
+    this.previousClause =
+      this.clause?.token === token ? this.clause : undefined;
     this.index++;
     return token;
   }

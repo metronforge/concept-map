@@ -49,6 +49,17 @@ function duplicate(message: string, span: Span): never {
   });
 }
 
+function typeNames(
+  type: TypeRef,
+  values: ReadonlySet<string>,
+  entities: ReadonlySet<string>,
+) {
+  const names = [...values, ...entities];
+  if (type.kind === "named" && !type.optional)
+    names.push("number", "boolean", "text");
+  return names;
+}
+
 function validateTypes(p: Program, entities: ReadonlySet<string>): void {
   const values = new Set(p.values.map((v) => v.name));
   const checkType = (t: TypeRef, span: Span) => {
@@ -57,7 +68,7 @@ function validateTypes(p: Program, entities: ReadonlySet<string>): void {
     if (name !== undefined && !values.has(name) && !entities.has(name)) {
       throw new DslModelError(`unknown type "${name}"`, span, undefined, {
         code: "unknown-type",
-        fix: suggest(name, [...values, ...entities]),
+        fix: suggest(name, typeNames(t, values, entities)),
       });
     }
   };

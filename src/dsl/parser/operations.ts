@@ -38,10 +38,18 @@ export function ruleDecl(reader: Reader): TopDecl {
   return { kind: "rule", decl: { name, body, span: reader.span(kw) } };
 }
 
-function effectBlock(reader: Reader): Assignment[] {
+const operationClauses = ["requires", "effect", "outcome"] as const;
+
+function effectBlock(
+  reader: Reader,
+  nextClauses: readonly string[],
+): Assignment[] {
   reader.take("effect");
   const effects = [assignment(reader, ":=")];
-  while (reader.at("name")) effects.push(assignment(reader, ":="));
+  while (reader.at("name")) {
+    reader.clauseStarts(nextClauses);
+    effects.push(assignment(reader, ":="));
+  }
   return effects;
 }
 
@@ -52,7 +60,8 @@ function outcome(reader: Reader): Outcome {
   const effects: Assignment[] = [];
   let close: Token | undefined;
   if (reader.accept("{")) {
-    while (reader.at("effect")) effects.push(...effectBlock(reader));
+    while (reader.at("effect"))
+      effects.push(...effectBlock(reader, ["effect"]));
     close = reader.take("}");
   }
   return reader.comments.mark(
@@ -88,10 +97,11 @@ function operationBody(reader: Reader) {
   const outcomes: Outcome[] = [];
   let close: Token | undefined;
   if (reader.accept("{")) {
-    while (reader.at("requires", "effect", "outcome")) {
+    while (reader.at(...operationClauses)) {
       const kw = reader.accept("requires");
       if (kw) requires.push(reader.comments.mark(expression(reader).expr, kw));
-      else if (reader.at("effect")) effects.push(...effectBlock(reader));
+      else if (reader.at("effect"))
+        effects.push(...effectBlock(reader, operationClauses));
       else outcomes.push(outcome(reader));
     }
     close = reader.take("}");

@@ -9,12 +9,10 @@ type Context = { scenario: string; step: string };
 export function validateSteps(p: Program): void {
   const ops = new Map(p.ops.map((o) => [o.name, o]));
   for (const scenario of p.scenarios)
-    for (const step of scenario.steps)
-      validateStep(p, ops, scenario.name, step);
+    for (const step of scenario.steps) validateStep(ops, scenario.name, step);
 }
 
 function validateStep(
-  p: Program,
   ops: ReadonlyMap<string, Operation>,
   scenario: string,
   step: FlatStep,
@@ -29,7 +27,6 @@ function validateStep(
       fix: suggest(step.op, ops.keys()),
     });
   }
-  performer(p, step, op, context);
   if (step.args.length !== op.params.length) {
     throw new DslModelError(
       `${op.name} takes ${op.params.length} argument(s), got ${step.args.length}`,
@@ -39,32 +36,6 @@ function validateStep(
     );
   }
   outcome(step, op, context);
-}
-
-function performer(
-  p: Program,
-  step: FlatStep,
-  op: Operation,
-  context: Context,
-): void {
-  const actor = op.performer?.type;
-  if (
-    step.by !== undefined &&
-    actor?.kind === "named" &&
-    !p.instances.some(({ name }) => name === step.by)
-  ) {
-    const { start, end } = stepPosition(step.span, "by");
-    throw new DslModelError(`unknown name "${step.by}"`, start, context, {
-      code: "unknown-instance",
-      end,
-      fix: suggest(
-        step.by,
-        p.instances
-          .filter(({ type }) => type === actor.name)
-          .map(({ name }) => name),
-      ),
-    });
-  }
 }
 
 function outcome(step: FlatStep, op: Operation, context: Context): void {

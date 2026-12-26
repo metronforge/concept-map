@@ -5,8 +5,8 @@ const cases = [
     name: "experimental DSL (with Zod)",
     path: "dist/dsl/index.js",
     gzip: true,
-    // Static unit checking. Measured 33536 B + 100 B.
-    limit: "33636 B",
+    // Static unit checking. Measured 33786 B + 100 B.
+    limit: "33886 B",
   },
   {
     name: "trace recorder (without DOM or Zod)",

@@ -142,3 +142,33 @@ test("JSON diagnostics name missing fields, explain IDs and suggest scoped refer
     },
   });
 });
+
+test("an unknown layer is a reference error and suggests a declared layer", () => {
+  const map = source();
+  const node = Object.keys(map.nodes)[0]!;
+  const layer = map.nodes[node].layer;
+  const typo = layer.slice(1);
+  map.nodes[node].layer = typo;
+  const file = join(root, "layer.json");
+  writeFileSync(file, JSON.stringify(map));
+  const result = command("--json", file);
+  expect(result.status).toBe(1);
+  const [{ diagnostics }] = JSON.parse(result.stdout);
+  expect(diagnostics).toEqual([
+    {
+      code: "invalid-reference",
+      message: `Unknown layer: ${typo}`,
+      severity: 1,
+      source: "concept-map",
+      range: {
+        start: { line: 0, character: 0 },
+        end: { line: 0, character: 0 },
+      },
+      data: {
+        kind: "model",
+        path: `nodes.${node}.layer`,
+        fix: `did you mean "${layer}"?`,
+      },
+    },
+  ]);
+});

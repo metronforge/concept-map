@@ -282,7 +282,7 @@ Install `@metronforge/concept-map` and add `@dagrejs/dagre` for preview and watc
 | `concept-map check --coverage [--json] <files>`   | Reports unused operations, unreached outcomes and ends, and unseen enum values by file. Incomplete coverage exits 0.                                                 |
 | `concept-map check --all-orders [--json] <files>` | Tries all lane orders, up to 50,000 states per scenario. Exits 1 with a shortest failure, unreachable ends or an incomplete check. Cannot combine with `--coverage`. |
 | `concept-map fmt <files>`                         | Formats each file in place, preserving comments. Only the file's syntax is needed.                                                                                   |
-| `concept-map fmt --check <files>`                 | Lists the files that would change and exits with 1 if any need formatting. Writes no files.                                                                          |
+| `concept-map fmt --check <files>`                 | Lists the files that would change as `file:line`, with the first line that differs. Exits with 1 if there are any. Writes no files.                                  |
 | `concept-map compile <file>`                      | Prints the loaded program as JSON with imports resolved and repeats expanded.                                                                                        |
 | `concept-map run <file> [--scenario NAME]`        | Prints all traces as a JSON array or a single named trace as an object.                                                                                              |
 | `concept-map map <file>`                          | Runs the scenarios and prints the validated source map as JSON.                                                                                                      |
@@ -290,10 +290,12 @@ Install `@metronforge/concept-map` and add `@dagrejs/dagre` for preview and watc
 | `concept-map watch <file> [--port N]`             | Serves a live preview on localhost, by default on port 4321. Saving a `.cmp` file under the watched directory triggers a rebuild.                                    |
 
 The formatter indents blocks by two spaces and separates top-level declarations with one blank line; one-line
-declarations of the same kind (`use`, `value`, `define`, `rule`, instances, `place`) stay together unless a comment starts a
-new group. Each property, requirement, effect, outcome and step starts on its own line. Step attributes wrap at 100
-characters, with four spaces of indentation for a top-level step's continuation. A syntax error leaves that file
-untouched and exits with 1.
+declarations of the same kind (`use`, `value`, `define`, `rule`, instances, `place`) stay together unless a comment or your
+own blank line starts a new group. Each property, requirement, effect, outcome and step starts on its own line. Step
+attributes wrap at 100 characters, with four spaces of indentation for a top-level step's continuation. A longer line with
+the condition of a `rule`, `define`, `requires`, `when` or `end` is broken before each `or` outside parentheses, or before
+each `and` if there is no such `or`. An `or` part that is still too long is broken before its `and`s. A syntax error
+leaves that file untouched and exits with 1.
 
 A trace from `run` contains the start state, each step's outcome, changes and full state, and the end label if
 reached. The [program schema](https://github.com/metronforge/concept-map/blob/main/test/dsl/program-schema.ts) checks the JSON from `compile` in the corpus tests.

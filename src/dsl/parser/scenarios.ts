@@ -6,7 +6,7 @@ import type {
   ShowPath,
 } from "../ast.js";
 import type { TopDecl } from "./declarations.js";
-import { expression } from "./expressions.js";
+import { condition } from "./expressions.js";
 import { assignment, path } from "./operands.js";
 import type { Reader } from "./reader.js";
 import { scenarioItems } from "./scenario-items.js";
@@ -80,8 +80,7 @@ function endDecl(reader: Reader): EndDecl {
   const conditions: Expr[] = [];
   reader.take("{");
   while (!reader.at("}")) {
-    const first = reader.peek();
-    conditions.push(reader.comments.mark(expression(reader).expr, first));
+    conditions.push(condition(reader, reader.peek()));
   }
   return { label, conditions, span: reader.span(kw, reader.take("}")) };
 }

@@ -1,6 +1,7 @@
 import type { Expr, Span } from "../ast.js";
 import { placeExpression } from "../ast/position.js";
 import { DslSyntaxError } from "../errors.js";
+import { compose } from "../print/expressions.js";
 import { CommentCollector } from "./comments.js";
 import { endToken, isReserved, unquote, type Token } from "./tokens.js";
 
@@ -22,7 +23,6 @@ export class UnexpectedToken extends Error {
 export interface Node {
   readonly expr: Expr;
   readonly start: number;
-  readonly end: number;
 }
 
 export class Reader {
@@ -103,25 +103,26 @@ export class Reader {
     return items;
   }
 
-  span(token: Token, close?: Token, first = token): Span {
-    return this.comments.mark(
-      {
-        file: this.file,
-        line: token.startLine,
-        column: token.startColumn,
-      },
-      first,
-      close,
-    );
+  /** A position that prints no comments, so it must not collect any. */
+  place(token: Token): Span {
+    return {
+      file: this.file,
+      line: token.startLine,
+      column: token.startColumn,
+    };
   }
 
-  node(expr: (text: string) => Expr, start: number, end: number): Node {
+  span(token: Token, close?: Token, first = token): Span {
+    return this.comments.mark(this.place(token), first, close);
+  }
+
+  /** Its text is what the formatter prints, so the layout cannot change it. */
+  node(expr: (text: string) => Expr, start: number): Node {
     const { file, source } = this;
-    const tree = expr(source.slice(start, end + 1));
+    const tree = expr(compose(expr(""), (part) => part.text));
     return {
       expr: placeExpression(tree, { file, source, offset: start }),
       start,
-      end,
     };
   }
 

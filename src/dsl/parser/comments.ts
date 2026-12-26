@@ -1,12 +1,16 @@
 import type { Token } from "./tokens.js";
-import type { FileAst } from "../ast.js";
+import type { Expr, FileAst } from "../ast.js";
+import { clauses } from "../print/expressions.js";
 
-interface Position {
+export interface Position {
   readonly offset: number;
+  /** The author left an empty line directly above. */
+  readonly blank?: boolean;
   readonly before: string[];
   readonly after: string[];
   readonly close?: Position;
-  attributes?: Position[];
+  /** The later parts that can start a line of their own. */
+  clauses?: Position[];
 }
 
 // Keep source layout out of the JSON tree and the loader's program schema.
@@ -19,23 +23,40 @@ export function position(key: object): Position | undefined {
 
 export class CommentCollector {
   private readonly items: Position[] = [];
+  private readonly operators = new WeakMap<Expr, Token>();
 
-  private anchor(offset: number, close?: Position): Position {
-    const item = { offset, before: [], after: [], close };
+  private anchor(offset: number, close?: Position, blank?: boolean): Position {
+    const item = { offset, blank, before: [], after: [], close };
     this.items.push(item);
     return item;
   }
 
   mark<T extends object>(key: T, first: Token, close?: Token): T {
     const end = close && this.anchor(close.startOffset);
-    positions.set(key, this.anchor(first.startOffset, end));
+    positions.set(key, this.anchor(first.startOffset, end, first.blank));
     return key;
   }
 
-  step(key: object, attributes: Token[]): void {
-    positions.get(key)!.attributes = attributes.map((token) =>
+  parts(key: object, tokens: Token[]): void {
+    positions.get(key)!.clauses = tokens.map((token) =>
       this.anchor(token.startOffset),
     );
+  }
+
+  operator(expr: Expr, token: Token): void {
+    this.operators.set(expr, token);
+  }
+
+  /** Mark an item with a condition that the formatter may break. */
+  condition<T extends object>(key: T, expr: Expr): T {
+    this.parts(
+      key,
+      clauses(expr).flatMap(({ joins }) => {
+        const token = joins && this.operators.get(joins);
+        return token ? [token] : [];
+      }),
+    );
+    return key;
   }
 
   attach(ast: FileAst, tokens: Token[], comments: Token[]): void {

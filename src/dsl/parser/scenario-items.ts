@@ -30,7 +30,7 @@ function step(reader: Reader): Step {
   const names = new Map<"op" | "by" | "outcome", Token>([["op", operation]]);
   const attributes = stepAttributes(reader, tokens, names);
   const span = reader.span(kw);
-  reader.comments.step(span, tokens);
+  reader.comments.parts(span, tokens);
   placeStep(
     span,
     new Map(

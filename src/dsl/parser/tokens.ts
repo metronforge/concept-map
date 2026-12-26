@@ -56,6 +56,8 @@ export interface Token {
   readonly endLine: number;
   readonly startColumn: number;
   readonly endColumn: number;
+  /** An empty line stands directly before this token. */
+  readonly blank?: boolean;
 }
 
 export function isReserved(token: Token): boolean {
@@ -76,6 +78,7 @@ function tokenAt(
   offset: number,
   line: number,
   column: number,
+  blank?: boolean,
 ): Token {
   return {
     kind,
@@ -86,6 +89,7 @@ function tokenAt(
     endLine: line,
     startColumn: column,
     endColumn: column + image.length - 1,
+    blank,
   };
 }
 
@@ -102,6 +106,7 @@ export function lex(source: string): Lexed {
   const comments: Token[] = [];
   let column = 1;
   let line = 1;
+  let blank = false;
   while (pattern.lastIndex < source.length) {
     const offset = pattern.lastIndex;
     const image = pattern.exec(source)?.[0];
@@ -113,11 +118,13 @@ export function lex(source: string): Lexed {
       };
     if (/^\s/.test(image)) {
       const lines = image.split(/\r\n|\n|\r/);
+      blank = lines.length > 2;
       line += lines.length - 1;
       column = (lines.length === 1 ? column : 1) + lines.at(-1)!.length;
     } else {
       const kind = kindOf(image, source[pattern.lastIndex]);
-      const token = tokenAt(kind, image, offset, line, column);
+      const token = tokenAt(kind, image, offset, line, column, blank);
+      blank = false;
       if (image.startsWith("//")) comments.push(token);
       else tokens.push(token);
       column += image.length;

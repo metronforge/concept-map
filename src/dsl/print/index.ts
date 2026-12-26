@@ -13,7 +13,7 @@ import type {
   ValueDef,
 } from "../ast.js";
 import { position } from "../parser/comments.js";
-import { decimal, expression, quote } from "./expressions.js";
+import { around, clauses, decimal, expression, quote } from "./expressions.js";
 import { block, line } from "./layout.js";
 
 function typeName(type: TypeRef): string {
@@ -49,12 +49,13 @@ function operation(op: OpDecl): string {
   function add(key: object, text: string): void {
     body.push({ offset: position(key)?.offset ?? 0, text });
   }
-  for (const r of op.requires) add(r, line(r, "requires " + expression(r)));
+  for (const r of op.requires)
+    add(r, line(r, around("requires ", clauses(r)), 2));
   for (const a of op.effects) add(a.span, effect(a));
   for (const o of op.outcomes) {
-    const title =
-      "outcome " + o.name + (o.when ? " when " + expression(o.when) : "");
-    add(o, block(o, title, o.effects.map(effect), true));
+    const name = "outcome " + o.name;
+    const title = o.when ? around(name + " when ", clauses(o.when)) : name;
+    add(o, block(o, title, o.effects.map(effect), true, 2));
   }
   body.sort((a, b) => a.offset - b.offset);
   return block(
@@ -94,17 +95,27 @@ const GROUPED = new Set<Kind>([
   "icon",
 ]);
 
+interface Part {
+  readonly kind: Kind;
+  readonly span: Span;
+  readonly text: string;
+}
+
 /**
  * One blank line between declarations, except inside a run of one-line
- * declarations of the same kind; a leading comment starts a new group.
+ * declarations of the same kind. There a leading comment or the author's
+ * blank line starts a new group.
  */
-function joinParts(parts: readonly { kind: Kind; text: string }[]): string {
+function joinParts(parts: readonly Part[]): string {
   return parts
     .map((p, i) => {
       const prev = parts[i - 1];
       if (!prev) return p.text;
       const together =
-        prev.kind === p.kind && GROUPED.has(p.kind) && !p.text.startsWith("//");
+        prev.kind === p.kind &&
+        GROUPED.has(p.kind) &&
+        !p.text.startsWith("//") &&
+        !position(p.span)?.blank;
       return (together ? "\n" : "\n\n") + p.text;
     })
     .join("");
@@ -118,10 +129,8 @@ function entity(e: EntityDecl): string {
 }
 
 function definition(d: DefineDecl): string {
-  return line(
-    d.span,
-    `define ${d.name}(${d.params.map(param).join(", ")}) = ${expression(d.body)}`,
-  );
+  const header = `define ${d.name}(${d.params.map(param).join(", ")}) = `;
+  return line(d.span, around(header, clauses(d.body)));
 }
 
 function look(decl: LookDecl): string {
@@ -151,7 +160,7 @@ function instance(i: InstanceDecl): string {
  * @experimental
  */
 export function print(ast: FileAst): string {
-  const parts: { kind: Kind; span: Span; text: string }[] = [];
+  const parts: Part[] = [];
   function add(kind: Kind, { span }: { span: Span }, text: string): void {
     parts.push({ kind, span, text });
   }
@@ -165,7 +174,7 @@ export function print(ast: FileAst): string {
     add(
       "rule",
       rule,
-      line(rule.span, `rule ${rule.name} = ${expression(rule.body)}`),
+      line(rule.span, around(`rule ${rule.name} = `, clauses(rule.body))),
     );
   for (const decl of ast.arrows ?? []) add("arrow", decl, arrow(decl));
   for (const decl of ast.looks ?? []) add("look", decl, look(decl));

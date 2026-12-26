@@ -1,6 +1,13 @@
-import type { BinaryOp } from "../ast.js";
+import type { BinaryOp, Expr } from "../ast.js";
 import { Reader, type Node } from "./reader.js";
 import { unary } from "./primary.js";
+import type { Token } from "./tokens.js";
+
+/** A condition that is an item of its own, starting at the given token. */
+export function condition(reader: Reader, first: Token): Expr {
+  const { expr } = expression(reader);
+  return reader.comments.condition(reader.comments.mark(expr, first), expr);
+}
 
 export function expression(reader: Reader): Node {
   return infix(reader, ["or"], andExpression);
@@ -17,7 +24,6 @@ function notExpression(reader: Reader): Node {
   return reader.node(
     (text) => ({ kind: "unary", op: "not", operand: operand.expr, text }),
     token.startOffset,
-    operand.end,
   );
 }
 
@@ -46,6 +52,7 @@ function infix(
   while (reader.at(...operators)) {
     const operator = reader.take(...operators);
     left = binary(reader, operator.image as BinaryOp, left, operand(reader));
+    reader.comments.operator(left.expr, operator);
   }
   return left;
 }
@@ -60,6 +67,5 @@ function binary(reader: Reader, op: BinaryOp, left: Node, right: Node): Node {
       text,
     }),
     left.start,
-    right.end,
   );
 }

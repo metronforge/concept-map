@@ -1,6 +1,6 @@
 import type { Assignment, Expr, Outcome, Param } from "../ast.js";
 import { typeRef, type TopDecl } from "./declarations.js";
-import { expression } from "./expressions.js";
+import { condition, expression } from "./expressions.js";
 import { assignment } from "./operands.js";
 import type { Reader } from "./reader.js";
 import type { Token } from "./tokens.js";
@@ -26,7 +26,12 @@ export function defineDecl(reader: Reader): TopDecl {
   const body = expression(reader).expr;
   return {
     kind: "define",
-    decl: { name, params: arguments_, body, span: reader.span(kw) },
+    decl: {
+      name,
+      params: arguments_,
+      body,
+      span: reader.comments.condition(reader.span(kw), body),
+    },
   };
 }
 
@@ -35,7 +40,8 @@ export function ruleDecl(reader: Reader): TopDecl {
   const name = reader.name();
   reader.take("=");
   const body = expression(reader).expr;
-  return { kind: "rule", decl: { name, body, span: reader.span(kw) } };
+  const span = reader.comments.condition(reader.span(kw), body);
+  return { kind: "rule", decl: { name, body, span } };
 }
 
 const operationClauses = ["requires", "effect", "outcome"] as const;
@@ -64,11 +70,12 @@ function outcome(reader: Reader): Outcome {
       effects.push(...effectBlock(reader, ["effect"]));
     close = reader.take("}");
   }
-  return reader.comments.mark(
+  const decl = reader.comments.mark(
     { name, ...(when ? { when } : {}), effects },
     kw,
     close,
   );
+  return when ? reader.comments.condition(decl, when) : decl;
 }
 
 export function opDecl(reader: Reader): TopDecl {
@@ -99,7 +106,7 @@ function operationBody(reader: Reader) {
   if (reader.accept("{")) {
     while (reader.at(...operationClauses)) {
       const kw = reader.accept("requires");
-      if (kw) requires.push(reader.comments.mark(expression(reader).expr, kw));
+      if (kw) requires.push(condition(reader, kw));
       else if (reader.at("effect"))
         effects.push(...effectBlock(reader, operationClauses));
       else outcomes.push(outcome(reader));

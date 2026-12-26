@@ -1,6 +1,6 @@
 # Experimental concept map DSL
 
-Write a process as executable scenarios in a `.cmp` file. Start with the [authoring guide](AUTHORING.md) and see the
+Write a process as executable scenarios in a `.cmp` file. Start with the [authoring guide](../AUTHORING.md) and see the
 [language decisions](../adr/0038-dsl.md).
 
 ## Kernel
@@ -163,8 +163,8 @@ digits with an optional fractional part. `STRING` uses double quotes on one line
 character. The lexer skips whitespace and collects `//` comments through the end of the line so the printer can keep
 them with their items.
 
-Every quoted word in the grammar that matches the `ID` pattern is a [reserved keyword](AUTHORING.md#rules), even in
-a property name. The view names `interaction` and `states` are ordinary identifiers.
+The [reserved words](../AUTHORING.md#reserved-words) cannot be names. Contextual words such as `rule`, and view names
+such as `interaction` and `states`, are ordinary identifiers outside their grammar positions.
 
 ### Composite values (reserved)
 
@@ -293,7 +293,7 @@ The [VS Code extension](../../editors/vscode/README.md) includes a TextMate gram
 Run `concept-map check test/dsl/negative/<file>` from the repository root for the file examples below, except where
 a different command is given. Each [negative example](../../test/dsl/negative/) names the expected text in its `//
 expect-error:` header. An ellipsis in the tables shortens a path, a source position or a list of facts. For fixes,
-see the [authoring guide](AUTHORING.md#errors-and-what-to-do).
+see the [authoring guide](../AUTHORING.md#errors-and-what-to-do).
 
 Where available, the tools prefix the message with `file:line:column`, `scenario "…"` and `step "…"`. For
 `unexpected end of file`, the parser reports `-1:-1` because there is no next token. The `check` command prefixes

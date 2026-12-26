@@ -2,8 +2,8 @@
 
 A **source map** describes meaning without geometry. A **resolved map** adds
 geometry and is the player's input. Both carry `format: 3`. Format 2 is rejected.
-ADRs [0006](adr/0006-no-book-vocabulary.md), [0011](adr/0011-source-map-and-layout.md)
-and [0013](adr/0013-format-3-schema-details.md) define this boundary.
+ADRs [0006](https://github.com/metronforge/concept-map/blob/main/docs/adr/0006-no-book-vocabulary.md), [0011](https://github.com/metronforge/concept-map/blob/main/docs/adr/0011-source-map-and-layout.md)
+and [0013](https://github.com/metronforge/concept-map/blob/main/docs/adr/0013-format-3-schema-details.md) define this boundary.
 
 ```js
 import { SourceMapSchema, ResolvedMapSchema } from "@metronforge/concept-map";
@@ -78,7 +78,7 @@ Setting a name that `variables` does not list is an error.
 
 Node `kind` names a `kinds` row `{ label, icon?, color?, shape? }`. Colour is `#rrggbb`.
 Shapes are `box` (default), `rounded`, `circle`, `diamond`, `initial`, `final` and `bar`.
-The last three hide text, retain the accessible label and forbid icons. See [door](../examples/door/shapes.json).
+The last three hide text, retain the accessible label and forbid icons. See [door](https://github.com/metronforge/concept-map/blob/main/examples/door/shapes.json).
 
 ```json
 {
@@ -97,18 +97,18 @@ takes precedence. Each id maps to `{ path }` with SVG path data starting with
 `M` or `m` (up to 2,000 characters). Draw strokes on a 24 × 24 grid.
 Each table allows 100 entries. Unknown references are errors.
 Allow 26 extra units in a hand-drawn box for the 20-unit icon and gap.
-See the [coffee example](../examples/coffee/kinds.json).
+See the [coffee example](https://github.com/metronforge/concept-map/blob/main/examples/coffee/kinds.json).
 
 ### Arrow kinds
 
 Edge `kind` names an `edgeKinds` row `{ label, color?, line? }` (up to 100 rows).
 The label is accessible text. Colour is `#rrggbb` and can be overridden with
 `--cmap-edge-kind-<id>` on the figure. Line is `solid`, `dashed` or `dotted` and overrides `dashed`.
-See the [agent example](../examples/agent/map.json).
+See the [agent example](https://github.com/metronforge/concept-map/blob/main/examples/agent/map.json).
 
 ### Layout hints
 
-Set `layout.routing` to `"right-angled"` to request [right-angled arrows](LAYOUT.md#right-angled-arrows)
+Set `layout.routing` to `"right-angled"` to request [right-angled arrows](https://github.com/metronforge/concept-map/blob/main/docs/LAYOUT.md#right-angled-arrows)
 in automatic layout. You can specify it with or without hints.
 
 An optional `layout.hints` array states layout intent in source order. Each hint
@@ -147,7 +147,7 @@ On the six frozen sketches at natural size, ELK keeps 29 of 32 within-rank
 pairs and 438 of 460 rank pairs. These measured
 results do not promise the same agreement for every map; preferred pins may
 move or lose order. Use `required` for exact positions. See
-[sketch guarantees and measurements](LAYOUT.md#sketches-with-preferred-pins).
+[sketch guarantees and measurements](https://github.com/metronforge/concept-map/blob/main/docs/LAYOUT.md#sketches-with-preferred-pins).
 
 `sameRank` names at least two distinct nodes. With direction `down`, their box
 `y` coordinates must agree (a row); with direction `right`, their `x` coordinates
@@ -226,7 +226,7 @@ ELK supports preferred and required `side` hints through fixed-side ports,
 including either end of a self-loop. Required sides take precedence over
 conflicting preferred sides; among conflicting preferences, the first wins.
 Hinted loops retain the engine route so compact loop routing cannot change
-their endpoints. The [side-hints example](../examples/side-hints/README.md)
+their endpoints. The [side-hints example](https://github.com/metronforge/concept-map/blob/main/examples/side-hints/README.md)
 shows a loop attached to the top of a box.
 
 ### Stated relations
@@ -290,7 +290,7 @@ reported; the grid certificate stays internal),
 under the engine's choices, `undecided` when no grid placement was found without
 such a proof, or `routing` when boxes were placed but arrows could not be routed.
 A feasible placement is a candidate, not proof of a unique solution. See
-[placement limits and errors](LAYOUT.md#stated-relations).
+[placement limits and errors](https://github.com/metronforge/concept-map/blob/main/docs/LAYOUT.md#stated-relations).
 
 The checker judges each relation from the drawing alone, with a tolerance of
 1/128 unit, so hand drawings off the grid can pass: `relation` measures the

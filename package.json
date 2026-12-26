@@ -39,6 +39,8 @@
     "css/",
     "examples/dsl/stdlib/",
     "docs/AUTHORING.md",
+    "docs/dsl/REFERENCE.md",
+    "docs/FORMAT.md",
     "source-map.schema.json",
     "resolved-map.schema.json",
     "README.md",

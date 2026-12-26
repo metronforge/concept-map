@@ -11,8 +11,10 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
+import { checkPackLinks } from "./authoring-links.mjs";
 
 const guidePath = "docs/AUTHORING.md";
+const docs = [guidePath, "docs/FORMAT.md", "docs/dsl/REFERENCE.md"];
 const repository = resolve(".");
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
 
@@ -26,8 +28,8 @@ function unpackGuide(root) {
   );
   const files = pack.files.map(({ path }) => path);
   assert.deepEqual(
-    files.filter((path) => path.startsWith("docs/")),
-    [guidePath],
+    files.filter((path) => path.startsWith("docs/")).sort(),
+    docs,
   );
   const installed = join(root, "node_modules/@metronforge/concept-map");
   mkdirSync(dirname(installed), { recursive: true });
@@ -53,29 +55,47 @@ function unpackGuide(root) {
   };
 }
 
+function checkMissingAfter(root, cli, processSource, expectedOutput) {
+  const unordered = processSource.replace(' after "Inspect"', "");
+  assert.notEqual(unordered, processSource);
+  writeFileSync(join(root, "missing-after.cmp"), unordered);
+  const result = spawnSync(
+    process.execPath,
+    [cli, "check", "--all-orders", "missing-after.cmp"],
+    {
+      cwd: root,
+      encoding: "utf8",
+    },
+  );
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, expectedOutput);
+  assert.equal(result.stderr, "");
+}
+
 function runExamples(root, cli, guide) {
   const blocks = [...guide.matchAll(/^```(\w*)\n([\s\S]*?)^```$/gm)];
   assert.deepEqual(
     blocks.map(([, language]) => language),
-    ["cmp", "json", "js"],
+    ["cmp", "text", "json", "js"],
   );
-  for (const [index, name] of [
-    "process.cmp",
-    "map.json",
-    "check-map.mjs",
-  ].entries()) {
-    writeFileSync(join(root, name), blocks[index][2]);
-  }
+  const [cmp, failure, map, script] = blocks.map(([, , content]) => content);
+  writeFileSync(join(root, "process.cmp"), cmp);
+  writeFileSync(join(root, "map.json"), map);
+  writeFileSync(join(root, "check-map.mjs"), script);
   const run = (...args) =>
     execFileSync(process.execPath, args, { cwd: root, encoding: "utf8" });
-  assert.match(run(cli, "check", "process.cmp"), / -> Lit\n$/);
-  assert.match(
-    run(cli, "check", "--all-orders", "process.cmp"),
-    /all .*states/,
-  );
+  assert.match(run(cli, "check", "process.cmp"), / -> Released\n.* -> Held\n$/);
+  const orders = run(cli, "check", "--all-orders", "process.cmp");
+  assert.equal(orders.split(": all orders checked").length - 1, 2);
+  assert.match(run(cli, "check", "--coverage", "process.cmp"), /all covered/);
+  run(cli, "fmt", "--check", "process.cmp");
   run(cli, "preview", "process.cmp");
-  assert.match(readFileSync(join(root, "process.html"), "utf8"), /Turn on/);
+  assert.match(
+    readFileSync(join(root, "process.html"), "utf8"),
+    /Exhibit crate/,
+  );
   assert.equal(run("check-map.mjs"), "Hard defects: 0\n");
+  checkMissingAfter(root, cli, cmp, failure);
 }
 
 const errors = {
@@ -86,7 +106,9 @@ const errors = {
 };
 
 function checkDiagnostics(cli, guide) {
-  const messages = [...guide.matchAll(/^\| `([^\n`]+)` +\|/gm)].map(
+  const errorsSection = guide.split("## Errors and what to do\n")[1];
+  assert.ok(errorsSection);
+  const messages = [...errorsSection.matchAll(/^\| `([^\n`]+)` +\|/gm)].map(
     ([, message]) => message,
   );
   assert.equal(messages.length, Object.keys(errors).length);
@@ -105,10 +127,8 @@ test("the packed authoring guide ships and its examples and diagnostics work", (
   const root = mkdtempSync(join(tmpdir(), "concept-map-authoring-"));
   try {
     const { guide, files, installed } = unpackGuide(root);
-    assert.ok(guide.trimEnd().split("\n").length <= 150);
-    for (const [, target] of guide.matchAll(/\]\(\.\.\/([^\s)]+)\)/g)) {
-      assert.ok(files.includes(target), `${target} is in the package`);
-    }
+    assert.ok(guide.trimEnd().split("\n").length <= 180);
+    checkPackLinks(installed, files, docs, repository);
     const cli = join(installed, "dist/dsl/cli.js");
     runExamples(root, cli, guide);
     checkDiagnostics(cli, guide);

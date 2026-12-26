@@ -18,6 +18,7 @@ const portPairs = [
   ...sides.flatMap((from) => sides.map((to) => ({ from, to }))),
 ];
 const toPoint = ([x, y]: readonly [number, number]): [number, number] => [x, y];
+export type TrialTier = "original" | "sides" | "detours";
 type Space = ReturnType<typeof channelSpace>;
 
 export function* obstructionTrials(
@@ -25,6 +26,7 @@ export function* obstructionTrials(
   edge: LayoutEdge,
   obstructed: readonly Contact[],
   attempt: () => boolean,
+  tier: TrialTier,
 ) {
   const space = channelSpace(map);
   const [line, extra] = polylines(map.edges[edge.id].path, true);
@@ -47,6 +49,7 @@ export function* obstructionTrials(
     ids,
     walls,
     attempt,
+    tier,
   )) {
     const key = JSON.stringify(candidate.edges[edge.id].points);
     if (seen.has(key)) continue;
@@ -62,32 +65,51 @@ function* channelTrials(
   obstructions: string[],
   walls: Space["nodes"][],
   attempt: () => boolean,
+  tier: TrialTier,
 ) {
-  // A common channel can avoid bends by shifting both ports along their sides.
-  for (const points of alignedPorts(edge, space.nodes, obstructions)) {
-    if (!attempt()) return;
-    const moved = { ...original, edges: { [edge.id]: { points } } };
-    const candidate = routeLayout(
-      { edges: [edge] },
-      moved,
-      space.nodes,
-      space.viewBox,
-    );
-    if (candidate) yield candidate;
-  }
-  for (const nodes of [space.nodes, ...walls]) {
-    for (const pair of portPairs) {
+  if (tier === "original") {
+    for (const points of seedPorts(edge, original, space, obstructions)) {
       if (!attempt()) return;
-      const candidate = routeLayout(
+      const moved = { ...original, edges: { [edge.id]: { points } } };
+      const route = routeLayout(
+        { edges: [edge] },
+        moved,
+        space.nodes,
+        space.viewBox,
+      );
+      if (route) yield route;
+    }
+    return;
+  }
+  for (const nodes of tier === "detours" ? walls : [space.nodes, ...walls]) {
+    for (const pair of channelPairs(nodes === space.nodes, tier)) {
+      if (!attempt()) return;
+      const route = routeLayout(
         { edges: [edge] },
         original,
         nodes,
         space.viewBox,
         pair && { [edge.id]: pair },
       );
-      if (candidate) yield candidate;
+      if (route) yield route;
     }
   }
+}
+
+function seedPorts(
+  edge: LayoutEdge,
+  original: LayoutResult,
+  space: Space,
+  obstructions: string[],
+) {
+  return [
+    original.edges[edge.id].points,
+    ...alignedPorts(edge, space.nodes, obstructions),
+  ];
+}
+
+function channelPairs(unrestricted: boolean, tier: TrialTier) {
+  return unrestricted || tier === "detours" ? portPairs.slice(1) : [undefined];
 }
 
 function alignedPorts(

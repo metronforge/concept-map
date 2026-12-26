@@ -6,8 +6,8 @@ const levels = {
     narrow: [25, 431, 233.197297, 0, 0, 166],
   },
   dagre: {
-    natural: [22, 421, 220.72434, 1, 2, 52],
-    narrow: [20, 422, 347.726228, 4, 3, 74],
+    natural: [22, 421, 220.72434, 1, 3, 52], // approved by the author, #590
+    narrow: [20, 422, 347.726228, 4, 4, 74], // approved by the author, #590
   },
 };
 

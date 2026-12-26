@@ -104,8 +104,8 @@ const cases = [
     name: "box obstruction repair (standalone on-demand entry)",
     path: "dist/layout/route/repair-obstructions.js",
     gzip: true,
-    // Reroute an arrow around an unrelated box. Measured 22079 B + 100 B.
-    limit: "22179 B",
+    // Reroute an arrow around an unrelated box. Measured 22492 B + 100 B.
+    limit: "22592 B",
   },
   {
     name: "right-angled routing (standalone on-demand entry)",

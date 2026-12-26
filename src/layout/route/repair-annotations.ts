@@ -8,14 +8,16 @@ import { routeEdges } from "./right-angle-annotations.js";
 import type { Contact } from "../stages/quality.js";
 import { checkThresholds } from "../stages/contact-inputs.js";
 import { placeLabels } from "../stages/label-placement.js";
-import { measuredNodeText } from "../measured-node-text.js";
-import { placeMeasuredAnnotations } from "../place-measured-annotations.js";
+import { placeAnnotations } from "../stages/placement.js";
+import type { NodeTextMeasurer } from "../occupied-extent.js";
 
 export function publishObstructionRoute(
   drawing: ResolvedMap,
   edge: LayoutEdge,
   candidate: LayoutResult,
   display: Measurer,
+  text: NodeTextMeasurer,
+  fixed: ReadonlySet<string>,
 ) {
   const { id, label } = edge;
   const route = candidate.edges[id];
@@ -36,16 +38,27 @@ export function publishObstructionRoute(
     edges: { ...drawing.edges, [id]: updated },
     scenarios: updateRepeats(drawing, id, () => badge),
   };
-  const placed = placeMeasuredAnnotations(revised, display).resolved;
-  return {
-    ...drawing,
-    edges: { ...drawing.edges, [id]: placed.edges[id] },
-    scenarios: updateRepeats(
-      drawing,
-      id,
-      (scenario, index) => placed.scenarios[scenario].repeatBadges![index].at,
-    ),
-  };
+  return placeAnnotations(
+    revised,
+    fixed,
+    text,
+    undefined,
+    drawingSize(display),
+  );
+}
+
+/** The checked drawing keeps every other arrow's placed annotations. */
+export function fixedRouteAnnotations(map: ResolvedMap, edge: string) {
+  const fixed = new Set<string>();
+  for (const id of Object.keys(map.edges)) {
+    if (id === edge) continue;
+    fixed.add(`label:${id}`);
+    fixed.add(`step:${id}`);
+  }
+  for (const [i, scenario] of map.scenarios.entries())
+    for (const badge of scenario.repeatBadges ?? [])
+      if (badge.edge !== edge) fixed.add(`repeat:${i}:${badge.step}`);
+  return fixed;
 }
 
 function updateRepeats(
@@ -74,6 +87,7 @@ export function replaceContactLabels(
   map: ResolvedMap,
   display: Measurer,
   contacts: readonly Contact[],
+  text: NodeTextMeasurer,
 ) {
   const moving = new Set(contacts.map(({ a }) => a));
   const size = drawingSize(display);
@@ -91,12 +105,7 @@ export function replaceContactLabels(
     }
   }
   const sized = { ...map, measurement: { name: display.name, labels } };
-  const placed = placeLabels(
-    sized,
-    fixed,
-    measuredNodeText(map, display),
-    size,
-  );
+  const placed = placeLabels(sized, fixed, text, size);
   const edges = Object.keys(placed.edges);
   return edges.some((id) => placed.edges[id] !== map.edges[id])
     ? { ...map, edges: placed.edges }

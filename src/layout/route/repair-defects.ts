@@ -1,24 +1,21 @@
 import { contactLists, type HardReport } from "../stages/hard-check.js";
 
 /** Situation identities omit depth and distance, which are descriptive. */
-export function hardIdentities(report: HardReport): Set<string> {
+export function hardIdentities(report: HardReport, labels = true): Set<string> {
   const contacts = contactLists(report).flatMap((group, i) =>
-    group.flatMap(({ a, b, band }) => (band === "defect" ? [[i, a, b]] : [])),
+    group.flatMap(({ a, b, band }) =>
+      band === "defect" &&
+      (labels || ![a, b].some((id) => id.startsWith("label:")))
+        ? [[i, a, b]]
+        : [],
+    ),
   );
-  const routes = report.routes.map((route) => [
-    "route",
-    route.edge,
-    route.kind,
-    route.kind === "detached"
-      ? route.end
-      : route.kind === "penetrates"
-        ? route.node
-        : undefined,
-  ]);
   return new Set(
     [
       ...contacts,
-      ...report.viewport.map((id) => ["viewport", id]),
+      ...report.viewport.flatMap((id) =>
+        labels || !id.startsWith("label:") ? [["viewport", id]] : [],
+      ),
       ...report.overlaps.map(({ pair }) => ["overlap", ...pair]),
       ...report.lines.shared.map(({ a, b }) => ["shared", a, b]),
       ...report.constraints.flatMap((rule) =>
@@ -26,8 +23,9 @@ export function hardIdentities(report: HardReport): Set<string> {
           ? [["required", rule.kind, "path" in rule ? rule.path : rule.message]]
           : [],
       ),
-      ...routes,
-    ].map((entry) => JSON.stringify(entry)),
+    ]
+      .map((entry) => JSON.stringify(entry))
+      .concat(report.routes.map(routeDefectId)),
   );
 }
 
@@ -40,4 +38,17 @@ export function labelContactKey({
 
 export function labelContactsOf(report: HardReport) {
   return [...report.labels.lines, ...report.labels.boxes];
+}
+
+export function routeDefectId(route: HardReport["routes"][number]) {
+  return JSON.stringify([
+    "route",
+    route.edge,
+    route.kind,
+    route.kind === "detached"
+      ? route.end
+      : route.kind === "penetrates"
+        ? route.node
+        : undefined,
+  ]);
 }

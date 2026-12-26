@@ -30,3 +30,34 @@ test("Dagre routes the kitchen handover around the steak without a placement hin
   expect(report.crossings.count).toBe(0);
   expect(await layout(source, dagreEngine)).toEqual(drawing);
 });
+
+test("Dagre reattaches just the repaired arrow in a shaped lane drawing", async () => {
+  const text = `
+entity Pizza {}
+entity Cook {}
+entity Dispatcher {}
+entity Courier {}
+look Pizza shape rounded color "#b55324"
+pizza: Pizza "Pizza"
+cook: Cook "Cook"
+dispatcher: Dispatcher "Dispatcher"
+courier: Courier "Courier"
+op bake(p: Pizza) by c: Cook {}
+op findCourier(k: Courier) by d: Dispatcher {}
+op handOver(p: Pizza, k: Courier) by d: Dispatcher {}
+scenario "Deliver one pizza" {
+  parallel {
+    lane cook { step "Bake the pizza": bake(pizza) by cook }
+    lane dispatcher {
+      step "Find a courier": findCourier(courier) by dispatcher
+      step "Hand over the pizza": handOver(pizza, courier) by dispatcher after "Bake the pizza"
+    }
+  }
+}
+`;
+  const program = loadProgram("rounded-pizza.cmp", () => text);
+  const source = toSourceMap(program, runAll(program));
+  const drawing = await layout(source, dagreEngine, { strict: true });
+  expect(Object.keys(drawing.edges)).toEqual(Object.keys(source.edges));
+  expect(check(source, drawing).lines.boxes).toEqual([]);
+});

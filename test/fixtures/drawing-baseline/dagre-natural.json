@@ -2,18 +2,13 @@
   "0-1": {
     "bends": 16,
     "broken": [],
-    "pairs": {
-      "contact[\"line:mk_page\",\"node:server\"]": {
-        "band": "defect",
-        "depth": 1.4047619047619047
-      }
-    },
+    "pairs": {},
     "pinDistance": 8123.852,
     "rank": 153,
-    "rawCrossings": 2,
-    "rawHard": 1,
-    "refinedCrossings": 2,
-    "refinedHard": 1,
+    "rawCrossings": 3,
+    "rawHard": 0,
+    "refinedCrossings": 3,
+    "refinedHard": 0,
     "shared": {},
     "viewport": [],
     "visits": {},

@@ -1,3 +1,4 @@
+import { lineEpsilon as epsilon } from "../stages/orthogonal.js";
 import { polylines } from "../stages/paths.js";
 import type { Vec } from "../stages/plane.js";
 import type { ResolvedMap } from "../../schema.js";
@@ -9,7 +10,6 @@ type Edge = Pick<ResolvedMap["edges"][string], "from" | "to" | "path">;
 type Line = { unit: Vec; normal: number; intervals: Interval[] };
 type Arrow = { lines: Vec[][]; segments: Segment[]; ends: Ends };
 
-const epsilon = 1e-6;
 const stub = 16;
 const near = (a: number, b: number) => Math.abs(a - b) <= epsilon;
 const difference = ([x, y]: Vec, [a, b]: Vec): Vec => [x - a, y - b];

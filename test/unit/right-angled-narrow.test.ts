@@ -21,7 +21,7 @@ function request(id: string) {
 
 function slanted(drawing: ResolvedMap) {
   return Object.values(drawing.edges).filter(
-    ({ path }) => !polylines(path, true).every(orthogonal),
+    ({ path }) => !polylines(path, true).every((line) => orthogonal(line)),
   ).length;
 }
 

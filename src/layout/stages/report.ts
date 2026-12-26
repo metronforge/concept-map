@@ -6,7 +6,7 @@ import { crossingPairs } from "./contacts.js";
 import { hardReport, contactLists } from "./hard-check.js";
 import { sharedSegments } from "./shared-segments.js";
 import { backgroundArrows } from "./background-arrows.js";
-import { orthogonal } from "./orthogonal.js";
+import { orthogonal, lineEpsilon } from "./orthogonal.js";
 import { reading } from "./reading.js";
 import type { CheckOptions, LayoutReport } from "./quality.js";
 export type { Band, CheckOptions, Contact, LayoutReport } from "./quality.js";
@@ -27,7 +27,9 @@ export function check(
   const report = hardReport(source, resolved, input, sharedSegments);
   if (source.layout?.routing === "right-angled")
     report.lines.slanted = shapes.edges
-      .filter(({ lines }) => !lines.every(orthogonal))
+      .filter(
+        ({ lines }) => !lines.every((line) => orthogonal(line, lineEpsilon)),
+      )
       .map(({ id }) => id);
   return {
     ...report,

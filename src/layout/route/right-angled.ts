@@ -1,7 +1,7 @@
 import type { ResolvedMap, SourceMap } from "../../schema.js";
 import type { Measurer } from "../ports.js";
 import { polylines } from "../stages/paths.js";
-import type { LayoutGraph, LayoutResult } from "../types.js";
+import type { LayoutBox, LayoutGraph, LayoutResult } from "../types.js";
 import { atWidth, drawingSize } from "../width.js";
 import { fontTableMeasurer } from "../measure.js";
 import { routeEdges, publishRoutes } from "./right-angle-annotations.js";
@@ -9,13 +9,15 @@ import { narrowWidthEm, type DrawingOptions } from "../work.js";
 import { routeLayout } from "./channel-layout.js";
 import { routeFree } from "./channel-free.js";
 import { statedHints } from "../hints.js";
-import { orthogonal } from "../stages/orthogonal.js";
+import { orthogonal, lineEpsilon } from "../stages/orthogonal.js";
 import { parallelGroups, separateTracks } from "./right-angle-tracks.js";
 import { deriveIntent } from "../intent.js";
 import { boxPorts, outlinePortsHold } from "./right-angle-ports.js";
 import { channelSpace } from "./right-angle-space.js";
 import { repairRightAngles } from "./right-angle-repairs.js";
 import { rightAngleScreen } from "./right-angle-screen.js";
+import { routeWithFramePorts } from "./right-angle-frames.js";
+import { routeLineScores } from "./shared-lines.js";
 import { rightAngleObstacles } from "./right-angle-obstacles.js";
 
 export async function rightAngledDrawing(
@@ -25,14 +27,13 @@ export async function rightAngledDrawing(
   measure: Measurer,
   work: DrawingOptions,
 ) {
-  if (placer !== "dagre") return drawing;
   const space = channelSpace(drawing);
   const display = displayMeasure(drawing, measure, work);
   const graph = {
     edges: routeEdges(drawing, display === measure ? undefined : display),
   };
   const parallel = parallelGroups(graph.edges);
-  const original = drawInput(drawing, parallel.length > 0, space);
+  const original = drawInput(drawing, placer, parallel.length > 0, space);
   if (!original) return drawing;
   const plans = {
     ...rightAngledGraph(graph, source, parallel, display, work),
@@ -47,18 +48,30 @@ export async function rightAngledDrawing(
     );
     return attached && publishRoutes(drawing, graph, attached, display);
   };
-  const attempts = routeAttempts(plans, original, space.viewBox, source);
+  const attempts = routeAttempts(plans, original, space, source, drawing);
   return (await firstSafeRoute(attempts, publish, accepts)) ?? drawing;
 }
 
 function routeAttempts(
   plans: Parameters<typeof routeLayout>[0],
   original: LayoutResult,
-  viewBox: Parameters<typeof routeLayout>[3],
+  space: ReturnType<typeof channelSpace>,
   source: SourceMap,
+  drawing: ResolvedMap,
 ) {
+  const { viewBox, toGrid } = space;
+  const frames = Object.fromEntries(
+    Object.entries(drawing.frames).map(
+      ([
+        id,
+        {
+          box: [x, y, w, h],
+        },
+      ]) => [id, [...toGrid([x, y]), w, h] as LayoutBox],
+    ),
+  );
   const first = tryChannels(() =>
-    routeLayout(plans, original, original.nodes, viewBox),
+    routeWithFramePorts(plans, original, viewBox, frames),
   );
   const sides = statedHints(source).filter((hint) => hint.kind === "side");
   let facing: LayoutResult | null = null;
@@ -156,15 +169,18 @@ function rightAngledGraph(
 
 function drawInput(
   drawing: ResolvedMap,
-  needsTracks: boolean,
+  placer: string,
+  parallel: boolean,
   space: ReturnType<typeof channelSpace>,
 ): LayoutResult | undefined {
   const edges: LayoutResult["edges"] = Object.create(null);
+  const tolerance = placer === "elk" ? lineEpsilon : 0;
+  const needsTracks = placer !== "elk" && parallel;
   let slanted = false;
   for (const [id, edge] of Object.entries(drawing.edges)) {
     const [points, extra] = polylines(edge.path, true);
     if (!points || extra) return;
-    slanted ||= !orthogonal(points);
+    slanted ||= !orthogonal(points, tolerance);
     const boundary = boxPorts(
       drawing,
       id,
@@ -172,6 +188,7 @@ function drawInput(
     );
     edges[id] = { points: boundary.map(space.toGrid) };
   }
-  if (!slanted && !needsTracks) return;
+  if (!slanted && !needsTracks && !routeLineScores(drawing.edges).shared.length)
+    return;
   return { nodes: space.nodes, edges, lanes: {} };
 }

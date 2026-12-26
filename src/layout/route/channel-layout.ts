@@ -46,7 +46,7 @@ export function routeChannelLayout(
   original: LayoutResult,
   nodes: LayoutResult["nodes"],
   viewBox: LayoutPoint,
-  input: NonNullable<ReturnType<typeof channelInput>>,
+  input: Pick<ChannelProblem, "nodes" | "edges">,
 ): LayoutResult | null {
   graph.attempt?.();
   const obstacles = graph.geometry?.(nodes).obstacles;

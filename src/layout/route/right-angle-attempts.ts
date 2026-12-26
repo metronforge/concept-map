@@ -7,8 +7,8 @@ import { fontTableMeasurer } from "../measure.js";
 import { routeEdges, publishRoutes } from "./right-angle-annotations.js";
 import { narrowWidthEm, type DrawingOptions } from "../work.js";
 import { routeLayout } from "./channel-layout.js";
-import { routeFree } from "./channel-free.js";
 import { statedHints } from "../hints.js";
+import { LayoutBudgetError } from "../errors.js";
 import { rightAngledGraph } from "./right-angle-tracks.js";
 import { boxPorts, outlinePortsHold } from "./right-angle-ports.js";
 import { channelSpace } from "./right-angle-space.js";
@@ -45,7 +45,7 @@ export function routeTrials(
     display,
     scale,
     room: roomAttempts(source, plans, original, space.viewBox, scale, visit),
-    ordinary: () => routeAttempts(plans, original, space, source, drawing),
+    ordinary: () => routeAttempt(plans, original, space, drawing),
   };
 }
 
@@ -60,27 +60,24 @@ function roomAttempts(
   const sides = statedHints(source).filter((hint) => hint.kind === "side");
   const axis = source.direction === "right" ? 0 : 1;
   return roomPolicies.map(
-    ([policy, reserve]) =>
-      () =>
-        routeWithRoom(
-          plans,
-          original,
-          viewBox,
-          scale,
-          sides,
-          axis,
-          policy,
-          reserve,
-          visit,
-        ),
+    (policy) => () =>
+      routeWithRoom(
+        plans,
+        original,
+        viewBox,
+        scale,
+        sides,
+        axis,
+        policy,
+        visit,
+      ),
   );
 }
 
-function routeAttempts(
+function routeAttempt(
   plans: Parameters<typeof routeLayout>[0],
   original: LayoutResult,
   space: ReturnType<typeof channelSpace>,
-  source: SourceMap,
   drawing: ResolvedMap,
 ) {
   const { viewBox, toGrid } = space;
@@ -94,11 +91,7 @@ function routeAttempts(
       ]) => [id, [...toGrid([x, y]), w, h] as LayoutBox],
     ),
   );
-  const sides = statedHints(source).filter((hint) => hint.kind === "side");
-  return [
-    () => routeWithFramePorts(plans, original, viewBox, frames),
-    () => routeFree(plans, original, viewBox, sides),
-  ];
+  return () => routeWithFramePorts(plans, original, viewBox, frames);
 }
 
 export function displayMeasure(
@@ -120,12 +113,7 @@ export function tryChannels(attempt: () => LayoutResult | null) {
   try {
     return attempt();
   } catch (error) {
-    if (
-      error instanceof Error &&
-      "kind" in error &&
-      error.kind === "layout-budget"
-    )
-      return null;
+    if (error instanceof LayoutBudgetError) return null;
     throw error;
   }
 }

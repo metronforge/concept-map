@@ -87,4 +87,8 @@ export const roomPolicies = [
   ["balanced", 0],
   ["returns", 2],
   ["returns", 1],
+  // Early routes can block later ports. Retry the crossing-free proposal
+  // with the same ports and spacing and a different reservation order.
+  ["balanced", 2, true],
 ] as const;
+export type RoomPolicy = (typeof roomPolicies)[number];

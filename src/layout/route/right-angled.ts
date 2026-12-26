@@ -34,13 +34,14 @@ export async function rightAngledDrawing(
   work: DrawingOptions,
 ) {
   const original = displayMeasure(drawing, measure, work);
-  const room = routingRoom(drawing, drawingSize(original) / 10.5);
-  if (
-    orthogonalDrawing(drawing) &&
-    (!room.problems.length ||
-      (placer === "elk" && !room.problems.includes("pairedGap")))
-  )
-    return drawing;
+  if (orthogonalDrawing(drawing)) {
+    const { problems } = routingRoom(drawing, drawingSize(original) / 10.5);
+    if (
+      !problems.length ||
+      (placer === "elk" && !problems.includes("pairedGap"))
+    )
+      return drawing;
+  }
 
   const accepts = await rightAngleScreen(source, drawing, original);
   // The optional search must return control even if every grid has a route
@@ -73,9 +74,11 @@ async function firstRoom(
       : expandedDrawing(source, ordinary, form);
     const trial = routeTrials(source, background, measure, work, visit);
     if (!trial) continue;
+    // Use the all-arrow strategies only for small drawings. The room search
+    // has a separate queue budget for larger grids.
     const attempts =
       originalPlaces && source.edges && Object.keys(source.edges).length <= 40
-        ? [...trial.ordinary(), ...trial.room]
+        ? [trial.ordinary(), ...trial.room]
         : trial.room;
     for (const attempt of attempts) {
       if (!visit()) return longer;

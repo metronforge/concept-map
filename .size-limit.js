@@ -104,8 +104,8 @@ const cases = [
     name: "right-angled routing (standalone on-demand entry)",
     path: "dist/layout/route/right-angled.js",
     gzip: true,
-    // Check and widen right-angled corridors. Measured 31172 B + 100 B.
-    limit: "31272 B",
+    // Check and widen right-angled corridors. Measured 31216 B + 100 B.
+    limit: "31316 B",
   },
   {
     name: "layout check (quality report with font tables, without Zod)",

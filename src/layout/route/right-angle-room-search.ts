@@ -5,7 +5,7 @@ import { channelInput } from "./channel-input.js";
 import type { ChannelGraph, ChannelProblem } from "./channel-layout.js";
 import { channelGrid, type Obstacle } from "./channel-grid.js";
 import { shortestChannel } from "./channel-search.js";
-import { sidesFor, type PortPolicy } from "./right-angle-room-ports.js";
+import { sidesFor, type RoomPolicy } from "./right-angle-room-ports.js";
 
 type Plans = Pick<ChannelGraph, "edges" | "attempt" | "geometry">;
 type Terminal = ChannelProblem["edges"][number]["from"];
@@ -62,8 +62,7 @@ export function routeWithRoom(
   scale: number,
   constraints: Constraint[],
   readingAxis: number,
-  policy: PortPolicy,
-  reserve: number,
+  [policy, reserve, reverse]: RoomPolicy,
   visit: () => boolean,
 ): LayoutResult | null {
   const sides =
@@ -90,8 +89,7 @@ export function routeWithRoom(
       ...(extras?.(edge) ?? []).filter(({ circle }) => circle),
       ...borders,
     ],
-    reserve,
-    visit,
+    { reserve, visit, reverse },
   );
 }
 
@@ -103,12 +101,16 @@ function proposePaths(
   problem: NonNullable<ReturnType<typeof channelInput>>,
   nodes: Obstacle[],
   obstacles: (edge: RoomEdge) => Obstacle[],
-  reserve: number,
-  visit: () => boolean,
+  {
+    reserve,
+    visit,
+    reverse,
+  }: { reserve: number; visit: () => boolean; reverse?: boolean },
 ): LayoutResult | null {
   const tracks = roomTracks(problem.edges, scale, reserve);
   const edges: LayoutResult["edges"] = {};
-  for (const edge of problem.edges) {
+  const ordered = reverse ? [...problem.edges].reverse() : problem.edges;
+  for (const edge of ordered) {
     const ports = offsetPorts(edge, input.nodes, tracks, scale);
     graph.attempt?.();
     const ends = { from: ports.from.terminal, to: ports.to.terminal };

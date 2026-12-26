@@ -1,19 +1,9 @@
 # ADR 0040: Right-angled arrows are a shared routing stage
 
-Status: proposed.
+Status: proposed. Slants and overlapping returns obscure the flow.
 
-Slants and overlapping return paths obscure the flow.
+A format 3 source map may set `layout.routing: "right-angled"` with or without hints. The library loads the same channel stage on demand after any engine. Engine-specific routing duplicates rules and leaves custom engines out. Without the field, layouts stay byte-identical. Resolved maps and hand geometry keep their routes.
 
-## Decision
+Use only horizontal and vertical runs and attach circle and diamond ends to their outlines. The channel stage accepts nonrectangular obstacles internally. At the default text size, leave 8 units from boxes including the arrow's own boxes beyond its terminal runs, 6 from corners (use the midpoint on shorter sides), 12 between tracks for the same pair of boxes and 6 for other tracks, and 4 from the viewport. Scale these distances with text and prefer straighter tracks for the main path. Limit detour to 3 except for loops and returns.
 
-1. Set `layout.routing: "right-angled"` on a format 3 source map. Hints are optional. Without the field, the layout stays byte-identical.
-2. Route after any engine, including a custom engine, using the library's channel router. Load the optional stage on demand.
-3. Use horizontal and vertical segments. Attach to the actual outline on circles and diamonds. Accept nonrectangular obstacles internally.
-4. Give arrows between the same boxes separate tracks at least 12 drawing units apart at the default text size. Prefer the straighter track for the main path.
-5. Require 8 units of box clearance, 6 from corners (midpoint for short sides), 6 between other tracks and 4 from the viewport, scaled with text. Limit detour to 3 except loops and returns. Relax detour, then area. Fall back if these rules or the hard, crossing and shared-line checks fail. Slants are diagnostic only.
-6. Try the engine positions first. Then spread whole rows or columns up to 35% more area per map and 15% for the six examples together. Preserve required pins, relations, lanes, alignment and order. Sideways moves within a row may still remove bends under the same checks.
-7. Leave resolved maps and hand geometry untouched.
-
-## Alternatives and consequences
-
-Engine-specific routing would leave custom engines out and duplicate rules. Always routing orthogonally would change existing drawings. Trying the shared stage only by request keeps those drawings stable and lets the checker explain a fallback.
+Try engine positions first, then move whole rows or columns while preserving required pins, stated relations, lanes, alignment and order. Sideways moves to remove bends also preserve these constraints. Relax detour, then area, with at most 35% area growth per map and 15% across the six examples. Keep the ordinary drawing if a candidate fails the room, hard-defect, crossing or shared-line checks. For opted-in maps, `check()` lists fallback slants as `lines.slanted` outside the hard count.

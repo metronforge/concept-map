@@ -1,15 +1,10 @@
 import type { ResolvedMap } from "../../schema.js";
 import { distance, outline, shape } from "../../schema/outline.js";
 import type { LayoutPoint, LayoutResult } from "../types.js";
+import { orthogonal } from "../stages/orthogonal.js";
 import { channelPort } from "./channel-port.js";
 
 type End = "from" | "to";
-
-export function orthogonal(points: readonly (readonly [number, number])[]) {
-  return points
-    .slice(1)
-    .every(([x, y], i) => x === points[i][0] || y === points[i][1]);
-}
 
 /** Extend a routed outline port back to its engine box for channel searching. */
 export function boxPorts(map: ResolvedMap, id: string, path: LayoutPoint[]) {

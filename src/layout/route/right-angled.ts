@@ -4,15 +4,18 @@ import { polylines } from "../stages/paths.js";
 import type { LayoutGraph, LayoutResult } from "../types.js";
 import { atWidth, drawingSize } from "../width.js";
 import { fontTableMeasurer } from "../measure.js";
-import { TEXT } from "../node-attachments.js";
-import type { LabelMeasurer } from "../measurement.js";
 import { routeEdges, publishRoutes } from "./right-angle-annotations.js";
 import { narrowWidthEm, type DrawingOptions } from "../work.js";
 import { routeLayout } from "./channel-layout.js";
+import { routeFree } from "./channel-free.js";
+import { statedHints } from "../hints.js";
+import { orthogonal } from "../stages/orthogonal.js";
 import { parallelGroups, separateTracks } from "./right-angle-tracks.js";
 import { deriveIntent } from "../intent.js";
-import { boxPorts, orthogonal, outlinePortsHold } from "./right-angle-ports.js";
+import { boxPorts, outlinePortsHold } from "./right-angle-ports.js";
 import { channelSpace } from "./right-angle-space.js";
+import { repairRightAngles } from "./right-angle-repairs.js";
+import { rightAngleScreen } from "./right-angle-screen.js";
 import { rightAngleObstacles } from "./right-angle-obstacles.js";
 
 export async function rightAngledDrawing(
@@ -31,18 +34,52 @@ export async function rightAngledDrawing(
   const parallel = parallelGroups(graph.edges);
   const original = drawInput(drawing, parallel.length > 0, space);
   if (!original) return drawing;
-  const geometry = rightAngleObstacles(source, drawingSize(display));
-  const plans = rightAngledGraph(graph, source, parallel, display, work);
-  const candidate = tryChannels(
-    { ...plans, geometry },
-    original,
-    space.viewBox,
+  const plans = {
+    ...rightAngledGraph(graph, source, parallel, display, work),
+    geometry: rightAngleObstacles(source, drawingSize(display)),
+  };
+  const accepts = await rightAngleScreen(source, drawing, display);
+  const publish = async (candidate: LayoutResult) => {
+    const attached = await finishPorts(
+      source,
+      drawing,
+      space.restore(candidate),
+    );
+    return attached && publishRoutes(drawing, graph, attached, display);
+  };
+  const attempts = routeAttempts(plans, original, space.viewBox, source);
+  return (await firstSafeRoute(attempts, publish, accepts)) ?? drawing;
+}
+
+function routeAttempts(
+  plans: Parameters<typeof routeLayout>[0],
+  original: LayoutResult,
+  viewBox: Parameters<typeof routeLayout>[3],
+  source: SourceMap,
+) {
+  const first = tryChannels(() =>
+    routeLayout(plans, original, original.nodes, viewBox),
   );
-  if (!candidate) return drawing;
-  const attached = await finishPorts(source, drawing, space.restore(candidate));
-  if (!attached) return drawing;
-  const proposed = publishRoutes(drawing, graph, attached, display);
-  return selectRightAngled(source, drawing, proposed, display);
+  const sides = statedHints(source).filter((hint) => hint.kind === "side");
+  let facing: LayoutResult | null = null;
+  return [
+    () => first,
+    () => (facing = routeFree(plans, original, viewBox, sides)),
+    () => facing && repairRightAngles(plans, facing, viewBox),
+    () => first && repairRightAngles(plans, first, viewBox),
+  ];
+}
+
+async function firstSafeRoute(
+  attempts: (() => LayoutResult | null)[],
+  publish: (trial: LayoutResult) => Promise<ResolvedMap | undefined>,
+  accepts: (drawing: ResolvedMap) => boolean,
+) {
+  for (const attempt of attempts) {
+    const trial = tryChannels(attempt);
+    const drawing = trial && (await publish(trial));
+    if (drawing && accepts(drawing)) return drawing;
+  }
 }
 
 function displayMeasure(
@@ -60,13 +97,9 @@ function displayMeasure(
       );
 }
 
-function tryChannels(
-  graph: Parameters<typeof routeLayout>[0],
-  original: LayoutResult,
-  viewBox: Parameters<typeof routeLayout>[3],
-) {
+function tryChannels(attempt: () => LayoutResult | null) {
   try {
-    return routeLayout(graph, original, original.nodes, viewBox);
+    return attempt();
   } catch (error) {
     if (
       error instanceof Error &&
@@ -88,34 +121,6 @@ async function finishPorts(
   const { attachOutlines } = await import("../attach-outline.js");
   const attached = attachOutlines(source, candidate);
   return outlinePortsHold(drawing, attached) ? attached : undefined;
-}
-
-async function selectRightAngled(
-  source: SourceMap,
-  drawing: ResolvedMap,
-  proposed: ResolvedMap,
-  measure: Measurer,
-) {
-  const textSize = drawingSize(measure);
-  // The report gives the final text size to the measurer. The placement
-  // measurer already has that scale, so give it the nominal style.
-  const measureLabel: LabelMeasurer = (text, style) =>
-    measure.measure(text, {
-      ...style,
-      fontSize: (style.fontSize / textSize) * TEXT,
-    });
-  const options = { textSize, measureLabel };
-  const { check } = await import("../stages/report.js");
-  const report = check(source, proposed, options);
-  if (
-    report.constraints.some(
-      ({ strength, holds }) => strength === "required" && holds === false,
-    )
-  )
-    return drawing;
-  return report.hard <= check(source, drawing, options).hard
-    ? proposed
-    : drawing;
 }
 
 function rightAngledGraph(

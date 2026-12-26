@@ -8,7 +8,7 @@ import {
   type Paths,
 } from "./channel-layout.js";
 
-const trackGap = 12;
+export const trackGap = 12;
 type Edge = ChannelProblem["edges"][number];
 type Terminal = Edge["from"];
 

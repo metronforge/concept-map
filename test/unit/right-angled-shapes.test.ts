@@ -1,12 +1,13 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { dagreEngine } from "../../src/layout/dagre.js";
+import { routeLineScores } from "../../src/layout/route/shared-lines.js";
 import { check, layout } from "../../src/layout/index.js";
 import { polylines } from "../../src/layout/stages/paths.js";
 import { SourceMapSchema } from "../../src/schema.js";
 import { distance, outline, shape } from "../../src/schema/outline.js";
 
-test.each(["agent/map", "door/shapes"])(
+test.each(["agent/map", "door/shapes", "door/map"])(
   "routes %s to the actual outline",
   async (id) => {
     const source = SourceMapSchema.parse(
@@ -20,6 +21,7 @@ test.each(["agent/map", "door/shapes"])(
     const result = await layout(input, dagreEngine);
     expect(result.nodes).toEqual(before.nodes);
     expect(check(input, result).hard).toBe(0);
+    expect(routeLineScores(result.edges).shared).toEqual([]);
     for (const edge of Object.values(result.edges)) {
       const [points] = polylines(edge.path, true);
       for (const [i, [x, y]] of points.slice(1).entries())

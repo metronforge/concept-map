@@ -319,6 +319,7 @@ export interface LayoutReport {
     lines: {
         boxes: Contact[];
         shared: SharedSegment[];
+        slanted?: string[];
     };
     overlaps: NodeOverlap[];
     reading: {

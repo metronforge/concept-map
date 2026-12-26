@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { layoutWithEngine, panelLayout } from "../../src/element/layout.js";
 import { dagreEngine } from "../../src/layout/dagre.js";
 import { check, layout, layoutNarrow } from "../../src/layout/index.js";
-import { orthogonal } from "../../src/layout/route/right-angle-ports.js";
+import { orthogonal } from "../../src/layout/stages/orthogonal.js";
 import { polylines } from "../../src/layout/stages/paths.js";
 import { SourceMapSchema, type ResolvedMap } from "../../src/schema.js";
 import { viewport } from "../../src/schema/viewport.js";

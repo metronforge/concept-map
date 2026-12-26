@@ -9,6 +9,7 @@ import { basename, dirname } from "node:path";
 import { escapeHtml } from "../render/inline.js";
 import { DslError, errorMessages } from "./errors.js";
 import { runAll } from "./interpreter.js";
+import { warningLine } from "./hint-warnings.js";
 import { previewPage } from "./preview.js";
 import { loadProgram } from "./cli/read.js";
 
@@ -49,12 +50,16 @@ function watchFolder(file: string, rebuild: () => Promise<void>): FSWatcher {
 export function watchPreview(file: string, port: number): void {
   let page = "";
   const clients = new Set<ServerResponse>();
-
   const rebuild = async () => {
     try {
       const program = loadProgram(file);
       const title = basename(file, ".cmp");
-      const built = await previewPage(program, runAll(program), title);
+      const built = await previewPage(
+        program,
+        runAll(program),
+        title,
+        (notice) => console.log(warningLine(file, notice)),
+      );
       page = built.html.replace("</body>", `${RELOAD}</body>`);
       console.log(`${new Date().toLocaleTimeString()} built ${file}`);
       for (const defect of built.defects) console.log(`warning: ${defect}`);

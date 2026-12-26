@@ -5,6 +5,7 @@ import type { Winner, RouteDrawings } from "./route-drawings.js";
 export interface Published {
   raw: ResolvedMap;
   resolved: ResolvedMap;
+  preferredBefore?: Published;
 }
 
 export type RouteHistory = RouteDrawings & {

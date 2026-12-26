@@ -41,6 +41,7 @@ export const errorCodes = [
   "invalid-reference",
   "unknown-field",
   "drawing-defect",
+  "hint-not-followed",
 ] as const;
 
 /** Stable diagnostic identifier. @beta @experimental */

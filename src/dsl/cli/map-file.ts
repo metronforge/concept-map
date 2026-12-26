@@ -8,6 +8,9 @@ import {
   type ResolvedMap,
   type SourceMap,
 } from "../../schema.js";
+import type { PlaceDecl } from "../ast.js";
+import { hintWarnings } from "../hint-warnings.js";
+import type { LayoutOptions } from "../../layout/types.js";
 import type { CheckOutput } from "./diagnostics.js";
 import {
   mapError,
@@ -41,19 +44,23 @@ function readMap(file: string): SourceMap | ResolvedMap | MapDiagnostic[] {
     : schemaDiagnostics(result.error.issues, input);
 }
 
-async function inspect(file: string): Promise<string | MapDiagnostic[]> {
+async function inspect(
+  file: string,
+  options: LayoutOptions,
+): Promise<string | MapDiagnostic[]> {
   const map = readMap(file);
   if (Array.isArray(map)) return map;
   const references = referenceDiagnostics(map);
-  return references.length ? references : inspectDrawing(map);
+  return references.length ? references : inspectDrawing(map, options);
 }
 
 /** Lay the map out at its natural width; its size, or its hard defects. */
 export async function inspectDrawing(
   map: SourceMap | ResolvedMap,
+  options: LayoutOptions,
 ): Promise<string | MapDiagnostic[]> {
   try {
-    const report = check(map, await layout(map, dagreEngine));
+    const report = check(map, await layout(map, dagreEngine, options));
     if (report.hard)
       return describeDefects(report).map((message) =>
         mapError("drawing-defect", message),
@@ -94,7 +101,15 @@ export async function checkMapFile(
   file: string,
   output: CheckOutput,
 ): Promise<boolean> {
-  return report(file, await inspect(file), output);
+  return report(
+    file,
+    await inspect(file, {
+      onUnsupportedHints: hintWarnings((warning) =>
+        output.warning(file, warning),
+      ),
+    }),
+    output,
+  );
 }
 
 /** Check the drawing of a process whose scenarios have passed. */
@@ -102,8 +117,19 @@ export async function checkDrawing(
   file: string,
   map: SourceMap,
   output: CheckOutput,
+  places: readonly PlaceDecl[],
 ): Promise<boolean> {
-  return report(file, await inspectDrawing(map), output, "drawing, ");
+  return report(
+    file,
+    await inspectDrawing(map, {
+      onUnsupportedHints: hintWarnings(
+        (warning) => output.warning(file, warning),
+        places,
+      ),
+    }),
+    output,
+    "drawing, ",
+  );
 }
 
 function report(

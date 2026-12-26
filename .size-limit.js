@@ -5,8 +5,8 @@ const cases = [
     name: "experimental DSL (with Zod)",
     path: "dist/dsl/index.js",
     gzip: true,
-    // Static unit checking. Measured 33786 B + 100 B.
-    limit: "33886 B",
+    // Preferred stated hint selection and reporting. Measured 33813 B + 100 B.
+    limit: "33913 B",
   },
   {
     name: "trace recorder (without DOM or Zod)",
@@ -69,29 +69,29 @@ const cases = [
       "dist/layout/index.js": "{ layout, fontTableMeasurer }",
     },
     gzip: true,
-    // Bound channel routing. Measured 34248 B + 100 B.
-    limit: "34348 B",
+    // Preferred stated hint selection and reporting. Measured 33975 B + 100 B.
+    limit: "34075 B",
   },
   {
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",
     path: "dist/layout/place-stated-request.js",
     gzip: true,
-    // Bound channel routing. Measured 53657 B + 100 B.
-    limit: "53757 B",
+    // Preferred stated hint selection and reporting. Measured 54497 B + 100 B.
+    limit: "54597 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",
     path: "dist/layout/place-sketch.js",
     gzip: true,
-    // Bound channel routing. Measured 41961 B + 100 B.
-    limit: "42061 B",
+    // Preferred stated hint selection and reporting. Measured 42135 B + 100 B.
+    limit: "42235 B",
   },
   {
     name: "joint sketch selection (standalone on-demand entry)",
     path: "dist/layout/finish-sketch.js",
     gzip: true,
-    // Bound channel routing. Measured 44365 B + 100 B.
-    limit: "44465 B",
+    // Preferred stated hint selection and reporting. Measured 44536 B + 100 B.
+    limit: "44636 B",
   },
   {
     name: "channel routing (standalone on-demand entry)",

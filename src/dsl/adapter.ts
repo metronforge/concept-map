@@ -79,21 +79,30 @@ function buildScenarios(
   });
 }
 
-function layoutHints(program: Program, builder: Builder, view: View) {
-  if (view !== "interaction") return [];
+export function placeHints(program: Program, nodes: object) {
   const sides = {
     "right-of": "right",
     "left-of": "left",
     above: "above",
     below: "below",
   } as const;
-  const hints = program.places.map((p) => ({
-    kind: "relation" as const,
-    node: slug(p.subject),
-    side: sides[p.relation],
-    of: slug(p.reference),
-  }));
-  return hints.filter((h) => builder.nodes[h.node] && builder.nodes[h.of]);
+  return program.places.flatMap((place) => {
+    const node = slug(place.subject);
+    const of = slug(place.reference);
+    return Object.hasOwn(nodes, node) && Object.hasOwn(nodes, of)
+      ? [
+          {
+            place,
+            hint: {
+              kind: "relation" as const,
+              node,
+              side: sides[place.relation],
+              of,
+            },
+          },
+        ]
+      : [];
+  });
 }
 
 /** Builds one source map from all scenarios of a program.
@@ -110,7 +119,10 @@ export function toSourceMap(
   const scenarios = buildScenarios(program, builder, view, traces);
   const lanes = view === "interaction" ? assignLanes(builder, traces) : {};
   const firstScenario = traces[0]!.scenario;
-  const usableHints = layoutHints(program, builder, view);
+  const usableHints =
+    view === "interaction"
+      ? placeHints(program, builder.nodes).map(({ hint }) => hint)
+      : [];
 
   const styling = appearance(program);
   for (const node of Object.values(builder.nodes))

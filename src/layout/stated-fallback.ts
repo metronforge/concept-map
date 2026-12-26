@@ -67,10 +67,16 @@ export function routeRelations(
   const unsupported = selection.unsupported;
   for (;;) {
     const { accepted, boxes } = selection;
-    const { result, conflicts, crossing } = route(boxes);
+    const preferences = accepted.filter(
+      ({ strength }) => strength === "preferred",
+    );
+    const { result, conflicts, crossing, addsHardDefects } = route(
+      boxes,
+      preferences.length > 0,
+    );
     const safe = conflicts?.length === 0;
     const failed = safe ? (checkPreferences?.(result, accepted) ?? []) : [];
-    if (safe && !failed.length) return { result, unsupported };
+    if (safe && !failed.length) return { result, unsupported, preferences };
     const hint = selection.rollback();
     if (!hint) {
       const refused = {
@@ -81,20 +87,37 @@ export function routeRelations(
       return {
         result: rescue(input, accepted, route, refused, !failed.length && ends),
         unsupported,
+        preferences: [],
       };
     }
-    unsupported.push({
-      ...hint,
-      reason: failed.length ? "undecided" : "unsupported",
-      message: failed.length
-        ? "the proposed drawing did not honour the selected preferences"
-        : crossing
-          ? "rerouting would add crossings"
-          : "arrows could not be routed",
-      conflicts: failed.length ? failed : (conflicts ?? []),
-      crossing,
-    });
+    unsupported.push(
+      droppedHint(hint, failed, conflicts, { crossing, addsHardDefects }),
+    );
   }
+}
+
+function droppedHint(
+  hint: RelationHint,
+  failed: readonly string[],
+  conflicts: readonly string[] | null,
+  refusal: CrossingRefusal,
+) {
+  return {
+    ...hint,
+    reason: failed.length ? ("undecided" as const) : ("unsupported" as const),
+    message: failed.length
+      ? "the proposed drawing did not honour the selected preferences"
+      : refusalMessage(refusal),
+    conflicts: failed.length ? failed : (conflicts ?? []),
+    crossing: refusal.crossing,
+  };
+}
+
+function refusalMessage(refusal: CrossingRefusal) {
+  if (refusal.addsHardDefects) return "it would add hard defects";
+  return refusal.crossing
+    ? "rerouting would add crossings"
+    : "arrows could not be routed";
 }
 
 // Required hints placed but an arrow blocked: choose the sides of the boxes

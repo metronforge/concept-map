@@ -1,8 +1,13 @@
 import type { ResolvedMap } from "../schema.js";
 import { ResultRejectedError } from "./errors.js";
-import { inspectorPolicy } from "./inspect-routes.js";
+import {
+  hardDrawingReport,
+  inspectorPolicy,
+  preferredHard,
+} from "./inspect-routes.js";
 import { annotationPolicy } from "./drawing-constraints.js";
 import { routesWithCrossings, type DrawingFacts } from "./route-facts.js";
+import { checkConstraints } from "./stages/constraints.js";
 import { screenDrawing } from "./screen-drawing.js";
 import {
   finalDrawing,
@@ -42,17 +47,29 @@ function routeScreen(routes: RouteHistory, engine: Published) {
   const policy = inspectorPolicy(source);
   policy.crossingRepairs = () => winners[0][2] ?? [];
   const annotations = annotationPolicy(policy);
+  const hard = routes.preferred && preferredHard(routes);
   const facts = (map: ResolvedMap, fixed?: DrawingFacts) =>
     routesWithCrossings(source, map, { measureLabel: measure(map) }, fixed);
   const raw = facts(engine.raw);
   const final = refinement && facts(engine.resolved, raw);
   return (candidate: Published) => {
     const after = facts(candidate.raw);
+    const prior = candidate.preferredBefore;
+    const ranked = prior && {
+      ...policy,
+      hard,
+      hardReference: facts(prior.raw),
+    };
     return (
-      screenDrawing(after, [raw], policy).safe &&
+      screenDrawing(after, [raw], ranked || policy).safe &&
       (!final ||
-        screenDrawing(facts(candidate.resolved, after), [final], annotations)
-          .safe)
+        screenDrawing(
+          facts(candidate.resolved, after),
+          [final],
+          prior
+            ? { ...annotations, hard, hardReference: facts(prior.resolved) }
+            : annotations,
+        ).safe)
     );
   };
 }
@@ -73,5 +90,27 @@ export function finishDrawing(
       constraint: "free",
       message: repairs.join(", ") + " failed the final routing check",
     });
-  return { resolved, hints: [] };
+  return { resolved, hints: lostPreferredHints(routes, current, resolved) };
+}
+
+export function lostPreferredHints(
+  routes: RouteHistory,
+  current: Published,
+  resolved: ResolvedMap,
+) {
+  const prior = current.preferredBefore;
+  if (!prior || !routes.preferred || current.resolved === resolved) return [];
+  const missed = new Set(
+    checkConstraints(routes.source, resolved)
+      .filter(({ holds }) => holds === false)
+      .flatMap((verdict) => ("path" in verdict ? [verdict.path] : [])),
+  );
+  const message =
+    hardDrawingReport(routes, current.resolved).hard >
+    hardDrawingReport(routes, prior.resolved).hard
+      ? "it would add hard defects"
+      : "the proposed drawing failed the final routing check";
+  return routes.preferred.hints
+    .filter(({ path }) => missed.has(path))
+    .map((hint) => ({ ...hint, reason: "unsupported" as const, message }));
 }

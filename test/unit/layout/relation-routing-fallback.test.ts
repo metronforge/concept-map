@@ -115,7 +115,8 @@ for (const unsafeLast of [true, false])
     );
     for (const hint of placed.dropped?.slice(1) ?? []) {
       expect(hint.reason).toBe("unsupported");
-      expect(hint.message).toContain("arrows could not be routed");
+      expect(hint.message).toBe("it would add hard defects");
+      expect(hint.conflicts).toEqual(["loop"]);
     }
     expect(original).toEqual(saved);
     // The first rollback restores its prior drawing. A second rollback

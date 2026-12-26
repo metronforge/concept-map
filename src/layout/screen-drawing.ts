@@ -7,7 +7,7 @@ import {
 import type { Policy, Reason } from "./drawing-policy.js";
 import type { Contact } from "./stages/quality.js";
 import { isVisitContact } from "./stages/visit-contacts.js";
-import { brokenConstraints, screenCrossings } from "./drawing-constraints.js";
+import { brokenConstraints, screenedCrossings } from "./drawing-constraints.js";
 export { brokenConstraints, type Policy, type Reason };
 
 interface Decision {
@@ -134,6 +134,18 @@ function rejectedPairs(
   return contacts;
 }
 
+function screenViewport(
+  candidate: DrawingFacts,
+  references: readonly DrawingFacts[],
+  policy: Policy,
+  reasons: Reason[],
+) {
+  if (policy.viewport)
+    for (const id of candidate.viewport!)
+      if (references.some((r) => !r.viewport!.includes(id)))
+        reasons.push({ rule: "new", ids: [id] });
+}
+
 /** References are independent. A failure against any one rejects the drawing. */
 export function screenDrawing(
   candidate: DrawingFacts,
@@ -152,13 +164,13 @@ export function screenDrawing(
     visible.reasons.unshift(...reasons);
     return visible;
   }
-  if (policy.viewport)
-    for (const id of candidate.viewport!)
-      if (references.some((r) => !r.viewport!.includes(id)))
-        reasons.push({ rule: "new", ids: [id] });
-  const crossingRefs = policy.crossings
-    ? screenCrossings(candidate, references, policy, reasons)
-    : undefined;
+  screenViewport(candidate, references, policy, reasons);
+  const crossingRefs = screenedCrossings(
+    candidate,
+    references,
+    policy,
+    reasons,
+  );
   const conflicts = new Set(policy.conflictIds?.(contacts, candidate.map));
   for (const { id, verdict } of brokenConstraints(candidate, policy)) {
     reasons.push({ rule: "constraint", ids: [id] });

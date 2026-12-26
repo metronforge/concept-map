@@ -127,7 +127,7 @@ export interface EntityDecl {
 export type ErrorCode = (typeof errorCodes)[number];
 
 // @beta @experimental
-export const errorCodes: readonly ["unexpected-token", "unexpected-character", "reserved-word", "number-too-large", "unsupported-syntax", "missing-part", "read-failed", "duplicate-declaration", "unknown-name", "unknown-type", "unknown-property", "unknown-function", "unknown-operation", "unknown-outcome", "unknown-instance", "unknown-scenario", "invalid-type", "unit-mismatch", "invalid-arity", "invalid-value", "invalid-target", "invalid-wait", "invalid-view", "invalid-appearance", "invalid-map", "missing-performer", "unexpected-performer", "wrong-lane", "lane-deadlock", "unset-value", "definition-depth", "precondition-failed", "rule-broken", "outcome-mismatch", "outcome-required", "no-outcome", "no-end", "invalid-json", "invalid-reference", "unknown-field", "drawing-defect"];
+export const errorCodes: readonly ["unexpected-token", "unexpected-character", "reserved-word", "number-too-large", "unsupported-syntax", "missing-part", "read-failed", "duplicate-declaration", "unknown-name", "unknown-type", "unknown-property", "unknown-function", "unknown-operation", "unknown-outcome", "unknown-instance", "unknown-scenario", "invalid-type", "unit-mismatch", "invalid-arity", "invalid-value", "invalid-target", "invalid-wait", "invalid-view", "invalid-appearance", "invalid-map", "missing-performer", "unexpected-performer", "wrong-lane", "lane-deadlock", "unset-value", "definition-depth", "precondition-failed", "rule-broken", "outcome-mismatch", "outcome-required", "no-outcome", "no-end", "invalid-json", "invalid-reference", "unknown-field", "drawing-defect", "hint-not-followed"];
 
 // @beta @experimental (undocumented)
 export interface ErrorContext {

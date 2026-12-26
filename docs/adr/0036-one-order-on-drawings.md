@@ -72,7 +72,7 @@ required constraint. **Safe**: passes rule 3. **Better**: rule 4.
    then passes this rule with those labels removed;
    b. overlaps of two boxes both held by required pins, as the inspector does;
    c. crossings above a drawing that breaks a required constraint the candidate holds.
-   A preferred constraint gets no exemption: a candidate that holds it but is not safe loses, and the drop is reported.
+   Outside stated-placement repair (see the amendment below), a preferred constraint gets no exemption: a candidate that holds it but is not safe loses, and the drop is reported.
 4. **Better, by dominance only.** Guarded measures: raw and refined hard,
    raw and refined crossings (lower is better), within-rank and rank (higher
    is better), with hard counted as `placementHard`. A safe feasible
@@ -159,3 +159,8 @@ loss is a STOP with the per-map table:
 - `newRoutingDefects`, `safeJointSketch`, `safeSketch`, the inspector and
   `compareSketches` become callers of one fact list and one safety function.
 - `score.mjs` and `guard.mjs` give way to the per-map baseline of rule 7.
+
+**Amendment, 26 Dec 2026 (#589).** In stated placement and its final screen,
+a preferred hint may add crossings when it reduces the full hard-defect
+count. More hard defects reject it. On a tie the previous checks apply.
+Required geometry and the existing route safety checks still apply.

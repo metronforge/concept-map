@@ -71,3 +71,20 @@ export function screenCrossings(
   if (rejected) reasons.push({ rule: "crossings", ids: ["crossings"] });
   return rejected;
 }
+
+/** Prefer fewer hard defects for stated preferences before comparing crossings. */
+export function screenedCrossings(
+  candidate: DrawingFacts,
+  references: readonly [DrawingFacts, ...DrawingFacts[]],
+  policy: Policy,
+  reasons: Reason[],
+) {
+  const order = policy.hard
+    ? policy.hard(candidate) -
+      policy.hard(policy.hardReference ?? references[0])
+    : 0;
+  if (order > 0) reasons.push({ rule: "hard", ids: ["hard"] });
+  return policy.crossings && order === 0
+    ? screenCrossings(candidate, references, policy, reasons)
+    : undefined;
+}

@@ -22,7 +22,7 @@ export class Machine extends TypedState {
         if (bound !== undefined) return bound;
         if (this.instanceTypes.has(e.name)) return { ref: e.name };
         if (this.enumMembers.has(e.name)) return { enum: e.name };
-        throw new Fault(`unknown name "${e.name}"`);
+        throw new Fault("unknown-name", `unknown name "${e.name}"`);
       }
       case "member":
         return this.member(e, env);
@@ -36,7 +36,7 @@ export class Machine extends TypedState {
         const v = this.evaluate(e.operand, env);
         if (e.op === "not") return !this.truth(v, e.operand.text);
         if (typeof v !== "number")
-          throw new Fault(`${e.operand.text} is not a number`);
+          throw new Fault("invalid-type", `${e.operand.text} is not a number`);
         return -v;
       }
       case "binary":
@@ -47,8 +47,12 @@ export class Machine extends TypedState {
   private member(e: Extract<Expr, { kind: "member" }>, env: Env): Val {
     const object = this.evaluate(e.object, env);
     if (object === null)
-      throw new Fault(`${e.object.text} is none, so ${e.text} has no value`);
-    if (!isRef(object)) throw new Fault(`${e.object.text} is not an entity`);
+      throw new Fault(
+        "unset-value",
+        `${e.object.text} is none, so ${e.text} has no value`,
+      );
+    if (!isRef(object))
+      throw new Fault("invalid-type", `${e.object.text} is not an entity`);
     return this.read(object.ref, e.property);
   }
 
@@ -57,7 +61,8 @@ export class Machine extends TypedState {
   }
 
   private truth(v: Val, text: string): boolean {
-    if (typeof v !== "boolean") throw new Fault(`${text} is not true or false`);
+    if (typeof v !== "boolean")
+      throw new Fault("invalid-type", `${text} is not true or false`);
     return v;
   }
 
@@ -76,8 +81,7 @@ export class Machine extends TypedState {
       case "!=":
         return !equal(l, r);
       case "in":
-        if (!isSet(r)) throw new Fault(`${e.right.text} is not a set`);
-        return r.set.some((x) => equal(x, l));
+        return this.membership(l, r, e.right.text);
       case "+":
         if (isSet(l))
           return r === null || l.set.some((x) => equal(x, r))
@@ -102,8 +106,14 @@ export class Machine extends TypedState {
     }
   }
 
+  private membership(value: Val, set: Val, text: string): boolean {
+    if (!isSet(set)) throw new Fault("invalid-type", `${text} is not a set`);
+    return set.set.some((item) => equal(item, value));
+  }
+
   private number(v: Val, text: string): number {
-    if (typeof v !== "number") throw new Fault(`${text} is not a number`);
+    if (typeof v !== "number")
+      throw new Fault("invalid-type", `${text} is not a number`);
     return v;
   }
 
@@ -111,18 +121,22 @@ export class Machine extends TypedState {
     if (name === "max" || name === "min") {
       const nums = args.map((a) => this.number(a, text));
       if (nums.length === 0)
-        throw new Fault(`${text} needs at least one argument`);
+        throw new Fault("invalid-arity", `${text} needs at least one argument`);
       return name === "max" ? Math.max(...nums) : Math.min(...nums);
     }
     const def = this.program.defines.find((d) => d.name === name);
-    if (!def) throw new Fault(`unknown function "${name}"`);
+    if (!def) throw new Fault("unknown-function", `unknown function "${name}"`);
     if (args.length !== def.params.length) {
       throw new Fault(
+        "invalid-arity",
         `${name} takes ${def.params.length} argument(s), got ${args.length}`,
       );
     }
     if (this.definitionDepth === DEFINITION_DEPTH)
-      throw new Fault(`definition "${name}" calls itself too deeply`);
+      throw new Fault(
+        "definition-depth",
+        `definition "${name}" calls itself too deeply`,
+      );
     this.definitionDepth++;
     try {
       return this.evaluate(def.body, this.bind(def.params, args, name));

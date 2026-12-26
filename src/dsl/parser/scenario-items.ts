@@ -1,4 +1,5 @@
 import type { Lane, ScenarioItem, Step } from "../ast.js";
+import { placeStep } from "../ast/step-position.js";
 import { expression } from "./expressions.js";
 import { argumentsUntilClose } from "./primary.js";
 import type { Reader } from "./reader.js";
@@ -21,23 +22,49 @@ function step(reader: Reader): Step {
   const kw = reader.take("step");
   const label = reader.string();
   reader.take(":");
-  const op = reader.name();
+  const operation = reader.take("name");
   reader.take("(");
   const args = argumentsUntilClose(reader, expression);
   reader.take(")");
   const tokens: Token[] = [];
-  const attributes = stepAttributes(reader, tokens);
+  const names = new Map<"op" | "by" | "outcome", Token>([["op", operation]]);
+  const attributes = stepAttributes(reader, tokens, names);
   const span = reader.span(kw);
   reader.comments.step(span, tokens);
-  return { kind: "step", label, op, args, ...attributes, span };
+  placeStep(
+    span,
+    new Map(
+      [...names].map(([field, token]) => [
+        field,
+        nameLocation(reader.file, token),
+      ]),
+    ),
+  );
+  return {
+    kind: "step",
+    label,
+    op: operation.image,
+    args,
+    ...attributes,
+    span,
+  };
+}
+
+function nameLocation(file: string, token: Token) {
+  const start = { file, line: token.startLine, column: token.startColumn };
+  return {
+    start,
+    end: { ...start, column: start.column + token.image.length },
+  };
 }
 
 function stepAttributes(
   reader: Reader,
   tokens: Token[],
+  names: Map<"op" | "by" | "outcome", Token>,
 ): Pick<Step, "by" | "outcome" | "actual" | "note" | "after"> {
-  const by = stepAttribute(reader, tokens, "by", "name");
-  const outcome = stepAttribute(reader, tokens, "outcome", "name");
+  const by = stepAttribute(reader, tokens, "by", "name", names);
+  const outcome = stepAttribute(reader, tokens, "outcome", "name", names);
   const actual = stepAttribute(reader, tokens, "actual", "string literal");
   const note = stepAttribute(reader, tokens, "note", "string literal");
   const after = reader.accept("after");
@@ -56,11 +83,13 @@ function stepAttribute(
   tokens: Token[],
   word: string,
   kind: "name" | "string literal",
+  names?: Map<"op" | "by" | "outcome", Token>,
 ): string | undefined {
   const token = reader.accept(word);
   if (!token) return undefined;
   tokens.push(token);
   const value = reader.take(kind);
+  if (word === "by" || word === "outcome") names?.set(word, value);
   return kind === "name" ? value.image : unquote(value.image);
 }
 

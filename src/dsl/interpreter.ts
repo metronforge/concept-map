@@ -49,6 +49,7 @@ export function runStep(
     step.by !== step.lane
   ) {
     throw new Fault(
+      "wrong-lane",
       `the step is in lane ${step.lane} but is performed by ${step.by}`,
     );
   }
@@ -91,6 +92,7 @@ export function reachedEnd(
     undefined,
     `no end state reached (declared: ${labels})${because([...new Set(facts)])}`,
     scenario.span,
+    { code: "no-end" },
   );
 }
 
@@ -117,6 +119,7 @@ export function scenarioFault(
     step?.label,
     error.message,
     step?.span ?? scenario.span,
+    { code: error.code, fix: error.fix },
   );
 }
 

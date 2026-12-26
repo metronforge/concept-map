@@ -22,7 +22,12 @@ export interface FlatScenario extends Omit<ScenarioDecl, "items"> {
 }
 
 function invalidWait(scenario: string, step: Step, message: string): never {
-  throw new DslModelError(message, step.span, { scenario, step: step.label });
+  throw new DslModelError(
+    message,
+    step.span,
+    { scenario, step: step.label },
+    { code: "invalid-wait" },
+  );
 }
 
 function validateWaits(
@@ -167,6 +172,7 @@ function* interleave(
       undefined,
       `lanes wait for each other: ${labels}`,
       waiting[0]!.span,
+      { code: "lane-deadlock" },
     );
   }
 }

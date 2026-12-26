@@ -1,4 +1,21 @@
 import type { Span } from "./ast.js";
+import type { ErrorCode } from "./error-codes.js";
+
+/** Options for constructing a language diagnostic. @beta @experimental */
+export type DslErrorOptions = {
+  code: ErrorCode;
+  fix?: string;
+  end?: Span;
+  file?: string;
+};
+const diagnostics = new WeakMap<
+  DslError,
+  { message: string; end?: Span; file?: string }
+>();
+
+export function diagnosticDetails(error: DslError) {
+  return diagnostics.get(error) ?? { message: error.message };
+}
 
 const dslError = Symbol.for("@metronforge/concept-map.DslError");
 
@@ -7,6 +24,11 @@ const dslError = Symbol.for("@metronforge/concept-map.DslError");
  * @experimental
  */
 export class DslError<K extends string = string, D = unknown> extends Error {
+  /** Stable identifier for this kind of mistake. */
+  readonly code: ErrorCode;
+  /** Advice shown separately from the message when the edit is known. */
+  readonly fix?: string;
+
   /** Further errors of the same file that do not follow from this one. */
   others?: readonly DslError[];
 
@@ -14,8 +36,13 @@ export class DslError<K extends string = string, D = unknown> extends Error {
     readonly kind: K,
     readonly data: D,
     message: string,
+    details?: DslErrorOptions,
+    context?: ErrorContext,
   ) {
-    super(message);
+    super(context ? diagnostic(message, context) : message);
+    this.code = details?.code ?? "invalid-value";
+    if (details?.fix !== undefined) this.fix = details.fix;
+    diagnostics.set(this, { message, end: details?.end, file: details?.file });
     this.name = new.target.name;
     Object.defineProperty(this, dslError, { value: true });
   }
@@ -46,9 +73,9 @@ export class DslSyntaxError extends DslError<
   "syntax",
   { readonly span: Span }
 > {
-  constructor(message: string, span: Span) {
+  constructor(message: string, span: Span, details?: DslErrorOptions) {
     const data = { span };
-    super("syntax", data, diagnostic(message, data));
+    super("syntax", data, message, details, data);
   }
 }
 
@@ -61,9 +88,10 @@ export class DslModelError extends DslError<"model", ErrorContext> {
     message: string,
     span?: Span,
     context?: { scenario: string; step?: string },
+    details?: DslErrorOptions,
   ) {
     const data = { span, ...context };
-    super("model", data, diagnostic(message, data));
+    super("model", data, message, details, data);
   }
 }
 
@@ -80,9 +108,10 @@ export class DslScenarioError extends DslError<
     step: string | undefined,
     message: string,
     span?: Span,
+    details?: DslErrorOptions,
   ) {
     const data = { scenario, step, span };
-    super("scenario", data, diagnostic(message, data));
+    super("scenario", data, message, details, data);
   }
 }
 
@@ -103,7 +132,16 @@ const SHOWN = 20;
 
 /** The messages of an error and of the others found with it. */
 export function errorMessages(error: DslError): string[] {
-  const all = [error, ...(error.others ?? [])].map(({ message }) => message);
-  if (all.length <= SHOWN) return all;
-  return [...all.slice(0, SHOWN), `and ${all.length - SHOWN} more errors`];
+  const all = relatedErrors(error);
+  const lines = all
+    .slice(0, SHOWN)
+    .flatMap(({ message, fix }) =>
+      fix === undefined ? [message] : [message, `      fix: ${fix}`],
+    );
+  if (all.length > SHOWN) lines.push(`and ${all.length - SHOWN} more errors`);
+  return lines;
+}
+
+export function relatedErrors(error: DslError): DslError[] {
+  return [error, ...(error.others ?? [])];
 }

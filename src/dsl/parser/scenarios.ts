@@ -56,6 +56,7 @@ function startsShow(reader: Reader): boolean {
 }
 
 function showClause(reader: Reader): ShowPath[] | undefined {
+  reader.consider("show");
   if (reader.peek().image !== "show") return undefined;
   reader.take("name");
   return reader.accept("none") ? [] : reader.commaList(() => path(reader));

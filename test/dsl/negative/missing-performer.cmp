@@ -1,4 +1,4 @@
-// expect-error: click needs a performer: add "by <Test>"
+// expect-error: click needs a performer
 use "../../../examples/dsl/corpus/login-form.cmp"
 
 scenario "Omit the test" {

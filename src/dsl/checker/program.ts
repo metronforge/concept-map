@@ -98,15 +98,28 @@ class ProgramChecker extends Expressions {
     const [head, ...rest] = target;
     const property = rest.pop();
     if (head === undefined || property === undefined)
-      this.fail(`cannot assign to "${path}": name an entity's property`, span);
+      this.fail(
+        `cannot assign to "${path}"`,
+        span,
+        "invalid-target",
+        "name an entity's property",
+      );
     let owner = this.nameType(head, env, span);
     for (const link of rest) {
       if (owner.kind !== "entity")
-        this.fail(`${path}: ${link} is reached through a non-entity`, span);
+        this.fail(
+          `${path}: ${link} is reached through a non-entity`,
+          span,
+          "invalid-target",
+        );
       owner = this.declared(this.propertyType(owner.name, link, span));
     }
     if (owner.kind !== "entity")
-      this.fail(`${path}: the owner is none or not an entity`, span);
+      this.fail(
+        `${path}: the owner is none or not an entity`,
+        span,
+        "invalid-target",
+      );
     const type = this.propertyType(owner.name, property, span);
     this.assignable(value, type, path, env);
   }

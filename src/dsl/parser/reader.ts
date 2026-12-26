@@ -5,7 +5,10 @@ import { CommentCollector } from "./comments.js";
 import { endToken, unquote, type Token } from "./tokens.js";
 
 export class UnexpectedToken extends Error {
-  constructor(readonly token: Token) {
+  constructor(
+    readonly token: Token,
+    readonly expected: readonly string[] = [],
+  ) {
     super();
   }
 }
@@ -19,6 +22,8 @@ export interface Node {
 export class Reader {
   private index = 0;
   private readonly end: Token;
+  private seen?: Token;
+  private choices = new Set<string>();
   readonly comments = new CommentCollector();
 
   constructor(
@@ -33,18 +38,30 @@ export class Reader {
     return this.tokens[this.index + ahead] ?? this.end;
   }
 
+  consider(...kinds: string[]): void {
+    const token = this.peek();
+    if (this.seen !== token) {
+      this.seen = token;
+      this.choices = new Set();
+    }
+    for (const kind of kinds) this.choices.add(kind);
+  }
+
   at(...kinds: string[]): boolean {
+    this.consider(...kinds);
     return kinds.includes(this.peek().kind);
   }
 
   take(...kinds: string[]): Token {
     const token = this.peek();
-    if (!kinds.includes(token.kind)) throw new UnexpectedToken(token);
+    if (!this.at(...kinds)) throw new UnexpectedToken(token, [...this.choices]);
     if (
       token.kind === "number literal" &&
       !Number.isFinite(Number(token.image))
     )
-      throw new DslSyntaxError("number is too large", this.span(token));
+      throw new DslSyntaxError("number is too large", this.span(token), {
+        code: "number-too-large",
+      });
     this.index++;
     return token;
   }
@@ -99,6 +116,7 @@ export class Reader {
       throw new DslSyntaxError(
         "composite values are not supported yet",
         this.span(open),
+        { code: "unsupported-syntax" },
       );
   }
 }

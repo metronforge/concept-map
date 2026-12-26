@@ -59,6 +59,7 @@ function finish(
       undefined,
       "no end state declared",
       scenario.span,
+      { code: "no-end" },
     );
   return end;
 }

@@ -1,4 +1,4 @@
-// expect-error: cannot assign to "email": name an entity's property
+// expect-error: cannot assign to "email"
 use "../../../examples/dsl/corpus/login-form.cmp"
 
 scenario "Assign text directly to a field" {

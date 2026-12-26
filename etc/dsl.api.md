@@ -61,20 +61,30 @@ export interface DefineDecl {
 
 // @beta @experimental
 export class DslError<K extends string = string, D = unknown> extends Error {
-    constructor(kind: K, data: D, message: string);
+    constructor(kind: K, data: D, message: string, details?: DslErrorOptions, context?: ErrorContext);
+    readonly code: ErrorCode;
     // (undocumented)
     readonly data: D;
+    readonly fix?: string;
     // (undocumented)
     readonly kind: K;
     others?: readonly DslError[];
 }
 
 // @beta @experimental
+export type DslErrorOptions = {
+    code: ErrorCode;
+    fix?: string;
+    end?: Span;
+    file?: string;
+};
+
+// @beta @experimental
 export class DslModelError extends DslError<"model", ErrorContext> {
     constructor(message: string, span?: Span, context?: {
         scenario: string;
         step?: string;
-    });
+    }, details?: DslErrorOptions);
 }
 
 // @beta @experimental
@@ -83,14 +93,14 @@ export class DslScenarioError extends DslError<"scenario", {
     readonly step?: string;
     readonly span?: Span;
 }> {
-    constructor(scenario: string, step: string | undefined, message: string, span?: Span);
+    constructor(scenario: string, step: string | undefined, message: string, span?: Span, details?: DslErrorOptions);
 }
 
 // @beta @experimental
 export class DslSyntaxError extends DslError<"syntax", {
     readonly span: Span;
 }> {
-    constructor(message: string, span: Span);
+    constructor(message: string, span: Span, details?: DslErrorOptions);
 }
 
 // @beta @experimental (undocumented)
@@ -112,6 +122,12 @@ export interface EntityDecl {
     // (undocumented)
     readonly span: Span;
 }
+
+// @beta @experimental
+export type ErrorCode = (typeof errorCodes)[number];
+
+// @beta @experimental
+export const errorCodes: readonly ["unexpected-token", "unexpected-character", "reserved-word", "number-too-large", "unsupported-syntax", "missing-part", "read-failed", "duplicate-declaration", "unknown-name", "unknown-type", "unknown-property", "unknown-function", "unknown-operation", "unknown-outcome", "unknown-instance", "unknown-scenario", "invalid-type", "invalid-arity", "invalid-value", "invalid-target", "invalid-wait", "invalid-view", "invalid-appearance", "invalid-map", "missing-performer", "unexpected-performer", "wrong-lane", "lane-deadlock", "unset-value", "definition-depth", "precondition-failed", "rule-broken", "outcome-mismatch", "outcome-required", "no-outcome", "no-end", "invalid-json", "invalid-reference", "unknown-field", "drawing-defect"];
 
 // @beta @experimental (undocumented)
 export interface ErrorContext {

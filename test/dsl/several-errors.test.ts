@@ -41,7 +41,9 @@ const messages = [
   'a.cmp:2:19: Lamp.level must be a number, got "high"',
   'a.cmp:6:21: unknown name "low"',
   'a.cmp:8:24: Lamp has no property "levle"',
+  '      fix: did you mean "level"?',
   'a.cmp:12:21: scenario "Dim", step "Dim": unknown name "lmap"',
+  '      fix: did you mean "lamp"?',
   'a.cmp:14:18: scenario "Dim": lamp.level is not true or false',
 ];
 
@@ -51,7 +53,11 @@ test.each([[["check"]], [["check", "--all-orders"]]])(
   (args) => {
     const { status, stdout } = command(wrong, ...args);
     expect(status).toBe(1);
-    expect(stdout).toBe(messages.map((line) => `FAIL  ${line}\n`).join(""));
+    expect(stdout).toBe(
+      messages
+        .map((line) => `${line.startsWith(" ") ? "" : "FAIL  "}${line}\n`)
+        .join(""),
+    );
   },
 );
 

@@ -15,11 +15,14 @@ export function checkRules(machine: Machine, phase = ""): void {
     } catch (error) {
       if (!(error instanceof Fault)) throw error;
       throw new RuleFault(
+        error.code,
         `rule ${name}${phase}: ${error.message}, ${declared}`,
+        error.fix,
       );
     }
     if (!holds)
       throw new RuleFault(
+        "rule-broken",
         `rule broken${phase}: ${name}${because(explain(machine, body, env))}, ${declared}`,
       );
   }

@@ -1,3 +1,4 @@
+import type { ErrorCode } from "../error-codes.js";
 import type { ShowPath, TypeRef } from "../ast.js";
 
 /** Values as they appear in traces: plain JSON.
@@ -92,4 +93,12 @@ export function equal(a: Val, b: Val): boolean {
 }
 
 /** Thrown inside evaluation; turned into DslScenarioError with step context. */
-export class Fault extends Error {}
+export class Fault extends Error {
+  constructor(
+    readonly code: ErrorCode,
+    message: string,
+    readonly fix?: string,
+  ) {
+    super(message);
+  }
+}

@@ -39,9 +39,6 @@ scenario "Element appears after a delay" {
   end "Clicked" {
     button.clicked
   }
-  end "Timed out" {
-    timer.state == expired and not button.clicked
-  }
 }
 
 scenario "Element never becomes visible" {
@@ -58,9 +55,6 @@ scenario "Element never becomes visible" {
   }
   step "Timeout elapses": expire(timer)
   step "Give up": checkActionable(submit, timer) by playwright outcome timedOut
-  end "Clicked" {
-    button.clicked
-  }
   end "Timed out" {
     timer.state == expired and not button.clicked
   }

@@ -1,0 +1,38 @@
+// expect-error: no order ends at "Cancelled"
+// Either lane may go first, but no step ever cancels the order.
+entity Order {
+  paid: boolean = false
+  packed: boolean = false
+  cancelled: boolean = false
+}
+
+entity Worker {}
+
+order: Order
+clerk: Worker
+packer: Worker
+
+op pay(o: Order) {
+  effect o.paid := true
+}
+
+op pack(o: Order) {
+  effect o.packed := true
+}
+
+scenario "Fill an order" {
+  parallel {
+    lane clerk {
+      step "Pay": pay(order)
+    }
+    lane packer {
+      step "Pack": pack(order)
+    }
+  }
+  end "Ready" {
+    order.paid and order.packed
+  }
+  end "Cancelled" {
+    order.cancelled
+  }
+}

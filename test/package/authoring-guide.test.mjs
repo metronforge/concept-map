@@ -125,6 +125,8 @@ const errors = {
   "unset-property": '4:1: scenario "Check before measuring":',
   "missing-performer": '5:3: scenario "Omit the test", step "Sign in":',
   "missed-end": '5:1: scenario "Stopped half way":',
+  "all-orders/unreachable-end": '35:3: scenario "Fill an order":',
+  "all-orders/orders-incomplete": '11:1: scenario "Stamp":',
 };
 
 const fixes = {
@@ -141,7 +143,8 @@ function checkDiagnostics(cli, guide) {
   assert.equal(messages.length, Object.keys(errors).length);
   for (const [i, [name, location]] of Object.entries(errors).entries()) {
     const file = `test/dsl/negative/${name}.cmp`;
-    const result = spawnSync(process.execPath, [cli, "check", file], {
+    const flags = name.startsWith("all-orders/") ? ["--all-orders"] : [];
+    const result = spawnSync(process.execPath, [cli, "check", ...flags, file], {
       encoding: "utf8",
     });
     assert.equal(result.status, 1, file);

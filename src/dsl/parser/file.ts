@@ -62,11 +62,20 @@ function declaration(reader: Reader): TopDecl {
   }
 }
 
+/** What follows the name in a declaration that starts with a contextual word. */
+const afterName = new Map([
+  ["rule", ["="]],
+  ["look", ["name"]],
+  ["icon", ["string literal"]],
+  ["arrow", ["string literal", "outcome"]],
+]);
+
 function namedDeclaration(reader: Reader): TopDecl {
   const first = reader.peek();
   const second = reader.peek(1).kind;
   const third = reader.peek(2).kind;
   if (second === ":") return instanceDecl(reader);
+  if (afterName.get(first.image)?.includes(third)) reader.rejectReserved();
   if (second === "name") {
     if (first.image === "rule") return ruleDecl(reader);
     if (first.image === "look") return lookDecl(reader);

@@ -160,7 +160,7 @@ Use short labels, one action per step and about 12 nodes at most. Write one run 
 These words cannot be names in `.cmp`, even for properties. `use`, `value`, `entity`, `define`, `op`, `by`, `details`, `requires`, `effect`,
 `outcome`, `when`, `scenario`, `view`, `start`, `step`, `parallel`, `lane`,
 `repeat`, `end`, `actual`, `note`, `after`, `place`, `and`, `or`, `not`, `in`, `number`, `boolean`, `text`,
-`set`, `of`, `unit`, `none`, `true`, `false`, `above`, `below`.
+`set`, `of`, `unit`, `none`, `true`, `false`, `above`, `below`, `every`, `some`, `old`, `implies`, `if`, `then`, `else`.
 
 ## Errors and what to do
 
@@ -170,3 +170,5 @@ These words cannot be names in `.cmp`, even for properties. `use`, `value`, `ent
 | `charles.bodyTemp is not set`                                            | Run the measurement step first or supply a start value.         |
 | `click needs a performer`                                                | Put `by` and the test instance after the operation call.        |
 | `no end state reached (declared: "Signed in") (signIn.clicked is false)` | Add the missing sign-in step or fix the intended end condition. |
+| `no order ends at "Cancelled"`                                           | Fix its condition, move it above a wider end or remove it.      |
+| `not all orders checked (50000 states)`                                  | Split the scenario or add `after` where the order is fixed.     |

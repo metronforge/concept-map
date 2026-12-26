@@ -17,6 +17,7 @@ let root: string;
 beforeAll(() => {
   root = mkdtempSync(join(tmpdir(), "cmap-drawing-"));
   writeFileSync(join(root, "crossed.cmp"), crossed);
+  writeFileSync(join(root, "crossed.json"), JSON.stringify(handDrawing));
   writeFileSync(join(root, "library.cmp"), library);
   writeFileSync(
     join(root, "login.cmp"),
@@ -27,7 +28,7 @@ afterAll(() => rmSync(root, { recursive: true, force: true }));
 const command = (...args: string[]) =>
   spawnSync(process.execPath, [cli, ...args], { cwd: root, encoding: "utf8" });
 
-// Handing the pizza over draws an arrow past the courier to the pizza.
+// Dagre originally routed this handover through the courier box.
 const crossed = `entity Pizza { ready: boolean = false }
 entity Cook {}
 entity Dispatcher {}
@@ -49,15 +50,49 @@ scenario "Deliver" {
   }
 }
 `;
-const defect = /a line passes over a box: node:courier and line:handover/;
+const handDrawing = {
+  format: 3,
+  title: "An authored obstruction",
+  id: "crossed",
+  viewBox: [400, 180],
+  layers: { work: { label: "Work" } },
+  nodes: {
+    a: { label: "Start", layer: "work", box: [20, 70, 60, 36] },
+    blocker: { label: "Block", layer: "work", box: [150, 70, 60, 36] },
+    b: { label: "End", layer: "work", box: [300, 70, 60, 36] },
+  },
+  edges: { ab: { from: "a", to: "b", path: "M80,88 H300" } },
+  scenarios: [
+    {
+      id: "one",
+      label: "One",
+      steps: [
+        {
+          id: "draw",
+          title: "Draw",
+          text: "",
+          show: ["a", "b", "blocker"],
+          edges: ["ab"],
+        },
+      ],
+    },
+  ],
+};
+const defect = /a line passes over a box: node:blocker and line:ab/;
 
-test("--drawing reports a defect that the run cannot see", () => {
+test("--drawing reports a defect in an authored drawing", () => {
+  const { status, stdout } = command("check", "--drawing", "crossed.json");
+  expect(status).toBe(1);
+  expect(stdout).toMatch(/^FAIL {2}crossed\.json: /);
+  expect(stdout).toMatch(defect);
+});
+
+test("--drawing accepts the repaired pizza route", () => {
   expect(command("check", "crossed.cmp").status).toBe(0);
   const { status, stdout } = command("check", "--drawing", "crossed.cmp");
-  expect(status).toBe(1);
+  expect(status).toBe(0);
   expect(stdout).toMatch(/^ok {4}crossed\.cmp: "Deliver"/);
-  expect(stdout).toMatch(/\nFAIL {2}crossed\.cmp: /);
-  expect(stdout).toMatch(defect);
+  expect(stdout).toContain("ok    crossed.cmp: drawing");
 });
 
 test("--drawing passes a clean map and has nothing to draw in a library", () => {
@@ -82,7 +117,7 @@ test("a failed scenario is reported without a drawing", () => {
   const { status, stdout } = command("check", "--drawing", "failed.cmp");
   expect(status).toBe(1);
   expect(stdout).toContain("precondition failed");
-  expect(stdout).not.toMatch(defect);
+  expect(stdout).not.toContain(": drawing");
 });
 
 test("--json names the defect with its code", () => {
@@ -90,11 +125,11 @@ test("--json names the defect with its code", () => {
     "check",
     "--drawing",
     "--json",
-    "crossed.cmp",
+    "crossed.json",
   );
   expect(status).toBe(1);
   const [{ file, diagnostics }] = JSON.parse(stdout);
-  expect(file).toBe("crossed.cmp");
+  expect(file).toBe("crossed.json");
   expect(diagnostics[0].code).toBe("drawing-defect");
   expect(diagnostics[0].message).toMatch(defect);
 });
@@ -105,11 +140,11 @@ test.each(["--coverage", "--all-orders"])("--drawing excludes %s", (flag) => {
   expect(stderr).toContain("choose one of");
 });
 
-test("preview warns about a defect and still writes the page", () => {
+test("preview writes the page with the repaired route", () => {
   const { status, stdout, stderr } = command("preview", "crossed.cmp");
   expect(status).toBe(0);
   expect(stdout).toBe("wrote crossed.html\n");
-  expect(stderr).toMatch(/^warning: a line passes over a box: /);
+  expect(stderr).toBe("");
   expect(existsSync(join(root, "crossed.html"))).toBe(true);
   expect(command("preview", "login.cmp").stderr).toBe("");
 });

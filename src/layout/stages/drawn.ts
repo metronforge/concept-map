@@ -45,18 +45,11 @@ export function drawn(
   measure: LabelMeasurer,
 ): Drawn {
   sameStructure(source, resolved);
-  const edges = Object.entries(resolved.edges);
   const states = visibility(resolved);
   const boxes = boxesOf(resolved);
   return requireFiniteDrawing(
     {
-      nodes: Object.entries(boxes).map(([id, box]) => ({ id, box })),
-      edges: edges.map(([id, e]) => ({
-        id,
-        from: source.edges[id].from,
-        to: source.edges[id].to,
-        ...edgeLines(id, e.path),
-      })),
+      ...drawnLines(resolved, boxes),
       labels: labels(resolved, size, measure),
       steps: steps(resolved),
       nodeSteps: nodeSteps(resolved, size, boxes),
@@ -68,6 +61,18 @@ export function drawn(
     },
     resolved.viewBox,
   );
+}
+
+export function drawnLines(map: ResolvedMap, boxes = boxesOf(map)) {
+  return {
+    nodes: Object.entries(boxes).map(([id, box]) => ({ id, box })),
+    edges: Object.entries(map.edges).map(([id, { from, to, path }]) => ({
+      id,
+      from,
+      to,
+      ...edgeLines(id, path),
+    })),
+  };
 }
 
 function edgeLines(id: string, path: string) {

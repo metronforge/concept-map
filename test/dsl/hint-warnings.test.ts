@@ -52,10 +52,10 @@ test.each([
 ])("a refused preference says why: %s", (place, reason) => {
   const { file } = writing(place);
   const result = command("check", "--drawing", file);
-  expect(result.status).toBe(1); // The original steak defect still exists.
+  expect(result.status).toBe(0); // The finished drawing repairs the steak obstruction.
   expect(result.stdout).toContain(`warning  kitchen.cmp:`);
   expect(result.stdout).toContain(`:1: ${place} is not followed: ${reason}`);
-  expect(result.stdout).toContain("a line passes over a box: node:steak");
+  expect(result.stdout).toContain("ok    kitchen.cmp: drawing");
   const preview = command("preview", file);
   expect(preview.status).toBe(0);
   expect(preview.stderr).toContain(`${place} is not followed: ${reason}`);

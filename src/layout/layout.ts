@@ -14,6 +14,7 @@ import type { LayoutEngine, LayoutOptions, UnsupportedHint } from "./types.js";
 import { asMeasurer } from "./measure.js";
 import { mergeUnsupportedHints } from "./hints.js";
 import { validateDrawing, resolveSource } from "./resolve-source.js";
+import { repairFinishedRoutes } from "./route/repair-finished-routes.js";
 /** Validate first, then measure and lay out; complete hand geometry is retained.
  * `layout` proposes a drawing; `check` judges it. Success here does not mean
  * the drawing was checked unless `strict` is set. */
@@ -120,15 +121,37 @@ async function resolveAtWidth(
   }
   options.check();
   if (hints.length) options.onUnsupportedHints?.(hints);
-  return map.layout?.routing === "right-angled"
-    ? (await import("./route/right-angled.js")).rightAngledDrawing(
-        map,
-        resolved,
-        asPlacer(engine).name,
-        measurer,
-        options,
-      )
-    : resolved;
+  return repairSelectedDrawing(
+    map,
+    resolved,
+    engine,
+    measurer,
+    options,
+    !!sketch,
+  );
+}
+
+async function repairSelectedDrawing(
+  map: SourceMap,
+  resolved: ResolvedMap,
+  engine: LayoutEngine,
+  measurer: Measurer,
+  options: LayoutPassOptions & ReturnType<typeof layoutWork>,
+  sketch: boolean,
+) {
+  const placer = asPlacer(engine).name;
+  const repaired = await repairFinishedRoutes(
+    map,
+    resolved,
+    placer,
+    measurer,
+    options,
+  );
+  if (sketch && repaired !== resolved) {
+    const { keepSketchSelection } = await import("./finish-sketch-request.js");
+    keepSketchSelection(resolved, repaired);
+  }
+  return repaired;
 }
 
 /** Keep the sketch start from the current measured engine pass. */

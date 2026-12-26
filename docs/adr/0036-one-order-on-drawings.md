@@ -155,12 +155,13 @@ loss is a STOP with the per-map table:
 
 ## Consequences
 
-- #264 (rest), #270 and #280 become one plan under this record, before 1.0.
-- `newRoutingDefects`, `safeJointSketch`, `safeSketch`, the inspector and
-  `compareSketches` become callers of one fact list and one safety function.
-- `score.mjs` and `guard.mjs` give way to the per-map baseline of rule 7.
+- Route and sketch screens share their facts. Both per-map and aggregate guards apply.
 
 **Amendment, 26 Dec 2026 (#589).** In stated placement and its final screen,
 a preferred hint may add crossings when it reduces the full hard-defect
 count. More hard defects reject it. On a tie the previous checks apply.
 Required geometry and the existing route safety checks still apply.
+
+**Amendment, 26 Dec 2026 (#590).** After automatic placement, a reroute around a
+box must reduce hard defects without introducing any. Rank the checked routes
+by hard defects, new label contacts, crossings, bends and length.

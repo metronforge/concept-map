@@ -8,7 +8,7 @@ import { routeDefects } from "./edge-routes.js";
 import { sharedSegments } from "./shared-segments.js";
 import type { CheckOptions, LayoutReport } from "./quality.js";
 
-type HardReport = Pick<
+export type HardReport = Pick<
   LayoutReport,
   | "hard"
   | "constraints"

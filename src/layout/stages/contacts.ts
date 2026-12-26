@@ -20,7 +20,9 @@ export type Judge = (
   gap: number,
 ) => void;
 
-export function crossingPairs({ edges }: Drawn): LayoutReport["crossings"] {
+export function crossingPairs({
+  edges,
+}: Pick<Drawn, "edges">): LayoutReport["crossings"] {
   const result: LayoutReport["crossings"] = { count: 0, pairs: [] };
   edges.forEach((e, i) => {
     for (const other of edges.slice(i + 1)) {
@@ -133,7 +135,7 @@ function boxContact(
 
 /** An arrow may pass either end's own attachments. */
 export function lineContacts(
-  d: Drawn,
+  d: Pick<Drawn, "nodes" | "edges">,
   judge: Judge,
   compare = boxContact,
 ): Contact[] {

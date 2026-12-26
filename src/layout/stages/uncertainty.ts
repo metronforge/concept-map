@@ -4,7 +4,7 @@ import { reportDistance } from "./report-distance.js";
 
 /** Only call a measured contact clear or defective if its entire interval is. */
 export function judgeContacts(
-  shapes: Drawn,
+  shapes: Pick<Drawn, "labels">,
   size: number,
   margin: number,
   tolerance: number,

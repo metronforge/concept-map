@@ -31,7 +31,7 @@ their explicit scenario, then `conceptScenario`, then the first scenario.
   supplied measurer adjusted for final scale and throws on hard defects.
 - `signal` is optional. Both layout functions check `signal.aborted` between attempts
   (`AbortError`). A call permits 1,000 placement solves or channel routings across draws and
-  retries.
+  retries. Optional box-obstruction repair has its own 1,000-try limit per finished drawing.
   The synchronous ordering search skips a component if it exhausts 1,000,000 steps across its strict and relaxed searches.
 - `measureLabel` and `widthEm` control measurement and scaling below.
 
@@ -58,10 +58,10 @@ panel labels. Overflow alone keeps wide labels visible if the retry fails ([ADR 
 
 ### Right-angled arrows
 
-Set `layout.routing: "right-angled"` in a source map. The shared stage routes after placement,
-keeps boxes fixed and checks the result at its display size. If no checked route wins, it keeps
-the ordinary drawing. `check().lines.slanted` lists slanted arrows without affecting `hard`.
-Shared stretches count when comparing routes. See [ADR 0040](adr/0040-right-angled-arrows.md).
+Set `layout.routing: "right-angled"` to route after placement with boxes fixed and check at display size.
+If no route wins, keep the ordinary drawing. `check().lines.slanted` does not affect `hard`.
+Shared stretches count when comparing routes ([ADR 0040](adr/0040-right-angled-arrows.md)).
+Automatic layouts reroute lines through unrelated boxes only when hard defects fall and none are added.
 
 ## Measurement
 
@@ -184,10 +184,9 @@ Unassigned nodes follow. Empty lanes reserve space through internal anchors. Lay
 lanes from source even without strict mode. Direction guides cycles without imposing order.
 Layout derives frames, annotations and viewport.
 
-ELK uses layered partitions and orthogonal routing. Dagre stacks lane groups, translates
-routes within lanes and generates orthogonal routes between them. Both try compact loops on
-all four sides with measured labels and 12 units of clearance to neighbouring boxes and
-earlier loops. If any fails, keep the engine routes for all loops. These can exceed node size.
+ELK routes orthogonally in layered partitions. Dagre stacks lanes and reroutes between them.
+Both try loops on all four sides with measured labels and 12 units of clearance from boxes and
+other loops. If any fails, keep all engine loops, which may exceed node size.
 
 [ADR 0025](adr/0025-layout-pipeline.md) defines the shared measured problem. Custom engines
 use the same obligations and gap policy. Internally a strength covers both derived and stated

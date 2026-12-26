@@ -5,6 +5,7 @@ import { isDslError } from "./errors.js";
 
 const USAGE = `Usage:
   concept-map check <file.cmp>...              parse, validate and run every scenario
+  concept-map check --coverage [--json] <file.cmp>...  report unshown declarations
   concept-map check --all-orders <file.cmp>...  verify parallel orders
   concept-map fmt [--check] <file.cmp>...      format files or list those that would change
   concept-map compile <file.cmp>               print the program as JSON
@@ -14,9 +15,8 @@ const USAGE = `Usage:
   concept-map watch <file.cmp> [--port N]      serve a live preview that rebuilds on save`;
 
 function missingPeer(command: string | undefined): string | undefined {
-  const peers = ["chevrotain"];
-  if (command === "preview" || command === "watch")
-    peers.push("@dagrejs/dagre");
+  const peers =
+    command === "preview" || command === "watch" ? ["@dagrejs/dagre"] : [];
   return peers.find((peer) => {
     try {
       import.meta.resolve(peer);
@@ -42,9 +42,7 @@ async function dispatch(
   const cli = await import("./cli/commands.js");
   switch (command) {
     case "check":
-      return rest.includes("--all-orders")
-        ? (await import("./cli/all-orders-command.js")).checkAllOrders(rest)
-        : cli.check(rest);
+      return checkCommand(rest);
     case "fmt": {
       const checkOnly = file === "--check";
       const files = checkOnly ? rest.slice(1) : rest;
@@ -63,6 +61,19 @@ async function dispatch(
     case "run":
       return cli.run(file, flag, value);
   }
+}
+
+async function checkCommand(args: string[]): Promise<number | undefined> {
+  const coverage = args.includes("--coverage");
+  const allOrders = args.includes("--all-orders");
+  if (coverage && allOrders) {
+    console.error("Usage error: choose either --coverage or --all-orders.");
+    return 2;
+  }
+  if (coverage) return (await import("./cli/coverage.js")).checkCoverage(args);
+  if (allOrders)
+    return (await import("./cli/all-orders-command.js")).checkAllOrders(args);
+  return (await import("./cli/commands.js")).check(args);
 }
 
 function peerSpecifier(name: string): string {

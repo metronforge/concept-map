@@ -10,95 +10,95 @@ import type {
   UseDecl,
   ValueDecl,
 } from "../ast.js";
-import type { TopDecl } from "./declarations.js";
-import { LookRules } from "./looks.js";
-import * as T from "./tokens.js";
+import { entityDecl, valueDecl, type TopDecl } from "./declarations.js";
+import { arrowDecl, iconDecl, lookDecl } from "./looks.js";
+import { defineDecl, opDecl } from "./operations.js";
+import { Reader, UnexpectedToken } from "./reader.js";
+import { scenarioDecl } from "./scenarios.js";
+import { unquote } from "./tokens.js";
 
-export class CmpParser extends LookRules {
-  constructor() {
-    super();
-    this.performSelfAnalysis();
+export function fileDeclarations(reader: Reader): TopDecl[] {
+  const decls: TopDecl[] = [];
+  while (!reader.at("end of file")) decls.push(declaration(reader));
+  return decls;
+}
+
+function declaration(reader: Reader): TopDecl {
+  const token = reader.peek();
+  switch (token.kind) {
+    case "use":
+      return useDecl(reader);
+    case "value":
+      return valueDecl(reader);
+    case "entity":
+      return entityDecl(reader);
+    case "define":
+      return defineDecl(reader);
+    case "op":
+      return opDecl(reader);
+    case "place":
+      return placeDecl(reader);
+    case "scenario":
+      return scenarioDecl(reader);
+    case "name":
+      return namedDeclaration(reader);
+    default:
+      throw new UnexpectedToken(token);
   }
+}
 
-  file_ = this.RULE("file", (): TopDecl[] => {
-    const decls: TopDecl[] = [];
-    this.MANY(() => {
-      const decl = this.OR([
-        { ALT: () => this.SUBRULE(this.useDecl) },
-        { ALT: () => this.SUBRULE(this.valueDecl) },
-        { ALT: () => this.SUBRULE(this.entityDecl) },
-        { ALT: () => this.SUBRULE(this.defineDecl) },
-        { ALT: () => this.SUBRULE(this.opDecl) },
-        {
-          GATE: () => this.declarationWord("look"),
-          ALT: () => this.SUBRULE(this.lookDecl),
-        },
-        {
-          GATE: () => this.declarationWord("icon"),
-          ALT: () => this.SUBRULE(this.iconDecl),
-        },
-        {
-          GATE: () => this.declarationWord("arrow"),
-          ALT: () => this.SUBRULE(this.arrowDecl),
-        },
-        { ALT: () => this.SUBRULE(this.instanceDecl) },
-        { ALT: () => this.SUBRULE(this.placeDecl) },
-        { ALT: () => this.SUBRULE(this.scenarioDecl) },
-      ]);
-      this.ACTION(() => decls.push(decl));
-    });
-    return decls;
-  });
+function namedDeclaration(reader: Reader): TopDecl {
+  const first = reader.peek();
+  const second = reader.peek(1).kind;
+  const third = reader.peek(2).kind;
+  if (second === ":") return instanceDecl(reader);
+  if (second === "name") {
+    if (first.image === "look") return lookDecl(reader);
+    if (first.image === "icon" && third === "string literal")
+      return iconDecl(reader);
+    if (
+      first.image === "arrow" &&
+      (third === "string literal" || third === "outcome")
+    )
+      return arrowDecl(reader);
+  }
+  throw new UnexpectedToken(first);
+}
 
-  private useDecl = this.RULE("useDecl", (): TopDecl => {
-    const kw = this.CONSUME(T.Use);
-    const path = this.CONSUME(T.StringLit);
-    return this.ACTION(() => ({
-      kind: "use",
-      decl: { path: T.unquote(path.image), span: this.span(kw) },
-    }));
-  });
+function useDecl(reader: Reader): TopDecl {
+  const kw = reader.take("use");
+  return {
+    kind: "use",
+    decl: { path: reader.string(), span: reader.span(kw) },
+  };
+}
 
-  private instanceDecl = this.RULE("instanceDecl", (): TopDecl => {
-    const name = this.CONSUME1(T.Identifier);
-    this.CONSUME(T.Colon);
-    const type = this.CONSUME2(T.Identifier);
-    let label: string | undefined;
-    this.OPTION(() => {
-      const l = this.CONSUME(T.StringLit);
-      this.ACTION(() => (label = T.unquote(l.image)));
-    });
-    return this.ACTION(() => ({
-      kind: "instance",
-      decl: {
-        name: name.image,
-        type: type.image,
-        ...(label !== undefined ? { label } : {}),
-        span: this.span(name),
-      },
-    }));
-  });
+function instanceDecl(reader: Reader): TopDecl {
+  const name = reader.take("name");
+  reader.take(":");
+  const type = reader.name();
+  const label = reader.accept("string literal");
+  return {
+    kind: "instance",
+    decl: {
+      name: name.image,
+      type,
+      ...(label ? { label: unquote(label.image) } : {}),
+      span: reader.span(name),
+    },
+  };
+}
 
-  private placeDecl = this.RULE("placeDecl", (): TopDecl => {
-    const kw = this.CONSUME(T.Place);
-    const subject = this.CONSUME1(T.Identifier);
-    const rel = this.OR([
-      { ALT: () => this.CONSUME(T.RightOf) },
-      { ALT: () => this.CONSUME(T.LeftOf) },
-      { ALT: () => this.CONSUME(T.Above) },
-      { ALT: () => this.CONSUME(T.Below) },
-    ]);
-    const reference = this.CONSUME2(T.Identifier);
-    return this.ACTION(() => ({
-      kind: "place",
-      decl: {
-        subject: subject.image,
-        relation: rel.image as Relation,
-        reference: reference.image,
-        span: this.span(kw),
-      },
-    }));
-  });
+function placeDecl(reader: Reader): TopDecl {
+  const kw = reader.take("place");
+  const subject = reader.name();
+  const relation = reader.take("right-of", "left-of", "above", "below")
+    .image as Relation;
+  const reference = reader.name();
+  return {
+    kind: "place",
+    decl: { subject, relation, reference, span: reader.span(kw) },
+  };
 }
 
 export function collect(file: string, decls: TopDecl[]): FileAst {

@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vitest";
@@ -88,4 +88,24 @@ scenario "Independent" {
       expect(result.stdout).toContain("not all orders checked (50000 states)");
     },
   );
+});
+
+test("suggests waiting on Fry from the failing Serve step", () => {
+  const source = readFileSync(join(directory, "kitchen.cmp"), "utf8");
+  expect(source).toContain('by anna after "Fry"');
+  withFile(source.replace('by anna after "Fry"', "by anna"), (file) => {
+    const result = command(["--all-orders"], file);
+    expect(result.status, result.stderr).toBe(1);
+    expect(result.stdout).toContain('"Serve" needs after "Fry"');
+  });
+});
+
+test("rejects combined coverage and order checking flags", () => {
+  const flags = ["--coverage", "--all-orders"];
+  for (const order of [flags, [...flags].reverse()]) {
+    const result = command(order, join(directory, "kitchen.cmp"));
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain("choose either --coverage or --all-orders");
+    expect(result.stdout).toBe("");
+  }
 });

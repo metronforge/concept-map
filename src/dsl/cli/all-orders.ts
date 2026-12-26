@@ -7,7 +7,7 @@ import {
 } from "../interpreter.js";
 import type { State } from "../interpreter/values.js";
 import type { FlatScenario, Program } from "../program.js";
-import { orderGraph } from "./order-graph.js";
+import { afterCandidates, available, orderGraph } from "./order-graph.js";
 import { OrderMachine, stateKey } from "./order-state.js";
 
 export const ORDER_LIMIT = 50_000;
@@ -18,7 +18,7 @@ interface Visit {
   via?: number;
   depth: number;
 }
-type Failure = { order: number[]; error: DslScenarioError };
+type Failure = { order: number[]; error: DslScenarioError; step?: number };
 type Limit = { remaining: number };
 type Result = {
   complete: boolean;
@@ -31,11 +31,16 @@ type Result = {
 const bit = (index: number) => 1n << BigInt(index);
 const includes = (done: bigint, index: number) => (done & bit(index)) !== 0n;
 
-function prefix(last: Visit, next?: number): number[] {
-  const order = next === undefined ? [] : [next];
-  for (let visit: Visit | undefined = last; visit; visit = visit.parent)
-    if (visit.via !== undefined) order.push(visit.via);
-  return order.reverse();
+function failedVisit(
+  visit: Visit,
+  step: number | undefined,
+  error: unknown,
+): Failure {
+  if (!(error instanceof DslScenarioError)) throw error;
+  const order = step === undefined ? [] : [step];
+  for (let node: Visit | undefined = visit; node; node = node.parent)
+    if (node.via !== undefined) order.push(node.via);
+  return { order: order.reverse(), error, step };
 }
 
 function finish(
@@ -81,6 +86,19 @@ function visitKey(visit: Visit): string {
   return `${visit.done.toString(16)}:${stateKey(visit.state)}`;
 }
 
+function nextSteps(
+  machine: OrderMachine,
+  scenario: FlatScenario,
+  visit: Visit,
+  needs: readonly (readonly number[])[],
+  ends: Set<string>,
+): number[] {
+  if (visit.depth !== needs.length)
+    return available(needs, (index) => includes(visit.done, index), scenario);
+  ends.add(finish(machine, scenario, visit));
+  return [];
+}
+
 function explore(
   machine: OrderMachine,
   scenario: FlatScenario,
@@ -100,71 +118,45 @@ function explore(
     const visit = queue[position]!;
     let next: number | undefined;
     try {
-      if (visit.depth === needs.length)
-        ends.add(finish(machine, scenario, visit));
-      else
-        for (const index of available(needs, visit, scenario)) {
-          next = index;
-          const child = expand(machine, scenario, visit, index);
-          const key = visitKey(child);
-          if (known.has(key)) continue;
-          if (limit.remaining === 0) return result;
-          limit.remaining--;
-          result.visited++;
-          known.add(key);
-          queue.push(child);
-        }
+      for (const index of nextSteps(machine, scenario, visit, needs, ends)) {
+        next = index;
+        const child = expand(machine, scenario, visit, index);
+        const key = visitKey(child);
+        if (known.has(key)) continue;
+        if (limit.remaining === 0) return result;
+        limit.remaining--;
+        result.visited++;
+        known.add(key);
+        queue.push(child);
+      }
     } catch (error) {
-      if (!(error instanceof DslScenarioError)) throw error;
-      return { ...result, failure: { order: prefix(visit, next), error } };
+      return { ...result, failure: failedVisit(visit, next, error) };
     }
   }
   return { ...result, complete: true };
-}
-
-function available(
-  needs: readonly (readonly number[])[],
-  visit: Visit,
-  scenario: FlatScenario,
-): number[] {
-  const ready = needs.flatMap((parents, index) =>
-    !includes(visit.done, index) &&
-    parents.every((parent) => includes(visit.done, parent))
-      ? [index]
-      : [],
-  );
-  if (ready.length) return ready;
-  const waiting = scenario.steps.filter(
-    (_, index) => !includes(visit.done, index),
-  );
-  throw new DslScenarioError(
-    scenario.name,
-    undefined,
-    `lanes wait for each other: ${waiting.map((step) => JSON.stringify(step.label)).join(", ")}`,
-    waiting[0]?.span,
-  );
 }
 
 function findAfter(
   machine: OrderMachine,
   scenario: FlatScenario,
   start: State,
-  { needs, peers }: ReturnType<typeof orderGraph>,
-  order: readonly number[],
+  graph: ReturnType<typeof orderGraph>,
+  failure: Failure,
   limit: Limit,
 ): Result["after"] {
-  const done = new Set<number>();
-  for (const step of order) {
-    done.add(step);
-    for (const prerequisite of peers(step)) {
-      if (limit.remaining === 0) return undefined;
-      if (done.has(prerequisite)) continue;
-      const trial = needs.map((parents, index) =>
-        index === step ? [...parents, prerequisite] : parents,
-      );
-      if (explore(machine, scenario, start, trial, limit).complete)
-        return { step, prerequisite };
-    }
+  for (const candidate of afterCandidates(
+    scenario,
+    graph,
+    failure.order,
+    failure.step,
+  )) {
+    if (limit.remaining === 0) return undefined;
+    const { step, prerequisite } = candidate;
+    const trial = graph.needs.map((parents, index) =>
+      index === step ? [...parents, prerequisite] : parents,
+    );
+    if (explore(machine, scenario, start, trial, limit).complete)
+      return candidate;
   }
 }
 
@@ -188,7 +180,7 @@ export function allOrders(
           scenario,
           start,
           graph,
-          result.failure.order,
+          result.failure,
           limit,
         ),
       }

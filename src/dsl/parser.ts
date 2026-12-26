@@ -1,70 +1,55 @@
-import { EOF, type IToken } from "chevrotain";
 import type { FileAst } from "./ast.js";
 import { DslSyntaxError } from "./errors.js";
-import { CommentCollector } from "./parser/comments.js";
-import { CmpParser, collect } from "./parser/file.js";
-import {
-  And,
-  AssignOp,
-  Colon,
-  Dot,
-  Equals,
-  Identifier,
-  In,
-  keywords,
-  lexer,
-  Not,
-  Or,
-} from "./parser/tokens.js";
+import { collect, fileDeclarations } from "./parser/file.js";
+import { Reader, UnexpectedToken } from "./parser/reader.js";
+import { isReserved, lex, type Token } from "./parser/tokens.js";
 
-const parser = new CmpParser();
-
-/** On failure, ask the grammar whether an identifier would fit in this position. */
-function reservedName(
-  tokens: readonly IToken[],
-  unexpected: IToken,
-): IToken | undefined {
-  const at = tokens.indexOf(unexpected);
-  // The parser may already have consumed a keyword, e.g. `place: Thing` fails at ":".
-  for (const index of [at, at - 1]) {
-    const word = tokens[index];
-    if (!word || !keywords.includes(word.tokenType)) continue;
-    // After a consumed operator, keep missing-operand errors unless the
-    // punctuation indicates a declaration, path or assignment.
-    if (index < at && [And, Or, In, Not].includes(word.tokenType)) {
-      if (![Colon, Dot, Equals, AssignOp].includes(unexpected.tokenType))
-        continue;
-    }
-
-    // Reaching the end of this prefix means the name was accepted, even if
-    // the rest of the declaration still needs more tokens.
-    const end = tokens[at + 1]?.tokenType === Colon ? at + 2 : at + 1;
-    const prefix = tokens.slice(0, end);
-    prefix[index] = {
-      ...word,
-      tokenType: Identifier,
-      tokenTypeIdx: Identifier.tokenTypeIdx!,
-    };
-    parser.input = prefix;
-    parser.file_();
-    const error = parser.errors[0];
-    if (!error || error.token.tokenType === EOF) return word;
+function acceptsName(reader: Reader): boolean {
+  try {
+    fileDeclarations(reader);
+    return true;
+  } catch (error) {
+    if (error instanceof UnexpectedToken)
+      return error.token.kind === "end of file";
+    throw error;
   }
 }
 
-/** Where a parse error is reported; at the end of the file, just after the last token. */
-function errorPosition(
-  t: IToken,
-  tokens: readonly IToken[],
-): { line: number; column: number } {
-  if ((t.startLine ?? -1) > 0)
-    return { line: t.startLine!, column: t.startColumn ?? 1 };
-  const last = tokens[tokens.length - 1];
-  if (!last) return { line: 1, column: 1 };
-  return {
-    line: last.endLine ?? last.startLine ?? 1,
-    column: (last.endColumn ?? last.startColumn ?? 0) + 1,
-  };
+/** On failure, ask the grammar whether an identifier would fit in this position. */
+function reservedName(
+  reader: Reader,
+  tokens: readonly Token[],
+  unexpected: Token,
+): Token | undefined {
+  const at = tokens.indexOf(unexpected);
+  for (const index of [at, at - 1]) {
+    const word = tokens[index];
+    if (!word || !isReserved(word)) continue;
+    // An operator that was already consumed is usually followed by a missing operand.
+    if (
+      index < at &&
+      ["and", "or", "in", "not"].includes(word.kind) &&
+      ![":", ".", "=", ":="].includes(unexpected.kind)
+    )
+      continue;
+    const end = tokens[at + 1]?.kind === ":" ? at + 2 : at + 1;
+    const prefix = tokens.slice(0, end);
+    prefix[index] = { ...word, kind: "name" };
+    if (acceptsName(new Reader(reader.source, reader.file, prefix)))
+      return word;
+  }
+}
+
+function syntaxError(
+  file: string,
+  token: Token,
+  message: string,
+): DslSyntaxError {
+  return new DslSyntaxError(message, {
+    file,
+    line: token.startLine,
+    column: token.startColumn,
+  });
 }
 
 /** Parses one .cmp source text. Throws DslSyntaxError on the first problem.
@@ -72,40 +57,27 @@ function errorPosition(
  * @experimental
  */
 export function parse(source: string, file = "<input>"): FileAst {
-  const lexed = lexer.tokenize(source);
-  const lexError = lexed.errors[0];
-  if (lexError) {
-    throw new DslSyntaxError(
-      `unexpected character "${source[lexError.offset]}"`,
-      {
-        file,
-        line: lexError.line ?? 0,
-        column: lexError.column ?? 0,
-      },
-    );
-  }
-  parser.source = source;
-  parser.file = file;
-  parser.comments = new CommentCollector();
-  parser.input = lexed.tokens;
-  const decls = parser.file_();
-  const parseError = parser.errors[0];
-  if (parseError) {
-    const word = reservedName(lexed.tokens, parseError.token);
-    const t = word ?? parseError.token;
-    const found =
-      t.tokenType === undefined || t.image === ""
-        ? "end of file"
-        : `"${t.image}"`;
-    const message = word
-      ? `${found} is a reserved word; choose another name`
-      : `unexpected ${found}`;
-    throw new DslSyntaxError(message, {
+  const { tokens, comments, error } = lex(source);
+  if (error)
+    throw syntaxError(
       file,
-      ...errorPosition(t, lexed.tokens),
-    });
+      error,
+      'unexpected character "' + error.image + '"',
+    );
+  const reader = new Reader(source, file, tokens);
+  try {
+    const ast = collect(file, fileDeclarations(reader));
+    reader.comments.attach(ast, tokens, comments);
+    return ast;
+  } catch (error) {
+    if (!(error instanceof UnexpectedToken)) throw error;
+    const word = reservedName(reader, tokens, error.token);
+    const token = word ?? error.token;
+    const found =
+      token.kind === "end of file" ? "end of file" : '"' + token.image + '"';
+    const message = word
+      ? found + " is a reserved word; choose another name"
+      : "unexpected " + found;
+    throw syntaxError(file, token, message);
   }
-  const ast = collect(file, decls);
-  parser.comments.attach(ast, lexed.tokens, lexed.groups.comments!);
-  return ast;
 }

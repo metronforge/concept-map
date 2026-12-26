@@ -35,10 +35,23 @@ function selectOutcome(
         `expected outcome ${expected}, but the state gives ${actual}${because(facts)}`,
       );
     }
+    if (outcome?.when !== undefined) checkOnlyOutcome(outcome, applicable);
     return outcome;
   }
 
   return automaticOutcome(op, applicable);
+}
+
+/** The author chooses only among outcomes without a condition. */
+function checkOnlyOutcome(named: Outcome, applicable: Outcome[]): void {
+  if (applicable.length === 1) return;
+  const others = applicable.filter((o) => o !== named);
+  const names = [named, ...others].map((o) => o.name).join(" and ");
+  throw new Fault(
+    "ambiguous-outcome",
+    `outcomes ${names} apply at the same time`,
+    "make their conditions mutually exclusive, or move what they share to requires",
+  );
 }
 
 function automaticOutcome(

@@ -155,8 +155,7 @@ suitable position keep the annotation and report contacts ([ADR
 
 `labelsInPanel(drawn, report)` detects hard arrow-label contacts with lines, boxes, labels or
 numbers. Tight or unrelated contacts alone do not trigger it. Recheck on font changes and
-resize. Return to clear wide geometry only after gaining at least 1 em of drawn arrow text
-since switching.
+resize. Return to clear wide geometry only after gaining at least 1 em of drawn arrow text since switching.
 
 ```ts
 const frame = derive(drawn, state, {
@@ -170,8 +169,7 @@ const panel = renderPanelParts(drawn, frame);
 grouped under each whole-map step title. Repeat reused labels, omit empty ones and escape
 inline formatting as for explanations. Hide SVG labels from view and accessibility but keep
 them measurable. Updating label rows preserves focus, playback and log. To check panel
-geometry omit edge `label` fields from a drawing copy and retain the originals for panel
-rendering.
+geometry omit edge `label` fields from a drawing copy and retain the originals for panel rendering.
 
 ## Port contract
 

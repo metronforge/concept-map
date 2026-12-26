@@ -139,10 +139,7 @@ export abstract class TypedState {
   }
 
   /** Resolves a target path to (instance, property) without changing anything. */
-  private target(
-    path: readonly string[],
-    env: Env,
-  ): { ref: string; property: string } {
+  target(path: readonly string[], env: Env): { ref: string; property: string } {
     const [head, ...rest] = path;
     const property = rest.pop();
     if (head === undefined || property === undefined) {

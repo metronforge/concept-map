@@ -1,0 +1,12 @@
+// expect-error: outcomes visible and enabled apply at the same time
+// The step names one of two outcomes whose conditions are both true.
+use "../../../examples/dsl/corpus/login-form.cmp"
+
+op inspect(e: Element) {
+  outcome visible when e.visible
+  outcome enabled when e.enabled
+}
+
+scenario "Name one of two" {
+  step "Inspect the button": inspect(signIn) outcome visible
+}

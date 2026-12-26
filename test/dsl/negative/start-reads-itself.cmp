@@ -1,0 +1,10 @@
+// expect-error: thermo.reading reads charles.bodyTemp, which the same start sets
+// Every start value is read before start sets anything.
+use "../../../examples/dsl/corpus/thermometer.cmp"
+
+scenario "Start from the body" {
+  start {
+    charles.bodyTemp = 38.2
+    thermo.reading = charles.bodyTemp
+  }
+}

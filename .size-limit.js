@@ -5,8 +5,9 @@ const cases = [
     name: "experimental DSL (with Zod)",
     path: "dist/dsl/index.js",
     gzip: true,
-    // Reserved words for later expressions. Measured 33968 B + 100 B.
-    limit: "34068 B",
+    // One true outcome per step and a start that never reads itself.
+    // Measured 34317 B + 100 B.
+    limit: "34417 B",
   },
   {
     name: "trace recorder (without DOM or Zod)",

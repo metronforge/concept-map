@@ -1,5 +1,5 @@
 import type { ErrorCode } from "../error-codes.js";
-import type { ShowPath, TypeRef } from "../ast.js";
+import type { ShowPath, Span, TypeRef } from "../ast.js";
 
 /** Values as they appear in traces: plain JSON.
  * @beta
@@ -98,6 +98,7 @@ export class Fault extends Error {
     readonly code: ErrorCode,
     message: string,
     readonly fix?: string,
+    readonly span?: Span,
   ) {
     super(message);
   }

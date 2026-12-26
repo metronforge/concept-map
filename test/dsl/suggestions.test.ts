@@ -67,3 +67,16 @@ test.each([
     expect(error.fix).toBe(fix);
   }
 });
+
+test.each([
+  [
+    "arrow inspect line dashed",
+    'unexpected "arrow", expected string literal or "outcome"',
+  ],
+  ["icon flame", 'unexpected "icon", expected string literal'],
+])(
+  "a contextual declaration names the missing text in %s",
+  (source, message) => {
+    expect(() => programFromSource(source)).toThrow(`<input>:1:1: ${message}`);
+  },
+);

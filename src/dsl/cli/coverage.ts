@@ -14,7 +14,8 @@ interface CoverageGroup {
 }
 
 type FileCoverage =
-  { file: string; groups: CoverageGroup[] } | { file: string; error: string };
+  | { file: string; groups: CoverageGroup[] }
+  | { file: string; error: string; fix?: string };
 
 function groupByFile(main: string, groups: Map<string, CoverageGroup>) {
   return (file: string): CoverageGroup => {
@@ -84,13 +85,14 @@ function examine(file: string): FileCoverage {
     return { file, groups: coverage(program, runAll(program)) };
   } catch (error) {
     if (!isDslError(error)) throw error;
-    return { file, error: error.message };
+    return { file, error: error.message, fix: error.fix };
   }
 }
 
 function printCoverage(result: FileCoverage): void {
   if ("error" in result) {
     console.log(`FAIL  ${result.error}`);
+    if (result.fix) console.log(`      fix: ${result.fix}`);
     return;
   }
   console.log(`Coverage for ${result.file}`);
@@ -117,7 +119,11 @@ export function checkCoverage(args: readonly string[]): number | undefined {
   const files = args.filter((arg) => arg !== "--json" && arg !== "--coverage");
   if (!files.length) return undefined;
   const results = files.map(examine);
-  if (args.includes("--json")) console.log(JSON.stringify(results, null, 2));
-  else for (const file of results) printCoverage(file);
+  if (args.includes("--json")) {
+    const json = results.map((result) =>
+      "error" in result ? { file: result.file, error: result.error } : result,
+    );
+    console.log(JSON.stringify(json, null, 2));
+  } else for (const file of results) printCoverage(file);
   return results.some((file) => "error" in file) ? 1 : 0;
 }

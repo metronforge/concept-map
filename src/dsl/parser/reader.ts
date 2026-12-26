@@ -61,6 +61,7 @@ export class Reader {
     )
       throw new DslSyntaxError("number is too large", this.span(token), {
         code: "number-too-large",
+        end: this.tokenEnd(token),
       });
     this.index++;
     return token;
@@ -106,6 +107,14 @@ export class Reader {
     };
   }
 
+  private tokenEnd(token: Token): Span {
+    return {
+      file: this.file,
+      line: token.startLine,
+      column: token.startColumn + token.image.length,
+    };
+  }
+
   rejectComposite(separator: ":" | "="): void {
     const open = this.peek();
     if (
@@ -116,7 +125,7 @@ export class Reader {
       throw new DslSyntaxError(
         "composite values are not supported yet",
         this.span(open),
-        { code: "unsupported-syntax" },
+        { code: "unsupported-syntax", end: this.tokenEnd(open) },
       );
   }
 }

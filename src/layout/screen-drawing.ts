@@ -7,7 +7,7 @@ import {
 import type { Policy, Reason } from "./drawing-policy.js";
 import type { Contact } from "./stages/quality.js";
 import { isVisitContact } from "./stages/visit-contacts.js";
-import { brokenConstraints, screenCrossings } from "./drawing-constraints.js";
+import { brokenConstraints, screenedCrossings } from "./drawing-constraints.js";
 export { brokenConstraints, type Policy, type Reason };
 
 interface Decision {
@@ -132,22 +132,6 @@ function rejectedPairs(
       }
     }
   return contacts;
-}
-
-function screenedCrossings(
-  candidate: DrawingFacts,
-  references: readonly [DrawingFacts, ...DrawingFacts[]],
-  policy: Policy,
-  reasons: Reason[],
-) {
-  const order = policy.hard
-    ? policy.hard(candidate) -
-      policy.hard(policy.hardReference ?? references[0])
-    : 0;
-  if (order > 0) reasons.push({ rule: "hard", ids: ["hard"] });
-  return policy.crossings && order === 0
-    ? screenCrossings(candidate, references, policy, reasons)
-    : undefined;
 }
 
 function screenViewport(

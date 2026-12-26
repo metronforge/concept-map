@@ -1,10 +1,13 @@
 import type { ResolvedMap } from "../schema.js";
 import { ResultRejectedError } from "./errors.js";
-import { inspectorPolicy, preferredHard } from "./inspect-routes.js";
+import {
+  hardDrawingReport,
+  inspectorPolicy,
+  preferredHard,
+} from "./inspect-routes.js";
 import { annotationPolicy } from "./drawing-constraints.js";
 import { routesWithCrossings, type DrawingFacts } from "./route-facts.js";
 import { checkConstraints } from "./stages/constraints.js";
-import { checkHard } from "./stages/hard-check.js";
 import { screenDrawing } from "./screen-drawing.js";
 import {
   finalDrawing,
@@ -102,10 +105,9 @@ export function lostPreferredHints(
       .filter(({ holds }) => holds === false)
       .flatMap((verdict) => ("path" in verdict ? [verdict.path] : [])),
   );
-  const hard = (map: ResolvedMap) =>
-    checkHard(routes.source, map, { measureLabel: routes.measure(map) }).hard;
   const message =
-    hard(current.resolved) > hard(prior.resolved)
+    hardDrawingReport(routes, current.resolved).hard >
+    hardDrawingReport(routes, prior.resolved).hard
       ? "it would add hard defects"
       : "the proposed drawing failed the final routing check";
   return routes.preferred.hints

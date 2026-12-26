@@ -9,10 +9,12 @@ import {
   type RouteRefinement,
 } from "./route-drawings.js";
 import { checkHard } from "./stages/hard-check.js";
+import { TEXT } from "./stages/drawn.js";
+import { drawingSize } from "./width.js";
 import { byDrawing } from "./drawing-cache.js";
 import { routePairs } from "./route-facts.js";
 import { newRoutingDefects } from "./routing-defects.js";
-import { routingPolicy, type Policy } from "./screen-drawing.js";
+import { routingPolicy, type Policy, type Reason } from "./screen-drawing.js";
 import { crossingConflicts, routingConflictEdges } from "./route-conflicts.js";
 import {
   constraintRule,
@@ -69,12 +71,22 @@ export function createRouteInspector(
   );
 }
 
+export function hardDrawingReport(routes: RouteDrawings, map: ResolvedMap) {
+  const measure = routes.measure(map);
+  return checkHard(routes.source, map, {
+    textSize: drawingSize(measure),
+    // The per-drawing measurer already scales the nominal arrow label.
+    measureLabel: (text, style) =>
+      measure.measure(text, { ...style, fontSize: TEXT }),
+  });
+}
+
 export function preferredHard(
   routes: RouteDrawings,
 ): NonNullable<Policy["hard"]> {
   const report = byDrawing(
     ({ map }: Parameters<NonNullable<Policy["hard"]>>[0]) =>
-      checkHard(routes.source, map, { measureLabel: routes.measure(map) }),
+      hardDrawingReport(routes, map),
   );
   return (facts) => report(facts).hard;
 }
@@ -95,6 +107,10 @@ export function statedInspectors(
           true,
         ))
       : ordinary;
+}
+
+function addsHard(decision: { reasons: Reason[] }, preferred: boolean) {
+  return preferred && decision.reasons.some(({ rule }) => rule === "hard");
 }
 
 export function inspectRoutes(
@@ -118,16 +134,14 @@ export function inspectRoutes(
     const raw = newRoutingDefects(policy, rawRefs, after.raw);
     const conflicts = new Set(routingConflictEdges(raw, after.raw.map));
     let safe = raw.safe;
-    let addsHardDefects =
-      preferred && raw.reasons.some(({ rule }) => rule === "hard");
+    let addsHardDefects = addsHard(raw, preferred);
     if (refined) {
       const final = after.refined();
       const decision = newRoutingDefects(annotations, refined, final);
       for (const id of routingConflictEdges(decision, final.map))
         conflicts.add(id);
       safe &&= decision.safe;
-      addsHardDefects ||=
-        preferred && decision.reasons.some(({ rule }) => rule === "hard");
+      addsHardDefects ||= addsHard(decision, preferred);
     }
     if (refusal && addsHardDefects) refusal.addsHardDefects = true;
     if (refusal && raw.crossingRefs)

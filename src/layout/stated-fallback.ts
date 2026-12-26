@@ -90,16 +90,27 @@ export function routeRelations(
         preferences: [],
       };
     }
-    unsupported.push({
-      ...hint,
-      reason: failed.length ? "undecided" : "unsupported",
-      message: failed.length
-        ? "the proposed drawing did not honour the selected preferences"
-        : refusalMessage({ crossing, addsHardDefects }),
-      conflicts: failed.length ? failed : (conflicts ?? []),
-      crossing,
-    });
+    unsupported.push(
+      droppedHint(hint, failed, conflicts, { crossing, addsHardDefects }),
+    );
   }
+}
+
+function droppedHint(
+  hint: RelationHint,
+  failed: readonly string[],
+  conflicts: readonly string[] | null,
+  refusal: CrossingRefusal,
+) {
+  return {
+    ...hint,
+    reason: failed.length ? ("undecided" as const) : ("unsupported" as const),
+    message: failed.length
+      ? "the proposed drawing did not honour the selected preferences"
+      : refusalMessage(refusal),
+    conflicts: failed.length ? failed : (conflicts ?? []),
+    crossing: refusal.crossing,
+  };
 }
 
 function refusalMessage(refusal: CrossingRefusal) {

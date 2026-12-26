@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.5.0](https://github.com/metronforge/concept-map/compare/v1.4.0...v1.5.0) (2026-12-26)
+
+
+### Features
+
+* check standing rules in every state of a scenario ([9d2b372](https://github.com/metronforge/concept-map/commit/9d2b372c5015e83ab78b24dc54313bab915ba3d0))
+* scroll a wide map inside its own area ([#572](https://github.com/metronforge/concept-map/issues/572)) ([432088b](https://github.com/metronforge/concept-map/commit/432088ba8d9952d6cd2af1a6ac43203f2f3b5f7c))
+
+
+### Bug Fixes
+
+* reject large numbers, bound recursion and write valid SVG text ([cde7875](https://github.com/metronforge/concept-map/commit/cde78750418388288ff973e8fe046b01c8f56290))
+
 ## [1.4.0](https://github.com/metronforge/concept-map/compare/v1.3.1...v1.4.0) (2026-12-26)
 
 

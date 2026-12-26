@@ -1,6 +1,6 @@
 {
   "name": "@metronforge/concept-map",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Step-by-step maps of processes, with a check that the story can really happen",
   "keywords": [
     "diagram",
@@ -38,6 +38,9 @@
     "src/",
     "css/",
     "examples/dsl/stdlib/",
+    "docs/AUTHORING.md",
+    "docs/dsl/REFERENCE.md",
+    "docs/FORMAT.md",
     "source-map.schema.json",
     "resolved-map.schema.json",
     "README.md",
@@ -112,7 +115,7 @@
     "demo:build": "node scripts/build-demo.mjs",
     "test:browser": "playwright test",
     "test:mutation": "stryker run",
-    "pack:check": "npm pack --dry-run && publint && attw --pack --profile esm-only --exclude-entrypoints ./css && node --test test/package/element-consumers.test.mjs test/package/surface.test.mjs",
+    "pack:check": "npm pack --dry-run && publint && attw --pack --profile esm-only --exclude-entrypoints ./css && node --test test/package/element-consumers.test.mjs test/package/surface.test.mjs && node --test test/package/authoring-guide.test.mjs",
     "verify": "npm run format:check && npm run lint && npm run typecheck && npm run dependencies:check && npm run build && npm run schema:check && npm run test && npm run api:check && npm run contracts:check && npm run size && npm run pack:check && npm run demo:build",
     "prepare": "git config core.hooksPath .githooks",
     "comparison:build": "npm run build && node scripts/comparison/build.mjs"

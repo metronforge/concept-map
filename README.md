@@ -66,7 +66,7 @@ Write `step "Ship": ship(order) after "Pay"` and the check passes. Then
 
 - **Describe a process** in the text language above. Its scenarios are executed,
   so a step whose conditions do not hold is an error.
-  [Guide](docs/dsl/AUTHORING.md) · [Reference](docs/dsl/REFERENCE.md)
+  [Guide](docs/AUTHORING.md) · [Reference](docs/dsl/REFERENCE.md)
 - **Record a run** of your own code with `/trace`, so the map shows what
   happened. [Example](examples/gcd/)
 - **Write JSON** yourself, as in the quick start below. Here
@@ -122,11 +122,11 @@ for example with `python3 -m http.server`:
     <title>Coffee shop</title>
     <link
       rel="stylesheet"
-      href="https://esm.sh/@metronforge/concept-map@1.4.0/css"
+      href="https://esm.sh/@metronforge/concept-map@1.5.0/css"
     />
     <script
       type="module"
-      src="https://esm.sh/@metronforge/concept-map@1.4.0/element"
+      src="https://esm.sh/@metronforge/concept-map@1.5.0/element"
     ></script>
   </head>
   <body>

@@ -1,0 +1,142 @@
+import { polylines } from "../../dist/layout/stages/paths.js";
+
+const epsilon = 1e-6;
+const stub = 16;
+const near = (a, b) => Math.abs(a - b) <= epsilon;
+const difference = ([x, y], [a, b]) => [x - a, y - b];
+const dot = ([x, y], [a, b]) => x * a + y * b;
+const cross = ([x, y], [a, b]) => x * b - y * a;
+
+// Keep changes of direction, including backtracking, but ignore subdivisions.
+function corners(line) {
+  const points = [];
+  for (const point of line) {
+    const previous = points.at(-1);
+    if (previous && Math.hypot(...difference(point, previous)) <= epsilon)
+      continue;
+    if (points.length > 1) {
+      const incoming = difference(previous, points.at(-2));
+      const outgoing = difference(point, previous);
+      if (
+        near(cross(incoming, outgoing) / Math.hypot(...incoming), 0) &&
+        dot(incoming, outgoing) > 0
+      )
+        points.pop();
+    }
+    points.push(point);
+  }
+  return points;
+}
+
+function arrow(edge) {
+  const lines = polylines(edge.path, true).map(corners);
+  const segments = lines.flatMap((line) =>
+    line.slice(1).map((b, i) => [line[i], b]),
+  );
+  return {
+    lines,
+    segments,
+    ends: [
+      [edge.from, lines[0]?.[0]],
+      [edge.to, lines.at(-1)?.at(-1)],
+    ],
+  };
+}
+
+function sharedEnds(a, b) {
+  return a.ends.flatMap(([id, point]) =>
+    point &&
+    b.ends.some(
+      ([other, end]) =>
+        id === other && end && Math.hypot(...difference(point, end)) <= epsilon,
+    )
+      ? [point]
+      : [],
+  );
+}
+
+function supportingLine([a, b]) {
+  let vector = difference(b, a);
+  if (vector[0] < 0 || (vector[0] === 0 && vector[1] < 0))
+    vector = vector.map((v) => -v);
+  const unit = vector.map((v) => v / Math.hypot(...vector));
+  return { unit, normal: cross(unit, a), intervals: [] };
+}
+
+function coordinate(line, point) {
+  return near(cross(line.unit, point), line.normal)
+    ? dot(line.unit, point)
+    : undefined;
+}
+
+function commonInterval(line, p, q) {
+  const a = p.map((point) => coordinate(line, point)).sort((x, y) => x - y);
+  const b = q.map((point) => coordinate(line, point)).sort((x, y) => x - y);
+  if ([...a, ...b].includes(undefined)) return undefined;
+  const low = Math.max(a[0], b[0]);
+  const high = Math.min(a[1], b[1]);
+  return high > low + epsilon ? [low, high] : undefined;
+}
+
+function sharedLines(a, b) {
+  const lines = [];
+  for (const p of a.segments) {
+    const line =
+      lines.find((candidate) =>
+        p.every((point) => coordinate(candidate, point) !== undefined),
+      ) ?? supportingLine(p);
+    for (const q of b.segments) {
+      const interval = commonInterval(line, p, q);
+      if (interval) line.intervals.push(interval);
+    }
+    if (line.intervals.length && !lines.includes(line)) lines.push(line);
+  }
+  return lines;
+}
+
+function union(intervals) {
+  const result = [];
+  for (const [low, high] of intervals.sort(([a], [b]) => a - b)) {
+    const last = result.at(-1);
+    if (last && low <= last[1] + epsilon) last[1] = Math.max(last[1], high);
+    else result.push([low, high]);
+  }
+  return result;
+}
+
+function withoutStubs([low, high], ends) {
+  const nearLow = ends.some((position) => near(position, low));
+  const nearHigh = ends.some((position) => near(position, high));
+  return Math.max(0, high - low - stub * (Number(nearLow) + Number(nearHigh)));
+}
+
+function overlays(a, b) {
+  const ends = sharedEnds(a, b);
+  let length = 0;
+  for (const line of sharedLines(a, b)) {
+    const terminalPositions = ends.map((point) => coordinate(line, point));
+    for (const interval of union(line.intervals))
+      length += withoutStubs(interval, terminalPositions);
+  }
+  return length;
+}
+
+/** Curved paths use the same chord sampling as the drawing checker. */
+export function routingGeometry(edges) {
+  const arrows = Object.values(edges).map(arrow);
+  let slanted = 0;
+  let bends = 0;
+  let overlaid = 0;
+  for (let i = 0; i < arrows.length; i++) {
+    const current = arrows[i];
+    slanted += current.segments.filter(
+      ([a, b]) => !near(a[0], b[0]) && !near(a[1], b[1]),
+    ).length;
+    bends += current.lines.reduce(
+      (sum, line) => sum + Math.max(0, line.length - 2),
+      0,
+    );
+    for (let j = 0; j < i; j++) overlaid += overlays(current, arrows[j]);
+  }
+  return { slanted, bends, overlaid };
+}

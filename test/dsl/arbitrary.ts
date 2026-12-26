@@ -91,6 +91,50 @@ const { expr } = fc.letrec<{ expr: Expr }>((tie) => ({
   ),
 }));
 
+// A chain of comparisons, often longer than one line of 100 characters.
+const slot = fc
+  .record({
+    owner: fc.constantFrom("coordinator", "warehouse", "bag"),
+    property: fc.constantFrom("decision", "remainingItems", "open"),
+    value: leaf,
+  })
+  .map(({ owner, property, value }): Expr => ({
+    kind: "binary",
+    op: "==",
+    left: {
+      kind: "member",
+      object: { kind: "name", name: owner, text: "" },
+      property,
+      text: "",
+    },
+    right: value as Expr,
+    text: "",
+  }));
+const chain = fc
+  .tuple(
+    slot,
+    fc.array(
+      fc.record({
+        op: fc.constantFrom<BinaryOp>("and", "or"),
+        right: fc.oneof({ weight: 4, arbitrary: slot }, expr),
+        nested: fc.boolean(),
+      }),
+      { minLength: 1, maxLength: 6 },
+    ),
+  )
+  .map(([first, rest]) =>
+    rest.reduce<Expr>(
+      (left, { op, right, nested }) => ({
+        kind: "binary",
+        op,
+        ...(nested ? { left: right, right: left } : { left, right }),
+        text: "",
+      }),
+      first,
+    ),
+  );
+const condition = fc.oneof(expr, chain);
+
 const scalar = fc.constantFrom({ kind: "boolean" }, { kind: "text" });
 const type: fc.Arbitrary<TypeRef> = fc.oneof(
   scalar,
@@ -123,7 +167,7 @@ const params = list(param);
 const assignment = fc.record({ target: list(name, 1), value: expr, span });
 const effects = list(assignment);
 const outcome = fc.record(
-  { name, when: expr, effects },
+  { name, when: condition, effects },
   { requiredKeys: ["name", "effects"] },
 );
 const operation = fc.record(
@@ -132,7 +176,7 @@ const operation = fc.record(
     params,
     performer: param,
     details: label,
-    requires: list(expr),
+    requires: list(condition),
     effects,
     outcomes: list(outcome),
     span,
@@ -191,7 +235,7 @@ const view = fc.oneof(
   fc.record({ view: fc.constantFrom("states", "interaction") }),
   fc.record({ view: fc.constant("states"), viewOf: list(name, 1) }),
 );
-const end = fc.record({ label, conditions: list(expr), span });
+const end = fc.record({ label, conditions: list(condition), span });
 const scenario = fc
   .tuple(
     fc.record({
@@ -241,7 +285,7 @@ export const legacyFileAst: fc.Arbitrary<FileAst> = fc.record({
   uses: list(fc.record({ path: label, span })),
   values: list(fc.record({ name, def, span })),
   entities: list(fc.record({ name, properties: list(property), span })),
-  defines: list(fc.record({ name, params, body: expr, span })),
+  defines: list(fc.record({ name, params, body: condition, span })),
   ops: list(operation),
   instances: list(
     fc.record(
@@ -261,5 +305,5 @@ export const legacyFileAst: fc.Arbitrary<FileAst> = fc.record({
 });
 
 export const fileAst: fc.Arbitrary<FileAst> = fc
-  .tuple(legacyFileAst, list(fc.record({ name, body: expr, span })))
+  .tuple(legacyFileAst, list(fc.record({ name, body: condition, span })))
   .map(([ast, rules]) => ({ ...ast, ...(rules.length ? { rules } : {}) }));

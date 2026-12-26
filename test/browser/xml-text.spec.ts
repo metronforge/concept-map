@@ -75,14 +75,15 @@ test("server SVG and live scenario updates keep the same valid text", async ({
       document.body.replaceChildren(host);
       const player = mount(host, map, { reducedMotion: true });
       player.dispatch({ type: "scenario", index: 1 });
-      const server = new DOMParser().parseFromString(expected, "image/svg+xml");
+      const server = document.createElement("template");
+      server.innerHTML = expected;
       const read = (root: ParentNode) => [
         root.querySelector("svg")?.getAttribute("aria-label"),
         root.querySelector('[data-node="a"] text')?.textContent,
         root.querySelector('[data-node="b"]')?.getAttribute("aria-label"),
         root.querySelector(".etext")?.textContent,
       ];
-      return { server: read(server), live: read(host) };
+      return { server: read(server.content), live: read(host) };
     },
     { map, markup: renderFigure(map), expected },
   );

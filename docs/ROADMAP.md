@@ -3,14 +3,14 @@
 Concept maps animate processes, protocols, state machines and algorithms.
 See [released versions](../CHANGELOG.md) and [open implementation debt](DEBT.md).
 
-## Next in 1.4
+## Next in 1.5
 
-- Right-angled arrows and shared-line checks ([#539](https://github.com/metronforge/concept-map/issues/539), [#469](https://github.com/metronforge/concept-map/issues/469)).
+- Check the process ([#549](https://github.com/metronforge/concept-map/issues/549), [#547](https://github.com/metronforge/concept-map/issues/547), [#548](https://github.com/metronforge/concept-map/issues/548), [#552](https://github.com/metronforge/concept-map/issues/552)).
 
 ## Later
 
-- 1.5 Check the process ([#549](https://github.com/metronforge/concept-map/issues/549), [#550](https://github.com/metronforge/concept-map/issues/550), [#551](https://github.com/metronforge/concept-map/issues/551), [#548](https://github.com/metronforge/concept-map/issues/548), [#552](https://github.com/metronforge/concept-map/issues/552)).
-- 1.6 Own DSL parser ([#524](https://github.com/metronforge/concept-map/issues/524)).
+- Clean arrows: what is left ([#469](https://github.com/metronforge/concept-map/issues/469), [#563](https://github.com/metronforge/concept-map/issues/563)).
+- 1.6 Write and check in the page ([#566](https://github.com/metronforge/concept-map/issues/566), [#565](https://github.com/metronforge/concept-map/issues/565), [#567](https://github.com/metronforge/concept-map/issues/567)).
 - 1.7 Maps from real runs ([#553](https://github.com/metronforge/concept-map/issues/553)).
 - 1.8 View and clock ([#544](https://github.com/metronforge/concept-map/issues/544), [#545](https://github.com/metronforge/concept-map/issues/545)).
 - Maps over a surface ([#540](https://github.com/metronforge/concept-map/issues/540)).

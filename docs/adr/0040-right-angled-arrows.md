@@ -1,6 +1,6 @@
 # ADR 0040: Right-angled arrows are a shared routing stage
 
-Status: proposed. Slants and overlapping returns obscure the flow.
+Status: accepted by the author on 26 Dec 2026. Slants and overlapping returns obscure the flow.
 
 A format 3 source map may set `layout.routing: "right-angled"` with or without hints. The library loads the same channel stage on demand after any engine. Engine-specific routing duplicates rules and leaves custom engines out. Without the field, layouts stay byte-identical. Resolved maps and hand geometry keep their routes.
 

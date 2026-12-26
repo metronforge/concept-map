@@ -15,6 +15,8 @@ import { checkPackLinks } from "./authoring-links.mjs";
 
 const guidePath = "docs/AUTHORING.md";
 const docs = [guidePath, "docs/FORMAT.md", "docs/dsl/REFERENCE.md"];
+const kitchen = "examples/dsl/corpus/kitchen.cmp";
+const examples = [kitchen, "examples/dsl/stdlib/playwright.cmp"];
 const repository = resolve(".");
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
 
@@ -30,6 +32,10 @@ function unpackGuide(root) {
   assert.deepEqual(
     files.filter((path) => path.startsWith("docs/")).sort(),
     docs,
+  );
+  assert.deepEqual(
+    files.filter((path) => path.startsWith("examples/")).sort(),
+    examples,
   );
   const installed = join(root, "node_modules/@metronforge/concept-map");
   mkdirSync(dirname(installed), { recursive: true });
@@ -104,6 +110,16 @@ function runExamples(root, cli, guide) {
   checkMissingAfter(root, cli, cmp, failure);
 }
 
+function checkShippedExample(installed, cli, guide) {
+  assert.ok(guide.includes(`](../${kitchen})`));
+  const output = execFileSync(
+    process.execPath,
+    [cli, "check", "--all-orders", kitchen],
+    { cwd: installed, encoding: "utf8" },
+  );
+  assert.match(output, /all orders checked .*"Dinner is served"\n$/);
+}
+
 const errors = {
   "reserved-property": "4:3:",
   "unset-property": '4:1: scenario "Check before measuring":',
@@ -146,6 +162,7 @@ test("the packed authoring guide ships and its examples and diagnostics work", (
     checkPackLinks(installed, files, docs, repository);
     const cli = join(installed, "dist/dsl/cli.js");
     runExamples(root, cli, guide);
+    checkShippedExample(installed, cli, guide);
     checkDiagnostics(cli, guide);
   } finally {
     rmSync(root, { recursive: true, force: true });

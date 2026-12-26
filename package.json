@@ -37,6 +37,7 @@
     "dist/",
     "src/",
     "css/",
+    "examples/dsl/corpus/kitchen.cmp",
     "examples/dsl/stdlib/",
     "docs/AUTHORING.md",
     "docs/dsl/REFERENCE.md",

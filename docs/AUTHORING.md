@@ -1,6 +1,7 @@
 # Write and check a map
 
-- Use `.cmp` for conditions, changing values or parallel work. See the [language reference](dsl/REFERENCE.md).
+- Use `.cmp` for conditions, changing values or parallel work. See the [language reference](dsl/REFERENCE.md)
+  and a complete file with two lanes, [the kitchen](../examples/dsl/corpus/kitchen.cmp).
 - Use JSON to tell a story. See [format 3](FORMAT.md) and the [source schema](../source-map.schema.json).
 - Use the trace recorder for code that already runs. See the [GCD example](https://github.com/metronforge/concept-map/blob/main/examples/gcd/trace.mjs).
 
@@ -119,18 +120,25 @@ of the story. To check the drawing of a process, run `npx concept-map check --dr
 
 ## Choose a check
 
-| Command                                      | What it finds and what the exit code means                                                                 |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `concept-map check process.cmp`              | Runs the written scenarios. 0 passes, 1 fails.                                                             |
-| `concept-map check --all-orders process.cmp` | Tries other allowed lane orders. 1 finds a failure. 0 may include an incomplete check, so read the report. |
-| `concept-map check --coverage process.cmp`   | Lists unused operations, outcomes, ends and enum values. 0 even with gaps. 1 on an error.                  |
-| `concept-map fmt --check process.cmp`        | Checks formatting. 0 matches, 1 needs formatting or has a syntax error.                                    |
-| `concept-map check --drawing process.cmp`    | With `@dagrejs/dagre`, also lists hard defects of the drawing. 1 on a defect.                              |
-| `concept-map preview process.cmp`            | With `@dagrejs/dagre`, writes HTML to inspect. 0 wrote the page, 1 failed.                                 |
-| `concept-map check map.json`                 | Checks JSON, lays it out and lists hard defects. 0 means none, 1 means an error or hard defects.           |
+| Command                                      | What it finds and what the exit code means                                                               |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `concept-map check process.cmp`              | Runs the written scenarios. 0 passes, 1 fails.                                                           |
+| `concept-map check --all-orders process.cmp` | Tries all allowed lane orders. 1 finds a failure, an `end` that no order reaches or an incomplete check. |
+| `concept-map check --coverage process.cmp`   | Lists unused operations, outcomes, ends and enum values. 0 even with gaps. 1 on an error.                |
+| `concept-map fmt --check process.cmp`        | Checks formatting. 0 matches, 1 needs formatting or has a syntax error.                                  |
+| `concept-map check --drawing process.cmp`    | With `@dagrejs/dagre`, also lists hard defects of the drawing. 1 on a defect.                            |
+| `concept-map preview process.cmp`            | With `@dagrejs/dagre`, writes HTML to inspect. 0 wrote the page, 1 failed.                               |
+| `concept-map check map.json`                 | Checks JSON, lays it out and lists hard defects. 0 means none, 1 means an error or hard defects.         |
 
 Read each `fix:` line for a suggested edit. Use `check --json` for diagnostics with codes and positions.
-A passing process check covers only the described scenarios and orders. Without `--drawing` it says nothing about the drawing.
+
+## What a passing check does not prove
+
+- **Conditions.** In a file that passes, every `requires` was true each time it was read. No step was refused, so the file still passes if you delete a `requires`.
+  A scenario cannot expect a refusal yet.
+- **Rules.** A `rule` is checked only in the runs you wrote, not in every run that the model allows.
+- **Orders.** Plain `check` runs one order of the lanes. Use `--all-orders` to try the others.
+- **The drawing and the real system.** Without `--drawing` the check says nothing about the drawing. It never looks at your real system.
 
 ## Shape the story
 
@@ -139,6 +147,10 @@ Use short labels, one action per step and about 12 nodes at most. Write one run 
 - **Standing rules** name facts that must hold at the start and after each step.
 - **Outcomes** name different results of one operation. Use a guard for each.
 - **Variables** expose values readers need. Use `show` in `.cmp` or `variables` and hop `set` in JSON.
+- **Races** need one `end` for each result. The first `end` that matches counts. Plain `check` and the map show one run, and the lane written first moves first.
+  `--all-orders` tries the others. If it says `needs after` and both results are allowed, add an `end`. The `after` would remove the race.
+- **Shared instances** can be named inside an operation, as in `effect shelf.full := true`. In `view interaction`, arrows go only to arguments.
+- **Constants** are definitions without parameters. Write `define maxTries() = 2` and use `maxTries()`.
 - **Kinds** explain what nodes stand for with icons or colours. Use `look` in `.cmp` or `kinds` in JSON.
 - **Shapes** carry meaning, such as a diamond for a decision. Set them in a `look` or kind.
 - **Placement hints** express an order with `place` or `layout.hints`. Let layout find the coordinates.

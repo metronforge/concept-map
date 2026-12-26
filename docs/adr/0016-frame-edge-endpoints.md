@@ -1,36 +1,14 @@
 # ADR 0016: may frames be edge endpoints?
 
-Status: accepted — option 2 with the proposed semantics (author, 2026-11-15);
+Status: accepted by the author, 2026-11-15;
 implementation after the default engine is chosen (task 0.2.0 item 4)
 
 ## Evidence and current contract
 
-Book map `2-1` deliberately uses a frame as an edge endpoint:
-
-```json
-{
-  "frames": {
-    "outer": {
-      "label": "OUTER LOOP · FIND THE ELEMENT",
-      "box": [14, 132, 392, 370],
-      "showWith": ["resolve"]
-    }
-  },
-  "edges": {
-    "timeout_outer": {
-      "from": "timeout",
-      "to": "outer",
-      "path": "M347 60 V84 H280 V130"
-    }
-  }
-}
-```
-
-This is an excerpt; optional edge label, badge and styling are omitted here.
-The edge is shown in scenario `how`, step `one-timeout-for-both-loops`. It is not
-used in any flow. The path ends at y=130, two units above the frame's top edge.
-There is no node `outer`, but there is a frame `outer`. Treating this as a typo
-or inventing an invisible node would lose the author's distinction.
+Book map `2-1` deliberately uses a frame as an edge endpoint. The edge `timeout_outer` runs from the node `timeout`
+to the frame `outer`, in scenario `how`, step `one-timeout-for-both-loops`. No flow uses it. Its path ends at y=130, two
+units above the frame's top edge. There is no node `outer`. Treating this as a typo or inventing an invisible node
+would lose the author's distinction.
 
 The structural schema permits the string. The resolved renderer draws the given
 path without resolving its endpoints. The new layout boundary validates endpoints
@@ -39,24 +17,15 @@ against nodes only and rejects it with `edges.timeout_outer.to: unknown node
 The current D7 check is correct for its node-only contract; the contract needs
 an explicit decision rather than a book-specific exception.
 
-## Options
+## Decision
 
-1. **Keep endpoints node-only.** Frames remain decorative group boundaries. The
-   book must remodel this relationship or its authoring adapter must translate
-   it. Validation stays simple, but there is no semantically equivalent node
-   endpoint in this example.
-2. **Allow node or frame endpoints as strings** (recommended). Keep `from` and
-   `to`, resolve each ID uniquely across nodes and frames, and reject ambiguous
-   references. This preserves the book's existing vocabulary and representation.
-3. **Use explicit tagged endpoints**, such as `{ "frame": "outer" }` and
-   `{ "node": "timeout" }`. This avoids cross-namespace ambiguity, but changes
-   public types and map syntax. A migration rule and format/version decision
-   would be required before implementation.
+`from` and `to` name a node or a frame, as strings. This keeps the book's vocabulary and representation.
 
-Allowing frame endpoints only on hand-resolved maps is not recommended: it would
-make the source and resolved semantic contracts disagree (ADR 0011).
+Rejected: node-only endpoints, because no node means the same in this example; tagged endpoints such as
+`{ "frame": "outer" }`, because they change public types and map syntax; frame endpoints only on hand-resolved maps,
+because the source and resolved contracts would disagree (ADR 0011).
 
-## Proposed semantics if option 2 is approved
+## Semantics
 
 - An edge may connect node→node, node→frame, frame→node or frame→frame.
   A frame is an annotation target, not a new executable node or a lane.
@@ -77,7 +46,7 @@ make the source and resolved semantic contracts disagree (ADR 0011).
 - `showWith` means visibility triggers, not complete group membership. Do not
   infer containment, nesting or compound-engine constraints from that list.
 
-## Proposed layout treatment and acceptance criteria
+## Layout treatment and acceptance criteria
 
 For fully resolved maps, validate endpoint existence/ambiguity and preserve all
 hand geometry exactly, including the book's deliberate two-unit arrow gap.
@@ -108,16 +77,4 @@ Required verification for a separately approved implementation:
   cases and explicit failures for any unsupported cases. No engine quality or
   default decision is inferred from these contract tests.
 
-## Decision
-
-Option 2: `from` and `to` name a node or a frame. Unknown and ambiguous IDs are
-errors with the full path. `show`, `current`, `flow.node` and the other lists
-stay node-only; flow edges touching a frame are rejected until group animation
-is defined. Visibility stays as in "Proposed semantics".
-
-Implementation is a separate `feat` pull request after task item 4 has chosen
-the default engine, because routing frame-touching edges for source maps
-depends on it. That pull request first makes the open routing cases above
-concrete (attachment, nesting, empty frames, self-edges, source frame sizing)
-and then meets the verification list. Until then the validator, fixtures and
-rendering stay as they are.
+Implementation is a separate pull request after the default engine is chosen, because routing depends on it.

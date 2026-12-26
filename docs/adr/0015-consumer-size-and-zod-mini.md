@@ -41,39 +41,12 @@ The five executable limits in `.size-limit.js` replace the peer-external mixed
 entry budget. Dependency bundling is intentional for measurement only: published
 files remain unbundled ESM and Zod remains a shared peer (ADR 0007).
 
-## Proposed Zod Mini decision — stop for the author
-
-Recommendation: retain classic Zod for the public shared kernel for now. Do not
-silently switch existing schema exports to Mini. Reconsider a separately reviewed
-migration only if the remaining validation cost is unacceptable.
-
-Alternatives:
-
-1. **Retain classic Zod** (recommended): keep the existing method-based public
-   schemas, generic `z.ZodType` leaves and the book's schema-extension workflow.
-   Validation consumers pay the measured cost above; playback-only consumers do
-   not. No migration is required.
-2. **Migrate the public kernel to Mini**: potentially reduce validation bundles,
-   but change the exposed types and schema-building API. Audit consumers using
-   `.extend()`, `.default()`, `.optional()`, refinements and `instanceof`; update
-   API reports, JSON Schema parity, defaults, unknown-key behavior and errors.
-   Treat this as a separate breaking proposal with a migration guide and measured
-   project-specific savings before adoption.
-3. **Keep classic public schemas and add a private Mini validator**: avoids a
-   direct public schema change but risks duplicate validators, drift and shipping
-   both implementations. Not recommended without evidence of a net reduction.
-
-[Zod's official Mini documentation](https://zod.dev/packages/mini) describes its
-functional API and `ZodMiniType` rather than classic `ZodType`. Its example size
-reductions are not measurements of this project's schemas. This PR neither
-migrates to Mini nor claims a Mini size result. The author must choose before any
-such implementation starts.
-
 ## Decision
 
-The author accepts the packaging correction and the five budgets, and option 1:
-classic Zod stays the public schema kernel. Revisit only with a measurement
-showing the custom element (task item 5) is too heavy because of validation.
+The author accepted the packaging correction, the five budgets and classic Zod as the public schema kernel, until a
+measurement shows that validation makes the custom element too heavy. The amendment below replaced classic Zod.
+A private Mini validator beside classic public schemas was not recommended: two validators can drift apart, and both
+would ship.
 
 ## Integration budget
 
@@ -95,15 +68,12 @@ scenario. The 40,650-byte limit is unchanged.
 
 ### Context
 
-The original decision kept classic Zod until a measured migration justified
-changing the public schemas. The later comparison found that validation cost
-could be reduced while preserving map data, parsed outputs and validation
-messages. The migration shipped in [PR #87](https://github.com/metronforge/concept-map/pull/87).
+A later comparison found that validation cost could be reduced while preserving
+map data, parsed outputs and validation messages. The migration shipped in [PR #87](https://github.com/metronforge/concept-map/pull/87).
 
 ### Decision
 
-The exported map schemas now use `zod/mini`. This replaces the earlier choice
-to retain classic Zod. Keep Zod as a shared peer dependency and continue to
+The exported map schemas now use `zod/mini`. Keep Zod as a shared peer dependency and continue to
 measure consumer bundles with that dependency included.
 
 ### Consequences

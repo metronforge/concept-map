@@ -1,0 +1,32 @@
+// expect-error: not all orders checked (50000 states)
+// Three independent lanes of 40 steps have 41 * 41 * 41 = 68,921 states.
+entity Machine {}
+
+first: Machine
+second: Machine
+third: Machine
+
+op stamp(m: Machine)
+
+scenario "Stamp" {
+  parallel {
+    lane first {
+      repeat 40 {
+        step "Stamp first": stamp(first)
+      }
+    }
+    lane second {
+      repeat 40 {
+        step "Stamp second": stamp(second)
+      }
+    }
+    lane third {
+      repeat 40 {
+        step "Stamp third": stamp(third)
+      }
+    }
+  }
+  end "Stamped" {
+    true
+  }
+}

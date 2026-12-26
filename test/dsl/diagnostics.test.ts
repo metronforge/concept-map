@@ -48,6 +48,18 @@ function observe(file: string, work: () => unknown, covered: Set<string>) {
   }
 }
 
+/** These errors need every order, so a plain check does not find them. */
+function orderCodes(covered: Set<string>) {
+  const directory = join(repo, negative, "all-orders");
+  const files = readdirSync(directory).map((name) => join(directory, name));
+  const { status, files: checked } = checkJson("--all-orders", ...files);
+  expect(status).toBe(1);
+  for (const { file, diagnostics } of checked) {
+    expect(diagnostics, file).toHaveLength(1);
+    covered.add(diagnostics[0].code);
+  }
+}
+
 async function mapCodes(covered: Set<string>) {
   const source = JSON.parse(
     readFileSync(join(repo, "examples/coffee/map.json"), "utf8"),
@@ -126,6 +138,7 @@ test("each stable diagnostic code is produced by real input", async () => {
   expect(warning.status).toBe(0);
   expect(warning.files[0].diagnostics[0].severity).toBe(2);
   covered.add(warning.files[0].diagnostics[0].code);
+  orderCodes(covered);
   await mapCodes(covered);
   expect([...covered].sort()).toEqual([...errorCodes].sort());
 });

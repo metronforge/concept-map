@@ -68,6 +68,7 @@ test("the corpus and standard library round-trip with comments and pass fmt --ch
   const files = [
     ...cmpFiles(corpus),
     ...cmpFiles(negative),
+    ...cmpFiles(join(negative, "all-orders")),
     ...cmpFiles("examples/dsl/stdlib"),
   ];
   const printable: string[] = [];

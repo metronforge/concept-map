@@ -5,6 +5,7 @@ import { isDslError } from "./errors.js";
 
 const USAGE = `Usage:
   concept-map check <file.cmp>...              parse, validate and run every scenario
+  concept-map check --coverage [--json] <file.cmp>...  report unshown declarations
   concept-map fmt [--check] <file.cmp>...      format files or list those that would change
   concept-map compile <file.cmp>               print the program as JSON
   concept-map run <file.cmp> [--scenario NAME] print scenario traces as JSON
@@ -40,7 +41,9 @@ async function dispatch(
   const cli = await import("./cli/commands.js");
   switch (command) {
     case "check":
-      return cli.check(rest);
+      return rest.includes("--coverage")
+        ? (await import("./cli/coverage.js")).checkCoverage(rest)
+        : cli.check(rest);
     case "fmt": {
       const checkOnly = file === "--check";
       const files = checkOnly ? rest.slice(1) : rest;

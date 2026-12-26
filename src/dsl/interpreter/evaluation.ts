@@ -2,7 +2,11 @@ import type { Expr } from "../ast.js";
 import { TypedState } from "./types.js";
 import { equal, Fault, isRef, isSet, type Env, type Val } from "./values.js";
 
+const DEFINITION_DEPTH = 64;
+
 export class Machine extends TypedState {
+  private definitionDepth = 0;
+
   evaluate(e: Expr, env: Env): Val {
     switch (e.kind) {
       case "number":
@@ -117,6 +121,13 @@ export class Machine extends TypedState {
         `${name} takes ${def.params.length} argument(s), got ${args.length}`,
       );
     }
-    return this.evaluate(def.body, this.bind(def.params, args, name));
+    if (this.definitionDepth === DEFINITION_DEPTH)
+      throw new Fault(`definition "${name}" calls itself too deeply`);
+    this.definitionDepth++;
+    try {
+      return this.evaluate(def.body, this.bind(def.params, args, name));
+    } finally {
+      this.definitionDepth--;
+    }
   }
 }

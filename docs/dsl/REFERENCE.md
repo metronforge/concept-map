@@ -16,9 +16,8 @@ Write a process as executable scenarios in a `.cmp` file. Start with the [author
 A **fact** is one property value, such as `thermo.reading == 36.9`. The **state** collects the facts for all
 instances. Two properties can share a type. An operation can read or change several entities.
 
-A concept enters the kernel only if these five cannot express it. For example, a definition such as `define fever(p:
-Person) = p.bodyTemp > 37.0` computes a fact from the current state. To remember a past event, store a property such
-as `served: boolean`.
+A concept enters the kernel only if these five cannot express it. A definition such as `define fever(p: Person) = p.bodyTemp > 37.0` computes a fact from the current state.
+Evaluation permits up to 64 nested definition calls. To remember a past event, store a property such as `served: boolean`.
 
 | Derived concept           | Kernel form                                                                            |
 | ------------------------- | -------------------------------------------------------------------------------------- |

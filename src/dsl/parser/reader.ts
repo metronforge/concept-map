@@ -39,6 +39,11 @@ export class Reader {
   take(...kinds: string[]): Token {
     const token = this.peek();
     if (!kinds.includes(token.kind)) throw new UnexpectedToken(token);
+    if (
+      token.kind === "number literal" &&
+      !Number.isFinite(Number(token.image))
+    )
+      throw new DslSyntaxError("number is too large", this.span(token));
     this.index++;
     return token;
   }

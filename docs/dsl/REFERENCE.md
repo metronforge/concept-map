@@ -1,7 +1,7 @@
-# Experimental concept map DSL
+# The process language
 
 Write a process as executable scenarios in a `.cmp` file. Start with the [authoring guide](../AUTHORING.md) and see the
-[language decisions](https://github.com/metronforge/concept-map/blob/main/docs/adr/0038-dsl.md).
+[language decisions](https://github.com/metronforge/concept-map/blob/main/docs/adr/0038-dsl.md). The language is preparing for stability. See [what 1.x promises](#grammar-and-stability).
 
 ## Kernel
 
@@ -59,7 +59,8 @@ entity type. Outcome names are local to an operation.
 ### Executing a scenario
 
 Each scenario starts fresh. The interpreter applies property defaults first, then the assignments in `start`. Within
-each group, it evaluates all assignments against the same state before writing any values.
+each group, it evaluates all assignments against the same state before writing any values. So a value in `start`
+that reads a property set by the same `start` is an error (`invalid-start`). Write the value out again instead.
 
 Loading a file checks the types of all expressions once, also where no scenario comes. Comparing values that can never be
 equal is an error too. Values that may be `none`, unset properties and number ranges are checked during the run.
@@ -69,14 +70,15 @@ The interpreter executes each step in four stages.
 1. Bind the operation's arguments and check their types. If the operation declares a performer, the step must supply
    a matching instance with `by`. Otherwise the step must omit `by`.
 2. Check every `requires` condition against the current state. A false precondition stops the run at this step.
-3. If the operation declares outcomes, select one. A step that names an outcome must satisfy its `when` guard if
-   present. An unguarded outcome requires an explicit choice. Without a choice, exactly one guard must be true.
+3. If the operation declares outcomes, select one. A step that names an outcome with a `when` guard needs that guard to
+   be true and the guards of all other outcomes to be false. A second true guard is an error (`ambiguous-outcome`). An
+   outcome without `when` is the author's choice and must be named. Without a name, exactly one guard must be true.
 4. Apply the common effects and the selected outcome's effects together. Evaluate paths and expressions in the state
    before the step. Record the changes and the resulting state in the trace.
 
 `rule NAME = EXPRESSION` uses the same expressions as `define`, without parameters. Rules have unique names across imports and run in declaration order, imported files first, after initialization and each complete step. The first false rule or expression fault stops the run. A rule must return a boolean. As with `requires`, reading through `none` faults. Guard with `pan.on == none or pan.on.heat != off`. Rules never appear on maps.
 
-The first matching `end` supplies the trace's end label. Declared but unmatched ends fail. With no `end`, the trace has no end label. Finished examples require an explicit end.
+The first matching `end` supplies the trace's end label. If ends are declared and none matches, the run fails. With no `end`, the trace has no end label. A scenario may declare several ends, for example one for each result of a race.
 
 ### Order and parallel work
 
@@ -89,27 +91,33 @@ Only a step inside a lane may end with `after`. Each quoted label must identify 
 the same block after repetition expands. Nested blocks have separate label scopes. A lane waits until every named
 step has run. If a whole round makes no progress, the interpreter reports the waiting steps.
 
-In [the kitchen](https://github.com/metronforge/concept-map/blob/main/examples/dsl/corpus/kitchen.cmp), `after "Fry"` makes Anna wait for Boris before she serves
+`check --all-orders` tries every order that the lanes and `after` allow. It fails when an order fails, when no order
+reaches a declared `end` (`unreachable-end`) and when it stops at its limit of 50,000 states before it has tried all
+orders (`orders-incomplete`). It reports an unreachable end only after it has tried all orders.
+
+In [the kitchen](../../examples/dsl/corpus/kitchen.cmp), `after "Fry"` makes Anna wait for Boris before she serves
 dinner. The order describes logical time. Elapsed time matters only when the model represents it explicitly.
 
 ## Grammar and stability
 
-The entire language is experimental. The table distinguishes the core grammar from provisional extensions.
+The language is preparing for stability. Until the author declares it stable, it can change in a minor version. Then
+this promise holds for 1.x: **a file that passed keeps passing with the same result.** [The decision record](https://github.com/metronforge/concept-map/blob/main/docs/adr/0042-language-stability.md) gives reasons and costs.
 
-| Constructs                                                                                                                                    | Status      |
-| --------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `ID`, `NUM`, `STRING`, comments and whitespace                                                                                                | Core        |
-| `file`, `use`, `entity`, `property` and defaults, `instance` and labels                                                                       | Core        |
-| `value`, `type`, `number`, ranges, `unit`, `boolean`, `text`, enumerations, `set of` and optional types (`?`)                                 | Core        |
-| `define`, `op`, `params`, `param`, `by`, `requires`, `effects` (`effect`), `assignment`, `outcome`, `when`                                    | Core        |
-| `rule`                                                                                                                                        | Provisional |
-| `scenario`, `start`, `item`, `parallel`, `lane`, `repeat`, `step`, `end`                                                                      | Core        |
-| `path`, `args`, `primary`, `postfix`, grouping, function calls including `min` and `max`, literals including sets, `true`, `false` and `none` | Core        |
-| `expr` (`or`), `conjunction` (`and`), `negation` (`not`), `comparison` (including `in`), `sum`, `product`, `unary` and their operators        | Core        |
-| `view` (`interaction`, `states` and the list of watched instances)                                                                            | Provisional |
-| `place` (`right-of`, `left-of`, `above`, `below`)                                                                                             | Provisional |
-| `details` on an operation                                                                                                                     | Provisional |
-| `actual`, `note` and `after` on a step                                                                                                        | Provisional |
+- New findings about such a file are warnings with exit code 0. Minor versions can add new forms.
+- Old forms are removed only in 2.0. Before that, a form works for one more version with a warning, and `fmt` rewrites
+  it. Files have no version line.
+- If a later version adds a built-in function, a definition in the file with the same name wins.
+
+| Part                                                                                                                                                          | Status       |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| Names, numbers, strings and comments. `value` with ranges, units and enumerations, `entity`, properties, defaults, sets, optional types, instances and labels | Covered      |
+| `define`, `op`, `by`, `requires`, `effect`, `outcome`, `when`, `rule` and all expressions                                                                     | Covered      |
+| `scenario`, `start`, `step`, `parallel`, `lane`, `after`, `repeat`, `note`, `end`, `view interaction`, `show`, `look`                                         | Covered      |
+| Names, options and exit codes of the commands, the JSON of `map` and `run`, error kinds and codes                                                             | Covered      |
+| The picture, step texts, the wording of messages, the functions and types of `./dsl`                                                                          | Not covered  |
+| `view states`, `actual`, `details`, `icon` declarations, `use`, `place`, `arrow`                                                                              | Experimental |
+
+An experimental form can change in a minor version, and so can the result of a file that uses it.
 
 In the grammar below, quotes mark literal tokens, brackets enclose an optional part and braces enclose zero or more
 repetitions.
@@ -170,7 +178,7 @@ digits with an optional fractional part. `STRING` uses double quotes on one line
 character. The lexer skips whitespace and collects `//` comments through the end of the line so the printer can keep
 them with their items.
 
-The [reserved words](../AUTHORING.md#reserved-words) cannot be names. Contextual words such as `rule`, and view names
+The [reserved words](../AUTHORING.md#reserved-words) cannot be names. Some of them have no meaning yet and are kept for later expressions. Contextual words such as `rule`, and view names
 such as `interaction` and `states`, are ordinary identifiers outside their grammar positions.
 
 ### Composite values (reserved)
@@ -266,20 +274,20 @@ stay lit.
 
 Install `@metronforge/concept-map` and add `@dagrejs/dagre` for preview and watch. Run the package's `concept-map` command or use `node dist/dsl/cli.js` after building a checkout.
 
-| Command                                           | Result                                                                                                                                |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `concept-map check [--json] <files>`              | Loads and runs every scenario. Reports reached ends, the first failure of each scenario, and up to 20 wrong types per file.           |
-| `concept-map check <map.json>...`                 | Checks the fields, names and drawing of JSON maps, laid out with dagre at their natural width. Does not check the logic of the story. |
-| `concept-map check --drawing [--json] <files>`    | Also lays each process out with dagre and lists hard defects and dropped hints. Cannot combine with `--coverage` or `--all-orders`.   |
-| `concept-map check --coverage [--json] <files>`   | Reports unused operations, unreached outcomes and ends, and unseen enum values by file. Incomplete coverage exits 0.                  |
-| `concept-map check --all-orders [--json] <files>` | Checks up to 50,000 states per scenario, reporting a shortest failure or an incomplete check. Cannot combine with `--coverage`.       |
-| `concept-map fmt <files>`                         | Formats each file in place, preserving comments. Only the file's syntax is needed.                                                    |
-| `concept-map fmt --check <files>`                 | Lists the files that would change and exits with 1 if any need formatting. Writes no files.                                           |
-| `concept-map compile <file>`                      | Prints the loaded program as JSON with imports resolved and repeats expanded.                                                         |
-| `concept-map run <file> [--scenario NAME]`        | Prints all traces as a JSON array or a single named trace as an object.                                                               |
-| `concept-map map <file>`                          | Runs the scenarios and prints the validated source map as JSON.                                                                       |
-| `concept-map preview <file> [-o OUT.html]`        | Lays out the map with dagre and writes a self-contained HTML page with the player. Prints hard defects as warnings.                   |
-| `concept-map watch <file> [--port N]`             | Serves a live preview on localhost, by default on port 4321. Saving a `.cmp` file under the watched directory triggers a rebuild.     |
+| Command                                           | Result                                                                                                                                                               |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `concept-map check [--json] <files>`              | Loads and runs every scenario. Reports reached ends, the first failure of each scenario, and up to 20 wrong types per file.                                          |
+| `concept-map check <map.json>...`                 | Checks the fields, names and drawing of JSON maps, laid out with dagre at their natural width. Does not check the logic of the story.                                |
+| `concept-map check --drawing [--json] <files>`    | Also lays each process out with dagre and lists hard defects and dropped hints. Cannot combine with `--coverage` or `--all-orders`.                                  |
+| `concept-map check --coverage [--json] <files>`   | Reports unused operations, unreached outcomes and ends, and unseen enum values by file. Incomplete coverage exits 0.                                                 |
+| `concept-map check --all-orders [--json] <files>` | Tries all lane orders, up to 50,000 states per scenario. Exits 1 with a shortest failure, unreachable ends or an incomplete check. Cannot combine with `--coverage`. |
+| `concept-map fmt <files>`                         | Formats each file in place, preserving comments. Only the file's syntax is needed.                                                                                   |
+| `concept-map fmt --check <files>`                 | Lists the files that would change and exits with 1 if any need formatting. Writes no files.                                                                          |
+| `concept-map compile <file>`                      | Prints the loaded program as JSON with imports resolved and repeats expanded.                                                                                        |
+| `concept-map run <file> [--scenario NAME]`        | Prints all traces as a JSON array or a single named trace as an object.                                                                                              |
+| `concept-map map <file>`                          | Runs the scenarios and prints the validated source map as JSON.                                                                                                      |
+| `concept-map preview <file> [-o OUT.html]`        | Lays out the map with dagre and writes a self-contained HTML page with the player. Prints hard defects as warnings.                                                  |
+| `concept-map watch <file> [--port N]`             | Serves a live preview on localhost, by default on port 4321. Saving a `.cmp` file under the watched directory triggers a rebuild.                                    |
 
 The formatter indents blocks by two spaces and separates top-level declarations with one blank line; one-line
 declarations of the same kind (`use`, `value`, `define`, `rule`, instances, `place`) stay together unless a comment starts a
@@ -291,7 +299,7 @@ A trace from `run` contains the start state, each step's outcome, changes and fu
 reached. The [program schema](https://github.com/metronforge/concept-map/blob/main/test/dsl/program-schema.ts) checks the JSON from `compile` in the corpus tests.
 
 `@metronforge/concept-map/dsl` exports `parse`, `print`, `loadProgram`, `runAll`, `runScenario` and `toSourceMap`.
-The entry, language and command are experimental. Pass `loadProgram(path, read)` a synchronous reader that returns
+These functions and their types are experimental. Pass `loadProgram(path, read)` a synchronous reader that returns
 text or throws on failure. Paths use forward slashes. Imports resolve relative to the containing file, and each
 normalized path is read once.
 
@@ -324,21 +332,17 @@ The data includes the span, scenario and step when known. `check --json` writes 
 
 ### Declarations and operations
 
-| Message                                            | Negative example                                                                                                            | Code                    |
-| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| `value type "Power" is already declared at …`      | [duplicate-value.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/duplicate-value.cmp)           | `duplicate-declaration` |
-| `entity "Button" is already declared at …`         | [duplicate-entity.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/duplicate-entity.cmp)         | `duplicate-declaration` |
-| `definition "ready" is already declared at …`      | [duplicate-definition.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/duplicate-definition.cmp) | `duplicate-declaration` |
-| `operation "click" is already declared at …`       | [duplicate-operation.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/duplicate-operation.cmp)   | `duplicate-declaration` |
-| `instance "email" is already declared at …`        | [duplicate-instance.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/duplicate-instance.cmp)     | `duplicate-declaration` |
-| `entity Light declares "powered" twice`            | [duplicate-property.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/duplicate-property.cmp)     | `duplicate-declaration` |
-| `operation inspect declares outcome "ready" twice` | [duplicate-outcome.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/duplicate-outcome.cmp)       | `duplicate-declaration` |
-| `unknown type "WaterState"`                        | [unknown-type.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/unknown-type.cmp)                 | `unknown-type`          |
-| `instance light: "Power" is not an entity`         | [instance-not-entity.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/instance-not-entity.cmp)   | `unknown-type`          |
-| `place: unknown instance "confirm"`                | [unknown-place.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/unknown-place.cmp)               | `unknown-instance`      |
-| `unknown operation "submitForm"`                   | [unknown-operation.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/unknown-operation.cmp)       | `unknown-operation`     |
-| `fill takes 2 argument(s), got 1`                  | [operation-arity.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/operation-arity.cmp)           | `invalid-arity`         |
-| `resolve has no outcome "ready"`                   | [unknown-outcome.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/unknown-outcome.cmp)           | `unknown-outcome`       |
+| Message                                                                                              | Negative example                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Code                    |
+| ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| `entity "Button" is already declared at …`, also for a value type, definition, operation or instance | [duplicate-entity.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/duplicate-entity.cmp), [duplicate-value.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/duplicate-value.cmp), [duplicate-definition.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/duplicate-definition.cmp), [duplicate-operation.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/duplicate-operation.cmp), [duplicate-instance.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/duplicate-instance.cmp) | `duplicate-declaration` |
+| `entity Light declares "powered" twice`                                                              | [duplicate-property.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/duplicate-property.cmp)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `duplicate-declaration` |
+| `operation inspect declares outcome "ready" twice`                                                   | [duplicate-outcome.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/duplicate-outcome.cmp)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `duplicate-declaration` |
+| `unknown type "WaterState"`                                                                          | [unknown-type.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/unknown-type.cmp)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `unknown-type`          |
+| `instance light: "Power" is not an entity`                                                           | [instance-not-entity.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/instance-not-entity.cmp)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `unknown-type`          |
+| `place: unknown instance "confirm"`                                                                  | [unknown-place.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/unknown-place.cmp)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `unknown-instance`      |
+| `unknown operation "submitForm"`                                                                     | [unknown-operation.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/unknown-operation.cmp)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `unknown-operation`     |
+| `fill takes 2 argument(s), got 1`                                                                    | [operation-arity.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/operation-arity.cmp)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `invalid-arity`         |
+| `resolve has no outcome "ready"`                                                                     | [unknown-outcome.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/unknown-outcome.cmp)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `unknown-outcome`       |
 
 ### Parallel steps
 
@@ -390,20 +394,24 @@ The data includes the span, scenario and step when known. `check --json` writes 
 
 ### Performers, conditions and outcomes
 
-| Message                                                                                    | Negative example                                                                                                                    | Code                   |
-| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| `click needs a performer`                                                                  | [missing-performer.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/missing-performer.cmp)               | `missing-performer`    |
-| `render has no performer, but the step names "playwright"`                                 | [extra-performer.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/extra-performer.cmp)                   | `unexpected-performer` |
-| `precondition failed: actionable(l.target) (button.visible is false; …)`                   | [click-too-early.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/click-too-early.cmp)                   | `precondition-failed`  |
-| `precondition failed: ready(t) (thermo.reading is 36.9)`                                   | [forgot-to-shake.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/forgot-to-shake.cmp)                   | `precondition-failed`  |
-| `precondition failed: fries in c.skills (anna.skills is { meat })`                         | [wrong-cook.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/wrong-cook.cmp)                             | `precondition-failed`  |
-| `expected outcome ready, but the state gives notReady (button.visible is false; …)`        | [wrong-outcome.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/wrong-outcome.cmp)                       | `outcome-mismatch`     |
-| `expected outcome hidden, but the state gives no outcome (signIn.visible is true)`         | [expected-outcome-none.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/expected-outcome-none.cmp)       | `outcome-mismatch`     |
-| `expected outcome hidden, but the state gives visible or enabled (signIn.visible is true)` | [expected-outcome-several.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/expected-outcome-several.cmp) | `outcome-mismatch`     |
-| `several outcomes apply (visible, enabled)`                                                | [several-outcomes.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/several-outcomes.cmp)                 | `outcome-required`     |
-| `the outcome of toss is not determined by the state`                                       | [unguarded-outcome.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/unguarded-outcome.cmp)               | `outcome-required`     |
-| `no outcome of inspect applies`                                                            | [no-applicable-outcome.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/no-applicable-outcome.cmp)       | `no-outcome`           |
-| `no end state reached (declared: "Signed in") (signIn.clicked is false)`                   | [missed-end.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/missed-end.cmp)                             | `no-end`               |
+| Message                                                                                    | Negative example                                                                                                                                           | Code                   |
+| ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `click needs a performer`                                                                  | [missing-performer.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/missing-performer.cmp)                                      | `missing-performer`    |
+| `render has no performer, but the step names "playwright"`                                 | [extra-performer.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/extra-performer.cmp)                                          | `unexpected-performer` |
+| `precondition failed: actionable(l.target) (button.visible is false; …)`                   | [click-too-early.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/click-too-early.cmp)                                          | `precondition-failed`  |
+| `precondition failed: ready(t) (thermo.reading is 36.9)`                                   | [forgot-to-shake.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/forgot-to-shake.cmp)                                          | `precondition-failed`  |
+| `precondition failed: fries in c.skills (anna.skills is { meat })`                         | [wrong-cook.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/wrong-cook.cmp)                                                    | `precondition-failed`  |
+| `expected outcome ready, but the state gives notReady (button.visible is false; …)`        | [wrong-outcome.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/wrong-outcome.cmp)                                              | `outcome-mismatch`     |
+| `expected outcome hidden, but the state gives no outcome (signIn.visible is true)`         | [expected-outcome-none.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/expected-outcome-none.cmp)                              | `outcome-mismatch`     |
+| `expected outcome hidden, but the state gives visible or enabled (signIn.visible is true)` | [expected-outcome-several.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/expected-outcome-several.cmp)                        | `outcome-mismatch`     |
+| `several outcomes apply (visible, enabled)`                                                | [several-outcomes.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/several-outcomes.cmp)                                        | `outcome-required`     |
+| `the outcome of toss is not determined by the state`                                       | [unguarded-outcome.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/unguarded-outcome.cmp)                                      | `outcome-required`     |
+| `no outcome of inspect applies`                                                            | [no-applicable-outcome.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/no-applicable-outcome.cmp)                              | `no-outcome`           |
+| `no end state reached (declared: "Signed in") (signIn.clicked is false)`                   | [missed-end.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/missed-end.cmp)                                                    | `no-end`               |
+| Another outcome's `when` is true as well as that of the named one                          | [two-true-outcomes.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/two-true-outcomes.cmp)                                      | `ambiguous-outcome`    |
+| A `start` value reads a property that the same `start` sets                                | [start-reads-itself.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/start-reads-itself.cmp)                                    | `invalid-start`        |
+| No order reaches a declared `end`                                                          | [unreachable-end.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/all-orders/unreachable-end.cmp) with `check --all-orders`     | `unreachable-end`      |
+| The check of all orders stopped before it had tried them all                               | [orders-incomplete.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/all-orders/orders-incomplete.cmp) with `check --all-orders` | `orders-incomplete`    |
 
 ### Map generation
 
@@ -419,7 +427,7 @@ These files pass `check`. Run `concept-map map` on them to exercise the adapter 
 ### Command and API errors
 
 These errors depend on how the caller invokes the tool. The command examples use
-[kitchen.cmp](https://github.com/metronforge/concept-map/blob/main/examples/dsl/corpus/kitchen.cmp).
+[kitchen.cmp](../../examples/dsl/corpus/kitchen.cmp).
 
 | Message                                     | Negative example                                                                                                                                                            | Code               |
 | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |

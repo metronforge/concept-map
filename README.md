@@ -73,8 +73,9 @@ Write `step "Ship": ship(order) after "Pay"` and the check passes. Then
   `npx concept-map check map.json` checks names and the drawing, not the logic
   of the story.
 
-The text language is experimental and can change in a minor version. A check
-speaks about the scenarios you describe, not about your real system.
+The text language is preparing for stability. Until it is declared stable, it
+can change in a minor version. A check speaks about the scenarios you
+describe, not about your real system.
 
 ## Quick start
 

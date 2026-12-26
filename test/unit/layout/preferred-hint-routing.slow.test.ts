@@ -128,14 +128,14 @@ for (const [name, engine] of [
   ["Dagre", dagreEngine],
   ["ELK", elkEngine],
 ] as const) {
-  test.each([597001, 597002, 597003, 597004])(
+  test.each(Array.from({ length: 8 }, (_, i) => 597001 + i))(
     `${name}: preferred layouts report misses (seed %i)`,
     async (seed) => {
       await fc.assert(
         fc.asyncProperty(graph, (sample) =>
           checkPreferences(map(sample), engine),
         ),
-        { seed, numRuns: 40 },
+        { seed, numRuns: 20 },
       );
     },
   );
@@ -148,7 +148,7 @@ for (const [name, engine] of [
         rejected += await checkRequired(() => layout(input, engine));
         rejected += await checkRequired(() => layoutNarrow(input, engine, 39));
       }),
-      { seed: 597005, numRuns: 24 },
+      { seed: 597009, numRuns: 24 },
     );
     expect(rejected).toBeGreaterThan(0);
   });

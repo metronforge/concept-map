@@ -63,11 +63,11 @@ test("the corpus, library and every rejection match the reference at the same po
   const checked = files("test/dsl/negative");
   for (const file of checked) {
     const before = outcome(() => {
-      const program = loadReference(file, read);
+      const program = loadReference(file, readLegacyCorpus);
       return toSourceMap(program, runAll(program));
     });
     const after = outcome(() => {
-      const program = loadProgram(file, read);
+      const program = loadProgram(file, readLegacyCorpus);
       return toSourceMap(program, runAll(program));
     });
     assert.ok("kind" in before, file);

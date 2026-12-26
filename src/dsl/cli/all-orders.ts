@@ -1,14 +1,15 @@
 import { DslScenarioError } from "../errors.js";
 import {
-  initialize,
   reachedEnd,
   runStep,
+  scenarioFault,
   withContext,
 } from "../interpreter.js";
+import { RuleFault } from "../interpreter/rules.js";
 import type { State } from "../interpreter/values.js";
 import type { FlatScenario, Program } from "../program.js";
 import { afterCandidates, available, orderGraph } from "./order-graph.js";
-import { OrderMachine, stateKey } from "./order-state.js";
+import { OrderMachine, startState, stateKey } from "./order-state.js";
 
 export const ORDER_LIMIT = 50_000;
 interface Visit {
@@ -167,8 +168,15 @@ export function allOrders(
 ): Result {
   const machine = new OrderMachine(program);
   const start = withContext(scenario, undefined, () =>
-    initialize(machine, scenario),
+    startState(machine, scenario),
   );
+  if (start instanceof RuleFault)
+    return {
+      complete: false,
+      visited: 1,
+      ends: new Set(),
+      failure: { order: [], error: scenarioFault(scenario, undefined, start) },
+    };
   const graph = orderGraph(scenario);
   const limit = { remaining: budget };
   const result = explore(machine, scenario, start, graph.needs, limit);

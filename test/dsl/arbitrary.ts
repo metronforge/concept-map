@@ -208,7 +208,7 @@ const scenario = fc
   )
   .map(([s, v, show]) => ({ ...s, ...v, ...(show !== undefined && { show }) }));
 
-export const fileAst: fc.Arbitrary<FileAst> = fc.record({
+export const legacyFileAst: fc.Arbitrary<FileAst> = fc.record({
   file,
   arrows: list(
     fc.record(
@@ -259,3 +259,7 @@ export const fileAst: fc.Arbitrary<FileAst> = fc.record({
   ),
   scenarios: list(scenario),
 });
+
+export const fileAst: fc.Arbitrary<FileAst> = fc
+  .tuple(legacyFileAst, list(fc.record({ name, body: expr, span })))
+  .map(([ast, rules]) => ({ ...ast, ...(rules.length ? { rules } : {}) }));

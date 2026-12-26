@@ -109,3 +109,35 @@ test("rejects combined coverage and order checking flags", () => {
     expect(result.stdout).toBe("");
   }
 });
+
+test("finds a rule broken only in another order and verifies the suggested wait", () => {
+  const guarded = race
+    .replace(
+      "op serve(c: Cook) { requires c.ready }",
+      "op serve(c: Cook) { effect second.ready := true }",
+    )
+    .replace(
+      'scenario "Order"',
+      'rule servedWarm = not second.ready or first.ready\nscenario "Order"',
+    );
+  withFile(guarded, (file) => {
+    expect(command([], file).status).toBe(0);
+    const all = command(["--all-orders"], file);
+    expect(all.status, all.stderr).toBe(1);
+    expect(all.stdout).toContain("rule broken: servedWarm");
+    expect(all.stdout).toContain('order: "Serve"');
+    expect(all.stdout).toContain('"Serve" needs after "Warm"');
+    const coverage = command(["--coverage", "--json"], file);
+    expect(coverage.status, coverage.stderr).toBe(0);
+    expect(coverage.stdout).not.toContain("servedWarm");
+  });
+});
+
+test("reports a rule broken at the start as an empty order", () => {
+  withFile("rule startOk = false\n" + race, (file) => {
+    const all = command(["--all-orders"], file);
+    expect(all.status).toBe(1);
+    expect(all.stdout).toContain("rule broken at the start: startOk");
+    expect(all.stdout).toContain("order: (start)");
+  });
+});

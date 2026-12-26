@@ -4,6 +4,7 @@ import type {
   EntityDecl,
   DefineDecl,
   FileAst,
+  InstanceDecl,
   OpDecl,
   LookDecl,
   Param,
@@ -74,6 +75,7 @@ type Kind =
   | "value"
   | "entity"
   | "define"
+  | "rule"
   | "op"
   | "instance"
   | "place"
@@ -84,6 +86,7 @@ const GROUPED = new Set<Kind>([
   "use",
   "value",
   "define",
+  "rule",
   "instance",
   "place",
   "look",
@@ -138,6 +141,11 @@ function arrow({ op, outcome, label, line: pattern, color, span }: ArrowDecl) {
   return line(span, parts.join(" "));
 }
 
+function instance(i: InstanceDecl): string {
+  const label = i.label === undefined ? "" : " " + quote(i.label);
+  return line(i.span, `${i.name}: ${i.type}${label}`);
+}
+
 /** Print one file, retaining the source order across declaration kinds.
  * @beta
  * @experimental
@@ -153,22 +161,18 @@ export function print(ast: FileAst): string {
     add("value", v, line(v.span, `value ${v.name} = ${valueType(v.def)}`));
   for (const e of ast.entities) add("entity", e, entity(e));
   for (const d of ast.defines) add("define", d, definition(d));
+  for (const rule of ast.rules ?? [])
+    add(
+      "rule",
+      rule,
+      line(rule.span, `rule ${rule.name} = ${expression(rule.body)}`),
+    );
   for (const decl of ast.arrows ?? []) add("arrow", decl, arrow(decl));
   for (const decl of ast.looks ?? []) add("look", decl, look(decl));
   for (const icon of ast.icons ?? [])
     add("icon", icon, line(icon.span, `icon ${icon.id} ${quote(icon.path)}`));
   for (const op of ast.ops) add("op", op, operation(op));
-  for (const i of ast.instances) {
-    add(
-      "instance",
-      i,
-      line(
-        i.span,
-        `${i.name}: ${i.type}` +
-          (i.label === undefined ? "" : " " + quote(i.label)),
-      ),
-    );
-  }
+  for (const i of ast.instances) add("instance", i, instance(i));
   for (const p of ast.places)
     add(
       "place",

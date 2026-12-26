@@ -203,6 +203,9 @@ const Scenario = z.strictObject({
 /** The JSON emitted by compile, with imports resolved and repeats expanded. */
 export const ProgramSchema = z.strictObject({
   file: z.string(),
+  rules: z.optional(
+    z.array(z.strictObject({ name: Identifier, body: Expression, span: Span })),
+  ),
   arrows: z.optional(
     z.array(
       z.strictObject({

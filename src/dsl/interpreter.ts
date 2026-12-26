@@ -1,6 +1,7 @@
 import { DslScenarioError } from "./errors.js";
 import { Machine } from "./interpreter/evaluation.js";
 import { because, explain } from "./interpreter/explain.js";
+import { checkRules } from "./interpreter/rules.js";
 import { apply } from "./interpreter/operations.js";
 import {
   Fault,
@@ -33,6 +34,7 @@ export function initialize(machine: Machine, scenario: FlatScenario): State {
   });
   machine.assign(defaults, new Map());
   machine.assign(scenario.start, new Map());
+  checkRules(machine, " at the start");
   return machine.snapshot();
 }
 
@@ -53,6 +55,7 @@ export function runStep(
   const op = machine.program.ops.find((o) => o.name === step.op)!;
   const args = step.args.map((a) => machine.evaluate(a, new Map()));
   const { outcome, changes } = apply(machine, op, step, args);
+  checkRules(machine);
   return {
     index,
     label: step.label,
@@ -99,16 +102,22 @@ export function withContext<T>(
   try {
     return run();
   } catch (error) {
-    if (error instanceof Fault) {
-      throw new DslScenarioError(
-        scenario.name,
-        step?.label,
-        error.message,
-        step?.span ?? scenario.span,
-      );
-    }
+    if (error instanceof Fault) throw scenarioFault(scenario, step, error);
     throw error;
   }
+}
+
+export function scenarioFault(
+  scenario: FlatScenario,
+  step: FlatStep | undefined,
+  error: Fault,
+): DslScenarioError {
+  return new DslScenarioError(
+    scenario.name,
+    step?.label,
+    error.message,
+    step?.span ?? scenario.span,
+  );
 }
 
 /** Runs one scenario. Throws DslScenarioError when a step cannot be executed.

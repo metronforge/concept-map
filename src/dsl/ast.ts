@@ -9,7 +9,6 @@ import type {
   Span,
 } from "./ast/presentation.js";
 export type * from "./ast/presentation.js";
-
 /** @beta @experimental */
 export type TypeRef =
   | { readonly kind: "number" }
@@ -185,6 +184,7 @@ export interface UseDecl {
 
 /** @beta @experimental */
 export interface FileAst {
+  readonly rules?: readonly Pick<DefineDecl, "name" | "body" | "span">[];
   readonly arrows?: readonly ArrowDecl[];
   readonly looks?: readonly LookDecl[];
   readonly icons?: readonly IconDecl[];

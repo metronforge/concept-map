@@ -33,7 +33,7 @@ test("checks JSON maps and process files in one call, in the given order", () =>
   expect(result.status).toBe(0);
   expect(result.stdout).toBe(
     `ok    ${coffee}: 3 nodes, 5 arrows, 2 scenarios\n` +
-      `ok    ${kitchen}: "Dinner" (9 steps) -> Dinner is served\n`,
+      `ok    ${kitchen}: "Dinner" (9 steps) -> Dinner is served; one order checked, --all-orders tries the others\n`,
   );
 });
 

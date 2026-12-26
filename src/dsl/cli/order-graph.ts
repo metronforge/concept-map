@@ -1,4 +1,9 @@
-import { executionOrder, type FlatScenario, type Order } from "../lanes.js";
+import {
+  executionOrder,
+  type FlatScenario,
+  type FlatStep,
+  type Order,
+} from "../lanes.js";
 import { DslScenarioError } from "../errors.js";
 
 interface Graph {
@@ -70,6 +75,20 @@ export function orderGraph(scenario: FlatScenario): Graph {
         ?.filter((step) => step < index)
         .reverse() ?? [],
   };
+}
+
+/** Whether the lanes and `after` allow another order than the one that runs. */
+export function severalOrders(scenario: FlatScenario): boolean {
+  const { needs } = orderGraph(scenario);
+  const indices = new Map(scenario.steps.map((step, index) => [step, index]));
+  let last: FlatStep | undefined;
+  for (const step of executionOrder(scenario)) {
+    // An order is the only one if each step waits for the one before it.
+    if (last?.lane !== undefined && step.lane !== undefined)
+      if (!needs[indices.get(step)!]!.includes(indices.get(last)!)) return true;
+    last = step;
+  }
+  return false;
 }
 
 function shownPositions(scenario: FlatScenario): Map<number, number> {

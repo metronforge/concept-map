@@ -4,13 +4,14 @@ import { basename } from "node:path";
 import type { SourceMap } from "../../schema.js";
 import { variables } from "../adapter/variables.js";
 import type { Trace } from "../interpreter.js";
-import { placeHints, toSourceMap } from "../adapter.js";
+import { toSourceMap } from "../adapter.js";
 import { DslError, errorMessages } from "../errors.js";
-import type { PlaceDecl } from "../ast.js";
 import { warningLine } from "../hint-warnings.js";
 import type { CheckOutput } from "./diagnostics.js";
 import { runAll, runScenario } from "../interpreter.js";
 import { parse } from "../parser.js";
+import type { Program } from "../program.js";
+import { severalOrders } from "./order-graph.js";
 import { isMapFile, loadProgram } from "./read.js";
 import { print } from "../print/index.js";
 
@@ -62,14 +63,17 @@ function reportOmitted(file: string, traces: readonly Trace[]): void {
 function checkProcess(file: string, output: CheckOutput): boolean {
   let all = true;
   const loaded = output.passes(file, () => {
-    const program = loadProgram(file);
+    const program = loadProgram(file, true);
     for (const scenario of program.scenarios) {
       const passed = output.passes(file, () => {
         const trace = runScenario(program, scenario);
         if (!output.json) reportOmitted(file, [trace]);
         const end = trace.end === undefined ? "" : ` -> ${trace.end}`;
+        const others = severalOrders(scenario)
+          ? "; one order checked, --all-orders tries the others"
+          : "";
         output.line(
-          `ok    ${file}: "${trace.scenario}" (${trace.steps.length} steps)${end}`,
+          `ok    ${file}: "${trace.scenario}" (${trace.steps.length} steps)${end}${others}`,
         );
       });
       all &&= passed;
@@ -85,19 +89,16 @@ async function checkProcessDrawing(
   output: CheckOutput,
 ): Promise<boolean> {
   let map: SourceMap | undefined;
-  let places: PlaceDecl[] = [];
+  let program: Program | undefined;
   const mapped = output.passes(file, () => {
-    const program = loadProgram(file);
+    program = loadProgram(file);
     // A library has nothing to draw.
-    if (program.scenarios.length) {
+    if (program.scenarios.length)
       map = toSourceMap(program, runAll(program), titleOf(file));
-      if (map.layout?.hints.length)
-        places = placeHints(program, map.nodes).map(({ place }) => place);
-    }
   });
-  if (!map) return mapped;
+  if (!program || !map) return mapped;
   const { checkDrawing } = await import("./map-file.js");
-  return checkDrawing(file, map, output, places);
+  return checkDrawing(file, program, map, output);
 }
 
 export async function check(

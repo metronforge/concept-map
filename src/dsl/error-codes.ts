@@ -17,6 +17,7 @@ export const errorCodes = [
   "unknown-instance",
   "unknown-scenario",
   "invalid-type",
+  "unit-mismatch",
   "invalid-arity",
   "invalid-value",
   "invalid-target",

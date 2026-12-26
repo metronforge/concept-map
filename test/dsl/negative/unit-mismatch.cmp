@@ -1,0 +1,25 @@
+// expect-error: oven.temp is in °C, but timer.left is in min
+value Temperature = number unit "°C"
+value Duration = number unit "min"
+
+entity Oven {
+  temp: Temperature = 180
+}
+
+entity Timer {
+  left: Duration = 5
+}
+
+oven: Oven
+timer: Timer
+
+op bake() {
+  requires oven.temp > timer.left
+}
+
+scenario "Bake" {
+  step "Start baking": bake()
+  end "Started" {
+    oven.temp > 0
+  }
+}

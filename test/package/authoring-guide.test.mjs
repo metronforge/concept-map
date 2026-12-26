@@ -127,6 +127,7 @@ const errors = {
   "two-true-outcomes":
     '11:3: scenario "Name one of two", step "Inspect the button":',
   "start-reads-itself": '8:5: scenario "Start from the body":',
+  "set-twice-in-step": '11:3: scenario "Reset a pair", step "Reset both":',
   "missed-end": '5:1: scenario "Stopped half way":',
   "all-orders/unreachable-end": '35:3: scenario "Fill an order":',
   "all-orders/orders-incomplete": '11:1: scenario "Stamp":',
@@ -138,6 +139,7 @@ const fixes = {
   "two-true-outcomes":
     "make their conditions mutually exclusive, or move what they share to requires",
   "start-reads-itself": "write the value itself instead of charles.bodyTemp",
+  "set-twice-in-step": "keep one value",
 };
 
 function checkDiagnostics(cli, guide) {

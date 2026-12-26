@@ -1,0 +1,10 @@
+// expect-error: thermo.reading is set twice in one start
+// Equal values are refused as well.
+use "../../../examples/dsl/corpus/thermometer.cmp"
+
+scenario "Start twice" {
+  start {
+    thermo.reading = 36
+    thermo.reading = 36
+  }
+}

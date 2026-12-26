@@ -35,7 +35,7 @@ export function initialize(machine: Machine, scenario: FlatScenario): State {
   });
   machine.assign(defaults, new Map());
   checkStart(machine, scenario.start);
-  machine.assign(scenario.start, new Map());
+  machine.assign(scenario.start, new Map(), "start");
   checkRules(machine, " at the start");
   return machine.snapshot();
 }

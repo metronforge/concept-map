@@ -113,6 +113,7 @@ export function apply(
   const changes = machine.assign(
     [...op.effects, ...(outcome?.effects ?? [])],
     env,
+    "step",
   );
   return { ...(outcome ? { outcome: outcome.name } : {}), changes };
 }

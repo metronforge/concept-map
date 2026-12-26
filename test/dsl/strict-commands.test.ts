@@ -20,6 +20,16 @@ const cases = [
     message:
       ':8:5: scenario "Start from the body": thermo.reading reads charles.bodyTemp, which the same start sets',
   },
+  {
+    file: "test/dsl/negative/set-twice-in-step.cmp",
+    message:
+      ':11:3: scenario "Reset a pair", step "Reset both": thermo.reading is set twice in one step (a.reading and b.reading)',
+  },
+  {
+    file: "test/dsl/negative/set-twice-in-start.cmp",
+    message:
+      ':8:5: scenario "Start twice": thermo.reading is set twice in one start',
+  },
 ];
 
 for (const { file, message } of cases)

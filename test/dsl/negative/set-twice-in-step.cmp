@@ -1,0 +1,12 @@
+// expect-error: thermo.reading is set twice in one step (a.reading and b.reading)
+// The step passes one thermometer as both parameters.
+use "../../../examples/dsl/corpus/thermometer.cmp"
+
+op reset(a: Thermometer, b: Thermometer) {
+  effect a.reading := 35
+  effect b.reading := 36
+}
+
+scenario "Reset a pair" {
+  step "Reset both": reset(thermo, thermo)
+}

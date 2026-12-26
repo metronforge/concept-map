@@ -171,6 +171,7 @@ These words cannot be names in `.cmp`, even for properties. `use`, `value`, `ent
 | `click needs a performer`                                                | Put `by` and the test instance after the operation call.        |
 | `outcomes visible and enabled apply at the same time`                    | Make the conditions exclusive or put shared ones in `requires`. |
 | `thermo.reading reads charles.bodyTemp, which the same start sets`       | Write the value itself. Start sets all its values at once.      |
+| `thermo.reading is set twice in one step (a.reading and b.reading)`      | Keep one value. Two parameters here name the same instance.     |
 | `no end state reached (declared: "Signed in") (signIn.clicked is false)` | Add the missing sign-in step or fix the intended end condition. |
 | `no order ends at "Cancelled"`                                           | Fix its condition, move it above a wider end or remove it.      |
 | `not all orders checked (50000 states)`                                  | Split the scenario or add `after` where the order is fixed.     |

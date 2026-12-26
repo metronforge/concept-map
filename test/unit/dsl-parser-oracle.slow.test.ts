@@ -1,0 +1,119 @@
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import * as fc from "fast-check";
+import { test } from "vitest";
+import { toSourceMap } from "../../src/dsl/adapter.js";
+import { isDslError } from "../../src/dsl/errors.js";
+import { runAll } from "../../src/dsl/interpreter.js";
+import { parse } from "../../src/dsl/parser.js";
+import { print } from "../../src/dsl/print/index.js";
+import { loadProgram } from "../../src/dsl/program.js";
+import { fileAst } from "../dsl/arbitrary.js";
+import { parse as reference } from "../dsl/reference/parser.js";
+import { lexer } from "../dsl/reference/parser/tokens.js";
+import { loadProgram as loadReference } from "../dsl/reference/program.js";
+
+function files(dir: string): string[] {
+  return readdirSync(dir)
+    .filter((name) => name.endsWith(".cmp"))
+    .sort()
+    .map((name) => join(dir, name));
+}
+
+function outcome<T>(read: () => T) {
+  try {
+    return { parsed: read() };
+  } catch (error) {
+    if (!isDslError(error)) throw error;
+    return { kind: error.kind, message: error.message, data: error.data };
+  }
+}
+
+const read = (file: string) => readFileSync(file, "utf8");
+
+test("the corpus, library and every rejection match the reference at the same position", () => {
+  for (const file of [
+    ...files("examples/dsl/corpus"),
+    ...files("examples/dsl/stdlib"),
+  ]) {
+    const source = read(file);
+    assert.deepEqual(parse(source, file), reference(source, file), file);
+    const before = loadReference(file, read);
+    const after = loadProgram(file, read);
+    assert.equal(JSON.stringify(after), JSON.stringify(before), file);
+    assert.deepEqual(runAll(after), runAll(before), file);
+    if (after.scenarios.length) {
+      assert.equal(
+        JSON.stringify(toSourceMap(after, runAll(after))),
+        JSON.stringify(toSourceMap(before, runAll(before))),
+        file,
+      );
+    }
+  }
+
+  const checked = files("test/dsl/negative");
+  for (const file of checked) {
+    const before = outcome(() => {
+      const program = loadReference(file, read);
+      return toSourceMap(program, runAll(program));
+    });
+    const after = outcome(() => {
+      const program = loadProgram(file, read);
+      return toSourceMap(program, runAll(program));
+    });
+    assert.ok("kind" in before, file);
+    assert.deepEqual(after, before, file);
+  }
+});
+
+function mutate(
+  source: string,
+  seed: number,
+  kind: "remove" | "double" | "swap" | "cut",
+): string {
+  const tokens = lexer.tokenize(source).tokens;
+  const index = seed % tokens.length;
+  const token = tokens[index]!;
+  const end = (token.endOffset ?? token.startOffset) + 1;
+  const next = tokens[index + 1];
+  if (kind === "swap" && next)
+    return (
+      source.slice(0, token.startOffset) +
+      next.image +
+      source.slice(end, next.startOffset) +
+      token.image +
+      source.slice((next.endOffset ?? next.startOffset) + 1)
+    );
+  const replacement =
+    kind === "double"
+      ? token.image + " " + token.image
+      : kind === "cut"
+        ? token.image.slice(0, -1)
+        : "";
+  return (
+    source.slice(0, token.startOffset) +
+    " " +
+    replacement +
+    " " +
+    source.slice(end)
+  );
+}
+
+test("matches 6250 printed programs and single-token changes", () => {
+  fc.assert(
+    fc.property(fileAst, fc.nat(), (ast, seed) => {
+      const text = print(ast);
+      assert.deepEqual(parse(text), reference(text));
+      for (const kind of ["remove", "double", "swap", "cut"] as const) {
+        const edited = mutate(text, seed, kind);
+        assert.deepEqual(
+          outcome(() => parse(edited)),
+          outcome(() => reference(edited)),
+          kind + ":\n" + edited,
+        );
+      }
+    }),
+    { numRuns: 1250, seed: 524 },
+  );
+});

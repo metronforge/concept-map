@@ -1,0 +1,123 @@
+import type { Program } from "../program.js";
+import { runAll, type Trace } from "../interpreter.js";
+import { isDslError } from "../errors.js";
+import { enumObservations } from "./enum-coverage.js";
+import { loadProgram } from "./read.js";
+
+interface CoverageGroup {
+  file: string;
+  imported: boolean;
+  operations: string[];
+  outcomes: { operation: string; outcome: string }[];
+  ends: { scenario: string; end: string }[];
+  enumValues: { type: string; value: string }[];
+}
+
+type FileCoverage =
+  { file: string; groups: CoverageGroup[] } | { file: string; error: string };
+
+function groupByFile(main: string, groups: Map<string, CoverageGroup>) {
+  return (file: string): CoverageGroup => {
+    let entry = groups.get(file);
+    if (!entry) {
+      entry = {
+        file,
+        imported: file !== main,
+        operations: [],
+        outcomes: [],
+        ends: [],
+        enumValues: [],
+      };
+      groups.set(file, entry);
+    }
+    return entry;
+  };
+}
+
+function coverage(program: Program, traces: readonly Trace[]): CoverageGroup[] {
+  const groups = new Map<string, CoverageGroup>();
+  const group = groupByFile(program.file, groups);
+  group(program.file);
+  const steps = traces.flatMap((trace) => trace.steps);
+  const operations = new Set(steps.map((step) => step.op));
+  const outcomes = new Set(
+    steps.map((step) => JSON.stringify([step.op, step.outcome])),
+  );
+  for (const op of program.ops) {
+    const entry = group(op.span.file);
+    if (!operations.has(op.name)) entry.operations.push(op.name);
+    for (const { name } of op.outcomes)
+      if (!outcomes.has(JSON.stringify([op.name, name])))
+        entry.outcomes.push({ operation: op.name, outcome: name });
+  }
+  for (const [index, scenario] of program.scenarios.entries()) {
+    const reached = traces[index]?.end;
+    for (const end of scenario.ends)
+      if (reached !== end.label)
+        group(scenario.span.file).ends.push({
+          scenario: scenario.name,
+          end: end.label,
+        });
+  }
+  unseenValues(program, traces, group);
+  return [...groups.values()];
+}
+
+function unseenValues(
+  program: Program,
+  traces: readonly Trace[],
+  group: (file: string) => CoverageGroup,
+): void {
+  const observed = enumObservations(program, traces);
+  for (const { name, def, span } of program.values) {
+    if (def.kind !== "enum") continue;
+    const entry = group(span.file);
+    for (const value of def.members)
+      if (!observed.get(name)?.has(value))
+        entry.enumValues.push({ type: name, value });
+  }
+}
+
+function examine(file: string): FileCoverage {
+  try {
+    const program = loadProgram(file);
+    return { file, groups: coverage(program, runAll(program)) };
+  } catch (error) {
+    if (!isDslError(error)) throw error;
+    return { file, error: error.message };
+  }
+}
+
+function printCoverage(result: FileCoverage): void {
+  if ("error" in result) {
+    console.log(`FAIL  ${result.error}`);
+    return;
+  }
+  console.log(`Coverage for ${result.file}`);
+  for (const group of result.groups) {
+    console.log(`  ${group.imported ? "imported" : "main"} ${group.file}`);
+    const lines = [
+      ...group.operations.map((operation) => `unused operation ${operation}`),
+      ...group.outcomes.map(
+        ({ operation, outcome }) => `unreached outcome ${operation}.${outcome}`,
+      ),
+      ...group.ends.map(
+        ({ scenario, end }) => `unreached end "${end}" in "${scenario}"`,
+      ),
+      ...group.enumValues.map(
+        ({ type, value }) => `unseen value ${type}.${value}`,
+      ),
+    ];
+    for (const line of lines.length ? lines : ["all covered"])
+      console.log(`    ${line}`);
+  }
+}
+
+export function checkCoverage(args: readonly string[]): number | undefined {
+  const files = args.filter((arg) => arg !== "--json" && arg !== "--coverage");
+  if (!files.length) return undefined;
+  const results = files.map(examine);
+  if (args.includes("--json")) console.log(JSON.stringify(results, null, 2));
+  else for (const file of results) printCoverage(file);
+  return results.some((file) => "error" in file) ? 1 : 0;
+}

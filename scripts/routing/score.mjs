@@ -10,6 +10,8 @@ import { dagreEngine } from "../../dist/layout/dagre.js";
 import { elkEngine } from "../../dist/layout/elk.js";
 import { viewport } from "../../dist/schema/viewport.js";
 import { routingCorpus } from "./corpus.mjs";
+import { generatedRoutes } from "./generated.mjs";
+import { routingRoom } from "../../dist/layout/route/route-room-gaps.js";
 import { routingGeometry } from "./geometry.mjs";
 
 const engines = { dagre: dagreEngine, elk: elkEngine };
@@ -27,14 +29,14 @@ async function score(id, original, engine, presentation, width) {
   const { drawing, status } = result;
   if (!drawing) return { id, engine, presentation, ms, status };
   const [, , w, h] = viewport(drawing.viewBox);
-  const quality = check(source, drawing, {
-    textSize: Math.max(10.5, width ? w / width : 10.5),
-  });
+  const textSize = Math.max(10.5, width ? w / width : 10.5);
+  const quality = check(source, drawing, { textSize });
   return {
     id,
     engine,
     presentation,
     ...routingGeometry(drawing.edges),
+    ...routingRoom(drawing, textSize / 10.5),
     area: w * h,
     crossings: quality.crossings.count,
     hard: quality.hard,
@@ -56,10 +58,26 @@ async function draw(source, engine, presentation, width) {
   }
 }
 
+function selection(flag, all) {
+  const index = process.argv.indexOf(flag);
+  return index < 0
+    ? all
+    : all.filter((name) => name === process.argv[index + 1]);
+}
+
 const rows = [];
-for (const [id, map] of routingCorpus())
-  for (const engine of Object.keys(engines))
+const corpus = process.argv.includes("--generated")
+  ? generatedRoutes()
+  : routingCorpus();
+for (const [id, map] of corpus)
+  for (const engine of selection("--engine", Object.keys(engines)))
     for (const [name, width] of widths)
-      rows.push(await score(id, map, engine, name, width));
+      if (
+        selection(
+          "--width",
+          widths.map(([width]) => width),
+        ).includes(name)
+      )
+        rows.push(await score(id, map, engine, name, width));
 if (process.argv.includes("--json")) console.log(JSON.stringify(rows, null, 2));
 else console.table(rows.map(({ hash, ...row }) => row));

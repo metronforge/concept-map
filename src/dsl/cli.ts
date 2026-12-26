@@ -5,6 +5,7 @@ import { isDslError } from "./errors.js";
 
 const USAGE = `Usage:
   concept-map check <file.cmp>...              parse, validate and run every scenario
+  concept-map check --coverage [--json] <file.cmp>...  report unshown declarations
   concept-map fmt [--check] <file.cmp>...      format files or list those that would change
   concept-map compile <file.cmp>               print the program as JSON
   concept-map run <file.cmp> [--scenario NAME] print scenario traces as JSON
@@ -13,9 +14,8 @@ const USAGE = `Usage:
   concept-map watch <file.cmp> [--port N]      serve a live preview that rebuilds on save`;
 
 function missingPeer(command: string | undefined): string | undefined {
-  const peers = ["chevrotain"];
-  if (command === "preview" || command === "watch")
-    peers.push("@dagrejs/dagre");
+  const peers =
+    command === "preview" || command === "watch" ? ["@dagrejs/dagre"] : [];
   return peers.find((peer) => {
     try {
       import.meta.resolve(peer);
@@ -41,7 +41,9 @@ async function dispatch(
   const cli = await import("./cli/commands.js");
   switch (command) {
     case "check":
-      return cli.check(rest);
+      return rest.includes("--coverage")
+        ? (await import("./cli/coverage.js")).checkCoverage(rest)
+        : cli.check(rest);
     case "fmt": {
       const checkOnly = file === "--check";
       const files = checkOnly ? rest.slice(1) : rest;

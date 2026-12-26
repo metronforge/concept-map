@@ -2,8 +2,6 @@
 
 Status: proposed.
 
-## Context
-
 Slanted arrows and overlapping return paths can make a map hard to follow. An engine's routing preferences should not determine which maps can use orthogonal routes.
 
 ## Decision

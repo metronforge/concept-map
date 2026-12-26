@@ -1,142 +1,83 @@
-import type { IToken } from "chevrotain";
 import type {
   Assignment,
   EndDecl,
   Expr,
   ScenarioDecl,
-  ScenarioItem,
   ShowPath,
 } from "../ast.js";
 import type { TopDecl } from "./declarations.js";
-import { ScenarioItemRules } from "./scenario-items.js";
-import * as T from "./tokens.js";
+import { expression } from "./expressions.js";
+import { assignment, path } from "./operands.js";
+import type { Reader } from "./reader.js";
+import { scenarioItems } from "./scenario-items.js";
 
-export abstract class ScenarioRules extends ScenarioItemRules {
-  protected scenarioDecl = this.RULE("scenarioDecl", (): TopDecl => {
-    const kw = this.CONSUME(T.Scenario);
-    const name = this.CONSUME(T.StringLit);
-    const items: ScenarioItem[] = [];
-    const ends: EndDecl[] = [];
-    this.CONSUME(T.LCurly);
-    const viewToken = this.LA(1);
-    const view = this.viewClause();
-    const showToken = this.LA(1);
-    const show = this.showClause();
-    const start = this.startBlock();
-    this.MANY2(() => {
-      const item = this.SUBRULE(this.scenarioItem);
-      this.ACTION(() => items.push(item));
-    });
-    this.MANY3(() => {
-      const e = this.SUBRULE(this.endDecl);
-      this.ACTION(() => ends.push(e));
-    });
-    const close = this.CONSUME(T.RCurly);
-    return this.ACTION(() => {
-      const decl = {
-        name: T.unquote(name.image),
-        ...view,
-        ...(show !== undefined
-          ? { show: this.comments.mark(show, showToken) }
-          : {}),
-        start,
-        items,
-        ends,
-        span: this.span(kw, close),
-      };
-      if (view.view) this.comments.mark(decl, viewToken);
-      return { kind: "scenario", decl };
-    });
-  });
+export function scenarioDecl(reader: Reader): TopDecl {
+  const kw = reader.take("scenario");
+  const name = reader.string();
+  const ends: EndDecl[] = [];
+  reader.take("{");
+  const viewToken = reader.peek();
+  const view = viewClause(reader);
+  const showToken = reader.peek();
+  const show = showClause(reader);
+  const start = startBlock(reader);
+  const items = scenarioItems(reader);
+  while (reader.at("end")) ends.push(endDecl(reader));
+  const close = reader.take("}");
+  const decl = {
+    name,
+    ...view,
+    ...(show !== undefined
+      ? { show: reader.comments.mark(show, showToken) }
+      : {}),
+    start,
+    items,
+    ends,
+    span: reader.span(kw, close),
+  };
+  if (view.view) reader.comments.mark(decl, viewToken);
+  return { kind: "scenario", decl };
+}
 
-  private viewClause(): Pick<ScenarioDecl, "view" | "viewOf"> {
-    let view: string | undefined;
-    const viewOf: string[] = [];
-    this.OPTION(() => {
-      this.CONSUME(T.View);
-      const v = this.CONSUME1(T.Identifier);
-      this.ACTION(() => (view = v.image));
-      this.MANY4({
-        GATE: () => !this.startsShow(),
-        DEF: () => {
-          const of = this.CONSUME2(T.Identifier);
-          this.ACTION(() => viewOf.push(of.image));
-        },
-      });
-    });
-    return {
-      ...(view !== undefined ? { view } : {}),
-      ...(viewOf.length > 0 ? { viewOf } : {}),
-    };
+function viewClause(reader: Reader): Pick<ScenarioDecl, "view" | "viewOf"> {
+  if (!reader.accept("view")) return {};
+  const view = reader.name();
+  const viewOf: string[] = [];
+  while (reader.at("name") && !startsShow(reader)) viewOf.push(reader.name());
+  return { view, ...(viewOf.length ? { viewOf } : {}) };
+}
+
+function startsShow(reader: Reader): boolean {
+  return (
+    reader.peek().image === "show" &&
+    (reader.peek(1).kind === "none" ||
+      (reader.peek(1).kind === "name" && reader.peek(2).kind === "."))
+  );
+}
+
+function showClause(reader: Reader): ShowPath[] | undefined {
+  if (reader.peek().image !== "show") return undefined;
+  reader.take("name");
+  return reader.accept("none") ? [] : reader.commaList(() => path(reader));
+}
+
+function startBlock(reader: Reader): Assignment[] {
+  const start: Assignment[] = [];
+  const kw = reader.accept("start");
+  if (!kw) return start;
+  reader.take("{");
+  while (reader.at("name")) start.push(assignment(reader, "="));
+  return reader.comments.mark(start, kw, reader.take("}"));
+}
+
+function endDecl(reader: Reader): EndDecl {
+  const kw = reader.take("end");
+  const label = reader.string();
+  const conditions: Expr[] = [];
+  reader.take("{");
+  while (!reader.at("}")) {
+    const first = reader.peek();
+    conditions.push(reader.comments.mark(expression(reader).expr, first));
   }
-
-  private startsShow(): boolean {
-    return (
-      this.LA(1).image === "show" &&
-      (this.LA(2).tokenType === T.None ||
-        (this.LA(2).tokenType === T.Identifier &&
-          this.LA(3).tokenType === T.Dot))
-    );
-  }
-
-  private showClause(): ShowPath[] | undefined {
-    let paths: ShowPath[] | undefined;
-    this.OPTION3({
-      GATE: () => this.LA(1).image === "show",
-      DEF: () => {
-        this.CONSUME(T.Identifier);
-        this.ACTION(() => {
-          paths = [];
-        });
-        this.OR([
-          { ALT: () => this.CONSUME(T.None) },
-          {
-            ALT: () => {
-              const first = this.SUBRULE(this.path);
-              this.ACTION(() => paths!.push(first));
-              this.MANY5(() => {
-                this.CONSUME(T.Comma);
-                const next = this.SUBRULE2(this.path);
-                this.ACTION(() => paths!.push(next));
-              });
-            },
-          },
-        ]);
-      },
-    });
-    return paths;
-  }
-
-  private startBlock(): Assignment[] {
-    const start: Assignment[] = [];
-    this.OPTION2(() => {
-      const kw = this.CONSUME(T.Start);
-      this.CONSUME2(T.LCurly);
-      this.MANY(() => {
-        const a = this.SUBRULE(this.startAssignment);
-        this.ACTION(() => start.push(a));
-      });
-      const close = this.CONSUME2(T.RCurly);
-      this.ACTION(() => this.comments.mark(start, kw, close));
-    });
-    return start;
-  }
-
-  private endDecl = this.RULE("endDecl", (): EndDecl => {
-    const kw = this.CONSUME(T.End);
-    const label = this.CONSUME(T.StringLit);
-    const conditions: Expr[] = [];
-    this.CONSUME(T.LCurly);
-    this.MANY(() => {
-      const first = this.LA(1);
-      const c = this.SUBRULE(this.expr);
-      this.ACTION(() => conditions.push(this.comments.mark(c.expr, first)));
-    });
-    const close = this.CONSUME(T.RCurly);
-    return this.ACTION(() => ({
-      label: T.unquote(label.image),
-      conditions,
-      span: this.span(kw, close),
-    }));
-  });
+  return { label, conditions, span: reader.span(kw, reader.take("}")) };
 }

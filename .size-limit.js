@@ -2,11 +2,11 @@
 // Public API review: reserve 100 bytes above each measured gzip size.
 const cases = [
   {
-    name: "experimental DSL (with Chevrotain and Zod)",
+    name: "experimental DSL (with Zod)",
     path: "dist/dsl/index.js",
     gzip: true,
-    // Arrow kinds. Measured 57769 B + 100 B.
-    limit: "57869 B",
+    // Recursive-descent parser. Measured 28507 B + 100 B.
+    limit: "28607 B",
   },
   {
     name: "trace recorder (without DOM or Zod)",

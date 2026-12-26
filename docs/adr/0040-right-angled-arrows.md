@@ -2,7 +2,7 @@
 
 Status: proposed.
 
-Slanted arrows and overlapping return paths can make a map hard to follow. An engine's routing preferences should not determine which maps can use orthogonal routes.
+Slants and overlapping return paths obscure the flow.
 
 ## Decision
 
@@ -10,8 +10,8 @@ Slanted arrows and overlapping return paths can make a map hard to follow. An en
 2. Route after any engine, including a custom engine, using the library's channel router. Load the optional stage on demand.
 3. Use horizontal and vertical segments. Attach to the actual outline on circles and diamonds. Accept nonrectangular obstacles internally.
 4. Give arrows between the same boxes separate tracks at least 12 drawing units apart at the default text size. Prefer the straighter track for the main path.
-5. Keep the ordinary drawing if routing fails or makes more hard defects. For opted-in maps, `check()` lists slanted arrows as `lines.slanted`, outside the hard count.
-6. Keep boxes in place unless a sideways move within a row (column for a rightward map) removes bends without increasing hard defects, crossings or shared line length. Keep all pins, stated relations, lanes and order within the row.
+5. Require 8 units of box clearance, 6 from corners (midpoint for short sides), 6 between other tracks and 4 from the viewport, scaled with text. Limit detour to 3 except loops and returns. Relax detour, then area. Fall back if these rules or the hard, crossing and shared-line checks fail. Slants are diagnostic only.
+6. Try the engine positions first. Then spread whole rows or columns up to 35% more area per map and 15% for the six examples together. Preserve required pins, relations, lanes, alignment and order. Sideways moves within a row may still remove bends under the same checks.
 7. Leave resolved maps and hand geometry untouched.
 
 ## Alternatives and consequences

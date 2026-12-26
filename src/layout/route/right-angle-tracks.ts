@@ -1,3 +1,10 @@
+import type { SourceMap } from "../../schema.js";
+import type { Measurer } from "../ports.js";
+import type { DrawingOptions } from "../work.js";
+import type { LayoutGraph } from "../types.js";
+import { deriveIntent } from "../intent.js";
+import { drawingSize } from "../width.js";
+import { rightAngleObstacles } from "./right-angle-obstacles.js";
 import type { LayoutEdge, LayoutPoint } from "../types.js";
 import { stepExtent } from "../node-attachments.js";
 import type { Obstacle } from "./channel-grid.js";
@@ -117,4 +124,36 @@ function corridors(edge: string, points: number[][]): Obstacle[] {
       ],
     };
   });
+}
+
+export function rightAngledGraph(
+  graph: Pick<LayoutGraph, "edges">,
+  source: SourceMap,
+  measure: Measurer,
+  work: DrawingOptions,
+) {
+  const ordinary = {
+    edges: graph.edges.map(({ id, from, to }) => ({ id, from, to })),
+    attempt: work.attempt,
+    geometry: rightAngleObstacles(source, drawingSize(measure)),
+  };
+  const parallel = parallelGroups(graph.edges);
+  if (!parallel.length) return ordinary;
+  const main =
+    work.intent === false
+      ? undefined
+      : deriveIntent(source).find((hint) => hint.kind === "mainPath");
+  const tracks: NonNullable<
+    import("./channel-layout.js").ChannelGraph["tracks"]
+  > = (problem, assemble) =>
+    assemble(
+      separateTracks(
+        problem,
+        parallel,
+        main?.edges ?? [],
+        drawingSize(measure),
+        work.attempt,
+      ),
+    );
+  return { ...ordinary, tracks };
 }

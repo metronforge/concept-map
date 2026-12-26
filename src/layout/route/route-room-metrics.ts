@@ -133,7 +133,7 @@ export function arrowRoom(map: ResolvedMap, scale: number) {
       a &&
       b &&
       b[reading] + b[reading + 2] / 2 >= a[reading] + a[reading + 2] / 2;
-    const { clearance, own } = edgeClearances(map, boxes, ends, runs);
+    const { clearance, own } = edgeClearances(map, map.nodes, ends, runs);
     const corners = endDistances(ends, boxes, runs);
     const border = Math.min(
       ...runs.flatMap((run) =>

@@ -13,28 +13,36 @@ export async function rightAngleScreen(
   ordinary: ResolvedMap,
   measure: Measurer,
 ) {
+  const options = displayOptions(measure);
+  const { tolerance } = checkThresholds(options);
+  const { check } = await import("../stages/report.js");
+  const before = check(source, ordinary, options);
+  const hard = comparableHard(ordinary, before, tolerance);
+  return (candidate: ResolvedMap, display = measure) => {
+    const current = displayOptions(display);
+    const after = check(source, candidate, current);
+    return (
+      after.crossings.count <= before.crossings.count &&
+      after.hard <= before.hard &&
+      after.constraints.every(
+        ({ strength, holds }, i) =>
+          holds !== false ||
+          (strength !== "required" && before.constraints[i]?.holds !== true),
+      ) &&
+      comparableHard(candidate, after, checkThresholds(current).tolerance) <=
+        hard
+    );
+  };
+}
+
+function displayOptions(measure: Measurer) {
   const textSize = drawingSize(measure);
   const measureLabel: LabelMeasurer = (text, style) =>
     measure.measure(text, {
       ...style,
       fontSize: (style.fontSize / textSize) * TEXT,
     });
-  const options = { textSize, measureLabel };
-  const { tolerance } = checkThresholds(options);
-  const { check } = await import("../stages/report.js");
-  const before = check(source, ordinary, options);
-  const hard = comparableHard(ordinary, before, tolerance);
-  return (candidate: ResolvedMap) => {
-    const after = check(source, candidate, options);
-    return (
-      after.crossings.count <= before.crossings.count &&
-      after.hard <= before.hard &&
-      after.constraints.every(
-        ({ strength, holds }) => strength !== "required" || holds !== false,
-      ) &&
-      comparableHard(candidate, after, tolerance) <= hard
-    );
-  };
+  return { textSize, measureLabel };
 }
 
 function comparableHard(

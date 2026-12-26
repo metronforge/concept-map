@@ -47,13 +47,14 @@ function permitted(grid: Grid, edge: Edge, state: State, link: Link) {
 }
 
 /** Dijkstra over (intersection, incoming direction), minimising bends then length. */
-export function shortestChannel(grid: Grid, edge: Edge) {
+export function shortestChannel(grid: Grid, edge: Edge, visit?: () => boolean) {
   if (grid.start < 0 || grid.goal < 0) return null;
   const queue: State[] = [
     { at: grid.start, direction: -1, bends: 0, length: 0, previous: null },
   ];
   const best = new Map<number, State>();
   while (queue.length) {
+    if (visit && !visit()) return null;
     const state = queue.pop()!,
       key = state.at * 4 + state.direction;
     if (state.previous && best.get(key) !== state) continue;

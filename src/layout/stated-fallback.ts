@@ -1,4 +1,4 @@
-import type { SourceMap } from "../schema.js";
+import type { ResolvedMap, SourceMap } from "../schema.js";
 import type { RelationHint, Route } from "./relation-selection.js";
 import { selectRelations } from "./relation-selection.js";
 import { routeSides } from "./route-sides.js";
@@ -8,6 +8,25 @@ import { statedRelationVerdict } from "./stages/relation-check.js";
 import { StatedRelationsError } from "./stated-errors.js";
 import type { LayoutResult } from "./types.js";
 import type { CrossingRefusal } from "./same-rank-outcome.js";
+
+import { checkConstraints } from "./stages/constraints.js";
+
+type Incumbent = () => { result: LayoutResult } | { paths: readonly string[] };
+
+/** Repacking may refuse a route even when the prior drawing still meets the
+ * original required hints and lanes. Use that drawing only after checking it. */
+export function retainIncumbent(
+  source: SourceMap,
+  resolved: ResolvedMap,
+  result: LayoutResult,
+): ReturnType<Incumbent> {
+  const paths = checkConstraints(source, resolved).flatMap((c) =>
+    c.strength === "required" && c.holds === false
+      ? [c.kind === "lanes" ? "layout.lanes" : c.path]
+      : [],
+  );
+  return paths.length ? { paths } : { result };
+}
 
 type CheckPreferences = (
   result: LayoutResult,
@@ -41,6 +60,7 @@ export function routeStatedFallback(
   input: StatedInput,
   hints: RelationHint[],
   route: Route,
+  incumbent?: Incumbent,
 ) {
   return routeRelations(
     input,
@@ -51,6 +71,7 @@ export function routeStatedFallback(
       const edge = source.edges[arrow];
       return edge ? [edge.from, edge.to] : undefined;
     },
+    incumbent,
   );
 }
 
@@ -62,6 +83,7 @@ export function routeRelations(
   route: Route,
   checkPreferences?: CheckPreferences,
   ends?: (arrow: string) => readonly [string, string] | undefined,
+  incumbent?: Incumbent,
 ) {
   const selection = selectRelations(input, hints);
   const unsupported = selection.unsupported;
@@ -70,30 +92,30 @@ export function routeRelations(
     const preferences = accepted.filter(
       ({ strength }) => strength === "preferred",
     );
-    const { result, conflicts, crossing, addsHardDefects } = route(
-      boxes,
-      preferences.length > 0,
-    );
+    const attempt = route(boxes, preferences.length > 0);
+    const { result, conflicts } = attempt;
     const safe = conflicts?.length === 0;
     const failed = safe ? (checkPreferences?.(result, accepted) ?? []) : [];
     if (safe && !failed.length) return { result, unsupported, preferences };
     const hint = selection.rollback();
     if (!hint) {
-      const refused = {
-        boxes,
-        conflicts: crossing?.conflicts ?? conflicts ?? [],
-        crossing,
-      };
-      return {
-        result: rescue(input, accepted, route, refused, !failed.length && ends),
-        unsupported,
-        preferences: [],
-      };
+      const blocked = routeRefusal(boxes, attempt);
+      const result = rescue(input, accepted, route, blocked, ends, incumbent);
+      return { result, unsupported, preferences: [] };
     }
-    unsupported.push(
-      droppedHint(hint, failed, conflicts, { crossing, addsHardDefects }),
-    );
+    unsupported.push(droppedHint(hint, failed, conflicts, attempt));
   }
+}
+
+function routeRefusal(
+  boxes: LayoutResult["nodes"],
+  attempt: ReturnType<Route>,
+) {
+  return {
+    boxes,
+    conflicts: attempt.crossing?.conflicts ?? attempt.conflicts ?? [],
+    crossing: attempt.crossing,
+  };
 }
 
 function droppedHint(
@@ -131,14 +153,18 @@ function rescue(
     | false
     | undefined
     | ((arrow: string) => readonly [string, string] | undefined),
+  incumbent?: Incumbent,
 ) {
   const rescued = ends
     ? routeSides(input, accepted, route, refused, ends)
     : undefined;
   if (rescued) return rescued;
+  const retained = incumbent?.();
+  if (retained && "result" in retained) return retained.result;
+  const paths = [...accepted, ...input.pins].map((h) => h.path);
   throw new StatedRelationsError({
     status: "routing",
-    paths: accepted.map((h) => h.path),
+    paths: [...new Set([...paths, ...(retained?.paths ?? [])])],
     arrows: refused.conflicts,
     message: refused.crossing
       ? "rerouting would add crossings"

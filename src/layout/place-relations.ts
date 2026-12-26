@@ -21,7 +21,10 @@ import {
   retainedCompactLanes,
 } from "./relation-lanes.js";
 import type { RelationHint, Route } from "./relation-selection.js";
-import type { routeStatedFallback } from "./stated-fallback.js";
+import {
+  retainIncumbent,
+  type routeStatedFallback,
+} from "./stated-fallback.js";
 import type { StatedInput } from "./relations/stated-solve.js";
 import { StatedRelationsError } from "./stated-errors.js";
 import { explainSourceExclusion } from "./source-exclusion.js";
@@ -29,7 +32,6 @@ import { occupiedNodeExtents } from "./occupied-extent.js";
 import { TEXT } from "./node-attachments.js";
 import { facingOverhang } from "./relations/occupied-separations.js";
 
-type Box = [number, number, number, number];
 type Placed = Extract<PlacementOutcome, { kind: "placed" }>;
 
 function statedInput(
@@ -104,7 +106,7 @@ function router(
       retainedCompactLanes(result, order, boxes, along) ??
       grownLanes(result, order, boxes, along);
     if (Object.values(lanes).some(([, , w, h]) => !(w > 0 && h > 0)))
-      return unresolvedGeometry([]);
+      return { result, conflicts: null };
     return routeAligned(
       graph,
       result,
@@ -128,7 +130,10 @@ function relationHints(problem: LayoutProblem, outcome: Placed) {
   });
 }
 
-function unresolvedGeometry(paths: readonly string[]): never {
+function unresolvedGeometry(problem: LayoutProblem): never {
+  const paths = problem.constraints.flatMap((c) =>
+    c.strength === "required" && c.path !== undefined ? [c.path] : [],
+  );
   throw new StatedRelationsError({
     status: "undecided",
     paths,
@@ -147,11 +152,7 @@ export function placeRelations(
 ): Placed {
   const hints = relationHints(problem, outcome);
   const proposal = statedProposal(problem, outcome.result.nodes);
-  const paths = () =>
-    hints
-      .filter(({ strength }) => strength === "required")
-      .map(({ path }) => path);
-  if (!proposal) return unresolvedGeometry(paths());
+  if (!proposal) return unresolvedGeometry(problem);
   const input = statedInput(source, problem, outcome, proposal);
   const routes = alignedDrawings(
     outcome.routes ??
@@ -164,7 +165,9 @@ export function placeRelations(
       ),
   );
   const route = router(problem, input, outcome.result, routes);
-  const chosen = fallback(source, input, hints, route);
+  const chosen = fallback(source, input, hints, route, () =>
+    retainIncumbent(source, routes.resolve(outcome.result), outcome.result),
+  );
   if (chosen.preferences.length && chosen.result !== outcome.result)
     routes.preferred = {
       result: chosen.result,

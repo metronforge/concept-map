@@ -52,7 +52,10 @@ export function restore(input: StatedInput, accepted: RelationHint[]): Placed {
   if (placed.status === "placed") return placed;
   throw new StatedRelationsError({
     status: placed.status,
-    paths: "paths" in placed ? placed.paths : [],
+    paths:
+      "paths" in placed && placed.paths.length
+        ? placed.paths
+        : [...accepted, ...input.pins].map(({ path }) => path),
     certificate:
       placed.status === "contradiction" ? placed.certificate : undefined,
     message: describe(placed),

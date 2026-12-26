@@ -35,6 +35,7 @@ unique within each scenario. Concept links use their explicit scenario, then
 - `signal` is optional. Both layout functions check `signal.aborted` between attempts
   (`AbortError`). A call permits 1,000 placement solves or channel routings across draws and
   retries.
+  The synchronous ordering search skips a component if it exhausts 1,000,000 steps across its strict and relaxed searches.
 - `measureLabel` and `widthEm` control measurement and scaling below.
 
 ### Layout for a known width

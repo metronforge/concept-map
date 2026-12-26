@@ -1,119 +1,108 @@
+import { solvePairs } from "./channel-pairs.js";
 import { orderChannels } from "./channel-order.js";
 import { sharedBends, linkedGroups } from "./channel-bends.js";
 
 type Group = ReturnType<typeof orderChannels>[number];
 type Bend = ReturnType<typeof sharedBends>[number];
-type Rule = { before: number; after: number };
+type Routes = Parameters<typeof orderChannels>[0];
+type Step = Parameters<typeof solvePairs>[3];
+export const channelStepLimit = 1_000_000;
+const exhausted = Symbol();
 
-function rulesFor(
-  index: number,
-  groups: Group[],
-  bends: Bend[],
-  assigned: Map<number, number[]>,
+function coupled(
+  routes: Routes,
+  relax: boolean,
+  meter?: (steps: number) => void,
 ) {
-  const rules: Rule[] = [...groups[index].constraints];
-  for (const bend of bends) {
-    const sides = [bend.horizontal, bend.vertical];
-    const own = sides.find((side) => side.group === index);
-    if (!own) continue;
-    const other = sides.find((side) => side !== own)!;
-    const order = assigned.get(other.group);
-    if (!order) continue;
-    const [a, b] = other.segments;
-    const forward = order.indexOf(a) < order.indexOf(b) === bend.sameOrder;
-    const [before, after] = forward
-      ? own.segments
-      : [...own.segments].reverse();
-    rules.push({ before, after });
-  }
-  return rules;
-}
-
-function* orders(
-  remaining: number[],
-  rules: Rule[],
-  prefix: number[] = [],
-): Generator<number[]> {
-  if (!remaining.length) {
-    yield prefix;
-    return;
-  }
-  for (const at of remaining) {
-    if (rules.some((r) => r.after === at && remaining.includes(r.before)))
-      continue;
-    yield* orders(
-      remaining.filter((i) => i !== at),
-      rules,
-      [...prefix, at],
-    );
-  }
-}
-
-function solve(
-  component: number[],
-  groups: Group[],
-  bends: Bend[],
-  assigned = new Map<number, number[]>(),
-): number[][] | null {
-  const index = component[assigned.size];
-  if (index === undefined) return component.map((i) => assigned.get(i)!);
-  const group = groups[index];
-  const rules = rulesFor(index, groups, bends, assigned);
-  for (const order of orders(
-    group.segments.map((_, i) => i),
-    rules,
-  )) {
-    assigned.set(index, order);
-    const result = solve(component, groups, bends, assigned);
-    if (result) return result;
-    assigned.delete(index);
-  }
-  return null;
-}
-
-/** Joint fixed-run orders, without moving routes. */
-export function coupleChannels(routes: Parameters<typeof orderChannels>[0]) {
-  const groups = orderChannels(routes),
-    bends = sharedBends(groups);
+  const groups = orderChannels(routes);
+  const bends = sharedBends(groups);
   const components = linkedGroups(groups, bends).map((component) => ({
     groups: component,
-    orders: component.some((i) => groups[i].order === null)
-      ? null
-      : solve(component, groups, bends),
+    orders: componentOrder(component, groups, bends, relax, meter),
   }));
   return { groups, bends, components };
 }
 
-function relaxedOrders(component: number[], groups: Group[], bends: Bend[]) {
+function componentOrder(
+  component: number[],
+  groups: Group[],
+  bends: Bend[],
+  relax: boolean,
+  meter?: (steps: number) => void,
+) {
+  let steps = 0;
+  const step = (count = 1) => {
+    steps += count;
+    if (steps > channelStepLimit) throw exhausted;
+  };
+  try {
+    const strict = component.some((i) => groups[i].order === null)
+      ? null
+      : solvePairs(component, groups, bends, step);
+    return (
+      strict ?? (relax ? relaxedOrders(component, groups, bends, step) : null)
+    );
+  } catch (error) {
+    if (error !== exhausted) throw error;
+    return null;
+  } finally {
+    meter?.(Math.min(steps, channelStepLimit));
+  }
+}
+
+/** Joint fixed-run orders, without moving routes. */
+export function coupleChannels(routes: Routes) {
+  return coupled(routes, false);
+}
+
+function relaxedOrders(
+  component: number[],
+  groups: Group[],
+  bends: Bend[],
+  step: Step,
+) {
+  step(groups.length);
   const relaxed = groups.map((group) => ({
     ...group,
     constraints: [] as Group["constraints"],
   }));
-  let result = solve(component, relaxed, bends);
+  let result = solvePairs(component, relaxed, bends, step);
   if (!result) return null;
-  // Compatible endpoint demands come first. Otherwise an opposite join can
-  // consume the only feasible order and discard an unrelated safe branch.
-  const demands = (["low", "high"] as const).flatMap((end) =>
-    component.flatMap((index) =>
-      groups[index].constraints
-        .filter((r) => r.end === end)
-        .map((rule) => ({
-          index,
-          rule,
-          opposed: groups[index].constraints.some(
-            (r) => r.before === rule.after && r.after === rule.before,
-          ),
-        })),
-    ),
-  );
-  demands.sort((a, b) => Number(a.opposed) - Number(b.opposed));
+  const demands = endpointDemands(component, groups, step);
   for (const { index, rule } of demands) {
     relaxed[index].constraints.push(rule);
-    const candidate = solve(component, relaxed, bends);
+    const candidate = solvePairs(component, relaxed, bends, step);
     if (candidate) result = candidate;
     else relaxed[index].constraints.pop();
   }
   return result;
+}
+
+/** Compatible demands come first in stable low/high order. */
+function endpointDemands(component: number[], groups: Group[], step: Step) {
+  const compatible: { index: number; rule: Group["constraints"][number] }[] =
+    [];
+  const opposed: typeof compatible = [];
+  const pairs = component.map((index) => {
+    const { segments, constraints } = groups[index];
+    step(1 + constraints.length);
+    return new Set(
+      constraints.map((r) => r.before * segments.length + r.after),
+    );
+  });
+  for (const end of ["low", "high"] as const)
+    for (const [at, index] of component.entries()) {
+      const { segments, constraints } = groups[index];
+      step(1 + constraints.length);
+      for (const rule of constraints) {
+        if (rule.end !== end) continue;
+        const target = pairs[at].has(rule.after * segments.length + rule.before)
+          ? opposed
+          : compatible;
+        target.push({ index, rule });
+      }
+    }
+  return compatible.concat(opposed);
 }
 
 /** Pure track orders with mandatory shared bends. Opposite endpoint demands
@@ -121,16 +110,8 @@ function relaxedOrders(component: number[], groups: Group[], bends: Bend[]) {
  * Incompatible bends remain a refusal.
  * No routes are moved, and this is not a geometric clearance guarantee. */
 export function consistentChannels(
-  routes: Parameters<typeof orderChannels>[0],
+  routes: Routes,
+  meter?: (steps: number) => void,
 ) {
-  const result = coupleChannels(routes);
-  return {
-    ...result,
-    components: result.components.map((component) => ({
-      ...component,
-      orders:
-        component.orders ??
-        relaxedOrders(component.groups, result.groups, result.bends),
-    })),
-  };
+  return coupled(routes, true, meter);
 }

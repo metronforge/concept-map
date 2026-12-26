@@ -69,36 +69,36 @@ const cases = [
       "dist/layout/index.js": "{ layout, fontTableMeasurer }",
     },
     gzip: true,
-    // Scale node label positions. Measured 34131 B + 100 B.
-    limit: "34231 B",
+    // Bound channel routing. Measured 34248 B + 100 B.
+    limit: "34348 B",
   },
   {
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",
     path: "dist/layout/place-stated-request.js",
     gzip: true,
-    // Node shapes. Measured 53014 B + 100 B.
-    limit: "53114 B",
+    // Bound channel routing. Measured 53657 B + 100 B.
+    limit: "53757 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",
     path: "dist/layout/place-sketch.js",
     gzip: true,
-    // Node shapes. Measured 41208 B + 100 B.
-    limit: "41308 B",
+    // Bound channel routing. Measured 41961 B + 100 B.
+    limit: "42061 B",
   },
   {
     name: "joint sketch selection (standalone on-demand entry)",
     path: "dist/layout/finish-sketch.js",
     gzip: true,
-    // Node shapes. Measured 43610 B + 100 B.
-    limit: "43710 B",
+    // Bound channel routing. Measured 44365 B + 100 B.
+    limit: "44465 B",
   },
   {
     name: "channel routing (standalone on-demand entry)",
     path: "dist/layout/route/channel-layout.js",
     gzip: true,
-    // Measured 4734 B + 100 B.
-    limit: "4834 B",
+    // Bound channel routing. Measured 5365 B + 100 B.
+    limit: "5465 B",
   },
   {
     name: "layout check (quality report with font tables, without Zod)",

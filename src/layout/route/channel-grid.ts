@@ -94,7 +94,9 @@ export function channelGrid(
   const ends = [connection.from, connection.to];
   const xs = axis(nodes, ends, 0, viewBox?.[0]),
     ys = axis(nodes, ends, 1, viewBox?.[1]);
+  const nearby = alongLines(obstacles);
   const points: Point[] = ys.flatMap((y) => xs.map((x): Point => [x, y]));
+  const links: ReturnType<typeof neighbours>[] = [];
   const index = (point: Point) =>
     xs.includes(point[0]) && ys.includes(point[1])
       ? ys.indexOf(point[1]) * xs.length + xs.indexOf(point[0])
@@ -104,7 +106,22 @@ export function channelGrid(
     start: index(ends[0].point),
     goal: index(ends[1].point),
     neighbours: (at: number) =>
-      neighbours(at, xs.length, points, obstacles, ends),
+      (links[at] ??= neighbours(at, xs.length, points, nearby, ends)),
+  };
+}
+
+function alongLines(nodes: readonly Obstacle[]) {
+  const caches = [new Map<number, Obstacle[]>(), new Map<number, Obstacle[]>()];
+  return (axis: number, value: number) => {
+    const cache = caches[axis];
+    let found = cache.get(value);
+    if (!found) {
+      found = nodes.filter(
+        ({ box }) => box[axis] <= value && value <= box[axis] + box[axis + 2],
+      );
+      cache.set(value, found);
+    }
+    return found;
   };
 }
 
@@ -112,7 +129,7 @@ function neighbours(
   at: number,
   width: number,
   points: Point[],
-  nodes: readonly Obstacle[],
+  nearby: ReturnType<typeof alongLines>,
   ends: Terminal[],
 ) {
   const x = at % width;
@@ -126,7 +143,9 @@ function neighbours(
     if (next < 0 || next >= points.length) return [];
     const a = points[at],
       b = points[next];
-    if (nodes.some((shape) => blocked(a, b, shape, ends))) return [];
+    const across = (direction + 1) % 2;
+    if (nearby(across, a[across]).some((shape) => blocked(a, b, shape, ends)))
+      return [];
     return [
       {
         next,

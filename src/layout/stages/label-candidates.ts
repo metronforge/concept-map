@@ -33,8 +33,8 @@ function* obstacleCandidates(box: LayoutBox, obstacles: LayoutBox[]) {
       other[axis] + other[axis + 2] + 1 / 64,
     ]),
   ];
-  const xs = boundaries(0),
-    ys = boundaries(1);
+  const xs = new Set(boundaries(0)),
+    ys = new Set(boundaries(1));
   for (const x of xs) for (const y of ys) yield [x, y] as LayoutPoint;
 }
 
@@ -46,11 +46,21 @@ export function labelCost(
   other: Segment[],
   limit: number,
 ) {
-  const gap = (segments: Segment[]) =>
-    Math.min(...segments.map(([a, b]) => segmentRectGap(a, b, box)));
-  const distance = gap(own);
+  const distance = Math.min(...own.map(([a, b]) => segmentRectGap(a, b, box)));
+  const closer = other.some(([a, b]) => {
+    // The axis-aligned gap is a lower bound on the exact gap for disjoint
+    // shapes. Leave a full tick before pruning to cover geometric tolerances.
+    const reach = Math.max(distance, 0) + 1 / 64;
+    return (
+      Math.min(a[0], b[0]) <= box[0] + box[2] + reach &&
+      Math.max(a[0], b[0]) >= box[0] - reach &&
+      Math.min(a[1], b[1]) <= box[1] + box[3] + reach &&
+      Math.max(a[1], b[1]) >= box[1] - reach &&
+      segmentRectGap(a, b, box) < distance
+    );
+  });
   return (
-    (gap(other) < distance ? 4 * limit : 0) +
+    (closer ? 4 * limit : 0) +
     distance +
     Math.hypot(box[0] - origin[0], box[1] - origin[1])
   );

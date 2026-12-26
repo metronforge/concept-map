@@ -1,10 +1,9 @@
 # Layout for format 3
 
-Choose an engine object and await layout before rendering. Install the optional peer
-`@dagrejs/dagre@^3.1.3` (recommended) or `elkjs@^0.12.1` for `elkEngine` from
-`@metronforge/concept-map/layout/elk`. Neither root nor player loads one. For source maps set
-`layout="dagre"`, `layout="elk"` or `element.layout` on the [element](INTEGRATION.md) ([ADR
-0024](adr/0024-lazy-element-layout.md)).
+Install `@dagrejs/dagre@^3.1.3` (recommended) or `elkjs@^0.12.1` for `elkEngine` from
+`@metronforge/concept-map/layout/elk`. Neither root nor player loads an engine. Await layout
+before rendering or set `layout="dagre"`, `layout="elk"` or `element.layout` on the
+[element](INTEGRATION.md) for source maps ([ADR 0024](adr/0024-lazy-element-layout.md)).
 
 ```ts
 import { SourceMapSchema } from "@metronforge/concept-map";
@@ -17,13 +16,11 @@ const resolved = await layout(source, dagreEngine);
 
 ## Validation boundary
 
-`layout` parses and checks references before measuring or calling the engine. It preserves
-complete hand geometry, rejects partial geometry and never mutates input. For parsed maps call
-`validateReferences(map)` separately. Parsing alone does not validate node, lane, edge,
-scenario, step, definition and code references. Errors identify the path and ID, e.g.
-`scenarios[0].steps[1].show: unknown node “gest”`. Scenario IDs must be unique, step IDs
-unique within each scenario. Concept links use their explicit scenario, then
-`conceptScenario`, then the first scenario.
+`layout` parses and checks references before measurement or the engine. It preserves complete
+hand geometry, rejects partial geometry and leaves input untouched. Use `validateReferences(map)`
+after parsing to check node, lane, edge, scenario, step, definition and code IDs. Errors give the
+path and ID. Scenario IDs are unique, as are step IDs within a scenario. Concept links use
+their explicit scenario, then `conceptScenario`, then the first scenario.
 
 ## Layout options
 
@@ -40,18 +37,16 @@ unique within each scenario. Concept links use their explicit scenario, then
 
 ### Layout for a known width
 
-`widthEm` is available width divided by on-page arrow text size in the same units (360 px / 16
-px = 22.5). Supply a finite positive number.
+`widthEm` is available width divided by on-page arrow text size (e.g. 360 px / 16 px = 22.5), finite and positive.
 
 ```ts
 const proposal = await layout(source, dagreEngine, { widthEm: 22.5 });
 const narrow = await layoutNarrow(source, dagreEngine, 22.5, { signal });
 ```
 
-Omit `widthEm` for natural size. A fitting drawing or hand geometry stays as is. Otherwise the
-ordinary width pass uses at most two draws. The first determines text reservations for the
-second. Refine labels and numbers at the returned scale. Hint stages can make further engine
-calls. Check the proposal with real fonts.
+Omit `widthEm` for natural size. A fitting drawing or hand geometry stays as is. Otherwise
+the first draw determines text reservations for the second. Hint stages may call the engine
+again. Refine labels and numbers at the returned scale, and check with real fonts.
 
 `layoutNarrow` takes only `signal` as an option. Divide viewBox width by widthEm to get label
 size. Return natural at ≤10.5 units. Otherwise resize up to six times with font tables,
@@ -65,11 +60,10 @@ visible if no alternative works. See [ADR 0035](adr/0035-placement-mathematics.m
 
 ## Measurement
 
-`layout` and `check` accept a `measureLabel` function or a `Measurer` with `name` and
-`measure(text, style)`. The deterministic `fontTableMeasurer` uses DejaVu Sans advances for
-ASCII, printable Latin-1, Latin Extended-A, Greek/Coptic, Cyrillic and General Punctuation, a
-fixed mono advance and a one-em fallback. It measures plain text. Fonts can change geometry.
-Attribution accompanies the table.
+`layout` and `check` accept a `measureLabel` function or `Measurer` with `name` and
+`measure(text, style)`. For plain text, `fontTableMeasurer` uses DejaVu Sans advances
+(ASCII, printable Latin-1, Latin Extended-A, Greek/Coptic, Cyrillic, General Punctuation),
+a fixed mono advance and a one-em fallback. See the table for attribution. Fonts can change geometry.
 
 ```ts
 import { createDomMeasurer } from "@metronforge/concept-map/layout/browser";
@@ -80,17 +74,15 @@ const map = await layout(source, dagreEngine, {
 });
 ```
 
-Use a connected, visible host with the intended `--cmap-font-sans` and `--cmap-font-mono`. The
-adapter returns a function and removes temporary elements.
+Use a connected, visible host with the intended `--cmap-font-sans` and `--cmap-font-mono`. The adapter returns a function and removes temporary elements.
 
 ### Node text containment
 
-`checkNodeText(source, resolved, measure?)` reports every overflow, even within allowance, for
-nonempty base and scenario labels and tags. Findings give `node`, `scenario` (null for base),
-`kind`, `text`, `measurement`, `uncertainty` and per-side `overflow` in text em. Estimates use
-font tables, SVG anchors, CSS floors, collapsed whitespace and tag spacing. Host styles and
-fitting can differ. Ignore saved metrics and engine claims. Arrow contacts use `measureLabel`
-separately.
+For every nonempty base or scenario label and tag, `checkNodeText(source, resolved, measure?)`
+reports any overflow, even within allowance. Findings give `node`, `scenario` (null for base),
+`kind`, `text`, `measurement`, `uncertainty` and per-side `overflow` in text em. Estimates
+use font tables, SVG anchors, CSS floors, collapsed whitespace and tag spacing. Host styles
+and fitting may differ. Ignore saved metrics and engine claims. Arrow contacts use `measureLabel`.
 
 ```ts
 import { checkNodeText } from "@metronforge/concept-map/layout";
@@ -100,35 +92,33 @@ const measure = await createNodeTextMeasurer(player.root, player.map);
 const findings = checkNodeText(player.map, player.map, measure);
 ```
 
-`measure({node, scenario, kind, text})` returns a `TextMeasurement` (alias
-`NodeTextMeasurement`) with `{box: [x,y,w,h], fontSize, measurement, uncertainty}` in SVG
-units. Reserve `measured` for fitted real fonts. Zero means no allowance. The browser adapter
-waits for fonts and measures styled invisible SVG clones including tag fitting without
-navigating. It removes clones even on failure. Use immediately on a connected visible player.
-Recreate after font, style, width or map changes.
+`measure({node, scenario, kind, text})` returns a `TextMeasurement` (alias `NodeTextMeasurement`)
+with `{box: [x,y,w,h], fontSize, measurement, uncertainty}` in SVG units. `measured` means
+fitted real fonts. Zero uncertainty means no allowance. The browser adapter waits for fonts,
+uses invisible styled SVG clones including tag fitting without navigating, and removes clones
+even on failure. Use on a connected visible player and recreate after font, style, width or map changes.
 
-[Occupied extents](adr/0031-object-geometry.md) combine rectangles, attachments and all
-supplied variants. They are `measured` if all variants are measured, `estimated` otherwise.
-Without bounds the resolver assumes `unmeasured` text fits and loads no tables. Automatic
-sizing reserves tags and scenario labels. Initial and joint sketch annotations and final
-refinement use the sizing measurer, including supplied ink offsets and ascents at server
-anchors. These estimates are recomputed at the returned scale. Include ink in the viewport
-before translation, keeping required pins fixed.
+[Occupied extents](adr/0031-object-geometry.md) combine rectangles, attachments and all supplied
+variants. They are `measured` if all variants are measured, `estimated` otherwise. With no bounds,
+text is `unmeasured`, assumed to fit, and no tables load. Automatic sizing reserves tags and
+scenario labels. Initial and joint sketch annotations and refinement use the sizing measurer,
+including ink offsets and ascents at server anchors. Recompute at the returned scale. Include
+ink in the viewport before translation, keeping required pins fixed.
 
-Joint sketch checks use these same bounds at each drawing's width. Reject new clipping of any
-variant and new hard label or number contacts with occupied extents, checking raw and refined
-geometry against fallback. Existing issues may remain or improve. These guards neither resize
-the viewport nor change public `hard` or guarantee containment with arbitrary fonts.
+Joint sketch checks compare raw and refined bounds at the drawing width against fallback.
+Reject new clipping and new hard label or number contacts with occupied extents. Existing
+issues may remain or improve. These guards leave viewport and public `hard` unchanged and
+give no containment guarantee for arbitrary fonts.
 
 ### Lane and frame headings
 
-`checkHeadings(source, resolved, measure?)` lists own-box clipping or contacts with another
-heading, node box, arrow path or label, or step number. Members inside a background and text
-on its own border are allowed. Each `heading` has per-side `overflow` or an `other` object and
-`overlap` in em (zero for touch). CSS estimates can miss touches. Supply `measure({kind, id,
-text})` returning a `TextMeasurement`, e.g. `await createHeadingMeasurer(player.root)` from
-`./layout/browser` after fonts load. Both text checks are advisory and separate from `check`,
-`LayoutReport`, `hard` and strict layout.
+`checkHeadings(source, resolved, measure?)` lists own-box clipping and contacts with other
+headings, node boxes, arrow paths or labels, and step numbers. Members inside a background
+and text on its own border are allowed. Each `heading` has per-side `overflow` or an `other`
+object and `overlap` in em (zero for touch). CSS estimates can miss touches. Pass a
+`measure({kind, id, text})` returning `TextMeasurement`, e.g. `await createHeadingMeasurer(player.root)`
+from `./layout/browser` after fonts load. Both text checks are advisory, separate from
+`check`, `LayoutReport`, `hard` and strict layout.
 
 ### Refinement after fonts load
 
@@ -146,10 +136,9 @@ The DOM sizes SVG, wraps and fits text. The core positions annotations. The play
 real bounds after fonts load, including later loads, and on container or drawing changes.
 `player.map` retains all labels.
 
-The optional third argument is a `NodeTextMeasurer` returning a readonly array of positioned
-measurements per node at current size and fonts. `nodeTextBounds` includes every nonempty base
-and scenario label and tag with origin and allowance. Without it refinement assumes text fits
-and loads no tables.
+The optional `NodeTextMeasurer` returns a readonly array of positioned measurements per node
+at current size and fonts. `nodeTextBounds` includes each nonempty base and scenario label and tag
+with origin and allowance. Without it refinement assumes text fits and loads no tables.
 
 `refine` returns a new map with unchanged boxes, lanes, frames, paths and viewBox. Keep clear
 anchors and use [saved measurements](FORMAT.md#text-measurements) to preserve label centres

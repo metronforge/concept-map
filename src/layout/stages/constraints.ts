@@ -61,3 +61,12 @@ export function checkConstraints(
 ): ConstraintVerdict[] {
   return [...checkLanes(source, resolved), ...checkHints(source, resolved)];
 }
+
+/** Report source paths when an earlier drawing cannot be retained. */
+export function brokenRequiredPaths(source: SourceMap, resolved: ResolvedMap) {
+  return checkConstraints(source, resolved).flatMap((c) =>
+    c.strength === "required" && c.holds === false
+      ? [c.kind === "lanes" ? "layout.lanes" : c.path]
+      : [],
+  );
+}

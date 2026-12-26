@@ -27,8 +27,8 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Right-angled routing. Measured 54126 B + 100 B.
-    limit: "54226 B",
+    // Box-obstruction detection. Measured 54236 B + 100 B.
+    limit: "54336 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -69,8 +69,8 @@ const cases = [
       "dist/layout/index.js": "{ layout, fontTableMeasurer }",
     },
     gzip: true,
-    // Preferred stated hint selection and reporting. Measured 33975 B + 100 B.
-    limit: "34075 B",
+    // Box-obstruction detection. Measured 34228 B + 100 B.
+    limit: "34328 B",
   },
   {
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",
@@ -99,6 +99,13 @@ const cases = [
     gzip: true,
     // Bound channel routing. Measured 5365 B + 100 B.
     limit: "5465 B",
+  },
+  {
+    name: "box obstruction repair (standalone on-demand entry)",
+    path: "dist/layout/route/repair-obstructions.js",
+    gzip: true,
+    // Reroute an arrow around an unrelated box. Measured 22492 B + 100 B.
+    limit: "22592 B",
   },
   {
     name: "right-angled routing (standalone on-demand entry)",

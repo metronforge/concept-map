@@ -8,7 +8,7 @@ import { routeDefects } from "./edge-routes.js";
 import { sharedSegments } from "./shared-segments.js";
 import type { CheckOptions, LayoutReport } from "./quality.js";
 
-type HardReport = Pick<
+export type HardReport = Pick<
   LayoutReport,
   | "hard"
   | "constraints"
@@ -25,12 +25,14 @@ export function checkHard(
   source: SourceMap | ResolvedMap,
   resolved: ResolvedMap,
   options: CheckOptions = {},
+  routes?: HardReport["routes"],
 ): HardReport {
   return hardReport(
     source,
     resolved,
     contactInputs(source, resolved, options),
     sharedSegments,
+    routes,
   );
 }
 
@@ -40,13 +42,20 @@ export function hardReport(
   resolved: ResolvedMap,
   input: ReturnType<typeof contactInputs>,
   shared: typeof sharedSegments,
+  routes?: HardReport["routes"],
 ): HardReport {
   const { shapes, size } = input;
   const report: HardReport = {
     hard: 0,
     viewport: viewportDefects(resolved, shapes, size),
     constraints: checkConstraints(source, resolved),
-    ...pairReport(resolved, input, shared(resolved, size, input.tolerance)),
+    ...pairReport(
+      resolved,
+      input,
+      shared(resolved, size, input.tolerance),
+      undefined,
+      routes,
+    ),
   };
   report.hard = hardCount(report);
   return report;
@@ -59,20 +68,23 @@ export function pairReport(
   { shapes, judge, size, tolerance }: ReturnType<typeof contactInputs>,
   shared: LayoutReport["lines"]["shared"],
   distance?: (em: number) => number,
+  routes?: HardReport["routes"],
 ) {
   return {
     labels: labelContacts(shapes, judge),
     steps: stepContacts(shapes, judge),
     lines: { boxes: lineContacts(shapes, judge), shared },
     overlaps: boxOverlaps(shapes.nodes),
-    routes: routeDefects(
-      shapes.edges,
-      resolved.nodes,
-      size,
-      tolerance,
-      distance,
-      resolved.kinds,
-    ),
+    routes:
+      routes ??
+      routeDefects(
+        shapes.edges,
+        resolved.nodes,
+        size,
+        tolerance,
+        distance,
+        resolved.kinds,
+      ),
   };
 }
 

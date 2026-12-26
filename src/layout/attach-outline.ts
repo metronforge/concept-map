@@ -116,25 +116,32 @@ function endPoints(s: string, box: LayoutBox, p: Point, previous: Point) {
   return Math.hypot(p[0] - q[0], p[1] - q[1]) > epsilon ? [q, p] : [p];
 }
 
+export function attachOutline(
+  map: SourceMap,
+  result: LayoutResult,
+  id: string,
+) {
+  const edge = map.edges[id];
+  const route = result.edges[id];
+  const points = route.points.slice();
+  for (const end of ["from", "to"] as const) {
+    const node = edge[end];
+    const s = shape(map, map.nodes[node]);
+    if (!s) continue;
+    const line = end === "from" ? route.points : route.points.slice().reverse();
+    const first = line[0];
+    const i = line.findIndex(([x, y]) => x !== first[0] || y !== first[1]);
+    if (i < 0) continue;
+    const replacement = endPoints(s, result.nodes[node], first, line[i]);
+    if (end === "from") points.splice(0, i, ...replacement);
+    else points.splice(points.length - i, i, ...replacement.reverse());
+  }
+  return { ...route, points };
+}
+
 export function attachOutlines(map: SourceMap, result: LayoutResult) {
   const edges = { ...result.edges };
-  for (const [id, edge] of Object.entries(map.edges)) {
-    const route = edges[id],
-      points = route.points.slice();
-    for (const end of ["from", "to"] as const) {
-      const node = edge[end],
-        s = shape(map, map.nodes[node]);
-      if (!s) continue;
-      const line =
-        end === "from" ? route.points : route.points.slice().reverse();
-      const first = line[0];
-      const i = line.findIndex(([x, y]) => x !== first[0] || y !== first[1]);
-      if (i < 0) continue;
-      const replacement = endPoints(s, result.nodes[node], first, line[i]);
-      if (end === "from") points.splice(0, i, ...replacement);
-      else points.splice(points.length - i, i, ...replacement.reverse());
-    }
-    edges[id] = { ...route, points };
-  }
+  for (const id of Object.keys(map.edges))
+    edges[id] = attachOutline(map, result, id);
   return { ...result, edges };
 }

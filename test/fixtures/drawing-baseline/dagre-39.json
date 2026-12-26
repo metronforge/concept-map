@@ -1,16 +1,8 @@
 {
   "0-1": {
-    "bends": 16,
+    "bends": 14,
     "broken": [],
     "pairs": {
-      "contact[\"line:mk_ctx\",\"node:pageFx\"]": {
-        "band": "defect",
-        "depth": 1.0238095238095237
-      },
-      "contact[\"line:mk_page\",\"node:server\"]": {
-        "band": "defect",
-        "depth": 1.8571428571428572
-      },
       "ink[\"label:shared\",\"node:cookies\"]": {
         "band": "tight",
         "depth": -0.18218005368202111
@@ -18,10 +10,10 @@
     },
     "pinDistance": 11871.238,
     "rank": 153,
-    "rawCrossings": 2,
-    "rawHard": 2,
-    "refinedCrossings": 2,
-    "refinedHard": 2,
+    "rawCrossings": 3,
+    "rawHard": 0,
+    "refinedCrossings": 3,
+    "refinedHard": 0,
     "shared": {},
     "viewport": [
       "node-text:apiCookies:0",
@@ -232,7 +224,7 @@
     "withinRank": 1
   },
   "6-1": {
-    "bends": 8,
+    "bends": 7,
     "broken": [],
     "pairs": {
       "contact[\"label:calls\",\"line:calls\"]": {
@@ -247,14 +239,6 @@
         "band": "tight",
         "depth": -0.01327472527472786
       },
-      "contact[\"line:save\",\"node:api\"]": {
-        "band": "defect",
-        "depth": 1.304761904761909
-      },
-      "contact[\"line:save\",\"node:apiReset\"]": {
-        "band": "defect",
-        "depth": 4.790476190476186
-      },
       "ink[\"label:screen\",\"node:screen\"]": {
         "band": "tight",
         "depth": -0.2159507566778172
@@ -263,9 +247,9 @@
     "pinDistance": 8247.056,
     "rank": 63,
     "rawCrossings": 0,
-    "rawHard": 2,
+    "rawHard": 0,
     "refinedCrossings": 0,
-    "refinedHard": 2,
+    "refinedHard": 0,
     "shared": {},
     "viewport": [
       "node-text:mode:0",

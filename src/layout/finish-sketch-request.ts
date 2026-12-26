@@ -73,3 +73,12 @@ export function finishMeasuredSketch(
     ],
   };
 }
+
+// Routing changes a drawing after sketch selection, keeping the chosen placement.
+export function keepSketchSelection(
+  before: ResolvedMap,
+  repaired: ResolvedMap,
+) {
+  const choice = sketchChoices.get(before);
+  if (choice) sketchChoices.set(repaired, choice);
+}

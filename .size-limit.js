@@ -69,8 +69,9 @@ const cases = [
       "dist/layout/index.js": "{ layout, fontTableMeasurer }",
     },
     gzip: true,
-    // Box-obstruction detection. Measured 34228 B + 100 B.
-    limit: "34328 B",
+    // Optional route searches count apart; resizing repairs its last draw.
+    // Measured 34359 B + 100 B.
+    limit: "34459 B",
   },
   {
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",

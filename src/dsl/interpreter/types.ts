@@ -27,7 +27,7 @@ declare function structuredClone(value: State): State;
 
 /** State and type checks for one scenario. Assignments read the state before any writes. */
 export abstract class TypedState {
-  private readonly state: State = {};
+  protected state: State = {};
   private readonly values: Map<string, ValueDecl>;
   private readonly entities: Map<string, EntityDecl>;
   protected readonly instanceTypes: Map<string, string>;

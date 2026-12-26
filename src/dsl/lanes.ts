@@ -107,14 +107,17 @@ function expand(
   return order;
 }
 
-export function flattenScenario(s: ScenarioDecl): FlatScenario {
+export function flattenScenario(
+  s: ScenarioDecl,
+  retainOrder?: true,
+): FlatScenario {
   const { items, ...rest } = s;
   const steps: FlatStep[] = [];
   const order = expand(s.name, items, steps);
   if (order.every((item) => typeof item === "number"))
     return { ...rest, steps };
   const scenario = { ...rest, steps, order };
-  if (steps.some((step) => step.after)) return scenario;
+  if (retainOrder || steps.some((step) => step.after)) return scenario;
   // Keep the existing flat representation when the order is unconditional.
   return { ...rest, steps: [...executionOrder(scenario)] };
 }

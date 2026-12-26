@@ -9,7 +9,7 @@ import { basename, dirname } from "node:path";
 import { escapeHtml } from "../render/inline.js";
 import { DslError, errorMessages } from "./errors.js";
 import { runAll } from "./interpreter.js";
-import { previewHtml } from "./preview.js";
+import { previewPage } from "./preview.js";
 import { loadProgram } from "./cli/read.js";
 
 const RELOAD = `<script>new EventSource("/events").onmessage = () => location.reload();</script>`;
@@ -53,10 +53,11 @@ export function watchPreview(file: string, port: number): void {
   const rebuild = async () => {
     try {
       const program = loadProgram(file);
-      page = (
-        await previewHtml(program, runAll(program), basename(file, ".cmp"))
-      ).replace("</body>", `${RELOAD}</body>`);
+      const title = basename(file, ".cmp");
+      const built = await previewPage(program, runAll(program), title);
+      page = built.html.replace("</body>", `${RELOAD}</body>`);
       console.log(`${new Date().toLocaleTimeString()} built ${file}`);
+      for (const defect of built.defects) console.log(`warning: ${defect}`);
     } catch (error) {
       const message =
         error instanceof DslError

@@ -97,8 +97,10 @@ function runExamples(root, cli, guide) {
     run(cli, "check", "map.json"),
     "ok    map.json: 3 nodes, 2 arrows, 1 scenario\n",
   );
-  writeFileSync(join(root, "process.json"), run(cli, "map", "process.cmp"));
-  assert.match(run(cli, "check", "process.json"), /^ok /);
+  assert.match(
+    run(cli, "check", "--drawing", "process.cmp"),
+    /: drawing, 3 nodes, 3 arrows, 2 scenarios\n$/,
+  );
   checkMissingAfter(root, cli, cmp, failure);
 }
 

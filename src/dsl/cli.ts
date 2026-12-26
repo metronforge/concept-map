@@ -6,6 +6,7 @@ import { errorMessages, isDslError } from "./errors.js";
 const USAGE = `Usage:
   concept-map check [--json] <file.cmp>...              parse, validate and run every scenario
   concept-map check <map.json>...              check the names and the drawing of JSON maps
+  concept-map check --drawing [--json] <file.cmp>...  also check the drawing of each process
   concept-map check --coverage [--json] <file.cmp>...  report unshown declarations
   concept-map check --all-orders [--json] <file.cmp>...  verify parallel orders
   concept-map fmt [--check] <file.cmp>...      format files or list those that would change
@@ -22,7 +23,8 @@ function missingPeer(
   const draws =
     command === "preview" ||
     command === "watch" ||
-    (command === "check" && args.some((arg) => arg.endsWith(".json")));
+    (command === "check" &&
+      args.some((arg) => arg === "--drawing" || arg.endsWith(".json")));
   const peers = draws ? ["@dagrejs/dagre"] : [];
   return peers.find((peer) => {
     try {
@@ -73,8 +75,11 @@ async function dispatch(
 async function checkCommand(args: string[]): Promise<number | undefined> {
   const coverage = args.includes("--coverage");
   const allOrders = args.includes("--all-orders");
-  if (coverage && allOrders) {
-    console.error("Usage error: choose either --coverage or --all-orders.");
+  const drawing = args.includes("--drawing");
+  if ([coverage, allOrders, drawing].filter(Boolean).length > 1) {
+    console.error(
+      "Usage error: choose one of --coverage, --all-orders and --drawing.",
+    );
     return 2;
   }
   if ((coverage || allOrders) && args.some((arg) => arg.endsWith(".json"))) {
@@ -85,7 +90,7 @@ async function checkCommand(args: string[]): Promise<number | undefined> {
   }
   if (coverage) return (await import("./cli/coverage.js")).checkCoverage(args);
   const files = args.filter(
-    (arg) => arg !== "--json" && arg !== "--all-orders",
+    (arg) => !["--json", "--all-orders", "--drawing"].includes(arg),
   );
   if (!files.length || files.some((file) => file.startsWith("--"))) return;
   const { CheckOutput } = await import("./cli/diagnostics.js");
@@ -95,7 +100,7 @@ async function checkCommand(args: string[]): Promise<number | undefined> {
         files,
         output,
       )
-    : await (await import("./cli/commands.js")).check(files, output);
+    : await (await import("./cli/commands.js")).check(files, output, drawing);
   output.finish();
   return status;
 }

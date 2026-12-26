@@ -45,7 +45,13 @@ async function inspect(file: string): Promise<string | MapDiagnostic[]> {
   const map = readMap(file);
   if (Array.isArray(map)) return map;
   const references = referenceDiagnostics(map);
-  if (references.length) return references;
+  return references.length ? references : inspectDrawing(map);
+}
+
+/** Lay the map out at its natural width; its size, or its hard defects. */
+export async function inspectDrawing(
+  map: SourceMap | ResolvedMap,
+): Promise<string | MapDiagnostic[]> {
   try {
     const report = check(map, await layout(map, dagreEngine));
     if (report.hard)
@@ -88,9 +94,26 @@ export async function checkMapFile(
   file: string,
   output: CheckOutput,
 ): Promise<boolean> {
-  const result = await inspect(file);
+  return report(file, await inspect(file), output);
+}
+
+/** Check the drawing of a process whose scenarios have passed. */
+export async function checkDrawing(
+  file: string,
+  map: SourceMap,
+  output: CheckOutput,
+): Promise<boolean> {
+  return report(file, await inspectDrawing(map), output, "drawing, ");
+}
+
+function report(
+  file: string,
+  result: string | MapDiagnostic[],
+  output: CheckOutput,
+  what = "",
+): boolean {
   if (typeof result === "string") {
-    output.line(`ok    ${file}: ${result}`);
+    output.line(`ok    ${file}: ${what}${result}`);
     return true;
   }
   if (output.json) for (const error of result) output.error(file, error);

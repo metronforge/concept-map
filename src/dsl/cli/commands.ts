@@ -1,6 +1,7 @@
 /// <reference types="node" />
 import { readFileSync, writeFileSync } from "node:fs";
 import { basename } from "node:path";
+import type { SourceMap } from "../../schema.js";
 import { variables } from "../adapter/variables.js";
 import type { Trace } from "../interpreter.js";
 import { toSourceMap } from "../adapter.js";
@@ -78,9 +79,26 @@ function checkProcess(file: string, output: CheckOutput): boolean {
   return loaded && all;
 }
 
+async function checkProcessDrawing(
+  file: string,
+  output: CheckOutput,
+): Promise<boolean> {
+  let map: SourceMap | undefined;
+  const mapped = output.passes(file, () => {
+    const program = loadProgram(file);
+    // A library has nothing to draw.
+    if (program.scenarios.length)
+      map = toSourceMap(program, runAll(program), titleOf(file));
+  });
+  if (!map) return mapped;
+  const { checkDrawing } = await import("./map-file.js");
+  return checkDrawing(file, map, output);
+}
+
 export async function check(
   files: string[],
   output: CheckOutput,
+  drawing = false,
 ): Promise<number> {
   let failed = 0;
   for (const file of files) {
@@ -90,7 +108,11 @@ export async function check(
       if (!(await checkMapFile(file, output))) failed++;
       continue;
     }
-    if (!checkProcess(file, output)) failed++;
+    if (
+      !checkProcess(file, output) ||
+      (drawing && !(await checkProcessDrawing(file, output)))
+    )
+      failed++;
   }
   return failed === 0 ? 0 : 1;
 }
@@ -116,16 +138,17 @@ export async function preview(
   out?: string,
 ): Promise<number> {
   const program = loadProgram(file);
-  const { previewHtml } = await import("../preview.js");
+  const { previewPage } = await import("../preview.js");
   const traces = runAll(program);
   reportOmitted(file, traces);
-  const html = await previewHtml(program, traces, titleOf(file));
+  const { html, defects } = await previewPage(program, traces, titleOf(file));
   const target =
     flag === "-o" && out !== undefined
       ? out
       : file.replace(/\.cmp$/, "") + ".html";
   writeFileSync(target, html);
   console.log(`wrote ${target}`);
+  for (const defect of defects) console.error(`warning: ${defect}`);
   return 0;
 }
 

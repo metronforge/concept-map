@@ -1,6 +1,6 @@
 # 0041. Standing rules for a process
 
-Status: proposed
+Status: accepted by the author on 26 Dec 2026. Issue #549.
 
 Kitchen accepts a pan and fryer on the same burner. Recommend `rule oneVesselPerBurner = pan.on == none or fryer.on == none or pan.on != fryer.on`. The empty checks allow both vessels to be off the burners.
 

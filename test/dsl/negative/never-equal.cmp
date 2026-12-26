@@ -1,0 +1,8 @@
+// expect-error: burner1.heat can never equal meat
+use "../../../examples/dsl/corpus/kitchen.cmp"
+
+scenario "Compare heat with a skill" {
+  end "Ready" {
+    pan.on == burner1 and burner1.heat == meat
+  }
+}

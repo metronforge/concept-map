@@ -1,0 +1,8 @@
+// expect-error: burner1 can never be in anna.skills
+use "../../../examples/dsl/corpus/kitchen.cmp"
+
+scenario "Look for a burner among skills" {
+  end "Ready" {
+    burner1 in anna.skills
+  }
+}

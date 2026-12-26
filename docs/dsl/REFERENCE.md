@@ -57,6 +57,9 @@ entity type. Outcome names are local to an operation.
 Each scenario starts fresh. The interpreter applies property defaults first, then the assignments in `start`. Within
 each group, it evaluates all assignments against the same state before writing any values.
 
+Loading a file checks the types of all expressions once, also where no scenario comes. Comparing values that can never be
+equal is an error too. Values that may be `none`, unset properties and number ranges are checked during the run.
+
 The interpreter executes each step in four stages.
 
 1. Bind the operation's arguments and check their types. If the operation declares a performer, the step must supply
@@ -371,6 +374,8 @@ scenario and step when available.
 | `email.content is not a number`                                 | [not-a-number.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/not-a-number.cmp)         |
 | `email.content is not true or false`                            | [not-a-boolean.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/not-a-boolean.cmp)       |
 | `email.content is not a set`                                    | [not-a-set.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/not-a-set.cmp)               |
+| `burner1.heat can never equal meat`                             | [never-equal.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/never-equal.cmp)           |
+| `burner1 can never be in anna.skills`                           | [never-in-set.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/never-in-set.cmp)         |
 | `max() needs at least one argument`                             | [empty-max.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/empty-max.cmp)               |
 | `unknown function "average"`                                    | [unknown-function.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/unknown-function.cmp) |
 | `actionable takes 1 argument(s), got 0`                         | [function-arity.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/function-arity.cmp)     |

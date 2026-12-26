@@ -7,7 +7,7 @@ import { watch as watchFile, type FSWatcher } from "node:fs";
 import { createServer, type ServerResponse } from "node:http";
 import { basename, dirname } from "node:path";
 import { escapeHtml } from "../render/inline.js";
-import { DslError } from "./errors.js";
+import { DslError, errorMessages } from "./errors.js";
 import { runAll } from "./interpreter.js";
 import { previewHtml } from "./preview.js";
 import { loadProgram } from "./cli/read.js";
@@ -58,7 +58,10 @@ export function watchPreview(file: string, port: number): void {
       ).replace("</body>", `${RELOAD}</body>`);
       console.log(`${new Date().toLocaleTimeString()} built ${file}`);
     } catch (error) {
-      const message = error instanceof DslError ? error.message : String(error);
+      const message =
+        error instanceof DslError
+          ? errorMessages(error).join("\n")
+          : String(error);
       page = errorPage(message);
       console.log(`${new Date().toLocaleTimeString()} ${message}`);
     }

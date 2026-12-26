@@ -9,9 +9,9 @@ import type {
   PlaceDecl,
   ValueDecl,
 } from "./ast.js";
-import type { FlatScenario } from "./lanes.js";
+import type { FlatScenario, FlatStep } from "./lanes.js";
 
-export type { FlatScenario };
+export type { FlatScenario, FlatStep };
 
 /**
  * A loaded program: every declaration reachable through `use`, plus the

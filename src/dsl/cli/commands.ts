@@ -4,7 +4,7 @@ import { basename } from "node:path";
 import { variables } from "../adapter/variables.js";
 import type { Trace } from "../interpreter.js";
 import { toSourceMap } from "../adapter.js";
-import { DslError } from "../errors.js";
+import { DslError, errorMessages } from "../errors.js";
 import { runAll, runScenario } from "../interpreter.js";
 import { parse } from "../parser.js";
 import { isMapFile, loadProgram } from "./read.js";
@@ -48,6 +48,40 @@ function reportOmitted(file: string, traces: readonly Trace[]): void {
   }
 }
 
+/** Runs `work` and prints the errors of the language that it throws. */
+function passes(work: () => void): boolean {
+  try {
+    work();
+    return true;
+  } catch (error) {
+    if (!(error instanceof DslError)) throw error;
+    for (const message of errorMessages(error)) console.log(`FAIL  ${message}`);
+    return false;
+  }
+}
+
+/** Every scenario starts afresh, so a failed one does not hide the next. */
+function checkProcess(file: string): boolean {
+  let all = true;
+  const loaded = passes(() => {
+    const program = loadProgram(file);
+    for (const scenario of program.scenarios) {
+      const passed = passes(() => {
+        const trace = runScenario(program, scenario);
+        reportOmitted(file, [trace]);
+        const end = trace.end === undefined ? "" : ` -> ${trace.end}`;
+        console.log(
+          `ok    ${file}: "${trace.scenario}" (${trace.steps.length} steps)${end}`,
+        );
+      });
+      all &&= passed;
+    }
+    if (program.scenarios.length === 0)
+      console.log(`ok    ${file}: no scenarios`);
+  });
+  return loaded && all;
+}
+
 export async function check(files: string[]): Promise<number> {
   let failed = 0;
   for (const file of files) {
@@ -56,23 +90,7 @@ export async function check(files: string[]): Promise<number> {
       if (!(await checkMapFile(file))) failed++;
       continue;
     }
-    try {
-      const program = loadProgram(file);
-      const traces = runAll(program);
-      reportOmitted(file, traces);
-      for (const trace of traces) {
-        const end = trace.end === undefined ? "" : ` -> ${trace.end}`;
-        console.log(
-          `ok    ${file}: "${trace.scenario}" (${trace.steps.length} steps)${end}`,
-        );
-      }
-      if (program.scenarios.length === 0)
-        console.log(`ok    ${file}: no scenarios`);
-    } catch (error) {
-      if (!(error instanceof DslError)) throw error;
-      failed++;
-      console.log(`FAIL  ${error.message}`);
-    }
+    if (!checkProcess(file)) failed++;
   }
   return failed === 0 ? 0 : 1;
 }

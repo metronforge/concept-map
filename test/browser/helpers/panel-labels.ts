@@ -129,16 +129,20 @@ export async function inspectPresentationReports(
             if (Math.abs(size - (font * units) / 10.5) > 1)
               errors.push(`${name}: ${units}-unit text at ${size}px`);
           }
+          const area = svg.parentElement!;
           if (
-            getComputedStyle(svg.parentElement!).overflowX !== "visible" ||
+            getComputedStyle(area).overflowX !== "auto" ||
             getComputedStyle(player.root).overflowX !== "visible"
           )
-            errors.push(`${name}: library traps overflow`);
+            errors.push(`${name}: map area does not scroll`);
+          const start = area.getBoundingClientRect().left - area.scrollLeft;
           if (
-            box.right + scrollX > innerWidth + 1 &&
-            document.scrollingElement!.scrollWidth <= innerWidth
+            box.left < start - 1 ||
+            box.right > start + area.clientLeft + area.scrollWidth + 1
           )
-            errors.push(`${name}: page cannot reach drawing`);
+            errors.push(`${name}: map area cannot reach drawing`);
+          if (document.scrollingElement!.scrollWidth > innerWidth)
+            errors.push(`${name}: drawing widens the page`);
         }
       }
       player.destroy();
@@ -153,7 +157,8 @@ function pageSize(page: Page) {
     const box = svg.getBoundingClientRect();
     const figure = svg.closest(".map-ui")!;
     const font = parseFloat(getComputedStyle(figure).fontSize);
-    const parent = svg.parentElement!.getBoundingClientRect();
+    const area = svg.parentElement!;
+    const parent = area.getBoundingClientRect();
     const scale = svg.getScreenCTM()!.a;
     return {
       font,
@@ -177,14 +182,16 @@ function pageSize(page: Page) {
       overflow: [svg.parentElement!, figure].map(
         (el) => getComputedStyle(el).overflowX,
       ),
-      right: box.right + scrollX,
+      // The drawing's right edge and the end of the scrolling content.
+      right: box.right - parent.left + area.scrollLeft,
+      reach: area.clientLeft + area.scrollWidth,
       viewport: innerWidth,
       page: document.scrollingElement!.scrollWidth,
     };
   });
 }
 
-/** Check real screen units and page ownership, including before hydration. */
+/** Check real screen units and scrolling in the map area, also before hydration. */
 export async function expectPageSize(page: Page) {
   const actual = await pageSize(page);
   expect(actual.text.length).toBeGreaterThan(0);
@@ -193,9 +200,8 @@ export async function expectPageSize(page: Page) {
     expect(Math.abs(size - scale * units)).toBeLessThanOrEqual(1);
   if (!actual.narrow)
     expect(Math.abs(actual.width - actual.natural)).toBeLessThan(1);
-  expect(actual.overflow).toEqual(["visible", "visible"]);
-  if (actual.right > actual.viewport + 1)
-    expect(actual.page).toBeGreaterThan(actual.viewport);
-  expect(actual.page + 1).toBeGreaterThanOrEqual(actual.right);
+  expect(actual.overflow).toEqual(["auto", "visible"]);
+  expect(actual.reach + 1).toBeGreaterThanOrEqual(actual.right);
+  expect(actual.page).toBeLessThanOrEqual(actual.viewport);
   return actual;
 }

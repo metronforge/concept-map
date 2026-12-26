@@ -91,6 +91,8 @@ fryer: Fryer
 steak: Meat
 potatoes: Potatoes
 
+rule oneVesselPerBurner = pan.on == none or fryer.on == none or pan.on != fryer.on
+
 scenario "Dinner" {
   view interaction
   start {

@@ -129,7 +129,7 @@ for (const fontSize of [16, 20])
         if (natural === 240 && viewport === 1280)
           expect(actual.centered).toBeLessThan(1);
         if (natural === 1800 && viewport === 390)
-          expect(actual.page).toBeGreaterThan(viewport);
+          expect(actual.reach).toBeGreaterThan(viewport);
       }
       // Host CSS still overrides the SVG presentation attribute under CSP.
       await page.addStyleTag({
@@ -142,7 +142,7 @@ for (const fontSize of [16, 20])
       ).toBeCloseTo(200, 0);
     });
 
-test("the host page follows the first current node to the far right", async ({
+test("the map area follows the first current node to the far right", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 1000 });

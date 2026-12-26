@@ -190,6 +190,8 @@ export interface FileAst {
     // (undocumented)
     readonly places: readonly PlaceDecl[];
     // (undocumented)
+    readonly rules?: readonly Pick<DefineDecl, "name" | "body" | "span">[];
+    // (undocumented)
     readonly scenarios: readonly ScenarioDecl[];
     // (undocumented)
     readonly uses: readonly UseDecl[];
@@ -356,6 +358,8 @@ export interface Program {
     readonly ops: readonly OpDecl[];
     // (undocumented)
     readonly places: readonly PlaceDecl[];
+    // (undocumented)
+    readonly rules?: readonly Pick<DefineDecl, "name" | "body" | "span">[];
     // (undocumented)
     readonly scenarios: readonly FlatScenario[];
     // (undocumented)

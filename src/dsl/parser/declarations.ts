@@ -25,6 +25,7 @@ export type TopDecl =
   | { kind: "value"; decl: ValueDecl }
   | { kind: "entity"; decl: EntityDecl }
   | { kind: "define"; decl: DefineDecl }
+  | { kind: "rule"; decl: Pick<DefineDecl, "name" | "body" | "span"> }
   | { kind: "op"; decl: OpDecl }
   | { kind: "instance"; decl: InstanceDecl }
   | { kind: "place"; decl: PlaceDecl }

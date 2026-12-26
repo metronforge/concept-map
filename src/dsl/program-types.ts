@@ -18,6 +18,7 @@ import type { FlatScenario } from "./lanes.js";
  * @experimental
  */
 export interface Program {
+  readonly rules?: readonly Pick<DefineDecl, "name" | "body" | "span">[];
   readonly arrows?: readonly ArrowDecl[];
   readonly looks?: readonly LookDecl[];
   readonly icons?: readonly IconDecl[];

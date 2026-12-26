@@ -9,8 +9,8 @@ reference](REFERENCE.md) for the full grammar and execution rules. A file is rea
 2. Use `view interaction` to show who acts on what. Use `view states X Y` to show changes to selected objects.
    All scenarios in one file share a view. To show both views, write two files.
 3. Import reusable entities and operations from the [standard library](../../examples/dsl/stdlib/).
-4. Declare value types, entities with defaults, derived facts with `define`, and operations with guards and effects.
-5. Declare instances with short labels. In `start`, give only values that differ from the defaults.
+4. Declare value types, entity defaults, derived facts with `define`, and operations with guards and effects. Add standing rules such as `rule oneVesselPerBurner = pan.on == none or fryer.on == none or pan.on != fryer.on`.
+5. Give instances short labels and set only overrides in `start`. A passing check speaks only about the described runs. `check --all-orders` widens the check to other allowed lane orders, within its state limit.
 6. Write one step per action and name the possible end states.
 7. Run `concept-map check` and fix the first error. A failed condition reports the facts it read, false ones first.
 8. Check the source with `concept-map map` and open the result of `concept-map preview`. Aim for at most 12 nodes.

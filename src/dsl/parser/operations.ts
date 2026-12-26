@@ -30,6 +30,14 @@ export function defineDecl(reader: Reader): TopDecl {
   };
 }
 
+export function ruleDecl(reader: Reader): TopDecl {
+  const kw = reader.take("name");
+  const name = reader.name();
+  reader.take("=");
+  const body = expression(reader).expr;
+  return { kind: "rule", decl: { name, body, span: reader.span(kw) } };
+}
+
 function effectBlock(reader: Reader): Assignment[] {
   reader.take("effect");
   const effects = [assignment(reader, ":=")];

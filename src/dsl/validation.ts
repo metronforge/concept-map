@@ -22,6 +22,19 @@ function validateNames(p: Program): void {
   for (const i of p.instances) claim(i.name, i.span, "instance");
 }
 
+function validateRules(p: Program): void {
+  const declared = new Map<string, Span>();
+  for (const { name, span } of p.rules ?? []) {
+    const previous = declared.get(name);
+    if (previous)
+      throw new DslModelError(
+        `rule "${name}" is already declared at ${previous.file}:${previous.line}:${previous.column}`,
+        span,
+      );
+    declared.set(name, span);
+  }
+}
+
 function validateTypes(p: Program, entities: ReadonlySet<string>): void {
   const values = new Set(p.values.map((v) => v.name));
   const checkType = (t: TypeRef, span: Span) => {
@@ -117,6 +130,7 @@ function validateSteps(p: Program): void {
 
 export function validate(p: Program): void {
   validateNames(p);
+  validateRules(p);
   const entities = new Set(p.entities.map((e) => e.name));
   validateTypes(p, entities);
   validateInstances(p, entities);

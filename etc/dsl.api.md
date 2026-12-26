@@ -72,7 +72,7 @@ export class DslError<K extends string = string, D = unknown> extends Error {
 export class DslModelError extends DslError<"model", ErrorContext> {
     constructor(message: string, span?: Span, context?: {
         scenario: string;
-        step: string;
+        step?: string;
     });
 }
 

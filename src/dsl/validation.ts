@@ -1,4 +1,5 @@
 import type { Span, TypeRef } from "./ast.js";
+import { checkTypes } from "./checker/program.js";
 import { DslModelError } from "./errors.js";
 import { appearance, arrowStyles, validateShow } from "./presentation.js";
 import type { Program } from "./program-types.js";
@@ -135,6 +136,7 @@ export function validate(p: Program): void {
   validateTypes(p, entities);
   validateInstances(p, entities);
   validateSteps(p);
+  checkTypes(p);
   appearance(p);
   arrowStyles(p);
   for (const scenario of p.scenarios) validateShow(p, scenario.show ?? []);

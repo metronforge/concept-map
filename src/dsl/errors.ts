@@ -57,7 +57,7 @@ export class DslModelError extends DslError<"model", ErrorContext> {
   constructor(
     message: string,
     span?: Span,
-    context?: { scenario: string; step: string },
+    context?: { scenario: string; step?: string },
   ) {
     const data = { span, ...context };
     super("model", data, diagnostic(message, data));

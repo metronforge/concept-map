@@ -80,13 +80,22 @@ test("loads imported rules in order and reports duplicate names at the later dec
 test.each([
   ["1", "1 is not true or false"],
   ["missing", 'unknown name "missing"'],
-  ["pan.on.heat != off", "pan.on is none, so pan.on.heat has no value"],
-])("reports the ordinary expression fault for %s", (expression, message) => {
+])(
+  "reports the type of %s at the expression, before the run",
+  (body, message) => {
+    const source = kitchen.replace(rule, `rule checked = ${body}\n\n`);
+    expect(() => programFromSource(source, "kitchen.cmp")).toThrow(
+      `kitchen.cmp:94:16: ${message}`,
+    );
+  },
+);
+
+test("a value that is none stays an ordinary fault of the run", () => {
   const source = kitchen
-    .replace(rule, `rule checked = ${expression}\n\n`)
+    .replace(rule, "rule checked = pan.on.heat != off\n\n")
     .replace("    pan.on = burner1\n", "");
   expect(() => run(source)).toThrow(
-    `rule checked at the start: ${message}, declared at kitchen.cmp:94:1`,
+    "rule checked at the start: pan.on is none, so pan.on.heat has no value, declared at kitchen.cmp:94:1",
   );
 });
 

@@ -1,4 +1,5 @@
 import type { Expr, Span } from "../ast.js";
+import { placeExpression } from "../ast/position.js";
 import { DslSyntaxError } from "../errors.js";
 import { CommentCollector } from "./comments.js";
 import { endToken, unquote, type Token } from "./tokens.js";
@@ -79,7 +80,13 @@ export class Reader {
   }
 
   node(expr: (text: string) => Expr, start: number, end: number): Node {
-    return { expr: expr(this.source.slice(start, end + 1)), start, end };
+    const { file, source } = this;
+    const tree = expr(source.slice(start, end + 1));
+    return {
+      expr: placeExpression(tree, { file, source, offset: start }),
+      start,
+      end,
+    };
   }
 
   rejectComposite(separator: ":" | "="): void {

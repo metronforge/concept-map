@@ -259,7 +259,7 @@ stay lit.
 
 ## Tools
 
-Install `@metronforge/concept-map` and `chevrotain@^13.4.0`. Preview and watch also require `@dagrejs/dagre`. Run
+Install `@metronforge/concept-map`. Preview and watch also require `@dagrejs/dagre`. Run
 `concept-map` from the package's bin directory, or use `node dist/dsl/cli.js` after building a checkout.
 
 | Command                                    | Result                                                                                                                            |

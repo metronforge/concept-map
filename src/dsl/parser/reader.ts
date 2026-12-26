@@ -2,7 +2,7 @@ import type { Expr, Span } from "../ast.js";
 import { placeExpression } from "../ast/position.js";
 import { DslSyntaxError } from "../errors.js";
 import { CommentCollector } from "./comments.js";
-import { endToken, unquote, type Token } from "./tokens.js";
+import { endToken, isReserved, unquote, type Token } from "./tokens.js";
 
 interface ClauseLead {
   readonly token: Token;
@@ -131,6 +131,21 @@ export class Reader {
       line: token.startLine,
       column: token.startColumn + token.image.length,
     };
+  }
+
+  /** After a contextual word, a reserved word on the same line is a wrong name. */
+  rejectReserved(): void {
+    const word = this.peek(1);
+    if (isReserved(word) && word.startLine === this.peek().endLine)
+      throw new DslSyntaxError(
+        `"${word.image}" is a reserved word`,
+        this.span(word),
+        {
+          code: "reserved-word",
+          fix: "choose another name",
+          end: this.tokenEnd(word),
+        },
+      );
   }
 
   rejectComposite(separator: ":" | "="): void {

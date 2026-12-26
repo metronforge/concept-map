@@ -136,6 +136,7 @@ export const keywords = [
   False,
   Above,
   Below,
+  ...["every", "some", "old", "implies", "if", "then", "else"].map(keyword),
 ];
 
 export const allTokens: TokenType[] = [

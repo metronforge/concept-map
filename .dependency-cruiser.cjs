@@ -39,7 +39,7 @@ module.exports = {
       to: { path: "^src/dsl/(cli([.]ts$|/)|preview[.]ts$|watch[.]ts$)" },
     },
     {
-      name: "dsl-parser-only-chevrotain",
+      name: "dsl-entry-no-runtime-dependencies",
       severity: "error",
       from: {
         path: "^src/dsl/",
@@ -55,7 +55,6 @@ module.exports = {
           "npm-bundled",
           "npm-no-pkg",
         ],
-        pathNot: "(^|/)node_modules/chevrotain/",
         dependencyTypesNot: ["type-only"],
       },
     },

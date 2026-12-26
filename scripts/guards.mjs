@@ -7,7 +7,6 @@ assert.deepEqual(pkg.peerDependencies, {
   zod: "^4",
   "@dagrejs/dagre": "^3.1.3",
   elkjs: "^0.12.1",
-  chevrotain: "^13.4.0",
 });
 assert.deepEqual(Object.keys(pkg.exports), [
   ".",
@@ -48,7 +47,6 @@ console.log("Runtime dependencies, format-3 exports and CSS contract passed");
 assert.deepEqual(pkg.peerDependenciesMeta, {
   "@dagrejs/dagre": { optional: true },
   elkjs: { optional: true },
-  chevrotain: { optional: true },
 });
 
 assert.deepEqual(pkg.bin, { "concept-map": "./dist/dsl/cli.js" });

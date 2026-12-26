@@ -1,134 +1,94 @@
-import type { IToken } from "chevrotain";
 import type { Lane, ScenarioItem, Step } from "../ast.js";
-import { OperationRules } from "./operations.js";
-import * as T from "./tokens.js";
+import { expression } from "./expressions.js";
+import { argumentsUntilClose } from "./primary.js";
+import type { Reader } from "./reader.js";
+import { unquote, type Token } from "./tokens.js";
 
-export abstract class ScenarioItemRules extends OperationRules {
-  protected scenarioItem = this.RULE("scenarioItem", (): ScenarioItem => {
-    return this.OR([
-      { ALT: () => this.SUBRULE(this.step) },
-      { ALT: () => this.SUBRULE(this.parallel) },
-      { ALT: () => this.SUBRULE(this.repeat) },
-    ]);
-  });
+export function scenarioItems(reader: Reader): ScenarioItem[] {
+  const items: ScenarioItem[] = [];
+  while (reader.at("step", "parallel", "repeat"))
+    items.push(scenarioItem(reader));
+  return items;
+}
 
-  private step = this.RULE("step", (): Step => {
-    const kw = this.CONSUME(T.StepKw);
-    const label = this.CONSUME1(T.StringLit);
-    this.CONSUME(T.Colon);
-    const op = this.CONSUME1(T.Identifier);
-    const args = this.SUBRULE(this.args);
-    const tokens: IToken[] = [];
-    const attributes = this.stepAttributes(tokens);
-    const span = this.ACTION(() => this.span(kw));
-    this.ACTION(() => this.comments.step(span, tokens));
-    return this.ACTION(() => ({
-      kind: "step",
-      label: T.unquote(label.image),
-      op: op.image,
-      args,
-      ...attributes,
-      span,
-    }));
-  });
+function scenarioItem(reader: Reader): ScenarioItem {
+  if (reader.at("step")) return step(reader);
+  if (reader.at("parallel")) return parallel(reader);
+  return repeat(reader);
+}
 
-  private stepAttributes(
-    tokens: IToken[],
-  ): Pick<Step, "by" | "outcome" | "actual" | "note" | "after"> {
-    let by: string | undefined;
-    let outcome: string | undefined;
-    let actual: string | undefined;
-    let note: string | undefined;
-    this.OPTION(() => {
-      tokens.push(this.CONSUME(T.By));
-      const b = this.CONSUME2(T.Identifier);
-      this.ACTION(() => (by = b.image));
-    });
-    this.OPTION2(() => {
-      tokens.push(this.CONSUME(T.OutcomeKw));
-      const o = this.CONSUME3(T.Identifier);
-      this.ACTION(() => (outcome = o.image));
-    });
-    this.OPTION3(() => {
-      tokens.push(this.CONSUME(T.Actual));
-      const a = this.CONSUME2(T.StringLit);
-      this.ACTION(() => (actual = T.unquote(a.image)));
-    });
-    this.OPTION4(() => {
-      tokens.push(this.CONSUME(T.Note));
-      const n = this.CONSUME3(T.StringLit);
-      this.ACTION(() => (note = T.unquote(n.image)));
-    });
-    const after = this.afterClause(tokens);
-    return {
-      ...(by !== undefined ? { by } : {}),
-      ...(outcome !== undefined ? { outcome } : {}),
-      ...(actual !== undefined ? { actual } : {}),
-      ...(note !== undefined ? { note } : {}),
-      ...(after.length > 0 ? { after } : {}),
-    };
-  }
+function step(reader: Reader): Step {
+  const kw = reader.take("step");
+  const label = reader.string();
+  reader.take(":");
+  const op = reader.name();
+  reader.take("(");
+  const args = argumentsUntilClose(reader, expression);
+  reader.take(")");
+  const tokens: Token[] = [];
+  const attributes = stepAttributes(reader, tokens);
+  const span = reader.span(kw);
+  reader.comments.step(span, tokens);
+  return { kind: "step", label, op, args, ...attributes, span };
+}
 
-  private afterClause(tokens: IToken[]): string[] {
-    const after: string[] = [];
-    this.OPTION5(() => {
-      tokens.push(this.CONSUME(T.After));
-      this.AT_LEAST_ONE_SEP({
-        SEP: T.Comma,
-        DEF: () => {
-          const target = this.CONSUME4(T.StringLit);
-          this.ACTION(() => after.push(T.unquote(target.image)));
-        },
-      });
-    });
-    return after;
-  }
+function stepAttributes(
+  reader: Reader,
+  tokens: Token[],
+): Pick<Step, "by" | "outcome" | "actual" | "note" | "after"> {
+  const by = stepAttribute(reader, tokens, "by", "name");
+  const outcome = stepAttribute(reader, tokens, "outcome", "name");
+  const actual = stepAttribute(reader, tokens, "actual", "string literal");
+  const note = stepAttribute(reader, tokens, "note", "string literal");
+  const after = reader.accept("after");
+  if (after) tokens.push(after);
+  return {
+    ...(by !== undefined ? { by } : {}),
+    ...(outcome !== undefined ? { outcome } : {}),
+    ...(actual !== undefined ? { actual } : {}),
+    ...(note !== undefined ? { note } : {}),
+    ...(after ? { after: reader.commaList(() => reader.string()) } : {}),
+  };
+}
 
-  private parallel = this.RULE("parallel", (): ScenarioItem => {
-    const kw = this.CONSUME(T.Parallel);
-    const lanes: Lane[] = [];
-    this.CONSUME(T.LCurly);
-    this.AT_LEAST_ONE(() => {
-      const laneKw = this.CONSUME(T.LaneKw);
-      const actor = this.CONSUME(T.Identifier);
-      const items: ScenarioItem[] = [];
-      this.CONSUME2(T.LCurly);
-      this.MANY(() => {
-        const item = this.SUBRULE(this.scenarioItem);
-        this.ACTION(() => items.push(item));
-      });
-      const close = this.CONSUME2(T.RCurly);
-      this.ACTION(() =>
-        lanes.push({
-          actor: actor.image,
-          items,
-          span: this.span(laneKw, close),
-        }),
-      );
-    });
-    const close = this.CONSUME(T.RCurly);
-    return this.ACTION(() => ({
-      kind: "parallel",
-      lanes,
-      span: this.span(kw, close),
-    }));
-  });
+function stepAttribute(
+  reader: Reader,
+  tokens: Token[],
+  word: string,
+  kind: "name" | "string literal",
+): string | undefined {
+  const token = reader.accept(word);
+  if (!token) return undefined;
+  tokens.push(token);
+  const value = reader.take(kind);
+  return kind === "name" ? value.image : unquote(value.image);
+}
 
-  private repeat = this.RULE("repeat", (): ScenarioItem => {
-    const kw = this.CONSUME(T.Repeat);
-    const times = this.CONSUME(T.NumberLit);
-    const items: ScenarioItem[] = [];
-    this.CONSUME(T.LCurly);
-    this.MANY(() => {
-      const item = this.SUBRULE(this.scenarioItem);
-      this.ACTION(() => items.push(item));
-    });
-    const close = this.CONSUME(T.RCurly);
-    return this.ACTION(() => ({
-      kind: "repeat",
-      times: Number(times.image),
-      items,
-      span: this.span(kw, close),
-    }));
-  });
+function parallel(reader: Reader): ScenarioItem {
+  const kw = reader.take("parallel");
+  reader.take("{");
+  const lanes = [lane(reader)];
+  while (reader.at("lane")) lanes.push(lane(reader));
+  return { kind: "parallel", lanes, span: reader.span(kw, reader.take("}")) };
+}
+
+function lane(reader: Reader): Lane {
+  const kw = reader.take("lane");
+  const actor = reader.name();
+  reader.take("{");
+  const items = scenarioItems(reader);
+  return { actor, items, span: reader.span(kw, reader.take("}")) };
+}
+
+function repeat(reader: Reader): ScenarioItem {
+  const kw = reader.take("repeat");
+  const times = Number(reader.take("number literal").image);
+  reader.take("{");
+  const items = scenarioItems(reader);
+  return {
+    kind: "repeat",
+    times,
+    items,
+    span: reader.span(kw, reader.take("}")),
+  };
 }

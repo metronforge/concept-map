@@ -8,7 +8,7 @@ import type {
   TypeRef,
   ValueDef,
 } from "../../src/dsl/ast.js";
-import { Identifier, lexer } from "../../src/dsl/parser/tokens.js";
+import { lex } from "../../src/dsl/parser/tokens.js";
 
 // Generate syntax independently of the parser and printer. References need
 // not resolve, since loading and executing the program are separate checks.
@@ -17,7 +17,7 @@ const span = fc.constant({ file: "<input>", line: 1, column: 1 });
 const text = fc.constant("");
 const name = fc
   .stringMatching(/^[A-Za-z_][A-Za-z0-9_]{0,9}$/)
-  .filter((word) => lexer.tokenize(word).tokens[0]?.tokenType === Identifier);
+  .filter((word) => lex(word).tokens[0]?.kind === "name");
 const label = fc.oneof(
   fc.string({ maxLength: 40 }),
   fc.constantFrom(

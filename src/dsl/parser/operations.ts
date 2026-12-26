@@ -1,147 +1,92 @@
-import type { IToken } from "chevrotain";
 import type { Assignment, Expr, Outcome, Param } from "../ast.js";
-import { DeclarationRules, type TopDecl } from "./declarations.js";
-import * as T from "./tokens.js";
+import { typeRef, type TopDecl } from "./declarations.js";
+import { expression } from "./expressions.js";
+import { assignment } from "./operands.js";
+import type { Reader } from "./reader.js";
+import type { Token } from "./tokens.js";
 
-export abstract class OperationRules extends DeclarationRules {
-  private param = this.RULE("param", (): Param => {
-    const name = this.CONSUME(T.Identifier);
-    this.CONSUME(T.Colon);
-    const type = this.SUBRULE(this.typeRef);
-    return this.ACTION(() => ({ name: name.image, type }));
-  });
+function param(reader: Reader): Param {
+  const name = reader.name();
+  reader.take(":");
+  return { name, type: typeRef(reader) };
+}
 
-  private params = this.RULE("params", (): Param[] => {
-    const params: Param[] = [];
-    this.CONSUME(T.LParen);
-    this.OPTION(() => {
-      const first = this.SUBRULE1(this.param);
-      this.ACTION(() => params.push(first));
-      this.MANY(() => {
-        this.CONSUME(T.Comma);
-        const next = this.SUBRULE2(this.param);
-        this.ACTION(() => params.push(next));
-      });
-    });
-    this.CONSUME(T.RParen);
-    return params;
-  });
+function params(reader: Reader): Param[] {
+  reader.take("(");
+  const params = reader.at("name") ? reader.commaList(() => param(reader)) : [];
+  reader.take(")");
+  return params;
+}
 
-  protected defineDecl = this.RULE("defineDecl", (): TopDecl => {
-    const kw = this.CONSUME(T.Define);
-    const name = this.CONSUME(T.Identifier);
-    const params = this.SUBRULE(this.params);
-    this.CONSUME(T.Equals);
-    const body = this.SUBRULE(this.expr);
-    return this.ACTION(() => ({
-      kind: "define",
-      decl: { name: name.image, params, body: body.expr, span: this.span(kw) },
-    }));
-  });
+export function defineDecl(reader: Reader): TopDecl {
+  const kw = reader.take("define");
+  const name = reader.name();
+  const arguments_ = params(reader);
+  reader.take("=");
+  const body = expression(reader).expr;
+  return {
+    kind: "define",
+    decl: { name, params: arguments_, body, span: reader.span(kw) },
+  };
+}
 
-  private effectBlock = this.RULE("effectBlock", (): Assignment[] => {
-    const effects: Assignment[] = [];
-    this.CONSUME(T.Effect);
-    this.AT_LEAST_ONE(() => {
-      const a = this.SUBRULE(this.assignment);
-      this.ACTION(() => effects.push(a));
-    });
-    return effects;
-  });
+function effectBlock(reader: Reader): Assignment[] {
+  reader.take("effect");
+  const effects = [assignment(reader, ":=")];
+  while (reader.at("name")) effects.push(assignment(reader, ":="));
+  return effects;
+}
 
-  private outcome = this.RULE("outcome", (): Outcome => {
-    const kw = this.CONSUME(T.OutcomeKw);
-    const name = this.CONSUME(T.Identifier);
-    let when: Expr | undefined;
-    const effects: Assignment[] = [];
-    this.OPTION(() => {
-      this.CONSUME(T.When);
-      const cond = this.SUBRULE(this.expr);
-      this.ACTION(() => (when = cond.expr));
-    });
-    const close = this.OPTION2(() => {
-      this.CONSUME(T.LCurly);
-      this.MANY(() => {
-        const block = this.SUBRULE(this.effectBlock);
-        this.ACTION(() => effects.push(...block));
-      });
-      return this.CONSUME(T.RCurly);
-    });
-    return this.ACTION(() =>
-      this.comments.mark(
-        { name: name.image, ...(when ? { when } : {}), effects },
-        kw,
-        close,
-      ),
-    );
-  });
-
-  protected opDecl = this.RULE("opDecl", (): TopDecl => {
-    const kw = this.CONSUME(T.Op);
-    const name = this.CONSUME1(T.Identifier);
-    const params = this.SUBRULE(this.params);
-    let performer: Param | undefined;
-    let details: string | undefined;
-    const requires: Expr[] = [];
-    const effects: Assignment[] = [];
-    const outcomes: Outcome[] = [];
-    this.OPTION(() => {
-      this.CONSUME(T.By);
-      const p = this.SUBRULE(this.param);
-      this.ACTION(() => (performer = p));
-    });
-    this.OPTION2(() => {
-      this.CONSUME(T.Details);
-      const d = this.CONSUME(T.StringLit);
-      this.ACTION(() => (details = T.unquote(d.image)));
-    });
-    const close = this.OPTION3(() =>
-      this.operationBody(requires, effects, outcomes),
-    );
-    return this.ACTION(() => ({
-      kind: "op",
-      decl: {
-        name: name.image,
-        params,
-        ...(performer ? { performer } : {}),
-        ...(details !== undefined ? { details } : {}),
-        requires,
-        effects,
-        outcomes,
-        span: this.span(kw, close),
-      },
-    }));
-  });
-
-  private operationBody(
-    requires: Expr[],
-    effects: Assignment[],
-    outcomes: Outcome[],
-  ): IToken {
-    this.CONSUME(T.LCurly);
-    this.MANY(() => {
-      this.OR([
-        {
-          ALT: () => {
-            const kw = this.CONSUME(T.Requires);
-            const cond = this.SUBRULE(this.expr);
-            this.ACTION(() => requires.push(this.comments.mark(cond.expr, kw)));
-          },
-        },
-        {
-          ALT: () => {
-            const block = this.SUBRULE(this.effectBlock);
-            this.ACTION(() => effects.push(...block));
-          },
-        },
-        {
-          ALT: () => {
-            const o = this.SUBRULE(this.outcome);
-            this.ACTION(() => outcomes.push(o));
-          },
-        },
-      ]);
-    });
-    return this.CONSUME(T.RCurly);
+function outcome(reader: Reader): Outcome {
+  const kw = reader.take("outcome");
+  const name = reader.name();
+  const when = reader.accept("when") ? expression(reader).expr : undefined;
+  const effects: Assignment[] = [];
+  let close: Token | undefined;
+  if (reader.accept("{")) {
+    while (reader.at("effect")) effects.push(...effectBlock(reader));
+    close = reader.take("}");
   }
+  return reader.comments.mark(
+    { name, ...(when ? { when } : {}), effects },
+    kw,
+    close,
+  );
+}
+
+export function opDecl(reader: Reader): TopDecl {
+  const kw = reader.take("op");
+  const name = reader.name();
+  const arguments_ = params(reader);
+  const performer = reader.accept("by") ? param(reader) : undefined;
+  const details = reader.accept("details") ? reader.string() : undefined;
+  const { close, ...body } = operationBody(reader);
+  return {
+    kind: "op",
+    decl: {
+      name,
+      params: arguments_,
+      ...(performer ? { performer } : {}),
+      ...(details !== undefined ? { details } : {}),
+      ...body,
+      span: reader.span(kw, close),
+    },
+  };
+}
+
+function operationBody(reader: Reader) {
+  const requires: Expr[] = [];
+  const effects: Assignment[] = [];
+  const outcomes: Outcome[] = [];
+  let close: Token | undefined;
+  if (reader.accept("{")) {
+    while (reader.at("requires", "effect", "outcome")) {
+      const kw = reader.accept("requires");
+      if (kw) requires.push(reader.comments.mark(expression(reader).expr, kw));
+      else if (reader.at("effect")) effects.push(...effectBlock(reader));
+      else outcomes.push(outcome(reader));
+    }
+    close = reader.take("}");
+  }
+  return { requires, effects, outcomes, close };
 }

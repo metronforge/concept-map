@@ -13,9 +13,8 @@ const USAGE = `Usage:
   concept-map watch <file.cmp> [--port N]      serve a live preview that rebuilds on save`;
 
 function missingPeer(command: string | undefined): string | undefined {
-  const peers = ["chevrotain"];
-  if (command === "preview" || command === "watch")
-    peers.push("@dagrejs/dagre");
+  const peers =
+    command === "preview" || command === "watch" ? ["@dagrejs/dagre"] : [];
   return peers.find((peer) => {
     try {
       import.meta.resolve(peer);

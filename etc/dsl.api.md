@@ -66,6 +66,7 @@ export class DslError<K extends string = string, D = unknown> extends Error {
     readonly data: D;
     // (undocumented)
     readonly kind: K;
+    others?: readonly DslError[];
 }
 
 // @beta @experimental

@@ -108,6 +108,24 @@ test("each stable diagnostic code is produced by real input", async () => {
       ),
     covered,
   );
+  const map = JSON.parse(
+    readFileSync(join(repo, "examples/coffee/map.json"), "utf8"),
+  );
+  map.layout = {
+    hints: [
+      {
+        kind: "side",
+        edge: Object.keys(map.edges)[0],
+        end: "from",
+        side: "left",
+      },
+    ],
+  };
+  write("hint.json", JSON.stringify(map));
+  const warning = checkJson("hint.json");
+  expect(warning.status).toBe(0);
+  expect(warning.files[0].diagnostics[0].severity).toBe(2);
+  covered.add(warning.files[0].diagnostics[0].code);
   await mapCodes(covered);
   expect([...covered].sort()).toEqual([...errorCodes].sort());
 });

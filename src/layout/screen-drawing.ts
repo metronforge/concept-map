@@ -134,6 +134,34 @@ function rejectedPairs(
   return contacts;
 }
 
+function screenedCrossings(
+  candidate: DrawingFacts,
+  references: readonly [DrawingFacts, ...DrawingFacts[]],
+  policy: Policy,
+  reasons: Reason[],
+) {
+  const order = policy.hard
+    ? policy.hard(candidate) -
+      policy.hard(policy.hardReference ?? references[0])
+    : 0;
+  if (order > 0) reasons.push({ rule: "hard", ids: ["hard"] });
+  return policy.crossings && order === 0
+    ? screenCrossings(candidate, references, policy, reasons)
+    : undefined;
+}
+
+function screenViewport(
+  candidate: DrawingFacts,
+  references: readonly DrawingFacts[],
+  policy: Policy,
+  reasons: Reason[],
+) {
+  if (policy.viewport)
+    for (const id of candidate.viewport!)
+      if (references.some((r) => !r.viewport!.includes(id)))
+        reasons.push({ rule: "new", ids: [id] });
+}
+
 /** References are independent. A failure against any one rejects the drawing. */
 export function screenDrawing(
   candidate: DrawingFacts,
@@ -152,13 +180,13 @@ export function screenDrawing(
     visible.reasons.unshift(...reasons);
     return visible;
   }
-  if (policy.viewport)
-    for (const id of candidate.viewport!)
-      if (references.some((r) => !r.viewport!.includes(id)))
-        reasons.push({ rule: "new", ids: [id] });
-  const crossingRefs = policy.crossings
-    ? screenCrossings(candidate, references, policy, reasons)
-    : undefined;
+  screenViewport(candidate, references, policy, reasons);
+  const crossingRefs = screenedCrossings(
+    candidate,
+    references,
+    policy,
+    reasons,
+  );
   const conflicts = new Set(policy.conflictIds?.(contacts, candidate.map));
   for (const { id, verdict } of brokenConstraints(candidate, policy)) {
     reasons.push({ rule: "constraint", ids: [id] });

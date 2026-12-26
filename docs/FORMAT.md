@@ -330,6 +330,7 @@ contradicts the lane order. Required groups fail with the hint path and the
 conflicting source paths; preferred groups are dropped with
 `reason: "contradiction"`.
 
+A preferred stated hint may add crossings if it reduces hard defects, and is dropped if it adds hard defects.
 Arrows attached to moved boxes first route through channels around the placed
 boxes. If that adds a hard contact, layout tries stretching the engine routes.
 If both routes fail, a required group throws a routing error naming the hint

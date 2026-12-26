@@ -1,3 +1,5 @@
+import { warningLine, type HintWarning } from "../hint-warnings.js";
+import { DslModelError } from "../errors.js";
 import type { Span } from "../ast.js";
 import {
   type DslError,
@@ -60,6 +62,24 @@ export class CheckOutput {
         .get(name)!
         .push(diagnostic(item, item === error ? (fix ?? item.fix) : item.fix));
     }
+  }
+
+  warning(file: string, warning: HintWarning) {
+    if (!this.json) {
+      this.line(warningLine(file, warning));
+      return;
+    }
+    const name = warning.span?.file ?? file;
+    this.file(name);
+    const error = new DslModelError(warning.message, warning.span, undefined, {
+      code: "hint-not-followed",
+    });
+    const item = diagnostic(error);
+    this.files.get(name)!.push({
+      ...item,
+      severity: 2,
+      data: { ...item.data, path: warning.path },
+    });
   }
 
   passes(file: string, work: () => void) {

@@ -28,6 +28,7 @@ export type AlignmentOutcome =
 /** Keep the direct conflicts apart from crossing evidence until a retry
  * or a hint report needs the full list. A count alone can still refuse. */
 export interface CrossingRefusal {
+  addsHardDefects?: boolean;
   crossing?: { conflicts: string[] };
 }
 export type RouteInspection = readonly string[] | null;

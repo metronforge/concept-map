@@ -62,16 +62,21 @@ export function sketchScreen<T extends object>(
     return { raw: add(raw), refined: () => (final ??= add(refined())) };
   });
   const engine = read(original);
-  const safe = (incumbent: T, candidate: T) => {
+  const safe = (incumbent: T, candidate: T, hardReference?: T) => {
     const before = read(incumbent);
     const after = read(candidate);
+    const hard = hardReference && read(hardReference);
     return (
-      screenDrawing(after.raw, [before.raw, engine.raw], policy).safe &&
+      screenDrawing(
+        after.raw,
+        [before.raw, engine.raw],
+        hard ? { ...policy, hardReference: hard.raw } : policy,
+      ).safe &&
       (!refinement ||
         screenDrawing(
           after.refined(),
           [before.refined(), engine.refined()],
-          refinement,
+          hard ? { ...refinement, hardReference: hard.refined() } : refinement,
         ).safe)
     );
   };

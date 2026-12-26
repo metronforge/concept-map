@@ -1,0 +1,102 @@
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll, expect, test } from "vitest";
+import { loadProgram, runAll, toSourceMap } from "../../src/dsl/index.js";
+import { dagreEngine } from "../../src/layout/dagre.js";
+import { elkEngine } from "../../src/layout/elk.js";
+import { check, layout } from "../../src/layout/index.js";
+
+const cli = join(process.cwd(), "dist/dsl/cli.js");
+const original = readFileSync("examples/dsl/corpus/kitchen.cmp", "utf8");
+const repairs = "place steak right-of pan";
+const crossings = "place burner1 right-of burner2";
+let root: string;
+beforeAll(() => {
+  root = mkdtempSync(join(tmpdir(), "cmap-hints-"));
+});
+afterAll(() => rmSync(root, { recursive: true, force: true }));
+
+function writing(...places: string[]) {
+  const file = "kitchen.cmp";
+  const text = original + "\n" + places.join("\n") + "\n";
+  writeFileSync(join(root, file), text);
+  return { file, text };
+}
+
+function command(...args: string[]) {
+  return spawnSync(process.execPath, [cli, ...args], {
+    cwd: root,
+    encoding: "utf8",
+  });
+}
+
+test("the kitchen preference removes the hard defect and the stated relation holds", async () => {
+  const { file, text } = writing(repairs);
+  const program = loadProgram(file, () => text);
+  const source = toSourceMap(program, runAll(program));
+  for (const engine of [dagreEngine, elkEngine]) {
+    const report = check(source, await layout(source, engine));
+    expect(report.hard).toBe(0);
+    expect(
+      report.constraints.find((hint) => hint.kind === "relation")?.holds,
+    ).toBe(true);
+  }
+  expect(command("check", "--drawing", file).status).toBe(0);
+});
+
+test.each([
+  [crossings, "it would add crossings"],
+  ["place burner1 below potatoes", "it would add hard defects"],
+])("a refused preference says why: %s", (place, reason) => {
+  const { file } = writing(place);
+  const result = command("check", "--drawing", file);
+  expect(result.status).toBe(1); // The original steak defect still exists.
+  expect(result.stdout).toContain(`warning  kitchen.cmp:`);
+  expect(result.stdout).toContain(`:1: ${place} is not followed: ${reason}`);
+  expect(result.stdout).toContain("a line passes over a box: node:steak");
+  const preview = command("preview", file);
+  expect(preview.status).toBe(0);
+  expect(preview.stderr).toContain(`${place} is not followed: ${reason}`);
+});
+
+test("a contradictory place names the earlier line and is a warning in JSON", () => {
+  const { file } = writing(repairs, "place pan right-of steak");
+  const { status, stdout } = command("check", "--drawing", "--json", file);
+  expect(status).toBe(0);
+  const [{ diagnostics }] = JSON.parse(stdout);
+  expect(diagnostics).toEqual([
+    expect.objectContaining({
+      severity: 2,
+      code: "hint-not-followed",
+      message: expect.stringMatching(
+        /place pan right-of steak is not followed: it contradicts kitchen\.cmp:\d+:1 \(place steak right-of pan\)/,
+      ),
+      data: { kind: "model", path: "layout.hints[1]" },
+    }),
+  ]);
+});
+
+test.each([[], ["--drawing"]])(
+  "JSON maps name the path of a refused hint (%j)",
+  (...args) => {
+    const map = JSON.parse(readFileSync("examples/coffee/map.json", "utf8"));
+    map.layout = {
+      hints: [
+        {
+          kind: "side",
+          edge: Object.keys(map.edges)[0],
+          end: "from",
+          side: "left",
+        },
+      ],
+    };
+    writeFileSync(join(root, "coffee.json"), JSON.stringify(map));
+    const { status, stdout } = command("check", ...args, "coffee.json");
+    expect(status).toBe(0);
+    expect(stdout).toContain(
+      "warning  coffee.json:layout.hints[0]: side hint is not followed",
+    );
+  },
+);

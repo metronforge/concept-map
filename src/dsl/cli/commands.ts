@@ -4,9 +4,10 @@ import { basename } from "node:path";
 import type { SourceMap } from "../../schema.js";
 import { variables } from "../adapter/variables.js";
 import type { Trace } from "../interpreter.js";
-import { toSourceMap } from "../adapter.js";
-import { DslError, DslModelError, errorMessages } from "../errors.js";
-import { suggest } from "../suggestions.js";
+import { placeHints, toSourceMap } from "../adapter.js";
+import { DslError, errorMessages } from "../errors.js";
+import type { PlaceDecl } from "../ast.js";
+import { warningLine } from "../hint-warnings.js";
 import type { CheckOutput } from "./diagnostics.js";
 import { runAll, runScenario } from "../interpreter.js";
 import { parse } from "../parser.js";
@@ -84,15 +85,19 @@ async function checkProcessDrawing(
   output: CheckOutput,
 ): Promise<boolean> {
   let map: SourceMap | undefined;
+  let places: PlaceDecl[] = [];
   const mapped = output.passes(file, () => {
     const program = loadProgram(file);
     // A library has nothing to draw.
-    if (program.scenarios.length)
+    if (program.scenarios.length) {
       map = toSourceMap(program, runAll(program), titleOf(file));
+      if (map.layout?.hints.length)
+        places = placeHints(program, map.nodes).map(({ place }) => place);
+    }
   });
   if (!map) return mapped;
   const { checkDrawing } = await import("./map-file.js");
-  return checkDrawing(file, map, output);
+  return checkDrawing(file, map, output, places);
 }
 
 export async function check(
@@ -141,7 +146,12 @@ export async function preview(
   const { previewPage } = await import("../preview.js");
   const traces = runAll(program);
   reportOmitted(file, traces);
-  const { html, defects } = await previewPage(program, traces, titleOf(file));
+  const { html, defects } = await previewPage(
+    program,
+    traces,
+    titleOf(file),
+    (notice) => console.error(warningLine(file, notice)),
+  );
   const target =
     flag === "-o" && out !== undefined
       ? out
@@ -165,29 +175,4 @@ export async function watch(
   return 0;
 }
 
-export function run(file: string, flag?: string, name?: string): number {
-  const program = loadProgram(file);
-  if (flag === "--scenario") {
-    const scenario = program.scenarios.find((s) => s.name === name);
-    if (!scenario)
-      throw new DslModelError(
-        `no scenario named "${name}"`,
-        undefined,
-        undefined,
-        {
-          code: "unknown-scenario",
-          fix:
-            name === undefined
-              ? undefined
-              : suggest(
-                  name,
-                  program.scenarios.map(({ name }) => name),
-                ),
-        },
-      );
-    console.log(JSON.stringify(runScenario(program, scenario), null, 2));
-  } else {
-    console.log(JSON.stringify(runAll(program), null, 2));
-  }
-  return 0;
-}
+export { run } from "./run.js";

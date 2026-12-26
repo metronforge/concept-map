@@ -5,7 +5,7 @@ import type { Measurer } from "./ports.js";
 import type { PlacementOutcome } from "./outcomes.js";
 import type { LayoutResult, UnsupportedHint } from "./types.js";
 import { attachmentGeometry } from "./route/channel-geometry.js";
-import { inspectRoutes } from "./inspect-routes.js";
+import { statedInspectors } from "./inspect-routes.js";
 import {
   alignedDrawings,
   routeDrawings,
@@ -65,10 +65,7 @@ function statedInput(
   };
 }
 
-/** Preferred pins the drawing so far honours, box centre on the pin. They
- * enter the placement state as the sketch level of the objective, so a forced
- * move shifts other boxes before it leaves a sketched box. Pins the sketch
- * stage turned down stay out: pulling them back made arrows unroutable. */
+/** Only honoured preferred pins enter the placement objective. */
 function honouredPins(
   problem: LayoutProblem,
   boxes: Readonly<Record<string, readonly number[]>>,
@@ -96,8 +93,8 @@ function router(
   };
   const along = input.direction === "right" ? 0 : 1;
   const order = declaredDrawingOrder(problem, input);
-  const inspect = inspectRoutes(routes, result);
-  return (boxes) => {
+  const inspect = statedInspectors(routes, result);
+  return (boxes, preferred) => {
     const moved = Object.keys(boxes).some((id) =>
       boxes[id].some((v, i) => v !== result.nodes[id][i]),
     );
@@ -114,7 +111,7 @@ function router(
       boxes,
       lanes,
       [...problem.constraints],
-      inspect,
+      inspect(preferred),
     );
   };
 }
@@ -140,9 +137,6 @@ function unresolvedGeometry(paths: readonly string[]): never {
   });
 }
 
-/** Place stated relations after the engine and the other hint stages, then
- * reroute the arrows of moved boxes. If arrows cannot be routed, preferred
- * relations are dropped in reverse source order until a set routes. */
 export function placeRelations(
   source: SourceMap,
   problem: LayoutProblem,
@@ -171,6 +165,12 @@ export function placeRelations(
   );
   const route = router(problem, input, outcome.result, routes);
   const chosen = fallback(source, input, hints, route);
+  if (chosen.preferences.length && chosen.result !== outcome.result)
+    routes.preferred = {
+      result: chosen.result,
+      before: outcome.result,
+      hints: chosen.preferences,
+    };
   return mergeDropped(outcome, routes, chosen.result, chosen.unsupported);
 }
 

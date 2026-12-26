@@ -5,6 +5,7 @@ import type {
   LayoutBox,
   LayoutGraph,
   LayoutResult,
+  UnsupportedHint,
 } from "./types.js";
 import { resolveMeasured } from "./resolve-measured.js";
 import { labels, TEXT } from "./stages/drawn.js";
@@ -41,6 +42,11 @@ export function drawingMeasurer(
 }
 
 export type RouteDrawings = ReturnType<typeof routeDrawings> & {
+  preferred?: {
+    readonly result: LayoutResult;
+    readonly before: LayoutResult;
+    readonly hints: readonly UnsupportedHint[];
+  };
   displayedLabels?: (map: ResolvedMap) => LayoutBox[];
 };
 

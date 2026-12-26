@@ -3,7 +3,8 @@ import type { DrawingFacts, PairFact } from "./route-facts.js";
 import type { Contact } from "./stages/quality.js";
 
 export interface Reason {
-  rule: "new" | "deeper" | "total" | "crossings" | "constraint" | "exempt";
+  rule:
+    "new" | "deeper" | "total" | "crossings" | "hard" | "constraint" | "exempt";
   ids: string[];
 }
 
@@ -17,6 +18,8 @@ export interface Policy {
   pairs?: (facts: DrawingFacts) => PairFact[];
   viewport?: boolean;
   crossings?: boolean;
+  hard?: (facts: DrawingFacts) => number;
+  hardReference?: DrawingFacts;
   constraint?: (verdict: ConstraintVerdict) => boolean;
   /** For fixed paths, refinement keeps the raw pass's repair test. */
   crossingConstraint?: Policy["constraint"];

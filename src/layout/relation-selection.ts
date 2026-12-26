@@ -5,7 +5,10 @@ import { placeStated } from "./relations/stated-solve.js";
 import { StatedRelationsError } from "./stated-errors.js";
 import type { CrossingRefusal, RouteInspection } from "./same-rank-outcome.js";
 
-export type Route = (boxes: LayoutResult["nodes"]) => CrossingRefusal & {
+export type Route = (
+  boxes: LayoutResult["nodes"],
+  preferred?: boolean,
+) => CrossingRefusal & {
   result: LayoutResult;
   conflicts: RouteInspection;
 };

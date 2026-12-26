@@ -1,4 +1,5 @@
 import { attach } from "./resolve.js";
+import type { Published } from "./final-drawing.js";
 import type { ResolvedMap, SourceMap } from "../schema.js";
 import { validateReferences } from "../schema/references.js";
 import type { Measurer } from "./ports.js";
@@ -79,16 +80,19 @@ function finishSource(
   );
   const { routes, sketch } = placement;
   // Keep one projection for the chosen route, its predecessors and the engine.
-  const publish = (result: LayoutResult) => {
+  const publish = (result: LayoutResult): Published => {
     const text = placedNodeText(map, result.nodes, measurer);
     const resolved = resolveMeasured(map, graph, result, measurer, text);
     if (!routes) validateDrawing(map, resolved, placer);
-    return placeMeasuredAnnotations(
+    const drawing = placeMeasuredAnnotations(
       resolved,
       measurer,
       refinement,
       routes?.displayedLabels?.(resolved),
     );
+    if (routes?.preferred?.result === result)
+      return { ...drawing, preferredBefore: publish(routes.preferred.before) };
+    return drawing;
   };
   return {
     ...publish(placement.result),

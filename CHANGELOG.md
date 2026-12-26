@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.6.0](https://github.com/metronforge/concept-map/compare/v1.5.0...v1.6.0) (2026-12-26)
+
+
+### Features
+
+* check JSON maps from the command line ([#577](https://github.com/metronforge/concept-map/issues/577)) ([1082916](https://github.com/metronforge/concept-map/commit/10829164c2d6878b74dac227a50f23b6bded64c2))
+* check types in a process before it runs ([#583](https://github.com/metronforge/concept-map/issues/583)) ([3b0f064](https://github.com/metronforge/concept-map/commit/3b0f0648375e685f1497a702b0f16a136294cac9))
+* check units of numbers in a process ([298d088](https://github.com/metronforge/concept-map/commit/298d0880949b02506a1d0f4c181eb0c208da1762))
+* name every error and say how to fix it ([16c3d43](https://github.com/metronforge/concept-map/commit/16c3d438dfceb244a28990b1c236be6070b1d9e8))
+* report several errors in one run of check ([#584](https://github.com/metronforge/concept-map/issues/584)) ([ac235e0](https://github.com/metronforge/concept-map/commit/ac235e065408814b80ff7ae2580ed6f892bed4e0))
+
 ## [1.5.0](https://github.com/metronforge/concept-map/compare/v1.4.0...v1.5.0) (2026-12-26)
 
 

@@ -46,11 +46,51 @@ export function sketchScreen<T extends object>(
   base: Policy,
   annotations?: Policy,
 ) {
+  const { fixed, pairs, read } = sketchFacts(draw);
+  const policy = { ...base, pairs };
+  const refinement = annotations && { ...annotations, pairs };
+  const engine = read(original);
+  const safe = (incumbent: T, candidate: T, hardReference?: T) => {
+    const before = read(incumbent);
+    const after = read(candidate);
+    const hard = hardReference && read(hardReference);
+    const raw = passes(after.raw, before.raw, engine.raw, policy, hard?.raw);
+    return (
+      raw &&
+      (!refinement ||
+        passes(
+          after.refined(),
+          before.refined(),
+          engine.refined(),
+          refinement,
+          hard?.refined(),
+        ))
+    );
+  };
+  safe.fixed = (item: T) => fixed.get(read(item).raw.map)!;
+  safe.feasible = (item: T) =>
+    !brokenConstraints(read(item).raw, policy).length;
+  return safe;
+}
+
+function passes(
+  after: DrawingFacts,
+  before: DrawingFacts,
+  engine: DrawingFacts,
+  policy: Policy,
+  hardReference?: DrawingFacts,
+) {
+  return screenDrawing(
+    after,
+    [before, engine],
+    hardReference ? { ...policy, hardReference } : policy,
+  ).safe;
+}
+
+function sketchFacts<T extends object>(draw: (item: T) => SketchDrawing) {
   const fixed = new WeakMap<DrawingFacts["map"], PairFact[]>();
   const pairs = (facts: DrawingFacts) =>
     facts.pairs.concat(fixed.get(facts.map)!);
-  const policy = { ...base, pairs };
-  const refinement = annotations && { ...annotations, pairs };
   const read = byDrawing((item: T) => {
     const { raw, refined, text } = draw(item);
     const extra = sketchPairs(raw, text);
@@ -61,27 +101,5 @@ export function sketchScreen<T extends object>(
     let final: DrawingFacts;
     return { raw: add(raw), refined: () => (final ??= add(refined())) };
   });
-  const engine = read(original);
-  const safe = (incumbent: T, candidate: T, hardReference?: T) => {
-    const before = read(incumbent);
-    const after = read(candidate);
-    const hard = hardReference && read(hardReference);
-    return (
-      screenDrawing(
-        after.raw,
-        [before.raw, engine.raw],
-        hard ? { ...policy, hardReference: hard.raw } : policy,
-      ).safe &&
-      (!refinement ||
-        screenDrawing(
-          after.refined(),
-          [before.refined(), engine.refined()],
-          hard ? { ...refinement, hardReference: hard.refined() } : refinement,
-        ).safe)
-    );
-  };
-  safe.fixed = (item: T) => fixed.get(read(item).raw.map)!;
-  safe.feasible = (item: T) =>
-    !brokenConstraints(read(item).raw, policy).length;
-  return safe;
+  return { fixed, pairs, read };
 }

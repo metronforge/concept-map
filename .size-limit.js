@@ -69,29 +69,29 @@ const cases = [
       "dist/layout/index.js": "{ layout, fontTableMeasurer }",
     },
     gzip: true,
-    // Preferred stated hint selection and reporting. Measured 33976 B + 100 B.
-    limit: "34076 B",
+    // Preferred stated hint selection and reporting. Measured 33975 B + 100 B.
+    limit: "34075 B",
   },
   {
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",
     path: "dist/layout/place-stated-request.js",
     gzip: true,
-    // Preferred stated hint selection and reporting. Measured 54454 B + 100 B.
-    limit: "54554 B",
+    // Preferred stated hint selection and reporting. Measured 54497 B + 100 B.
+    limit: "54597 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",
     path: "dist/layout/place-sketch.js",
     gzip: true,
-    // Preferred stated hint selection and reporting. Measured 42115 B + 100 B.
-    limit: "42215 B",
+    // Preferred stated hint selection and reporting. Measured 42135 B + 100 B.
+    limit: "42235 B",
   },
   {
     name: "joint sketch selection (standalone on-demand entry)",
     path: "dist/layout/finish-sketch.js",
     gzip: true,
-    // Preferred stated hint selection and reporting. Measured 44514 B + 100 B.
-    limit: "44614 B",
+    // Preferred stated hint selection and reporting. Measured 44536 B + 100 B.
+    limit: "44636 B",
   },
   {
     name: "channel routing (standalone on-demand entry)",

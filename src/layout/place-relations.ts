@@ -1,5 +1,6 @@
 import type { SourceMap } from "../schema.js";
 import { isStatedRelation, type LayoutProblem } from "./problem.js";
+import { brokenRequiredPaths } from "./stages/constraints.js";
 import { statedProposal } from "./stated-proposal.js";
 import type { Measurer } from "./ports.js";
 import type { PlacementOutcome } from "./outcomes.js";
@@ -21,10 +22,7 @@ import {
   retainedCompactLanes,
 } from "./relation-lanes.js";
 import type { RelationHint, Route } from "./relation-selection.js";
-import {
-  retainIncumbent,
-  type routeStatedFallback,
-} from "./stated-fallback.js";
+import type { routeStatedFallback } from "./stated-fallback.js";
 import type { StatedInput } from "./relations/stated-solve.js";
 import { StatedRelationsError } from "./stated-errors.js";
 import { explainSourceExclusion } from "./source-exclusion.js";
@@ -165,9 +163,10 @@ export function placeRelations(
       ),
   );
   const route = router(problem, input, outcome.result, routes);
-  const chosen = fallback(source, input, hints, route, () =>
-    retainIncumbent(source, routes.resolve(outcome.result), outcome.result),
-  );
+  const chosen = fallback(source, input, hints, route, () => {
+    const paths = brokenRequiredPaths(source, routes.resolve(outcome.result));
+    return paths.length ? { paths } : { result: outcome.result };
+  });
   if (chosen.preferences.length && chosen.result !== outcome.result)
     routes.preferred = {
       result: chosen.result,

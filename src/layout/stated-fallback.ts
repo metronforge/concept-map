@@ -1,4 +1,4 @@
-import type { ResolvedMap, SourceMap } from "../schema.js";
+import type { SourceMap } from "../schema.js";
 import type { RelationHint, Route } from "./relation-selection.js";
 import { selectRelations } from "./relation-selection.js";
 import { routeSides } from "./route-sides.js";
@@ -9,24 +9,7 @@ import { StatedRelationsError } from "./stated-errors.js";
 import type { LayoutResult } from "./types.js";
 import type { CrossingRefusal } from "./same-rank-outcome.js";
 
-import { checkConstraints } from "./stages/constraints.js";
-
 type Incumbent = () => { result: LayoutResult } | { paths: readonly string[] };
-
-/** Repacking may refuse a route even when the prior drawing still meets the
- * original required hints and lanes. Use that drawing only after checking it. */
-export function retainIncumbent(
-  source: SourceMap,
-  resolved: ResolvedMap,
-  result: LayoutResult,
-): ReturnType<Incumbent> {
-  const paths = checkConstraints(source, resolved).flatMap((c) =>
-    c.strength === "required" && c.holds === false
-      ? [c.kind === "lanes" ? "layout.lanes" : c.path]
-      : [],
-  );
-  return paths.length ? { paths } : { result };
-}
 
 type CheckPreferences = (
   result: LayoutResult,

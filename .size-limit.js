@@ -76,8 +76,8 @@ const cases = [
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",
     path: "dist/layout/place-stated-request.js",
     gzip: true,
-    // Keep a checked drawing when preferred routing fails. Measured 54610 B + 100 B.
-    limit: "54710 B",
+    // Keep a checked drawing when preferred routing fails. Measured 54802 B + 100 B.
+    limit: "54902 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",

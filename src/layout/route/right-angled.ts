@@ -82,11 +82,13 @@ async function firstRoom(
         : trial.room;
     for (const attempt of attempts) {
       if (!visit()) return longer;
-      const proposed = tryChannels(attempt);
-      const result = proposed && (await trial.publish(proposed));
-      if (!result || !orthogonalDrawing(result)) continue;
-      const problems = routingRoom(result, trial.scale).problems;
+      const channels = tryChannels(attempt);
+      const proposed = channels && (await trial.propose(channels));
+      if (!proposed || !orthogonalDrawing(proposed.paths)) continue;
+      const problems = routingRoom(proposed.paths, trial.scale).problems;
       if (problems.some((problem) => problem !== "detour")) continue;
+      if (accepts.crosses(proposed.paths)) continue;
+      const result = proposed.publish();
       if (!accepts(result, trial.display)) continue;
       if (!problems.length) return result;
       longer ??= result;

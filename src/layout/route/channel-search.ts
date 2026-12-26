@@ -52,20 +52,21 @@ export function shortestChannel(grid: Grid, edge: Edge, visit?: () => boolean) {
   const queue: State[] = [
     { at: grid.start, direction: -1, bends: 0, length: 0, previous: null },
   ];
-  const best = new Map<number, State>();
+  const best = new Array<State | undefined>(grid.points.length * 4);
   while (queue.length) {
     if (visit && !visit()) return null;
     const state = queue.pop()!,
       key = state.at * 4 + state.direction;
-    if (state.previous && best.get(key) !== state) continue;
+    if (state.previous && best[key] !== state) continue;
     if (state.at === grid.goal && state.previous)
       return vertices(state, grid.points);
     for (const link of grid.neighbours(state.at)) {
       if (!permitted(grid, edge, state, link)) continue;
       const next = extend(state, link),
         nextKey = next.at * 4 + next.direction;
-      if (best.has(nextKey) && compare(best.get(nextKey)!, next) <= 0) continue;
-      best.set(nextKey, next);
+      const known = best[nextKey];
+      if (known && compare(known, next) <= 0) continue;
+      best[nextKey] = next;
       enqueue(queue, next);
     }
   }

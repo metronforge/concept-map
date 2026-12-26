@@ -48,15 +48,20 @@ Omit `widthEm` for natural size. A fitting drawing or hand geometry stays as is.
 the first draw determines text reservations for the second. Hint stages may call the engine
 again. Refine labels and numbers at the returned scale, and check with real fonts.
 
-`layoutNarrow` takes only `signal` as an option. Divide viewBox width by widthEm to get label
-size. Return natural at ≤10.5 units. Otherwise resize up to six times with font tables,
-yielding between draws. Return `undefined` above 1.5 times the starting size or without
-convergence (relative change below 2%).
+`layoutNarrow` takes only `signal`. Label size is viewBox width / widthEm. Return natural at ≤10.5.
+Otherwise resize up to six times with font tables, yielding between draws. Return `undefined` above
+1.5 times the starting size or without convergence (relative change below 2%).
 
-With `narrowLayout` (automatic for built-in element engines on source maps), the player tries
-a narrow drawing for overflow beyond 1 px or placement defects. Prefer clean fitting wide,
-then clean narrow, then a successful narrow panel retry. Overflow alone keeps wide labels
-visible if no alternative works. See [ADR 0035](adr/0035-placement-mathematics.md).
+With `narrowLayout` (automatic for built-in engines on source maps), overflow beyond 1 px or
+placement defects trigger a retry. Prefer clean fitting wide, clean narrow, then narrow with
+panel labels. Overflow alone keeps wide labels visible if the retry fails ([ADR 0035](adr/0035-placement-mathematics.md)).
+
+### Right-angled arrows
+
+Set `layout.routing: "right-angled"` in a source map. The shared stage routes after placement,
+keeps boxes fixed and checks the result at its display size. If no checked route wins, it keeps
+the ordinary drawing. `check().lines.slanted` lists slanted arrows without affecting `hard`.
+Shared stretches count when comparing routes. See [ADR 0040](adr/0040-right-angled-arrows.md).
 
 ## Measurement
 
@@ -131,14 +136,13 @@ const drawn = refine(player.map, measurer, nodeTextBounds(player.map, measure));
 const report = check(source, drawn, { measureLabel: measurer });
 ```
 
-`domMeasurer` reads the player's arrow font and wrapping or falls back to host font variables.
-The DOM sizes SVG, wraps and fits text. The core positions annotations. The player refreshes
-real bounds after fonts load, including later loads, and on container or drawing changes.
-`player.map` retains all labels.
+`domMeasurer` reads arrow font and wrapping, with host font variables as fallback. The DOM sizes
+SVG and wraps and fits text. The core places annotations. Refresh bounds on font loads and
+container or drawing changes. `player.map` retains all labels.
 
-The optional `NodeTextMeasurer` returns a readonly array of positioned measurements per node
-at current size and fonts. `nodeTextBounds` includes each nonempty base and scenario label and tag
-with origin and allowance. Without it refinement assumes text fits and loads no tables.
+`NodeTextMeasurer` optionally returns readonly positioned measurements per node at current size
+and fonts. `nodeTextBounds` includes all nonempty base and scenario labels and tags with origin
+and allowance. Without it refinement assumes text fits and loads no tables.
 
 `refine` returns a new map with unchanged boxes, lanes, frames, paths and viewBox. Keep clear
 anchors and use [saved measurements](FORMAT.md#text-measurements) to preserve label centres
@@ -223,17 +227,14 @@ placement. Equal rank ticks suggest a row or column. Order and pin distance guid
 Use required pins for exact centres.
 
 Compare the final width-aware drawing with one certified two-axis proposal. A safe repair
-meeting every requirement wins even with extra bends or lost order. Otherwise preserve kept
-preferences, the natural bend ceiling and raw and refined hard and crossing counts and order
-within and across ranks. Improve at least one count or break a tie with lower pin distance or
-fewer bends. An exact tie keeps the existing drawing. See
-[measurements](evidence/sketches/README.md) and [ADR
-0029](adr/0029-preferred-sketch-placement.md).
+meeting all requirements wins even with extra bends or lost order. Otherwise preserve kept preferences,
+the natural bend ceiling, and raw and refined hard and crossing counts and order within and across ranks.
+Improve a count or break a tie with lower pin distance or fewer bends. Exact ties keep the existing drawing.
+See [measurements](evidence/sketches/README.md) and [ADR 0029](adr/0029-preferred-sketch-placement.md).
 
-`onUnsupportedHints` reports pins whose rank or order contradicts arrows or lanes with
-`reason: "contradiction"` and a checked cycle in `conflicts`. `check` independently reports
-centre distance and `holds: false` for missed ranks or order. A dropped preference can still
-hold in the final drawing.
+For pin rank or order conflicts with arrows or lanes, `onUnsupportedHints` gives `reason: "contradiction"`
+and a checked cycle in `conflicts`. `check` independently gives centre distance and `holds: false` for missed
+ranks or order. Dropped preferences may still hold in the drawing.
 
 ### Stated relations
 
@@ -351,29 +352,25 @@ Check other boxes, labels and simultaneous numbers including callouts. Report le
 `node-row-end:<node>`. Placement discounts visit contacts against boxes and numbers and shared
 segments. They remain in the public report.
 
-`crossings` gives count and pairs, `text` gives width and height in em. `backgroundArrows`
-lists scenario, step and edge IDs when neither endpoint is current in a step with current
-nodes. This hint never fails strict layout.
+`crossings` gives count and pairs. `text` gives width and height in em. `backgroundArrows` lists scenario,
+step and edge IDs when neither endpoint is current in a step with current nodes. It never fails strict layout.
 
-`reading` describes first-scenario travel, counting each non-loop arrow/direction once from
-flow or step edges if flow supplies none. `edges`, `forward` and `share` include returns.
-`nonReturn` repeats these fields excluding stated or derived free arrows even for hand
-drawings or disabled intent. `returns` gives non-loop `edges`, `backward` (centre displacement
-against direction beyond tolerance), `share` and separate `selfLoops`. Add loops for total
-returns. Shares round to three decimals, null for empty denominators. Reading and crossings
-add no hard defects.
+`reading` counts each non-loop arrow and direction once in the first scenario's flow (or step edges
+if flow supplies none). `edges`, `forward` and `share` include returns. `nonReturn` excludes stated or
+derived free arrows even for hand drawings or disabled intent. `returns` gives non-loop `edges`,
+`backward` (centre displacement against direction beyond tolerance), `share` and `selfLoops`.
+Add loops for total returns. Shares round to three decimals, or null for empty denominators.
+Reading and crossings add no hard defects.
 
 ### Layout errors and constraint reports
 
-`./layout` exports `LayoutError` with `kind` and `data`, subclasses below and `is…` guards
-using names and kinds across package copies.
+`./layout` exports `LayoutError` with `kind` and `data`, the subclasses below and `is…` guards based on names and kinds across package copies.
 
 - `LayoutBudgetError` (`layout-budget`): attempt limit, feasibility undecided.
 - `EngineFailedError` (`engine-failed`): placer and cause.
 - `ResultRejectedError` (`result-rejected`): placer and constraint, including refusals outside
   contradiction and routing for maps without stated relations.
-- `UnsupportedConstraintsError` (`unsupported-constraints`): placer and unsupported
-  requirements before placement.
+- `UnsupportedConstraintsError` (`unsupported-constraints`): placer and unsupported requirements before placement.
 - `LayoutDefectsError` (`layout-defects`): full strict `report`.
 - `SameRankContradictionError` (`same-rank-contradiction`): required hints, ordered hint and
   lane paths and arrow IDs in a checked conflict (`SameRankContradictionData`).

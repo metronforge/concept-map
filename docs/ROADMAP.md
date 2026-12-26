@@ -5,7 +5,7 @@ See [released versions](../CHANGELOG.md) and [open implementation debt](DEBT.md)
 
 ## Next in 1.4
 
-- Clean arrows ([#538](https://github.com/metronforge/concept-map/issues/538), [#539](https://github.com/metronforge/concept-map/issues/539), [#469](https://github.com/metronforge/concept-map/issues/469)).
+- Right-angled arrows and shared-line checks ([#539](https://github.com/metronforge/concept-map/issues/539), [#469](https://github.com/metronforge/concept-map/issues/469)).
 
 ## Later
 

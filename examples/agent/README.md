@@ -10,7 +10,8 @@ ask for fresh data. All three runs use the same map.
 - Node kinds use built-in icons, a custom check mark, a circle and a diamond.
 - Two labelled exits show the policy decision.
 - Each flow has a log and tracks `attempt` and `decision` as it plays.
-- Dagre places the nodes and routes the arrows from top to bottom.
+- Dagre places nodes from top to bottom. The [right-angled example](right-angled.html) asks for
+  `layout.routing: "right-angled"` with concept-map 1.4 or later.
 
 The shapes need concept-map 1.1.0 or later.
 

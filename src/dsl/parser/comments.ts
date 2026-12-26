@@ -1,4 +1,4 @@
-import type { IToken } from "chevrotain";
+import type { Token } from "./tokens.js";
 import type { FileAst } from "../ast.js";
 
 interface Position {
@@ -26,19 +26,19 @@ export class CommentCollector {
     return item;
   }
 
-  mark<T extends object>(key: T, first: IToken, close?: IToken): T {
+  mark<T extends object>(key: T, first: Token, close?: Token): T {
     const end = close && this.anchor(close.startOffset);
     positions.set(key, this.anchor(first.startOffset, end));
     return key;
   }
 
-  step(key: object, attributes: IToken[]): void {
+  step(key: object, attributes: Token[]): void {
     positions.get(key)!.attributes = attributes.map((token) =>
       this.anchor(token.startOffset),
     );
   }
 
-  attach(ast: FileAst, tokens: IToken[], comments: IToken[]): void {
+  attach(ast: FileAst, tokens: Token[], comments: Token[]): void {
     if (!comments.length) return;
     // The file's own anchor receives trailing comments, even in an empty file.
     positions.set(ast, this.anchor(Infinity));

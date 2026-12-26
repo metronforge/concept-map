@@ -5,11 +5,10 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
-  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { expect, test } from "vitest";
 import { SourceMapSchema } from "../../src/schema.js";
 
@@ -55,7 +54,7 @@ test("the preview command writes an offline page with a fitted figure", () => {
   }
 });
 
-test("missing peers produce one actionable line", () => {
+test("a missing preview engine produces one actionable line", () => {
   const dir = mkdtempSync(join(tmpdir(), "concept-map-peers-"));
   try {
     const cliDir = join(dir, "dist", "dsl");
@@ -68,15 +67,6 @@ test("missing peers produce one actionable line", () => {
       spawnSync(process.execPath, [isolated, "preview", kitchen], {
         encoding: "utf8",
       });
-    const noParser = run();
-    expect(noParser.status).toBe(1);
-    expect(noParser.stderr).toMatch(/^.*npm install chevrotain@\^13\.4\.0\n$/);
-    mkdirSync(join(dir, "node_modules"));
-    symlinkSync(
-      resolve("node_modules/chevrotain"),
-      join(dir, "node_modules/chevrotain"),
-      "junction",
-    );
     const noEngine = run();
     expect(noEngine.status).toBe(1);
     expect(noEngine.stderr).toMatch(

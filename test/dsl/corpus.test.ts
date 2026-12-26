@@ -17,7 +17,7 @@ import { DslError, DslSyntaxError } from "../../src/dsl/errors.js";
 import { toSourceMap } from "../../src/dsl/adapter.js";
 import { runAll } from "../../src/dsl/interpreter.js";
 import { parse } from "../../src/dsl/parser.js";
-import { lexer } from "../../src/dsl/parser/tokens.js";
+import { lex } from "../../src/dsl/parser/tokens.js";
 import { print } from "../../src/dsl/print/index.js";
 import { programFromSource } from "../../src/dsl/program.js";
 import { loadProgram as load } from "../../src/dsl/index.js";
@@ -61,7 +61,7 @@ test("printing the parsed output is idempotent", () => {
 });
 
 function comments(source: string): string[] {
-  return lexer.tokenize(source).groups.comments!.map((c) => c.image);
+  return lex(source).comments.map((c) => c.image);
 }
 
 test("the corpus and standard library round-trip with comments and pass fmt --check", () => {

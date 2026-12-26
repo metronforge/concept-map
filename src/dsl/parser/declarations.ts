@@ -2,7 +2,6 @@ import type {
   ArrowDecl,
   DefineDecl,
   EntityDecl,
-  Expr,
   InstanceDecl,
   IconDecl,
   LookDecl,
@@ -15,8 +14,8 @@ import type {
   ValueDecl,
   ValueDef,
 } from "../ast.js";
-import { ExpressionRules } from "./expressions.js";
-import * as T from "./tokens.js";
+import { expression } from "./expressions.js";
+import type { Reader } from "./reader.js";
 
 export type TopDecl =
   | { kind: "arrow"; decl: ArrowDecl }
@@ -31,151 +30,72 @@ export type TopDecl =
   | { kind: "place"; decl: PlaceDecl }
   | { kind: "scenario"; decl: ScenarioDecl };
 
-export abstract class DeclarationRules extends ExpressionRules {
-  protected valueDecl = this.RULE("valueDecl", (): TopDecl => {
-    const kw = this.CONSUME(T.Value);
-    const name = this.CONSUME(T.Identifier);
-    this.CONSUME(T.Equals);
-    const def = this.SUBRULE(this.valueDef);
-    return this.ACTION(() => ({
-      kind: "value",
-      decl: { name: name.image, def, span: this.span(kw) },
-    }));
-  });
+export function valueDecl(reader: Reader): TopDecl {
+  const kw = reader.take("value");
+  const name = reader.name();
+  reader.take("=");
+  return {
+    kind: "value",
+    decl: { name, def: valueDef(reader), span: reader.span(kw) },
+  };
+}
 
-  private valueDef = this.RULE("valueDef", (): ValueDef => {
-    this.ACTION(() => this.rejectComposite(T.Colon));
-    return this.OR([
-      { ALT: () => this.numberDef() },
-      {
-        ALT: () => {
-          this.CONSUME(T.BooleanKw);
-          return { kind: "boolean" } as const;
-        },
-      },
-      {
-        ALT: () => {
-          this.CONSUME(T.TextKw);
-          return { kind: "text" } as const;
-        },
-      },
-      {
-        ALT: () => {
-          const members: string[] = [];
-          const first = this.CONSUME1(T.Identifier);
-          this.ACTION(() => members.push(first.image));
-          this.MANY(() => {
-            this.CONSUME(T.Pipe);
-            const next = this.CONSUME2(T.Identifier);
-            this.ACTION(() => members.push(next.image));
-          });
-          return { kind: "enum", members } as const;
-        },
-      },
-    ]);
-  });
+function valueDef(reader: Reader): ValueDef {
+  reader.rejectComposite(":");
+  if (reader.accept("number")) return numberDef(reader);
+  if (reader.at("boolean", "text")) return { kind: scalar(reader) };
+  const members = [reader.name()];
+  while (reader.accept("|")) members.push(reader.name());
+  return { kind: "enum", members };
+}
 
-  private numberDef(): ValueDef {
-    this.CONSUME(T.NumberKw);
-    let min: number | undefined;
-    let max: number | undefined;
-    let unit: string | undefined;
-    this.OPTION(() => {
-      const lo = this.CONSUME1(T.NumberLit);
-      this.CONSUME(T.DotDot);
-      const hi = this.CONSUME2(T.NumberLit);
-      this.ACTION(() => {
-        min = Number(lo.image);
-        max = Number(hi.image);
-      });
-    });
-    this.OPTION2(() => {
-      this.CONSUME(T.Unit);
-      const u = this.CONSUME(T.StringLit);
-      this.ACTION(() => (unit = T.unquote(u.image)));
-    });
-    return this.ACTION((): ValueDef => ({
-      kind: "number",
-      ...(min !== undefined ? { min } : {}),
-      ...(max !== undefined ? { max } : {}),
-      ...(unit !== undefined ? { unit } : {}),
-    }));
+function scalar(reader: Reader): "boolean" | "text" {
+  return reader.take("boolean", "text").kind as "boolean" | "text";
+}
+
+function numberDef(reader: Reader): ValueDef {
+  let bounds: { min: number; max: number } | undefined;
+  if (reader.at("number literal")) {
+    const min = Number(reader.take("number literal").image);
+    reader.take("..");
+    const max = Number(reader.take("number literal").image);
+    bounds = { min, max };
   }
+  const unit = reader.accept("unit") ? reader.string() : undefined;
+  return { kind: "number", ...bounds, ...(unit !== undefined ? { unit } : {}) };
+}
 
-  protected typeRef = this.RULE("typeRef", (): TypeRef => {
-    return this.OR([
-      { ALT: () => this.setType() },
-      {
-        ALT: () => {
-          this.CONSUME(T.NumberKw);
-          return { kind: "number" } as const;
-        },
-      },
-      {
-        ALT: () => {
-          this.CONSUME(T.BooleanKw);
-          return { kind: "boolean" } as const;
-        },
-      },
-      {
-        ALT: () => {
-          this.CONSUME(T.TextKw);
-          return { kind: "text" } as const;
-        },
-      },
-      {
-        ALT: () => {
-          const name = this.CONSUME2(T.Identifier);
-          let optional = false;
-          this.OPTION(() => {
-            this.CONSUME(T.Question);
-            optional = true;
-          });
-          return this.ACTION((): TypeRef => ({
-            kind: "named",
-            name: name.image,
-            optional,
-          }));
-        },
-      },
-    ]);
-  });
-
-  private setType(): TypeRef {
-    this.CONSUME(T.SetKw);
-    this.CONSUME(T.Of);
-    const of = this.CONSUME1(T.Identifier);
-    return this.ACTION((): TypeRef => ({ kind: "set", of: of.image }));
+export function typeRef(reader: Reader): TypeRef {
+  if (reader.accept("set")) {
+    reader.take("of");
+    return { kind: "set", of: reader.name() };
   }
+  if (reader.accept("number")) return { kind: "number" };
+  if (reader.at("boolean", "text")) return { kind: scalar(reader) };
+  const name = reader.name();
+  return { kind: "named", name, optional: !!reader.accept("?") };
+}
 
-  protected entityDecl = this.RULE("entityDecl", (): TopDecl => {
-    const kw = this.CONSUME(T.Entity);
-    const name = this.CONSUME1(T.Identifier);
-    const properties: Property[] = [];
-    this.CONSUME(T.LCurly);
-    this.MANY(() => {
-      const prop = this.CONSUME2(T.Identifier);
-      this.CONSUME(T.Colon);
-      const type = this.SUBRULE(this.typeRef);
-      let initial: Expr | undefined;
-      this.OPTION(() => {
-        this.CONSUME(T.Equals);
-        const e = this.SUBRULE(this.expr);
-        this.ACTION(() => (initial = e.expr));
-      });
-      this.ACTION(() => {
-        const property = {
-          name: prop.image,
-          type,
-          ...(initial !== undefined ? { default: initial } : {}),
-        };
-        properties.push(this.comments.mark(property, prop));
-      });
-    });
-    const close = this.CONSUME(T.RCurly);
-    return this.ACTION(() => ({
-      kind: "entity",
-      decl: { name: name.image, properties, span: this.span(kw, close) },
-    }));
-  });
+export function entityDecl(reader: Reader): TopDecl {
+  const kw = reader.take("entity");
+  const name = reader.name();
+  const properties: Property[] = [];
+  reader.take("{");
+  while (reader.at("name")) properties.push(property(reader));
+  const close = reader.take("}");
+  return {
+    kind: "entity",
+    decl: { name, properties, span: reader.span(kw, close) },
+  };
+}
+
+function property(reader: Reader): Property {
+  const name = reader.take("name");
+  reader.take(":");
+  const type = typeRef(reader);
+  const initial = reader.accept("=") ? expression(reader).expr : undefined;
+  return reader.comments.mark(
+    { name: name.image, type, ...(initial ? { default: initial } : {}) },
+    name,
+  );
 }

@@ -117,8 +117,7 @@ See the [changelog](CHANGELOG.md) for changes by release.
 
 ## Write a map as text
 
-The experimental DSL runs scenarios and turns their traces into maps. Install
-`chevrotain@^13.4.0` alongside the package. Save this as `light.cmp` and run
+The experimental DSL runs scenarios and turns their traces into maps. Save this as `light.cmp` and run
 `concept-map map light.cmp`. See the [DSL reference](docs/dsl/REFERENCE.md).
 
 ```text

@@ -70,3 +70,20 @@ export function besideRoute(
   const offset = (Math.abs(nx) * width) / 2 + (Math.abs(ny) * height) / 2 + 12;
   return [(a[0] + b[0]) / 2 + nx * offset, (a[1] + b[1]) / 2 + ny * offset];
 }
+
+export function polylinePath(points: readonly LayoutPoint[]) {
+  return points.map(([x, y], i) => `${i ? "L" : "M"}${x},${y}`).join(" ");
+}
+
+export function labelBaseline(
+  [x, y]: LayoutPoint,
+  size: import("./types.js").LabelSize,
+): LayoutPoint {
+  return [
+    x - size.width / 2 - (size.left ?? 0),
+    y +
+      (size.ascent === undefined
+        ? size.height / 3
+        : size.ascent - size.height / 2),
+  ];
+}

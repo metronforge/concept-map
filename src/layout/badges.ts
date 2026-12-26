@@ -8,7 +8,7 @@ import { midpoint } from "./geometry.js";
 import { firstClear, clearOf } from "./stages/badge-placement.js";
 /** Keep the badge radius and a small gap clear of every label and node. */
 export function badgePositions(
-  graph: LayoutGraph,
+  graph: Pick<LayoutGraph, "edges">,
   result: LayoutResult,
   size?: number,
 ): Record<string, LayoutPoint> {

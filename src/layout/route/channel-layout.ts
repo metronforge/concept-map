@@ -29,7 +29,7 @@ export interface ChannelGraph extends LayoutGraph, AttemptCounter {
 
 /** Propose routes for the supplied arrows; callers independently inspect them. */
 export function routeLayout(
-  graph: ChannelGraph,
+  graph: Pick<ChannelGraph, "edges" | "attempt" | "tracks" | "geometry">,
   original: LayoutResult,
   nodes: LayoutResult["nodes"],
   viewBox: LayoutPoint,
@@ -42,7 +42,7 @@ export function routeLayout(
 
 /** Share channel routing and label assembly across port input policies. */
 export function routeChannelLayout(
-  graph: ChannelGraph,
+  graph: Pick<ChannelGraph, "edges" | "attempt" | "tracks" | "geometry">,
   original: LayoutResult,
   nodes: LayoutResult["nodes"],
   viewBox: LayoutPoint,
@@ -59,7 +59,7 @@ export function routeChannelLayout(
 }
 
 function withLabels(
-  graph: LayoutGraph,
+  graph: Pick<LayoutGraph, "edges">,
   original: LayoutResult,
   nodes: LayoutResult["nodes"],
   routes: Paths,

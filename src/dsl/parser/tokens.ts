@@ -37,6 +37,14 @@ const reserved = new Set([
   "false",
   "above",
   "below",
+  // No grammar rule uses these yet; later expressions will.
+  "every",
+  "some",
+  "old",
+  "implies",
+  "if",
+  "then",
+  "else",
 ]);
 
 export interface Token {

@@ -39,6 +39,8 @@ export const errorCodes = [
   "no-end",
   "ambiguous-outcome",
   "invalid-start",
+  "unreachable-end",
+  "orders-incomplete",
   "invalid-json",
   "invalid-reference",
   "unknown-field",

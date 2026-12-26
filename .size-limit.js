@@ -6,8 +6,8 @@ const cases = [
     path: "dist/dsl/index.js",
     gzip: true,
     // One true outcome per step and a start that never reads itself.
-    // Measured 34142 B + 100 B.
-    limit: "34242 B",
+    // Measured 34317 B + 100 B.
+    limit: "34417 B",
   },
   {
     name: "trace recorder (without DOM or Zod)",

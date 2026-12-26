@@ -17,13 +17,20 @@ function option(
   return read();
 }
 
+/** Without this check the option would look absent, not wrongly named. */
+function rejectReservedOption(reader: Reader, value: string): void {
+  if (word(reader, value)) reader.rejectReserved();
+}
+
 export function lookDecl(reader: Reader): TopDecl {
   const kw = reader.take("name");
   const entity = reader.name();
+  rejectReservedOption(reader, "icon");
   const icon =
     reader.peek(1).kind === "name" && reader.peek(2).kind !== "string literal"
       ? option(reader, "icon", () => reader.name())
       : undefined;
+  rejectReservedOption(reader, "shape");
   const shape =
     reader.peek(1).kind === "name"
       ? option(reader, "shape", () => reader.name())

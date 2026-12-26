@@ -82,7 +82,9 @@ test("state merging agrees with plain enumeration on small parallel programs", (
           expect(checked.failure?.order.length).toBe(Math.min(...failed));
         else {
           expect(checked.complete).toBe(true);
-          expect(checked.ends).toEqual(expected);
+          expect(new Set([...checked.ends].map((end) => end.label))).toEqual(
+            expected,
+          );
         }
       },
     ),

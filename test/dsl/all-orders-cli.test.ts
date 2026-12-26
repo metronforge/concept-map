@@ -69,27 +69,6 @@ test("reports different declared ends without failing", () => {
   });
 });
 
-test("the state limit is deterministic and incomplete work exits zero", () => {
-  const names = Array.from({ length: 16 }, (_, index) => `actor${index}`);
-  withFile(
-    `
-entity Actor {}
-${names.map((name) => `${name}: Actor`).join("\n")}
-op act()
-scenario "Independent" {
-  parallel {
-    ${names.map((name) => `lane ${name} { step "${name}": act() }`).join("\n")}
-  }
-  end "Done" { true }
-}`,
-    (file) => {
-      const result = command(["--all-orders"], file);
-      expect(result.status, result.stdout + result.stderr).toBe(0);
-      expect(result.stdout).toContain("not all orders checked (50000 states)");
-    },
-  );
-});
-
 test("suggests waiting on Fry from the failing Serve step", () => {
   const source = readFileSync(join(directory, "kitchen.cmp"), "utf8");
   expect(source).toContain('by anna after "Fry"');

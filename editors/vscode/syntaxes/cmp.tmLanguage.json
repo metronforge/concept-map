@@ -79,7 +79,7 @@
         },
         {
           "name": "keyword.operator.word.cmp",
-          "match": "\\b(and|or|not|in|of|unit)\\b"
+          "match": "\\b(and|or|not|in|of|unit|every|some|old|implies|if|then|else)\\b"
         },
         {
           "name": "keyword.other.relation.cmp",

@@ -1,6 +1,7 @@
 import type { CheckOutput } from "./diagnostics.js";
 import type { FlatScenario } from "../program.js";
-import { allOrders } from "./all-orders.js";
+import { allOrders, ORDER_LIMIT } from "./all-orders.js";
+import { endErrors } from "./order-ends.js";
 import { loadProgram } from "./read.js";
 
 function report(
@@ -19,18 +20,13 @@ function report(
     if (fix) output.line(`      ${fix}`);
     return false;
   }
-  const status = result.complete
-    ? "all orders checked"
-    : "not all orders checked";
-  const ends = [...result.ends].map((end) => JSON.stringify(end)).join(", ");
-  const note =
-    result.ends.size > 1
-      ? `; different ends: ${ends}`
-      : ends
-        ? `; end: ${ends}`
-        : "";
+  const errors = endErrors(scenario, result);
+  for (const error of errors) output.error(file, error);
+  if (errors.length) return false;
+  const labels = new Set(Array.from(result.ends, ({ label }) => label));
+  const ends = Array.from(labels, (label) => JSON.stringify(label)).join(", ");
   output.line(
-    `ok    ${file}: ${JSON.stringify(scenario.name)}: ${status} (${result.visited} states)${note}`,
+    `ok    ${file}: ${JSON.stringify(scenario.name)}: all orders checked (${result.visited} states); ${labels.size > 1 ? "different ends" : "end"}: ${ends}`,
   );
   return true;
 }
@@ -48,6 +44,7 @@ function afterFix(
 export function checkAllOrders(
   files: readonly string[],
   output: CheckOutput,
+  budget = ORDER_LIMIT,
 ): number {
   let failed = false;
   for (const file of files) {
@@ -56,8 +53,8 @@ export function checkAllOrders(
       const program = loadProgram(file, true);
       for (const scenario of program.scenarios) {
         const passed = output.passes(file, () => {
-          if (!report(file, scenario, allOrders(program, scenario), output))
-            failed = true;
+          const result = allOrders(program, scenario, budget);
+          if (!report(file, scenario, result, output)) failed = true;
         });
         failed ||= !passed;
       }

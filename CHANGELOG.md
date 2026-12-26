@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.4.0](https://github.com/metronforge/concept-map/compare/v1.3.1...v1.4.0) (2026-12-26)
+
+
+### Features
+
+* check other orders of parallel steps ([a392800](https://github.com/metronforge/concept-map/commit/a39280063a553271dd59a965095d81471abda1a3))
+* parse the process language without an optional dependency ([adb8b2c](https://github.com/metronforge/concept-map/commit/adb8b2c69e70ebcb6f06c32cc2167454d9a1083d))
+* report what no process scenario shows ([158a7cc](https://github.com/metronforge/concept-map/commit/158a7cc960ead4f2b7aa36d0f9bcaf37568a300f))
+* right-angled arrows for every layout engine ([03902f2](https://github.com/metronforge/concept-map/commit/03902f28bb4f99e137b832aca6c2a219a93f8ac5))
+
 ## [1.3.1](https://github.com/metronforge/concept-map/compare/v1.3.0...v1.3.1) (2026-12-26)
 
 

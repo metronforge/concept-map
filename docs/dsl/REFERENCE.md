@@ -259,8 +259,7 @@ stay lit.
 
 ## Tools
 
-Install `@metronforge/concept-map`. Preview and watch also require `@dagrejs/dagre`. Run
-`concept-map` from the package's bin directory, or use `node dist/dsl/cli.js` after building a checkout.
+Install `@metronforge/concept-map` and add `@dagrejs/dagre` for preview and watch. Run the package's `concept-map` command or use `node dist/dsl/cli.js` after building a checkout.
 
 | Command                                         | Result                                                                                                                            |
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |

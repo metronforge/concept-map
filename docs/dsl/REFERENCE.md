@@ -270,6 +270,7 @@ Install `@metronforge/concept-map` and add `@dagrejs/dagre` for preview and watc
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `concept-map check [--json] <files>`              | Loads and runs every scenario. Reports reached ends, the first failure of each scenario, and up to 20 wrong types per file.           |
 | `concept-map check <map.json>...`                 | Checks the fields, names and drawing of JSON maps, laid out with dagre at their natural width. Does not check the logic of the story. |
+| `concept-map check --drawing [--json] <files>`    | Also lays each process out with dagre and lists hard defects of the drawing. Cannot combine with `--coverage` or `--all-orders`.      |
 | `concept-map check --coverage [--json] <files>`   | Reports unused operations, unreached outcomes and ends, and unseen enum values by file. Incomplete coverage exits 0.                  |
 | `concept-map check --all-orders [--json] <files>` | Checks up to 50,000 states per scenario, reporting a shortest failure or an incomplete check. Cannot combine with `--coverage`.       |
 | `concept-map fmt <files>`                         | Formats each file in place, preserving comments. Only the file's syntax is needed.                                                    |
@@ -277,7 +278,7 @@ Install `@metronforge/concept-map` and add `@dagrejs/dagre` for preview and watc
 | `concept-map compile <file>`                      | Prints the loaded program as JSON with imports resolved and repeats expanded.                                                         |
 | `concept-map run <file> [--scenario NAME]`        | Prints all traces as a JSON array or a single named trace as an object.                                                               |
 | `concept-map map <file>`                          | Runs the scenarios and prints the validated source map as JSON.                                                                       |
-| `concept-map preview <file> [-o OUT.html]`        | Lays out the map with dagre and writes a self-contained HTML page with the player.                                                    |
+| `concept-map preview <file> [-o OUT.html]`        | Lays out the map with dagre and writes a self-contained HTML page with the player. Prints hard defects as warnings.                   |
 | `concept-map watch <file> [--port N]`             | Serves a live preview on localhost, by default on port 4321. Saving a `.cmp` file under the watched directory triggers a rebuild.     |
 
 The formatter indents blocks by two spaces and separates top-level declarations with one blank line; one-line

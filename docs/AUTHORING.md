@@ -115,7 +115,7 @@ Save as `map.json`. The moving dot starts at the first `flow` node. Each later h
 ```
 
 Install `@dagrejs/dagre`. Run `npx concept-map check map.json`. It checks fields, names and the drawing, not the logic
-of the story. To check the drawing of a process, run `npx concept-map map process.cmp > process.json` and check that file.
+of the story. To check the drawing of a process, run `npx concept-map check --drawing process.cmp`.
 
 ## Choose a check
 
@@ -125,11 +125,12 @@ of the story. To check the drawing of a process, run `npx concept-map map proces
 | `concept-map check --all-orders process.cmp` | Tries other allowed lane orders. 1 finds a failure. 0 may include an incomplete check, so read the report. |
 | `concept-map check --coverage process.cmp`   | Lists unused operations, outcomes, ends and enum values. 0 even with gaps. 1 on an error.                  |
 | `concept-map fmt --check process.cmp`        | Checks formatting. 0 matches, 1 needs formatting or has a syntax error.                                    |
+| `concept-map check --drawing process.cmp`    | With `@dagrejs/dagre`, also lists hard defects of the drawing. 1 on a defect.                              |
 | `concept-map preview process.cmp`            | With `@dagrejs/dagre`, writes HTML to inspect. 0 wrote the page, 1 failed.                                 |
 | `concept-map check map.json`                 | Checks JSON, lays it out and lists hard defects. 0 means none, 1 means an error or hard defects.           |
 
 Read each `fix:` line for a suggested edit. Use `check --json` for diagnostics with codes and positions.
-A passing process check covers only the described scenarios and orders. It says nothing about the drawing.
+A passing process check covers only the described scenarios and orders. Without `--drawing` it says nothing about the drawing.
 
 ## Shape the story
 

@@ -105,7 +105,9 @@ test("rejects combined coverage and order checking flags", () => {
   for (const order of [flags, [...flags].reverse()]) {
     const result = command(order, join(directory, "kitchen.cmp"));
     expect(result.status).toBe(2);
-    expect(result.stderr).toContain("choose either --coverage or --all-orders");
+    expect(result.stderr).toContain(
+      "choose one of --coverage, --all-orders and --drawing",
+    );
     expect(result.stdout).toBe("");
   }
 });

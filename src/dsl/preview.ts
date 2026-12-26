@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { viewport } from "../schema/viewport.js";
 import { escapeHtml } from "../render/inline.js";
 import { renderFigure } from "../render/figure.js";
-import { layout } from "../layout/index.js";
+import { check, describeDefects, layout } from "../layout/index.js";
 import { dagreEngine } from "../layout/dagre.js";
 import { toSourceMap } from "./adapter.js";
 import type { Trace } from "./interpreter.js";
@@ -39,18 +39,19 @@ function playerScript(): string {
   return readFileSync(join(here, "preview-player.js"), "utf8");
 }
 
-export async function previewHtml(
+/** One offline page, and the hard defects of its drawing. */
+export async function previewPage(
   program: Program,
   traces: readonly Trace[],
   title: string,
-): Promise<string> {
+): Promise<{ html: string; defects: string[] }> {
   const source = toSourceMap(program, traces, title);
   const resolved = await layout(source, dagreEngine);
   const width = viewport(resolved.viewBox)[2];
   const figure = renderFigure(resolved, { id: source.id, fit: true });
   const script = playerScript().replace(/<\/script/gi, "<\\/script");
   const sourceJson = JSON.stringify(source).replace(/</g, "\\u003c");
-  return `<!DOCTYPE html>
+  const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -71,4 +72,5 @@ ${script}
 </body>
 </html>
 `;
+  return { html, defects: describeDefects(check(source, resolved)) };
 }

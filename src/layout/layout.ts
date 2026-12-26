@@ -114,7 +114,15 @@ async function resolveAtWidth(
   }
   options.check();
   if (hints.length) options.onUnsupportedHints?.(hints);
-  return resolved;
+  return map.layout?.routing === "right-angled"
+    ? (await import("./route/right-angled.js")).rightAngledDrawing(
+        map,
+        resolved,
+        asPlacer(engine).name,
+        measurer,
+        options,
+      )
+    : resolved;
 }
 
 /** Keep the sketch start from the current measured engine pass. */

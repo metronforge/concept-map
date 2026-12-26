@@ -114,21 +114,8 @@ Save as `map.json`. The moving dot starts at the first `flow` node. Each later h
   }]}
 ```
 
-The command line does not check JSON. Install `zod` and `@dagrejs/dagre`. Save as `check-map.mjs` beside `map.json`.
-
-```js
-import { readFileSync } from "node:fs";
-import { SourceMapSchema } from "@metronforge/concept-map";
-import * as geometry from "@metronforge/concept-map/layout";
-import { dagreEngine } from "@metronforge/concept-map/layout/dagre";
-const data = JSON.parse(readFileSync("map.json", "utf8"));
-const source = SourceMapSchema.parse(data);
-const drawing = await geometry.layout(source, dagreEngine);
-const report = geometry.check(source, drawing);
-console.log(`Hard defects: ${report.hard}`);
-for (const defect of geometry.describeDefects(report)) console.log(defect);
-process.exitCode = report.hard > 0 ? 1 : 0;
-```
+Install `@dagrejs/dagre`. Run `npx concept-map check map.json`. It checks fields, names and the drawing, not the logic
+of the story. To check the drawing of a process, run `npx concept-map map process.cmp > process.json` and check that file.
 
 ## Choose a check
 
@@ -139,7 +126,7 @@ process.exitCode = report.hard > 0 ? 1 : 0;
 | `concept-map check --coverage process.cmp`   | Lists unused operations, outcomes, ends and enum values. 0 even with gaps. 1 on an error.                  |
 | `concept-map fmt --check process.cmp`        | Checks formatting. 0 matches, 1 needs formatting or has a syntax error.                                    |
 | `concept-map preview process.cmp`            | With `@dagrejs/dagre`, writes HTML to inspect. 0 wrote the page, 1 failed.                                 |
-| `node check-map.mjs`                         | Checks JSON, lays it out and prints hard defects. 0 means none, 1 means an error or hard defects.          |
+| `concept-map check map.json`                 | Checks JSON, lays it out and lists hard defects. 0 means none, 1 means an error or hard defects.           |
 
 A passing process check covers only the described scenarios and orders. It says nothing about the drawing.
 

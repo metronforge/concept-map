@@ -76,12 +76,11 @@ function runExamples(root, cli, guide) {
   const blocks = [...guide.matchAll(/^```(\w*)\n([\s\S]*?)^```$/gm)];
   assert.deepEqual(
     blocks.map(([, language]) => language),
-    ["cmp", "text", "json", "js"],
+    ["cmp", "text", "json"],
   );
-  const [cmp, failure, map, script] = blocks.map(([, , content]) => content);
+  const [cmp, failure, map] = blocks.map(([, , content]) => content);
   writeFileSync(join(root, "process.cmp"), cmp);
   writeFileSync(join(root, "map.json"), map);
-  writeFileSync(join(root, "check-map.mjs"), script);
   const run = (...args) =>
     execFileSync(process.execPath, args, { cwd: root, encoding: "utf8" });
   assert.match(run(cli, "check", "process.cmp"), / -> Released\n.* -> Held\n$/);
@@ -94,7 +93,12 @@ function runExamples(root, cli, guide) {
     readFileSync(join(root, "process.html"), "utf8"),
     /Exhibit crate/,
   );
-  assert.equal(run("check-map.mjs"), "Hard defects: 0\n");
+  assert.equal(
+    run(cli, "check", "map.json"),
+    "ok    map.json: 3 nodes, 2 arrows, 1 scenario\n",
+  );
+  writeFileSync(join(root, "process.json"), run(cli, "map", "process.cmp"));
+  assert.match(run(cli, "check", "process.json"), /^ok /);
   checkMissingAfter(root, cli, cmp, failure);
 }
 

@@ -1,0 +1,171 @@
+# Write and check a map
+
+- Use `.cmp` for conditions, changing values or parallel work. See the [language reference](dsl/REFERENCE.md).
+- Use JSON to tell a story. See [format 3](FORMAT.md) and the [source schema](../source-map.schema.json).
+- Use the trace recorder for code that already runs. See the [GCD example](https://github.com/metronforge/concept-map/blob/main/examples/gcd/trace.mjs).
+
+## Check a process
+
+Install `@metronforge/concept-map`. Save as `process.cmp`. An inspector checks a crate before release.
+
+```cmp
+value Condition = unchecked | sound | damaged
+
+entity Crate {
+  condition: Condition = unchecked
+  sealIntact: boolean = true
+  released: boolean = false
+}
+
+entity Worker {}
+
+crate: Crate "Exhibit crate"
+inspector: Worker
+registrar: Worker
+
+rule releaseNeedsInspection = not crate.released or crate.condition == sound
+
+op inspect(c: Crate) by w: Worker {
+  outcome sound when c.sealIntact {
+    effect c.condition := sound
+  }
+  outcome damaged when not c.sealIntact {
+    effect c.condition := damaged
+  }
+}
+
+op release(c: Crate) by w: Worker {
+  requires c.condition == sound
+  effect c.released := true
+}
+
+scenario "Release an intact crate" {
+  view interaction
+  show crate.condition, crate.released
+  parallel {
+    lane inspector {
+      step "Inspect": inspect(crate) by inspector outcome sound
+    }
+    lane registrar {
+      step "Release": release(crate) by registrar note "Log the handoff" after "Inspect"
+    }
+  }
+  end "Released" {
+    crate.released
+  }
+}
+
+scenario "Hold a damaged crate" {
+  view interaction
+  show crate.condition, crate.released
+  start {
+    crate.sealIntact = false
+  }
+  step "Inspect": inspect(crate) by inspector outcome damaged
+  end "Held" {
+    crate.condition == damaged and not crate.released
+  }
+}
+```
+
+A step's optional parts go in this order: `by`, `outcome`, `actual`, `note`, `after`.
+Use `view interaction` for who acts on what, as in a handoff. Use `view states` with instance names
+for how chosen objects change, as in a device cycle. `show` picks values for the table in either view.
+
+Run `npx concept-map check process.cmp`, fix the first error and repeat. For lanes use `check --all-orders`.
+Remove `after "Inspect"` and save as `missing-after.cmp`. The same check on that file exits 1 and prints:
+
+```text
+FAIL  missing-after.cmp:39:7: scenario "Release an intact crate", step "Release": precondition failed: c.condition == sound (crate.condition is unchecked)
+      order: "Release"
+      "Release" needs after "Inspect"
+ok    missing-after.cmp: "Hold a damaged crate": all orders checked (2 states); end: "Held"
+```
+
+## Check a JSON map
+
+Save as `map.json`. The moving dot starts at the first `flow` node. Each later hop names its destination, step and arrow.
+
+<!-- prettier-ignore -->
+```json
+{
+  "format": 3, "id": "sample", "title": "File a lab sample",
+  "layers": { "lab": { "label": "Lab" } },
+  "nodes": {
+    "bench": { "label": "Bench", "layer": "lab" },
+    "reader": { "label": "Reader", "layer": "lab" },
+    "shelf": { "label": "Shelf", "layer": "lab" }
+  },
+  "edges": {
+    "scan": { "from": "bench", "to": "reader", "label": "Read the code" },
+    "store": { "from": "reader", "to": "shelf", "label": "File the sample" }
+  },
+  "scenarios": [{
+    "id": "sample-run", "label": "File one sample", "steps": [
+      { "id": "scan", "title": "Scan", "text": "Read the code.",
+        "show": ["bench", "reader"], "current": ["reader"], "edges": ["scan"] },
+      { "id": "store", "title": "Store", "text": "Keep the sample.",
+        "show": ["shelf"], "current": ["shelf"], "edges": ["store"] }
+    ], "flow": [
+      { "node": "bench", "step": "scan" },
+      { "node": "reader", "step": "scan", "edge": "scan" },
+      { "node": "shelf", "step": "store", "edge": "store" }
+    ]
+  }]}
+```
+
+The command line does not check JSON. Install `zod` and `@dagrejs/dagre`. Save as `check-map.mjs` beside `map.json`.
+
+```js
+import { readFileSync } from "node:fs";
+import { SourceMapSchema } from "@metronforge/concept-map";
+import * as geometry from "@metronforge/concept-map/layout";
+import { dagreEngine } from "@metronforge/concept-map/layout/dagre";
+const data = JSON.parse(readFileSync("map.json", "utf8"));
+const source = SourceMapSchema.parse(data);
+const drawing = await geometry.layout(source, dagreEngine);
+const report = geometry.check(source, drawing);
+console.log(`Hard defects: ${report.hard}`);
+for (const defect of geometry.describeDefects(report)) console.log(defect);
+process.exitCode = report.hard > 0 ? 1 : 0;
+```
+
+## Choose a check
+
+| Command                                      | What it finds and what the exit code means                                                                 |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `concept-map check process.cmp`              | Runs the written scenarios. 0 passes, 1 fails.                                                             |
+| `concept-map check --all-orders process.cmp` | Tries other allowed lane orders. 1 finds a failure. 0 may include an incomplete check, so read the report. |
+| `concept-map check --coverage process.cmp`   | Lists unused operations, outcomes, ends and enum values. 0 even with gaps. 1 on an error.                  |
+| `concept-map fmt --check process.cmp`        | Checks formatting. 0 matches, 1 needs formatting or has a syntax error.                                    |
+| `concept-map preview process.cmp`            | With `@dagrejs/dagre`, writes HTML to inspect. 0 wrote the page, 1 failed.                                 |
+| `node check-map.mjs`                         | Checks JSON, lays it out and prints hard defects. 0 means none, 1 means an error or hard defects.          |
+
+A passing process check covers only the described scenarios and orders. It says nothing about the drawing.
+
+## Shape the story
+
+Use short labels, one action per step and about 12 nodes at most. Write one run per scenario and name its ends in `.cmp`.
+
+- **Standing rules** name facts that must hold at the start and after each step.
+- **Outcomes** name different results of one operation. Use a guard for each.
+- **Variables** expose values readers need. Use `show` in `.cmp` or `variables` and hop `set` in JSON.
+- **Kinds** explain what nodes stand for with icons or colours. Use `look` in `.cmp` or `kinds` in JSON.
+- **Shapes** carry meaning, such as a diamond for a decision. Set them in a `look` or kind.
+- **Placement hints** express an order with `place` or `layout.hints`. Let layout find the coordinates.
+
+## Reserved words
+
+These words cannot be names in `.cmp`, even for properties. `use`, `value`, `entity`, `define`, `op`, `by`, `details`, `requires`, `effect`,
+`outcome`, `when`, `scenario`, `view`, `start`, `step`, `parallel`, `lane`,
+`repeat`, `end`, `actual`, `note`, `after`, `place`, `and`, `or`, `not`, `in`, `number`, `boolean`, `text`,
+`set`, `of`, `unit`, `none`, `true`, `false`, `above`, `below`.
+
+## Errors and what to do
+
+| Message (after the file, position and scenario)                          | Fix                                                             |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| `"value" is a reserved word; choose another name`                        | Rename the property to `content` and update its uses.           |
+| `charles.bodyTemp is not set`                                            | Run the measurement step first or supply a start value.         |
+| `click needs a performer: add "by <Test>"`                               | Put `by` and the test instance after the operation call.        |
+| `no end state reached (declared: "Signed in") (signIn.clicked is false)` | Add the missing sign-in step or fix the intended end condition. |

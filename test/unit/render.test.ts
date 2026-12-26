@@ -17,11 +17,27 @@ function text(html: string) {
     .replace(/&lt;/g, "<")
     .replace(/&amp;/g, "&");
 }
+/** XML 1.0 Char production, independent of the renderer's escape table. */
+function expectedXmlText(input: string): string {
+  let result = "";
+  for (const character of input) {
+    const code = character.codePointAt(0)!;
+    const allowed =
+      code === 0x9 ||
+      code === 0xa ||
+      code === 0xd ||
+      (code >= 0x20 && code <= 0xd7ff) ||
+      (code >= 0xe000 && code <= 0xfffd) ||
+      (code >= 0x10000 && code <= 0x10ffff);
+    result += allowed ? character : "\uFFFD";
+  }
+  return result;
+}
 property.prop([unicode])(
-  "literal Unicode survives marks escaping and cannot create tags",
+  "literal text preserves XML characters and cannot create tags",
   (input) => {
     const html = renderInline(escapeMarks(input));
-    expect(text(html)).toBe(input);
+    expect(text(html)).toBe(expectedXmlText(input));
     expect(html).not.toMatch(/<[^>]*>/);
   },
 );
@@ -31,11 +47,13 @@ property.prop([
   fc.string({ unit: "binary", minLength: 1, maxLength: 100 }),
   unicode.map((s) => s.replaceAll("`", "'")),
 ])(
-  "code, emphasis and strong preserve their full Unicode content",
+  "code, emphasis and strong preserve each XML character",
   (plain, strong, em, code) => {
     const authored = `${escapeMarks(plain)}\n**${escapeMarks(strong)}**\n*${escapeMarks(em)}*\n\`${code}\``;
     const html = renderInline(authored);
-    expect(text(html)).toBe(`${plain}\n${strong}\n${em}\n${code}`);
+    expect(text(html)).toBe(
+      [plain, strong, em, code].map(expectedXmlText).join("\n"),
+    );
     expect(html.replace(/<\/?(?:code|em|strong)>/g, "")).not.toContain("<");
   },
 );

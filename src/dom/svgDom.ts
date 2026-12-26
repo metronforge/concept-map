@@ -2,6 +2,7 @@ import type { ResolvedMap } from "../schema.js";
 import { updateDrawing } from "./drawing.js";
 import type { Frame } from "../model/frame.js";
 import type { reducedFlow } from "../model/flow.js";
+import { xmlText } from "../render/inline.js";
 import { renderBadges } from "../render/svg.js";
 let markerSequence = 0;
 export class SvgDom {
@@ -58,8 +59,9 @@ export class SvgDom {
       this.nodes[id].classList.toggle("ghost", !n.revealed);
       this.nodes[id].classList.toggle("cur", n.current);
       const label = this.nodes[id].querySelector("text");
-      if (label) label.textContent = n.label;
-      else this.nodes[id].setAttribute("aria-label", n.label);
+      const text = xmlText(n.label);
+      if (label) label.textContent = text;
+      else this.nodes[id].setAttribute("aria-label", text);
     }
     for (const [id, e] of Object.entries(frame.edges)) {
       this.edges[id].classList.toggle("ghost", !e.revealed);

@@ -1,5 +1,10 @@
+// Unicode mode matches lone surrogate code units without splitting valid pairs.
+const invalidXml =
+  /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uD800-\uDFFF\uFFFE\uFFFF]/gu;
+export const xmlText = (text: string): string => text.replace(invalidXml, "�");
+
 export const escapeHtml = (text: string): string =>
-  text
+  xmlText(text)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
@@ -64,8 +69,9 @@ export function renderInline(input: string): string {
       i += mark.length;
       continue;
     }
-    html += escapeHtml(ch);
-    i++;
+    const character = String.fromCodePoint(input.codePointAt(i)!);
+    html += escapeHtml(character);
+    i += character.length;
   }
   return html;
 }

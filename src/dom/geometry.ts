@@ -1,3 +1,4 @@
+import { xmlText } from "../render/inline.js";
 import { nodeText } from "../schema/node-positions.js";
 import { viewport, iconSpace } from "../schema/viewport.js";
 import type { ResolvedMap } from "../schema.js";
@@ -114,7 +115,8 @@ function fitEdgeLabels(
     const id = label.dataset.edge!;
     const edge = map.edges[id];
     if (!edge.label) return;
-    label.textContent = edge.label.text;
+    const text = xmlText(edge.label.text);
+    label.textContent = text;
     const sizes = map.measurement?.labels ?? {};
     const size = Object.hasOwn(sizes, id) ? sizes[id] : undefined;
     const lines =
@@ -123,7 +125,7 @@ function fitEdgeLabels(
           ? wrappedLines(size, edge.label.at)
           : null
         : fitEdgeLabel(
-            edge.label.text,
+            text,
             edge.label.at,
             viewport(map.viewBox)[0] + viewport(map.viewBox)[2],
             label.getComputedTextLength(),
@@ -131,16 +133,18 @@ function fitEdgeLabels(
           );
     if (!lines) return;
     label.replaceChildren(
-      ...lines.map((line) => {
-        const span = root.ownerDocument.createElementNS(
-          "http://www.w3.org/2000/svg",
-          "tspan",
-        );
-        span.setAttribute("x", String(line.x));
-        span.setAttribute("y", String(line.y));
-        span.textContent = line.text;
-        return span;
-      }),
+      ...lines.map((line) => edgeLabelSpan(root.ownerDocument, line)),
     );
   });
+}
+
+function edgeLabelSpan(
+  document: Document,
+  { x, y, text }: { x: number; y: number; text: string },
+) {
+  const span = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
+  span.setAttribute("x", String(x));
+  span.setAttribute("y", String(y));
+  span.textContent = xmlText(text);
+  return span;
 }

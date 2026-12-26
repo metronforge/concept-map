@@ -37,8 +37,8 @@ const cases = [
       "dist/dom/index.js": "{ MapPlayer, connectConcepts }",
     },
     gzip: true,
-    // Arrow kinds. Measured 28241 B + 100 B.
-    limit: "28341 B",
+    // Write valid SVG text. Measured 28392 B + 100 B.
+    limit: "28492 B",
   },
   {
     name: "server render (pre-resolved map)",
@@ -48,8 +48,8 @@ const cases = [
         "{ renderSvg, renderPanelParts, renderConcepts, derive, initialState }",
     },
     gzip: true,
-    // Arrow kinds. Measured 8467 B + 100 B.
-    limit: "8567 B",
+    // Write valid SVG text. Measured 8569 B + 100 B.
+    limit: "8669 B",
   },
   {
     name: "source and resolved validation (with Zod)",

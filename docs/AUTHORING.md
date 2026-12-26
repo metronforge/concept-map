@@ -148,7 +148,7 @@ Use short labels, one action per step and about 12 nodes at most. Write one run 
 These words cannot be names in `.cmp`, even for properties. `use`, `value`, `entity`, `define`, `op`, `by`, `details`, `requires`, `effect`,
 `outcome`, `when`, `scenario`, `view`, `start`, `step`, `parallel`, `lane`,
 `repeat`, `end`, `actual`, `note`, `after`, `place`, `and`, `or`, `not`, `in`, `number`, `boolean`, `text`,
-`set`, `of`, `unit`, `none`, `true`, `false`, `above`, `below`.
+`set`, `of`, `unit`, `none`, `true`, `false`, `above`, `below`, `every`, `some`, `old`, `implies`, `if`, `then`, `else`.
 
 ## Errors and what to do
 

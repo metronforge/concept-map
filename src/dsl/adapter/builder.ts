@@ -5,6 +5,7 @@ import {
   type StepTrace,
   type Val,
 } from "../interpreter.js";
+import { equal } from "../interpreter/values.js";
 import type { Program } from "../program.js";
 
 interface MapNode {
@@ -170,12 +171,15 @@ export class Builder {
 
   private readonly conflictIds = new Set<string>();
 
-  describe(change: Change): string {
-    const from = formatValue(
-      this.valueOrImplicit(change.from, change.entity, change.property),
-      this.labelOf,
-    );
-    const to = formatValue(change.to, this.labelOf);
-    return `${this.labelOf(change.entity)}.${change.property}: ${from} → ${to}`;
+  /** What a reader sees change: setting an implicit value again is left out. */
+  describe(changes: readonly Change[]): string[] {
+    return changes.flatMap(({ entity, property, from: stored, to }) => {
+      const from = this.valueOrImplicit(stored, entity, property);
+      if (from !== undefined && equal(from, to)) return [];
+      const [before, after] = [from, to].map((v) =>
+        formatValue(v, this.labelOf),
+      );
+      return `${this.labelOf(entity)}.${property}: ${before} → ${after}`;
+    });
   }
 }

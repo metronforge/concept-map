@@ -106,7 +106,9 @@ export class Scope {
     if (this.entities.has(name)) return { kind: "entity", name };
     const def = this.values.get(name)?.def;
     if (!def) return UNKNOWN;
-    return def.kind === "enum" ? def : { kind: def.kind };
+    return def.kind === "enum" || def.kind === "number"
+      ? def
+      : { kind: def.kind };
   }
 
   /** Why a value of a known type can never be stored where `type` is declared. */

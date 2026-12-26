@@ -45,6 +45,10 @@ Evaluation permits up to 64 nested definition calls. To remember a past event, s
 An unassigned optional property reads as `none` and an unassigned set as `{}`. Other unassigned properties fail when
 read. Traces omit implicit values until assigned.
 
+Addition, subtraction, comparison, membership, min, max and storing values reject different known units. Ratios count as known.
+A ratio preserves the other unit in multiplication or as a divisor. Dividing equal known units gives a ratio. Other products and quotients are unknown.
+An unknown unit can match any unit. A unit is forgotten when a value goes through a plain number.
+
 ### Files and declarations
 
 `use "path.cmp"` resolves relative to the importing file. The loader reads each file once, follows imports recursively and collects declarations, including rules. Only the main file's scenarios run. See the [login form](https://github.com/metronforge/concept-map/blob/main/examples/dsl/corpus/login-form.cmp) and its [Playwright model](../../examples/dsl/stdlib/playwright.cmp).
@@ -350,6 +354,7 @@ The data includes the span, scenario and step when known. `check --json` writes 
 
 | Message                                                             | Negative example                                                                                                      | Code            |
 | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------- |
+| `oven.temp is in °C, but timer.left is in min`                      | [unit-mismatch.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/unit-mismatch.cmp)         | `unit-mismatch` |
 | `charles.bodyTemp must be a number, got "warm"`                     | [expected-number.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/expected-number.cmp)     | `invalid-type`  |
 | `email.enabled must be true or false, got "yes"`                    | [expected-boolean.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/expected-boolean.cmp)   | `invalid-type`  |
 | `argument "v" of fill must be text, got 1234`                       | [expected-text.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/expected-text.cmp)         | `invalid-type`  |

@@ -5,8 +5,8 @@ const cases = [
     name: "experimental DSL (with Zod)",
     path: "dist/dsl/index.js",
     gzip: true,
-    // Stable diagnosis codes and fixes. Measured 33318 B + 100 B.
-    limit: "33418 B",
+    // Static unit checking. Measured 33786 B + 100 B.
+    limit: "33886 B",
   },
   {
     name: "trace recorder (without DOM or Zod)",

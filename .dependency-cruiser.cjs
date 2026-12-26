@@ -129,7 +129,7 @@ module.exports = {
       from: {
         path: "^src/",
         pathNot:
-          "^src/(layout/|element/layout[.]ts$|dom/refine[.]ts$|dsl/(preview[.]ts$|cli/player[.]ts$))",
+          "^src/(layout/|element/layout[.]ts$|dom/refine[.]ts$|dsl/(preview[.]ts$|cli/(player|map-file)[.]ts$))",
       },
       to: { path: "^src/layout/", dependencyTypesNot: ["type-only"] },
     },

@@ -5,6 +5,7 @@ import { isDslError } from "./errors.js";
 
 const USAGE = `Usage:
   concept-map check <file.cmp>...              parse, validate and run every scenario
+  concept-map check <map.json>...              check the names and the drawing of JSON maps
   concept-map check --coverage [--json] <file.cmp>...  report unshown declarations
   concept-map check --all-orders <file.cmp>...  verify parallel orders
   concept-map fmt [--check] <file.cmp>...      format files or list those that would change
@@ -14,9 +15,15 @@ const USAGE = `Usage:
   concept-map preview <file.cmp> [-o OUT.html] write a laid-out page with the player
   concept-map watch <file.cmp> [--port N]      serve a live preview that rebuilds on save`;
 
-function missingPeer(command: string | undefined): string | undefined {
-  const peers =
-    command === "preview" || command === "watch" ? ["@dagrejs/dagre"] : [];
+function missingPeer(
+  command: string | undefined,
+  args: readonly string[],
+): string | undefined {
+  const draws =
+    command === "preview" ||
+    command === "watch" ||
+    (command === "check" && args.some((arg) => arg.endsWith(".json")));
+  const peers = draws ? ["@dagrejs/dagre"] : [];
   return peers.find((peer) => {
     try {
       import.meta.resolve(peer);
@@ -70,6 +77,12 @@ async function checkCommand(args: string[]): Promise<number | undefined> {
     console.error("Usage error: choose either --coverage or --all-orders.");
     return 2;
   }
+  if ((coverage || allOrders) && args.some((arg) => arg.endsWith(".json"))) {
+    console.error(
+      "Usage error: --coverage and --all-orders run a process, so they need a .cmp file.",
+    );
+    return 2;
+  }
   if (coverage) return (await import("./cli/coverage.js")).checkCoverage(args);
   if (allOrders)
     return (await import("./cli/all-orders-command.js")).checkAllOrders(args);
@@ -89,7 +102,7 @@ function peerSpecifier(name: string): string {
 
 async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
-  const missing = missingPeer(command);
+  const missing = missingPeer(command, rest);
   if (missing) {
     console.error(
       `Install ${missing} to use concept-map ${command ?? "DSL"}: npm install ${peerSpecifier(missing)}`,

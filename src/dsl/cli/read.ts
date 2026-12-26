@@ -4,6 +4,9 @@ import { dirname, relative, resolve } from "node:path";
 import { flattenScenario } from "../lanes.js";
 import { loadWithPaths, type Program } from "../program.js";
 
+/** A JSON map has no process to run; everything else is read as .cmp text. */
+export const isMapFile = (file: string) => file.endsWith(".json");
+
 export function loadProgram(path: string, retainOrder?: true): Program {
   return loadWithPaths(
     path,

@@ -69,8 +69,9 @@ Write `step "Ship": ship(order) after "Pay"` and the check passes. Then
   [Guide](docs/AUTHORING.md) · [Reference](docs/dsl/REFERENCE.md)
 - **Record a run** of your own code with `/trace`, so the map shows what
   happened. [Example](examples/gcd/)
-- **Write JSON** yourself, as in the quick start below. Here the library checks
-  names and the drawing, not the logic of the story.
+- **Write JSON** yourself, as in the quick start below. Here
+  `npx concept-map check map.json` checks names and the drawing, not the logic
+  of the story.
 
 The text language is experimental and can change in a minor version. A check
 speaks about the scenarios you describe, not about your real system.

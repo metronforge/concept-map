@@ -167,10 +167,10 @@ test("reports a syntax error with its position", () => {
 
 test("the template in docs/AUTHORING.md passes check", () => {
   const guide = readFileSync(
-    join(process.cwd(), "docs", "dsl", "AUTHORING.md"),
+    join(process.cwd(), "docs", "AUTHORING.md"),
     "utf8",
   );
-  const template = /## Template\n\n```\n([\s\S]*?)```/.exec(guide)?.[1];
+  const template = /```cmp\n([\s\S]*?)```/.exec(guide)?.[1];
   assert.ok(template, "the guide has a template block");
   const program = programFromSource(template, "template.cmp");
   assert.deepEqual(ProgramSchema.parse(program), program);

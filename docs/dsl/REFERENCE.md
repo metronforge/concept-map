@@ -1,17 +1,17 @@
 # Experimental concept map DSL
 
-Write a process as executable scenarios in a `.cmp` file. Start with the [authoring guide](AUTHORING.md) and see the
-[language decisions](../adr/0038-dsl.md).
+Write a process as executable scenarios in a `.cmp` file. Start with the [authoring guide](../AUTHORING.md) and see the
+[language decisions](https://github.com/metronforge/concept-map/blob/main/docs/adr/0038-dsl.md).
 
 ## Kernel
 
-| Concept   | Meaning                                                                            | Example from [the thermometer](../../examples/dsl/corpus/thermometer.cmp) |
-| --------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Entity    | An instance with identity and named properties                                     | `thermo: Thermometer`                                                     |
-| Value     | Immutable data without identity                                                    | `36.9` or `armpit`                                                        |
-| Property  | A typed slot on an entity, possibly a link to another entity                       | `reading: Temperature`, `placedOn: Person?`                               |
-| Operation | An action with parameters, optional performer, preconditions, outcomes and effects | `putIn(thermo) by charles`                                                |
-| Order     | A partial order on actions                                                         | Shake the thermometer down before putting it in place                     |
+| Concept   | Meaning                                                                            | Example from [the thermometer](https://github.com/metronforge/concept-map/blob/main/examples/dsl/corpus/thermometer.cmp) |
+| --------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Entity    | An instance with identity and named properties                                     | `thermo: Thermometer`                                                                                                    |
+| Value     | Immutable data without identity                                                    | `36.9` or `armpit`                                                                                                       |
+| Property  | A typed slot on an entity, possibly a link to another entity                       | `reading: Temperature`, `placedOn: Person?`                                                                              |
+| Operation | An action with parameters, optional performer, preconditions, outcomes and effects | `putIn(thermo) by charles`                                                                                               |
+| Order     | A partial order on actions                                                         | Shake the thermometer down before putting it in place                                                                    |
 
 A **fact** is one property value, such as `thermo.reading == 36.9`. The **state** collects the facts for all
 instances. Two properties can share a type. An operation can read or change several entities.
@@ -47,7 +47,7 @@ read. Traces omit implicit values until assigned.
 
 ### Files and declarations
 
-`use "path.cmp"` resolves relative to the importing file. The loader reads each file once, follows imports recursively and collects declarations, including rules. Only the main file's scenarios run. See the [login form](../../examples/dsl/corpus/login-form.cmp) and its [Playwright model](../../examples/dsl/stdlib/playwright.cmp).
+`use "path.cmp"` resolves relative to the importing file. The loader reads each file once, follows imports recursively and collects declarations, including rules. Only the main file's scenarios run. See the [login form](https://github.com/metronforge/concept-map/blob/main/examples/dsl/corpus/login-form.cmp) and its [Playwright model](../../examples/dsl/stdlib/playwright.cmp).
 
 Value types, entity types, definitions, operations and instances share a namespace. Property names are local to an
 entity type. Outcome names are local to an operation.
@@ -82,7 +82,7 @@ Only a step inside a lane may end with `after`. Each quoted label must identify 
 the same block after repetition expands. Nested blocks have separate label scopes. A lane waits until every named
 step has run. If a whole round makes no progress, the interpreter reports the waiting steps.
 
-In [the kitchen](../../examples/dsl/corpus/kitchen.cmp), `after "Fry"` makes Anna wait for Boris before she serves
+In [the kitchen](https://github.com/metronforge/concept-map/blob/main/examples/dsl/corpus/kitchen.cmp), `after "Fry"` makes Anna wait for Boris before she serves
 dinner. The order describes logical time. Elapsed time matters only when the model represents it explicitly.
 
 ## Grammar and stability
@@ -163,8 +163,8 @@ digits with an optional fractional part. `STRING` uses double quotes on one line
 character. The lexer skips whitespace and collects `//` comments through the end of the line so the printer can keep
 them with their items.
 
-Every quoted word in the grammar that matches the `ID` pattern is a [reserved keyword](AUTHORING.md#rules), even in
-a property name. The view names `interaction` and `states` are ordinary identifiers.
+The [reserved words](../AUTHORING.md#reserved-words) cannot be names. Contextual words such as `rule`, and view names
+such as `interaction` and `states`, are ordinary identifiers outside their grammar positions.
 
 ### Composite values (reserved)
 
@@ -248,7 +248,7 @@ stay lit.
   if any.
 - In both views, an arrow shows the current step number each time a scenario uses it. The player numbers the first
   use. Each later step that uses the arrow adds one `{ edge, step }` pair of IDs to that scenario's `repeatBadges`.
-  See the “Hidden, retry” steps in [auto-waiting](../../examples/dsl/corpus/auto-waiting.cmp).
+  See the “Hidden, retry” steps in [auto-waiting](https://github.com/metronforge/concept-map/blob/main/examples/dsl/corpus/auto-waiting.cmp).
 - `actual` keeps the expected transition and adds the observed result to the text. When the step has a starting
   node, a dashed arrow labelled “actual” leads from it to a node with `fail: true`. The observation leaves the
   trace's state unchanged. `note` adds a caption.
@@ -279,21 +279,20 @@ characters, with four spaces of indentation for a top-level step's continuation.
 untouched and exits with 1.
 
 A trace from `run` contains the start state, each step's outcome, changes and full state, and the end label if
-reached. The [program schema](../../test/dsl/program-schema.ts) checks the JSON from `compile` in the corpus tests.
+reached. The [program schema](https://github.com/metronforge/concept-map/blob/main/test/dsl/program-schema.ts) checks the JSON from `compile` in the corpus tests.
 
 `@metronforge/concept-map/dsl` exports `parse`, `print`, `loadProgram`, `runAll`, `runScenario` and `toSourceMap`.
 The entry, language and command are experimental. Pass `loadProgram(path, read)` a synchronous reader that returns
 text or throws on failure. Paths use forward slashes. Imports resolve relative to the containing file, and each
 normalized path is read once.
 
-The [VS Code extension](../../editors/vscode/README.md) includes a TextMate grammar for syntax highlighting.
+The [VS Code extension](https://github.com/metronforge/concept-map/blob/main/editors/vscode/README.md) includes a TextMate grammar for syntax highlighting.
 
 ## Error messages
 
-Run `concept-map check test/dsl/negative/<file>` from the repository root for the file examples below, except where
-a different command is given. Each [negative example](../../test/dsl/negative/) names the expected text in its `//
-expect-error:` header. An ellipsis in the tables shortens a path, a source position or a list of facts. For fixes,
-see the [authoring guide](AUTHORING.md#errors-and-what-to-do).
+Run `concept-map check test/dsl/negative/<file>` from the repository root unless a row gives another command.
+Each [negative example](https://github.com/metronforge/concept-map/tree/main/test/dsl/negative/) gives its expected error in a `// expect-error:` header.
+An ellipsis shortens a path, position or list of facts. See the [authoring guide](../AUTHORING.md#errors-and-what-to-do) for fixes.
 
 Where available, the tools prefix the message with `file:line:column`, `scenario "…"` and `step "…"`. For
 `unexpected end of file`, the parser reports `-1:-1` because there is no next token. The `check` command prefixes
@@ -305,123 +304,123 @@ scenario and step when available.
 
 ### Syntax and imports
 
-| Message                                           | Negative example                                                                                                                                       |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `unexpected character "#"`                        | [unexpected-character.cmp](../../test/dsl/negative/unexpected-character.cmp)                                                                           |
-| `unexpected "="`                                  | [unexpected-token.cmp](../../test/dsl/negative/unexpected-token.cmp)                                                                                   |
-| `unexpected end of file`                          | [unexpected-eof.cmp](../../test/dsl/negative/unexpected-eof.cmp)                                                                                       |
-| `"value" is a reserved word; choose another name` | [reserved-property.cmp](../../test/dsl/negative/reserved-property.cmp)                                                                                 |
-| `"start" is a reserved word; choose another name` | [reserved-instance.cmp](../../test/dsl/negative/reserved-instance.cmp)                                                                                 |
-| `composite values are not supported yet`          | [composite-declaration.cmp](../../test/dsl/negative/composite-declaration.cmp), [composite-literal.cmp](../../test/dsl/negative/composite-literal.cmp) |
-| `cannot read file …/missing-model.cmp`            | [missing-import.cmp](../../test/dsl/negative/missing-import.cmp)                                                                                       |
+| Message                                           | Negative example                                                                                                                                                                                                                                     |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `unexpected character "#"`                        | [unexpected-character.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/unexpected-character.cmp)                                                                                                                          |
+| `unexpected "="`                                  | [unexpected-token.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/unexpected-token.cmp)                                                                                                                                  |
+| `unexpected end of file`                          | [unexpected-eof.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/unexpected-eof.cmp)                                                                                                                                      |
+| `"value" is a reserved word; choose another name` | [reserved-property.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/reserved-property.cmp)                                                                                                                                |
+| `"start" is a reserved word; choose another name` | [reserved-instance.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/reserved-instance.cmp)                                                                                                                                |
+| `composite values are not supported yet`          | [composite-declaration.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/composite-declaration.cmp), [composite-literal.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/composite-literal.cmp) |
+| `cannot read file …/missing-model.cmp`            | [missing-import.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/missing-import.cmp)                                                                                                                                      |
 
 ### Declarations and operations
 
-| Message                                            | Negative example                                                             |
-| -------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `value type "Power" is already declared at …`      | [duplicate-value.cmp](../../test/dsl/negative/duplicate-value.cmp)           |
-| `entity "Button" is already declared at …`         | [duplicate-entity.cmp](../../test/dsl/negative/duplicate-entity.cmp)         |
-| `definition "ready" is already declared at …`      | [duplicate-definition.cmp](../../test/dsl/negative/duplicate-definition.cmp) |
-| `operation "click" is already declared at …`       | [duplicate-operation.cmp](../../test/dsl/negative/duplicate-operation.cmp)   |
-| `instance "email" is already declared at …`        | [duplicate-instance.cmp](../../test/dsl/negative/duplicate-instance.cmp)     |
-| `entity Light declares "powered" twice`            | [duplicate-property.cmp](../../test/dsl/negative/duplicate-property.cmp)     |
-| `operation inspect declares outcome "ready" twice` | [duplicate-outcome.cmp](../../test/dsl/negative/duplicate-outcome.cmp)       |
-| `unknown type "WaterState"`                        | [unknown-type.cmp](../../test/dsl/negative/unknown-type.cmp)                 |
-| `instance light: "Power" is not an entity`         | [instance-not-entity.cmp](../../test/dsl/negative/instance-not-entity.cmp)   |
-| `place: unknown instance "confirm"`                | [unknown-place.cmp](../../test/dsl/negative/unknown-place.cmp)               |
-| `unknown operation "submitForm"`                   | [unknown-operation.cmp](../../test/dsl/negative/unknown-operation.cmp)       |
-| `fill takes 2 argument(s), got 1`                  | [operation-arity.cmp](../../test/dsl/negative/operation-arity.cmp)           |
-| `resolve has no outcome "ready"`                   | [unknown-outcome.cmp](../../test/dsl/negative/unknown-outcome.cmp)           |
+| Message                                            | Negative example                                                                                                            |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `value type "Power" is already declared at …`      | [duplicate-value.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/duplicate-value.cmp)           |
+| `entity "Button" is already declared at …`         | [duplicate-entity.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/duplicate-entity.cmp)         |
+| `definition "ready" is already declared at …`      | [duplicate-definition.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/duplicate-definition.cmp) |
+| `operation "click" is already declared at …`       | [duplicate-operation.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/duplicate-operation.cmp)   |
+| `instance "email" is already declared at …`        | [duplicate-instance.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/duplicate-instance.cmp)     |
+| `entity Light declares "powered" twice`            | [duplicate-property.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/duplicate-property.cmp)     |
+| `operation inspect declares outcome "ready" twice` | [duplicate-outcome.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/duplicate-outcome.cmp)       |
+| `unknown type "WaterState"`                        | [unknown-type.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/unknown-type.cmp)                 |
+| `instance light: "Power" is not an entity`         | [instance-not-entity.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/instance-not-entity.cmp)   |
+| `place: unknown instance "confirm"`                | [unknown-place.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/unknown-place.cmp)               |
+| `unknown operation "submitForm"`                   | [unknown-operation.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/unknown-operation.cmp)       |
+| `fill takes 2 argument(s), got 1`                  | [operation-arity.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/operation-arity.cmp)           |
+| `resolve has no outcome "ready"`                   | [unknown-outcome.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/unknown-outcome.cmp)           |
 
 ### Parallel steps
 
-| Message                                                           | Negative example                                                         |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `after is only allowed inside a lane`                             | [after-outside-lane.cmp](../../test/dsl/negative/after-outside-lane.cmp) |
-| `after refers to unknown step label "Fry" in this parallel block` | [unknown-after.cmp](../../test/dsl/negative/unknown-after.cmp)           |
-| `after "Read" requires a unique label in this parallel block`     | [ambiguous-after.cmp](../../test/dsl/negative/ambiguous-after.cmp)       |
-| `after "Start the burner" must name a step in another lane`       | [after-same-lane.cmp](../../test/dsl/negative/after-same-lane.cmp)       |
-| `the step is in lane boris but is performed by anna`              | [wrong-lane.cmp](../../test/dsl/negative/wrong-lane.cmp)                 |
-| `lanes wait for each other: "Start the stove", "Start the fryer"` | [lane-deadlock.cmp](../../test/dsl/negative/lane-deadlock.cmp)           |
+| Message                                                           | Negative example                                                                                                        |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `after is only allowed inside a lane`                             | [after-outside-lane.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/after-outside-lane.cmp) |
+| `after refers to unknown step label "Fry" in this parallel block` | [unknown-after.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/unknown-after.cmp)           |
+| `after "Read" requires a unique label in this parallel block`     | [ambiguous-after.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/ambiguous-after.cmp)       |
+| `after "Start the burner" must name a step in another lane`       | [after-same-lane.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/after-same-lane.cmp)       |
+| `the step is in lane boris but is performed by anna`              | [wrong-lane.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/wrong-lane.cmp)                 |
+| `lanes wait for each other: "Start the stove", "Start the fryer"` | [lane-deadlock.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/lane-deadlock.cmp)           |
 
 ### Types and values
 
-| Message                                                             | Negative example                                                       |
-| ------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `charles.bodyTemp must be a number, got "warm"`                     | [expected-number.cmp](../../test/dsl/negative/expected-number.cmp)     |
-| `email.enabled must be true or false, got "yes"`                    | [expected-boolean.cmp](../../test/dsl/negative/expected-boolean.cmp)   |
-| `argument "v" of fill must be text, got 1234`                       | [expected-text.cmp](../../test/dsl/negative/expected-text.cmp)         |
-| `anna.skills must be a set of Skill, got meat`                      | [expected-set.cmp](../../test/dsl/negative/expected-set.cmp)           |
-| `an element of anna.skills must be one of meat \| fries, got fried` | [wrong-set-element.cmp](../../test/dsl/negative/wrong-set-element.cmp) |
-| `burner1.heat must be one of off \| low \| high, got cut`           | [wrong-enum.cmp](../../test/dsl/negative/wrong-enum.cmp)               |
-| `thermo.reading = 45 is outside 35..42`                             | [outside-range.cmp](../../test/dsl/negative/outside-range.cmp)         |
-| `submit.selects cannot be none`                                     | [required-link.cmp](../../test/dsl/negative/required-link.cmp)         |
-| `argument "b" of turnOn must be a Burner, got anna`                 | [wrong-entity.cmp](../../test/dsl/negative/wrong-entity.cmp)           |
-| `performer of click must be a Test, got email`                      | [wrong-performer.cmp](../../test/dsl/negative/wrong-performer.cmp)     |
+| Message                                                             | Negative example                                                                                                      |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `charles.bodyTemp must be a number, got "warm"`                     | [expected-number.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/expected-number.cmp)     |
+| `email.enabled must be true or false, got "yes"`                    | [expected-boolean.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/expected-boolean.cmp)   |
+| `argument "v" of fill must be text, got 1234`                       | [expected-text.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/expected-text.cmp)         |
+| `anna.skills must be a set of Skill, got meat`                      | [expected-set.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/expected-set.cmp)           |
+| `an element of anna.skills must be one of meat \| fries, got fried` | [wrong-set-element.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/wrong-set-element.cmp) |
+| `burner1.heat must be one of off \| low \| high, got cut`           | [wrong-enum.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/wrong-enum.cmp)               |
+| `thermo.reading = 45 is outside 35..42`                             | [outside-range.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/outside-range.cmp)         |
+| `submit.selects cannot be none`                                     | [required-link.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/required-link.cmp)         |
+| `argument "b" of turnOn must be a Burner, got anna`                 | [wrong-entity.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/wrong-entity.cmp)           |
+| `performer of click must be a Test, got email`                      | [wrong-performer.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/wrong-performer.cmp)     |
 
 ### Expressions and assignments
 
-| Message                                                         | Negative example                                                     |
-| --------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `unknown name "send"`                                           | [unknown-name.cmp](../../test/dsl/negative/unknown-name.cmp)         |
-| `Element has no property "contents"`                            | [unknown-property.cmp](../../test/dsl/negative/unknown-property.cmp) |
-| `charles.bodyTemp is not set`                                   | [unset-property.cmp](../../test/dsl/negative/unset-property.cmp)     |
-| `submit.target is none, so submit.target.visible has no value`  | [read-none.cmp](../../test/dsl/negative/read-none.cmp)               |
-| `email.content is not an entity`                                | [read-scalar.cmp](../../test/dsl/negative/read-scalar.cmp)           |
-| `email.content is not a number`                                 | [not-a-number.cmp](../../test/dsl/negative/not-a-number.cmp)         |
-| `email.content is not true or false`                            | [not-a-boolean.cmp](../../test/dsl/negative/not-a-boolean.cmp)       |
-| `email.content is not a set`                                    | [not-a-set.cmp](../../test/dsl/negative/not-a-set.cmp)               |
-| `max() needs at least one argument`                             | [empty-max.cmp](../../test/dsl/negative/empty-max.cmp)               |
-| `unknown function "average"`                                    | [unknown-function.cmp](../../test/dsl/negative/unknown-function.cmp) |
-| `actionable takes 1 argument(s), got 0`                         | [function-arity.cmp](../../test/dsl/negative/function-arity.cmp)     |
-| `cannot assign to "email": name an entity's property`           | [assign-instance.cmp](../../test/dsl/negative/assign-instance.cmp)   |
-| `email.content.font.size: font is reached through a non-entity` | [non-entity-path.cmp](../../test/dsl/negative/non-entity-path.cmp)   |
-| `submit.target.enabled: the owner is none or not an entity`     | [missing-owner.cmp](../../test/dsl/negative/missing-owner.cmp)       |
+| Message                                                         | Negative example                                                                                                    |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `unknown name "send"`                                           | [unknown-name.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/unknown-name.cmp)         |
+| `Element has no property "contents"`                            | [unknown-property.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/unknown-property.cmp) |
+| `charles.bodyTemp is not set`                                   | [unset-property.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/unset-property.cmp)     |
+| `submit.target is none, so submit.target.visible has no value`  | [read-none.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/read-none.cmp)               |
+| `email.content is not an entity`                                | [read-scalar.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/read-scalar.cmp)           |
+| `email.content is not a number`                                 | [not-a-number.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/not-a-number.cmp)         |
+| `email.content is not true or false`                            | [not-a-boolean.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/not-a-boolean.cmp)       |
+| `email.content is not a set`                                    | [not-a-set.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/not-a-set.cmp)               |
+| `max() needs at least one argument`                             | [empty-max.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/empty-max.cmp)               |
+| `unknown function "average"`                                    | [unknown-function.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/unknown-function.cmp) |
+| `actionable takes 1 argument(s), got 0`                         | [function-arity.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/function-arity.cmp)     |
+| `cannot assign to "email": name an entity's property`           | [assign-instance.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/assign-instance.cmp)   |
+| `email.content.font.size: font is reached through a non-entity` | [non-entity-path.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/non-entity-path.cmp)   |
+| `submit.target.enabled: the owner is none or not an entity`     | [missing-owner.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/missing-owner.cmp)       |
 
 ### Performers, conditions and outcomes
 
-| Message                                                                                    | Negative example                                                                     |
-| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| `click needs a performer: add "by <Test>"`                                                 | [missing-performer.cmp](../../test/dsl/negative/missing-performer.cmp)               |
-| `render has no performer, but the step names "playwright"`                                 | [extra-performer.cmp](../../test/dsl/negative/extra-performer.cmp)                   |
-| `precondition failed: actionable(l.target) (button.visible is false; …)`                   | [click-too-early.cmp](../../test/dsl/negative/click-too-early.cmp)                   |
-| `precondition failed: ready(t) (thermo.reading is 36.9)`                                   | [forgot-to-shake.cmp](../../test/dsl/negative/forgot-to-shake.cmp)                   |
-| `precondition failed: fries in c.skills (anna.skills is { meat })`                         | [wrong-cook.cmp](../../test/dsl/negative/wrong-cook.cmp)                             |
-| `expected outcome ready, but the state gives notReady (button.visible is false; …)`        | [wrong-outcome.cmp](../../test/dsl/negative/wrong-outcome.cmp)                       |
-| `expected outcome hidden, but the state gives no outcome (signIn.visible is true)`         | [expected-outcome-none.cmp](../../test/dsl/negative/expected-outcome-none.cmp)       |
-| `expected outcome hidden, but the state gives visible or enabled (signIn.visible is true)` | [expected-outcome-several.cmp](../../test/dsl/negative/expected-outcome-several.cmp) |
-| `several outcomes apply (visible, enabled); name one with "outcome"`                       | [several-outcomes.cmp](../../test/dsl/negative/several-outcomes.cmp)                 |
-| `the outcome of toss is not determined by the state; name one with "outcome"`              | [unguarded-outcome.cmp](../../test/dsl/negative/unguarded-outcome.cmp)               |
-| `no outcome of inspect applies`                                                            | [no-applicable-outcome.cmp](../../test/dsl/negative/no-applicable-outcome.cmp)       |
-| `no end state reached (declared: "Signed in") (signIn.clicked is false)`                   | [missed-end.cmp](../../test/dsl/negative/missed-end.cmp)                             |
+| Message                                                                                    | Negative example                                                                                                                    |
+| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `click needs a performer: add "by <Test>"`                                                 | [missing-performer.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/missing-performer.cmp)               |
+| `render has no performer, but the step names "playwright"`                                 | [extra-performer.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/extra-performer.cmp)                   |
+| `precondition failed: actionable(l.target) (button.visible is false; …)`                   | [click-too-early.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/click-too-early.cmp)                   |
+| `precondition failed: ready(t) (thermo.reading is 36.9)`                                   | [forgot-to-shake.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/forgot-to-shake.cmp)                   |
+| `precondition failed: fries in c.skills (anna.skills is { meat })`                         | [wrong-cook.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/wrong-cook.cmp)                             |
+| `expected outcome ready, but the state gives notReady (button.visible is false; …)`        | [wrong-outcome.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/wrong-outcome.cmp)                       |
+| `expected outcome hidden, but the state gives no outcome (signIn.visible is true)`         | [expected-outcome-none.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/expected-outcome-none.cmp)       |
+| `expected outcome hidden, but the state gives visible or enabled (signIn.visible is true)` | [expected-outcome-several.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/expected-outcome-several.cmp) |
+| `several outcomes apply (visible, enabled); name one with "outcome"`                       | [several-outcomes.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/several-outcomes.cmp)                 |
+| `the outcome of toss is not determined by the state; name one with "outcome"`              | [unguarded-outcome.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/unguarded-outcome.cmp)               |
+| `no outcome of inspect applies`                                                            | [no-applicable-outcome.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/no-applicable-outcome.cmp)       |
+| `no end state reached (declared: "Signed in") (signIn.clicked is false)`                   | [missed-end.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/missed-end.cmp)                             |
 
 ### Map generation
 
 These files pass `check`. Run `concept-map map` on them to exercise the adapter and its source map validation.
 
-| Message                                                                                                               | Negative example                                                   |
-| --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `the file has no scenarios to draw`                                                                                   | [no-scenarios.cmp](../../test/dsl/negative/no-scenarios.cmp)       |
-| `all scenarios of one map must use the same view, found: interaction, states`                                         | [mixed-views.cmp](../../test/dsl/negative/mixed-views.cmp)         |
-| `unknown view "timeline"; use interaction or states`                                                                  | [unknown-view.cmp](../../test/dsl/negative/unknown-view.cmp)       |
-| `the generated map is not a valid concept-map source: scenarios.0.steps: Too small: expected array to have >=1 items` | [empty-map-steps.cmp](../../test/dsl/negative/empty-map-steps.cmp) |
+| Message                                                                                                               | Negative example                                                                                                  |
+| --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `the file has no scenarios to draw`                                                                                   | [no-scenarios.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/no-scenarios.cmp)       |
+| `all scenarios of one map must use the same view, found: interaction, states`                                         | [mixed-views.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/mixed-views.cmp)         |
+| `unknown view "timeline"; use interaction or states`                                                                  | [unknown-view.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/unknown-view.cmp)       |
+| `the generated map is not a valid concept-map source: scenarios.0.steps: Too small: expected array to have >=1 items` | [empty-map-steps.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/empty-map-steps.cmp) |
 
 ### Command and API errors
 
 These errors depend on how the caller invokes the tool. The command examples use
-[kitchen.cmp](../../examples/dsl/corpus/kitchen.cmp).
+[kitchen.cmp](https://github.com/metronforge/concept-map/blob/main/examples/dsl/corpus/kitchen.cmp).
 
-| Message                                                          | Negative example                                                                                                             |
-| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `no scenario named "Lunch"`                                      | `concept-map run examples/dsl/corpus/kitchen.cmp --scenario Lunch`                                                           |
-| `Usage:` followed by the supported commands                      | `concept-map draw examples/dsl/corpus/kitchen.cmp`                                                                           |
-| `` `use` needs a file path; load the program with loadProgram `` | Pass the text of [login-form.cmp](../../examples/dsl/corpus/login-form.cmp) to the internal test helper `programFromSource`. |
+| Message                                                          | Negative example                                                                                                                                                            |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `no scenario named "Lunch"`                                      | `concept-map run examples/dsl/corpus/kitchen.cmp --scenario Lunch`                                                                                                          |
+| `Usage:` followed by the supported commands                      | `concept-map draw examples/dsl/corpus/kitchen.cmp`                                                                                                                          |
+| `` `use` needs a file path; load the program with loadProgram `` | Pass the text of [login-form.cmp](https://github.com/metronforge/concept-map/blob/main/examples/dsl/corpus/login-form.cmp) to the internal test helper `programFromSource`. |
 
 The interpreter also checks program objects supplied directly by callers. The file loader catches these mistakes
 earlier. For each example below, start with a fresh `const p = loadProgram("examples/dsl/corpus/thermometer.cmp",
 read)` in JavaScript, change it as shown and call `runAll(p)`.
 
-| Message                          | Change to [thermometer.cmp](../../examples/dsl/corpus/thermometer.cmp) in memory |
-| -------------------------------- | -------------------------------------------------------------------------------- |
-| `unknown instance "thermo"`      | `p.entities = p.entities.filter(e => e.name !== "Thermometer")`                  |
-| `shakeDown declares no outcomes` | `p.scenarios[0].steps[0].outcome = "ready"`                                      |
+| Message                          | Change to [thermometer.cmp](https://github.com/metronforge/concept-map/blob/main/examples/dsl/corpus/thermometer.cmp) in memory |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `unknown instance "thermo"`      | `p.entities = p.entities.filter(e => e.name !== "Thermometer")`                                                                 |
+| `shakeDown declares no outcomes` | `p.scenarios[0].steps[0].outcome = "ready"`                                                                                     |

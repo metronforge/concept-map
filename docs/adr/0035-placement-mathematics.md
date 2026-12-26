@@ -133,9 +133,9 @@ Decided after research #390 and built for 0.7. A narrow layout
 - **Nested fractions** (23 Dec 2026, amends decision 5). When the exact
   grid point is over 32 units from the optimum, a `between` row may miss by half a
   tick, as in `check()`, and is checked so. Other rows and certificates stay exact.
-- **Narrow presentation.** Text is never shown below page size, and the
-  library adds no scrolling: a narrow layout is used only when it converges,
-  otherwise the natural drawing keeps page-sized text and the host scrolls.
+- **Narrow presentation.** Text is never shown below page size. A narrow
+  layout is used only when it converges, otherwise the natural drawing keeps
+  page-sized text and scrolls in the map area, not with the page (#570, 26 Dec 2026).
   A drawing that does not fit also triggers a narrow layout request.
   Six draws decide it (#413, #422); a non-converging one is retried once
   with arrow text in the panel (#415, #423) before the wide drawing.

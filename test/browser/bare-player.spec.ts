@@ -7,7 +7,7 @@ import { expect, test } from "@playwright/test";
 for (const resolved of [false, true])
   test(
     resolved
-      ? "a wide resolved drawing keeps page text and lets the phone page scroll"
+      ? "a wide resolved drawing keeps page text and scrolls in the map area"
       : "a bare element fits the narrow coffee drawing at page text size",
     async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 1000 });
@@ -30,27 +30,33 @@ for (const resolved of [false, true])
       );
       await expect(figure).toHaveCSS("margin-inline-start", "0px");
       await expect(figure).toHaveCSS("margin-inline-end", "0px");
-      const { figureInset, drawingInset, overflow } = await figure.evaluate(
-        async (element) => {
+      const { figureInset, drawingInset, overflow, ends } =
+        await figure.evaluate(async (element) => {
           await document.fonts.ready;
           const svg = element.querySelector(".map svg")!;
           const figureWidth = element.getBoundingClientRect().width;
+          const reachableEnds = (area: Element, drawing: Element) => {
+            const inside = area.getBoundingClientRect();
+            const box = () => drawing.getBoundingClientRect();
+            area.scrollLeft = 0;
+            const left = box().left >= inside.left;
+            area.scrollLeft = area.scrollWidth;
+            const right = box().right <= inside.right;
+            return { left, right, scrolls: area.scrollLeft > 0 };
+          };
           return {
             figureInset: document.body.clientWidth - figureWidth,
             drawingInset: figureWidth - svg.getBoundingClientRect().width,
             overflow: document.scrollingElement!.scrollWidth - innerWidth,
+            ends: reachableEnds(element.querySelector(".map")!, svg),
           };
-        },
-      );
+        });
       expect(figureInset).toBeCloseTo(0, 0);
       expect((await expectPageSize(page)).narrow).toBe(!resolved);
-      if (!resolved) {
-        expect(drawingInset).toBeGreaterThanOrEqual(-1);
-        expect(overflow).toBe(0);
-        return;
-      }
-      expect(drawingInset).toBeLessThan(0);
-      expect(overflow).toBeGreaterThan(0);
+      expect(overflow).toBe(0);
+      expect(ends).toEqual({ left: true, right: true, scrolls: resolved });
+      if (resolved) expect(drawingInset).toBeLessThan(0);
+      else expect(drawingInset).toBeGreaterThanOrEqual(-1);
     },
   );
 

@@ -74,6 +74,7 @@
 }
 
 .map-ui .map {
+  overflow-x: auto;
   border: 1px solid var(--cmap-border);
   border-radius: 8px;
   background: var(--cmap-bg);

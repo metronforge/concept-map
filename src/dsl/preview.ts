@@ -23,7 +23,6 @@ function stylesheet(width: number): string {
   );
   return `${base}\nbody { margin: 0; padding: 1rem; font-family: system-ui, sans-serif; }
 #map-host { container-type: inline-size; max-width: 52rem; margin: 0 auto; }
-#map-host .map { overflow-x: auto; }
 #map-host .map svg:not([font-size]) { min-width: ${width}px; }
 #map-host .map-figure {
   grid-template-columns: minmax(0, 1fr);

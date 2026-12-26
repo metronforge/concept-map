@@ -41,7 +41,6 @@ async function openWide(page: Page, reduced = false) {
   });
   await page.goto("/integration/");
   await page.addStyleTag({ path: "css/concept-map.css" });
-  await page.addStyleTag({ content: ".map-ui .map { overflow-x: auto }" });
   await page.evaluate(async (map) => {
     const { ConceptMapElement } = await import("/assets/integration.js");
     const element = new ConceptMapElement();

@@ -20,12 +20,12 @@ The shapes need concept-map 1.1.0 or later.
 ```html
 <link
   rel="stylesheet"
-  href="https://esm.sh/@metronforge/concept-map@1.3.1/css"
+  href="https://esm.sh/@metronforge/concept-map@1.4.0/css"
 />
 <concept-map src="./map.json" layout="dagre"></concept-map>
 <script
   type="module"
-  src="https://esm.sh/@metronforge/concept-map@1.3.1/element"
+  src="https://esm.sh/@metronforge/concept-map@1.4.0/element"
 ></script>
 ```
 

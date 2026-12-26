@@ -1,8 +1,6 @@
 import type { ResolvedMap, SourceMap } from "../../schema.js";
-import { viewport } from "../../schema/viewport.js";
 import { badgePositions } from "../badges.js";
 import { labelBaseline, polylinePath } from "../geometry.js";
-import { boxesOf } from "../occupied-extent.js";
 import { placeMeasuredAnnotations } from "../place-measured-annotations.js";
 import type { Measurer } from "../ports.js";
 import { polylines } from "../stages/paths.js";
@@ -12,6 +10,9 @@ import type { DrawingOptions } from "../work.js";
 import { routeLayout } from "./channel-layout.js";
 import { parallelGroups, separateTracks } from "./right-angle-tracks.js";
 import { deriveIntent } from "../intent.js";
+import { boxPorts, orthogonal, outlinePortsHold } from "./right-angle-ports.js";
+import { channelSpace } from "./right-angle-space.js";
+import { rightAngleObstacles } from "./right-angle-obstacles.js";
 
 export async function rightAngledDrawing(
   source: SourceMap,
@@ -26,22 +27,53 @@ export async function rightAngledDrawing(
     drawingSize(measure) !== 10.5
   )
     return drawing;
-  const [x, y, w, h] = viewport(drawing.viewBox);
-  if (x || y || Object.values(source.kinds ?? {}).some(({ shape }) => shape))
-    return drawing;
+  const space = channelSpace(drawing);
   const graph = { edges: routeEdges(drawing) };
   const parallel = parallelGroups(graph.edges);
-  const original = drawInput(drawing, parallel.length > 0);
+  const original = drawInput(drawing, parallel.length > 0, space);
   if (!original) return drawing;
-  const candidate = routeLayout(
-    rightAngledGraph(graph, source, parallel, measure, work),
+  const geometry = rightAngleObstacles(source, drawingSize(measure));
+  const plans = rightAngledGraph(graph, source, parallel, measure, work);
+  const candidate = tryChannels(
+    { ...plans, geometry },
     original,
-    original.nodes,
-    [w, h],
+    space.viewBox,
   );
   if (!candidate) return drawing;
-  const proposed = publishRoutes(drawing, graph, candidate, measure);
+  const attached = await finishPorts(source, drawing, space.restore(candidate));
+  if (!attached) return drawing;
+  const proposed = publishRoutes(drawing, graph, attached, measure);
   return selectRightAngled(source, drawing, proposed, measure);
+}
+
+function tryChannels(
+  graph: Parameters<typeof routeLayout>[0],
+  original: LayoutResult,
+  viewBox: Parameters<typeof routeLayout>[3],
+) {
+  try {
+    return routeLayout(graph, original, original.nodes, viewBox);
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      "kind" in error &&
+      error.kind === "layout-budget"
+    )
+      return null;
+    throw error;
+  }
+}
+
+async function finishPorts(
+  source: SourceMap,
+  drawing: ResolvedMap,
+  candidate: LayoutResult,
+) {
+  if (!Object.values(source.kinds ?? {}).some(({ shape }) => shape))
+    return candidate;
+  const { attachOutlines } = await import("../attach-outline.js");
+  const attached = attachOutlines(source, candidate);
+  return outlinePortsHold(drawing, attached) ? attached : undefined;
 }
 
 async function selectRightAngled(
@@ -89,32 +121,29 @@ function rightAngledGraph(
         work.attempt,
       ),
     );
-  return {
-    ...ordinary,
-    tracks,
-    geometry: (nodes: LayoutResult["nodes"]) => {
-      const obstacles = Object.entries(nodes).map(([id, box]) => ({ id, box }));
-      return { obstacles: () => obstacles };
-    },
-  };
+  return { ...ordinary, tracks };
 }
 
 function drawInput(
   drawing: ResolvedMap,
   needsTracks: boolean,
+  space: ReturnType<typeof channelSpace>,
 ): LayoutResult | undefined {
   const edges: LayoutResult["edges"] = Object.create(null);
   let slanted = false;
   for (const [id, edge] of Object.entries(drawing.edges)) {
     const [points, extra] = polylines(edge.path, true);
     if (!points || extra) return;
-    slanted ||= points
-      .slice(1)
-      .some(([x, y], i) => x !== points[i][0] && y !== points[i][1]);
-    edges[id] = { points: points.map(([x, y]) => [x, y]) };
+    slanted ||= !orthogonal(points);
+    const boundary = boxPorts(
+      drawing,
+      id,
+      points.map(([x, y]) => [x, y]),
+    );
+    edges[id] = { points: boundary.map(space.toGrid) };
   }
   if (!slanted && !needsTracks) return;
-  return { nodes: boxesOf(drawing), edges, lanes: {} };
+  return { nodes: space.nodes, edges, lanes: {} };
 }
 
 function routeEdges(drawing: ResolvedMap): LayoutGraph["edges"] {

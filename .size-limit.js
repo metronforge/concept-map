@@ -27,8 +27,8 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Right-angled routing. Measured 54117 B + 100 B.
-    limit: "54217 B",
+    // Right-angled routing. Measured 54116 B + 100 B.
+    limit: "54216 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -104,8 +104,8 @@ const cases = [
     name: "right-angled routing (standalone on-demand entry)",
     path: "dist/layout/route/right-angled.js",
     gzip: true,
-    // Right-angled routing. Measured 21993 B + 100 B.
-    limit: "22093 B",
+    // Right-angled routing. Measured 23752 B + 100 B.
+    limit: "23852 B",
   },
   {
     name: "layout check (quality report with font tables, without Zod)",

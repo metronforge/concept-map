@@ -61,19 +61,29 @@ test.each(["down", "right"] as const)(
 );
 
 test.each([
-  ["down", false],
-  ["down", true],
-  ["right", false],
-  ["right", true],
+  ["down", false, 0],
+  ["down", true, 0],
+  ["right", false, 0],
+  ["right", true, 0],
+  ["right", true, -250],
+  ["down", true, -250],
 ] as const)(
-  "separates parallel arrows at fixed boxes (%s, return %s)",
-  async (direction, returns) => {
+  "separates parallel arrows at fixed boxes (%s, return %s, offset %s)",
+  async (direction, returns, offset) => {
     const pins = [
-      { kind: "pin", node: "start", at: [100, 100], strength: "required" },
+      {
+        kind: "pin",
+        node: "start",
+        at: [100 + offset, 100 + offset],
+        strength: "required",
+      },
       {
         kind: "pin",
         node: "right",
-        at: direction === "right" ? [300, 100] : [100, 300],
+        at:
+          direction === "right"
+            ? [300 + offset, 100 + offset]
+            : [100 + offset, 300 + offset],
         strength: "required",
       },
     ];
@@ -124,3 +134,40 @@ test.each([
     expect(check(input, drawing).hard).toBe(0);
   },
 );
+
+test("routes a fork inside a lane without changing the lane or frame", async () => {
+  const input = SourceMapSchema.parse({
+    ...source,
+    lanes: { work: { label: "Work", layer: "main" } },
+    frames: { branch: { label: "Finish", showWith: ["left"] } },
+    nodes: Object.fromEntries(
+      Object.entries(source.nodes).map(([id, node]) => [
+        id,
+        { ...node, lane: "work" },
+      ]),
+    ),
+  });
+  const before = await layout(input, dagreEngine);
+  const withRouting = SourceMapSchema.parse({
+    ...input,
+    layout: { routing: "right-angled" },
+  });
+  const after = await layout(withRouting, dagreEngine);
+  expect(slanted(before)).toBeGreaterThan(0);
+  expect(slanted(after)).toBe(0);
+  expect(after.nodes).toEqual(before.nodes);
+  expect(after.lanes).toEqual(before.lanes);
+  expect(after.frames).toEqual(before.frames);
+  expect(check(withRouting, after).hard).toBeLessThanOrEqual(
+    check(input, before).hard,
+  );
+});
+
+test("preserves authored paths even when the resolved map requests routing", async () => {
+  const original = await layout(source, dagreEngine);
+  const authored = {
+    ...original,
+    layout: { routing: "right-angled", hints: [] },
+  };
+  expect(await layout(authored, dagreEngine)).toEqual(authored);
+});

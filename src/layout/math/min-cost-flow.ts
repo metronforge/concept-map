@@ -8,27 +8,22 @@ interface Arc {
   direction: 1 | -1;
 }
 
-function residual(reduced: ReducedObjective, flow: number[]): Arc[] {
-  return reduced.graph.edges.flatMap((edge, i) => [
-    {
-      from: edge.from,
-      to: edge.to,
-      cost: -edge.weight,
-      edge: i,
-      direction: 1 as const,
-    },
-    ...(flow[i] > 0
-      ? [
-          {
-            from: edge.to,
-            to: edge.from,
-            cost: edge.weight,
-            edge: i,
-            direction: -1 as const,
-          },
-        ]
-      : []),
+function residualArcs(reduced: ReducedObjective): [Arc, Arc][] {
+  return reduced.graph.edges.map((edge, i) => [
+    { from: edge.from, to: edge.to, cost: -edge.weight, edge: i, direction: 1 },
+    { from: edge.to, to: edge.from, cost: edge.weight, edge: i, direction: -1 },
   ]);
+}
+
+// Reuse records but keep the exact forward/reverse order of each pivot.
+function residual(pairs: [Arc, Arc][], flow: number[], arcs: Arc[]) {
+  let at = 0;
+  for (let i = 0; i < pairs.length; i++) {
+    arcs[at++] = pairs[i][0];
+    if (flow[i] > 0) arcs[at++] = pairs[i][1];
+  }
+  arcs.length = at;
+  return arcs;
 }
 
 function relax(arcs: Arc[], count: number) {
@@ -73,8 +68,10 @@ export function minimumCostFlow(reduced: ReducedObjective): {
 } {
   const flow = [...reduced.costs];
   const count = reduced.graph.variables.length + 1;
+  const pairs = residualArcs(reduced);
+  const arcs: Arc[] = [];
   for (let pivot = 0; pivot < 10000; pivot++) {
-    const result = relax(residual(reduced, flow), count);
+    const result = relax(residual(pairs, flow, arcs), count);
     if (result.changed < 0) {
       const origin = result.distance[0];
       return {

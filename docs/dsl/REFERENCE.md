@@ -302,7 +302,7 @@ Where available, the tools prefix the message with `file:line:column`, `scenario
 `unexpected end of file`, the parser reports `-1:-1` because there is no next token. The `check` command prefixes
 failures with `FAIL`. Failed conditions report up to four facts read from the state, with false facts first.
 
-`DslError.kind` (`syntax`, `model` or `scenario`) and `DslError.code` stay stable across versions; message wording may change.
+`DslError.kind` (`syntax`, `model` or `scenario`) and `DslError.code` stay stable across versions, while message wording may change.
 The data includes the span, scenario and step when known. `check --json` writes LSP diagnostics grouped by file, including imports, with no error count limit.
 
 ### Syntax and imports

@@ -89,12 +89,16 @@ function unexpected(
       "reserved-word",
       "choose another name",
     );
-  const fix = suggest(
+  const currentFix = suggest(
     token.image,
     error.expected.filter(
       (kind) => /^[a-z][a-z-]+$/.test(kind) && kind !== "name",
     ),
   );
+  const previous = error.previousClause;
+  const fix =
+    currentFix ??
+    (previous && suggest(previous.token.image, previous.expected));
   return syntaxError(
     file,
     token,

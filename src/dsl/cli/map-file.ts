@@ -36,7 +36,9 @@ function readMap(file: string): SourceMap | ResolvedMap | MapDiagnostic[] {
       ? ResolvedMapSchema
       : SourceMapSchema;
   const result = schema.safeParse(input, { reportInput: true });
-  return result.success ? result.data : schemaDiagnostics(result.error.issues);
+  return result.success
+    ? result.data
+    : schemaDiagnostics(result.error.issues, input);
 }
 
 async function inspect(file: string): Promise<string | MapDiagnostic[]> {

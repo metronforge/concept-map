@@ -39,6 +39,7 @@ export class Scope {
     at?: Expr | Span,
     code: ErrorCode = "invalid-type",
     fix?: string,
+    end?: Span,
   ): never {
     const span = at && ("kind" in at ? expressionSpan(at) : at);
     const { scenario, step } = this.owner;
@@ -46,19 +47,27 @@ export class Scope {
       message,
       span ?? this.owner.span,
       scenario === undefined ? undefined : { scenario, step },
-      { code, fix },
+      { code, fix, end },
     );
   }
 
+  protected knownName(name: string, env: Env): Known | undefined {
+    return env.get(name) ?? this.names.get(name);
+  }
+
   protected nameType(name: string, env: Env, at?: Expr | Span): Known {
-    const type = env.get(name) ?? this.names.get(name);
+    const type = this.knownName(name, env);
     return (
       type ??
       this.fail(
         `unknown name "${name}"`,
         at,
         "unknown-name",
-        suggest(name, [...env.keys(), ...this.names.keys()]),
+        suggest(name, [
+          ...env.keys(),
+          ...this.names.keys(),
+          ...(at && "kind" in at ? ["true", "false", "none"] : []),
+        ]),
       )
     );
   }

@@ -7,14 +7,20 @@ import { propertyType } from "./presentation.js";
 
 function suggestedPath(program: Program, path: string) {
   const [owner, property, ...rest] = path.split(".");
-  const type = program.instances.find(({ name }) => name === owner)?.type;
-  const entity = program.entities.find(({ name }) => name === type);
-  if (property === undefined || rest.length || !entity) return undefined;
-  const fix = suggest(
-    property,
-    entity.properties.map(({ name }) => name),
+  if (property === undefined || rest.length) return undefined;
+  const known = program.instances.find(({ name }) => name === owner);
+  const instances = known ? [known] : program.instances;
+  const candidates = instances.flatMap(
+    ({ name, type }) =>
+      program.entities
+        .find((entity) => entity.name === type)
+        ?.properties.map((field) =>
+          known ? field.name : `${name}.${field.name}`,
+        ) ?? [],
   );
-  return fix?.replace('did you mean "', `did you mean "${owner}.`);
+  return known
+    ? suggest(property, candidates, (name) => `${owner}.${name}`)
+    : suggest(path, candidates);
 }
 
 export function validateShow(program: Program, paths: readonly ShowPath[]) {

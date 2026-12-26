@@ -42,8 +42,33 @@ function schemaMessage(issue: $ZodIssue): string {
   return issue.message;
 }
 
+function layerDiagnostic(
+  issue: $ZodIssue,
+  path: string,
+  input: unknown,
+): MapDiagnostic | undefined {
+  if (issue.code !== "custom" || issue.path.at(-1) !== "layer") return;
+  const match = /^Unknown layer: (.+)$/.exec(issue.message);
+  if (!match) return;
+  const layers =
+    input && typeof input === "object" && "layers" in input
+      ? input.layers
+      : undefined;
+  const ids =
+    layers && typeof layers === "object" && !Array.isArray(layers)
+      ? Object.keys(layers)
+      : [];
+  return mapError(
+    "invalid-reference",
+    issue.message,
+    path,
+    suggest(match[1]!, ids),
+  );
+}
+
 export function schemaDiagnostics(
   issues: readonly $ZodIssue[],
+  input: unknown,
 ): MapDiagnostic[] {
   return issues.flatMap((issue) => {
     const path = fieldPath(issue.path);
@@ -61,8 +86,12 @@ export function schemaDiagnostics(
           ...nested,
           path: [...issue.path, ...nested.path],
         })),
+        input,
       );
-    return [mapError("invalid-map", schemaMessage(issue), path)];
+    return [
+      layerDiagnostic(issue, path, input) ??
+        mapError("invalid-map", schemaMessage(issue), path),
+    ];
   });
 }
 

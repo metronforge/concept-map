@@ -1,87 +1,137 @@
-import type { Assignment, OpDecl } from "../ast.js";
-import type { FlatScenario, Program } from "../program-types.js";
+import type { Assignment, Expr, OpDecl } from "../ast.js";
+import { DslModelError } from "../errors.js";
+import type { FlatScenario, FlatStep, Program } from "../program-types.js";
 import { Expressions } from "./expressions.js";
 import type { Env, Owner } from "./scope.js";
 
 const EMPTY: Env = new Map();
 
 class ProgramChecker extends Expressions {
-  run(): void {
+  private readonly errors: DslModelError[] = [];
+
+  run(): readonly DslModelError[] {
     const { entities, defines, rules = [], ops, scenarios } = this.program;
-    for (const { name, properties, span } of entities) {
-      this.owner = { span };
+    for (const { name, properties, span } of entities)
       for (const { name: property, type, default: value } of properties)
-        if (value) this.assignable(value, type, `${name}.${property}`, EMPTY);
-    }
-    for (const definition of defines) this.result(definition);
-    for (const { body, span } of rules) {
-      this.owner = { span };
-      this.condition(body, EMPTY);
-    }
+        if (value)
+          this.attempt({ span }, () =>
+            this.assignable(value, type, `${name}.${property}`, EMPTY),
+          );
+    // The result of a wrong definition is unknown, so its callers stay silent.
+    for (const definition of defines)
+      this.attempt(definition, () => this.result(definition));
+    for (const rule of rules)
+      this.attempt(rule, () => this.condition(rule.body, EMPTY));
     for (const op of ops) this.operation(op);
     for (const scenario of scenarios) this.scenario(scenario);
+    return this.errors;
   }
 
-  private operation(op: OpDecl): void {
-    this.owner = { span: op.span };
+  /** One part of a declaration. Its error does not stop the other parts. */
+  private attempt({ span, scenario, step }: Owner, check: () => void): void {
+    this.owner = { span, scenario, step };
+    try {
+      check();
+    } catch (error) {
+      if (!(error instanceof DslModelError)) throw error;
+      // A repeated step has the same error every time.
+      if (!this.errors.some(({ message }) => message === error.message))
+        this.errors.push(error);
+    }
+  }
+
+  private conditions(list: readonly Expr[], owner: Owner, env: Env): void {
+    for (const condition of list)
+      this.attempt(owner, () => this.condition(condition, env));
+  }
+
+  private operation({ span, ...op }: OpDecl): void {
     const env = this.bind(
       op.performer ? [...op.params, op.performer] : op.params,
     );
-    for (const condition of op.requires) this.condition(condition, env);
-    this.assignments(op.effects, env);
+    this.conditions(op.requires, { span }, env);
+    this.assignments(op.effects, { span }, env);
     for (const { when, effects } of op.outcomes) {
-      if (when) this.condition(when, env);
-      this.assignments(effects, env);
+      if (when) this.conditions([when], { span }, env);
+      this.assignments(effects, { span }, env);
     }
   }
 
   private scenario({ name, span, start, steps, ends }: FlatScenario): void {
     const owner: Owner = { span, scenario: name };
-    this.owner = owner;
-    this.assignments(start, EMPTY);
-    for (const step of steps) {
-      this.owner = { span: step.span, scenario: name, step: step.label };
-      const op = this.program.ops.find((o) => o.name === step.op)!;
-      this.arguments(op.params, step.args, op.name, EMPTY);
-      if (op.performer && step.by !== undefined)
-        this.assignable(
-          { kind: "name", name: step.by, text: step.by },
-          op.performer.type,
-          `performer of ${op.name}`,
-          EMPTY,
-        );
-    }
-    this.owner = owner;
+    this.assignments(start, owner, EMPTY);
+    for (const step of steps) this.step(step, name);
     for (const { conditions } of ends)
-      for (const condition of conditions) this.condition(condition, EMPTY);
+      this.conditions(conditions, owner, EMPTY);
   }
 
-  private assignments(list: readonly Assignment[], env: Env): void {
-    for (const { target, value, span } of list) {
-      const path = target.join(".");
-      const [head, ...rest] = target;
-      const property = rest.pop();
-      if (head === undefined || property === undefined)
-        this.fail(
-          `cannot assign to "${path}": name an entity's property`,
-          span,
-        );
-      let owner = this.nameType(head, env, span);
-      for (const link of rest) {
-        if (owner.kind !== "entity")
-          this.fail(`${path}: ${link} is reached through a non-entity`, span);
-        owner = this.declared(this.propertyType(owner.name, link, span));
-      }
+  private step(step: FlatStep, scenario: string): void {
+    const op = this.program.ops.find((o) => o.name === step.op)!;
+    const owner = { span: step.span, scenario, step: step.label };
+    this.attempt(owner, () =>
+      this.arguments(op.params, step.args, op.name, EMPTY),
+    );
+    const { performer } = op;
+    const { by } = step;
+    if (performer && by !== undefined)
+      this.attempt(owner, () =>
+        this.assignable(
+          { kind: "name", name: by, text: by },
+          performer.type,
+          `performer of ${op.name}`,
+          EMPTY,
+        ),
+      );
+  }
+
+  private assignments(
+    list: readonly Assignment[],
+    owner: Owner,
+    env: Env,
+  ): void {
+    for (const assignment of list)
+      this.attempt(owner, () => this.assignment(assignment, env));
+  }
+
+  private assignment({ target, value, span }: Assignment, env: Env): void {
+    const path = target.join(".");
+    const [head, ...rest] = target;
+    const property = rest.pop();
+    if (head === undefined || property === undefined)
+      this.fail(`cannot assign to "${path}": name an entity's property`, span);
+    let owner = this.nameType(head, env, span);
+    for (const link of rest) {
       if (owner.kind !== "entity")
-        this.fail(`${path}: the owner is none or not an entity`, span);
-      const type = this.propertyType(owner.name, property, span);
-      this.assignable(value, type, path, env);
+        this.fail(`${path}: ${link} is reached through a non-entity`, span);
+      owner = this.declared(this.propertyType(owner.name, link, span));
     }
+    if (owner.kind !== "entity")
+      this.fail(`${path}: the owner is none or not an entity`, span);
+    const type = this.propertyType(owner.name, property, span);
+    this.assignable(value, type, path, env);
   }
 }
 
+/** File by file, and in a file from top to bottom. */
+function byPlace(files: readonly string[]) {
+  return (
+    { data: { span: a } }: DslModelError,
+    { data: { span: b } }: DslModelError,
+  ) =>
+    files.indexOf(a!.file) - files.indexOf(b!.file) ||
+    a!.line - b!.line ||
+    a!.column - b!.column;
+}
+
 /** Checks every expression once, whether or not a scenario reaches it.
- * Values that may be none and ranges of numbers stay questions for the run. */
+ * Values that may be none and ranges of numbers stay questions for the run.
+ * Throws the first error with the others attached. */
 export function checkTypes(program: Program): void {
-  new ProgramChecker(program).run();
+  const errors = new ProgramChecker(program).run();
+  const [first, ...others] = [...errors].sort(
+    byPlace([...new Set(errors.map(({ data }) => data.span!.file))]),
+  );
+  if (!first) return;
+  if (others.length) first.others = others;
+  throw first;
 }

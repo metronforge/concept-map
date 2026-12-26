@@ -7,6 +7,9 @@ const dslError = Symbol.for("@metronforge/concept-map.DslError");
  * @experimental
  */
 export class DslError<K extends string = string, D = unknown> extends Error {
+  /** Further errors of the same file that do not follow from this one. */
+  others?: readonly DslError[];
+
   constructor(
     readonly kind: K,
     readonly data: D,
@@ -94,4 +97,13 @@ export function isDslError(error: unknown): error is DslError {
     dslError in error &&
     error[dslError] === true
   );
+}
+
+const SHOWN = 20;
+
+/** The messages of an error and of the others found with it. */
+export function errorMessages(error: DslError): string[] {
+  const all = [error, ...(error.others ?? [])].map(({ message }) => message);
+  if (all.length <= SHOWN) return all;
+  return [...all.slice(0, SHOWN), `and ${all.length - SHOWN} more errors`];
 }

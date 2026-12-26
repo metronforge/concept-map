@@ -264,7 +264,7 @@ Install `@metronforge/concept-map` and add `@dagrejs/dagre` for preview and watc
 
 | Command                                         | Result                                                                                                                                |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `concept-map check <files>`                     | Loads and runs every scenario. Reports reached ends or the first failure per file.                                                    |
+| `concept-map check <files>`                     | Loads and runs every scenario. Reports reached ends, the first failure of each scenario, and up to 20 wrong types per file.           |
 | `concept-map check <map.json>...`               | Checks the fields, names and drawing of JSON maps, laid out with dagre at their natural width. Does not check the logic of the story. |
 | `concept-map check --coverage [--json] <files>` | Reports unused operations, unreached outcomes and ends, and unseen enum values by file. Incomplete coverage exits 0.                  |
 | `concept-map check --all-orders <files>`        | Checks up to 50,000 states per scenario, reporting a shortest failure or an incomplete check. Cannot combine with `--coverage`.       |

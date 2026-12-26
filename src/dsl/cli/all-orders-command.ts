@@ -1,4 +1,4 @@
-import { isDslError } from "../errors.js";
+import { errorMessages, isDslError } from "../errors.js";
 import type { FlatScenario } from "../program.js";
 import { allOrders } from "./all-orders.js";
 import { loadProgram } from "./read.js";
@@ -52,7 +52,8 @@ export function checkAllOrders(args: readonly string[]): number | undefined {
       if (!program.scenarios.length) console.log(`ok    ${file}: no scenarios`);
     } catch (error) {
       if (!isDslError(error)) throw error;
-      console.log(`FAIL  ${error.message}`);
+      for (const message of errorMessages(error))
+        console.log(`FAIL  ${message}`);
       failed = true;
     }
   }

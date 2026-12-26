@@ -72,7 +72,7 @@ A step's optional parts go in this order: `by`, `outcome`, `actual`, `note`, `af
 Use `view interaction` for who acts on what, as in a handoff. Use `view states` with instance names
 for how chosen objects change, as in a device cycle. `show` picks values for the table in either view.
 
-Run `npx concept-map check process.cmp`, fix the first error and repeat. For lanes use `check --all-orders`.
+Run `npx concept-map check process.cmp`, fix the errors and repeat. For lanes use `check --all-orders`.
 Remove `after "Inspect"` and save as `missing-after.cmp`. The same check on that file exits 1 and prints:
 
 ```text

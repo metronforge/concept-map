@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /// <reference types="node" />
 import { readFileSync } from "node:fs";
-import { isDslError } from "./errors.js";
+import { errorMessages, isDslError } from "./errors.js";
 
 const USAGE = `Usage:
   concept-map check <file.cmp>...              parse, validate and run every scenario
@@ -114,7 +114,7 @@ async function main(argv: string[]): Promise<number> {
     if (status !== undefined) return status;
   } catch (error) {
     if (!isDslError(error)) throw error;
-    console.error(error.message);
+    for (const message of errorMessages(error)) console.error(message);
     return 1;
   }
   console.error(USAGE);

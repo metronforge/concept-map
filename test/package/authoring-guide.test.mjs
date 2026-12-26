@@ -108,12 +108,18 @@ const errors = {
   "reserved-property": "4:3:",
   "unset-property": '4:1: scenario "Check before measuring":',
   "missing-performer": '5:3: scenario "Omit the test", step "Sign in":',
+  "two-true-outcomes":
+    '11:3: scenario "Name one of two", step "Inspect the button":',
+  "start-reads-itself": '8:5: scenario "Start from the body":',
   "missed-end": '5:1: scenario "Stopped half way":',
 };
 
 const fixes = {
   "reserved-property": "choose another name",
   "missing-performer": 'add "by test"',
+  "two-true-outcomes":
+    "make their conditions mutually exclusive, or move what they share to requires",
+  "start-reads-itself": "write the value itself instead of charles.bodyTemp",
 };
 
 function checkDiagnostics(cli, guide) {

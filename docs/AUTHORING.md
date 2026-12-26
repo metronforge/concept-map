@@ -157,4 +157,6 @@ These words cannot be names in `.cmp`, even for properties. `use`, `value`, `ent
 | `"value" is a reserved word`                                             | Rename the property to `content` and update its uses.           |
 | `charles.bodyTemp is not set`                                            | Run the measurement step first or supply a start value.         |
 | `click needs a performer`                                                | Put `by` and the test instance after the operation call.        |
+| `outcomes visible and enabled apply at the same time`                    | Make the conditions exclusive or put shared ones in `requires`. |
+| `thermo.reading reads charles.bodyTemp, which the same start sets`       | Write the value itself. Start sets all its values at once.      |
 | `no end state reached (declared: "Signed in") (signIn.clicked is false)` | Add the missing sign-in step or fix the intended end condition. |

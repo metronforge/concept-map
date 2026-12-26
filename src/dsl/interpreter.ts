@@ -3,6 +3,7 @@ import { Machine } from "./interpreter/evaluation.js";
 import { because, explain } from "./interpreter/explain.js";
 import { checkRules } from "./interpreter/rules.js";
 import { apply } from "./interpreter/operations.js";
+import { checkStart } from "./interpreter/start.js";
 import {
   Fault,
   type State,
@@ -33,6 +34,7 @@ export function initialize(machine: Machine, scenario: FlatScenario): State {
     );
   });
   machine.assign(defaults, new Map());
+  checkStart(machine, scenario.start);
   machine.assign(scenario.start, new Map());
   checkRules(machine, " at the start");
   return machine.snapshot();
@@ -118,7 +120,7 @@ export function scenarioFault(
     scenario.name,
     step?.label,
     error.message,
-    step?.span ?? scenario.span,
+    error.span ?? step?.span ?? scenario.span,
     { code: error.code, fix: error.fix },
   );
 }

@@ -10,6 +10,8 @@ import type { LayoutGraph, LayoutResult } from "../types.js";
 import { drawingSize } from "../width.js";
 import type { DrawingOptions } from "../work.js";
 import { routeLayout } from "./channel-layout.js";
+import { parallelGroups, separateTracks } from "./right-angle-tracks.js";
+import { deriveIntent } from "../intent.js";
 
 export async function rightAngledDrawing(
   source: SourceMap,
@@ -27,17 +29,27 @@ export async function rightAngledDrawing(
   const [x, y, w, h] = viewport(drawing.viewBox);
   if (x || y || Object.values(source.kinds ?? {}).some(({ shape }) => shape))
     return drawing;
-  const original = drawInput(drawing);
-  if (!original) return drawing;
   const graph = { edges: routeEdges(drawing) };
+  const parallel = parallelGroups(graph.edges);
+  const original = drawInput(drawing, parallel.length > 0);
+  if (!original) return drawing;
   const candidate = routeLayout(
-    { ...graph, attempt: work.attempt },
+    rightAngledGraph(graph, source, parallel, measure, work),
     original,
     original.nodes,
     [w, h],
   );
   if (!candidate) return drawing;
   const proposed = publishRoutes(drawing, graph, candidate, measure);
+  return selectRightAngled(source, drawing, proposed, measure);
+}
+
+async function selectRightAngled(
+  source: SourceMap,
+  drawing: ResolvedMap,
+  proposed: ResolvedMap,
+  measure: Measurer,
+) {
   const options = { measureLabel: measure };
   const { check } = await import("../stages/report.js");
   const report = check(source, proposed, options);
@@ -52,7 +64,45 @@ export async function rightAngledDrawing(
     : drawing;
 }
 
-function drawInput(drawing: ResolvedMap): LayoutResult | undefined {
+function rightAngledGraph(
+  graph: Pick<LayoutGraph, "edges">,
+  source: SourceMap,
+  parallel: string[][],
+  measure: Measurer,
+  work: DrawingOptions,
+) {
+  const ordinary = { ...graph, attempt: work.attempt };
+  if (!parallel.length) return ordinary;
+  const main =
+    work.intent === false
+      ? undefined
+      : deriveIntent(source).find((hint) => hint.kind === "mainPath");
+  const tracks: NonNullable<
+    import("./channel-layout.js").ChannelGraph["tracks"]
+  > = (problem, assemble) =>
+    assemble(
+      separateTracks(
+        problem,
+        parallel,
+        main?.edges ?? [],
+        drawingSize(measure),
+        work.attempt,
+      ),
+    );
+  return {
+    ...ordinary,
+    tracks,
+    geometry: (nodes: LayoutResult["nodes"]) => {
+      const obstacles = Object.entries(nodes).map(([id, box]) => ({ id, box }));
+      return { obstacles: () => obstacles };
+    },
+  };
+}
+
+function drawInput(
+  drawing: ResolvedMap,
+  needsTracks: boolean,
+): LayoutResult | undefined {
   const edges: LayoutResult["edges"] = Object.create(null);
   let slanted = false;
   for (const [id, edge] of Object.entries(drawing.edges)) {
@@ -63,16 +113,17 @@ function drawInput(drawing: ResolvedMap): LayoutResult | undefined {
       .some(([x, y], i) => x !== points[i][0] && y !== points[i][1]);
     edges[id] = { points: points.map(([x, y]) => [x, y]) };
   }
-  if (!slanted) return;
+  if (!slanted && !needsTracks) return;
   return { nodes: boxesOf(drawing), edges, lanes: {} };
 }
 
 function routeEdges(drawing: ResolvedMap): LayoutGraph["edges"] {
+  const labels = drawing.measurement?.labels;
   return Object.entries(drawing.edges).map(([id, { from, to }]) => ({
     id,
     from,
     to,
-    label: drawing.measurement?.labels[id],
+    label: labels && Object.hasOwn(labels, id) ? labels[id] : undefined,
   }));
 }
 

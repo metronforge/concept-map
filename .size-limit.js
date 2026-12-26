@@ -27,8 +27,8 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Right-angled routing. Measured 54116 B + 100 B.
-    limit: "54216 B",
+    // Right-angled routing. Measured 54117 B + 100 B.
+    limit: "54217 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -69,8 +69,8 @@ const cases = [
       "dist/layout/index.js": "{ layout, fontTableMeasurer }",
     },
     gzip: true,
-    // Right-angled routing. Measured 35053 B + 100 B.
-    limit: "35153 B",
+    // Right-angled routing. Measured 35054 B + 100 B.
+    limit: "35154 B",
   },
   {
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",
@@ -104,8 +104,8 @@ const cases = [
     name: "right-angled routing (standalone on-demand entry)",
     path: "dist/layout/route/right-angled.js",
     gzip: true,
-    // Right-angled routing. Measured 21384 B + 100 B.
-    limit: "21484 B",
+    // Right-angled routing. Measured 21993 B + 100 B.
+    limit: "22093 B",
   },
   {
     name: "layout check (quality report with font tables, without Zod)",

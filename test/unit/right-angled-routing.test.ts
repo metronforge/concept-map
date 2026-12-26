@@ -59,3 +59,68 @@ test.each(["down", "right"] as const)(
     expect(check(input, result).hard).toBe(0);
   },
 );
+
+test.each([
+  ["down", false],
+  ["down", true],
+  ["right", false],
+  ["right", true],
+] as const)(
+  "separates parallel arrows at fixed boxes (%s, return %s)",
+  async (direction, returns) => {
+    const pins = [
+      { kind: "pin", node: "start", at: [100, 100], strength: "required" },
+      {
+        kind: "pin",
+        node: "right",
+        at: direction === "right" ? [300, 100] : [100, 300],
+        strength: "required",
+      },
+    ];
+    const example = {
+      ...source,
+      direction,
+      nodes: { start: source.nodes.start, right: source.nodes.right },
+      edges: {
+        a: { from: "start", to: "right" },
+        b: returns
+          ? { from: "right", to: "start" }
+          : { from: "start", to: "right" },
+      },
+      scenarios: [
+        {
+          id: "run",
+          label: "Run",
+          steps: [
+            {
+              id: "one",
+              title: "One",
+              text: "",
+              show: ["start", "right"],
+              edges: ["a", "b"],
+            },
+          ],
+        },
+      ],
+    };
+    const ordinary = await layout(
+      { ...example, layout: { hints: pins } },
+      dagreEngine,
+    );
+    const input = SourceMapSchema.parse({
+      ...example,
+      layout: { hints: pins, routing: "right-angled" },
+    });
+    const drawing = await layout(input, dagreEngine);
+    const paths = ["a", "b"].map((id) => polylines(drawing.edges[id].path)[0]);
+    const across = direction === "down" ? 0 : 1;
+    expect(drawing.nodes).toEqual(ordinary.nodes);
+    expect(slanted(drawing)).toBe(0);
+    expect(paths[0]).toHaveLength(2);
+    expect(paths[1]).toHaveLength(2);
+    expect(
+      Math.abs(paths[0][0][across] - paths[1][0][across]),
+    ).toBeGreaterThanOrEqual(12);
+    expect(check(input, drawing).hard).toBe(0);
+  },
+);

@@ -1,0 +1,177 @@
+{
+  "format": 3,
+  "id": "narrow-budget",
+  "title": "Narrow layout with right-angled arrows",
+  "direction": "down",
+  "layers": {
+    "l": {
+      "label": "L"
+    }
+  },
+  "nodes": {
+    "n0": {
+      "label": "Pay",
+      "layer": "l"
+    },
+    "n1": {
+      "label": "Refund now",
+      "layer": "l",
+      "lane": "q1"
+    },
+    "n2": {
+      "label": "Store",
+      "layer": "l"
+    },
+    "n3": {
+      "label": "Check the order",
+      "layer": "l",
+      "lane": "q0",
+      "kind": "k4"
+    },
+    "n4": {
+      "label": "Check the order",
+      "layer": "l",
+      "kind": "k1"
+    },
+    "n5": {
+      "label": "Store",
+      "layer": "l",
+      "lane": "q1",
+      "kind": "k4"
+    },
+    "n6": {
+      "label": "Courier",
+      "layer": "l",
+      "lane": "q0"
+    },
+    "n7": {
+      "label": "Courier",
+      "layer": "l",
+      "lane": "q0"
+    }
+  },
+  "edges": {
+    "e0": {
+      "from": "n7",
+      "to": "n5",
+      "label": "send it"
+    },
+    "e1": {
+      "from": "n2",
+      "to": "n1"
+    },
+    "e2": {
+      "from": "n2",
+      "to": "n4",
+      "label": "no"
+    },
+    "e4": {
+      "from": "n4",
+      "to": "n6",
+      "label": "send it"
+    },
+    "e5": {
+      "from": "n4",
+      "to": "n2"
+    },
+    "e6": {
+      "from": "n3",
+      "to": "n7",
+      "label": "send it"
+    },
+    "e7": {
+      "from": "n3",
+      "to": "n5",
+      "label": "yes"
+    },
+    "e8": {
+      "from": "n5",
+      "to": "n3"
+    },
+    "loop": {
+      "from": "n6",
+      "to": "n6",
+      "label": "again"
+    },
+    "twin": {
+      "from": "n3",
+      "to": "n5"
+    }
+  },
+  "scenarios": [
+    {
+      "id": "s",
+      "label": "S",
+      "steps": [
+        {
+          "id": "a",
+          "title": "A",
+          "text": "",
+          "show": [
+            "n0",
+            "n1",
+            "n2",
+            "n3",
+            "n4",
+            "n5",
+            "n6",
+            "n7"
+          ]
+        }
+      ]
+    }
+  ],
+  "lanes": {
+    "q0": {
+      "label": "Lane 0",
+      "layer": "l"
+    },
+    "q1": {
+      "label": "Lane 1",
+      "layer": "l"
+    }
+  },
+  "layout": {
+    "hints": [
+      {
+        "kind": "relation",
+        "node": "n3",
+        "side": "above",
+        "of": "n0"
+      }
+    ],
+    "routing": "right-angled"
+  },
+  "kinds": {
+    "k0": {
+      "label": "box",
+      "shape": "box",
+      "icon": "user"
+    },
+    "k1": {
+      "label": "rounded",
+      "shape": "rounded"
+    },
+    "k2": {
+      "label": "circle",
+      "shape": "circle"
+    },
+    "k3": {
+      "label": "diamond",
+      "shape": "diamond",
+      "icon": "lock"
+    },
+    "k4": {
+      "label": "initial",
+      "shape": "initial"
+    },
+    "k5": {
+      "label": "final",
+      "shape": "final"
+    },
+    "k6": {
+      "label": "bar",
+      "shape": "bar"
+    }
+  }
+}

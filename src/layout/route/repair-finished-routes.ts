@@ -8,23 +8,37 @@ import { judgeContacts } from "../stages/uncertainty.js";
 import { atWidth, drawingSize } from "../width.js";
 import {
   narrowWidthEm,
+  optionalWork,
   type DrawingOptions,
   type layoutWork,
 } from "../work.js";
 
-export async function repairFinishedRoutes(
+type Work = DrawingOptions & Pick<ReturnType<typeof layoutWork>, "check">;
+
+export async function chosenRouting(
   source: SourceMap,
-  ordinary: ResolvedMap,
+  drawing: ResolvedMap,
   placer: string,
   measure: Measurer,
-  work: DrawingOptions & Pick<ReturnType<typeof layoutWork>, "check">,
+  work: Work,
 ) {
-  const map =
-    source.layout?.routing === "right-angled"
-      ? await (
-          await import("./right-angled.js")
-        ).rightAngledDrawing(source, ordinary, placer, measure, work)
-      : ordinary;
+  if (source.layout?.routing !== "right-angled") return drawing;
+  const { rightAngledDrawing } = await import("./right-angled.js");
+  return rightAngledDrawing(
+    source,
+    drawing,
+    placer,
+    measure,
+    optionalWork(work),
+  );
+}
+
+export async function repairFinishedRoutes(
+  source: SourceMap,
+  map: ResolvedMap,
+  measure: Measurer,
+  work: Work,
+) {
   if (!Object.keys(map.edges).length) return map;
   const narrow = work[narrowWidthEm];
   const base = narrow === undefined ? measure : fontTableMeasurer;

@@ -31,7 +31,7 @@ their explicit scenario, then `conceptScenario`, then the first scenario.
   supplied measurer adjusted for final scale and throws on hard defects.
 - `signal` is optional. Both layout functions check `signal.aborted` between attempts
   (`AbortError`). A call permits 1,000 placement solves or channel routings across draws and
-  retries. Optional box-obstruction repair has its own 1,000-try limit per finished drawing.
+  retries. Optional searches for right-angled arrows and ways around boxes have 1,000 each per drawing.
   The synchronous ordering search skips a component if it exhausts 1,000,000 steps across its strict and relaxed searches.
 - `measureLabel` and `widthEm` control measurement and scaling below.
 

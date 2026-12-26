@@ -1,4 +1,5 @@
 import {
+  deferRepair,
   layoutWork,
   narrowWidthEm,
   type DrawingOptions,
@@ -14,7 +15,10 @@ import type { LayoutEngine, LayoutOptions, UnsupportedHint } from "./types.js";
 import { asMeasurer } from "./measure.js";
 import { mergeUnsupportedHints } from "./hints.js";
 import { validateDrawing, resolveSource } from "./resolve-source.js";
-import { repairFinishedRoutes } from "./route/repair-finished-routes.js";
+import {
+  chosenRouting,
+  repairFinishedRoutes,
+} from "./route/repair-finished-routes.js";
 /** Validate first, then measure and lay out; complete hand geometry is retained.
  * `layout` proposes a drawing; `check` judges it. Success here does not mean
  * the drawing was checked unless `strict` is set. */
@@ -61,6 +65,7 @@ async function draw(
       : await resolveAtWidth(map, engine, measurer, {
           widthEm,
           [narrowWidthEm]: options[narrowWidthEm],
+          [deferRepair]: options[deferRepair],
           ...work,
           intent: options.intent,
           onUnsupportedHints: options.onUnsupportedHints,
@@ -139,19 +144,20 @@ async function repairSelectedDrawing(
   options: LayoutPassOptions & ReturnType<typeof layoutWork>,
   sketch: boolean,
 ) {
-  const placer = asPlacer(engine).name;
-  const repaired = await repairFinishedRoutes(
-    map,
-    resolved,
-    placer,
-    measurer,
-    options,
-  );
-  if (sketch && repaired !== resolved) {
-    const { keepSketchSelection } = await import("./finish-sketch-request.js");
-    keepSketchSelection(resolved, repaired);
-  }
-  return repaired;
+  const { name } = asPlacer(engine);
+  const routed = await chosenRouting(map, resolved, name, measurer, options);
+  const repair = async () => {
+    const repaired = await repairFinishedRoutes(map, routed, measurer, options);
+    if (sketch && repaired !== resolved) {
+      const finish = await import("./finish-sketch-request.js");
+      finish.keepSketchSelection(resolved, repaired);
+    }
+    return repaired;
+  };
+  const defer = options[deferRepair];
+  if (!defer) return repair();
+  defer(repair);
+  return routed;
 }
 
 /** Keep the sketch start from the current measured engine pass. */

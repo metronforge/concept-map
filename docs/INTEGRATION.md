@@ -71,9 +71,9 @@ pending work. Late results are ignored. Active failures bubble as `maperror`
 with the error in `detail`. Only a different width triggers a retry.
 
 `layout` and `layoutNarrow` accept `{ signal }` and reject with `AbortError`
-between attempts. Narrow layout yields between draws. Each call allows
-1,000 placement solves or channel routings in total across draws and retries.
-Exceeding this throws `LayoutBudgetError` and leaves feasibility undecided.
+between attempts. Narrow layout yields between draws. More than 1,000 placement
+solves or channel routings in one call throw `LayoutBudgetError`: undecided.
+Optional route searches count separately and give up without an error.
 
 If the active animation fails, the player stops it, clears its tokens and trail,
 and emits one bubbling `maperror`. The detail is an `Error` that names the

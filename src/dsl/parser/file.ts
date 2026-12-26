@@ -12,7 +12,7 @@ import type {
 } from "../ast.js";
 import { entityDecl, valueDecl, type TopDecl } from "./declarations.js";
 import { arrowDecl, iconDecl, lookDecl } from "./looks.js";
-import { defineDecl, opDecl } from "./operations.js";
+import { defineDecl, opDecl, ruleDecl } from "./operations.js";
 import { Reader, UnexpectedToken } from "./reader.js";
 import { scenarioDecl } from "./scenarios.js";
 import { unquote } from "./tokens.js";
@@ -53,6 +53,7 @@ function namedDeclaration(reader: Reader): TopDecl {
   const third = reader.peek(2).kind;
   if (second === ":") return instanceDecl(reader);
   if (second === "name") {
+    if (first.image === "rule") return ruleDecl(reader);
     if (first.image === "look") return lookDecl(reader);
     if (first.image === "icon" && third === "string literal")
       return iconDecl(reader);
@@ -117,6 +118,7 @@ export function collect(file: string, decls: TopDecl[]): FileAst {
     if (d.kind === "look") (ast.looks ??= []).push(d.decl);
     else if (d.kind === "icon") (ast.icons ??= []).push(d.decl);
     else if (d.kind === "arrow") (ast.arrows ??= []).push(d.decl);
+    else if (d.kind === "rule") (ast.rules ??= []).push(d.decl);
     else collectDeclaration(ast, d);
   }
   return ast;
@@ -132,7 +134,7 @@ type MutableFile = {
 
 function collectDeclaration(
   ast: MutableFile,
-  d: Exclude<TopDecl, { kind: "look" | "icon" | "arrow" }>,
+  d: Exclude<TopDecl, { kind: "look" | "icon" | "arrow" | "rule" }>,
 ): void {
   switch (d.kind) {
     case "use":

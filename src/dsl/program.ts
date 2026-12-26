@@ -60,11 +60,13 @@ export function loadWithPaths(
   const files: FileAst[] = [];
   loadDeclarations(main, new Set(), files, read, paths);
   const mainAst = files[files.length - 1]!;
+  const rules = files.flatMap((file) => file.rules ?? []);
   const looks = files.flatMap((file) => file.looks ?? []);
   const arrows = files.flatMap((file) => file.arrows ?? []);
   const icons = files.flatMap((file) => file.icons ?? []);
   const program: Program = {
     file: mainAst.file,
+    ...(rules.length > 0 && { rules }),
     ...(arrows.length > 0 && { arrows }),
     ...(looks.length > 0 && { looks }),
     ...(icons.length > 0 && { icons }),

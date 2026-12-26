@@ -48,10 +48,7 @@ read. Traces omit implicit values until assigned.
 
 ### Files and declarations
 
-`use "path.cmp"` resolves relative to the importing file. The loader reads each file once, follows imports
-recursively and collects value types, entities, definitions, operations, instances and placement hints. Only
-scenarios in the main file run. [The login form](../../examples/dsl/corpus/login-form.cmp) imports the [Playwright
-model](../../examples/dsl/stdlib/playwright.cmp) this way.
+`use "path.cmp"` resolves relative to the importing file. The loader reads each file once, follows imports recursively and collects declarations, including rules. Only the main file's scenarios run. See the [login form](../../examples/dsl/corpus/login-form.cmp) and its [Playwright model](../../examples/dsl/stdlib/playwright.cmp).
 
 Value types, entity types, definitions, operations and instances share a namespace. Property names are local to an
 entity type. Outcome names are local to an operation.
@@ -71,9 +68,9 @@ The interpreter executes each step in four stages.
 4. Apply the common effects and the selected outcome's effects together. Evaluate paths and expressions in the state
    before the step. Record the changes and the resulting state in the trace.
 
-After the last step, the first `end` whose conditions all hold supplies the end label. If the scenario declares ends
-and none holds, the run fails. With no `end` the trace has no end label. The authoring guide requires an explicit
-end for finished examples.
+`rule NAME = EXPRESSION` uses the same expressions as `define`, without parameters. Rules have unique names across imports and run in declaration order, imported files first, after initialization and each complete step. The first false rule or expression fault stops the run. A rule must return a boolean. As with `requires`, reading through `none` faults. Guard with `pan.on == none or pan.on.heat != off`. Rules never appear on maps.
+
+The first matching `end` supplies the trace's end label. Declared but unmatched ends fail. With no `end`, the trace has no end label. Finished examples require an explicit end.
 
 ### Order and parallel work
 
@@ -99,6 +96,7 @@ The entire language is experimental. The table distinguishes the core grammar fr
 | `file`, `use`, `entity`, `property` and defaults, `instance` and labels                                                                       | Core        |
 | `value`, `type`, `number`, ranges, `unit`, `boolean`, `text`, enumerations, `set of` and optional types (`?`)                                 | Core        |
 | `define`, `op`, `params`, `param`, `by`, `requires`, `effects` (`effect`), `assignment`, `outcome`, `when`                                    | Core        |
+| `rule`                                                                                                                                        | Provisional |
 | `scenario`, `start`, `item`, `parallel`, `lane`, `repeat`, `step`, `end`                                                                      | Core        |
 | `path`, `args`, `primary`, `postfix`, grouping, function calls including `min` and `max`, literals including sets, `true`, `false` and `none` | Core        |
 | `expr` (`or`), `conjunction` (`and`), `negation` (`not`), `comparison` (including `in`), `sum`, `product`, `unary` and their operators        | Core        |
@@ -111,7 +109,7 @@ In the grammar below, quotes mark literal tokens, brackets enclose an optional p
 repetitions.
 
 ```
-file        = { use | value | entity | define | op | instance | place | look | iconDecl | arrowDecl | scenario } ;
+file        = { use | value | entity | define | rule | op | instance | place | look | iconDecl | arrowDecl | scenario } ;
 arrowDecl   = "arrow" ID [ "outcome" ID ] STRING [ "line" ID ] [ "color" STRING ] ;
 look        = "look" ID [ "icon" ID ] [ "shape" ID ] [ "color" STRING ] ;
 iconDecl    = "icon" ID STRING ;
@@ -122,6 +120,7 @@ entity      = "entity" ID "{" { property } "}" ;
 property    = ID ":" type [ "=" expr ] ;
 type        = "set" "of" ID | "number" | "boolean" | "text" | ID [ "?" ] ;
 define      = "define" ID params "=" expr ;
+rule        = "rule" ID "=" expr ;
 op          = "op" ID params [ "by" param ] [ details ]
               [ "{" { "requires" expr | effects | outcome } "}" ] ;
 details     = "details" STRING ;
@@ -275,7 +274,7 @@ Install `@metronforge/concept-map` and add `@dagrejs/dagre` for preview and watc
 | `concept-map watch <file> [--port N]`           | Serves a live preview on localhost, by default on port 4321. Saving a `.cmp` file under the watched directory triggers a rebuild. |
 
 The formatter indents blocks by two spaces and separates top-level declarations with one blank line; one-line
-declarations of the same kind (`use`, `value`, `define`, instances, `place`) stay together unless a comment starts a
+declarations of the same kind (`use`, `value`, `define`, `rule`, instances, `place`) stay together unless a comment starts a
 new group. Each property, requirement, effect, outcome and step starts on its own line. Step attributes wrap at 100
 characters, with four spaces of indentation for a top-level step's continuation. A syntax error leaves that file
 untouched and exits with 1.

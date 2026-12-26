@@ -9,7 +9,7 @@ import { runAll } from "../../src/dsl/interpreter.js";
 import { parse } from "../../src/dsl/parser.js";
 import { print } from "../../src/dsl/print/index.js";
 import { loadProgram } from "../../src/dsl/program.js";
-import { fileAst } from "../dsl/arbitrary.js";
+import { legacyFileAst } from "../dsl/arbitrary.js";
 import { parse as reference } from "../dsl/reference/parser.js";
 import { lexer } from "../dsl/reference/parser/tokens.js";
 import { loadProgram as loadReference } from "../dsl/reference/program.js";
@@ -32,15 +32,23 @@ function outcome<T>(read: () => T) {
 
 const read = (file: string) => readFileSync(file, "utf8");
 
+function readLegacyCorpus(file: string): string {
+  // The reference predates rules. Keep comparing Kitchen, with its new
+  // declaration blanked out so existing source positions also match.
+  return file.endsWith("/kitchen.cmp")
+    ? read(file).replace(/^rule oneVesselPerBurner = .*$/m, "")
+    : read(file);
+}
+
 test("the corpus, library and every rejection match the reference at the same position", () => {
   for (const file of [
     ...files("examples/dsl/corpus"),
     ...files("examples/dsl/stdlib"),
   ]) {
-    const source = read(file);
+    const source = readLegacyCorpus(file);
     assert.deepEqual(parse(source, file), reference(source, file), file);
-    const before = loadReference(file, read);
-    const after = loadProgram(file, read);
+    const before = loadReference(file, readLegacyCorpus);
+    const after = loadProgram(file, readLegacyCorpus);
     assert.equal(JSON.stringify(after), JSON.stringify(before), file);
     assert.deepEqual(runAll(after), runAll(before), file);
     if (after.scenarios.length) {
@@ -55,11 +63,11 @@ test("the corpus, library and every rejection match the reference at the same po
   const checked = files("test/dsl/negative");
   for (const file of checked) {
     const before = outcome(() => {
-      const program = loadReference(file, read);
+      const program = loadReference(file, readLegacyCorpus);
       return toSourceMap(program, runAll(program));
     });
     const after = outcome(() => {
-      const program = loadProgram(file, read);
+      const program = loadProgram(file, readLegacyCorpus);
       return toSourceMap(program, runAll(program));
     });
     assert.ok("kind" in before, file);
@@ -102,7 +110,7 @@ function mutate(
 
 test("matches 6250 printed programs and single-token changes", () => {
   fc.assert(
-    fc.property(fileAst, fc.nat(), (ast, seed) => {
+    fc.property(legacyFileAst, fc.nat(), (ast, seed) => {
       const text = print(ast);
       assert.deepEqual(parse(text), reference(text));
       for (const kind of ["remove", "double", "swap", "cut"] as const) {

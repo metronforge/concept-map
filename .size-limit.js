@@ -5,8 +5,8 @@ const cases = [
     name: "experimental DSL (with Zod)",
     path: "dist/dsl/index.js",
     gzip: true,
-    // Recursive-descent parser. Measured 28507 B + 100 B.
-    limit: "28607 B",
+    // Standing rules. Measured 28831 B + 100 B.
+    limit: "28931 B",
   },
   {
     name: "trace recorder (without DOM or Zod)",

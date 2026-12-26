@@ -1,4 +1,7 @@
 /// <reference types="node" />
+import { initialize } from "../interpreter.js";
+import { RuleFault } from "../interpreter/rules.js";
+import type { FlatScenario } from "../program.js";
 import { Machine } from "../interpreter/evaluation.js";
 import { isSet, type State, type Val } from "../interpreter/values.js";
 
@@ -26,4 +29,13 @@ export function stateKey(state: State): string {
           .map((property) => [property, keyValue(state[name]![property]!)]),
       ]),
   );
+}
+
+export function startState(machine: OrderMachine, scenario: FlatScenario) {
+  try {
+    return initialize(machine, scenario);
+  } catch (error) {
+    if (error instanceof RuleFault) return error;
+    throw error;
+  }
 }

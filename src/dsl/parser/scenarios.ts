@@ -43,7 +43,10 @@ function viewClause(reader: Reader): Pick<ScenarioDecl, "view" | "viewOf"> {
   if (!reader.accept("view")) return {};
   const view = reader.name();
   const viewOf: string[] = [];
-  while (reader.at("name") && !startsShow(reader)) viewOf.push(reader.name());
+  while (reader.at("name") && !startsShow(reader)) {
+    reader.clauseStarts(["show", "start", "step", "parallel", "repeat", "end"]);
+    viewOf.push(reader.name());
+  }
   return { view, ...(viewOf.length ? { viewOf } : {}) };
 }
 
@@ -56,6 +59,7 @@ function startsShow(reader: Reader): boolean {
 }
 
 function showClause(reader: Reader): ShowPath[] | undefined {
+  reader.consider("show");
   if (reader.peek().image !== "show") return undefined;
   reader.take("name");
   return reader.accept("none") ? [] : reader.commaList(() => path(reader));

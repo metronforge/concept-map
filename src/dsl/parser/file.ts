@@ -23,6 +23,21 @@ export function fileDeclarations(reader: Reader): TopDecl[] {
   return decls;
 }
 
+const declarations = [
+  "use",
+  "value",
+  "entity",
+  "define",
+  "op",
+  "place",
+  "scenario",
+  "rule",
+  "look",
+  "icon",
+  "arrow",
+  "name",
+] as const;
+
 function declaration(reader: Reader): TopDecl {
   const token = reader.peek();
   switch (token.kind) {
@@ -43,7 +58,7 @@ function declaration(reader: Reader): TopDecl {
     case "name":
       return namedDeclaration(reader);
     default:
-      throw new UnexpectedToken(token);
+      throw new UnexpectedToken(token, declarations);
   }
 }
 
@@ -55,15 +70,17 @@ function namedDeclaration(reader: Reader): TopDecl {
   if (second === "name") {
     if (first.image === "rule") return ruleDecl(reader);
     if (first.image === "look") return lookDecl(reader);
-    if (first.image === "icon" && third === "string literal")
-      return iconDecl(reader);
-    if (
-      first.image === "arrow" &&
-      (third === "string literal" || third === "outcome")
-    )
-      return arrowDecl(reader);
+    if (first.image === "icon") {
+      if (third === "string literal") return iconDecl(reader);
+      throw new UnexpectedToken(first, ["string literal"]);
+    }
+    if (first.image === "arrow") {
+      if (third === "string literal" || third === "outcome")
+        return arrowDecl(reader);
+      throw new UnexpectedToken(first, ["string literal", "outcome"]);
+    }
   }
-  throw new UnexpectedToken(first);
+  throw new UnexpectedToken(first, declarations);
 }
 
 function useDecl(reader: Reader): TopDecl {

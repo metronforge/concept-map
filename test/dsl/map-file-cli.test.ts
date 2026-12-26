@@ -52,8 +52,8 @@ test("names every wrong reference with its path", () => {
   expect(checkText(JSON.stringify(map))).toEqual({
     status: 1,
     stdout:
-      "FAIL  map.json: scenarios[0].steps[0].edges: unknown edge “teleport”\n" +
-      "      scenarios[0].steps[1].show: unknown node “nobody”\n",
+      "FAIL  map.json: scenarios[0].steps[0].edges[0]: unknown edge “teleport”\n" +
+      "      scenarios[0].steps[1].show[0]: unknown node “nobody”\n",
   });
 });
 
@@ -93,3 +93,82 @@ test.each(["--coverage", "--all-orders"])(
     expect(result.stdout).toBe("");
   },
 );
+
+test("JSON diagnostics name missing fields, explain IDs and suggest scoped references", () => {
+  const map = source();
+  delete map.title;
+  map.extra = "unknown";
+  map.nodes["bad id"] = { label: "Bad", layer: "process" };
+  const file = join(root, "diagnostics.json");
+  writeFileSync(file, JSON.stringify(map));
+  const result = command("--json", file);
+  expect(result.status).toBe(1);
+  const [{ diagnostics }] = JSON.parse(result.stdout);
+  expect(diagnostics).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        code: "unknown-field",
+        message: 'unknown field "extra"',
+        data: { kind: "model", path: "extra" },
+      }),
+      expect.objectContaining({
+        code: "invalid-map",
+        message: "is required",
+        data: { kind: "model", path: "title" },
+      }),
+      expect.objectContaining({
+        message:
+          "must start with a letter and use only letters, digits, hyphens or underscores",
+        data: { kind: "model", path: "nodes.bad id" },
+      }),
+    ]),
+  );
+  const reference = source();
+  const id = Object.keys(reference.nodes).find((name) => name.length >= 4)!;
+  const typo = id.slice(1);
+  reference.scenarios[0].steps[0].show = [typo];
+  writeFileSync(file, JSON.stringify(reference));
+  const [entry] = JSON.parse(command("--json", file).stdout);
+  expect(entry.diagnostics).toContainEqual({
+    code: "invalid-reference",
+    message: `unknown node “${typo}”`,
+    severity: 1,
+    source: "concept-map",
+    range: { start: { line: 0, character: 0 }, end: { line: 0, character: 0 } },
+    data: {
+      kind: "model",
+      path: "scenarios[0].steps[0].show[0]",
+      fix: `did you mean "${id}"?`,
+    },
+  });
+});
+
+test("an unknown layer is a reference error and suggests a declared layer", () => {
+  const map = source();
+  const node = Object.keys(map.nodes)[0]!;
+  const layer = map.nodes[node].layer;
+  const typo = layer.slice(1);
+  map.nodes[node].layer = typo;
+  const file = join(root, "layer.json");
+  writeFileSync(file, JSON.stringify(map));
+  const result = command("--json", file);
+  expect(result.status).toBe(1);
+  const [{ diagnostics }] = JSON.parse(result.stdout);
+  expect(diagnostics).toEqual([
+    {
+      code: "invalid-reference",
+      message: `Unknown layer: ${typo}`,
+      severity: 1,
+      source: "concept-map",
+      range: {
+        start: { line: 0, character: 0 },
+        end: { line: 0, character: 0 },
+      },
+      data: {
+        kind: "model",
+        path: `nodes.${node}.layer`,
+        fix: `did you mean "${layer}"?`,
+      },
+    },
+  ]);
+});

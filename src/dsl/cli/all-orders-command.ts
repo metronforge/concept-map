@@ -1,4 +1,4 @@
-import { errorMessages, isDslError } from "../errors.js";
+import type { CheckOutput } from "./diagnostics.js";
 import type { FlatScenario } from "../program.js";
 import { allOrders } from "./all-orders.js";
 import { loadProgram } from "./read.js";
@@ -7,20 +7,16 @@ function report(
   file: string,
   scenario: FlatScenario,
   result: ReturnType<typeof allOrders>,
+  output: CheckOutput,
 ): boolean {
   if (result.failure) {
-    console.log(`FAIL  ${result.failure.error.message}`);
+    const fix = afterFix(scenario, result.after);
+    output.error(file, result.failure.error, fix);
     const names = result.failure.order.map((index) =>
       JSON.stringify(scenario.steps[index]!.label),
     );
-    console.log(`      order: ${names.join(" -> ") || "(start)"}`);
-    if (result.after) {
-      const step = scenario.steps[result.after.step]!.label;
-      const target = scenario.steps[result.after.prerequisite]!.label;
-      console.log(
-        `      ${JSON.stringify(step)} needs after ${JSON.stringify(target)}`,
-      );
-    }
+    output.line(`      order: ${names.join(" -> ") || "(start)"}`);
+    if (fix) output.line(`      ${fix}`);
     return false;
   }
   const status = result.complete
@@ -33,29 +29,41 @@ function report(
       : ends
         ? `; end: ${ends}`
         : "";
-  console.log(
+  output.line(
     `ok    ${file}: ${JSON.stringify(scenario.name)}: ${status} (${result.visited} states)${note}`,
   );
   return true;
 }
 
-export function checkAllOrders(args: readonly string[]): number | undefined {
-  const files = args.filter((arg) => arg !== "--all-orders");
-  if (!files.length) return undefined;
+function afterFix(
+  scenario: FlatScenario,
+  after: ReturnType<typeof allOrders>["after"],
+) {
+  if (!after) return;
+  const step = scenario.steps[after.step]!.label;
+  const target = scenario.steps[after.prerequisite]!.label;
+  return `${JSON.stringify(step)} needs after ${JSON.stringify(target)}`;
+}
+
+export function checkAllOrders(
+  files: readonly string[],
+  output: CheckOutput,
+): number {
   let failed = false;
   for (const file of files) {
-    try {
+    output.file(file);
+    const loaded = output.passes(file, () => {
       const program = loadProgram(file, true);
-      for (const scenario of program.scenarios)
-        if (!report(file, scenario, allOrders(program, scenario)))
-          failed = true;
-      if (!program.scenarios.length) console.log(`ok    ${file}: no scenarios`);
-    } catch (error) {
-      if (!isDslError(error)) throw error;
-      for (const message of errorMessages(error))
-        console.log(`FAIL  ${message}`);
-      failed = true;
-    }
+      for (const scenario of program.scenarios) {
+        const passed = output.passes(file, () => {
+          if (!report(file, scenario, allOrders(program, scenario), output))
+            failed = true;
+        });
+        failed ||= !passed;
+      }
+      if (!program.scenarios.length) output.line(`ok    ${file}: no scenarios`);
+    });
+    failed ||= !loaded;
   }
   return failed ? 1 : 0;
 }

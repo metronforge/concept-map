@@ -1,53 +1,61 @@
 /// <reference types="node" />
 import { readFileSync } from "node:fs";
 import { dagreEngine } from "../../layout/dagre.js";
-import {
-  check,
-  describeDefects,
-  layout,
-  validateReferences,
-} from "../../layout/index.js";
+import { check, describeDefects, layout } from "../../layout/index.js";
 import {
   ResolvedMapSchema,
   SourceMapSchema,
   type ResolvedMap,
   type SourceMap,
 } from "../../schema.js";
+import type { CheckOutput } from "./diagnostics.js";
+import {
+  mapError,
+  type MapDiagnostic,
+  referenceDiagnostics,
+  schemaDiagnostics,
+} from "./map-diagnostics.js";
 
-const SHOWN = 10;
-
-function describeIssues(
-  issues: readonly { path: PropertyKey[]; message: string }[],
-): string {
-  return issues
-    .map(({ path, message }) => {
-      const field = path
-        .map((key) =>
-          typeof key === "number" ? `[${key}]` : `.${String(key)}`,
-        )
-        .join("")
-        .replace(/^\./, "");
-      return field ? `${field}: ${message}` : message;
-    })
-    .join("\n");
+function readMap(file: string): SourceMap | ResolvedMap | MapDiagnostic[] {
+  let text: string;
+  try {
+    text = readFileSync(file, "utf8");
+  } catch (error) {
+    if (!(error instanceof Error)) throw error;
+    return [mapError("read-failed", error.message)];
+  }
+  let input: unknown;
+  try {
+    input = JSON.parse(text);
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    return [mapError("invalid-json", error.message)];
+  }
+  const schema =
+    input !== null && typeof input === "object" && "viewBox" in input
+      ? ResolvedMapSchema
+      : SourceMapSchema;
+  const result = schema.safeParse(input, { reportInput: true });
+  return result.success
+    ? result.data
+    : schemaDiagnostics(result.error.issues, input);
 }
 
-function parseMap(text: string): SourceMap | ResolvedMap {
-  const input: unknown = JSON.parse(text);
-  const drawn =
-    input !== null && typeof input === "object" && "viewBox" in input;
-  const result = drawn
-    ? ResolvedMapSchema.safeParse(input)
-    : SourceMapSchema.safeParse(input);
-  if (!result.success) throw new Error(describeIssues(result.error.issues));
-  return result.data;
-}
-
-async function inspect(file: string): Promise<string> {
-  const map = parseMap(readFileSync(file, "utf8"));
-  validateReferences(map);
-  const report = check(map, await layout(map, dagreEngine));
-  if (report.hard) throw new Error(describeDefects(report).join("\n"));
+async function inspect(file: string): Promise<string | MapDiagnostic[]> {
+  const map = readMap(file);
+  if (Array.isArray(map)) return map;
+  const references = referenceDiagnostics(map);
+  if (references.length) return references;
+  try {
+    const report = check(map, await layout(map, dagreEngine));
+    if (report.hard)
+      return describeDefects(report).map((message) =>
+        mapError("drawing-defect", message),
+      );
+  } catch (error) {
+    if (!(error instanceof Error)) throw error;
+    return [mapError("drawing-defect", error.message)];
+  }
   const count = (items: object, noun: string) => {
     const size = Object.keys(items).length;
     return `${size} ${noun}${size === 1 ? "" : "s"}`;
@@ -59,17 +67,33 @@ async function inspect(file: string): Promise<string> {
   ].join(", ");
 }
 
-/** Check one JSON map: its fields, names and drawing, but not its logic. */
-export async function checkMapFile(file: string): Promise<boolean> {
-  try {
-    console.log(`ok    ${file}: ${await inspect(file)}`);
-    return true;
-  } catch (error) {
-    if (!(error instanceof Error)) throw error;
-    const lines = error.message.split("\n");
-    const shown = lines.slice(0, SHOWN);
-    if (lines.length > SHOWN) shown.push(`and ${lines.length - SHOWN} more`);
-    console.log(`FAIL  ${file}: ${shown.join("\n      ")}`);
-    return false;
+const SHOWN = 10;
+
+function textReport(
+  file: string,
+  errors: readonly MapDiagnostic[],
+  output: CheckOutput,
+) {
+  for (const [i, { data, message, fix }] of errors.slice(0, SHOWN).entries()) {
+    const path = data.path ? `${data.path}: ` : "";
+    output.line(`${i === 0 ? `FAIL  ${file}: ` : "      "}${path}${message}`);
+    if (fix) output.line(`      fix: ${fix}`);
   }
+  if (errors.length > SHOWN)
+    output.line(`      and ${errors.length - SHOWN} more`);
+}
+
+/** Check one JSON map: its fields, names and drawing. */
+export async function checkMapFile(
+  file: string,
+  output: CheckOutput,
+): Promise<boolean> {
+  const result = await inspect(file);
+  if (typeof result === "string") {
+    output.line(`ok    ${file}: ${result}`);
+    return true;
+  }
+  if (output.json) for (const error of result) output.error(file, error);
+  else textReport(file, result, output);
+  return false;
 }

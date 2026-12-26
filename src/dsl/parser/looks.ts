@@ -11,6 +11,7 @@ function option(
   word_: string,
   read: () => string,
 ): string | undefined {
+  reader.consider(word_);
   if (!word(reader, word_)) return undefined;
   reader.take("name");
   return read();
@@ -30,7 +31,9 @@ export function lookDecl(reader: Reader): TopDecl {
   const color = option(reader, "color", () => reader.string());
   const span = reader.span(kw);
   if (icon === undefined && shape === undefined && color === undefined)
-    throw new DslSyntaxError("look needs an icon, shape or color", span);
+    throw new DslSyntaxError("look needs an icon, shape or color", span, {
+      code: "missing-part",
+    });
   return {
     kind: "look",
     decl: {

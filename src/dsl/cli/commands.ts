@@ -4,7 +4,9 @@ import { basename } from "node:path";
 import { variables } from "../adapter/variables.js";
 import type { Trace } from "../interpreter.js";
 import { toSourceMap } from "../adapter.js";
-import { DslError, errorMessages } from "../errors.js";
+import { DslError, DslModelError, errorMessages } from "../errors.js";
+import { suggest } from "../suggestions.js";
+import type { CheckOutput } from "./diagnostics.js";
 import { runAll, runScenario } from "../interpreter.js";
 import { parse } from "../parser.js";
 import { isMapFile, loadProgram } from "./read.js";
@@ -14,6 +16,7 @@ const titleOf = (file: string) => basename(file, ".cmp");
 
 export function format(files: string[], checkOnly: boolean): number {
   let status = 0;
+  let needsFormatting = false;
   for (const file of files) {
     try {
       const source = readFileSync(file, "utf8");
@@ -21,6 +24,7 @@ export function format(files: string[], checkOnly: boolean): number {
       if (source === formatted) continue;
       if (checkOnly) {
         console.log(file);
+        needsFormatting = true;
         status = 1;
       } else {
         writeFileSync(file, formatted);
@@ -31,10 +35,14 @@ export function format(files: string[], checkOnly: boolean): number {
         (error instanceof Error && "code" in error)
       ))
         throw error;
-      console.error(error.message);
+      for (const line of error instanceof DslError
+        ? errorMessages(error)
+        : [error.message])
+        console.error(line);
       status = 1;
     }
   }
+  if (needsFormatting) console.error('run "concept-map fmt" with these files.');
   return status;
 }
 
@@ -48,49 +56,41 @@ function reportOmitted(file: string, traces: readonly Trace[]): void {
   }
 }
 
-/** Runs `work` and prints the errors of the language that it throws. */
-function passes(work: () => void): boolean {
-  try {
-    work();
-    return true;
-  } catch (error) {
-    if (!(error instanceof DslError)) throw error;
-    for (const message of errorMessages(error)) console.log(`FAIL  ${message}`);
-    return false;
-  }
-}
-
 /** Every scenario starts afresh, so a failed one does not hide the next. */
-function checkProcess(file: string): boolean {
+function checkProcess(file: string, output: CheckOutput): boolean {
   let all = true;
-  const loaded = passes(() => {
+  const loaded = output.passes(file, () => {
     const program = loadProgram(file);
     for (const scenario of program.scenarios) {
-      const passed = passes(() => {
+      const passed = output.passes(file, () => {
         const trace = runScenario(program, scenario);
-        reportOmitted(file, [trace]);
+        if (!output.json) reportOmitted(file, [trace]);
         const end = trace.end === undefined ? "" : ` -> ${trace.end}`;
-        console.log(
+        output.line(
           `ok    ${file}: "${trace.scenario}" (${trace.steps.length} steps)${end}`,
         );
       });
       all &&= passed;
     }
     if (program.scenarios.length === 0)
-      console.log(`ok    ${file}: no scenarios`);
+      output.line(`ok    ${file}: no scenarios`);
   });
   return loaded && all;
 }
 
-export async function check(files: string[]): Promise<number> {
+export async function check(
+  files: string[],
+  output: CheckOutput,
+): Promise<number> {
   let failed = 0;
   for (const file of files) {
+    output.file(file);
     if (isMapFile(file)) {
       const { checkMapFile } = await import("./map-file.js");
-      if (!(await checkMapFile(file))) failed++;
+      if (!(await checkMapFile(file, output))) failed++;
       continue;
     }
-    if (!checkProcess(file)) failed++;
+    if (!checkProcess(file, output)) failed++;
   }
   return failed === 0 ? 0 : 1;
 }
@@ -146,10 +146,22 @@ export function run(file: string, flag?: string, name?: string): number {
   const program = loadProgram(file);
   if (flag === "--scenario") {
     const scenario = program.scenarios.find((s) => s.name === name);
-    if (!scenario) {
-      console.error(`no scenario named "${name}"`);
-      return 1;
-    }
+    if (!scenario)
+      throw new DslModelError(
+        `no scenario named "${name}"`,
+        undefined,
+        undefined,
+        {
+          code: "unknown-scenario",
+          fix:
+            name === undefined
+              ? undefined
+              : suggest(
+                  name,
+                  program.scenarios.map(({ name }) => name),
+                ),
+        },
+      );
     console.log(JSON.stringify(runScenario(program, scenario), null, 2));
   } else {
     console.log(JSON.stringify(runAll(program), null, 2));

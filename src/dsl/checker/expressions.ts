@@ -1,4 +1,5 @@
 import type { DefineDecl, Expr, Param, TypeRef } from "../ast.js";
+import { suggest } from "../suggestions.js";
 import { Scope, type Env } from "./scope.js";
 import { BOOLEAN, canEqual, NUMBER, UNKNOWN, type Known } from "./types.js";
 
@@ -124,16 +125,27 @@ export class Expressions extends Scope {
   private call(e: Of<"call">, env: Env): Known {
     if (e.callee === "max" || e.callee === "min") {
       if (e.args.length === 0)
-        this.fail(`${e.text} needs at least one argument`, e);
+        this.fail(`${e.text} needs at least one argument`, e, "invalid-arity");
       for (const arg of e.args) this.number(arg, env);
       return NUMBER;
     }
     const def = this.program.defines.find(({ name }) => name === e.callee);
-    if (!def) return this.fail(`unknown function "${e.callee}"`, e);
+    if (!def)
+      return this.fail(
+        `unknown function "${e.callee}"`,
+        e,
+        "unknown-function",
+        suggest(e.callee, [
+          "min",
+          "max",
+          ...this.program.defines.map(({ name }) => name),
+        ]),
+      );
     if (e.args.length !== def.params.length)
       this.fail(
         `${def.name} takes ${def.params.length} argument(s), got ${e.args.length}`,
         e,
+        "invalid-arity",
       );
     this.arguments(def.params, e.args, def.name, env);
     return this.result(def);

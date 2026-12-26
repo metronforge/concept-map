@@ -1,4 +1,4 @@
-// expect-error: several outcomes apply (visible, enabled); name one with "outcome"
+// expect-error: several outcomes apply (visible, enabled)
 use "../../../examples/dsl/corpus/login-form.cmp"
 
 op inspect(e: Element) {

@@ -1,5 +1,7 @@
 import type { FileAst } from "./ast.js";
 import { DslSyntaxError } from "./errors.js";
+import type { ErrorCode } from "./error-codes.js";
+import { suggest } from "./suggestions.js";
 import { collect, fileDeclarations } from "./parser/file.js";
 import { Reader, UnexpectedToken } from "./parser/reader.js";
 import { isReserved, lex, type Token } from "./parser/tokens.js";
@@ -40,16 +42,70 @@ function reservedName(
   }
 }
 
+function point(file: string, line: number, column: number) {
+  return { file, line, column };
+}
+
 function syntaxError(
   file: string,
   token: Token,
   message: string,
+  code: ErrorCode,
+  fix?: string,
 ): DslSyntaxError {
-  return new DslSyntaxError(message, {
+  const start = point(file, token.startLine, token.startColumn);
+  const end =
+    token.kind === "end of file"
+      ? undefined
+      : point(file, token.startLine, token.startColumn + token.image.length);
+  return new DslSyntaxError(message, start, { code, fix, end });
+}
+
+function expectedText(expected: readonly string[]): string {
+  if (!expected.length || expected.length > 3) return "";
+  const named = expected.map((kind) =>
+    ["name", "number literal", "string literal", "end of file"].includes(kind)
+      ? kind
+      : JSON.stringify(kind),
+  );
+  return `, expected ${named.join(" or ")}`;
+}
+
+function unexpected(
+  reader: Reader,
+  tokens: readonly Token[],
+  error: UnexpectedToken,
+): DslSyntaxError {
+  const { file } = reader;
+  const word = reservedName(reader, tokens, error.token);
+  const token = word ?? error.token;
+  const found =
+    token.kind === "end of file" ? "end of file" : '"' + token.image + '"';
+  if (word)
+    return syntaxError(
+      file,
+      token,
+      found + " is a reserved word",
+      "reserved-word",
+      "choose another name",
+    );
+  const currentFix = suggest(
+    token.image,
+    error.expected.filter(
+      (kind) => /^[a-z][a-z-]+$/.test(kind) && kind !== "name",
+    ),
+  );
+  const previous = error.previousClause;
+  const fix =
+    currentFix ??
+    (previous && suggest(previous.token.image, previous.expected));
+  return syntaxError(
     file,
-    line: token.startLine,
-    column: token.startColumn,
-  });
+    token,
+    "unexpected " + found + expectedText(error.expected),
+    "unexpected-token",
+    fix,
+  );
 }
 
 /** Parses one .cmp source text. Throws DslSyntaxError on the first problem.
@@ -63,6 +119,7 @@ export function parse(source: string, file = "<input>"): FileAst {
       file,
       error,
       'unexpected character "' + error.image + '"',
+      "unexpected-character",
     );
   const reader = new Reader(source, file, tokens);
   try {
@@ -71,13 +128,6 @@ export function parse(source: string, file = "<input>"): FileAst {
     return ast;
   } catch (error) {
     if (!(error instanceof UnexpectedToken)) throw error;
-    const word = reservedName(reader, tokens, error.token);
-    const token = word ?? error.token;
-    const found =
-      token.kind === "end of file" ? "end of file" : '"' + token.image + '"';
-    const message = word
-      ? found + " is a reserved word; choose another name"
-      : "unexpected " + found;
-    throw syntaxError(file, token, message);
+    throw unexpected(reader, tokens, error);
   }
 }

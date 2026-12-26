@@ -1,4 +1,4 @@
-// expect-error: unknown view "timeline"; use interaction or states
+// expect-error: unknown view "timeline"
 use "../../../examples/dsl/corpus/login-form.cmp"
 
 scenario "Show a timeline" {

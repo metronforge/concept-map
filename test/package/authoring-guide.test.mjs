@@ -109,6 +109,11 @@ const errors = {
   "missed-end": '5:1: scenario "Stopped half way":',
 };
 
+const fixes = {
+  "reserved-property": "choose another name",
+  "missing-performer": 'add "by test"',
+};
+
 function checkDiagnostics(cli, guide) {
   const errorsSection = guide.split("## Errors and what to do\n")[1];
   assert.ok(errorsSection);
@@ -122,7 +127,11 @@ function checkDiagnostics(cli, guide) {
       encoding: "utf8",
     });
     assert.equal(result.status, 1, file);
-    assert.equal(result.stdout, `FAIL  ${file}:${location} ${messages[i]}\n`);
+    const fix = fixes[name] ? `      fix: ${fixes[name]}\n` : "";
+    assert.equal(
+      result.stdout,
+      `FAIL  ${file}:${location} ${messages[i]}\n${fix}`,
+    );
     assert.equal(result.stderr, "");
   }
 }

@@ -1,4 +1,4 @@
-// expect-error: the outcome of toss is not determined by the state; name one with "outcome"
+// expect-error: the outcome of toss is not determined by the state
 op toss() {
   outcome heads
   outcome tails

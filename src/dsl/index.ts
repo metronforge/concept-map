@@ -14,6 +14,7 @@ export {
 } from "./errors.js";
 export type * from "./ast.js";
 export type { FlatScenario, FlatStep, Program } from "./program.js";
-export type { ErrorContext } from "./errors.js";
+export { errorCodes, type ErrorCode } from "./error-codes.js";
+export type { DslErrorOptions, ErrorContext } from "./errors.js";
 export type { Order, OrderItem } from "./lanes.js";
 export type { Change, State, StepTrace, Trace, Val } from "./interpreter.js";

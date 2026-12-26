@@ -128,6 +128,7 @@ of the story. To check the drawing of a process, run `npx concept-map map proces
 | `concept-map preview process.cmp`            | With `@dagrejs/dagre`, writes HTML to inspect. 0 wrote the page, 1 failed.                                 |
 | `concept-map check map.json`                 | Checks JSON, lays it out and lists hard defects. 0 means none, 1 means an error or hard defects.           |
 
+Read each `fix:` line for a suggested edit. Use `check --json` for diagnostics with codes and positions.
 A passing process check covers only the described scenarios and orders. It says nothing about the drawing.
 
 ## Shape the story
@@ -152,7 +153,7 @@ These words cannot be names in `.cmp`, even for properties. `use`, `value`, `ent
 
 | Message (after the file, position and scenario)                          | Fix                                                             |
 | ------------------------------------------------------------------------ | --------------------------------------------------------------- |
-| `"value" is a reserved word; choose another name`                        | Rename the property to `content` and update its uses.           |
+| `"value" is a reserved word`                                             | Rename the property to `content` and update its uses.           |
 | `charles.bodyTemp is not set`                                            | Run the measurement step first or supply a start value.         |
-| `click needs a performer: add "by <Test>"`                               | Put `by` and the test instance after the operation call.        |
+| `click needs a performer`                                                | Put `by` and the test instance after the operation call.        |
 | `no end state reached (declared: "Signed in") (signIn.clicked is false)` | Add the missing sign-in step or fix the intended end condition. |

@@ -30,7 +30,10 @@ function loadDeclarations(
   try {
     source = read(path);
   } catch {
-    throw new DslModelError(`cannot read file ${path}`);
+    throw new DslModelError(`cannot read file ${path}`, undefined, undefined, {
+      code: "read-failed",
+      file: paths.display(path),
+    });
   }
   const ast = parse(source, paths.display(path));
   for (const use of ast.uses) {
@@ -88,8 +91,10 @@ export function programFromSource(source: string, file = "<input>"): Program {
   const ast = parse(source, file);
   if (ast.uses.length > 0) {
     throw new DslModelError(
-      "`use` needs a file path; load the program with loadProgram",
+      "`use` needs a file path",
       ast.uses[0]!.span,
+      undefined,
+      { code: "missing-part", fix: "load the program with loadProgram" },
     );
   }
   const program: Program = {

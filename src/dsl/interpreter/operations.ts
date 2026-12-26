@@ -18,7 +18,7 @@ function selectOutcome(
 ): Outcome | undefined {
   if (op.outcomes.length === 0) {
     if (expected !== undefined)
-      throw new Fault(`${op.name} declares no outcomes`);
+      throw new Fault("no-outcome", `${op.name} declares no outcomes`);
     return undefined;
   }
 
@@ -31,6 +31,7 @@ function selectOutcome(
       const actual = applicable.map((o) => o.name).join(" or ") || "no outcome";
       const facts = explain(machine, outcome.when, env);
       throw new Fault(
+        "outcome-mismatch",
         `expected outcome ${expected}, but the state gives ${actual}${because(facts)}`,
       );
     }
@@ -47,16 +48,28 @@ function automaticOutcome(
   if (applicable.length === 1) return applicable[0];
   if (applicable.length > 1) {
     const names = applicable.map((o) => o.name).join(", ");
-    throw new Fault(
-      `several outcomes apply (${names}); name one with "outcome"`,
-    );
+    throw new Fault("outcome-required", `several outcomes apply (${names})`);
   }
   if (op.outcomes.some((o) => o.when === undefined)) {
     throw new Fault(
-      `the outcome of ${op.name} is not determined by the state; name one with "outcome"`,
+      "outcome-required",
+      `the outcome of ${op.name} is not determined by the state`,
     );
   }
-  throw new Fault(`no outcome of ${op.name} applies`);
+  throw new Fault("no-outcome", `no outcome of ${op.name} applies`);
+}
+
+function missingPerformer(machine: Machine, op: OpDecl): Fault {
+  const type = op.performer!.type;
+  const actor = type.kind === "named" ? type.name : "actor";
+  const matches = machine.program.instances.filter(
+    ({ type }) => type === actor,
+  );
+  const fix =
+    matches.length === 1
+      ? `add "by ${matches[0]!.name}"`
+      : `add "by" with an instance of type ${actor}`;
+  return new Fault("missing-performer", `${op.name} needs a performer`, fix);
 }
 
 /** Executes one operation and returns the chosen outcome and the changes it made. */
@@ -68,11 +81,7 @@ export function apply(
 ): { outcome?: string; changes: Change[] } {
   const env = machine.bind(op.params, args, op.name);
   if (op.performer) {
-    if (step.by === undefined) {
-      const type = op.performer.type;
-      const actor = type.kind === "named" ? type.name : "actor";
-      throw new Fault(`${op.name} needs a performer: add "by <${actor}>"`);
-    }
+    if (step.by === undefined) throw missingPerformer(machine, op);
     const performer = machine.evaluate(
       { kind: "name", name: step.by, text: step.by },
       new Map(),
@@ -81,6 +90,7 @@ export function apply(
     env.set(op.performer.name, performer);
   } else if (step.by !== undefined) {
     throw new Fault(
+      "unexpected-performer",
       `${op.name} has no performer, but the step names "${step.by}"`,
     );
   }
@@ -99,6 +109,7 @@ function checkRequirements(machine: Machine, op: OpDecl, env: Env): void {
     for (const part of conjuncts(condition)) {
       if (!machine.test(part, env)) {
         throw new Fault(
+          "precondition-failed",
           `precondition failed: ${part.text}${because(explain(machine, part, env))}`,
         );
       }

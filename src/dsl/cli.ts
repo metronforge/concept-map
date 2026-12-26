@@ -4,10 +4,10 @@ import { readFileSync } from "node:fs";
 import { errorMessages, isDslError } from "./errors.js";
 
 const USAGE = `Usage:
-  concept-map check <file.cmp>...              parse, validate and run every scenario
+  concept-map check [--json] <file.cmp>...              parse, validate and run every scenario
   concept-map check <map.json>...              check the names and the drawing of JSON maps
   concept-map check --coverage [--json] <file.cmp>...  report unshown declarations
-  concept-map check --all-orders <file.cmp>...  verify parallel orders
+  concept-map check --all-orders [--json] <file.cmp>...  verify parallel orders
   concept-map fmt [--check] <file.cmp>...      format files or list those that would change
   concept-map compile <file.cmp>               print the program as JSON
   concept-map run <file.cmp> [--scenario NAME] print scenario traces as JSON
@@ -84,9 +84,20 @@ async function checkCommand(args: string[]): Promise<number | undefined> {
     return 2;
   }
   if (coverage) return (await import("./cli/coverage.js")).checkCoverage(args);
-  if (allOrders)
-    return (await import("./cli/all-orders-command.js")).checkAllOrders(args);
-  return (await import("./cli/commands.js")).check(args);
+  const files = args.filter(
+    (arg) => arg !== "--json" && arg !== "--all-orders",
+  );
+  if (!files.length || files.some((file) => file.startsWith("--"))) return;
+  const { CheckOutput } = await import("./cli/diagnostics.js");
+  const output = new CheckOutput(args.includes("--json"));
+  const status = allOrders
+    ? (await import("./cli/all-orders-command.js")).checkAllOrders(
+        files,
+        output,
+      )
+    : await (await import("./cli/commands.js")).check(files, output);
+  output.finish();
+  return status;
 }
 
 function peerSpecifier(name: string): string {

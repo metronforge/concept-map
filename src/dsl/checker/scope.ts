@@ -1,6 +1,8 @@
 import type { EntityDecl, Expr, Span, TypeRef, ValueDecl } from "../ast.js";
 import { expressionSpan } from "../ast/position.js";
 import { DslModelError } from "../errors.js";
+import type { ErrorCode } from "../error-codes.js";
+import { suggest } from "../suggestions.js";
 import type { Program } from "../program-types.js";
 import { canEqual, describe, UNKNOWN, type Known } from "./types.js";
 
@@ -32,19 +34,42 @@ export class Scope {
       this.names.set(name, { kind: "entity", name: type });
   }
 
-  protected fail(message: string, at?: Expr | Span): never {
+  protected fail(
+    message: string,
+    at?: Expr | Span,
+    code: ErrorCode = "invalid-type",
+    fix?: string,
+    end?: Span,
+  ): never {
     const span = at && ("kind" in at ? expressionSpan(at) : at);
     const { scenario, step } = this.owner;
     throw new DslModelError(
       message,
       span ?? this.owner.span,
       scenario === undefined ? undefined : { scenario, step },
+      { code, fix, end },
     );
   }
 
+  protected knownName(name: string, env: Env): Known | undefined {
+    return env.get(name) ?? this.names.get(name);
+  }
+
   protected nameType(name: string, env: Env, at?: Expr | Span): Known {
-    const type = env.get(name) ?? this.names.get(name);
-    return type ?? this.fail(`unknown name "${name}"`, at);
+    const type = this.knownName(name, env);
+    return (
+      type ??
+      this.fail(
+        `unknown name "${name}"`,
+        at,
+        "unknown-name",
+        suggest(name, [
+          ...env.keys(),
+          ...this.names.keys(),
+          ...(at && "kind" in at ? ["true", "false", "none"] : []),
+        ]),
+      )
+    );
   }
 
   protected propertyType(
@@ -52,11 +77,19 @@ export class Scope {
     property: string,
     at?: Expr | Span,
   ): TypeRef {
-    const found = this.entities
-      .get(entity)!
-      .properties.find(({ name }) => name === property);
+    const properties = this.entities.get(entity)!.properties;
+    const found = properties.find(({ name }) => name === property);
     return (
-      found?.type ?? this.fail(`${entity} has no property "${property}"`, at)
+      found?.type ??
+      this.fail(
+        `${entity} has no property "${property}"`,
+        at,
+        "unknown-property",
+        suggest(
+          property,
+          properties.map(({ name }) => name),
+        ),
+      )
     );
   }
 

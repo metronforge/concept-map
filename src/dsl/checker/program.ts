@@ -1,4 +1,6 @@
-import type { Assignment, Expr, OpDecl } from "../ast.js";
+import type { Assignment, Expr, OpDecl, Param } from "../ast.js";
+import { stepPosition } from "../ast/step-position.js";
+import { suggest } from "../suggestions.js";
 import { DslModelError } from "../errors.js";
 import type { FlatScenario, FlatStep, Program } from "../program-types.js";
 import { Expressions } from "./expressions.js";
@@ -75,13 +77,42 @@ class ProgramChecker extends Expressions {
     const { by } = step;
     if (performer && by !== undefined)
       this.attempt(owner, () =>
-        this.assignable(
-          { kind: "name", name: by, text: by },
-          performer.type,
-          `performer of ${op.name}`,
-          EMPTY,
-        ),
+        this.performer(step, by, op.name, performer.type),
       );
+  }
+
+  private performer(
+    step: FlatStep,
+    name: string,
+    op: string,
+    type: Param["type"],
+  ): void {
+    if (!this.knownName(name, EMPTY)) {
+      const { start, end } = stepPosition(step.span, "by");
+      const instances = this.program.instances.filter(
+        (instance) => step.lane === undefined || instance.name === step.lane,
+      );
+      const candidates =
+        type.kind === "named"
+          ? instances.filter((instance) => instance.type === type.name)
+          : [];
+      this.fail(
+        `unknown name "${name}"`,
+        start,
+        "unknown-instance",
+        suggest(
+          name,
+          candidates.map((instance) => instance.name),
+        ),
+        end,
+      );
+    }
+    this.assignable(
+      { kind: "name", name, text: name },
+      type,
+      `performer of ${op}`,
+      EMPTY,
+    );
   }
 
   private assignments(
@@ -98,15 +129,28 @@ class ProgramChecker extends Expressions {
     const [head, ...rest] = target;
     const property = rest.pop();
     if (head === undefined || property === undefined)
-      this.fail(`cannot assign to "${path}": name an entity's property`, span);
+      this.fail(
+        `cannot assign to "${path}"`,
+        span,
+        "invalid-target",
+        "name an entity's property",
+      );
     let owner = this.nameType(head, env, span);
     for (const link of rest) {
       if (owner.kind !== "entity")
-        this.fail(`${path}: ${link} is reached through a non-entity`, span);
+        this.fail(
+          `${path}: ${link} is reached through a non-entity`,
+          span,
+          "invalid-target",
+        );
       owner = this.declared(this.propertyType(owner.name, link, span));
     }
     if (owner.kind !== "entity")
-      this.fail(`${path}: the owner is none or not an entity`, span);
+      this.fail(
+        `${path}: the owner is none or not an entity`,
+        span,
+        "invalid-target",
+      );
     const type = this.propertyType(owner.name, property, span);
     this.assignable(value, type, path, env);
   }

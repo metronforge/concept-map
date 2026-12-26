@@ -33,7 +33,7 @@ const expected = {
   "./color":
     "ColorDefect ColorError ColorReport ContrastMetric PairMetric Palette PaletteOptions Theme Vision checkColors palette",
   "./dsl":
-    "ArrowDecl Assignment BinaryOp Change DefineDecl DslError DslModelError DslScenarioError DslSyntaxError EndDecl EntityDecl ErrorContext Expr FileAst FlatScenario FlatStep IconDecl InstanceDecl Lane LookDecl OpDecl Order OrderItem Outcome Parallel Param PlaceDecl Program Property Relation Repeat ScenarioDecl ScenarioItem ShowPath Span State Step StepTrace Trace TypeRef UseDecl Val ValueDecl ValueDef isDslError loadProgram parse print runAll runScenario toSourceMap",
+    "ArrowDecl Assignment BinaryOp Change DefineDecl DslError DslErrorOptions DslModelError DslScenarioError DslSyntaxError EndDecl EntityDecl ErrorCode ErrorContext Expr FileAst FlatScenario FlatStep IconDecl InstanceDecl Lane LookDecl OpDecl Order OrderItem Outcome Parallel Param PlaceDecl Program Property Relation Repeat ScenarioDecl ScenarioItem ShowPath Span State Step StepTrace Trace TypeRef UseDecl Val ValueDecl ValueDef errorCodes isDslError loadProgram parse print runAll runScenario toSourceMap",
 };
 test("the built entries export exactly the reviewed names", async (t) => {
   assert.deepEqual(

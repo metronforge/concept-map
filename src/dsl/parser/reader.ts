@@ -4,8 +4,17 @@ import { DslSyntaxError } from "../errors.js";
 import { CommentCollector } from "./comments.js";
 import { endToken, unquote, type Token } from "./tokens.js";
 
+interface ClauseLead {
+  readonly token: Token;
+  readonly expected: readonly string[];
+}
+
 export class UnexpectedToken extends Error {
-  constructor(readonly token: Token) {
+  constructor(
+    readonly token: Token,
+    readonly expected: readonly string[] = [],
+    readonly previousClause?: ClauseLead,
+  ) {
     super();
   }
 }
@@ -19,6 +28,10 @@ export interface Node {
 export class Reader {
   private index = 0;
   private readonly end: Token;
+  private seen?: Token;
+  private choices = new Set<string>();
+  private clause?: ClauseLead;
+  private previousClause?: ClauseLead;
   readonly comments = new CommentCollector();
 
   constructor(
@@ -33,18 +46,41 @@ export class Reader {
     return this.tokens[this.index + ahead] ?? this.end;
   }
 
+  consider(...kinds: string[]): void {
+    const token = this.peek();
+    if (this.seen !== token) {
+      this.seen = token;
+      this.choices = new Set();
+    }
+    for (const kind of kinds) this.choices.add(kind);
+  }
+
   at(...kinds: string[]): boolean {
+    this.consider(...kinds);
     return kinds.includes(this.peek().kind);
+  }
+
+  /** A name here can be consumed by the preceding clause's variable-length part. */
+  clauseStarts(expected: readonly string[]): void {
+    const token = this.peek();
+    if (token.kind === "name" && this.peek(-1).endLine < token.startLine)
+      this.clause = { token, expected };
   }
 
   take(...kinds: string[]): Token {
     const token = this.peek();
-    if (!kinds.includes(token.kind)) throw new UnexpectedToken(token);
+    if (!this.at(...kinds))
+      throw new UnexpectedToken(token, [...this.choices], this.previousClause);
     if (
       token.kind === "number literal" &&
       !Number.isFinite(Number(token.image))
     )
-      throw new DslSyntaxError("number is too large", this.span(token));
+      throw new DslSyntaxError("number is too large", this.span(token), {
+        code: "number-too-large",
+        end: this.tokenEnd(token),
+      });
+    this.previousClause =
+      this.clause?.token === token ? this.clause : undefined;
     this.index++;
     return token;
   }
@@ -89,6 +125,14 @@ export class Reader {
     };
   }
 
+  private tokenEnd(token: Token): Span {
+    return {
+      file: this.file,
+      line: token.startLine,
+      column: token.startColumn + token.image.length,
+    };
+  }
+
   rejectComposite(separator: ":" | "="): void {
     const open = this.peek();
     if (
@@ -99,6 +143,7 @@ export class Reader {
       throw new DslSyntaxError(
         "composite values are not supported yet",
         this.span(open),
+        { code: "unsupported-syntax", end: this.tokenEnd(open) },
       );
   }
 }

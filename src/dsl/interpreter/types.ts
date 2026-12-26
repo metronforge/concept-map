@@ -6,7 +6,7 @@ import type {
   TypeRef,
   ValueDecl,
 } from "../ast.js";
-import { conformValue } from "./declared-value.js";
+import { conformValue, invalidType } from "./declared-value.js";
 import type { Program } from "../program.js";
 import {
   equal,
@@ -15,7 +15,6 @@ import {
   isEnum,
   isRef,
   isSet,
-  show,
   type Change,
   type Env,
   type State,
@@ -51,19 +50,22 @@ export abstract class TypedState {
     return structuredClone(this.state);
   }
 
-  // ----- reading -----
-
   private entityOf(ref: string): EntityDecl {
     const type = this.instanceTypes.get(ref);
     const entity = type === undefined ? undefined : this.entities.get(type);
-    if (!entity) throw new Fault(`unknown instance "${ref}"`);
+    if (!entity)
+      throw new Fault("unknown-instance", `unknown instance "${ref}"`);
     return entity;
   }
 
   private propertyType(ref: string, property: string): TypeRef {
     const entity = this.entityOf(ref);
     const prop = entity.properties.find((p) => p.name === property);
-    if (!prop) throw new Fault(`${entity.name} has no property "${property}"`);
+    if (!prop)
+      throw new Fault(
+        "unknown-property",
+        `${entity.name} has no property "${property}"`,
+      );
     return prop.type;
   }
 
@@ -71,14 +73,12 @@ export abstract class TypedState {
     const type = this.propertyType(ref, property);
     const value = this.state[ref]?.[property] ?? implicitValue(type);
     if (value !== undefined) return value;
-    throw new Fault(`${ref}.${property} is not set`);
+    throw new Fault("unset-value", `${ref}.${property} is not set`);
   }
 
-  // ----- type conformance -----
-
   conform(value: Val, type: TypeRef, what: string): void {
-    const fail = (expected: string) => {
-      throw new Fault(`${what} must be ${expected}, got ${show(value)}`);
+    const fail = (expected: string): never => {
+      throw invalidType(value, what, expected);
     };
     switch (type.kind) {
       case "number":
@@ -110,17 +110,17 @@ export abstract class TypedState {
   ): void {
     if (value === null) {
       if (optional) return;
-      throw new Fault(`${what} cannot be none`);
+      throw new Fault("invalid-value", `${what} cannot be none`);
     }
     const entity = this.entities.get(name);
     if (entity) {
       if (!isRef(value) || this.instanceTypes.get(value.ref) !== name) {
-        throw new Fault(`${what} must be a ${name}, got ${show(value)}`);
+        throw invalidType(value, what, `a ${name}`);
       }
       return;
     }
     const decl = this.values.get(name);
-    if (!decl) throw new Fault(`unknown type "${name}"`);
+    if (!decl) throw new Fault("unknown-type", `unknown type "${name}"`);
     conformValue(value, decl.def, what);
   }
 
@@ -138,8 +138,6 @@ export abstract class TypedState {
     return env;
   }
 
-  // ----- writing -----
-
   /** Resolves a target path to (instance, property) without changing anything. */
   private target(
     path: readonly string[],
@@ -148,20 +146,22 @@ export abstract class TypedState {
     const [head, ...rest] = path;
     const property = rest.pop();
     if (head === undefined || property === undefined) {
-      throw new Fault(
-        `cannot assign to "${path.join(".")}": name an entity's property`,
-      );
+      throw invalidAssignment(path);
     }
     let current = this.evaluate({ kind: "name", name: head, text: head }, env);
     for (const p of rest) {
       if (!isRef(current))
         throw new Fault(
+          "invalid-target",
           `${path.join(".")}: ${p} is reached through a non-entity`,
         );
       current = this.read(current.ref, p);
     }
     if (!isRef(current))
-      throw new Fault(`${path.join(".")}: the owner is none or not an entity`);
+      throw new Fault(
+        "invalid-type",
+        `${path.join(".")}: the owner is none or not an entity`,
+      );
     return { ref: current.ref, property };
   }
 
@@ -188,4 +188,12 @@ export abstract class TypedState {
     }
     return changes;
   }
+}
+
+function invalidAssignment(path: readonly string[]): Fault {
+  return new Fault(
+    "invalid-target",
+    `cannot assign to "${path.join(".")}"`,
+    "name an entity's property",
+  );
 }

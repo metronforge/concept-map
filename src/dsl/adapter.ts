@@ -27,18 +27,27 @@ type View = "interaction" | "states";
 
 function sharedView(traces: readonly Trace[]): View {
   if (traces.length === 0)
-    throw new DslModelError("the file has no scenarios to draw");
+    throw new DslModelError(
+      "the file has no scenarios to draw",
+      undefined,
+      undefined,
+      { code: "invalid-map" },
+    );
   const views = new Set(traces.map((t) => t.view ?? "interaction"));
   if (views.size > 1) {
     throw new DslModelError(
       `all scenarios of one map must use the same view, found: ${[...views].join(", ")}`,
+      undefined,
+      undefined,
+      { code: "invalid-map" },
     );
   }
   const view = [...views][0];
   if (view !== "interaction" && view !== "states") {
-    throw new DslModelError(
-      `unknown view "${view}"; use interaction or states`,
-    );
+    throw new DslModelError(`unknown view "${view}"`, undefined, undefined, {
+      code: "invalid-view",
+      fix: "use interaction or states",
+    });
   }
   return view;
 }
@@ -130,6 +139,9 @@ function checkedMap(map: unknown): SourceMap {
     const issue = parsed.error.issues[0];
     throw new DslModelError(
       `the generated map is not a valid concept-map source: ${issue?.path.join(".")}: ${issue?.message}`,
+      undefined,
+      undefined,
+      { code: "invalid-map" },
     );
   }
   return parsed.data;

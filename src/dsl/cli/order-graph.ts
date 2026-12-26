@@ -136,5 +136,6 @@ export function available(
     undefined,
     `lanes wait for each other: ${waiting.map((step) => JSON.stringify(step.label)).join(", ")}`,
     waiting[0]?.span,
+    { code: "lane-deadlock" },
   );
 }

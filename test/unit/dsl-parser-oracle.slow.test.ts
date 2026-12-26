@@ -41,6 +41,34 @@ function withoutPlace(result: ReturnType<typeof outcome>) {
   };
 }
 
+function legacyDetail(message: string): string {
+  return message.replace(
+    /(?:; choose another name|: name an entity's property|: add "by <[^>]+>"|; name one with "outcome"|; use interaction or states)$/,
+    "",
+  );
+}
+
+function compare(
+  after: ReturnType<typeof outcome>,
+  before: ReturnType<typeof outcome>,
+  file: string,
+) {
+  if ("kind" in before && before.kind === "syntax") {
+    assert.ok("kind" in after, file);
+    assert.equal(after.kind, before.kind, file);
+    assert.deepEqual(after.data, before.data, file);
+    assert.ok(after.message.startsWith(legacyDetail(before.message)), file);
+  } else if ("kind" in before) {
+    assert.deepEqual(
+      after,
+      { ...before, message: legacyDetail(before.message) },
+      file,
+    );
+  } else {
+    assert.deepEqual(after, before, file);
+  }
+}
+
 const read = (file: string) => readFileSync(file, "utf8");
 
 function readLegacyCorpus(file: string): string {
@@ -82,9 +110,9 @@ test("the corpus, library and every rejection match the reference at the same po
       return toSourceMap(program, runAll(program));
     });
     assert.ok("kind" in before, file);
-    assert.deepEqual(withoutPlace(after), withoutPlace(before), file);
+    compare(withoutPlace(after), withoutPlace(before), file);
     const source = readLegacyCorpus(file);
-    assert.deepEqual(
+    compare(
       outcome(() => parse(source, file)),
       outcome(() => reference(source, file)),
       file,
@@ -132,7 +160,7 @@ test("matches 6250 printed programs and single-token changes", () => {
       assert.deepEqual(parse(text), reference(text));
       for (const kind of ["remove", "double", "swap", "cut"] as const) {
         const edited = mutate(text, seed, kind);
-        assert.deepEqual(
+        compare(
           outcome(() => parse(edited)),
           outcome(() => reference(edited)),
           kind + ":\n" + edited,

@@ -59,6 +59,7 @@ DOM types (`tsconfig.core.json`). Keep optional code out of unrelated entries.
   map nor playback loads an engine or solver.
 - Keep `color` and `trace` independent. No other module imports either.
   Trace may import types from elsewhere in the library.
+- `./playwright` records a versioned run separately from the DSL and player. Only the draft command reads it.
 
 ## 4. Where objects, where functions (ADR 0001)
 

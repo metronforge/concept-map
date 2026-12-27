@@ -33,6 +33,7 @@ try {
     trace: "trace/index",
     color: "color/index",
     dsl: "dsl/index",
+    playwright: "playwright/index",
   })) {
     const config = ExtractorConfig.prepare({
       configObject: {
@@ -42,7 +43,9 @@ try {
         apiReport: {
           ...base.apiReport,
           reportFileName: `${name}.api.md`,
-          ...(name === "dsl" && { tagsToReport: { "@experimental": true } }),
+          ...((name === "dsl" || name === "playwright") && {
+            tagsToReport: { "@experimental": true },
+          }),
         },
       },
       configObjectFullPath: process.cwd() + "/api-extractor.json",

@@ -40,6 +40,7 @@
     "examples/dsl/corpus/kitchen.cmp",
     "examples/dsl/stdlib/",
     "docs/AUTHORING.md",
+    "docs/PLAYWRIGHT.md",
     "docs/dsl/REFERENCE.md",
     "docs/FORMAT.md",
     "source-map.schema.json",
@@ -91,6 +92,11 @@
     "./dsl": {
       "types": "./dist/dsl/index.d.ts",
       "import": "./dist/dsl/index.js"
+    },
+    "./playwright": {
+      "types": "./dist/playwright/index.d.ts",
+      "import": "./dist/playwright/index.js",
+      "default": "./dist/playwright/index.js"
     }
   },
   "peerDependencies": {

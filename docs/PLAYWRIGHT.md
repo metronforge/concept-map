@@ -1,0 +1,58 @@
+# Draft a process from a Playwright run
+
+The reporter, run format and draft command are experimental and outside [the language stability promise](https://github.com/metronforge/concept-map/blob/main/docs/adr/0042-language-stability.md). Use Playwright Test 1.63.0 or later. Its reporter supplies both locator subtitles and step parameters.
+
+## Set up in three steps
+
+1. Install `@metronforge/concept-map` and `zod` in your Playwright project. Add the reporter to your Playwright config. Install `@dagrejs/dagre` if you want to check the drawing.
+
+   ```ts
+   import { defineConfig } from "@playwright/test";
+
+   export default defineConfig({
+     reporter: [["list"], ["@metronforge/concept-map/playwright"]],
+   });
+   ```
+
+2. To include page requests, use the automatic fixture in your test files. Run Playwright as usual. The reporter writes one JSON file per attempt, including retries. Pass `{ outputDir: "runs" }` as the second item in the reporter entry to change the default `concept-map-runs` folder.
+
+   ```ts
+   import { test as base } from "@playwright/test";
+   import { recordRequests } from "@metronforge/concept-map/playwright";
+
+   export const test = base.extend<{ capture: void }>({
+     capture: [recordRequests, { auto: true }],
+   });
+   ```
+
+3. Draft from one run file, review the result, and add the `requires` and `rule` clauses you want to test.
+
+   ```sh
+   npx concept-map draft concept-map-runs/default-sign-in-attempt-1.json -o sign-in.cmp
+   npx concept-map check --all-orders sign-in.cmp
+   ```
+
+   Omit `-o` for standard output. Use `--force` to replace an existing draft.
+
+## Shape the draft
+
+Add `--rules rules.json` to hide events, name boxes or group consecutive test actions. Each group makes one box and one step. Its note lists the actions. Page requests between those actions appear after the group. An explicit group takes priority over an outermost `test.step` block.
+
+```json
+{
+  "hide": ["GET /reset"],
+  "names": { "GET /api/orders": "Orders API" },
+  "groups": {
+    "Sign in": {
+      "box": "Sign-in form",
+      "events": ["fill Email", "fill Password", "click Sign in"]
+    }
+  }
+}
+```
+
+## What the file contains
+
+Version 1 keeps the test title and status, actions and targets, relative times, failures, enclosing step titles, and available HTTP status codes. It leaves out typed and expected values, error text, headers, bodies, cookies, attachments, hosts, queries and fragments. Path segments become `…` if they cannot be percent-decoded, contain `@` after decoding, or are at least 16 characters long and contain only letters and digits. Segments of that length may also contain `- _ . ~ = + :` and are redacted when they contain a digit. Plain words joined by hyphens stay. Use the redacted path in a naming rule, for example `"POST /reset-password/…": "Password reset API"`. Text written by the author in test names, locators and step titles stays. Keep secrets out of those labels.
+
+The reporter cannot tell which click caused a request. The fixture records only page `fetch` and XHR requests. Those arrows start at the page. The open step shows navigation. Requests made by the test start at the test. The fixture can read responses from the built-in `request` and `page.request` contexts. Playwright's reporter alone has no HTTP status for those calls, or for separately created request contexts. The draft marks unknown statuses without guessing an outcome. Unsupported actions and hook and fixture steps are left out. A run with no recorded events gives a comment-only draft. The reporter warns once if it cannot record, and leaves the Playwright result alone.

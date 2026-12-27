@@ -4,14 +4,11 @@ import type { ResolvedMap } from "../../schema.js";
 import type { LayoutPoint, LayoutBox, LabelSize } from "../types.js";
 import { rectGap } from "./plane.js";
 import { contactReduction, lineGaps } from "./contact-reduction.js";
-import {
-  labelCandidates,
-  labelCost,
-  type Segment,
-} from "./label-candidates.js";
+import { insideViewport, position } from "./label-position.js";
 import { TEXT } from "./drawn.js";
 import { labelObstacles } from "./label-obstacles.js";
 import { labelBox } from "./number-placement.js";
+import { occupiedHeadingExtents } from "../heading-extents.js";
 
 /** Keep clear labels; reduce overlaps without introducing or deepening any. */
 export function placeLabels(
@@ -21,11 +18,37 @@ export function placeLabels(
   textSize = TEXT,
   margin?: number,
 ): ResolvedMap {
+  const placed = settle(map, fixed, [], measure, textSize, margin);
+  // Headings come second: a label may leave a heading, but never for a place
+  // that is worse for a box, an arrow or another label.
+  const headings = occupiedHeadingExtents(placed, placed).map(
+    ({ text }) => text.box,
+  );
+  return headings.length
+    ? settle(placed, fixed, headings, measure, textSize, margin)
+    : placed;
+}
+
+function settle(
+  map: ResolvedMap,
+  fixed: ReadonlySet<string>,
+  headings: LayoutBox[],
+  measure?: NodeTextMeasurer,
+  textSize = TEXT,
+  margin?: number,
+): ResolvedMap {
   // Every move reduces an integer penetration sum without worsening any gap,
   // so the initial finite sum bounds the number of successful passes.
   let current = map;
   for (;;) {
-    const next = placeLabelPass(current, fixed, measure, textSize, margin);
+    const next = placeLabelPass(
+      current,
+      fixed,
+      headings,
+      measure,
+      textSize,
+      margin,
+    );
     if (
       Object.keys(next.edges).every(
         (id) => next.edges[id] === current.edges[id],
@@ -39,16 +62,18 @@ export function placeLabels(
 function placeLabelPass(
   map: ResolvedMap,
   fixed: ReadonlySet<string>,
+  headings: LayoutBox[],
   measure?: NodeTextMeasurer,
   textSize = TEXT,
   margin?: number,
 ): ResolvedMap {
   const fields = labelObstacles(map, measure, textSize);
   const gaps = lineGaps(Object.values(fields.lines).flat());
+  const boxes = fields.nodes.concat(headings);
   const edges = { ...map.edges };
   for (const [id, box] of Object.entries(fields.boxes)) {
     if (fixed.has(`label:${id}`)) continue;
-    const obstacles = fields.nodes.concat(otherValues(fields.boxes, id));
+    const obstacles = boxes.concat(otherValues(fields.boxes, id));
     const contacts = reductions(box, obstacles, gaps);
     const edge = map.edges[id];
     const size = map.measurement!.labels[id];
@@ -116,70 +141,8 @@ function requiredPinStepContact(
   return !steps(box, paint);
 }
 
-function position(
-  at: LayoutPoint,
-  viewBox: LayoutBox,
-  contacts: (box: LayoutBox) => number,
-  steps: (box: LayoutBox, paint: LayoutBox) => boolean,
-  size: LabelSize,
-  obstacles: LayoutBox[],
-  own: Segment[],
-  other: Segment[],
-): LayoutPoint {
-  const box = labelBox(at, size, 0);
-  let best = at;
-  let cost = Infinity;
-  const limit = Math.hypot(viewBox[2], viewBox[3]);
-  for (const point of labelCandidates(box, own, limit, obstacles)) {
-    const baseline = candidateBaseline(point, box, at, size, viewBox);
-    // Judge the geometry reconstructed from the baseline we will store.
-    const candidate = labelBox(baseline, size, 0);
-    if (Math.hypot(candidate[0] - box[0], candidate[1] - box[1]) >= cost)
-      continue;
-    if (!insideViewport(candidate, viewBox)) continue;
-    const paint = labelBox(baseline, size, size.padding ?? 0);
-    const remaining = contacts(candidate);
-    if (!Number.isFinite(remaining) || !steps(candidate, paint)) continue;
-    const next =
-      remaining * 8 * limit + labelCost(candidate, box, own, other, limit);
-    if (next < cost) {
-      cost = next;
-      best = baseline;
-    }
-  }
-  return best;
-}
-
-function candidateBaseline(
-  [cx, cy]: LayoutPoint,
-  box: LayoutBox,
-  at: LayoutPoint,
-  size: LabelSize,
-  viewBox: LayoutBox,
-): LayoutPoint {
-  const padding = size.padding ?? 0;
-  const x = Math.max(
-    viewBox[0] + padding,
-    Math.min(viewBox[0] + viewBox[2] - box[2] - padding, cx),
-  );
-  const y = Math.max(
-    viewBox[1] + padding,
-    Math.min(viewBox[1] + viewBox[3] - box[3] - padding, cy),
-  );
-  return [at[0] + x - box[0], at[1] + y - box[1]];
-}
-
 function otherValues<T>(values: Record<string, T>, id: string): T[] {
   return Object.entries(values)
     .filter(([key]) => key !== id)
     .map(([, value]) => value);
-}
-
-function insideViewport(
-  [x, y, w, h]: LayoutBox,
-  [left, top, width, height]: LayoutBox,
-) {
-  return (
-    x >= left && y >= top && x + w <= left + width && y + h <= top + height
-  );
 }

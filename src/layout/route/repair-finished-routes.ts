@@ -7,6 +7,7 @@ import { drawnLines } from "../stages/drawn.js";
 import { judgeContacts } from "../stages/uncertainty.js";
 import { atWidth, drawingSize } from "../width.js";
 import {
+  deferRepair,
   narrowWidthEm,
   optionalWork,
   type DrawingOptions,
@@ -14,6 +15,19 @@ import {
 } from "../work.js";
 
 type Work = DrawingOptions & Pick<ReturnType<typeof layoutWork>, "check">;
+
+/** In a resized drawing right-angled arrows can change the height, never the
+ * width. Resizing reads only the width, so the search can wait for the last
+ * draw. Arrows from or to a frame do not wait: their search can fail. */
+export function routesLater(source: SourceMap, work: DrawingOptions) {
+  return (
+    work[deferRepair] &&
+    work[narrowWidthEm] !== undefined &&
+    Object.values(source.edges).every(({ from, to }) =>
+      [from, to].every((id) => Object.hasOwn(source.nodes, id)),
+    )
+  );
+}
 
 export async function chosenRouting(
   source: SourceMap,

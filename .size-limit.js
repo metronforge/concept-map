@@ -6,8 +6,8 @@ const cases = [
     path: "dist/dsl/index.js",
     gzip: true,
     // Blank lines, broken conditions and expression texts in one form.
-    // Measured 34960 B + 100 B.
-    limit: "35060 B",
+    // Measured 35197 B + 100 B.
+    limit: "35297 B",
   },
   {
     name: "trace recorder (without DOM or Zod)",
@@ -113,8 +113,8 @@ const cases = [
     name: "right-angled routing (standalone on-demand entry)",
     path: "dist/layout/route/right-angled.js",
     gzip: true,
-    // Check and widen right-angled corridors. Measured 31216 B + 100 B.
-    limit: "31316 B",
+    // Refuse a proposal before its labels are placed. Measured 31331 B + 100 B.
+    limit: "31431 B",
   },
   {
     name: "layout check (quality report with font tables, without Zod)",

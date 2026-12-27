@@ -1,4 +1,5 @@
 import type { CheckOutput } from "./diagnostics.js";
+import type { DslError } from "../errors.js";
 import type { FlatScenario } from "../program.js";
 import { allOrders, ORDER_LIMIT } from "./all-orders.js";
 import { endErrors } from "./order-ends.js";
@@ -11,7 +12,7 @@ function report(
   output: CheckOutput,
 ): boolean {
   if (result.failure) {
-    const fix = afterFix(scenario, result.after);
+    const fix = advice(scenario, result.failure.error, result.after);
     output.error(file, result.failure.error, fix);
     const names = result.failure.order.map((index) =>
       JSON.stringify(scenario.steps[index]!.label),
@@ -29,6 +30,18 @@ function report(
     `ok    ${file}: ${JSON.stringify(scenario.name)}: all orders checked (${result.visited} states); ${labels.size > 1 ? "different ends" : "end"}: ${ends}`,
   );
   return true;
+}
+
+/** Two results of a race are often both right, so an end comes before a wait. */
+function advice(
+  scenario: FlatScenario,
+  error: DslError,
+  after: ReturnType<typeof allOrders>["after"],
+) {
+  const wait = afterFix(scenario, after);
+  if (error.code !== "no-end") return wait;
+  const end = "add an end for this result";
+  return wait ? `${end}, or ${wait}` : end;
 }
 
 function afterFix(

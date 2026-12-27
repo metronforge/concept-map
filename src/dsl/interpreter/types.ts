@@ -8,11 +8,11 @@ import type {
 } from "../ast.js";
 import { conformValue, invalidType } from "./declared-value.js";
 import type { Program } from "../program.js";
+import { checkSingleValues, type Group } from "./single-values.js";
 import {
   equal,
   Fault,
   implicitValue,
-  isEnum,
   isRef,
   isSet,
   type Change,
@@ -163,8 +163,8 @@ export abstract class TypedState {
   }
 
   /** Evaluates every assignment against the current state, then applies them all. */
-  assign(assignments: readonly Assignment[], env: Env): Change[] {
-    const planned = assignments.map((a) => {
+  assign(from: readonly Assignment[], env: Env, group?: Group): Change[] {
+    const planned = from.map((a) => {
       const { ref, property } = this.target(a.target, env);
       const value = this.evaluate(a.value, env);
       this.conform(
@@ -172,8 +172,9 @@ export abstract class TypedState {
         this.propertyType(ref, property),
         `${ref}.${property}`,
       );
-      return { ref, property, value };
+      return { ref, property, value, from: a };
     });
+    if (group) checkSingleValues(planned, group);
     const changes: Change[] = [];
     for (const { ref, property, value } of planned) {
       const record = (this.state[ref] ??= {});

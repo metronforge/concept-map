@@ -61,6 +61,7 @@ entity type. Outcome names are local to an operation.
 Each scenario starts fresh. The interpreter applies property defaults first, then the assignments in `start`. Within
 each group, it evaluates all assignments against the same state before writing any values. So a value in `start`
 that reads a property set by the same `start` is an error (`invalid-start`). Write the value out again instead.
+Setting one property of an instance twice in one `start` or step is an error too (`double-assignment`), even to equal values.
 
 Loading a file checks the types of all expressions once, also where no scenario comes. Comparing values that can never be
 equal is an error too. Values that may be `none`, unset properties and number ranges are checked during the run.
@@ -279,7 +280,7 @@ Install `@metronforge/concept-map` and add `@dagrejs/dagre` for preview and watc
 | `concept-map check [--json] <files>`              | Loads and runs every scenario. Reports reached ends, the first failure of each scenario, and up to 20 wrong types per file.                                          |
 | `concept-map check <map.json>...`                 | Checks the fields, names and drawing of JSON maps, laid out with dagre at their natural width. Does not check the logic of the story.                                |
 | `concept-map check --drawing [--json] <files>`    | Also lays each process out with dagre and lists hard defects and dropped hints. Cannot combine with `--coverage` or `--all-orders`.                                  |
-| `concept-map check --coverage [--json] <files>`   | Reports unused operations, unreached outcomes and ends, and unseen enum values by file. Incomplete coverage exits 0.                                                 |
+| `concept-map check --coverage [--json] <files>`   | Reports unused operations, unreached outcomes and ends, and unseen enum values by file. Runs one order of the lanes. Incomplete coverage exits 0.                    |
 | `concept-map check --all-orders [--json] <files>` | Tries all lane orders, up to 50,000 states per scenario. Exits 1 with a shortest failure, unreachable ends or an incomplete check. Cannot combine with `--coverage`. |
 | `concept-map fmt <files>`                         | Formats each file in place, preserving comments. Only the file's syntax is needed.                                                                                   |
 | `concept-map fmt --check <files>`                 | Lists the files that would change as `file:line`, with the first line that differs. Exits with 1 if there are any. Writes no files.                                  |
@@ -316,6 +317,7 @@ An ellipsis shortens a path, position or list of facts. See the [authoring guide
 Where available, the tools prefix the message with `file:line:column`, `scenario "…"` and `step "…"`. For
 `unexpected end of file`, the parser reports `-1:-1` because there is no next token. The `check` command prefixes
 failures with `FAIL`. Failed conditions report up to four facts read from the state, with false facts first.
+For a broken rule, the facts that the step has just changed come before all others.
 
 `DslError.kind` (`syntax`, `model` or `scenario`) and `DslError.code` stay stable across versions, while message wording may change.
 The data includes the span, scenario and step when known. `check --json` writes LSP diagnostics grouped by file, including imports, with no error count limit.
@@ -412,6 +414,7 @@ The data includes the span, scenario and step when known. `check --json` writes 
 | `no end state reached (declared: "Signed in") (signIn.clicked is false)`                   | [missed-end.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/missed-end.cmp)                                                    | `no-end`               |
 | Another outcome's `when` is true as well as that of the named one                          | [two-true-outcomes.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/two-true-outcomes.cmp)                                      | `ambiguous-outcome`    |
 | A `start` value reads a property that the same `start` sets                                | [start-reads-itself.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/start-reads-itself.cmp)                                    | `invalid-start`        |
+| `thermo.reading is set twice in one step (a.reading and b.reading)`                        | [set-twice-in-step.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/set-twice-in-step.cmp)                                      | `double-assignment`    |
 | No order reaches a declared `end`                                                          | [unreachable-end.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/all-orders/unreachable-end.cmp) with `check --all-orders`     | `unreachable-end`      |
 | The check of all orders stopped before it had tried them all                               | [orders-incomplete.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/all-orders/orders-incomplete.cmp) with `check --all-orders` | `orders-incomplete`    |
 

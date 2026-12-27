@@ -15,7 +15,23 @@ function placeAt(path: string, places: readonly PlaceDecl[]) {
   return index === undefined ? undefined : places[Number(index)];
 }
 
-function why(hint: UnsupportedHint, places: readonly PlaceDecl[]) {
+type NameOf = (id: string) => { readonly text: string };
+const MOST = 4;
+
+/** The arrows and boxes that layout found in the way of a hint. */
+function involved({ conflicts = [] }: UnsupportedHint, nameOf: NameOf): string {
+  const ids = conflicts.filter((id) => !/^(layout\.hints\[|lanes\.)/.test(id));
+  if (!ids.length) return "";
+  const names = ids.slice(0, MOST).map((id) => nameOf(id).text);
+  const more = ids.length > MOST ? ` and ${ids.length - MOST} more` : "";
+  return ` (${names.join(", ")}${more})`;
+}
+
+function why(
+  hint: UnsupportedHint,
+  places: readonly PlaceDecl[],
+  nameOf: NameOf,
+) {
   if (hint.reason === "contradiction") {
     const conflicts =
       hint.conflicts?.filter((path) => path !== hint.path) ?? [];
@@ -23,25 +39,27 @@ function why(hint: UnsupportedHint, places: readonly PlaceDecl[]) {
       const place = placeAt(path, places);
       return place
         ? `${place.span.file}:${place.span.line}:${place.span.column} (${placeText(place)})`
-        : path;
+        : nameOf(path).text;
     });
     return names.length
       ? `it contradicts ${names.join(", ")}`
       : "it contradicts the placement constraints";
   }
-  if (hint.message === "rerouting would add crossings")
-    return "it would add crossings";
-  return (
-    hint.message ??
-    (hint.reason === "undecided"
-      ? "layout could not find a drawing that follows it"
-      : "this layout does not support it")
-  );
+  const reason =
+    hint.message === "rerouting would add crossings"
+      ? "it would add crossings"
+      : (hint.message ??
+        (hint.reason === "undecided"
+          ? "layout could not find a drawing that follows it"
+          : "this layout does not support it"));
+  return reason + involved(hint, nameOf);
 }
 
+/** `nameOf` turns the ids of arrows, boxes and lanes into the author's words. */
 export function hintWarnings(
   emit: (warning: HintWarning) => void,
   places: readonly PlaceDecl[] = [],
+  nameOf: NameOf = (text) => ({ text }),
 ) {
   return (hints: readonly UnsupportedHint[]) => {
     for (const hint of hints) {
@@ -50,7 +68,7 @@ export function hintWarnings(
       emit({
         path: hint.path,
         span: place?.span,
-        message: `${name} is not followed: ${why(hint, places)}`,
+        message: `${name} is not followed: ${why(hint, places, nameOf)}`,
       });
     }
   };

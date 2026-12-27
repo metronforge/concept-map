@@ -35,7 +35,7 @@ export function initialize(machine: Machine, scenario: FlatScenario): State {
   });
   machine.assign(defaults, new Map());
   checkStart(machine, scenario.start);
-  machine.assign(scenario.start, new Map());
+  machine.assign(scenario.start, new Map(), "start");
   checkRules(machine, " at the start");
   return machine.snapshot();
 }
@@ -58,7 +58,7 @@ export function runStep(
   const op = machine.program.ops.find((o) => o.name === step.op)!;
   const args = step.args.map((a) => machine.evaluate(a, new Map()));
   const { outcome, changes } = apply(machine, op, step, args);
-  checkRules(machine);
+  checkRules(machine, "", changes);
   return {
     index,
     label: step.label,

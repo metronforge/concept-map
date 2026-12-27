@@ -3,6 +3,8 @@ import type { LabelMeasurer } from "../measurement.js";
 import { TEXT } from "../node-attachments.js";
 import type { Measurer } from "../ports.js";
 import { checkThresholds } from "../stages/contact-inputs.js";
+import { crossingPairs } from "../stages/contacts.js";
+import { drawnLines } from "../stages/drawn.js";
 import type { LayoutReport } from "../stages/quality.js";
 import { drawingSize } from "../width.js";
 import { routeLineScores } from "./shared-lines.js";
@@ -18,7 +20,7 @@ export async function rightAngleScreen(
   const { check } = await import("../stages/report.js");
   const before = check(source, ordinary, options);
   const hard = comparableHard(ordinary, before, tolerance);
-  return (candidate: ResolvedMap, display = measure) => {
+  const accepts = (candidate: ResolvedMap, display = measure) => {
     const current = displayOptions(display);
     const after = check(source, candidate, current);
     return (
@@ -33,6 +35,10 @@ export async function rightAngleScreen(
         hard
     );
   };
+  // Crossings need no labels, so most proposals are refused without them.
+  const crosses = (paths: ResolvedMap) =>
+    crossingPairs(drawnLines(paths)).count > before.crossings.count;
+  return Object.assign(accepts, { crosses });
 }
 
 function displayOptions(measure: Measurer) {

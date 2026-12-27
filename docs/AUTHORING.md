@@ -148,7 +148,7 @@ Use short labels, one action per step and about 12 nodes at most. Write one run 
 - **Outcomes** name different results of one operation. Use a guard for each.
 - **Variables** expose values readers need. Use `show` in `.cmp` or `variables` and hop `set` in JSON.
 - **Races** need one `end` for each result. The first `end` that matches counts. Plain `check` and the map show one run, and the lane written first moves first.
-  `--all-orders` tries the others. If it says `needs after` and both results are allowed, add an `end`. The `after` would remove the race.
+  `--all-orders` tries the others. When a result fits no `end`, it offers two ways: add an `end` if the result is allowed, or an `after`, which removes the race.
 - **Shared instances** can be named inside an operation, as in `effect shelf.full := true`. In `view interaction`, arrows go only to arguments.
 - **Constants** are definitions without parameters. Write `define maxTries() = 2` and use `maxTries()`.
 - **Kinds** explain what nodes stand for with icons or colours. Use `look` in `.cmp` or `kinds` in JSON.
@@ -171,6 +171,7 @@ These words cannot be names in `.cmp`, even for properties. `use`, `value`, `ent
 | `click needs a performer`                                                | Put `by` and the test instance after the operation call.        |
 | `outcomes visible and enabled apply at the same time`                    | Make the conditions exclusive or put shared ones in `requires`. |
 | `thermo.reading reads charles.bodyTemp, which the same start sets`       | Write the value itself. Start sets all its values at once.      |
+| `thermo.reading is set twice in one step (a.reading and b.reading)`      | Keep one value. Two parameters here name the same instance.     |
 | `no end state reached (declared: "Signed in") (signIn.clicked is false)` | Add the missing sign-in step or fix the intended end condition. |
 | `no order ends at "Cancelled"`                                           | Fix its condition, move it above a wider end or remove it.      |
 | `not all orders checked (50000 states)`                                  | Split the scenario or add `after` where the order is fixed.     |

@@ -18,6 +18,7 @@ import { validateDrawing, resolveSource } from "./resolve-source.js";
 import {
   chosenRouting,
   repairFinishedRoutes,
+  routesLater,
 } from "./route/repair-finished-routes.js";
 /** Validate first, then measure and lay out; complete hand geometry is retained.
  * `layout` proposes a drawing; `check` judges it. Success here does not mean
@@ -145,8 +146,10 @@ async function repairSelectedDrawing(
   sketch: boolean,
 ) {
   const { name } = asPlacer(engine);
-  const routed = await chosenRouting(map, resolved, name, measurer, options);
+  const route = () => chosenRouting(map, resolved, name, measurer, options);
+  const first = routesLater(map, options) ? undefined : await route();
   const repair = async () => {
+    const routed = first ?? (await route());
     const repaired = await repairFinishedRoutes(map, routed, measurer, options);
     if (sketch && repaired !== resolved) {
       const finish = await import("./finish-sketch-request.js");
@@ -157,7 +160,7 @@ async function repairSelectedDrawing(
   const defer = options[deferRepair];
   if (!defer) return repair();
   defer(repair);
-  return routed;
+  return first ?? resolved;
 }
 
 /** Keep the sketch start from the current measured engine pass. */

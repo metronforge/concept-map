@@ -55,7 +55,9 @@ function buildLook(
   if (icon !== undefined && !own.has(icon) && !Object.hasOwn(builtIns, icon))
     throw new DslModelError(`unknown icon "${icon}"`, span, undefined, {
       code: "invalid-appearance",
-      fix: suggest(icon, [...own.keys(), ...Object.keys(builtIns)]),
+      fix:
+        suggest(icon, [...own.keys(), ...Object.keys(builtIns)]) ??
+        `use ${Object.keys(builtIns).join(", ")}, or declare your own with icon NAME "path"`,
     });
   if (color !== undefined && !/^#[0-9a-f]{6}$/i.test(color))
     throw new DslModelError(`invalid color "${color}"`, span, undefined, {

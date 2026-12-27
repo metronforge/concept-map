@@ -1,10 +1,15 @@
 import type { Machine } from "./evaluation.js";
 import { because, explain } from "./explain.js";
-import { Fault, type Env } from "./values.js";
+import { Fault, type Change, type Env } from "./values.js";
 
 export class RuleFault extends Fault {}
 
-export function checkRules(machine: Machine, phase = ""): void {
+/** `changes` are those of the step that has just run. */
+export function checkRules(
+  machine: Machine,
+  phase = "",
+  changes: readonly Change[] = [],
+): void {
   if (!machine.program.rules) return;
   const env: Env = new Map();
   for (const { name, body, span } of machine.program.rules) {
@@ -23,7 +28,7 @@ export function checkRules(machine: Machine, phase = ""): void {
     if (!holds)
       throw new RuleFault(
         "rule-broken",
-        `rule broken${phase}: ${name}${because(explain(machine, body, env))}, ${declared}`,
+        `rule broken${phase}: ${name}${because(explain(machine, body, env), changes)}, ${declared}`,
       );
   }
 }

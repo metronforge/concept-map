@@ -1,6 +1,6 @@
 import type { Expr } from "../ast.js";
 import type { Machine } from "./evaluation.js";
-import { isRef, show, type Env } from "./values.js";
+import { isRef, show, type Change, type Env } from "./values.js";
 
 function readFact(
   machine: Machine,
@@ -56,12 +56,18 @@ export function explain(
 }
 
 /** " (potatoes.form is peeled; …)", at most four facts; empty when none. */
-export function because(facts: readonly string[]): string {
+export function because(
+  facts: readonly string[],
+  changes: readonly Change[] = [],
+): string {
   if (facts.length === 0) return "";
-  // Facts that are false usually say why a condition failed: show them first.
-  const ordered = [...facts].sort(
-    (a, b) => Number(b.endsWith(" is false")) - Number(a.endsWith(" is false")),
-  );
+  // What has just changed comes first, then what is false: they usually say why
+  // a condition failed.
+  const rank = (fact: string) =>
+    (changes.some((c) => fact.startsWith(`${c.entity}.${c.property} is `))
+      ? 2
+      : 0) + Number(fact.endsWith(" is false"));
+  const ordered = [...facts].sort((a, b) => rank(b) - rank(a));
   const shown = ordered.slice(0, 4).join("; ");
   return ` (${shown}${facts.length > 4 ? "; …" : ""})`;
 }

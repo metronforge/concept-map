@@ -54,7 +54,7 @@ npx concept-map check --all-orders order.cmp
 
 <!-- prettier-ignore -->
 ```text
-FAIL  order.cmp:21:7: scenario "Buy a book", step "Ship": rule broken: paidBeforeShipping (order.paid is false; order.shipped is true), declared at order.cmp:7:1
+FAIL  order.cmp:21:7: scenario "Buy a book", step "Ship": rule broken: paidBeforeShipping (order.shipped is true; order.paid is false), declared at order.cmp:7:1
       order: "Pack" -> "Ship"
       "Ship" needs after "Pay"
 ```

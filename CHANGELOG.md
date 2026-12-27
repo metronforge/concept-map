@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.12.0](https://github.com/metronforge/concept-map/compare/v1.11.0...v1.12.0) (2026-12-27)
+
+
+### Features
+
+* keep a large map inside its frame ([#653](https://github.com/metronforge/concept-map/issues/653)) ([c9b2ee3](https://github.com/metronforge/concept-map/commit/c9b2ee31300c6104877c3f1afb663c8d7285ff21))
+
+
+### Bug Fixes
+
+* keep arrow labels off lane headings ([#654](https://github.com/metronforge/concept-map/issues/654)) ([8f1bfbd](https://github.com/metronforge/concept-map/commit/8f1bfbdee016e6fd20a0bbe2c327417db3d67e76))
+
 ## [1.11.0](https://github.com/metronforge/concept-map/compare/v1.10.0...v1.11.0) (2026-12-27)
 
 

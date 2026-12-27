@@ -66,9 +66,10 @@ test("panel labels wait for one em of container growth before returning", async 
         parseFloat(css.paddingLeft) -
         parseFloat(css.paddingRight);
       const textSize =
+        // Text at natural size, not as a frame that is too small shows it.
         (parseFloat(getComputedStyle(label).fontSize) *
-          svg.getBoundingClientRect().width) /
-        player.map.viewBox[0];
+          parseFloat(getComputedStyle(player.root).fontSize)) /
+        10.5;
       return {
         defect: [
           ...Object.values(report.labels).flat(),

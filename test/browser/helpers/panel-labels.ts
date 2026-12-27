@@ -115,10 +115,11 @@ export async function inspectPresentationReports(
           const svg = player.root.querySelector<SVGSVGElement>(".map svg")!;
           const font = parseFloat(getComputedStyle(player.root).fontSize);
           const box = svg.getBoundingClientRect();
-          if (
-            Math.abs(box.width - (svg.viewBox.baseVal.width * font) / 10.5) > 1
-          )
-            errors.push(`${name}: natural width changed`);
+          // A drawing larger than its frame is shown smaller: in a step as
+          // far as its text stays readable, in the overview as far as needed.
+          const view = box.width / ((svg.viewBox.baseVal.width * font) / 10.5);
+          if (view > 1.001 || (step !== "all" && view < 0.599))
+            errors.push(`${name}: shown at ${view} of its natural size`);
           for (const label of svg.querySelectorAll("text")) {
             let units = 10.5;
             if (label.closest(".node"))
@@ -126,7 +127,7 @@ export async function inspectPresentationReports(
             const size =
               parseFloat(getComputedStyle(label).fontSize) *
               svg.getScreenCTM()!.a;
-            if (Math.abs(size - (font * units) / 10.5) > 1)
+            if (Math.abs(size - (view * font * units) / 10.5) > 1)
               errors.push(`${name}: ${units}-unit text at ${size}px`);
           }
           const area = svg.parentElement!;
@@ -179,6 +180,9 @@ function pageSize(page: Page) {
       width: box.width,
       natural: (svg.viewBox.baseVal.width * font) / 10.5,
       narrow: svg.hasAttribute("font-size"),
+      overview: !!figure.querySelector(
+        '[data-mode="all"][aria-pressed="true"]',
+      ),
       overflow: [svg.parentElement!, figure].map(
         (el) => getComputedStyle(el).overflowX,
       ),
@@ -195,11 +199,13 @@ function pageSize(page: Page) {
 export async function expectPageSize(page: Page) {
   const actual = await pageSize(page);
   expect(actual.text.length).toBeGreaterThan(0);
-  const scale = actual.font / 10.5;
+  // A drawing larger than its frame is shown smaller, its text with it.
+  const view = actual.narrow ? 1 : actual.width / actual.natural;
+  expect(view).toBeLessThanOrEqual(1.001);
+  if (!actual.overview) expect(view).toBeGreaterThanOrEqual(0.599);
+  const scale = (view * actual.font) / 10.5;
   for (const { size, units } of actual.text)
     expect(Math.abs(size - scale * units)).toBeLessThanOrEqual(1);
-  if (!actual.narrow)
-    expect(Math.abs(actual.width - actual.natural)).toBeLessThan(1);
   expect(actual.overflow).toEqual(["auto", "visible"]);
   expect(actual.reach + 1).toBeGreaterThanOrEqual(actual.right);
   expect(actual.page).toBeLessThanOrEqual(actual.viewport);

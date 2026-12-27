@@ -97,28 +97,6 @@ export function probe(
   return narrow.panel ? ("panel" as const) : map;
 }
 
-export function followStep(
-  drawing: SvgDom,
-  map: ResolvedMap,
-  state: PlayerState,
-  reduced: boolean,
-) {
-  const container = drawing.svg?.parentElement;
-  if (
-    !container ||
-    state.mode !== "step" ||
-    container.scrollWidth <= container.clientWidth
-  )
-    return;
-  const node = map.scenarios[state.scenario].steps[state.step].current[0];
-  if (node)
-    drawing.nodes[node].querySelector("rect,.outline")!.scrollIntoView({
-      block: "nearest",
-      inline: "center",
-      behavior: reduced ? "auto" : "smooth",
-    });
-}
-
 /** Check the result before the request can populate the width cache. */
 export function checkedLoader(
   load: ConstructorParameters<typeof NarrowLayout>[0],

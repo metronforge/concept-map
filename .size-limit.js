@@ -55,8 +55,8 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Outside clock support. Measured 55874 B + 100 B.
-    limit: "55974 B",
+    // View of large maps. Measured 56465 B + 100 B.
+    limit: "56565 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -65,8 +65,8 @@ const cases = [
       "dist/dom/index.js": "{ MapPlayer, connectConcepts }",
     },
     gzip: true,
-    // Outside clock support. Measured 29760 B + 100 B.
-    limit: "29860 B",
+    // View of large maps. Measured 30230 B + 100 B.
+    limit: "30330 B",
   },
   {
     name: "server render (pre-resolved map)",

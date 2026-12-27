@@ -1,7 +1,6 @@
 import type { FlowPlan, Segment } from "../model/flow.js";
 import type { ResolvedMap } from "../schema.js";
 import { retargetFlow } from "../model/retarget-flow.js";
-import { followDot } from "./follow-dot.js";
 import { clearTokenStyles, placeTokens, tokenFrames } from "./token.js";
 export interface Playback {
   stop(): void;
@@ -115,7 +114,6 @@ export function play(
 ): Playback {
   let hop = 0;
   let completed = false;
-  let unfollow: (() => void) | undefined;
   const playback = animator.play(plan, {
     onHopStart(i) {
       hop = i;
@@ -129,22 +127,13 @@ export function play(
     onHopEnd: hooks.onHopEnd,
     onDone() {
       completed = true;
-      unfollow?.();
       hooks.onDone();
     },
   });
-  if (!completed) unfollow = followDot(hooks.root.querySelector(".token"));
-  void playback.finished.then(unfollow, (cause: unknown) => {
-    unfollow?.();
+  void playback.finished.catch((cause: unknown) => {
     if (!completed && hooks.active()) playbackError(hooks, hop, cause);
   });
-  return {
-    finished: playback.finished,
-    stop() {
-      unfollow?.();
-      playback.stop();
-    },
-  };
+  return playback;
 }
 
 function playbackError(

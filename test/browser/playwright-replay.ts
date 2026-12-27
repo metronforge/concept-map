@@ -76,11 +76,18 @@ async function checkFailed(folder: string, file: string) {
   expect(source).not.toContain("secret-");
 }
 
+async function checkOwnDraft(file: string) {
+  const draft = file.replace(/\.json$/, ".cmp");
+  const result = await run(process.execPath, [cli, "replay", draft, file]);
+  expect(result.stdout).toMatch(/^ok    4 steps -> See status /);
+}
+
 export async function checkRecordedReplays(
   folder: string,
   passing: string,
   failing: string,
 ) {
   await checkPassed(folder, join(folder, passing));
+  await checkOwnDraft(join(folder, passing));
   await checkFailed(folder, join(folder, failing));
 }

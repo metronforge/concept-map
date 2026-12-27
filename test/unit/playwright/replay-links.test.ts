@@ -151,7 +151,7 @@ test("requires rules to match, rejects overlapping rules, and counts hidden even
   const replay = (links: Parameters<typeof makeReplay>[2]) =>
     makeReplay(program, observed, links, "two-pages.cmp", "Ready");
   expect(replay({ hide: ["POST /reset-password/…"] }).report[0]).toBe(
-    "ok    1 step -> Ready (1 events hidden)",
+    "ok    1 step -> Ready (1 event hidden)",
   );
   expect(() => replay({ hide: ["POST /reset-passwor/…"] })).toThrow(
     'Closest event is "POST /reset-password/…"',

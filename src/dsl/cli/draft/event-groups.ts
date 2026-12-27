@@ -60,3 +60,21 @@ export function partitionEvents<T>(
   }
   return output;
 }
+
+export function authoredSpan(
+  events: RunEvent[],
+  first: number,
+  limit: number,
+): EventSpan<string> | undefined {
+  const event = events[first]!;
+  const title = event.steps[0];
+  if (!title || isPageRequest(event)) return;
+  let last = first;
+  for (let i = first + 1; i < limit; i++) {
+    const next = events[i]!;
+    if (isPageRequest(next)) continue;
+    if (next.steps[0] !== title || next.group !== event.group) break;
+    last = i;
+  }
+  return { first, last, group: title };
+}

@@ -1,7 +1,7 @@
 import type { RunEvent } from "../../../schema/playwright-run.js";
 import type { DraftRules } from "../../../schema/playwright-rules.js";
 import { lex } from "../../parser/tokens.js";
-import { capitalized, dslText, readable } from "./names.js";
+import { capitalized, dslText, nameStem } from "./names.js";
 import { eventKey, eventLabel } from "./events.js";
 import { icons } from "./icons.js";
 
@@ -52,9 +52,7 @@ export class Model {
   >();
 
   private reserve(label: string, type: string) {
-    const base = readable(label);
-    let stem = base || type;
-    if (/^[0-9]/.test(stem)) stem = type + capitalized(stem);
+    let stem = nameStem(label, type);
     if (lex(stem).tokens[0]?.kind !== "name" || this.names.has(stem))
       stem += capitalized(type);
     let name = stem;

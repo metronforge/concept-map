@@ -70,9 +70,9 @@ Replay uses the start, view, show list, and ends of the selected scenario. Omit
 A replay file uses the written process through a relative `use`. Replay writes
 the file even when a linked step breaks the process. Use `--force` to replace an existing file.
 
-Automatic links match instance labels and operation names and types, including
-draft names such as `clickElement`. A page request uses the last opened page
-when known. Use explicit rules if a link is missing or ambiguous.
+Automatic links match labels, operation names and types, including draft names
+such as `clickElement` and groups named for their outermost `test.step`. Page
+requests use opened pages. Test actions use other performers. Explicit links win.
 
 ```json
 {
@@ -95,10 +95,6 @@ when known. Use explicit rules if a link is missing or ambiguous.
 }
 ```
 
-A rule applies every time its events occur consecutively among the test actions.
-Page requests between those actions follow the group. An exact status wins over a class.
-Replay reports unmatched events and rejects unused or overlapping rules. When a
-step breaks the process, the report shows the event, its time, and the written
-operation. A passed test must reach an authored end. A failed test stops at the
-recorded failure and shows it as `actual`. A replay exits with 0 when the
-process allows it, 1 for a replay error, or 2 for wrong usage.
+Rules apply each time their events occur consecutively. Page requests between actions follow the group. An exact status wins over a class. Replay rejects overlapping rules and reports unmatched events.
+Passed tests must reach an authored end and use every rule. Failed or timed-out tests stop at the recorded failure, show it as `actual`, and report how many rules had no events to match. Invalid calls are always errors.
+The report names the event, time, and operation when a step breaks the process. Replay exits with 0 when the process allows it, 1 for a replay error, or 2 for wrong usage.

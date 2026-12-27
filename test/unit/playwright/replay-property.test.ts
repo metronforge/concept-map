@@ -43,30 +43,70 @@ function observed(rows: fc.ArbitraryValue<typeof actions>): RunFile {
   };
 }
 
-test("round trips random draft events, with explicit links for drafted groups", () => {
-  fc.assert(
-    fc.property(actions, (rows) => {
-      const run = observed(rows);
-      const plain = programFromSource(makeDraft(run));
-      const replay = makeReplay(plain, run, {}, "draft.cmp");
-      expect(replay.ok, replay.report.join("\n")).toBe(true);
+const requests = fc.array(
+  fc.record({
+    response: fc.integer({ min: 200, max: 599 }),
+    from: fc.constantFrom("test" as const, "page" as const),
+  }),
+  { minLength: 4, maxLength: 12 },
+);
 
-      const first = run.events.slice(0, 2);
-      for (const event of first) event.steps = ["Prepare controls"];
-      const grouped = programFromSource(makeDraft(run));
-      const call = grouped.scenarios[0]!.steps[0]!;
-      const links = {
-        steps: {
-          "Prepare controls": {
-            events: first.map(eventKey),
-            call: `${call.op}(${call.args[0]!.text}) by ${call.by}`,
-          },
-        },
-      };
-      const replayGrouped = makeReplay(grouped, run, links, "draft.cmp");
-      expect(replayGrouped.ok, replayGrouped.report.join("\n")).toBe(true);
-    }),
-    { seed: 635, numRuns: 36 },
+function withRequests(
+  run: RunFile,
+  rows: fc.ArbitraryValue<typeof requests>,
+  title: string,
+): RunFile {
+  const first = run.events.slice(0, 2);
+  const navigate: RunEvent = {
+    ...first[0]!,
+    action: "open",
+    target: { path: "/orders" },
+  };
+  for (const event of first) event.steps = [title];
+  const network = rows.map(({ response, from }, i): RunEvent => ({
+    ...first[0]!,
+    action: "call",
+    target: { method: "GET", path: "/orders/data", from },
+    response,
+    start: i ? 1500 + 100 + i * 35 : 120,
+    steps: from === "test" && i === 1 ? [title] : [],
+  }));
+  network[0] = {
+    ...network[0]!,
+    target: { method: "GET", path: "/orders/data", from: "page" },
+    response: 503,
+  } as RunEvent;
+  network[1] = {
+    ...network[1]!,
+    target: { method: "GET", path: "/orders/data", from: "test" },
+    response: 204,
+    steps: [title],
+  } as RunEvent;
+  return {
+    ...run,
+    pageRequests: true,
+    events: [navigate, ...run.events, ...network].map((event, i) =>
+      i ? { ...event, start: event.start + 1 } : event,
+    ),
+  };
+}
+
+test("round trips random drafts with grouped actions and requests from both actors without rules", () => {
+  fc.assert(
+    fc.property(
+      actions,
+      requests,
+      fc.constantFrom("Prepare controls", "if", "5 actions", "準備"),
+      (rows, calls, title) => {
+        const plain = observed(rows);
+        const observedRun = withRequests(plain, calls, title);
+        const draft = programFromSource(makeDraft(observedRun));
+        const replay = makeReplay(draft, observedRun, {}, "draft.cmp");
+        expect(replay.ok, replay.report.join("\n")).toBe(true);
+        expect(replay.report[0]).toContain("0 events hidden");
+      },
+    ),
+    { seed: 635, numRuns: 72 },
   );
 });
 

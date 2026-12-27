@@ -21,6 +21,7 @@ const location = (span: Span) => `${span.file}:${span.line}:${span.column}`;
 function describe(error: DslError, fallback: Span, generated: string) {
   const span = (error.data as ErrorContext).span;
   const { message } = diagnosticDetails(error);
+  if (/\bdeclared at [^\n]+:\d+:\d+\b/.test(message)) return message;
   return `${message}, ${location(span?.file !== undefined && span.file !== generated ? span : fallback)}`;
 }
 

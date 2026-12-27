@@ -65,7 +65,11 @@ export function makeReplay(
 ) {
   const selected = template(program, name);
   const plan = planReplay(program, run, links);
-  if (plan.report.length) return { ok: false, report: plan.report };
+  const unused = plan.unused
+    ? [`Skipped ${plan.unused} unused ${plan.unused === 1 ? "rule" : "rules"}.`]
+    : [];
+  if (plan.report.length)
+    return { ok: false, report: [...plan.report, ...unused] };
   const source = scenarioSource(selected, plan, run.title, use);
   const replay = flattenScenario(parse(source, "<replay>").scenarios[0]!);
   const result = checkReplay(program, replay, plan.steps, selected.span);
@@ -78,14 +82,15 @@ export function makeReplay(
         ...(plan.stopped
           ? [`Test failed at ${plan.stopped.description}.`]
           : []),
+        ...unused,
       ],
     };
   const count = plan.steps.length;
-  const summary = `ok    ${count} ${count === 1 ? "step" : "steps"} -> ${result.end} (${plan.hidden} events hidden)`;
+  const summary = `ok    ${count} ${count === 1 ? "step" : "steps"} -> ${result.end} (${plan.hidden} ${plan.hidden === 1 ? "event" : "events"} hidden)`;
   const report = [summary];
   if (plan.stopped)
     report.push(
       `Test failed at ${plan.stopped.description}. The process allowed everything before it.`,
     );
-  return { source, ok: true, report };
+  return { source, ok: true, report: [...report, ...unused] };
 }

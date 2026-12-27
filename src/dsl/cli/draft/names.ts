@@ -27,3 +27,8 @@ export function readable(text: string) {
     .join("")
     .slice(0, 35);
 }
+
+export function nameStem(label: string, type: string) {
+  const stem = readable(label) || type;
+  return /^[0-9]/.test(stem) ? type + capitalized(stem) : stem;
+}

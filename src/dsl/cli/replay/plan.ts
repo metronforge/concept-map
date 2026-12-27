@@ -10,10 +10,11 @@ import {
   eventTitle,
   orderedEvents,
 } from "../draft/events.js";
-import { partitionEvents, type EventStep } from "../draft/event-groups.js";
+import type { EventStep } from "../draft/event-groups.js";
 import { escapedText } from "../draft/names.js";
 import { actualText, seconds, stepNote } from "../draft/notes.js";
 import { automaticLink, openedPage } from "./automatic.js";
+import { groupedEntries, openTargets } from "./groups.js";
 import { linkedSpans, ruleOutcome, type LinkRule } from "./rules.js";
 
 export interface LinkedStep {
@@ -77,6 +78,7 @@ function linkEntries(
   program: Program,
   entries: EventStep<LinkRule>[],
   numbers: Map<RunEvent, number>,
+  pages: Set<string>,
 ) {
   let page: InstanceDecl | undefined;
   const steps: LinkedStep[] = [];
@@ -84,7 +86,7 @@ function linkEntries(
   for (const entry of entries) {
     const first = entry.events[0]!;
     const event = entry.events.find(({ failed }) => failed) ?? first;
-    const link = entry.group ?? automaticLink(program, first, page);
+    const link = entry.group ?? automaticLink(program, first, pages, page);
     if ("ambiguous" in link) {
       problems.push(
         unlinked(program, event, numbers.get(event)!, link.ambiguous),
@@ -92,24 +94,56 @@ function linkEntries(
       continue;
     }
     const step = decorate(link.step, entry);
-    page = openedPage(program, entry.events, step) ?? page;
+    page =
+      openedPage(
+        program,
+        entry.events,
+        entry.group?.automatic ? undefined : step,
+      ) ?? page;
+    if (page) pages.add(page.name);
     steps.push({
       step,
       event,
       number: numbers.get(event)!,
-      ...(entry.group && { rule: entry.group.title }),
+      ...(entry.group && !entry.group.automatic && { rule: entry.group.title }),
     });
   }
   return { steps, problems };
 }
 
+function selectEvents(
+  events: RunEvent[],
+  rules: ReplayLinks,
+  stopped: boolean,
+) {
+  const present = new Set(events.map(eventKey));
+  const hide = stopped
+    ? rules.hide?.filter((key) => present.has(key))
+    : rules.hide;
+  return {
+    ...checkedEvents(events, { hide }),
+    unused: (rules.hide?.length ?? 0) - (hide?.length ?? 0),
+  };
+}
+
 export function planReplay(program: Program, run: RunFile, rules: ReplayLinks) {
   const { events, stopped } = observed(run);
-  const { visible, keys } = checkedEvents(events, rules);
+  const {
+    visible,
+    keys,
+    unused: unusedHides,
+  } = selectEvents(events, rules, !!stopped);
   const numbers = new Map(run.events.map((event, i) => [event, i + 1]));
-  const spans = linkedSpans(visible, rules, keys);
-  const entries = partitionEvents(visible, spans);
-  const { steps, problems } = linkEntries(program, entries, numbers);
+  const { spans, unused } = linkedSpans(
+    program,
+    visible,
+    rules,
+    keys,
+    !!stopped,
+  );
+  const pages = openTargets(program, events, spans, visible);
+  const entries = groupedEntries(program, visible, spans, pages);
+  const { steps, problems } = linkEntries(program, entries, numbers, pages);
   const report = problems.slice(0, 20);
   if (problems.length > 20)
     report.push(`and ${problems.length - 20} more unlinked events`);
@@ -118,6 +152,7 @@ export function planReplay(program: Program, run: RunFile, rules: ReplayLinks) {
     steps,
     report,
     hidden: events.length - visible.length,
+    unused: unused + unusedHides,
     ...(stopped && {
       stopped: {
         label: stopStep?.step.label ?? escapedText(eventTitle(stopped)),

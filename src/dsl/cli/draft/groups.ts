@@ -1,7 +1,8 @@
 import type { RunEvent } from "../../../schema/playwright-run.js";
 import type { DraftRules } from "../../../schema/playwright-rules.js";
-import { checkedEvents, isPageRequest, missingEvent } from "./events.js";
+import { checkedEvents, missingEvent } from "./events.js";
 import {
+  authoredSpan,
   matchesAt,
   partitionEvents,
   testActions,
@@ -41,30 +42,13 @@ function explicitGroups(events: RunEvent[], rules: DraftRules, keys: string[]) {
   );
 }
 
-function authoredGroup(
-  events: RunEvent[],
-  first: number,
-  limit: number,
-): Span | undefined {
-  const event = events[first]!;
-  const title = event.steps[0];
-  if (!title || isPageRequest(event)) return;
-  let last = first;
-  for (let i = first + 1; i < limit; i++) {
-    const next = events[i]!;
-    if (isPageRequest(next)) continue;
-    if (next.steps[0] !== title || next.group !== event.group) break;
-    last = i;
-  }
-  return { first, last, group: { title, box: title } };
-}
-
 export function groupSteps(events: RunEvent[], rules: DraftRules): DraftStep[] {
   const { visible, keys } = checkedEvents(events, rules);
   const explicit = explicitGroups(visible, rules, keys).sort(
     (a, b) => a.first - b.first,
   );
-  return partitionEvents(visible, explicit, (index, limit) =>
-    authoredGroup(visible, index, limit),
-  );
+  return partitionEvents(visible, explicit, (index, limit) => {
+    const span = authoredSpan(visible, index, limit);
+    return span && { ...span, group: { title: span.group, box: span.group } };
+  });
 }

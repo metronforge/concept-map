@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.0](https://github.com/metronforge/concept-map/compare/v1.10.0...v1.11.0) (2026-12-27)
+
+
+### Features
+
+* drive a map from an outside clock ([d007502](https://github.com/metronforge/concept-map/commit/d0075024793310d0b47d0386c87c966bc6479d9a))
+
 ## [1.10.0](https://github.com/metronforge/concept-map/compare/v1.9.0...v1.10.0) (2026-12-27)
 
 

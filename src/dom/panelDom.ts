@@ -67,10 +67,9 @@ export class PanelDom {
         .insertAdjacentHTML("afterend", renderPanelLabels(labels));
     }
   }
-  togglePrevious(target: Element, beforeToggle?: () => void) {
+  togglePrevious(target: Element) {
     const button = target.closest(".state button");
     if (!button || !this.head.contains(button)) return false;
-    beforeToggle?.();
     const previous = button.nextElementSibling as HTMLElement;
     previous.hidden = !previous.hidden;
     button.setAttribute("aria-expanded", String(!previous.hidden));

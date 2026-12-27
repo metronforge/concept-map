@@ -42,7 +42,7 @@ test("show draws the same SVG as the server at seeks in both modes", async ({
             ])
               .filter(
                 ([name]) =>
-                  !(el === root && name === "width") &&
+                  !(el === root && (name === "width" || name === "xmlns")) &&
                   !(name === "y" && el.matches(".node > text")),
               )
               .sort(),

@@ -17,7 +17,7 @@ import { followStep, NarrowLayout, probe } from "./narrowLayout.js";
 import { observeDrawing } from "./resize.js";
 import type { Timeline } from "@metronforge/concept-map/timeline";
 import { ClockPlayer } from "./clock.js";
-import { clickControl } from "./player-controls.js";
+import { clickControl, keyControl, pressControl } from "./player-controls.js";
 import { playerFlow } from "./player-flow.js";
 
 export class MapPlayer {
@@ -73,9 +73,14 @@ export class MapPlayer {
     this.root.addEventListener(
       "click",
       (event) => {
-        if (!(event.target instanceof Element)) return;
-        if (!this.panel.togglePrevious(event.target, () => this.#clock?.stop()))
-          clickControl(this, event.target, event);
+        if (
+          !(event.target instanceof Element) ||
+          this.panel.togglePrevious(event.target)
+        )
+          return;
+        const action = clickControl(this, event.target, event);
+        if (action === "replay") this.#replay(true);
+        else if (action) this.readerAction(action);
       },
       { signal },
     );
@@ -154,9 +159,16 @@ export class MapPlayer {
     return { ...this.current };
   }
   dispatch(action: Action) {
+    this.#dispatch(action, false);
+  }
+  private readerAction(action: Action) {
+    this.#dispatch(action, true);
+  }
+  #dispatch(action: Action, reader: boolean) {
     if (this.destroyed) return;
     const before = this.current;
     const current = reduce(this.map, before, action);
+    const interrupted = reader && this.#clock?.following;
     this.#clock?.reset();
     if (action.type === "mode" && current.mode === before.mode) return;
     this.current = current;
@@ -167,7 +179,7 @@ export class MapPlayer {
     )
       followStep(this.svg, this.map, this.current, this.reducedMotion);
     const generation = this.flowId;
-    this.emitChange(before);
+    this.emitChange(before, interrupted);
     // Listeners may destroy the player or supersede this dispatch.
     if (
       !this.destroyed &&
@@ -180,10 +192,16 @@ export class MapPlayer {
     if (!this.destroyed) this.svg.highlight(nodes, on);
   }
   replay() {
+    this.#replay(false);
+  }
+  #replay(reader: boolean) {
+    const interrupted = reader && this.#clock?.following;
     this.#clock?.reset();
     if (this.destroyed || this.current.mode !== "all") return;
     this.stopFlow();
-    this.startFlow();
+    const generation = this.flowId;
+    if (interrupted) this.emitChange(this.current, true);
+    if (!this.destroyed && generation === this.flowId) this.startFlow();
   }
   destroy() {
     if (this.destroyed) return;
@@ -194,8 +212,9 @@ export class MapPlayer {
     for (const cleanup of bindings.get(this) ?? []) cleanup();
     bindings.delete(this);
   }
-  private emitChange(before: PlayerState) {
+  private emitChange(before: PlayerState, interrupted = false) {
     if (
+      interrupted ||
       before.scenario !== this.current.scenario ||
       before.step !== this.current.step ||
       before.mode !== this.current.mode
@@ -205,16 +224,8 @@ export class MapPlayer {
       );
   }
   private readonly key = (event: KeyboardEvent) => {
-    if (
-      this.current.mode !== "step" ||
-      (event.target instanceof Element &&
-        event.target.closest("input, textarea, select"))
-    )
-      return;
-    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
-      event.preventDefault();
-      this.dispatch({ type: event.key === "ArrowRight" ? "next" : "back" });
-    }
+    const action = keyControl(this.current.mode, event);
+    if (action) this.readerAction(action);
   };
   /** @experimental Draw the moment at a time in milliseconds. */
   show(line: Timeline, time: number): void {
@@ -256,14 +267,12 @@ export class MapPlayer {
     this.svg.applyFrame(frame);
     this.panel.applyFrame(this.map, frame, announce);
     sizeLabels(this.root, this.map, this.geo);
-    const press = (key: string, value: string) =>
-      this.root
-        .querySelectorAll<HTMLElement>(`[data-${key}]`)
-        .forEach((b) =>
-          b.setAttribute("aria-pressed", String(b.dataset[key] === value)),
-        );
-    press("scenario", this.map.scenarios[this.current.scenario].id);
-    press("mode", this.current.mode);
+    pressControl(
+      this.root,
+      "scenario",
+      this.map.scenarios[this.current.scenario].id,
+    );
+    pressControl(this.root, "mode", this.current.mode);
   }
   private stopFlow() {
     this.flowId++;

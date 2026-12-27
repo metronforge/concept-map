@@ -32,6 +32,14 @@ function afterLastStart(value: number, last: { id: string; start: number }) {
   return value;
 }
 
+function extendEnd(value: number, natural: number) {
+  if (finite("End", value) < natural)
+    throw new RangeError(
+      `End ${value} ms is before the natural end ${natural} ms`,
+    );
+  return value;
+}
+
 export function schedule(
   plan: FlowPlan,
   ids: string[],
@@ -54,8 +62,9 @@ export function schedule(
         : lengths[i];
     next = starts?.[i + 1] ?? start + natural;
     if (i === ids.length - 1 && options.end !== undefined) {
-      const end = afterLastStart(options.end, { id, start });
-      next = starts ? end : Math.max(next, end);
+      next = starts
+        ? afterLastStart(options.end, { id, start })
+        : extendEnd(options.end, next);
     }
     return { id, start, end: next };
   });
@@ -108,7 +117,7 @@ function playbackSchedule(
   });
   if (end !== undefined) {
     const last = steps[owners.at(-1) ?? 0];
-    duration = Math.max(duration, afterLastStart(end, last));
+    duration = extendEnd(end, duration);
     last.end = duration;
   }
   return { steps, spans, duration, playback: true };

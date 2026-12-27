@@ -5,8 +5,8 @@ const cases = [
     name: "outside clock timeline (without DOM or Zod)",
     path: "dist/timeline/index.js",
     gzip: true,
-    // Measured 5421 B + 100 B.
-    limit: "5521 B",
+    // Measured 5437 B + 100 B.
+    limit: "5537 B",
   },
   {
     // Measured 10420 B + 100 B.
@@ -55,8 +55,8 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Outside clock support. Measured 55708 B + 100 B.
-    limit: "55808 B",
+    // Outside clock support. Measured 55874 B + 100 B.
+    limit: "55974 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -65,8 +65,8 @@ const cases = [
       "dist/dom/index.js": "{ MapPlayer, connectConcepts }",
     },
     gzip: true,
-    // Outside clock support. Measured 29661 B + 100 B.
-    limit: "29761 B",
+    // Outside clock support. Measured 29760 B + 100 B.
+    limit: "29860 B",
   },
   {
     name: "server render (pre-resolved map)",
@@ -76,8 +76,8 @@ const cases = [
         "{ renderSvg, renderPanelParts, renderConcepts, derive, initialState }",
     },
     gzip: true,
-    // Outside clock support. Measured 8780 B + 100 B.
-    limit: "8880 B",
+    // Outside clock support. Measured 8830 B + 100 B.
+    limit: "8930 B",
   },
   {
     name: "source and resolved validation (with Zod)",
@@ -176,8 +176,8 @@ const cases = [
     name: "complete root API (with Zod)",
     path: "dist/index.js",
     gzip: true,
-    // Outside clock support. Measured 22128 B + 100 B.
-    limit: "22228 B",
+    // Outside clock support. Measured 22183 B + 100 B.
+    limit: "22283 B",
   },
 ];
 export default cases.map((check) => ({

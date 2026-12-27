@@ -96,14 +96,15 @@ player.follow(line, () => audio.currentTime * 1000);
 By default, the first scenario plays step by step. Use `scenario` to choose
 another scenario by ID, or `view: "all"` for whole-map playback. Supply
 `starts` from step IDs to increasing start times and optionally an `end`.
+Without `starts`, `end` must be at or after the natural end.
 The times belong to the timeline and stay outside the map. A hop keeps its
 usual speed when it fits, and speeds up with the other hops in its step
 when the interval is shorter.
 
 For a slider in milliseconds, call `player.show(line, Number(slider.value))`
-on input. This stops the previous clock and draws immediately. A reader's
-click or key action stops following before `mapchange` fires. The host can
-seek to `line.steps[event.detail.step].start` and follow again. The
+on input. This stops the previous clock and draws immediately. Selecting a
+step stops following before `mapchange` fires, even on the current step.
+The host can seek to `line.steps[event.detail.step].start` and follow again. The
 subscription has `active` and `stop()`. With reduced motion, the player keeps
 the timing, steps and marks and hides the moving dot.
 

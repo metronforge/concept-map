@@ -40,3 +40,23 @@ test("the agent example exports ten nonadjacent, byte-identical self-contained f
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("the PNG exporter rejects invalid scales before opening Chromium", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "cmap-png-scale-"));
+  try {
+    await expect(
+      run(process.execPath, [
+        "examples/clock/frames.mjs",
+        dir,
+        "25",
+        "--png",
+        "--scale",
+        "0",
+      ]),
+    ).rejects.toMatchObject({
+      stderr: expect.stringContaining("positive PNG scale"),
+    });
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

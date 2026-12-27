@@ -1,14 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { readdirSync, readFileSync } from "node:fs";
-import { ResolvedMapSchema, SourceMapSchema } from "../../src/schema.js";
-import { layout } from "../../src/layout/index.js";
-import { dagreEngine } from "../../src/layout/dagre.js";
-
-const files = readdirSync("examples", { recursive: true })
-  .map(String)
-  .filter(
-    (name) => name.endsWith("/map.json") && !name.includes("node_modules"),
-  );
+import { exampleDrawings } from "./example-drawings.js";
 
 test("arc length and quarter points agree with native SVG on the examples and path grammar", async ({
   page,
@@ -21,14 +12,8 @@ test("arc length and quarter points agree with native SVG on the examples and pa
     "M0 0 C-10 -50 100 -55 100 0 S0 50 0 0",
     "M3 3 L3 3 A0 30 0 0 0 3 30 M90 9 L90 30",
   ]);
-  for (const file of files) {
-    const raw = JSON.parse(readFileSync("examples/" + file, "utf8"));
-    const resolved = ResolvedMapSchema.safeParse(raw);
-    const map = resolved.success
-      ? resolved.data
-      : await layout(SourceMapSchema.parse(raw), dagreEngine);
+  for (const { map } of await exampleDrawings())
     for (const edge of Object.values(map.edges)) paths.add(edge.path);
-  }
   await page.goto("/integration/");
   const deviations = await page.evaluate(
     async (paths) => {

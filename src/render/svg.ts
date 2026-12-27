@@ -44,18 +44,20 @@ export function renderSvg(
     marker = esc(
       options.markerId ?? `map-arrow-${map.id.replaceAll(".", "-")}`,
     );
-  let html = `<svg width="${naturalMapWidth(viewport(map.viewBox)[2])}" viewBox="${viewport(map.viewBox).join(" ")}" role="${map.edgeKinds && Object.values(map.edges).some((edge) => edge.kind) ? "group" : "img"}" aria-label="${esc(map.title)}"><defs>${arrowMarkers(map, marker)}</defs><g data-map-layers>`;
+  const space = moment ? ' xmlns="http://www.w3.org/2000/svg"' : "";
+  const value = moment ? '=""' : "";
+  let html = `<svg${space} width="${naturalMapWidth(viewport(map.viewBox)[2])}" viewBox="${viewport(map.viewBox).join(" ")}" role="${map.edgeKinds && Object.values(map.edges).some((edge) => edge.kind) ? "group" : "img"}" aria-label="${esc(map.title)}"><defs>${arrowMarkers(map, marker)}</defs><g data-map-layers${value}>`;
   html += renderLayers(map, frame);
-  html += `</g><g data-map-edges>`;
+  html += `</g><g data-map-edges${value}>`;
   const paths = options.lineJumps === false ? undefined : jumpPaths(map);
   html += renderEdges(map, frame, marker, paths, moment);
-  html += `</g><g data-map-nodes>`;
+  html += `</g><g data-map-nodes${value}>`;
   html += renderNodes(map, frame, moment);
-  html += `</g><g data-map-edge-labels${frame.panel.arrowLabels ? ' visibility="hidden" aria-hidden="true"' : ""}>`;
+  html += `</g><g data-map-edge-labels${value}${frame.panel.arrowLabels ? ' visibility="hidden" aria-hidden="true"' : ""}>`;
   for (const [id, e] of Object.entries(map.edges))
     if (e.label)
       html += `<text x="${e.label.at[0]}" y="${e.label.at[1]}" class="etext${frame.edgeLabels[id].revealed ? "" : " ghost"}" data-edge="${esc(id)}">${renderArrowLabel(map, id)}</text>`;
-  html += `</g><g data-map-badges>${renderBadges(frame.badges)}</g>${renderDot(moment?.dot)}<g data-map-callouts>`;
+  html += `</g><g data-map-badges${value}>${renderBadges(frame.badges)}</g><g data-map-token${value}>${renderDot(moment?.dot)}</g><g data-map-callouts${value}>`;
   return html + renderCallouts(map) + `</g></svg>`;
 }
 

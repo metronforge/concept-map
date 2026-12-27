@@ -89,9 +89,6 @@ test("keeps natural step time, and changes only coordinates on a different drawi
   const map = resolvedFixture();
   const line = timeline(map);
   expect(line.steps.every(({ start, end }) => end - start >= 2000)).toBe(true);
-  expect(timeline(map, { end: line.steps.at(-1)!.start }).duration).toBe(
-    line.duration,
-  );
   const moved = structuredClone(map);
   for (const n of Object.values(moved.nodes)) n.box[0] += 100;
   const { dot, ...moment } = line.at(1);
@@ -111,4 +108,36 @@ test("server rendering shows the token and rejects two frame sources", () => {
   expect(() => renderSvg(map, { frame: {} as never, moment })).toThrow(
     /frame.*moment/i,
   );
+});
+
+test.each(["step", "all"] as const)(
+  "rejects an early end without starts in %s view",
+  (view) => {
+    const map = resolvedFixture();
+    const natural = timeline(map, { view }).duration;
+    const end = Math.floor(natural) - 1;
+    expect(() => timeline(map, { view, end })).toThrow(
+      new RegExp(`End ${end} ms.*natural end ${natural} ms`),
+    );
+    expect(timeline(map, { view, end: natural }).duration).toBe(natural);
+    expect(timeline(map, { view, end: natural + 100 }).duration).toBe(
+      natural + 100,
+    );
+  },
+);
+
+test("server moments add the SVG namespace and values for every group hook", () => {
+  const map = resolvedFixture();
+  const svg = renderSvg(map, { moment: timeline(map).at(0) });
+  expect(svg).toMatch(/^<svg xmlns="http:\/\/www.w3.org\/2000\/svg"/);
+  for (const name of [
+    "layers",
+    "edges",
+    "nodes",
+    "edge-labels",
+    "badges",
+    "token",
+    "callouts",
+  ])
+    expect(svg).toContain(`<g data-map-${name}=""`);
 });

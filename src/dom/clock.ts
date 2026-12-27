@@ -24,6 +24,10 @@ export class ClockPlayer {
 
   constructor(private readonly surface: Surface) {}
 
+  get following() {
+    return this.run?.active ?? false;
+  }
+
   stop() {
     this.run?.stop();
   }

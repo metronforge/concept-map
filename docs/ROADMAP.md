@@ -3,14 +3,15 @@
 Concept maps animate processes, protocols, state machines and algorithms.
 See [released versions](../CHANGELOG.md) and [open implementation debt](DEBT.md).
 
-## Next in 1.11
+## Next in 1.12
 
-- An outside clock for the player: video, audio, slides ([#545](https://github.com/metronforge/concept-map/issues/545)).
+- A map that fits its frame ([#607](https://github.com/metronforge/concept-map/issues/607)).
+- Lane headings that stay readable ([#581](https://github.com/metronforge/concept-map/issues/581)).
+- A view that follows the step ([#544](https://github.com/metronforge/concept-map/issues/544)).
 
 ## Later
 
 - Clean arrows: what is left ([#469](https://github.com/metronforge/concept-map/issues/469), [#563](https://github.com/metronforge/concept-map/issues/563)).
-- 1.12 Large maps that fit their frame, and a view that follows the step ([#607](https://github.com/metronforge/concept-map/issues/607), [#581](https://github.com/metronforge/concept-map/issues/581), [#544](https://github.com/metronforge/concept-map/issues/544)).
 - 1.13 Real tests on written processes, then a stable process language ([#642](https://github.com/metronforge/concept-map/issues/642), [#617](https://github.com/metronforge/concept-map/issues/617)).
 - A page to view and check a process ([#566](https://github.com/metronforge/concept-map/issues/566)).
 - Maps over a surface ([#540](https://github.com/metronforge/concept-map/issues/540)).

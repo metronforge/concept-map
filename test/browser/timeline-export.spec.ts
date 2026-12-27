@@ -93,9 +93,7 @@ function painted(page: Page, image: Buffer) {
     const bitmap = await createImageBitmap(
       await (await fetch("data:image/png;base64," + image)).blob(),
     );
-    const canvas = document.createElement("canvas");
-    canvas.width = bitmap.width;
-    canvas.height = bitmap.height;
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
     const context = canvas.getContext("2d")!;
     context.drawImage(bitmap, 0, 0);
     const pixels = new Uint32Array(

@@ -14,7 +14,8 @@ const USAGE = `Usage:
   concept-map run <file.cmp> [--scenario NAME] print scenario traces as JSON
   concept-map map <file.cmp>                   print a concept-map source map (format 3)
   concept-map preview <file.cmp> [-o OUT.html] write a laid-out page with the player
-  concept-map watch <file.cmp> [--port N]      serve a live preview that rebuilds on save`;
+  concept-map watch <file.cmp> [--port N]      serve a live preview that rebuilds on save
+  concept-map draft <run.json> [--rules RULES.json] [-o OUT.cmp] [--force] write a process draft`;
 
 function missingPeer(
   command: string | undefined,
@@ -48,6 +49,8 @@ async function dispatch(
 ): Promise<number | undefined> {
   const [file, flag, value] = rest;
   if (file === undefined) return;
+  if (command === "draft")
+    return (await import("./cli/draft/command.js")).draft(rest);
   const cli = await import("./cli/commands.js");
   switch (command) {
     case "check":

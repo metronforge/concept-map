@@ -22,6 +22,7 @@ assert.deepEqual(Object.keys(pkg.exports), [
   "./trace",
   "./color",
   "./dsl",
+  "./playwright",
 ]);
 const ts = JSON.parse(readFileSync("tsconfig.json", "utf8")).compilerOptions;
 if (ts.sourceMap || ts.declarationMap)

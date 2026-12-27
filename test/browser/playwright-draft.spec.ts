@@ -1,0 +1,141 @@
+import { execFile } from "node:child_process";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { createServer } from "node:http";
+import { once } from "node:events";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { promisify } from "node:util";
+import { expect, test } from "@playwright/test";
+import { runFile } from "../../src/schema/playwright-run.js";
+
+const run = promisify(execFile);
+const page = `<!doctype html><title>Sign in</title>
+<label>Email <input type="email"></label>
+<label>Password <input type="password"></label>
+<button id="sign">Sign in</button>
+<p data-testid="status" id="status">Ready</p>
+<button id="prepare">Prepare</button>
+<button id="continue" disabled>Continue</button>
+<script>
+  document.querySelector('#sign').onclick = () => {
+    document.querySelector('#status').textContent = 'secret-expected-value';
+    void fetch('/session?token=secret-query-value');
+  };
+  document.querySelector('#prepare').onclick = () => setTimeout(() => {
+    document.querySelector('#continue').disabled = false;
+  }, 750);
+</script>`;
+
+function site() {
+  return createServer((req, res) => {
+    switch (req.url?.split("?")[0]) {
+      case "/":
+        res.writeHead(200, { "content-type": "text/html" }).end(page);
+        break;
+      case "/retry":
+        res.writeHead(req.url.endsWith("=first") ? 503 : 200).end();
+        break;
+      default:
+        res.writeHead(200).end();
+    }
+  });
+}
+
+async function capture(folder: string, address: string) {
+  try {
+    await run(
+      process.execPath,
+      [
+        "node_modules/playwright/cli.js",
+        "test",
+        "--config",
+        "test/playwright-run/config.ts",
+      ],
+      {
+        env: {
+          ...process.env,
+          CMAP_DRAFT_URL: address,
+          CMAP_DRAFT_RUNS: folder,
+        },
+      },
+    );
+    throw new Error("The inner Playwright run should have one failed test.");
+  } catch (error) {
+    if (!(error instanceof Error) || !("code" in error) || error.code !== 1)
+      throw error;
+  }
+  return readdirSync(folder)
+    .filter((file) => file.endsWith(".json"))
+    .sort();
+}
+
+async function draftAndCheck(file: string, output: string) {
+  const cli = "dist/dsl/cli.js";
+  await run(process.execPath, [cli, "draft", file, "-o", output]);
+  for (const args of [
+    ["check"],
+    ["check", "--all-orders"],
+    ["check", "--drawing"],
+    ["fmt", "--check"],
+  ])
+    await run(process.execPath, [cli, ...args, output]);
+  return readFileSync(output, "utf8");
+}
+
+async function checkAttempts(folder: string, files: string[]) {
+  const drafts = await Promise.all(
+    files.map(async (name) => {
+      const file = join(folder, name);
+      expect(readFileSync(file, "utf8")).not.toMatch(
+        /secret-|127\.0\.0\.1|\?attempt=/,
+      );
+      return draftAndCheck(file, file.replace(/\.json$/, ".cmp"));
+    }),
+  );
+  const [retry, signIn, failed, waiting] = drafts;
+  const retryRun = runFile.parse(
+    JSON.parse(readFileSync(join(folder, files[0]!), "utf8")),
+  );
+  expect(retryRun.events).toContainEqual(
+    expect.objectContaining({
+      action: "call",
+      target: { method: "GET", path: "/health", from: "test" },
+      response: 200,
+    }),
+  );
+  expect(retry).toContain("HTTP 503");
+  expect(retry).toContain("HTTP 200");
+  expect(retry).toMatch(
+    /GET \/health[\s\S]*by test_test outcome ok[\s\S]*?HTTP 200/,
+  );
+  expect(signIn).toContain("Enter credentials");
+  expect(signIn).toContain("Fill Password");
+  expect(failed).toContain('actual "Not there after');
+  expect(waiting).toContain("Took ");
+  for (const draft of drafts) expect(draft).not.toMatch(/secret-|127\.0\.0\.1/);
+}
+
+test("drafts and checks four real Playwright attempts", async ({
+  browserName,
+}) => {
+  test.skip(
+    browserName !== "chromium",
+    "The nested recorder test runs once in Chromium.",
+  );
+  test.setTimeout(90_000);
+  const folder = mkdtempSync(join(tmpdir(), "concept-map-runs-"));
+  const server = site();
+  server.listen(0, "127.0.0.1");
+  try {
+    await once(server, "listening");
+    const address = server.address();
+    if (!address || typeof address === "string")
+      throw new Error("No test server address.");
+    const files = await capture(folder, `http://127.0.0.1:${address.port}`);
+    expect(files).toHaveLength(4);
+    await checkAttempts(folder, files);
+  } finally {
+    server.close();
+    rmSync(folder, { recursive: true, force: true });
+  }
+});

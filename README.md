@@ -77,6 +77,8 @@ The text language is preparing for stability. Until it is declared stable, it
 can change in a minor version. A check speaks about the scenarios you
 describe, not about your real system.
 
+To turn a Playwright run into an editable process, see the [experimental drafting guide](docs/PLAYWRIGHT.md).
+
 ## Quick start
 
 No build step. Save this as `map.json`:

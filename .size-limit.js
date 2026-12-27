@@ -2,6 +2,20 @@
 // Public API review: reserve 100 bytes above each measured gzip size.
 const cases = [
   {
+    // Measured 10366 B + 100 B.
+    name: "Playwright reporter and request fixture (with Zod)",
+    path: "dist/playwright/index.js",
+    gzip: true,
+    limit: "10466 B",
+  },
+  {
+    // Measured 20190 B + 100 B.
+    name: "Playwright draft command (with Zod)",
+    path: "dist/dsl/cli/draft/command.js",
+    gzip: true,
+    limit: "20290 B",
+  },
+  {
     name: "experimental DSL (with Zod)",
     path: "dist/dsl/index.js",
     gzip: true,
@@ -154,5 +168,9 @@ const cases = [
 ];
 export default cases.map((check) => ({
   ...check,
-  modifyRolldownConfig: (config) => ({ ...config, external: [] }),
+  modifyRolldownConfig: (config) => ({
+    ...config,
+    ...(check.name.startsWith("Playwright") && { platform: "node" }),
+    external: [],
+  }),
 }));

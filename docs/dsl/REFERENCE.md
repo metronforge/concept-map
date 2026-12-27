@@ -270,6 +270,8 @@ argument's links before moving to the next. It loops on the first match or keeps
 
 ## Tools
 
+The experimental [Playwright adapter](../PLAYWRIGHT.md) records a run for `concept-map draft`.
+
 Install `@metronforge/concept-map` and add `@dagrejs/dagre` for preview and watch. Run the package's `concept-map` command or use `node dist/dsl/cli.js` after building a checkout.
 
 | Command                                           | Result                                                                                                                                                                 |

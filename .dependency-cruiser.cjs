@@ -1,6 +1,21 @@
 module.exports = {
   forbidden: [
     {
+      name: "playwright-reporter-is-independent",
+      severity: "error",
+      from: { path: "^src/", pathNot: "^src/playwright/" },
+      to: { path: "^src/playwright/" },
+    },
+    {
+      name: "playwright-types-only",
+      severity: "error",
+      from: { path: "^src/playwright/" },
+      to: {
+        path: "node_modules/(@playwright|playwright)",
+        dependencyTypesNot: ["type-only"],
+      },
+    },
+    {
       name: "dsl-is-independent",
       severity: "error",
       from: { path: "^src/", pathNot: "^src/dsl/" },
@@ -151,7 +166,7 @@ module.exports = {
       from: {
         path: "^src/",
         pathNot:
-          "^src/schema([.]ts$|/)|^src/layout/(dagre|elk)[.]ts$|^src/dsl/",
+          "^src/schema([.]ts$|/)|^src/layout/(dagre|elk)[.]ts$|^src/(dsl|playwright)/",
       },
       to: {
         dependencyTypes: [

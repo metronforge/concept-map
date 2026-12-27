@@ -37,3 +37,6 @@ that cannot be made later without breaking files.
 
 `check --all-orders` also fails now when no order reaches a declared `end`, or when it stops before it has tried
 all orders. After the promise, these findings could only be warnings. Cost: a process too large for the check fails it.
+
+One `start` or one step also fails now when it sets the same property of an instance twice, even to equal values (#612).
+Why: the last value won without a message. Cost: common effects cannot give a value that an outcome then replaces.

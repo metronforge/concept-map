@@ -61,6 +61,7 @@ entity type. Outcome names are local to an operation.
 Each scenario starts fresh. The interpreter applies property defaults first, then the assignments in `start`. Within
 each group, it evaluates all assignments against the same state before writing any values. So a value in `start`
 that reads a property set by the same `start` is an error (`invalid-start`). Write the value out again instead.
+Setting one property of an instance twice in one `start` or step is an error too (`double-assignment`), even to equal values.
 
 Loading a file checks the types of all expressions once, also where no scenario comes. Comparing values that can never be
 equal is an error too. Values that may be `none`, unset properties and number ranges are checked during the run.
@@ -410,6 +411,7 @@ The data includes the span, scenario and step when known. `check --json` writes 
 | `no end state reached (declared: "Signed in") (signIn.clicked is false)`                   | [missed-end.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/missed-end.cmp)                                                    | `no-end`               |
 | Another outcome's `when` is true as well as that of the named one                          | [two-true-outcomes.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/two-true-outcomes.cmp)                                      | `ambiguous-outcome`    |
 | A `start` value reads a property that the same `start` sets                                | [start-reads-itself.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/start-reads-itself.cmp)                                    | `invalid-start`        |
+| `thermo.reading is set twice in one step (a.reading and b.reading)`                        | [set-twice-in-step.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/set-twice-in-step.cmp)                                      | `double-assignment`    |
 | No order reaches a declared `end`                                                          | [unreachable-end.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/all-orders/unreachable-end.cmp) with `check --all-orders`     | `unreachable-end`      |
 | The check of all orders stopped before it had tried them all                               | [orders-incomplete.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/all-orders/orders-incomplete.cmp) with `check --all-orders` | `orders-incomplete`    |
 

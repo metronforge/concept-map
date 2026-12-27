@@ -27,8 +27,8 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Box-obstruction detection. Measured 54236 B + 100 B.
-    limit: "54336 B",
+    // Box-obstruction detection and separate loop ports. Measured 54284 B + 100 B.
+    limit: "54384 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -77,8 +77,8 @@ const cases = [
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",
     path: "dist/layout/place-stated-request.js",
     gzip: true,
-    // Keep a checked drawing when preferred routing fails. Measured 54802 B + 100 B.
-    limit: "54902 B",
+    // Separate loop ports. Measured 55061 B + 100 B.
+    limit: "55161 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",

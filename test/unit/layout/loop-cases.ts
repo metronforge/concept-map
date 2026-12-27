@@ -12,24 +12,13 @@ export const loopCases = fc.record({
 });
 
 export function loopMap(input: fc.ArbitraryValue<typeof loopCases>): SourceMap {
-  const ids = Array.from({ length: input.count }, (_, i) => `look${i + 1}`);
   const node = {
     label: "Call",
     layer: "calls",
     kind: "call",
     ...(input.lane && { lane: "inbox" }),
   };
-  const edges: SourceMap["edges"] = Object.fromEntries(
-    ids.map((id, i) => [
-      id,
-      {
-        from: "call",
-        to: "call",
-        label: "Review ".repeat(Math.ceil(input.labelLength / 7)) + (i + 1),
-      },
-    ]),
-  );
-  if (input.neighbour) edges.advance = { from: "call", to: "other" };
+  const edges = loopEdges(input);
   return {
     format: 3,
     id: "loops",
@@ -60,4 +49,22 @@ export function loopMap(input: fc.ArbitraryValue<typeof loopCases>): SourceMap {
       },
     ],
   };
+}
+
+function loopEdges(
+  input: fc.ArbitraryValue<typeof loopCases>,
+): SourceMap["edges"] {
+  const ids = Array.from({ length: input.count }, (_, i) => `look${i + 1}`);
+  const edges: SourceMap["edges"] = Object.fromEntries(
+    ids.map((id, i) => [
+      id,
+      {
+        from: "call",
+        to: "call",
+        label: "Review ".repeat(Math.ceil(input.labelLength / 7)) + (i + 1),
+      },
+    ]),
+  );
+  if (input.neighbour) edges.advance = { from: "call", to: "other" };
+  return edges;
 }

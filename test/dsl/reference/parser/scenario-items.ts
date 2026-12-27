@@ -34,9 +34,8 @@ export abstract class ScenarioItemRules extends OperationRules {
 
   private stepAttributes(
     tokens: IToken[],
-  ): Pick<Step, "by" | "outcome" | "actual" | "note" | "after"> {
+  ): Pick<Step, "by" | "outcome" | "refused" | "actual" | "note" | "after"> {
     let by: string | undefined;
-    let outcome: string | undefined;
     let actual: string | undefined;
     let note: string | undefined;
     this.OPTION(() => {
@@ -44,11 +43,7 @@ export abstract class ScenarioItemRules extends OperationRules {
       const b = this.CONSUME2(T.Identifier);
       this.ACTION(() => (by = b.image));
     });
-    this.OPTION2(() => {
-      tokens.push(this.CONSUME(T.OutcomeKw));
-      const o = this.CONSUME3(T.Identifier);
-      this.ACTION(() => (outcome = o.image));
-    });
+    const choice = this.stepChoice(tokens);
     this.OPTION3(() => {
       tokens.push(this.CONSUME(T.Actual));
       const a = this.CONSUME2(T.StringLit);
@@ -62,11 +57,34 @@ export abstract class ScenarioItemRules extends OperationRules {
     const after = this.afterClause(tokens);
     return {
       ...(by !== undefined ? { by } : {}),
-      ...(outcome !== undefined ? { outcome } : {}),
+      ...choice,
       ...(actual !== undefined ? { actual } : {}),
       ...(note !== undefined ? { note } : {}),
       ...(after.length > 0 ? { after } : {}),
     };
+  }
+
+  private stepChoice(tokens: IToken[]): Pick<Step, "outcome" | "refused"> {
+    let choice: Pick<Step, "outcome" | "refused"> = {};
+    this.OPTION2(() =>
+      this.OR([
+        {
+          ALT: () => {
+            tokens.push(this.CONSUME(T.OutcomeKw));
+            const outcome = this.CONSUME3(T.Identifier);
+            this.ACTION(() => (choice = { outcome: outcome.image }));
+          },
+        },
+        {
+          GATE: () => this.LA(1).image === "refused",
+          ALT: () => {
+            tokens.push(this.CONSUME4(T.Identifier));
+            this.ACTION(() => (choice = { refused: true }));
+          },
+        },
+      ]),
+    );
+    return choice;
   }
 
   private afterClause(tokens: IToken[]): string[] {

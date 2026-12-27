@@ -57,7 +57,7 @@ export function runStep(
   }
   const op = machine.program.ops.find((o) => o.name === step.op)!;
   const args = step.args.map((a) => machine.evaluate(a, new Map()));
-  const { outcome, changes } = apply(machine, op, step, args);
+  const { outcome, refused, changes } = apply(machine, op, step, args);
   checkRules(machine, "", changes);
   return {
     index,
@@ -67,6 +67,7 @@ export function runStep(
     args,
     ...(step.by !== undefined ? { by: step.by } : {}),
     ...(outcome !== undefined ? { outcome } : {}),
+    ...(refused !== undefined ? { refused } : {}),
     ...(op.details !== undefined ? { details: op.details } : {}),
     ...(step.actual !== undefined ? { actual: step.actual } : {}),
     ...(step.note !== undefined ? { note: step.note } : {}),

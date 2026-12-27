@@ -92,7 +92,10 @@ function runExamples(root, cli, guide) {
   assert.match(run(cli, "check", "process.cmp"), / -> Released\n.* -> Held\n$/);
   const orders = run(cli, "check", "--all-orders", "process.cmp");
   assert.equal(orders.split(": all orders checked").length - 1, 2);
-  assert.match(run(cli, "check", "--coverage", "process.cmp"), /all covered/);
+  assert.match(
+    run(cli, "check", "--coverage", "process.cmp"),
+    /untested condition release: c\.condition == sound/,
+  );
   run(cli, "fmt", "--check", "process.cmp");
   run(cli, "preview", "process.cmp");
   assert.match(
@@ -128,6 +131,9 @@ const errors = {
     '11:3: scenario "Name one of two", step "Inspect the button":',
   "start-reads-itself": '8:5: scenario "Start from the body":',
   "set-twice-in-step": '11:3: scenario "Reset a pair", step "Reset both":',
+  "not-refused": '5:3: scenario "An allowed call", step "Expect refusal":',
+  "ambiguous-refusal":
+    '7:3: scenario "Two false conditions", step "Expect refusal":',
   "missed-end": '5:1: scenario "Stopped half way":',
   "all-orders/unreachable-end": '35:3: scenario "Fill an order":',
   "all-orders/orders-incomplete": '11:1: scenario "Stamp":',
@@ -140,6 +146,8 @@ const fixes = {
     "make their conditions mutually exclusive, or move what they share to requires",
   "start-reads-itself": "write the value itself instead of charles.bodyTemp",
   "set-twice-in-step": "keep one value",
+  "ambiguous-refusal":
+    "split the attempt so that each step breaks one condition",
 };
 
 function checkDiagnostics(cli, guide) {

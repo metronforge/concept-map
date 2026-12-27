@@ -162,6 +162,7 @@ const Step = z.strictObject({
   args: z.array(Expression),
   by: z.optional(Identifier),
   outcome: z.optional(Identifier),
+  refused: z.optional(z.literal(true)),
   actual: z.optional(z.string()),
   note: z.optional(z.string()),
   after: z.optional(z.array(z.string()).check(z.minLength(1))),

@@ -16,12 +16,7 @@ export function interactionSteps(builder: Builder, trace: Trace): MapStep[] {
     );
     const targets = step.args.filter(isRef).map((a) => a.ref);
     showParticipants(builder, step, targets, shown, out);
-    if (step.by !== undefined) {
-      for (const t of targets) {
-        if (t !== step.by)
-          out.edges.push(builder.edge(slug(step.by), slug(t), edgeLabel(step)));
-      }
-    }
+    interactionEdges(builder, step, targets, out);
     builder.conflict(
       step,
       step.by !== undefined ? slug(step.by) : out.current[0],
@@ -30,6 +25,22 @@ export function interactionSteps(builder: Builder, trace: Trace): MapStep[] {
     );
     return out;
   });
+}
+
+function interactionEdges(
+  builder: Builder,
+  step: StepTrace,
+  targets: readonly string[],
+  out: MapStep,
+): void {
+  if (step.by === undefined) return;
+  const others = targets.filter((target) => target !== step.by);
+  const refused = step.refused !== undefined;
+  const endpoints = refused && !others.length ? [step.by] : others;
+  for (const target of endpoints)
+    out.edges.push(
+      builder.edge(slug(step.by), slug(target), edgeLabel(step), refused),
+    );
 }
 
 /**

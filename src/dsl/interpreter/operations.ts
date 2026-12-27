@@ -1,14 +1,9 @@
-import type { Expr, OpDecl, Outcome } from "../ast.js";
+import type { OpDecl, Outcome } from "../ast.js";
 import type { FlatStep } from "../program.js";
 import type { Machine } from "./evaluation.js";
 import { because, explain } from "./explain.js";
+import { checkRequirements, refusedCondition } from "./requirements.js";
 import { Fault, type Change, type Env, type Val } from "./values.js";
-
-function conjuncts(e: Expr): Expr[] {
-  return e.kind === "binary" && e.op === "and"
-    ? [...conjuncts(e.left), ...conjuncts(e.right)]
-    : [e];
-}
 
 function selectOutcome(
   machine: Machine,
@@ -91,24 +86,13 @@ export function apply(
   op: OpDecl,
   step: FlatStep,
   args: readonly Val[],
-): { outcome?: string; changes: Change[] } {
-  const env = machine.bind(op.params, args, op.name);
-  if (op.performer) {
-    if (step.by === undefined) throw missingPerformer(machine, op);
-    const performer = machine.evaluate(
-      { kind: "name", name: step.by, text: step.by },
-      new Map(),
-    );
-    machine.conform(performer, op.performer.type, `performer of ${op.name}`);
-    env.set(op.performer.name, performer);
-  } else if (step.by !== undefined) {
-    throw new Fault(
-      "unexpected-performer",
-      `${op.name} has no performer, but the step names "${step.by}"`,
-    );
+): { outcome?: string; refused?: string; changes: Change[] } {
+  const env = operationEnv(machine, op, step.by, args);
+  if (step.refused) {
+    return { refused: refusedCondition(machine, op, env), changes: [] };
   }
-
   checkRequirements(machine, op, env);
+
   const outcome = selectOutcome(machine, op, step.outcome, env);
   const changes = machine.assign(
     [...op.effects, ...(outcome?.effects ?? [])],
@@ -118,15 +102,26 @@ export function apply(
   return { ...(outcome ? { outcome: outcome.name } : {}), changes };
 }
 
-function checkRequirements(machine: Machine, op: OpDecl, env: Env): void {
-  for (const condition of op.requires) {
-    for (const part of conjuncts(condition)) {
-      if (!machine.test(part, env)) {
-        throw new Fault(
-          "precondition-failed",
-          `precondition failed: ${part.text}${because(explain(machine, part, env))}`,
-        );
-      }
-    }
+export function operationEnv(
+  machine: Machine,
+  op: OpDecl,
+  by: string | undefined,
+  args: readonly Val[],
+): Env {
+  const env = machine.bind(op.params, args, op.name);
+  if (op.performer) {
+    if (by === undefined) throw missingPerformer(machine, op);
+    const performer = machine.evaluate(
+      { kind: "name", name: by, text: by },
+      new Map(),
+    );
+    machine.conform(performer, op.performer.type, `performer of ${op.name}`);
+    env.set(op.performer.name, performer);
+  } else if (by !== undefined) {
+    throw new Fault(
+      "unexpected-performer",
+      `${op.name} has no performer, but the step names "${by}"`,
+    );
   }
+  return env;
 }

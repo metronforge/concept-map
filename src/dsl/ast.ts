@@ -123,13 +123,13 @@ export interface Step {
   readonly args: readonly Expr[];
   readonly by?: string;
   readonly outcome?: string;
+  readonly refused?: true;
   readonly actual?: string;
   readonly note?: string;
   /** Labels of steps in other lanes of the same parallel block. */
   readonly after?: readonly string[];
   readonly span: Span;
 }
-
 /** @beta @experimental */
 export interface Repeat {
   readonly kind: "repeat";

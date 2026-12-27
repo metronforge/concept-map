@@ -63,23 +63,25 @@ each group, it evaluates all assignments against the same state before writing a
 that reads a property set by the same `start` is an error (`invalid-start`). Write the value out again instead.
 Setting one property of an instance twice in one `start` or step is an error too (`double-assignment`), even to equal values.
 
-Loading a file checks the types of all expressions once, also where no scenario comes. Comparing values that can never be
-equal is an error too. Values that may be `none`, unset properties and number ranges are checked during the run.
-
-The interpreter executes each step in four stages.
+Loading checks expression types even without a scenario. Runs check `none`, unset properties and number ranges.
 
 1. Bind the operation's arguments and check their types. If the operation declares a performer, the step must supply
    a matching instance with `by`. Otherwise the step must omit `by`.
-2. Check every `requires` condition against the current state. A false precondition stops the run at this step.
+2. Check `requires` against the current state. For an ordinary step, the first false condition stops the run.
 3. If the operation declares outcomes, select one. A step that names an outcome with a `when` guard needs that guard to
    be true and the guards of all other outcomes to be false. A second true guard is an error (`ambiguous-outcome`). An
-   outcome without `when` is the author's choice and must be named. Without a name, exactly one guard must be true.
-4. Apply the common effects and the selected outcome's effects together. Evaluate paths and expressions in the state
-   before the step. Record the changes and the resulting state in the trace.
+   outcome without `when` must be named. For automatic selection, exactly one guard must be true.
+4. Evaluate common and outcome effects in the old state, apply them together, and record the changes and resulting state.
+
+Write `step "Delete without a yes": run(deleteCall) by agent refused` to expect a refusal. Use `refused` in place of
+`outcome`, before `actual`, `note` and `after`. Elsewhere, `refused` is a name and can even name an outcome.
+The step passes when exactly one condition is false. Each top-level part of `requires A and B` counts separately.
+Conditions run in written order. An evaluation error before the first false condition fails the step. Later unreadable
+conditions are skipped. A refusal applies no effects and chooses no outcome. It must pass in every order tried by `--all-orders`.
 
 `rule NAME = EXPRESSION` uses the same expressions as `define`, without parameters. Rules have unique names across imports and run in declaration order, imported files first, after initialization and each complete step. The first false rule or expression fault stops the run. A rule must return a boolean. As with `requires`, reading through `none` faults. Guard with `pan.on == none or pan.on.heat != off`. Rules never appear on maps.
 
-The first matching `end` supplies the trace's end label. If ends are declared and none matches, the run fails. With no `end`, the trace has no end label. A scenario may declare several ends, for example one for each result of a race.
+The first matching `end` supplies the trace's label. When a scenario declares ends, one must match.
 
 ### Order and parallel work
 
@@ -113,7 +115,7 @@ this promise holds for 1.x: **a file that passed keeps passing with the same res
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
 | Names, numbers, strings and comments. `value` with ranges, units and enumerations, `entity`, properties, defaults, sets, optional types, instances and labels | Covered      |
 | `define`, `op`, `by`, `requires`, `effect`, `outcome`, `when`, `rule` and all expressions                                                                     | Covered      |
-| `scenario`, `start`, `step`, `parallel`, `lane`, `after`, `repeat`, `note`, `end`, `view interaction`, `show`, `look`                                         | Covered      |
+| `scenario`, `start`, `step`, `parallel`, `lane`, `after`, `repeat`, `refused`, `note`, `end`, `view interaction`, `show`, `look`                              | Covered      |
 | Names, options and exit codes of the commands, the JSON of `map` and `run`, error kinds and codes                                                             | Covered      |
 | The picture, step texts, the wording of messages, the functions and types of `./dsl`                                                                          | Not covered  |
 | `view states`, `actual`, `details`, `icon` declarations, `use`, `place`, `arrow`                                                                              | Experimental |
@@ -154,7 +156,7 @@ item        = step | parallel | repeat ;
 parallel    = "parallel" "{" lane { lane } "}" ;
 lane        = "lane" ID "{" { item } "}" ;
 repeat      = "repeat" NUM "{" { item } "}" ;
-step        = "step" STRING ":" ID args [ "by" ID ] [ "outcome" ID ]
+step        = "step" STRING ":" ID args [ "by" ID ] [ "outcome" ID | "refused" ]
               [ actual ] [ note ] [ after ] ;
 actual      = "actual" STRING ;
 note        = "note" STRING ;
@@ -175,9 +177,8 @@ primary     = NUM | STRING | "true" | "false" | "none" | ID [ args ]
 ```
 
 `ID` starts with an ASCII letter or underscore and may also contain digits after the first character. `NUM` contains
-digits with an optional fractional part. `STRING` uses double quotes on one line, with backslash escaping the next
-character. The lexer skips whitespace and collects `//` comments through the end of the line so the printer can keep
-them with their items.
+digits with an optional fractional part. Double-quoted strings use backslash escapes and stay on one line.
+Whitespace separates tokens. The formatter keeps `//` comments with their items.
 
 The [reserved words](../AUTHORING.md#reserved-words) cannot be names. Some of them have no meaning yet and are kept for later expressions. Contextual words such as `rule`, and view names
 such as `interaction` and `states`, are ordinary identifiers outside their grammar positions.
@@ -242,8 +243,7 @@ interaction map.
 ### States view
 
 A list such as `view states button timer` selects the instances to draw. Without a list, each scenario draws the
-instances it changes. For each instance, the adapter tracks the properties that change in any scenario of the file.
-Each distinct combination of their values gets one node.
+instances it changes and subjects of refused attempts. Each distinct set of values for the tracked properties gets one node.
 
 | Property value  | Label fragment   |
 | --------------- | ---------------- |
@@ -255,16 +255,14 @@ Each distinct combination of their values gets one node.
 
 A “Start” step shows the initial states. Arrows connect each changed instance's previous state to its new state.
 When no watched instance changes, the adapter looks for a watched entity among the arguments, checking each
-argument's links before moving to the next. It draws a loop on the first match. With no match, the current states
-stay lit.
+argument's links before moving to the next. It loops on the first match or keeps the current states lit.
 
 ### Step details in both views
 
-- Step text reports changes and the outcome. The log records the changes. The last step also names the end reached,
-  if any.
-- In both views, an arrow shows the current step number each time a scenario uses it. The player numbers the first
-  use. Each later step that uses the arrow adds one `{ edge, step }` pair of IDs to that scenario's `repeatBadges`.
-  See the “Hidden, retry” steps in [auto-waiting](https://github.com/metronforge/concept-map/blob/main/examples/dsl/corpus/auto-waiting.cmp).
+- Step text reports changes and the outcome. The log records the changes. The last step names the end reached.
+- A refused step explains the false condition with up to four facts. Its dashed arrow has the label `run refused` for
+  operation `run`. In the states view it loops on the current state. With no performer, the explanation appears by itself.
+- The player numbers an arrow's first use. Each later use adds an `{ edge, step }` pair to the scenario's `repeatBadges`.
 - `actual` keeps the expected transition and adds the observed result to the text. When the step has a starting
   node, a dashed arrow labelled “actual” leads from it to a node with `fail: true`. The observation leaves the
   trace's state unchanged. `note` adds a caption.
@@ -275,36 +273,34 @@ stay lit.
 
 Install `@metronforge/concept-map` and add `@dagrejs/dagre` for preview and watch. Run the package's `concept-map` command or use `node dist/dsl/cli.js` after building a checkout.
 
-| Command                                           | Result                                                                                                                                                               |
-| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `concept-map check [--json] <files>`              | Loads and runs every scenario. Reports reached ends, the first failure of each scenario, and up to 20 wrong types per file.                                          |
-| `concept-map check <map.json>...`                 | Checks the fields, names and drawing of JSON maps, laid out with dagre at their natural width. Does not check the logic of the story.                                |
-| `concept-map check --drawing [--json] <files>`    | Also lays each process out with dagre and lists hard defects and dropped hints. Cannot combine with `--coverage` or `--all-orders`.                                  |
-| `concept-map check --coverage [--json] <files>`   | Reports unused operations, unreached outcomes and ends, and unseen enum values by file. Runs one order of the lanes. Incomplete coverage exits 0.                    |
-| `concept-map check --all-orders [--json] <files>` | Tries all lane orders, up to 50,000 states per scenario. Exits 1 with a shortest failure, unreachable ends or an incomplete check. Cannot combine with `--coverage`. |
-| `concept-map fmt <files>`                         | Formats each file in place, preserving comments. Only the file's syntax is needed.                                                                                   |
-| `concept-map fmt --check <files>`                 | Lists the files that would change as `file:line`, with the first line that differs. Exits with 1 if there are any. Writes no files.                                  |
-| `concept-map compile <file>`                      | Prints the loaded program as JSON with imports resolved and repeats expanded.                                                                                        |
-| `concept-map run <file> [--scenario NAME]`        | Prints all traces as a JSON array or a single named trace as an object.                                                                                              |
-| `concept-map map <file>`                          | Runs the scenarios and prints the validated source map as JSON.                                                                                                      |
-| `concept-map preview <file> [-o OUT.html]`        | Lays out the map with dagre and writes a self-contained HTML page with the player. Prints hard defects as warnings.                                                  |
-| `concept-map watch <file> [--port N]`             | Serves a live preview on localhost, by default on port 4321. Saving a `.cmp` file under the watched directory triggers a rebuild.                                    |
+| Command                                           | Result                                                                                                                                                                 |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `concept-map check [--json] <files>`              | Loads and runs every scenario. Reports reached ends, the first failure of each scenario, and up to 20 wrong types per file.                                            |
+| `concept-map check <map.json>...`                 | Checks the fields, names and drawing of JSON maps, laid out with dagre at their natural width. Does not check the logic of the story.                                  |
+| `concept-map check --drawing [--json] <files>`    | Also lays each process out with dagre and lists hard defects and dropped hints. Cannot combine with `--coverage` or `--all-orders`.                                    |
+| `concept-map check --coverage [--json] <files>`   | Reports unused operations, untested conditions, unreached outcomes and ends, and unseen enum values by file. Runs one order of the lanes. Incomplete coverage exits 0. |
+| `concept-map check --all-orders [--json] <files>` | Tries all lane orders, up to 50,000 states per scenario. Exits 1 with a shortest failure, unreachable ends or an incomplete check. Cannot combine with `--coverage`.   |
+| `concept-map fmt <files>`                         | Formats each file in place, preserving comments. Only the file's syntax is needed.                                                                                     |
+| `concept-map fmt --check <files>`                 | Lists the files that would change as `file:line`, with the first line that differs. Exits with 1 if there are any. Writes no files.                                    |
+| `concept-map compile <file>`                      | Prints the loaded program as JSON with imports resolved and repeats expanded.                                                                                          |
+| `concept-map run <file> [--scenario NAME]`        | Prints all traces as a JSON array or a single named trace as an object.                                                                                                |
+| `concept-map map <file>`                          | Runs the scenarios and prints the validated source map as JSON.                                                                                                        |
+| `concept-map preview <file> [-o OUT.html]`        | Lays out the map with dagre and writes a self-contained HTML page with the player. Prints hard defects as warnings.                                                    |
+| `concept-map watch <file> [--port N]`             | Serves a live preview on localhost, by default on port 4321. Saving a `.cmp` file under the watched directory triggers a rebuild.                                      |
 
-The formatter indents blocks by two spaces and separates top-level declarations with one blank line; one-line
-declarations of the same kind (`use`, `value`, `define`, `rule`, instances, `place`) stay together unless a comment or your
-own blank line starts a new group. Each property, requirement, effect, outcome and step starts on its own line. Step
-attributes wrap at 100 characters, with four spaces of indentation for a top-level step's continuation. A longer line with
-the condition of a `rule`, `define`, `requires`, `when` or `end` is broken before each `or` outside parentheses, or before
-each `and` if there is no such `or`. An `or` part that is still too long is broken before its `and`s. A syntax error
-leaves that file untouched and exits with 1.
+The formatter indents blocks by two spaces. Top-level declarations have a blank line between them. Single-line
+declarations of the same kind stay together unless separated by a comment or blank line. Properties, requirements,
+effects, outcomes and steps start on their own lines. Step attributes wrap at 100 characters with two extra spaces of
+indent. Long conditions break at top-level `or`, then `and` as needed. A syntax error leaves the file untouched and exits 1.
 
-A trace from `run` contains the start state, each step's outcome, changes and full state, and the end label if
-reached. The [program schema](https://github.com/metronforge/concept-map/blob/main/test/dsl/program-schema.ts) checks the JSON from `compile` in the corpus tests.
+A trace from `run` contains the start state, each step's outcome, changes and full state, and the end label if reached.
+A refused step has `refused` with the false condition's text and an empty `changes` list. The `outcome` field is absent.
+In `compile` the step has `"refused": true`. Coverage counts calls that ran as uses of operations.
+`check --coverage --json` adds `conditions` to each file group, with `operation` and `condition` for each untested condition.
 
 `@metronforge/concept-map/dsl` exports `parse`, `print`, `loadProgram`, `runAll`, `runScenario` and `toSourceMap`.
-These functions and their types are experimental. Pass `loadProgram(path, read)` a synchronous reader that returns
-text or throws on failure. Paths use forward slashes. Imports resolve relative to the containing file, and each
-normalized path is read once.
+These APIs are experimental. `loadProgram(path, read)` takes a synchronous reader that returns text or throws.
+Imports resolve relative to the containing file. Each normalized slash-separated path is read once.
 
 The [VS Code extension](https://github.com/metronforge/concept-map/blob/main/editors/vscode/README.md) includes a TextMate grammar for syntax highlighting.
 
@@ -415,6 +411,8 @@ The data includes the span, scenario and step when known. `check --json` writes 
 | Another outcome's `when` is true as well as that of the named one                          | [two-true-outcomes.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/two-true-outcomes.cmp)                                      | `ambiguous-outcome`    |
 | A `start` value reads a property that the same `start` sets                                | [start-reads-itself.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/start-reads-itself.cmp)                                    | `invalid-start`        |
 | `thermo.reading is set twice in one step (a.reading and b.reading)`                        | [set-twice-in-step.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/set-twice-in-step.cmp)                                      | `double-assignment`    |
+| All conditions of the attempted operation hold or it has no `requires`                     | [not-refused.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/not-refused.cmp)                                                  | `not-refused`          |
+| Several conditions of the attempted operation are false                                    | [ambiguous-refusal.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/ambiguous-refusal.cmp)                                      | `ambiguous-refusal`    |
 | No order reaches a declared `end`                                                          | [unreachable-end.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/all-orders/unreachable-end.cmp) with `check --all-orders`     | `unreachable-end`      |
 | The check of all orders stopped before it had tried them all                               | [orders-incomplete.cmp](https://github.com/metronforge/concept-map/blob/main/test/dsl/negative/all-orders/orders-incomplete.cmp) with `check --all-orders` | `orders-incomplete`    |
 

@@ -1,6 +1,6 @@
 # ADR 0042: what a stable process language promises
 
-Status: accepted by the author on 26 Dec 2026. Issues #601 to #604. Builds on [ADR 0038](0038-dsl.md).
+Status: accepted by the author on 26 Dec 2026. Issues #601 to #605. Builds on [ADR 0038](0038-dsl.md).
 The language is preparing for stability. The author declares it stable after a release.
 
 ## Context
@@ -40,3 +40,6 @@ all orders. After the promise, these findings could only be warnings. Cost: a pr
 
 One `start` or one step also fails now when it sets the same property of an instance twice, even to equal values (#612).
 Why: the last value won without a message. Cost: common effects cannot give a value that an outcome then replaces.
+
+A `refused` step requires exactly one false condition so that deleting the condition makes its test fail.
+The author writes separate attempts when several conditions could block the same operation.

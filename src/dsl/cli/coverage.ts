@@ -1,5 +1,6 @@
 import type { FlatScenario, Program } from "../program.js";
 import { runAll, type Trace } from "../interpreter.js";
+import { conditions } from "../interpreter/requirements.js";
 import { isDslError } from "../errors.js";
 import { enumObservations } from "./enum-coverage.js";
 import { severalOrders } from "./order-graph.js";
@@ -10,6 +11,7 @@ interface CoverageGroup {
   imported: boolean;
   operations: string[];
   outcomes: { operation: string; outcome: string }[];
+  conditions: { operation: string; condition: string }[];
   ends: { scenario: string; end: string }[];
   enumValues: { type: string; value: string }[];
 }
@@ -27,6 +29,7 @@ function groupByFile(main: string, groups: Map<string, CoverageGroup>) {
         imported: file !== main,
         operations: [],
         outcomes: [],
+        conditions: [],
         ends: [],
         enumValues: [],
       };
@@ -41,17 +44,7 @@ function coverage(program: Program, traces: readonly Trace[]): CoverageGroup[] {
   const group = groupByFile(program.file, groups);
   group(program.file);
   const steps = traces.flatMap((trace) => trace.steps);
-  const operations = new Set(steps.map((step) => step.op));
-  const outcomes = new Set(
-    steps.map((step) => JSON.stringify([step.op, step.outcome])),
-  );
-  for (const op of program.ops) {
-    const entry = group(op.span.file);
-    if (!operations.has(op.name)) entry.operations.push(op.name);
-    for (const { name } of op.outcomes)
-      if (!outcomes.has(JSON.stringify([op.name, name])))
-        entry.outcomes.push({ operation: op.name, outcome: name });
-  }
+  operationCoverage(program, steps, group);
   for (const [index, scenario] of program.scenarios.entries()) {
     const reached = traces[index]?.end;
     for (const end of scenario.ends)
@@ -63,6 +56,31 @@ function coverage(program: Program, traces: readonly Trace[]): CoverageGroup[] {
   }
   unseenValues(program, traces, group);
   return [...groups.values()];
+}
+
+function operationCoverage(
+  program: Program,
+  steps: Trace["steps"],
+  group: (file: string) => CoverageGroup,
+): void {
+  const calls = steps.filter((step) => step.refused === undefined);
+  const operations = new Set(calls.map((step) => step.op));
+  const refusals = new Set(
+    steps.map((step) => JSON.stringify([step.op, step.refused])),
+  );
+  const outcomes = new Set(
+    calls.map((step) => JSON.stringify([step.op, step.outcome])),
+  );
+  for (const op of program.ops) {
+    const entry = group(op.span.file);
+    if (!operations.has(op.name)) entry.operations.push(op.name);
+    for (const { name } of op.outcomes)
+      if (!outcomes.has(JSON.stringify([op.name, name])))
+        entry.outcomes.push({ operation: op.name, outcome: name });
+    for (const { text } of conditions(op.requires))
+      if (!refusals.has(JSON.stringify([op.name, text])))
+        entry.conditions.push({ operation: op.name, condition: text });
+  }
 }
 
 function unseenValues(
@@ -104,6 +122,10 @@ function coverageLines(
       ({ operation, outcome }) =>
         `unreached outcome ${operation}.${outcome}` +
         oneOrder(({ steps }) => steps.some(({ op }) => op === operation)),
+    ),
+    ...group.conditions.map(
+      ({ operation, condition }) =>
+        `untested condition ${operation}: ${condition}`,
     ),
     ...group.ends.map(
       ({ scenario, end }) =>

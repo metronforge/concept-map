@@ -7,6 +7,7 @@ function escapeInline(text: string): string {
 }
 
 function stepText(
+  builder: Builder,
   step: StepTrace,
   changes: readonly string[],
   isLast: boolean,
@@ -17,11 +18,13 @@ function stepText(
       ? "Nothing changes."
       : `${escapeInline(changes.join("; "))}.`,
   ];
+  if (step.refused !== undefined)
+    parts.unshift(`Refused: ${escapeInline(builder.refusalReason(step))}.`);
   if (step.outcome !== undefined)
     parts.push(`Outcome: *${escapeInline(step.outcome)}*.`);
   if (step.actual !== undefined) {
     parts.push(
-      `**Expected:** ${escapeInline(step.outcome ?? step.op)}. **Actual:** ${escapeInline(step.actual)}.`,
+      `**Expected:** ${escapeInline(step.outcome ?? (step.refused !== undefined ? "refused" : step.op))}. **Actual:** ${escapeInline(step.actual)}.`,
     );
   }
   if (step.note !== undefined) parts.push(`*${escapeInline(step.note)}*`);
@@ -31,6 +34,7 @@ function stepText(
 }
 
 export function edgeLabel(step: StepTrace): string {
+  if (step.refused !== undefined) return `${step.op} refused`;
   return step.outcome === undefined ? step.op : `${step.op} / ${step.outcome}`;
 }
 
@@ -45,7 +49,7 @@ export function baseStep(
   return {
     id: unique(slug(step.label), ids),
     title: step.label,
-    text: stepText(step, changes, isLast, end),
+    text: stepText(builder, step, changes, isLast, end),
     show: [],
     current: [],
     edges: [],

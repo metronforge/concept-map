@@ -69,7 +69,7 @@ scenario "Hold a damaged crate" {
 }
 ```
 
-A step's optional parts go in this order: `by`, `outcome`, `actual`, `note`, `after`.
+A step's optional parts go in this order: `by`, `outcome` or `refused`, `actual`, `note`, `after`.
 Use `view interaction` for who acts on what, as in a handoff. Use `view states` with instance names
 for how chosen objects change, as in a device cycle. `show` picks values for the table in either view.
 
@@ -120,22 +120,22 @@ of the story. To check the drawing of a process, run `npx concept-map check --dr
 
 ## Choose a check
 
-| Command                                      | What it finds and what the exit code means                                                               |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `concept-map check process.cmp`              | Runs the written scenarios. 0 passes, 1 fails.                                                           |
-| `concept-map check --all-orders process.cmp` | Tries all allowed lane orders. 1 finds a failure, an `end` that no order reaches or an incomplete check. |
-| `concept-map check --coverage process.cmp`   | Lists unused operations, outcomes, ends and enum values. 0 even with gaps. 1 on an error.                |
-| `concept-map fmt --check process.cmp`        | Checks formatting. 0 matches, 1 needs formatting or has a syntax error.                                  |
-| `concept-map check --drawing process.cmp`    | With `@dagrejs/dagre`, also lists hard defects of the drawing. 1 on a defect.                            |
-| `concept-map preview process.cmp`            | With `@dagrejs/dagre`, writes HTML to inspect. 0 wrote the page, 1 failed.                               |
-| `concept-map check map.json`                 | Checks JSON, lays it out and lists hard defects. 0 means none, 1 means an error or hard defects.         |
+| Command                                      | What it finds and what the exit code means                                                                                          |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `concept-map check process.cmp`              | Runs the written scenarios. 0 passes, 1 fails.                                                                                      |
+| `concept-map check --all-orders process.cmp` | Tries all allowed lane orders. 1 finds a failure, an `end` that no order reaches or an incomplete check.                            |
+| `concept-map check --coverage process.cmp`   | Lists unused operations, untested conditions, unreached outcomes and ends, and unseen enum values. 0 even with gaps. 1 on an error. |
+| `concept-map fmt --check process.cmp`        | Checks formatting. 0 matches, 1 needs formatting or has a syntax error.                                                             |
+| `concept-map check --drawing process.cmp`    | With `@dagrejs/dagre`, also lists hard defects of the drawing. 1 on a defect.                                                       |
+| `concept-map preview process.cmp`            | With `@dagrejs/dagre`, writes HTML to inspect. 0 wrote the page, 1 failed.                                                          |
+| `concept-map check map.json`                 | Checks JSON, lays it out and lists hard defects. 0 means none, 1 means an error or hard defects.                                    |
 
 Read each `fix:` line for a suggested edit. Use `check --json` for diagnostics with codes and positions.
 
 ## What a passing check does not prove
 
-- **Conditions.** In a file that passes, every `requires` was true each time it was read. No step was refused, so the file still passes if you delete a `requires`.
-  A scenario cannot expect a refusal yet.
+- **Conditions.** A passing check proves a `requires` blocked a call only if a step tested it. Try `step "Release a damaged crate": release(crate) by inspector refused`.
+  Set up the crate so exactly one condition is false. Use `--coverage` to find conditions that no refused step tested.
 - **Rules.** A `rule` is checked only in the runs you wrote, not in every run that the model allows.
 - **Orders.** Plain `check` runs one order of the lanes. Use `--all-orders` to try the others.
 - **The drawing and the real system.** Without `--drawing` the check says nothing about the drawing. It never looks at your real system.
@@ -172,6 +172,8 @@ These words cannot be names in `.cmp`, even for properties. `use`, `value`, `ent
 | `outcomes visible and enabled apply at the same time`                    | Make the conditions exclusive or put shared ones in `requires`. |
 | `thermo.reading reads charles.bodyTemp, which the same start sets`       | Write the value itself. Start sets all its values at once.      |
 | `thermo.reading is set twice in one step (a.reading and b.reading)`      | Keep one value. Two parameters here name the same instance.     |
+| `run was not refused: it has no requires`                                | Add a requirement and set up the test so it fails.              |
+| `run has several false conditions: approved; ready`                      | Write a separate attempt for each false condition.              |
 | `no end state reached (declared: "Signed in") (signIn.clicked is false)` | Add the missing sign-in step or fix the intended end condition. |
 | `no order ends at "Cancelled"`                                           | Fix its condition, move it above a wider end or remove it.      |
 | `not all orders checked (50000 states)`                                  | Split the scenario or add `after` where the order is fixed.     |

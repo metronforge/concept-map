@@ -5,6 +5,7 @@ import { once } from "node:events";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
+import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { runFile } from "../../src/schema/playwright-run.js";
 
@@ -26,11 +27,16 @@ const page = `<!doctype html><title>Sign in</title>
   }, 750);
 </script>`;
 
-function site() {
+function site(folder: string) {
   return createServer((req, res) => {
     switch (req.url?.split("?")[0]) {
       case "/":
         res.writeHead(200, { "content-type": "text/html" }).end(page);
+        break;
+      case "/report":
+        res
+          .writeHead(200, { "content-type": "text/html" })
+          .end(readFileSync(join(folder, "html", "index.html")));
         break;
       case "/retry":
         res.writeHead(req.url.endsWith("=first") ? 503 : 200).end();
@@ -103,37 +109,53 @@ async function checkAttempts(folder: string, files: string[]) {
       response: 200,
     }),
   );
+  expect(
+    retryRun.events.flatMap((event) =>
+      event.action === "call" && event.target.from === "page"
+        ? [event.target.path]
+        : [],
+    ),
+  ).toEqual(["/retry", "/retry"]);
   expect(retry).toContain("HTTP 503");
   expect(retry).toContain("HTTP 200");
   expect(retry).toMatch(
-    /GET \/health[\s\S]*by test_test outcome ok[\s\S]*?HTTP 200/,
+    /GET \/health[\s\S]*by test outcome ok[\s\S]*?HTTP 200/,
   );
   expect(signIn).toContain("Enter credentials");
   expect(signIn).toContain("Fill Password");
   expect(failed).toContain('actual "Not there after');
+  expect(failed).toContain('end "Expected: See status"');
   expect(waiting).toContain("Took ");
   for (const draft of drafts) expect(draft).not.toMatch(/secret-|127\.0\.0\.1/);
 }
 
-test("drafts and checks four real Playwright attempts", async ({
-  browserName,
-}) => {
-  test.skip(
-    browserName !== "chromium",
-    "The nested recorder test runs once in Chromium.",
-  );
+async function checkHtmlReport(page: Page, address: string) {
+  await page.goto(address + "/report");
+  await page.getByText("sign in", { exact: true }).click();
+  await expect(page.getByText(/Visible report annotation/)).toBeVisible();
+  await expect(page.getByText(/concept-map:requests:v1/)).toHaveCount(0);
+}
+
+test.skip(
+  ({ browserName }) => browserName !== "chromium",
+  "The nested recorder test runs once in Chromium.",
+);
+
+test("drafts and checks four real Playwright attempts", async ({ page }) => {
   test.setTimeout(90_000);
   const folder = mkdtempSync(join(tmpdir(), "concept-map-runs-"));
-  const server = site();
+  const server = site(folder);
   server.listen(0, "127.0.0.1");
   try {
     await once(server, "listening");
     const address = server.address();
     if (!address || typeof address === "string")
       throw new Error("No test server address.");
-    const files = await capture(folder, `http://127.0.0.1:${address.port}`);
+    const url = `http://127.0.0.1:${address.port}`;
+    const files = await capture(folder, url);
     expect(files).toHaveLength(4);
     await checkAttempts(folder, files);
+    await checkHtmlReport(page, url);
   } finally {
     server.close();
     rmSync(folder, { recursive: true, force: true });

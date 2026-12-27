@@ -3,7 +3,20 @@ import type { TestResult, TestStep } from "@playwright/test/reporter";
 import { expect, test } from "vitest";
 import { recordedRun } from "../../../src/playwright/recorded-run.js";
 import { makeDraft } from "../../../src/dsl/cli/draft/process.js";
+import { runFile } from "../../../src/schema/playwright-run.js";
 import { requestTarget } from "../../../src/playwright/request-target.js";
+
+function privateSegments(marker: string) {
+  const plain = marker.replaceAll("-", "");
+  return [
+    marker,
+    "token-" + plain.slice(0, 16) + ".v1",
+    "ann+" + plain + "@example.test",
+    encodeURIComponent("ann@" + plain + ".test"),
+    "%61" + plain,
+    "%zz",
+  ];
+}
 
 function steps(marker: string): TestStep[] {
   const locator = "getByRole('textbox', { name: 'Email' })";
@@ -29,7 +42,7 @@ function steps(marker: string): TestStep[] {
     {
       title: "POST",
       params: {
-        url: `https://${marker}.example/api/abcdef0123456789?q=${marker}#${marker}`,
+        url: `https://${marker}.example/order-history-overview/${privateSegments(marker).join("/")}?q=${marker}#${marker}`,
         method: "POST",
         headers: { authorization: marker },
         data: marker,
@@ -67,9 +80,17 @@ test("keeps only approved fields and never forwards run values", () => {
       });
       expect(run.events[2]?.target).toEqual({
         method: "POST",
-        path: "/api/…",
+        path:
+          "/order-history-overview/" +
+          privateSegments(marker)
+            .map(() => "…")
+            .join("/"),
         from: "test",
       });
+      for (const secret of privateSegments(marker)) {
+        expect(JSON.stringify(run)).not.toContain(secret);
+        expect(draft).not.toContain(secret);
+      }
       expect(draft).toContain("Sign in");
     }),
     { seed: 553, numRuns: 24 },
@@ -90,4 +111,34 @@ test("takes only the HTTP path and masks encoded identifiers", () => {
   expect(
     requestTarget("GET", "data:text/plain,secret", "page"),
   ).toBeUndefined();
+});
+
+test("rejects unredacted segments when reading either a page path or a request", () => {
+  const run = recordedRun("A test", result("abcdefghijklmnopqrstuvwxyz"));
+  for (const segment of privateSegments(
+    "01234567-89ab-4cde-a123-456789abcdef",
+  )) {
+    for (const action of ["open", "call"]) {
+      const target = action === "open" ? {} : { method: "GET", from: "test" };
+      const event = {
+        action,
+        target: { ...target, path: "/reset-password/" + segment },
+        start: 0,
+        duration: 10,
+        failed: false,
+        steps: [],
+      };
+      expect(runFile.safeParse({ ...run, events: [event] }).success).toBe(
+        false,
+      );
+    }
+  }
+});
+
+test("redacts the reset-token shape and preserves the ordinary route", () => {
+  const url =
+    "https://example.test/reset-password/eyJhbGciOi-J9.abc_DEF-123/ann@example.com/order-history-overview";
+  expect(requestTarget("POST", url, "test")?.path).toBe(
+    "/reset-password/…/…/order-history-overview",
+  );
 });

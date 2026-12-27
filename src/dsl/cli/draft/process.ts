@@ -10,7 +10,7 @@ import { eventLabel, eventTitle, isPageRequest } from "./events.js";
 import { groupSteps, type DraftStep } from "./groups.js";
 import { boxLabel, dslText, Model } from "./model.js";
 
-const seconds = (ms: number) => `${Number((ms / 1000).toFixed(3))} s`;
+const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
 
 function actual(event: RunEvent) {
   const reason =
@@ -63,16 +63,21 @@ function stepSource(model: Model, step: DraftStep, rules: DraftRules) {
     if (member.action === "open") model.setPage(boxLabel(member, rules));
   const test = () => model.box("Test", "Test");
   const actor = isPageRequest(event) ? model.page() : test();
-  const target = step.group
-    ? model.box("Group", step.group.box)
+  const group = step.group;
+  const outcome = group ? undefined : httpOutcome(event);
+  const groupOp =
+    group && model.operation(group.title, "Group", actor.entity, false, true);
+  const target = group
+    ? model.box("Group", group.box)
     : model.target(event, rules);
-  const outcome = step.group ? undefined : httpOutcome(event);
-  const op = model.operation(
-    step.group ? "perform" : event.action,
-    target,
-    actor,
-    outcome !== undefined,
-  );
+  const op =
+    groupOp ||
+    model.operation(
+      event.action,
+      target.entity,
+      actor.entity,
+      outcome !== undefined,
+    );
   const failure = step.events.find(({ failed }) => failed);
   return [
     `step ${dslText(step.group?.title ?? eventTitle(event))}: ${op}(${target.name}) by ${actor.name}`,
@@ -103,6 +108,7 @@ export function makeDraft(run: RunFile, rules: DraftRules = {}): string {
     .flatMap(({ events }) => events)
     .findLast(({ action }) => action === "see");
   const end = last ? `See ${eventLabel(last)}` : "Page is open";
+  const endLabel = run.status === "passed" ? end : `Expected: ${end}`;
   return print(
     parse(
       [
@@ -110,7 +116,7 @@ export function makeDraft(run: RunFile, rules: DraftRules = {}): string {
         ...model.declarations(),
         `scenario ${dslText(run.title)} {`,
         ...steps,
-        `end ${dslText(end)} { true }`,
+        `end ${dslText(endLabel)} { true }`,
         "}",
         "",
       ].join("\n"),

@@ -62,17 +62,22 @@ function writeAttempt(folder: string, stem: string, body: string) {
 export default class PlaywrightReporter implements Reporter {
   private readonly outputDir: string;
   private ready = false;
-  private failed = false;
+  private warned = false;
 
   constructor(options: ReporterOptions = {}) {
     this.outputDir = options.outputDir ?? "concept-map-runs";
   }
 
+  private warn(message: string): void {
+    if (this.warned) return;
+    this.warned = true;
+    console.warn(`concept-map: ${message}`);
+  }
+
   onBegin(config: FullConfig): void {
     if (!supportsMetadata(config.version ?? "")) {
-      this.failed = true;
-      console.error(
-        `concept-map: Playwright ${minimum} or later is required for reporter step metadata.`,
+      this.warn(
+        `Playwright ${minimum} or later is required to record concept-map runs.`,
       );
       return;
     }
@@ -80,28 +85,20 @@ export default class PlaywrightReporter implements Reporter {
       mkdirSync(this.outputDir, { recursive: true });
       this.ready = true;
     } catch {
-      this.failed = true;
-      console.error("concept-map: could not create the Playwright run folder.");
+      this.warn("could not create the Playwright run folder.");
     }
   }
 
   onTestEnd(test: TestCase, result: TestResult): void {
     if (!this.ready) return;
-    const project = slug(test.parent.project()?.name || "default");
-    const stem = `${project}-${slug(test.title)}-attempt-${result.retry + 1}`;
     try {
+      const project = slug(test.parent.project()?.name || "default");
+      const stem = `${project}-${slug(test.title)}-attempt-${result.retry + 1}`;
       const body = JSON.stringify(recordedRun(test.title, result), null, 2);
       writeAttempt(this.outputDir, stem, body + "\n");
     } catch {
-      this.failed = true;
-      console.error(
-        "concept-map: could not write a redacted Playwright run file.",
-      );
+      this.warn("could not write a redacted Playwright run file.");
     }
-  }
-
-  async onEnd(): Promise<{ status: "failed" } | undefined> {
-    if (this.failed) return { status: "failed" };
   }
 
   printsToStdio(): boolean {

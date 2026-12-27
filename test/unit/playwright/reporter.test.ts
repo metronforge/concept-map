@@ -1,8 +1,16 @@
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import {
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type {
   FullConfig,
+  FullResult,
+  Reporter as ReporterHook,
   TestCase,
   TestResult,
 } from "@playwright/test/reporter";
@@ -23,12 +31,19 @@ function attempt(overrides: Partial<TestResult> = {}): TestResult {
   } as TestResult;
 }
 
+const passed: FullResult = {
+  status: "passed",
+  startTime: new Date(0),
+  duration: 0,
+};
+
 test("reports the minimum version without creating a run file", async () => {
-  const diagnostic = vi.spyOn(console, "error").mockImplementation(() => {});
+  const diagnostic = vi.spyOn(console, "warn").mockImplementation(() => {});
   try {
     const reporter = new Reporter();
     reporter.onBegin({ version: "1.62.1" } as FullConfig);
-    expect(await reporter.onEnd()).toEqual({ status: "failed" });
+    expect(await (reporter as ReporterHook).onEnd?.(passed)).toBeUndefined();
+    expect(diagnostic).toHaveBeenCalledTimes(1);
     expect(diagnostic).toHaveBeenCalledWith(
       expect.stringContaining("1.63.0 or later"),
     );
@@ -106,4 +121,30 @@ test("accepts only checked request samples and keeps their response metadata", (
       steps: [],
     },
   ]);
+});
+
+test("a write failure warns once and leaves the result alone", async () => {
+  const folder = mkdtempSync(join(tmpdir(), "concept-map-report-write-"));
+  const outputDir = join(folder, "runs");
+  const diagnostic = vi.spyOn(console, "warn").mockImplementation(() => {});
+  try {
+    const reporter = new Reporter({ outputDir });
+    reporter.onBegin({ version: "1.64.1" } as FullConfig);
+    rmSync(outputDir, { recursive: true });
+    writeFileSync(outputDir, "");
+    const fake = {
+      title: "Writing failed",
+      parent: { project: () => undefined },
+    } as unknown as TestCase;
+    reporter.onTestEnd(fake, attempt());
+    reporter.onTestEnd(fake, attempt());
+    expect(await (reporter as ReporterHook).onEnd?.(passed)).toBeUndefined();
+    expect(diagnostic).toHaveBeenCalledTimes(1);
+    expect(diagnostic).toHaveBeenCalledWith(
+      expect.stringContaining("could not write"),
+    );
+  } finally {
+    diagnostic.mockRestore();
+    rmSync(folder, { recursive: true, force: true });
+  }
 });

@@ -18,10 +18,6 @@ class PlaywrightReporter implements Reporter {
     // (undocumented)
     onBegin(config: FullConfig): void;
     // (undocumented)
-    onEnd(): Promise<{
-        status: "failed";
-    } | undefined>;
-    // (undocumented)
     onTestEnd(test: TestCase, result: TestResult): void;
     // (undocumented)
     printsToStdio(): boolean;

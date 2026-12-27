@@ -8,17 +8,9 @@ The reporter, run format and draft command are experimental and outside [the lan
 
    ```ts
    import { defineConfig } from "@playwright/test";
-   import { fileURLToPath } from "node:url";
 
    export default defineConfig({
-     reporter: [
-       ["list"],
-       [
-         fileURLToPath(
-           import.meta.resolve("@metronforge/concept-map/playwright"),
-         ),
-       ],
-     ],
+     reporter: [["list"], ["@metronforge/concept-map/playwright"]],
    });
    ```
 
@@ -61,6 +53,6 @@ Add `--rules rules.json` to hide events, name boxes or group consecutive test ac
 
 ## What the file contains
 
-Version 1 keeps the test title and status, actions and targets, relative times, failures, enclosing step titles, and available HTTP status codes. It leaves out typed and expected values, error text, headers, bodies, cookies, attachments, hosts, queries and fragments. Alphanumeric path segments of 16 or more characters become `…`. Text written by the author in test names, locators and step titles stays. Keep secrets out of those labels.
+Version 1 keeps the test title and status, actions and targets, relative times, failures, enclosing step titles, and available HTTP status codes. It leaves out typed and expected values, error text, headers, bodies, cookies, attachments, hosts, queries and fragments. Path segments become `…` if they cannot be percent-decoded, contain `@` after decoding, or are at least 16 characters long and contain only letters and digits. Segments of that length may also contain `- _ . ~ = + :` and are redacted when they contain a digit. Plain words joined by hyphens stay. Use the redacted path in a naming rule, for example `"POST /reset-password/…": "Password reset API"`. Text written by the author in test names, locators and step titles stays. Keep secrets out of those labels.
 
-The reporter cannot tell which click caused a request. Page requests start at the page. Requests made by the test start at the test. The fixture can read responses from the built-in `request` and `page.request` contexts. Playwright's reporter alone has no HTTP status for those calls, or for separately created request contexts. The draft marks unknown statuses without guessing an outcome. Unsupported actions and hook and fixture steps are left out. A run with no recorded events gives a comment-only draft.
+The reporter cannot tell which click caused a request. The fixture records only page `fetch` and XHR requests. Those arrows start at the page. The open step shows navigation. Requests made by the test start at the test. The fixture can read responses from the built-in `request` and `page.request` contexts. Playwright's reporter alone has no HTTP status for those calls, or for separately created request contexts. The draft marks unknown statuses without guessing an outcome. Unsupported actions and hook and fixture steps are left out. A run with no recorded events gives a comment-only draft. The reporter warns once if it cannot record, and leaves the Playwright result alone.

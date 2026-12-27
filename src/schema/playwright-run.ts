@@ -1,11 +1,16 @@
 import * as z from "zod/mini";
 
 export function redactSegment(segment: string): string {
+  let decoded: string;
   try {
-    if (/^[\p{L}\p{N}]{16,}$/u.test(decodeURIComponent(segment))) return "…";
+    decoded = decodeURIComponent(segment);
   } catch {
-    // Preserve malformed percent escapes as path text.
+    return "…";
   }
+  const token =
+    /^[\p{L}\p{N}_.~=+:\-]{16,}$/u.test(decoded) && /\p{N}/u.test(decoded);
+  if (decoded.includes("@") || token || /^[\p{L}\p{N}]{16,}$/u.test(decoded))
+    return "…";
   return segment;
 }
 

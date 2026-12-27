@@ -206,3 +206,8 @@ test("the packed authoring guide ships and its examples and diagnostics work", (
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("the Playwright guide uses the installed reporter package name", () => {
+  const guide = readFileSync("docs/PLAYWRIGHT.md", "utf8");
+  assert.match(guide, /\["@metronforge\/concept-map\/playwright"\]/);
+});

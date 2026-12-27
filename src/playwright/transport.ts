@@ -2,7 +2,7 @@ import type { TestResult } from "@playwright/test/reporter";
 import { requestSample } from "../schema/playwright-run.js";
 import type { RequestSample } from "../schema/playwright-run.js";
 
-export const requestAnnotation = "concept-map:requests:v1";
+export const requestAnnotation = "_concept-map:requests:v1";
 
 export function requestSamples(result: TestResult) {
   const annotation = (result.annotations ?? []).findLast(

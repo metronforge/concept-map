@@ -5,15 +5,23 @@ const test = base.extend<{ capture: void }>({
   capture: [recordRequests, { auto: true }],
 });
 
-test("sign in", async ({ page }) => {
-  await page.goto("/");
-  await test.step("Enter credentials", async () => {
-    await page.getByLabel("Email").fill("secret-input@example.test");
-    await page.getByLabel("Password").fill("secret-password-value");
-    await page.getByRole("button", { name: "Sign in" }).click();
-  });
-  await expect(page.getByTestId("status")).toHaveText("secret-expected-value");
-});
+test(
+  "sign in",
+  {
+    annotation: { type: "guide", description: "Visible report annotation" },
+  },
+  async ({ page }) => {
+    await page.goto("/");
+    await test.step("Enter credentials", async () => {
+      await page.getByLabel("Email").fill("secret-input@example.test");
+      await page.getByLabel("Password").fill("secret-password-value");
+      await page.getByRole("button", { name: "Sign in" }).click();
+    });
+    await expect(page.getByTestId("status")).toHaveText(
+      "secret-expected-value",
+    );
+  },
+);
 
 test("wait for a ready button", async ({ page }) => {
   await page.goto("/");

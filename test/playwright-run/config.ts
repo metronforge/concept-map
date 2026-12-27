@@ -1,4 +1,4 @@
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
@@ -11,6 +11,13 @@ export default defineConfig({
     [
       fileURLToPath(import.meta.resolve("@metronforge/concept-map/playwright")),
       { outputDir: process.env.CMAP_DRAFT_RUNS },
+    ],
+    [
+      "html",
+      {
+        open: "never",
+        outputFolder: join(process.env.CMAP_DRAFT_RUNS ?? ".", "html"),
+      },
     ],
   ],
   use: { baseURL: process.env.CMAP_DRAFT_URL },

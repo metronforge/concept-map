@@ -13,6 +13,8 @@ import { requestAnnotation } from "./transport.js";
 function observePage(page: Page, samples: RequestSample[]) {
   const pending = new Map<Request, RequestSample>();
   const start = (request: Request) => {
+    const type = request.resourceType();
+    if (type !== "fetch" && type !== "xhr") return;
     const target = requestTarget(request.method(), request.url(), "page");
     if (!target) return;
     const sample = { target, started: Date.now(), duration: 0, failed: false };

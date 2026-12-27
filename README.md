@@ -125,11 +125,11 @@ for example with `python3 -m http.server`:
     <title>Coffee shop</title>
     <link
       rel="stylesheet"
-      href="https://esm.sh/@metronforge/concept-map@1.9.0/css"
+      href="https://esm.sh/@metronforge/concept-map@1.10.0/css"
     />
     <script
       type="module"
-      src="https://esm.sh/@metronforge/concept-map@1.9.0/element"
+      src="https://esm.sh/@metronforge/concept-map@1.10.0/element"
     ></script>
   </head>
   <body>

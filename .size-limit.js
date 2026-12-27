@@ -27,8 +27,8 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Box-obstruction detection. Measured 54236 B + 100 B.
-    limit: "54336 B",
+    // Hint diagnostics in optional layout code. Measured 54281 B + 100 B.
+    limit: "54381 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -69,16 +69,15 @@ const cases = [
       "dist/layout/index.js": "{ layout, fontTableMeasurer }",
     },
     gzip: true,
-    // Optional route searches count apart; resizing repairs its last draw.
-    // Measured 34359 B + 100 B.
-    limit: "34459 B",
+    // Optional hint diagnostics. Measured 34447 B + 100 B.
+    limit: "34547 B",
   },
   {
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",
     path: "dist/layout/place-stated-request.js",
     gzip: true,
-    // Keep a checked drawing when preferred routing fails. Measured 54802 B + 100 B.
-    limit: "54902 B",
+    // Report defects that refused a hint. Measured 55352 B + 100 B.
+    limit: "55452 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",

@@ -173,6 +173,7 @@ export async function resolveExistingAtWidth(
   let hints: readonly UnsupportedHint[] = [];
   const collect = {
     ...options,
+    reportHintDefects: !!options.onUnsupportedHints,
     onUnsupportedHints: (items: readonly UnsupportedHint[]) => {
       hints = items;
     },

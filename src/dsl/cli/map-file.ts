@@ -1,3 +1,4 @@
+import { describeHintDefects } from "../../layout/defect-words.js";
 /// <reference types="node" />
 import { readFileSync } from "node:fs";
 import { dagreEngine } from "../../layout/dagre.js";
@@ -118,8 +119,11 @@ export async function checkMapFile(
   return report(
     file,
     await inspect(file, {
-      onUnsupportedHints: hintWarnings((warning) =>
-        output.warning(file, warning),
+      onUnsupportedHints: hintWarnings(
+        (warning) => output.warning(file, warning),
+        undefined,
+        undefined,
+        describeHintDefects,
       ),
     }),
     output,
@@ -143,6 +147,7 @@ export async function checkDrawing(
           (warning) => output.warning(file, warning),
           placeHints(program, map.nodes).map(({ place }) => place),
           names,
+          describeHintDefects,
         ),
       },
       (drawn) =>

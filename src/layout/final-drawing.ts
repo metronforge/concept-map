@@ -9,6 +9,7 @@ export interface Published {
 }
 
 export type RouteHistory = RouteDrawings & {
+  readonly reportHintDefects?: boolean;
   publish: (result: LayoutResult) => Published;
 };
 

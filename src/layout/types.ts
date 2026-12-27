@@ -50,6 +50,26 @@ export type UnsupportedHint = StatedHint & {
   message?: string;
   /** For a contradiction: source paths or arrow ids in checked cycle order. */
   conflicts?: readonly string[];
+  /** Drawing defects that blocked the preference. Objects are drawing-report IDs. */
+  defects?: readonly {
+    readonly kind:
+      | "label-label"
+      | "line-label"
+      | "label-box"
+      | "step-label"
+      | "step-box"
+      | "step-step"
+      | "line-box"
+      | "box-box"
+      | "shared-segment"
+      | "crossing"
+      | "viewport"
+      | "detached"
+      | "penetrates"
+      | "empty"
+      | "disconnected";
+    readonly objects: readonly string[];
+  }[];
 };
 export interface LayoutOptions {
   /** An AbortSignal. The DOM-free layout core only reads its aborted flag. */

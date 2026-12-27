@@ -17,6 +17,10 @@ function placeAt(path: string, places: readonly PlaceDecl[]) {
 
 type NameOf = (id: string) => { readonly text: string };
 const MOST = 4;
+type Describe = (
+  defects: NonNullable<UnsupportedHint["defects"]>,
+  name: (id: string) => string,
+) => string;
 
 /** The arrows and boxes that layout found in the way of a hint. */
 function involved({ conflicts = [] }: UnsupportedHint, nameOf: NameOf): string {
@@ -31,6 +35,7 @@ function why(
   hint: UnsupportedHint,
   places: readonly PlaceDecl[],
   nameOf: NameOf,
+  describe?: Describe,
 ) {
   if (hint.reason === "contradiction") {
     const conflicts =
@@ -45,6 +50,8 @@ function why(
       ? `it contradicts ${names.join(", ")}`
       : "it contradicts the placement constraints";
   }
+  if (describe && hint.defects?.length)
+    return describe(hint.defects, (id) => nameOf(id).text);
   const reason =
     hint.message === "rerouting would add crossings"
       ? "it would add crossings"
@@ -60,6 +67,7 @@ export function hintWarnings(
   emit: (warning: HintWarning) => void,
   places: readonly PlaceDecl[] = [],
   nameOf: NameOf = (text) => ({ text }),
+  describe?: Describe,
 ) {
   return (hints: readonly UnsupportedHint[]) => {
     for (const hint of hints) {
@@ -68,7 +76,7 @@ export function hintWarnings(
       emit({
         path: hint.path,
         span: place?.span,
-        message: `${name} is not followed: ${why(hint, places, nameOf)}`,
+        message: `${name} is not followed: ${why(hint, places, nameOf, describe)}`,
       });
     }
   };

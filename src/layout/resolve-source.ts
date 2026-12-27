@@ -35,6 +35,7 @@ export async function resolveSource(
   const problem = {
     ...measuredSourceProblem(map, measurer, options.intent),
     attempt: options.attempt,
+    reportHintDefects: options.reportHintDefects,
   };
   const graph = problemGraph(problem);
   const outcome = await placeWithHints(
@@ -79,7 +80,6 @@ function finishSource(
     placement.dropped,
   );
   const { routes, sketch } = placement;
-  // Keep one projection for the chosen route, its predecessors and the engine.
   const publish = (result: LayoutResult): Published => {
     const text = placedNodeText(map, result.nodes, measurer);
     const resolved = resolveMeasured(map, graph, result, measurer, text);
@@ -96,7 +96,11 @@ function finishSource(
   };
   return {
     ...publish(placement.result),
-    routes: routes && { ...routes, publish },
+    routes: routes && {
+      ...routes,
+      publish,
+      reportHintDefects: options.reportHintDefects,
+    },
     sketch,
   };
 }

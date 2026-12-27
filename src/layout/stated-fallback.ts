@@ -115,6 +115,7 @@ function droppedHint(
       : refusalMessage(refusal),
     conflicts: failed.length ? failed : (conflicts ?? []),
     crossing: refusal.crossing,
+    ...(refusal.defects?.length && { defects: refusal.defects }),
   };
 }
 

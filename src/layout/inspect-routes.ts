@@ -12,16 +12,22 @@ import { checkHard } from "./stages/hard-check.js";
 import { TEXT } from "./stages/drawn.js";
 import { drawingSize } from "./width.js";
 import { byDrawing } from "./drawing-cache.js";
-import { routePairs } from "./route-facts.js";
-import { newRoutingDefects } from "./routing-defects.js";
-import { routingPolicy, type Policy, type Reason } from "./screen-drawing.js";
-import { crossingConflicts, routingConflictEdges } from "./route-conflicts.js";
+import { routePairs, type DrawingFacts } from "./route-facts.js";
+import {
+  routingPolicy,
+  screenDrawing,
+  type Policy,
+  type Reason,
+} from "./screen-drawing.js";
+import { routingConflictEdges } from "./route-conflicts.js";
 import {
   constraintRule,
   deferredToPlacement,
   drawingDeferred,
   annotationPolicy,
 } from "./drawing-constraints.js";
+import { addedCrossings, newHardDefects } from "./hint-defects.js";
+import { inspectCandidate, type Decision } from "./inspect-route-candidate.js";
 export { routingConflictEdges, type RouteRefinement };
 
 export function requiredPins(source: SourceMap | ResolvedMap) {
@@ -94,8 +100,16 @@ export function preferredHard(
 export function statedInspectors(
   routes: RouteDrawings,
   incumbent: LayoutResult,
+  reportHintDefects?: boolean,
 ) {
-  const ordinary = inspectRoutes(routes, incumbent);
+  const ordinary = inspectRoutes(
+    routes,
+    incumbent,
+    undefined,
+    undefined,
+    false,
+    reportHintDefects,
+  );
   let preferred: InspectRoutes | undefined;
   return (rankHard?: boolean) =>
     rankHard
@@ -105,12 +119,9 @@ export function statedInspectors(
           undefined,
           undefined,
           true,
+          reportHintDefects,
         ))
       : ordinary;
-}
-
-function addsHard(decision: { reasons: Reason[] }, preferred: boolean) {
-  return preferred && decision.reasons.some(({ rule }) => rule === "hard");
 }
 
 export function inspectRoutes(
@@ -119,6 +130,7 @@ export function inspectRoutes(
   constraints?: readonly Constraint[],
   crossingRepairs?: Policy["crossingRepairs"],
   preferred = false,
+  reportHintDefects = false,
 ): InspectRoutes {
   const { draw, source, refinement } = routes;
   const policy = inspectorPolicy(source, constraints);
@@ -129,27 +141,37 @@ export function inspectRoutes(
   const rawRefs = [before.raw, engine.raw] as const;
   const annotations = annotationPolicy(policy);
   const refined = refinement && ([before.refined(), engine.refined()] as const);
-  return (candidate, refusal) => {
-    const after = draw(candidate);
-    const raw = newRoutingDefects(policy, rawRefs, after.raw);
-    const conflicts = new Set(routingConflictEdges(raw, after.raw.map));
-    let safe = raw.safe;
-    let addsHardDefects = addsHard(raw, preferred);
-    if (refined) {
-      const final = after.refined();
-      const decision = newRoutingDefects(annotations, refined, final);
-      for (const id of routingConflictEdges(decision, final.map))
-        conflicts.add(id);
-      safe &&= decision.safe;
-      addsHardDefects ||= addsHard(decision, preferred);
-    }
-    if (refusal && addsHardDefects) refusal.addsHardDefects = true;
-    if (refusal && raw.crossingRefs)
-      refusal.crossing = crossingConflicts(
-        after.raw,
-        raw.crossingRefs,
-        conflicts,
-      );
-    return safe || conflicts.size ? [...conflicts] : null;
+  const describe = reportHintDefects
+    ? (
+        after: DrawingFacts,
+        refs: readonly DrawingFacts[],
+        decision: Decision,
+      ) => describeRefusal(routes, after, refs, decision)
+    : undefined;
+  const inspection = {
+    policy,
+    rawRefs,
+    annotations,
+    refined,
+    preferred,
+    describe,
   };
+  return (candidate, refusal) =>
+    inspectCandidate(draw(candidate), inspection, refusal);
+}
+
+function describeRefusal(
+  routes: RouteDrawings,
+  after: DrawingFacts,
+  refs: readonly DrawingFacts[],
+  decision: Decision,
+) {
+  if (decision.safe) return [];
+  const hard = decision.crossingRefs
+    ? []
+    : newHardDefects(
+        hardDrawingReport(routes, refs[0]!.map),
+        hardDrawingReport(routes, after.map),
+      );
+  return hard.concat(addedCrossings(after, decision.crossingRefs ?? []));
 }

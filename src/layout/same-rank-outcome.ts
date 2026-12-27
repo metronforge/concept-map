@@ -1,5 +1,5 @@
 import type { Constraint } from "./problem.js";
-import type { LayoutResult } from "./types.js";
+import type { LayoutResult, UnsupportedHint } from "./types.js";
 import type { RelationSolution } from "./math/result.js";
 
 type Contradiction = Extract<RelationSolution, { status: "contradictory" }>;
@@ -29,6 +29,7 @@ export type AlignmentOutcome =
  * or a hint report needs the full list. A count alone can still refuse. */
 export interface CrossingRefusal {
   addsHardDefects?: boolean;
+  defects?: UnsupportedHint["defects"];
   crossing?: { conflicts: string[] };
 }
 export type RouteInspection = readonly string[] | null;

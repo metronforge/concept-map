@@ -152,3 +152,41 @@ test("undoing the only required free route cannot return a ranked arrow", () => 
     }),
   );
 });
+
+test("names the box and arrow when the final screen drops a preference", () => {
+  const { routes, earlier, last } = routesAtWidth();
+  const [, y] = last.nodes.c.box;
+  const [, aTop, , aHeight] = last.nodes.a.box;
+  const relation = {
+    kind: "relation",
+    node: "c",
+    of: "a",
+    side: "below",
+    exact: true,
+    gap: y - aTop - aHeight,
+    strength: "preferred",
+  } as const;
+  const hint = {
+    ...relation,
+    path: "layout.hints[0]",
+    origin: "stated",
+  } as const;
+  routes.source.layout = { hints: [relation] };
+  const preferred = {
+    result: routes.winners[1][1],
+    before: routes.winners[0][1],
+    hints: [hint],
+  };
+  const { resolved, hints } = finishDrawing(
+    { ...routes, preferred, reportHintDefects: true },
+    { ...published(last), preferredBefore: published(earlier) },
+    "test",
+  );
+  expect(resolved.nodes.c.box).toEqual(earlier.nodes.c.box);
+  expect(hints[0]).toMatchObject({
+    message: "it would add hard defects",
+    defects: expect.arrayContaining([
+      { kind: "line-box", objects: ["node:c", "line:ab"] },
+    ]),
+  });
+});

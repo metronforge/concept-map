@@ -5,7 +5,7 @@ import { triedPreferences, type StatedOutcome } from "./stated-types.js";
 import { sourceCertificate } from "./stated-proof-source.js";
 import { supportOf } from "./stated-support.js";
 
-/** ADR 0034: a contradiction belongs to the map only when the source rows
+/** ADR 0043: a contradiction belongs to the map only when the source rows
  * alone contradict each other in the placement state. */
 function sourceExcluded(
   { axis, input }: ModelOptions,

@@ -131,28 +131,9 @@ Mutation thresholds for model and render can only rise (ADR 0008).
 
 ### Layout contracts
 
-[ADR 0025](adr/0025-layout-pipeline.md) specifies I11–I18 and the stages.
-Validate semantic references before measurement or placement. Bridge custom
-engines through `LayoutEngine`. Distinguish refusal, failure and rejected results.
-Verify required constraints independently, including lane order and containment.
-Direction is preferred. Capability alone proves nothing.
-
-[ADR 0034](adr/0034-one-placement-component.md) specifies one placement state
-per axis and branch in `src/layout/math`. Translate hints into rows. Keep
-source meaning, adopted measurements, policy and publication in layout.
-See [placement mathematics](adr/0035-placement-mathematics.md) and
-[drawing order](adr/0036-one-order-on-drawings.md).
-A compact candidate need not be unique ([ADR 0027](adr/0027-two-sided-relation-bounds.md)).
-Keep checked source and grid contradictions distinct from branch failure,
-undecided search and routing failure. [Drawing checks](LAYOUT.md#check-a-drawing)
-judge geometry independently of certificates and saved measurements.
-
-Presentation owns display variants. Browser code measures and wraps text.
-The core positions labels and numbers. Report after refinement to choose
-drawing or panel labels. Adopt changed inputs only in a new measured revision.
-Check local geometry changes without moving hand placement. See the
-[browser view](placement-architecture/browser-views.md) and
-[transformation classes](placement-architecture/responsive-geometry.md#transformation-classification).
+[ADR 0043](adr/0043-placement-routing-and-geometry.md) defines the shared
+measured problem, occupied extents, placement and routing, drawing checks
+and responsive presentation.
 
 ## 7. Open exceptions
 

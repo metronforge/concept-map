@@ -102,7 +102,7 @@ for (const unsafeLast of [true, false])
     expect(placed.result.nodes.b).toEqual(original.nodes.b);
     expect(placed.dropped?.[0]).toMatchObject({
       path: "layout.hints[4]",
-      // ADR 0034: the source rows of the required hints and the two
+      // ADR 0043: the source rows of the required hints and the two
       // preferences alone contradict each other in the placement state.
       reason: "contradiction",
       conflicts: [

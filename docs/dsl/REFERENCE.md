@@ -63,7 +63,7 @@ each group, it evaluates all assignments against the same state before writing a
 that reads a property set by the same `start` is an error (`invalid-start`). Write the value out again instead.
 Setting one property of an instance twice in one `start` or step is an error too (`double-assignment`), even to equal values.
 
-Loading checks expression types even without a scenario. Runs check `none`, unset properties and number ranges.
+Loading checks expression types even without a scenario. Comparing values that can never be equal is an error. Runs check `none`, unset properties and number ranges.
 
 1. Bind the operation's arguments and check their types. If the operation declares a performer, the step must supply
    a matching instance with `by`. Otherwise the step must omit `by`.
@@ -288,10 +288,13 @@ Install `@metronforge/concept-map` and add `@dagrejs/dagre` for preview and watc
 | `concept-map preview <file> [-o OUT.html]`        | Lays out the map with dagre and writes a self-contained HTML page with the player. Prints hard defects as warnings.                                                    |
 | `concept-map watch <file> [--port N]`             | Serves a live preview on localhost, by default on port 4321. Saving a `.cmp` file under the watched directory triggers a rebuild.                                      |
 
-The formatter indents blocks by two spaces. Top-level declarations have a blank line between them. Single-line
-declarations of the same kind stay together unless separated by a comment or blank line. Properties, requirements,
-effects, outcomes and steps start on their own lines. Step attributes wrap at 100 characters with two extra spaces of
-indent. Long conditions break at top-level `or`, then `and` as needed. A syntax error leaves the file untouched and exits 1.
+The formatter indents blocks by two spaces and separates top-level declarations with one blank line. One-line
+declarations of the same kind (`use`, `value`, `define`, `rule`, instances, `place`) stay together unless a comment or your
+own blank line starts a new group. Each property, requirement, effect, outcome and step starts on its own line. Step
+attributes wrap at 100 characters, with four spaces of indentation for a top-level step's continuation. A longer line with
+the condition of a `rule`, `define`, `requires`, `when` or `end` is broken before each `or` outside parentheses, or before
+each `and` if there is no such `or`. An `or` part that is still too long is broken before its `and`s. A syntax error
+leaves that file untouched and exits with 1.
 
 A trace from `run` contains the start state, each step's outcome, changes and full state, and the end label if reached.
 A refused step has `refused` with the false condition's text and an empty `changes` list. The `outcome` field is absent.
@@ -300,7 +303,7 @@ In `compile` the step has `"refused": true`. Coverage counts calls that ran as u
 
 `@metronforge/concept-map/dsl` exports `parse`, `print`, `loadProgram`, `runAll`, `runScenario` and `toSourceMap`.
 These APIs are experimental. `loadProgram(path, read)` takes a synchronous reader that returns text or throws.
-Imports resolve relative to the containing file. Each normalized slash-separated path is read once.
+Paths use forward slashes. Imports resolve relative to the file that contains them. Each normalized path is read once.
 
 The [VS Code extension](https://github.com/metronforge/concept-map/blob/main/editors/vscode/README.md) includes a TextMate grammar for syntax highlighting.
 

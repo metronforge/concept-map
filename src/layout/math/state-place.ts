@@ -1,5 +1,5 @@
 /**
- * Place one axis model through the placement state (ADR 0034): the bounds and
+ * Place one axis model through the placement state (ADR 0043): the bounds and
  * equalities of the model become rows, the engine drawing becomes the L1
  * target, and the state returns one point or the rows that contradict each
  * other. A fractional optimum is rounded one coordinate at a time.

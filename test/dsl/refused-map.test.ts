@@ -102,6 +102,43 @@ scenario "Call" { step "Denied": run(call) refused }
 `);
   const map = toSourceMap(program, runAll(program));
   expect(map.scenarios[0]!.steps[0]!.text).toBe(
-    "Refused: c.one or c.two or c.three or c.four or c.five is false (call.one is false; call.two is false; call.three is false; call.four is false; …). Nothing changes.",
+    "Refused: call.one is false; call.two is false; call.three is false; call.four is false; … Nothing changes.",
+  );
+});
+
+test.each([
+  ["c.approved", "Delete files.approved is false"],
+  ["c.done == false", "Delete files.done is true"],
+  ["c.owner == none", "Delete files.owner is Review\\*er\\`"],
+  ["false", "false is false"],
+])("describes a refusal from %s using map labels", (condition, reason) => {
+  const text = `
+entity Agent {}
+entity Call {
+  approved: boolean = false
+  done: boolean = true
+  owner: Agent?
+}
+del: Call "Delete files"
+agent: Agent "Review*er\x60"
+op run(c: Call) { requires ${condition} }
+scenario "Call" {
+  start { del.owner = agent }
+  step "Denied": run(del) refused
+}
+`;
+  const program = programFromSource(text);
+  const traces = runAll(program);
+  expect(traces[0]!.steps[0]!.refused).toBe(condition);
+  expect(toSourceMap(program, traces).scenarios[0]!.steps[0]!.text).toBe(
+    `Refused: ${reason}. Nothing changes.`,
+  );
+  const ordinary = programFromSource(
+    text.replace("run(del) refused", "run(del)"),
+  );
+  expect(() => runAll(ordinary)).toThrow(
+    condition === "c.owner == none"
+      ? /precondition failed: c.owner == none \(del.owner is agent\)/
+      : /precondition failed:/,
   );
 });

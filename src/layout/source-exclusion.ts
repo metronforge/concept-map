@@ -1,6 +1,6 @@
 /**
  * Whether the source alone, without any engine row, leaves no placement
- * (ADR 0034): the required hints, pins, same-rank groups and the declared
+ * (ADR 0043): the required hints, pins, same-rank groups and the declared
  * lane order go through the same row compiler as placement, without engine
  * rows, and a contradiction comes back as the source paths of rows that
  * contradict each other with none to spare. This is the explanation of a

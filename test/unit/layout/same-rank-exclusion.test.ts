@@ -129,7 +129,7 @@ test("a later width may prove a new original rank contradiction", async () => {
   // The contradiction is explained from the rows of the later width.
 });
 
-// ADR 0034: the explanation uses the measured problem of this layout call,
+// ADR 0043: the explanation uses the measured problem of this layout call,
 // whichever measurer produced it.
 test("a source same-rank contradiction is reported with any measurer", async () => {
   const source = fixture();

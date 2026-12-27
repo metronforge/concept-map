@@ -7,6 +7,7 @@ import type {
   LabelSize,
 } from "./types.js";
 import { bounds } from "./geometry.js";
+import { separateLoopPorts } from "./separate-loop-ports.js";
 
 /** Compact side loops use final node positions, including relocated partitions. */
 export function routeSelfEdges(
@@ -50,7 +51,7 @@ function originalRoutes(
       throw new Error(
         `Self-edge “${edge.id}”: no clear compact route and no original engine route`,
       );
-  return result;
+  return separateLoopPorts(graph, result);
 }
 
 function selfRoute(

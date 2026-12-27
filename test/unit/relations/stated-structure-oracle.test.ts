@@ -100,7 +100,7 @@ for (const direction of ["down", "right"] as const)
         if (kind === "no lanes" || kind === "only empty lanes") return true;
         const memberEnd =
           axis === "x" ? Math.max(a + 2, b + 3) : Math.max(a + 3, b + 1);
-        // The source charges no room for the empty lane (ADR 0034).
+        // The source charges no room for the empty lane (ADR 0043).
         return c >= memberEnd && (kind !== "required group" || a === b);
       });
       expect(points.map(holds)).toEqual(expected);

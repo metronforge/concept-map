@@ -1,27 +1,19 @@
-# ADR 0006: the format carries no book vocabulary
+# ADR 0006: Maps declare their own layers
 
-Status: accepted for 0.2.0 (format 3). Decided by the first outside user:
-a map about a coffee shop cannot be written with Playwright layer names.
+Status: accepted
 
 ## Context
 
-Debt D1: `Layer` is a closed list of Playwright layers, the renderer emits
-`--pw-*` variables and special-cases `app`, the map has a field `spread`.
-A second user of the library could not describe its own layers.
-
-## Proposal
-
-Format 3:
-
-- `layers` becomes a record in the map: `id → { label }`; nodes, lanes and
-  concept groups refer to a layer id. Colour comes from
-  `--cmap-layer-<id>`, which the host stylesheet sets.
-- `spread` becomes `id`; `deeper` keeps `{ title, href, why }`.
-- The book adapter maps its layers and `--pw-*` colours; authored YAML does
-  not change.
+Different maps use different layer names.
 
 ## Decision
 
-Format 3 as proposed, together with the source format of ADR 0011. Format 2
-is not read by 0.2.0: the book's adapter emits format 3 when the book
-upgrades.
+Format 3 declares layers by ID with labels. Nodes, lanes and concept groups use those IDs. Hosts style `--cmap-layer-<id>` with a neutral fallback. Root `id` and `deeper` use the shared [format](../FORMAT.md).
+
+## Reason
+
+Any host can use its own vocabulary and theme.
+
+## Cost
+
+Hosts using an older format translate it in their adapters.

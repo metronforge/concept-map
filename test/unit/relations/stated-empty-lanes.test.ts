@@ -38,7 +38,7 @@ function control(direction: "down" | "right", gap: number, count: number) {
   return { input, hints };
 }
 
-// ADR 0034: like the source rows of the placement state, the source model
+// ADR 0043: like the source rows of the placement state, the source model
 // charges no room for empty lanes. Room for them is a conditional engine
 // choice, which yields to an exact gap; drawing the lanes is checked later.
 for (const direction of ["down", "right"] as const)

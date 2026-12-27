@@ -1,14 +1,19 @@
-# ADR 0007: packaging
+# ADR 0007: Package ESM and shared schemas
 
-Status: accepted (approved by the author by merging the pull request that set this status)
+Status: accepted
 
-- ESM only, compiled by `tsc` to `dist/` with declarations and source maps;
-  no bundler. The only consumers are bundlers and Node ≥ 22.
-- `zod` `^4` as a peer dependency: the book and the library must share one
-  copy because the book extends the library's schema. No other runtime
-  dependency.
-- Entry points: `.`, `./dom`, `./css`, `./resolved-map.schema.json`.
-- MIT. Published to public npm from GitHub Actions by trusted publishing.
+## Context
 
-Rejected: dual CJS/ESM (no CJS consumer); bundling `zod` (two copies break
-`instanceof` checks across the shared kernel).
+The library ships to Node and bundlers.
+
+## Decision
+
+Ship ESM, types and source maps. Use Zod 4 as a peer. Publish the MIT package with npm trusted publishing. See [release policy](0012-automated-releases.md).
+
+## Reason
+
+Shared schema extensions use the same Zod installation.
+
+## Cost
+
+CommonJS consumers use dynamic import.

@@ -1,16 +1,21 @@
 import type { Expr } from "../ast.js";
 import type { Machine } from "./evaluation.js";
-import { isRef, show, type Change, type Env } from "./values.js";
+import { isRef, show, type Change, type Env, type Val } from "./values.js";
+
+type FactText = (owner: string, property: string, value: Val) => string;
+const diagnosticFact: FactText = (owner, property, value) =>
+  `${owner}.${property} is ${show(value)}`;
 
 function readFact(
   machine: Machine,
   x: Extract<Expr, { kind: "member" }>,
   env: Env,
+  text: FactText,
 ): string | undefined {
   try {
     const owner = machine.evaluate(x.object, env);
     if (isRef(owner))
-      return `${owner.ref}.${x.property} is ${show(machine.read(owner.ref, x.property))}`;
+      return text(owner.ref, x.property, machine.read(owner.ref, x.property));
   } catch {
     // An unreadable fact adds nothing to the explanation.
   }
@@ -25,6 +30,7 @@ export function explain(
   machine: Machine,
   e: Expr,
   env: Env,
+  text = diagnosticFact,
   out: string[] = [],
   depth = 0,
 ): string[] {
@@ -32,13 +38,13 @@ export function explain(
     switch (x.kind) {
       case "member": {
         visit(x.object);
-        const fact = readFact(machine, x, env);
+        const fact = readFact(machine, x, env, text);
         if (fact !== undefined && !out.includes(fact)) out.push(fact);
         return;
       }
       case "call":
         x.args.forEach(visit);
-        explainCall(machine, x, env, out, depth);
+        explainCall(machine, x, env, text, out, depth);
         return;
       case "unary":
         visit(x.operand);
@@ -60,7 +66,14 @@ export function because(
   facts: readonly string[],
   changes: readonly Change[] = [],
 ): string {
-  if (facts.length === 0) return "";
+  const summary = summarizeFacts(facts, changes);
+  return summary ? ` (${summary})` : "";
+}
+
+export function summarizeFacts(
+  facts: readonly string[],
+  changes: readonly Change[] = [],
+): string {
   // What has just changed comes first, then what is false: they usually say why
   // a condition failed.
   const rank = (fact: string) =>
@@ -69,13 +82,14 @@ export function because(
       : 0) + Number(fact.endsWith(" is false"));
   const ordered = [...facts].sort((a, b) => rank(b) - rank(a));
   const shown = ordered.slice(0, 4).join("; ");
-  return ` (${shown}${facts.length > 4 ? "; …" : ""})`;
+  return shown + (facts.length > 4 ? "; …" : "");
 }
 
 function explainCall(
   machine: Machine,
   x: Extract<Expr, { kind: "call" }>,
   env: Env,
+  text: FactText,
   out: string[],
   depth: number,
 ): void {
@@ -84,7 +98,7 @@ function explainCall(
     try {
       const args = x.args.map((a) => machine.evaluate(a, env));
       const inner = machine.bind(def.params, args, def.name);
-      explain(machine, def.body, inner, out, depth + 1);
+      explain(machine, def.body, inner, text, out, depth + 1);
     } catch {
       // Skip definitions whose arguments cannot be evaluated.
     }

@@ -48,7 +48,7 @@ function privatePath(
         (source === statedStage && typeOnly),
       `${source} imports fallback selection policy`,
     ).toBe(true);
-  // The refusal explanation runs only after placement failed (ADR 0034).
+  // The refusal explanation runs only after placement failed (ADR 0043).
   if (resolved === sourceExclusion)
     expect(
       [rankErrors, statedStage].includes(source),
@@ -114,7 +114,7 @@ test("foundation stays neutral and optional stages keep their entries", () => {
           namedEdge(kernelEdges.get(source.slice(foundation.length)), resolved),
           `${source} imports ${resolved}`,
         ).toBe(true);
-      // ADR 0034: every layer may use the one placement component; the
+      // ADR 0043: every layer may use the one placement component; the
       // component itself imports only itself.
       if (source.startsWith(foundation))
         expect(

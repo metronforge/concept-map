@@ -5,8 +5,8 @@ const cases = [
     name: "experimental DSL (with Zod)",
     path: "dist/dsl/index.js",
     gzip: true,
-    // Refused steps and their map explanations. Measured 35768 B + 100 B.
-    limit: "35868 B",
+    // Named facts for refused steps. Measured 35803 B + 100 B.
+    limit: "35903 B",
   },
   {
     name: "trace recorder (without DOM or Zod)",
@@ -76,8 +76,8 @@ const cases = [
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",
     path: "dist/layout/place-stated-request.js",
     gzip: true,
-    // Report defects that refused a hint. Measured 55352 B + 100 B.
-    limit: "55452 B",
+    // Report defects that refused a hint. Measured 55596 B + 100 B.
+    limit: "55696 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",

@@ -1,6 +1,12 @@
 import type { TestStep } from "@playwright/test/reporter";
 import type { RunEvent } from "../schema/playwright-run.js";
-import { actionOf, isGesture, type RecordOptions } from "./actions.js";
+import {
+  actionOf,
+  ExpectedValues,
+  isGesture,
+  type RecordOptions,
+  type Recording,
+} from "./actions.js";
 import { settleLabels } from "./locator.js";
 
 interface StepContext {
@@ -20,9 +26,9 @@ export const isBefore = (step: TestStep) =>
 function eventOf(
   step: TestStep,
   context: StepContext,
-  options: RecordOptions,
+  recording: Recording,
 ): RunEvent | undefined {
-  const action = actionOf(step, options);
+  const action = actionOf(step, recording);
   if (!action) return;
   // Fixtures often watch the console with checks of plain values.
   if (context.hook && action.action === "see" && !step.params?.locator) return;
@@ -45,6 +51,7 @@ export function recordedSteps(
   base: number,
   options: RecordOptions = {},
 ) {
+  const recording = { ...options, values: new ExpectedValues() };
   let nextGroup = 0;
   let unrecorded = 0;
   function walk(nodes: TestStep[], context: StepContext): RunEvent[] {
@@ -59,7 +66,7 @@ export function recordedSteps(
       if (isBefore(step)) return walk(children, { ...context, hook: true });
       if (isRunner(step)) return context.hook ? walk(children, context) : [];
       if (isGesture(step)) unrecorded++;
-      const event = eventOf(step, context, options);
+      const event = eventOf(step, context, recording);
       return event ? [event] : [];
     });
   }

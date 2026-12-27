@@ -9,11 +9,11 @@ const cases = [
     limit: "5537 B",
   },
   {
-    // Measured 10420 B + 100 B.
+    // Measured 11833 B + 100 B.
     name: "Playwright reporter and request fixture (with Zod)",
     path: "dist/playwright/index.js",
     gzip: true,
-    limit: "11818 B",
+    limit: "11933 B",
   },
   {
     // Measured 20936 B + 100 B.

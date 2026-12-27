@@ -75,6 +75,8 @@ export const checks = [
 const check = z.strictObject({
   is: z.enum(checks),
   not: z.optional(z.literal(true)),
+  /** Which of the different values that the run expects of this target. */
+  value: z.optional(z.int().check(z.gte(1))),
   /** The expected text, only if the author has asked for it. */
   text: z.optional(z.string().check(z.regex(/^[^\r\n]{1,80}$/))),
 });

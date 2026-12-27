@@ -59,8 +59,8 @@ test("records which check a test makes", () => {
   expect(events.map((event) => "check" in event && event.check)).toEqual([
     { is: "toBeDisabled" },
     { is: "toBeVisible", not: true },
-    { is: "toHaveText", not: true },
-    { is: "toHaveURL" },
+    { is: "toHaveText", not: true, value: 1 },
+    { is: "toHaveURL", value: 1 },
     false,
     false,
   ]);
@@ -88,6 +88,21 @@ test("records the expected text only on request", () => {
     undefined,
     "/users",
   ]);
+});
+
+test("tells equal and different expected values apart without recording them", () => {
+  const text = (value: string, locator = save) =>
+    expected('Expect "toHaveText"', { locator, expected: value });
+  const run = recorded([
+    text("driver"),
+    text("flight"),
+    text("driver"),
+    text("driver", "getByRole('status')"),
+  ]);
+  expect(
+    run.events.map((event) => "check" in event && event.check?.value),
+  ).toEqual([1, 2, 1, 1]);
+  expect(JSON.stringify(run)).not.toMatch(/driver|flight/);
 });
 
 test("records drags, files, shortcuts and page actions, but no typed text", () => {

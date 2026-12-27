@@ -52,14 +52,39 @@ function expectedText(is: string, expected: unknown) {
   if (typeof text === "string" && /^[^\r\n]{1,80}$/.test(text)) return text;
 }
 
-function checkOf(title: string, expected: unknown, options: RecordOptions) {
+/** Tells equal and different expected values apart without recording them. */
+export class ExpectedValues {
+  private readonly seen = new Map<string, unknown[]>();
+
+  number(is: string, locator: string, expected: unknown) {
+    if (typeof expected !== "string" && typeof expected !== "number") return;
+    const key = JSON.stringify([is, locator]);
+    const values = this.seen.get(key) ?? [];
+    this.seen.set(key, values);
+    if (!values.includes(expected)) values.push(expected);
+    return values.indexOf(expected) + 1;
+  }
+}
+
+export interface Recording extends RecordOptions {
+  values: ExpectedValues;
+}
+
+function checkOf(
+  title: string,
+  locator: string,
+  expected: unknown,
+  { expectedText: asked, values }: Recording,
+) {
   const match = /^Expect "(?:(?:soft|poll) )*(not )?(\w+)"$/.exec(title);
   const is = checks.find((name) => name === match?.[2]);
   if (!is) return;
-  const text = options.expectedText ? expectedText(is, expected) : undefined;
+  const text = asked ? expectedText(is, expected) : undefined;
+  const value = values.number(is, locator, expected);
   return {
     is,
     ...(match?.[1] && { not: true as const }),
+    ...(value && { value }),
     ...(text && { text }),
   };
 }
@@ -67,10 +92,10 @@ function checkOf(title: string, expected: unknown, options: RecordOptions) {
 function assertion(
   step: TestStep,
   params: Record<string, unknown>,
-  options: RecordOptions,
+  recording: Recording,
 ): Action {
-  const check = checkOf(step.title, params.expected, options);
   const locator = typeof params.locator === "string" ? params.locator : "";
+  const check = checkOf(step.title, locator, params.expected, recording);
   const target =
     !locator && (check?.is === "toHaveURL" || check?.is === "toHaveTitle")
       ? page
@@ -88,10 +113,10 @@ function keyboard(verb: string, params: Record<string, unknown>) {
 
 export function actionOf(
   step: TestStep,
-  options: RecordOptions,
+  recording: Recording,
 ): Action | undefined {
   const params: Record<string, unknown> = step.params ?? {};
-  if (step.category === "expect") return assertion(step, params, options);
+  if (step.category === "expect") return assertion(step, params, recording);
   if (step.category !== "pw:api") return;
   const verb = step.title.split(/["']/u, 1)[0]!.trim();
   if (verb === "Navigate") {

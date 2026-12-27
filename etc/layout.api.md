@@ -605,6 +605,10 @@ export type UnsupportedHint = StatedHint & {
     reason?: "unsupported" | "contradiction" | "undecided";
     message?: string;
     conflicts?: readonly string[];
+    defects?: readonly {
+        readonly kind: "label-label" | "line-label" | "label-box" | "step-label" | "step-box" | "step-step" | "line-box" | "box-box" | "shared-segment" | "crossing" | "viewport" | "detached" | "penetrates" | "empty" | "disconnected";
+        readonly objects: readonly string[];
+    }[];
 };
 
 // @public

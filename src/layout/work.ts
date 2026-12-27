@@ -12,7 +12,10 @@ export type LayoutPassOptions = LayoutOptions & {
   [narrowWidthEm]?: number;
   [deferRepair]?: (repair: RouteRepair) => void;
 };
-export type DrawingOptions = LayoutPassOptions & AttemptCounter;
+export type DrawingOptions = LayoutPassOptions &
+  AttemptCounter & {
+    reportHintDefects?: boolean;
+  };
 
 // Twice the maximum of 483 attempts on the examples, books and sketches,
 // rounded up to the next hundred. Every draw and retry borrows this counter.

@@ -1,3 +1,4 @@
+import { contactDefectKinds, defectWords } from "../defect-words.js";
 import { LayoutDefectsError } from "../errors.js";
 import { viewport } from "../../schema/viewport.js";
 import type { ResolvedMap, SourceMap } from "../../schema.js";
@@ -45,15 +46,6 @@ export function check(
 
 /** List the hard defects of a report in words, one per line. */
 export function describeDefects(report: LayoutReport): string[] {
-  const names = [
-    "arrow labels overlap",
-    "a line crosses an arrow label",
-    "an arrow label covers a box",
-    "a step number covers an arrow label",
-    "a step number covers a box",
-    "step numbers overlap",
-    "a line passes over a box",
-  ];
   return report.constraints
     .filter((c) => c.strength === "required" && c.holds === false)
     .map((c) => c.message)
@@ -61,7 +53,10 @@ export function describeDefects(report: LayoutReport): string[] {
       contactLists(report).flatMap((list, i) =>
         list
           .filter((c) => c.band === "defect")
-          .map((c) => `${names[i]}: ${c.a} and ${c.b} (${-c.gap} em)`),
+          .map(
+            (c) =>
+              `${defectWords[contactDefectKinds[i]!][0]}: ${c.a} and ${c.b} (${-c.gap} em)`,
+          ),
       ),
       report.overlaps.map(
         ({ pair, box }) =>

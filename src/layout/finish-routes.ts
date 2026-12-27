@@ -7,6 +7,11 @@ import {
 } from "./inspect-routes.js";
 import { annotationPolicy } from "./drawing-constraints.js";
 import { routesWithCrossings, type DrawingFacts } from "./route-facts.js";
+import {
+  addedCrossings,
+  distinctHintDefects,
+  newHardDefects,
+} from "./hint-defects.js";
 import { checkConstraints } from "./stages/constraints.js";
 import { screenDrawing } from "./screen-drawing.js";
 import {
@@ -90,7 +95,10 @@ export function finishDrawing(
       constraint: "free",
       message: repairs.join(", ") + " failed the final routing check",
     });
-  return { resolved, hints: lostPreferredHints(routes, current, resolved) };
+  return {
+    resolved,
+    hints: lostPreferredHints(routes, current, resolved),
+  };
 }
 
 export function lostPreferredHints(
@@ -105,12 +113,47 @@ export function lostPreferredHints(
       .filter(({ holds }) => holds === false)
       .flatMap((verdict) => ("path" in verdict ? [verdict.path] : [])),
   );
+  const after = hardDrawingReport(routes, current.resolved);
+  const before = hardDrawingReport(routes, prior.resolved);
   const message =
-    hardDrawingReport(routes, current.resolved).hard >
-    hardDrawingReport(routes, prior.resolved).hard
+    after.hard > before.hard
       ? "it would add hard defects"
       : "the proposed drawing failed the final routing check";
+  const defects =
+    routes.reportHintDefects && missed.size
+      ? finalRefusalDefects(routes, current, prior, before, after)
+      : [];
   return routes.preferred.hints
     .filter(({ path }) => missed.has(path))
-    .map((hint) => ({ ...hint, reason: "unsupported" as const, message }));
+    .map((hint) => ({
+      ...hint,
+      reason: "unsupported" as const,
+      message,
+      ...(defects.length && { defects }),
+    }));
+}
+
+function finalRefusalDefects(
+  routes: RouteHistory,
+  current: Published,
+  prior: Published,
+  before: ReturnType<typeof hardDrawingReport>,
+  after: ReturnType<typeof hardDrawingReport>,
+) {
+  const facts = (map: ResolvedMap) =>
+    routesWithCrossings(routes.source, map, {
+      measureLabel: routes.measure(map),
+    });
+  const raw =
+    current.raw === current.resolved
+      ? []
+      : newHardDefects(
+          hardDrawingReport(routes, prior.raw),
+          hardDrawingReport(routes, current.raw),
+        );
+  return distinctHintDefects(
+    newHardDefects(before, after),
+    raw,
+    addedCrossings(facts(current.resolved), [facts(prior.resolved)]),
+  );
 }

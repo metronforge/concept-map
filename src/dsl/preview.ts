@@ -1,3 +1,4 @@
+import { describeHintDefects } from "../layout/defect-words.js";
 // A self-contained HTML page: the map laid out with dagre, rendered on the
 // server, with the concept-map player and stylesheet inlined.
 
@@ -68,7 +69,8 @@ export async function previewPage(
   const source = toSourceMap(program, traces, title);
   const names = drawingNames(program, source);
   const places = placeHints(program, source.nodes).map(({ place }) => place);
-  const onUnsupportedHints = warn && hintWarnings(warn, places, names);
+  const onUnsupportedHints =
+    warn && hintWarnings(warn, places, names, describeHintDefects);
   const resolved = await layout(source, dagreEngine, { onUnsupportedHints });
   const width = viewport(resolved.viewBox)[2];
   const figure = renderFigure(resolved, { id: source.id, fit: true });

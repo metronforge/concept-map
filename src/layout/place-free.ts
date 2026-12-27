@@ -116,6 +116,8 @@ async function placeFreeCandidate(
     baseline.result,
     problem.constraints,
     repairs,
+    false,
+    problem.reportHintDefects,
   );
   const refusal: CrossingRefusal = {};
   const conflicts = routed ? inspect(routed, refusal) : [...ids];

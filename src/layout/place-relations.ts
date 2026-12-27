@@ -93,7 +93,7 @@ function router(
   };
   const along = input.direction === "right" ? 0 : 1;
   const order = declaredDrawingOrder(problem, input);
-  const inspect = statedInspectors(routes, result);
+  const inspect = statedInspectors(routes, result, problem.reportHintDefects);
   return (boxes, preferred) => {
     const moved = Object.keys(boxes).some((id) =>
       boxes[id].some((v, i) => v !== result.nodes[id][i]),

@@ -1,4 +1,5 @@
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -48,8 +49,8 @@ test("the kitchen preference removes the hard defect and the stated relation hol
 });
 
 test.each([
-  [crossings, 'it would add crossings (arrow "'],
-  ["place burner1 below potatoes", 'it would add hard defects (arrow "'],
+  [crossings, 'arrows would cross: arrow "'],
+  ["place burner1 below potatoes", 'an arrow would run inside a box: arrow "'],
 ])("a refused preference says why: %s", (place, reason) => {
   const { file } = writing(place);
   const result = command("check", "--drawing", file);
@@ -137,4 +138,50 @@ test("a refused hint names what layout found in its way", () => {
     "it contradicts <lanes.a>",
     "layout could not find a drawing that follows it",
   ]);
+});
+
+test("reports structured defects without changing the selected drawing", async () => {
+  const { file, text } = writing(crossings);
+  const program = loadProgram(file, () => text);
+  const source = toSourceMap(program, runAll(program));
+  const notifications: unknown[] = [];
+  const rendered = await layout(source, dagreEngine, {
+    onUnsupportedHints: (hints) => notifications.push(...hints),
+  });
+  expect(rendered).toEqual(await layout(source, dagreEngine));
+  expect(notifications).toEqual([
+    expect.objectContaining({
+      path: "layout.hints[0]",
+      message: "rerouting would add crossings",
+      defects: expect.arrayContaining([
+        {
+          kind: "crossing",
+          objects: [
+            expect.stringMatching(/^line:/),
+            expect.stringMatching(/^line:/),
+          ],
+        },
+      ]),
+    }),
+  ]);
+});
+
+test("watch names the drawing defect behind a refused preference", async () => {
+  const { file } = writing(crossings);
+  const child = spawn(process.execPath, [cli, "watch", file, "--port", "0"], {
+    cwd: root,
+  });
+  const closed = once(child, "close");
+  let output = "";
+  child.stdout.setEncoding("utf8").on("data", (chunk: string) => {
+    output += chunk;
+  });
+  try {
+    await expect
+      .poll(() => output, { timeout: 5000 })
+      .toContain(`${crossings} is not followed: arrows would cross: arrow "`);
+  } finally {
+    child.kill();
+    await closed;
+  }
 });

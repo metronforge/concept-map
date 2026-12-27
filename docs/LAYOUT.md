@@ -16,17 +16,17 @@ const resolved = await layout(source, dagreEngine);
 
 ## Validation boundary
 
-`layout` parses and checks references before measurement or the engine. It preserves complete
-hand geometry, rejects partial geometry and leaves input untouched. Use `validateReferences(map)`
-after parsing to check node, lane, edge, scenario, step, definition and code IDs. Errors give the
-path and ID. Scenario IDs are unique, as are step IDs within a scenario. Concept links use
-their explicit scenario, then `conceptScenario`, then the first scenario.
+`layout` parses and checks references before measurement or placement. It preserves complete hand geometry, rejects partial geometry and leaves input untouched.
+`validateReferences(map)` checks node, lane, edge, scenario, step, definition and code IDs after parsing. Errors give the path and ID.
+Scenario IDs are unique, and step IDs are unique within a scenario. Concept links use their explicit scenario, then `conceptScenario`, then the first scenario.
 
 ## Layout options
 
 - `intent` defaults to true. False removes only derived order, main path and free-edge
   preferences on both passes. Direction, lanes and stated hints remain.
 - `onUnsupportedHints` receives dropped hints with reasons and available conflicts.
+  When a drawing defect blocks a preference, `defects` can list the kind of each
+  defect and its `objects` (drawing-report IDs such as `node:counter` and `line:pay`), including when the final screen refuses a hint.
 - `strict` defaults to false. True runs the [drawing check](#check-a-drawing) with the
   supplied measurer adjusted for final scale and throws on hard defects.
 - `signal` is optional. Both layout functions check `signal.aborted` between attempts

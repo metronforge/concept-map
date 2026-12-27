@@ -54,6 +54,7 @@ export interface AttemptCounter {
 
 /** Measured input only: no proposed node positions, routes or view box. */
 export interface LayoutProblem extends AttemptCounter {
+  readonly reportHintDefects?: boolean;
   nodes: readonly LayoutNode[];
   edges: readonly LayoutEdge[];
   groups: readonly LayoutLane[];

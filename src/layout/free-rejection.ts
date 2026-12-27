@@ -12,7 +12,7 @@ export function rejectedFree(
   problem: LayoutProblem,
   placer: Placer,
   conflicts: readonly string[],
-  { crossing }: CrossingRefusal,
+  { crossing, defects }: CrossingRefusal,
 ): Extract<PlacementOutcome, { kind: "placed" }> {
   const hints = problem.constraints.filter(statedFree);
   const required = hints.find((hint) => hint.strength === "required");
@@ -34,6 +34,7 @@ export function rejectedFree(
               reason: "unsupported" as const,
               conflicts,
               crossing,
+              ...(defects?.length && { defects }),
               message: crossing && "free routing would add crossings",
             },
           ]

@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.8.0](https://github.com/metronforge/concept-map/compare/v1.7.0...v1.8.0) (2026-12-27)
+
+
+### Features
+
+* say which defect a refused hint would cause ([47cdd3a](https://github.com/metronforge/concept-map/commit/47cdd3a05a70cccc503bda0b9be91a3b081fcc50))
+* write a step that must be refused ([b5a6715](https://github.com/metronforge/concept-map/commit/b5a6715d37d0831297149a7eadea470bf7bd6d99))
+
+
+### Bug Fixes
+
+* keep two loops on one box apart ([d68f39c](https://github.com/metronforge/concept-map/commit/d68f39c4a652562023ff41c381c61c5de80513ef))
+* name objects by their labels in a refused step ([46c139c](https://github.com/metronforge/concept-map/commit/46c139c3f572485ef2c92272d6ca648eff14ebee))
+
 ## [1.7.0](https://github.com/metronforge/concept-map/compare/v1.6.0...v1.7.0) (2026-12-27)
 
 

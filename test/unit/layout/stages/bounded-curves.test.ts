@@ -4,7 +4,7 @@ import { boundedPolylines } from "../../../../src/layout/stages/paths.js";
 import { lineContacts } from "../../../../src/layout/stages/contacts.js";
 import type { Drawn } from "../../../../src/layout/stages/drawn.js";
 import type { Contact } from "../../../../src/layout/stages/quality.js";
-import { FLATNESS } from "../../../../src/layout/stages/flatten.js";
+import { FLATNESS } from "../../../../src/schema/path-geometry/flatten.js";
 import type { Vec } from "../../../../src/layout/stages/plane.js";
 
 function lineContactsGap(shapes: Drawn) {

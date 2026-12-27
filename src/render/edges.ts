@@ -3,6 +3,9 @@ import type { ResolvedMap } from "../schema.js";
 import type { Frame } from "../frame.js";
 import { escapeHtml as esc } from "./inline.js";
 
+import type { Moment } from "../model/moment.js";
+import { edgeTrail } from "../model/moment-marks.js";
+
 function color(id: string, fallback: string) {
   return esc(`var(--cmap-edge-kind-${id},${fallback})`);
 }
@@ -44,6 +47,7 @@ function arrow(
   kinds: ResolvedMap["edgeKinds"],
   base: string,
   path: string,
+  moment?: Moment,
 ) {
   const kind = edge.kind;
   const row = kind === undefined ? undefined : kinds?.[kind];
@@ -59,7 +63,7 @@ function arrow(
     ? ` style="--cmap-edge-stroke:${color(kind, row.color!)}"`
     : "";
   const end = painted ? kindMarker(base, kind) : base;
-  return `<g class="edge${pattern}${state.revealed ? "" : " ghost"}${state.current ? " cur" : ""}" data-edge="${esc(id)}"${attrs}${style}><path d="${esc(path)}" marker-end="url(#${end})"></path></g>`;
+  return `<g class="edge${pattern}${state.revealed ? "" : " ghost"}${state.current ? " cur" : ""}${edgeTrail(moment, id)}" data-edge="${esc(id)}"${attrs}${style}><path d="${esc(path)}" marker-end="url(#${end})"></path></g>`;
 }
 
 export function renderEdges(
@@ -67,6 +71,7 @@ export function renderEdges(
   frame: Frame,
   marker: string,
   paths?: Record<string, string>,
+  moment?: Moment,
 ) {
   return Object.entries(map.edges)
     .map(([id, edge]) =>
@@ -77,6 +82,7 @@ export function renderEdges(
         map.edgeKinds,
         marker,
         paths?.[id] ?? edge.path,
+        moment,
       ),
     )
     .join("");

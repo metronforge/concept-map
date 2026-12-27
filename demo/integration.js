@@ -20,3 +20,6 @@ export { planFlow } from "../dist/model/flow.js";
 export { refineDrawing } from "../dist/dom/refine.js";
 export { geometry } from "../dist/dom/geometry.js";
 export { NarrowLayout } from "../dist/dom/narrowLayout.js";
+export { timeline } from "../dist/timeline/index.js";
+export { measurePath } from "../dist/timeline/measure.js";
+export { cues } from "../examples/clock/cues.js";

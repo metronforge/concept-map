@@ -80,6 +80,38 @@ failing hop (counted from 1) and keeps the original error as its `cause`.
 Replaying or resetting still works. Failures from cancelled, superseded or
 destroyed playbacks emit no event.
 
+## Drive a map from your clock (experimental)
+
+A timeline turns a time in milliseconds into a picture of one scenario.
+The host supplies the time, so seeking backward gives the same picture as
+seeking forward.
+
+```js
+import { timeline } from "@metronforge/concept-map/timeline";
+const line = timeline(map);
+// Read seconds from the media element and give the map milliseconds.
+player.follow(line, () => audio.currentTime * 1000);
+```
+
+By default, the first scenario plays step by step. Use `scenario` to choose
+another scenario by ID, or `view: "all"` for whole-map playback. Supply
+`starts` from step IDs to increasing start times and optionally an `end`.
+Without `starts`, `end` must be at or after the natural end.
+The times belong to the timeline and stay outside the map. A hop keeps its
+usual speed when it fits, and speeds up with the other hops in its step
+when the interval is shorter.
+
+For a slider in milliseconds, call `player.show(line, Number(slider.value))`
+on input. This stops the previous clock and draws immediately. Selecting a
+step stops following before `mapchange` fires, even on the current step.
+The host can seek to `line.steps[event.detail.step].start` and follow again. The
+subscription has `active` and `stop()`. With reduced motion, the player keeps
+the timing, steps and marks and hides the moving dot.
+
+For offline frames, call `renderSvg(map, { moment: line.at(frame * 1000 / fps) })`.
+The [clock example](../examples/clock/) includes the audio and slider page
+and a script that exports SVG frames for an external video tool.
+
 ## Use the custom element
 
 ```js

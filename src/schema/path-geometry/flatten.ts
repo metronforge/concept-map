@@ -7,7 +7,7 @@
  * When the depth limit stops the split first, the larger bound is returned
  * with the chords, so a check can subtract it instead of trusting them.
  */
-import type { Vec } from "./plane.js";
+import type { Vec } from "./point.js";
 
 /** Chords closer than this to the curve need no further split, in map units. */
 export const FLATNESS = 1 / 1024;

@@ -1,3 +1,4 @@
+import { buildClockExample } from "./build-clock-example.mjs";
 import {
   readFileSync,
   writeFileSync,
@@ -78,3 +79,5 @@ await build({
 
 copyFileSync(".demo/integration/map.json", "demo-dist/integration/map.json");
 copyFileSync("examples/coffee/map.json", "demo-dist/bare-player.json");
+
+await buildClockExample("demo-dist");

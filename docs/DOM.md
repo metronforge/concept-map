@@ -24,6 +24,9 @@ player. Do not edit generated controls or SVG geometry during playback.
 - Reading: `.concepts`, `.deeper`, `data-map-concepts`, `data-nodes`, `data-step`,
   `data-concept-scenario`.
 
+`mapchange` reports state changes while the player follows an experimental
+[external clock](INTEGRATION.md#drive-a-map-from-your-clock-experimental).
+
 ## Private hooks
 
 Other classes and attributes, including `.state`, `.changed`, `data-variable`,

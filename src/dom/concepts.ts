@@ -40,7 +40,7 @@ function activateConcept(player: MapPlayer, button: HTMLElement) {
     ),
   );
   const step = Number(button.dataset.step);
-  player.dispatch({ type: "concept", scenario, step });
+  player["readerAction"]({ type: "concept", scenario, step });
   player.root
     .querySelector<HTMLElement>(`[data-seg="${player.state.step}"]`)
     ?.focus({ preventScroll: true });

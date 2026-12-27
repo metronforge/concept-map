@@ -5,16 +5,21 @@ import type {
   Action,
 } from "@metronforge/concept-map";
 import { initialState, reduce } from "../model/state.js";
-import { derive, type LogLine } from "../frame.js";
-import { planFlow, reducedFlow, appendLog } from "../model/flow.js";
+import { derive } from "../frame.js";
+import { planFlow, reducedFlow } from "../model/flow.js";
 import { SvgDom } from "./svgDom.js";
 import { PanelDom } from "./panelDom.js";
 import { geometry, sizeLabels, type Geometry } from "./geometry.js";
-import { play, WebAnimator, type Animator, type Playback } from "./animator.js";
+import { WebAnimator, type Animator, type Playback } from "./animator.js";
 import { bindings } from "./bindings.js";
 import { refineDrawing } from "./refine.js";
 import { followStep, NarrowLayout, probe } from "./narrowLayout.js";
 import { observeDrawing } from "./resize.js";
+import type { Timeline } from "@metronforge/concept-map/timeline";
+import { ClockPlayer } from "./clock.js";
+import { clickControl, keyControl, pressControl } from "./player-controls.js";
+import { playerFlow } from "./player-flow.js";
+
 export class MapPlayer {
   private current: PlayerState = { ...initialState };
   private readonly abort = new AbortController();
@@ -25,7 +30,7 @@ export class MapPlayer {
   readonly reducedMotion: boolean;
   private playback?: Playback;
   private flowId = 0;
-  private log: LogLine[] = [];
+  #clock?: ClockPlayer;
   private destroyed = false;
   #panelLabels = false;
   #narrow?: NarrowLayout;
@@ -56,15 +61,40 @@ export class MapPlayer {
     this.reducedMotion =
       options.reducedMotion ??
       view.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.#observe(drawnMap, view, options.narrowLayout);
+  }
+  #observe(
+    drawnMap: ResolvedMap,
+    view: Window,
+    narrow?: ConstructorParameters<typeof NarrowLayout>[0],
+  ) {
     bindings.set(this, new Set());
     const { signal } = this.abort;
-    root.addEventListener("click", this.click, { signal });
-    root.addEventListener("keydown", this.key, { signal });
+    this.root.addEventListener(
+      "click",
+      (event) => {
+        if (
+          !(event.target instanceof Element) ||
+          this.panel.togglePrevious(event.target)
+        )
+          return;
+        const action = clickControl(this, event.target, event);
+        if (action === "replay") this.#replay(true);
+        else if (action) this.readerAction(action);
+      },
+      { signal },
+    );
+    this.root.addEventListener("keydown", this.key, { signal });
     this.listen(view);
     const fit = () => this.#fit(drawnMap);
-    const narrow = options.narrowLayout;
     if (narrow)
-      this.#narrow = NarrowLayout.forMap(drawnMap, narrow, signal, fit, root);
+      this.#narrow = NarrowLayout.forMap(
+        drawnMap,
+        narrow,
+        signal,
+        fit,
+        this.root,
+      );
     this.render();
     observeDrawing(this.svg.svg, signal, fit);
   }
@@ -100,12 +130,14 @@ export class MapPlayer {
       const frame = derive(this.map, this.current, { labelsInPanel: panel });
       this.panel.refreshLabels(frame);
     }
+    this.#clock?.redraw();
   }
   private listen(view: Window) {
     view.addEventListener(
       "pagehide",
       () => {
         const before = this.current;
+        this.#clock?.reset();
         this.stopFlow();
         this.current = { ...this.current, scenario: 0, step: 0 };
         this.emitChange(before);
@@ -127,13 +159,19 @@ export class MapPlayer {
     return { ...this.current };
   }
   dispatch(action: Action) {
-    if (
-      this.destroyed ||
-      (action.type === "mode" && action.mode === this.current.mode)
-    )
-      return;
+    this.#dispatch(action, false);
+  }
+  private readerAction(action: Action) {
+    this.#dispatch(action, true);
+  }
+  #dispatch(action: Action, reader: boolean) {
+    if (this.destroyed) return;
     const before = this.current;
-    this.current = reduce(this.map, this.current, action);
+    const current = reduce(this.map, before, action);
+    const interrupted = reader && this.#clock?.following;
+    this.#clock?.reset();
+    if (action.type === "mode" && current.mode === before.mode) return;
+    this.current = current;
     this.render();
     if (
       before.scenario !== this.current.scenario ||
@@ -141,7 +179,7 @@ export class MapPlayer {
     )
       followStep(this.svg, this.map, this.current, this.reducedMotion);
     const generation = this.flowId;
-    this.emitChange(before);
+    this.emitChange(before, interrupted);
     // Listeners may destroy the player or supersede this dispatch.
     if (
       !this.destroyed &&
@@ -154,20 +192,29 @@ export class MapPlayer {
     if (!this.destroyed) this.svg.highlight(nodes, on);
   }
   replay() {
+    this.#replay(false);
+  }
+  #replay(reader: boolean) {
+    const interrupted = reader && this.#clock?.following;
+    this.#clock?.reset();
     if (this.destroyed || this.current.mode !== "all") return;
     this.stopFlow();
-    this.startFlow();
+    const generation = this.flowId;
+    if (interrupted) this.emitChange(this.current, true);
+    if (!this.destroyed && generation === this.flowId) this.startFlow();
   }
   destroy() {
     if (this.destroyed) return;
     this.destroyed = true;
+    this.#clock?.reset();
     this.stopFlow();
     this.abort.abort();
     for (const cleanup of bindings.get(this) ?? []) cleanup();
     bindings.delete(this);
   }
-  private emitChange(before: PlayerState) {
+  private emitChange(before: PlayerState, interrupted = false) {
     if (
+      interrupted ||
       before.scenario !== this.current.scenario ||
       before.step !== this.current.step ||
       before.mode !== this.current.mode
@@ -176,68 +223,56 @@ export class MapPlayer {
         new CustomEvent("mapchange", { detail: this.state, bubbles: true }),
       );
   }
-  private readonly click = (event: MouseEvent) => {
-    if (!(event.target instanceof Element)) return;
-    if (this.panel.togglePrevious(event.target)) return;
-    const button = event.target.closest<HTMLElement>(
-      "[data-scenario], [data-mode], [data-seg], [data-go], [data-role]",
-    );
-    if (!button || !this.root.contains(button) || button.matches(":disabled"))
-      return;
-    if (button.dataset.scenario !== undefined)
-      this.dispatch({
-        type: "scenario",
-        index: this.map.scenarios.findIndex(
-          (s) => s.id === button.dataset.scenario,
-        ),
-      });
-    else if (button.dataset.mode === "step" || button.dataset.mode === "all")
-      this.dispatch({ type: "mode", mode: button.dataset.mode });
-    else if (button.dataset.seg !== undefined)
-      this.dispatch({ type: "go", step: Number(button.dataset.seg) });
-    else if (button.dataset.go !== undefined)
-      this.dispatch({
-        type: "concept",
-        scenario: this.current.scenario,
-        step: Number(button.dataset.go),
-      });
-    else if (button.dataset.role === "back") this.dispatch({ type: "back" });
-    else if (button.dataset.role === "next") this.dispatch({ type: "next" });
-    else if (button.dataset.role === "replay") this.replay();
-    else if (button.dataset.role === "nextscenario") {
-      event.preventDefault();
-      this.dispatch({ type: "scenario", index: this.current.scenario + 1 });
-    }
-  };
   private readonly key = (event: KeyboardEvent) => {
-    if (
-      this.current.mode !== "step" ||
-      (event.target instanceof Element &&
-        event.target.closest("input, textarea, select"))
-    )
-      return;
-    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
-      event.preventDefault();
-      this.dispatch({ type: event.key === "ArrowRight" ? "next" : "back" });
-    }
+    const action = keyControl(this.current.mode, event);
+    if (action) this.readerAction(action);
   };
+  /** @experimental Draw the moment at a time in milliseconds. */
+  show(line: Timeline, time: number): void {
+    if (!this.destroyed) this.#clockPlayer().show(line, time);
+  }
+  /** @experimental Read milliseconds from the host once per animation frame. */
+  follow(
+    line: Timeline,
+    clock: () => number,
+  ): { stop(): void; readonly active: boolean } {
+    return this.destroyed
+      ? { stop() {}, active: false }
+      : this.#clockPlayer().follow(line, clock);
+  }
+  #clockPlayer() {
+    return (this.#clock ??= new ClockPlayer({
+      svg: this.svg,
+      panel: this.panel,
+      reduced: this.reducedMotion,
+      map: () => this.map,
+      prepare: () => this.stopFlow(),
+      frame: (state) => {
+        const before = this.current;
+        this.current = state;
+        this.#paint(state.mode === "step");
+        return () => this.emitChange(before);
+      },
+    }));
+  }
   private render() {
     this.stopFlow();
+    this.#paint();
+  }
+  #paint(announce = true) {
     const frame = derive(this.map, this.current, {
       labelsInPanel: this.#panelLabels,
       textSize: this.svg.textSize,
     });
     this.svg.applyFrame(frame);
-    this.panel.applyFrame(this.map, frame);
+    this.panel.applyFrame(this.map, frame, announce);
     sizeLabels(this.root, this.map, this.geo);
-    const press = (key: string, value: string) =>
-      this.root
-        .querySelectorAll<HTMLElement>(`[data-${key}]`)
-        .forEach((b) =>
-          b.setAttribute("aria-pressed", String(b.dataset[key] === value)),
-        );
-    press("scenario", this.map.scenarios[this.current.scenario].id);
-    press("mode", this.current.mode);
+    pressControl(
+      this.root,
+      "scenario",
+      this.map.scenarios[this.current.scenario].id,
+    );
+    pressControl(this.root, "mode", this.current.mode);
   }
   private stopFlow() {
     this.flowId++;
@@ -248,7 +283,6 @@ export class MapPlayer {
   private startFlow() {
     const scenario = this.current.scenario,
       story = this.map.scenarios[scenario];
-    this.log = [];
     this.panel.setLog([], story);
     if (!story.flow?.length) return;
     this.svg.clearFlow();
@@ -265,51 +299,17 @@ export class MapPlayer {
     const plan = planFlow(this.map, scenario, {
       length: (id) => this.geo.pathLength(id),
     });
-    let pendingHop: number | undefined;
-    const finishHop = (index: number) => {
-      const h = plan.hops[index],
-        node = this.svg.nodes[h.node];
-      node.classList.remove("oknow");
-      if (!h.fail) node.classList.remove("failnow");
-      this.svg.tokenFailure(false);
-      if (pendingHop === index) pendingHop = undefined;
-    };
-    this.playback = play(this.animator, plan, {
+    this.playback = playerFlow({
       root: this.root,
+      animator: this.animator,
+      plan,
+      story,
       active,
+      svg: this.svg,
+      panel: this.panel,
       stop: () => this.stopFlow(),
-      onHopStart: (i) => {
-        if (active()) this.panel.markStep(plan.hops[i].step);
-      },
-      onSegment: (segment) => {
-        if (active() && segment.type === "travel")
-          this.svg.edges[segment.edge].classList.add("trail");
-      },
-      onHop: (i) => {
-        if (!active()) return;
-        // Required hooks alone must leave a complete route, even when an
-        // injected animator does not report optional intermediate phases.
-        if (pendingHop !== undefined) finishHop(pendingHop);
-        pendingHop = i;
-        this.panel.markStep(plan.hops[i].step);
-        const edge = story.flow![i].edge;
-        if (edge) this.svg.edges[edge].classList.add("trail");
-        const h = plan.hops[i],
-          node = this.svg.nodes[h.node];
-        node.classList.add("visit", h.fail ? "failnow" : "oknow");
-        this.svg.tokenFailure(h.fail);
-        this.log = appendLog(this.log, h.log);
-        this.panel.setLog(this.log, story, i + 1);
-      },
-      onHopEnd: (i) => {
-        if (active()) finishHop(i);
-      },
-      onDone: () => {
-        if (active()) {
-          if (pendingHop !== undefined) finishHop(pendingHop);
-          this.svg.hideToken();
-          this.playback = undefined;
-        }
+      done: () => {
+        this.playback = undefined;
       },
     });
   }

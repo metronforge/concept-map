@@ -30,6 +30,7 @@ try {
     dagre: "layout/dagre",
     elk: "layout/elk",
     browser: "dom/measureLabel",
+    timeline: "timeline/index",
     trace: "trace/index",
     color: "color/index",
     dsl: "dsl/index",

@@ -5,8 +5,8 @@ const cases = [
     name: "experimental DSL (with Zod)",
     path: "dist/dsl/index.js",
     gzip: true,
-    // Refused steps and their map explanations. Measured 35768 B + 100 B.
-    limit: "35868 B",
+    // Named facts for refused steps. Measured 35803 B + 100 B.
+    limit: "35903 B",
   },
   {
     name: "trace recorder (without DOM or Zod)",

@@ -2,6 +2,8 @@ import { eventTime, type RunEvent } from "../../../schema/playwright-run.js";
 
 const phrases: Partial<Record<RunEvent["action"], string>> = {
   doubleClick: "double click",
+  goBack: "go back",
+  goForward: "go forward",
 };
 
 export function eventLabel(event: RunEvent) {

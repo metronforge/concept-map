@@ -18,8 +18,10 @@ function stepText(
       ? "Nothing changes."
       : `${escapeInline(changes.join("; "))}.`,
   ];
-  if (step.refused !== undefined)
-    parts.unshift(`Refused: ${escapeInline(builder.refusalReason(step))}.`);
+  if (step.refused !== undefined) {
+    const reason = escapeInline(builder.refusalReason(step));
+    parts.unshift(`Refused: ${reason}${reason.endsWith("…") ? "" : "."}`);
+  }
   if (step.outcome !== undefined)
     parts.push(`Outcome: *${escapeInline(step.outcome)}*.`);
   if (step.actual !== undefined) {

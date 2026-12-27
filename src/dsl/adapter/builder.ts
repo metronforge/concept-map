@@ -143,7 +143,12 @@ export class Builder {
   }
 
   refusalReason(step: StepTrace): string {
-    return refusalReason(this.program, step);
+    return refusalReason(
+      this.program,
+      step,
+      (owner, property, value) =>
+        `${this.labelOf(owner)}.${property} is ${formatValue(value, this.labelOf)}`,
+    );
   }
 
   /**

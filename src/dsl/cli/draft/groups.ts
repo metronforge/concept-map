@@ -1,21 +1,20 @@
 import type { RunEvent } from "../../../schema/playwright-run.js";
 import type { DraftRules } from "../../../schema/playwright-rules.js";
-import { eventKey, isPageRequest, missingEvent } from "./events.js";
+import { checkedEvents, isPageRequest, missingEvent } from "./events.js";
+import {
+  matchesAt,
+  partitionEvents,
+  testActions,
+  type EventSpan,
+  type EventStep,
+} from "./event-groups.js";
 
-interface Span {
-  first: number;
-  last: number;
-  group: { title: string; box: string };
-}
-export interface DraftStep {
-  events: RunEvent[];
-  group?: Span["group"];
-}
+type Group = { title: string; box: string };
+type Span = EventSpan<Group>;
+export type DraftStep = EventStep<Group>;
 
 function explicitGroups(events: RunEvent[], rules: DraftRules, keys: string[]) {
-  const actions = events.flatMap((event, index) =>
-    isPageRequest(event) ? [] : [{ key: eventKey(event), index }],
-  );
+  const actions = testActions(events);
   const occupied = new Set<number>();
   return Object.entries(rules.groups ?? {}).map(
     ([title, { box, events: pattern }]): Span => {
@@ -23,10 +22,10 @@ function explicitGroups(events: RunEvent[], rules: DraftRules, keys: string[]) {
       for (const key of pattern)
         if (!actions.some((event) => event.key === key))
           missingEvent(rule, key, keys);
-      const start = actions.findIndex((_, i) =>
-        pattern.every(
-          (key, j) => actions[i + j]?.key === key && !occupied.has(i + j),
-        ),
+      const start = actions.findIndex(
+        (_, i) =>
+          matchesAt(actions, i, pattern) &&
+          pattern.every((_, j) => !occupied.has(i + j)),
       );
       if (start < 0)
         throw new Error(
@@ -60,44 +59,12 @@ function authoredGroup(
   return { first, last, group: { title, box: title } };
 }
 
-function checkedEvents(events: RunEvent[], rules: DraftRules) {
-  const keys = [...new Set(events.map(eventKey))];
-  const present = new Set(keys);
-  for (const key of rules.hide ?? [])
-    if (!present.has(key)) missingEvent("Hide rule", key, keys);
-  for (const key of Object.keys(rules.names ?? {}))
-    if (!present.has(key)) missingEvent("Name rule", key, keys);
-  const hidden = new Set(rules.hide);
-  return {
-    visible: events.filter((event) => !hidden.has(eventKey(event))),
-    keys,
-  };
-}
-
 export function groupSteps(events: RunEvent[], rules: DraftRules): DraftStep[] {
   const { visible, keys } = checkedEvents(events, rules);
   const explicit = explicitGroups(visible, rules, keys).sort(
     (a, b) => a.first - b.first,
   );
-  const output: DraftStep[] = [];
-  for (let i = 0; i < visible.length;) {
-    const next = explicit[0];
-    const span =
-      next?.first === i
-        ? explicit.shift()
-        : authoredGroup(visible, i, next?.first ?? visible.length);
-    if (!span) {
-      output.push({ events: [visible[i++]!] });
-      continue;
-    }
-    const range = visible.slice(i, span.last + 1);
-    output.push({
-      group: span.group,
-      events: range.filter((e) => !isPageRequest(e)),
-    });
-    for (const event of range.filter(isPageRequest))
-      output.push({ events: [event] });
-    i = span.last + 1;
-  }
-  return output;
+  return partitionEvents(visible, explicit, (index, limit) =>
+    authoredGroup(visible, index, limit),
+  );
 }

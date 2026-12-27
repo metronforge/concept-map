@@ -56,3 +56,49 @@ Add `--rules rules.json` to hide events, name boxes or group consecutive test ac
 Version 1 keeps the test title and status, actions and targets, relative times, failures, enclosing step titles, and available HTTP status codes. It leaves out typed and expected values, error text, headers, bodies, cookies, attachments, hosts, queries and fragments. Path segments become `…` if they cannot be percent-decoded, contain `@` after decoding, or are at least 16 characters long and contain only letters and digits. Segments of that length may also contain `- _ . ~ = + :` and are redacted when they contain a digit. Plain words joined by hyphens stay. Use the redacted path in a naming rule, for example `"POST /reset-password/…": "Password reset API"`. Text written by the author in test names, locators and step titles stays. Keep secrets out of those labels.
 
 The reporter cannot tell which click caused a request. The fixture records only page `fetch` and XHR requests. Those arrows start at the page. The open step shows navigation. Requests made by the test start at the test. The fixture can read responses from the built-in `request` and `page.request` contexts. Playwright's reporter alone has no HTTP status for those calls, or for separately created request contexts. The draft marks unknown statuses without guessing an outcome. Unsupported actions and hook and fixture steps are left out. A run with no recorded events gives a comment-only draft. The reporter warns once if it cannot record, and leaves the Playwright result alone.
+
+## Replay a run on a written process
+
+Draft starts with a run and writes a process you can edit. Experimental replay checks an observed run against a written process.
+
+```sh
+npx concept-map replay sign-in.cmp run.json --scenario "Sign in" --rules links.json -o observed.cmp
+```
+
+Replay uses the start, view, show list, and ends of the selected scenario. Omit
+`--scenario` when the process has one scenario. Omit `-o` for the report alone.
+A replay file uses the written process through a relative `use`. Replay writes
+the file even when a linked step breaks the process. Use `--force` to replace an existing file.
+
+Automatic links match instance labels and operation names and types, including
+draft names such as `clickElement`. A page request uses the last opened page
+when known. Use explicit rules if a link is missing or ambiguous.
+
+```json
+{
+  "hide": ["GET /health"],
+  "steps": {
+    "Fill the form": {
+      "events": ["fill Email", "fill Password"],
+      "call": "fill(page) by signInTest"
+    },
+    "Send the request": {
+      "events": ["POST /api/login"],
+      "call": "request(api) by page",
+      "status": {
+        "2xx": "outcome accepted",
+        "401": "refused",
+        "5xx": "outcome failed"
+      }
+    }
+  }
+}
+```
+
+A rule applies every time its events occur consecutively among the test actions.
+Page requests between those actions follow the group. An exact status wins over a class.
+Replay reports unmatched events and rejects unused or overlapping rules. When a
+step breaks the process, the report shows the event, its time, and the written
+operation. A passed test must reach an authored end. A failed test stops at the
+recorded failure and shows it as `actual`. A replay exits with 0 when the
+process allows it, 1 for a replay error, or 2 for wrong usage.

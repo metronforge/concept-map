@@ -1,31 +1,9 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import type { $ZodType, output } from "zod/v4/core";
-import { safeParse } from "zod/mini";
+import { readJson } from "./read-json.js";
 import { draftRules } from "../../../schema/playwright-rules.js";
 import { runFile } from "../../../schema/playwright-run.js";
 import { makeDraft } from "./process.js";
-
-function read<T extends $ZodType>(
-  file: string,
-  schema: T,
-  kind: string,
-): output<T> {
-  const source = readFileSync(file, "utf8");
-  let input: unknown;
-  try {
-    input = JSON.parse(source);
-  } catch {
-    throw new Error(`${file}: invalid JSON`);
-  }
-  const result = safeParse(schema, input);
-  if (!result.success) {
-    const issue = result.error.issues[0];
-    const field = issue?.path.map(String).join(".") || "(root)";
-    throw new Error(`${file}: invalid ${kind} at ${field}`);
-  }
-  return result.data;
-}
 
 export function draft(args: string[]): number | undefined {
   try {
@@ -40,9 +18,9 @@ export function draft(args: string[]): number | undefined {
     });
     const [input] = positionals;
     if (!input || positionals.length !== 1) return;
-    const run = read(input, runFile, "Playwright run (expected version 1)");
+    const run = readJson(input, runFile, "Playwright run (expected version 1)");
     const rules = values.rules
-      ? read(values.rules, draftRules, "draft rules")
+      ? readJson(values.rules, draftRules, "draft rules")
       : {};
     const source = makeDraft(run, rules);
     if (values.output)

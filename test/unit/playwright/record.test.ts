@@ -4,6 +4,9 @@ import { expect, test } from "vitest";
 import { recordedRun } from "../../../src/playwright/recorded-run.js";
 import { makeDraft } from "../../../src/dsl/cli/draft/process.js";
 import { runFile } from "../../../src/schema/playwright-run.js";
+import { eventKey } from "../../../src/dsl/cli/draft/events.js";
+import { makeReplay } from "../../../src/dsl/cli/replay/replay.js";
+import { programFromSource } from "../../../src/dsl/program.js";
 import { requestTarget } from "../../../src/playwright/request-target.js";
 
 function privateSegments(marker: string) {
@@ -140,5 +143,37 @@ test("redacts the reset-token shape and preserves the ordinary route", () => {
     "https://example.test/reset-password/eyJhbGciOi-J9.abc_DEF-123/ann@example.com/order-history-overview";
   expect(requestTarget("POST", url, "test")?.path).toBe(
     "/reset-password/…/…/order-history-overview",
+  );
+});
+
+test("replays captured values with and without links without forwarding private markers", () => {
+  fc.assert(
+    fc.property(fc.uuid(), (marker) => {
+      const run = recordedRun("Sign-in test", result(marker));
+      run.status = "passed";
+      run.events = run.events.map((event) => ({
+        ...event,
+        steps: [],
+        failed: false,
+      }));
+      const program = programFromSource(makeDraft(run), "draft.cmp");
+      const fill = program.scenarios[0]!.steps[0]!;
+      const links = {
+        steps: {
+          "Fill the form": {
+            events: [eventKey(run.events[0]!)],
+            call: `${fill.op}(${fill.args[0]!.text}) by ${fill.by}`,
+          },
+        },
+      };
+      for (const rules of [{}, links]) {
+        const replay = makeReplay(program, run, rules, "draft.cmp");
+        expect(replay.ok, replay.report.join("\n")).toBe(true);
+        const printed = JSON.stringify(replay);
+        for (const secret of [marker, ...privateSegments(marker)])
+          expect(printed).not.toContain(secret);
+      }
+    }),
+    { seed: 635, numRuns: 24 },
   );
 });

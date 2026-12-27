@@ -15,7 +15,12 @@ test(
     await test.step("Enter credentials", async () => {
       await page.getByLabel("Email").fill("secret-input@example.test");
       await page.getByLabel("Password").fill("secret-password-value");
-      await page.getByRole("button", { name: "Sign in" }).click();
+      await Promise.all([
+        page.waitForResponse(
+          (response) => new URL(response.url()).pathname === "/session",
+        ),
+        page.getByRole("button", { name: "Sign in" }).click(),
+      ]);
     });
     await expect(page.getByTestId("status")).toHaveText(
       "secret-expected-value",

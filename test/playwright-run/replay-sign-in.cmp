@@ -1,0 +1,37 @@
+entity Test {}
+
+entity Page {
+  filled: boolean = false
+  signedIn: boolean = false
+}
+
+entity Api {}
+
+test: Test "Sign-in test"
+page: Page "/"
+session: Api "GET /session"
+
+op open(target: Page) by actor: Test
+
+op fill(target: Page) by actor: Test {
+  effect target.filled := true
+}
+
+op call(target: Api) by actor: Page {
+  requires actor.filled
+  effect actor.signedIn := true
+}
+
+op see(target: Page) by actor: Test {
+  requires target.signedIn
+}
+
+scenario "Sign in" {
+  step "Open the page": open(page) by test
+  step "Fill the form": fill(page) by test
+  step "Request a session": call(session) by page
+  step "See signed-in status": see(page) by test
+  end "Signed in" {
+    page.signedIn
+  }
+}

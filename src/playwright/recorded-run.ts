@@ -1,11 +1,12 @@
-import type { TestResult } from "@playwright/test/reporter";
+import type { TestResult, TestStep } from "@playwright/test/reporter";
 import {
   eventTime,
   runFile,
   type RunEvent,
   type RequestSample,
 } from "../schema/playwright-run.js";
-import { recordedSteps, stepTitlesAt } from "./steps.js";
+import type { RecordOptions } from "./actions.js";
+import { isBefore, recordedSteps, stepTitlesAt } from "./steps.js";
 import { requestSamples } from "./transport.js";
 
 function matchResponses(
@@ -38,15 +39,14 @@ function pageCalls(
   const hooks = result.steps.filter(
     ({ category }) => category === "hook" || category === "fixture",
   );
+  const during = (step: TestStep, time: number) => {
+    const start = step.startTime.getTime();
+    return time >= start && time < start + step.duration;
+  };
   return samples.flatMap(({ target, started, failed, response, duration }) => {
     if (target.from !== "page" || started < base) return [];
-    if (
-      hooks.some((hook) => {
-        const start = hook.startTime.getTime();
-        return started >= start && started < start + hook.duration;
-      })
-    )
-      return [];
+    const hook = hooks.find((step) => during(step, started));
+    if (hook && !isBefore(hook)) return [];
     return [
       {
         action: "call",
@@ -55,16 +55,21 @@ function pageCalls(
         duration,
         failed,
         steps: stepTitlesAt(result.steps, started),
+        ...(hook && { hook: true as const }),
         ...(response === undefined ? {} : { response }),
       },
     ];
   });
 }
 
-export function recordedRun(title: string, result: TestResult) {
+export function recordedRun(
+  title: string,
+  result: TestResult,
+  options?: RecordOptions,
+) {
   const base = result.startTime.getTime();
   const observed = requestSamples(result);
-  const events = recordedSteps(result.steps, base);
+  const { events, unrecorded } = recordedSteps(result.steps, base, options);
   if (observed) {
     matchResponses(events, observed, base);
     events.push(...pageCalls(result, observed, base));
@@ -74,6 +79,7 @@ export function recordedRun(title: string, result: TestResult) {
     title,
     status: result.status,
     pageRequests: observed !== undefined,
+    ...(unrecorded && { unrecorded }),
     events: events.sort((a, b) => eventTime(a) - eventTime(b)),
   });
 }

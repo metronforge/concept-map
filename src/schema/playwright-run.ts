@@ -43,7 +43,58 @@ const context = {
   failed: z.boolean(),
   steps: z.array(text),
   group: z.optional(z.int().check(z.gte(0))),
+  /** The event belongs to a hook or fixture before the test body. */
+  hook: z.optional(z.literal(true)),
 };
+
+/** The assertions of Playwright that a run file can name. */
+export const checks = [
+  "toBeAttached",
+  "toBeChecked",
+  "toBeDisabled",
+  "toBeEditable",
+  "toBeEmpty",
+  "toBeEnabled",
+  "toBeFocused",
+  "toBeHidden",
+  "toBeInViewport",
+  "toBeVisible",
+  "toContainClass",
+  "toContainText",
+  "toHaveAttribute",
+  "toHaveClass",
+  "toHaveCount",
+  "toHaveCSS",
+  "toHaveText",
+  "toHaveTitle",
+  "toHaveURL",
+  "toHaveValue",
+  "toHaveValues",
+  "toMatchAriaSnapshot",
+] as const;
+const check = z.strictObject({
+  is: z.enum(checks),
+  not: z.optional(z.literal(true)),
+  /** Which of the different values that the run expects of this target. */
+  value: z.optional(z.int().check(z.gte(1))),
+  /** The expected text, only if the author has asked for it. */
+  text: z.optional(z.string().check(z.regex(/^[^\r\n]{1,80}$/))),
+});
+export type Check = z.infer<typeof check>;
+const element = z.strictObject({ role: text, label: text });
+const modifier = "(?:Control|Alt|Meta|ControlOrMeta|Shift)";
+const namedKey =
+  "(?:Enter|Tab|Escape|Backspace|Delete|Insert|Home|End|Space|Page(?:Up|Down)|Arrow(?:Up|Down|Left|Right)|F[1-9][0-9]?)";
+/** A named key or a shortcut. A key that types a character stays private. */
+export const keyName = z
+  .string()
+  .check(
+    z.regex(
+      new RegExp(
+        `^(?:(?:${modifier}\\+)*(?:${namedKey}|${modifier})|(?:Shift\\+)?(?:Control|Alt|Meta|ControlOrMeta)\\+(?:Shift\\+)?(?:Key|Digit)?[A-Za-z0-9])$`,
+      ),
+    ),
+  );
 
 const event = z.discriminatedUnion("action", [
   z.strictObject({
@@ -67,8 +118,18 @@ const event = z.discriminatedUnion("action", [
       "type",
       "tap",
       "doubleClick",
+      "clear",
+      "attach",
+      "drag",
+      "trigger",
+      "reload",
+      "goBack",
+      "goForward",
     ]),
-    target: z.strictObject({ role: text, label: text }),
+    target: element,
+    check: z.optional(check),
+    key: z.optional(keyName),
+    onto: z.optional(element),
   }),
   z.strictObject({
     ...context,
@@ -82,6 +143,8 @@ export const runFile = z.strictObject({
   title: text,
   status: z.enum(["passed", "failed", "timedOut", "skipped", "interrupted"]),
   pageRequests: z.boolean(),
+  /** Gestures that the run file cannot name, such as moving the mouse. */
+  unrecorded: z.optional(z.int().check(z.gte(1))),
   events: z.array(event),
 });
 export type RunFile = z.infer<typeof runFile>;

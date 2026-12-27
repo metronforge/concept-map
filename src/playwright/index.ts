@@ -15,6 +15,9 @@ export { recordRequests } from "./fixture.js";
  */
 export interface ReporterOptions {
   outputDir?: string;
+  /** Also record the text, value or number that an assertion expects. Off by
+   * default, because it can hold private data. */
+  expectedText?: boolean;
 }
 
 const minimum = "1.63.0";
@@ -61,11 +64,13 @@ function writeAttempt(folder: string, stem: string, body: string) {
 // eslint-disable-next-line no-restricted-syntax -- Playwright loads the reporter as a default export.
 export default class PlaywrightReporter implements Reporter {
   private readonly outputDir: string;
+  private readonly expectedText: boolean;
   private ready = false;
   private warned = false;
 
   constructor(options: ReporterOptions = {}) {
     this.outputDir = options.outputDir ?? "concept-map-runs";
+    this.expectedText = options.expectedText ?? false;
   }
 
   private warn(message: string): void {
@@ -94,7 +99,11 @@ export default class PlaywrightReporter implements Reporter {
     try {
       const project = slug(test.parent.project()?.name || "default");
       const stem = `${project}-${slug(test.title)}-attempt-${result.retry + 1}`;
-      const body = JSON.stringify(recordedRun(test.title, result), null, 2);
+      const body = JSON.stringify(
+        recordedRun(test.title, result, { expectedText: this.expectedText }),
+        null,
+        2,
+      );
       writeAttempt(this.outputDir, stem, body + "\n");
     } catch {
       this.warn("could not write a redacted Playwright run file.");

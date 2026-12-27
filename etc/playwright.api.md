@@ -32,6 +32,7 @@ export function recordRequests(input: {
 
 // @public @experimental
 export interface ReporterOptions {
+    expectedText?: boolean;
     // (undocumented)
     outputDir?: string;
 }

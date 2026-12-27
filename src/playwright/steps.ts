@@ -1,31 +1,38 @@
 import type { TestStep } from "@playwright/test/reporter";
 import type { RunEvent } from "../schema/playwright-run.js";
-import { locatorTarget } from "./locator.js";
-import { pagePath, requestTarget } from "./request-target.js";
-
-const actions = {
-  Fill: "fill",
-  Click: "click",
-  "Double click": "doubleClick",
-  "Wait for selector": "wait",
-  Press: "press",
-  Check: "check",
-  Uncheck: "uncheck",
-  "Select option": "select",
-  Hover: "hover",
-  Focus: "focus",
-  Type: "type",
-  Tap: "tap",
-} as const;
+import {
+  actionOf,
+  ExpectedValues,
+  isGesture,
+  type RecordOptions,
+  type Recording,
+} from "./actions.js";
+import { settleLabels } from "./locator.js";
 
 interface StepContext {
   base: number;
   titles: string[];
   group?: number;
+  hook?: true;
 }
 
-function eventOf(step: TestStep, context: StepContext): RunEvent | undefined {
-  const common = {
+const isRunner = ({ category }: TestStep) =>
+  category === "hook" || category === "fixture";
+
+/** Everything before the body: beforeAll, beforeEach and fixtures. */
+export const isBefore = (step: TestStep) =>
+  step.category === "hook" && step.title === "Before Hooks";
+
+function eventOf(
+  step: TestStep,
+  context: StepContext,
+  recording: Recording,
+): RunEvent | undefined {
+  const action = actionOf(step, recording);
+  if (!action) return;
+  // Fixtures often watch the console with checks of plain values.
+  if (context.hook && action.action === "see" && !step.params?.locator) return;
+  return {
     start: Math.max(
       0,
       (step.startTime?.getTime() ?? context.base) - context.base,
@@ -34,50 +41,37 @@ function eventOf(step: TestStep, context: StepContext): RunEvent | undefined {
     failed: step.error !== undefined,
     steps: context.titles,
     ...(context.group === undefined ? {} : { group: context.group }),
-  };
-  const params: Record<string, unknown> = step.params ?? {};
-  const locator = params.locator ?? params.selector ?? step.subtitle;
-  if (step.category === "expect")
-    return {
-      ...common,
-      action: "see",
-      target: locatorTarget(
-        typeof params.locator === "string" ? params.locator : "",
-      ),
-    };
-  if (step.category !== "pw:api") return;
-  const verb = step.title.split(/["']/u, 1)[0]!.trim();
-  if (verb === "Navigate") {
-    const path = pagePath(params.url);
-    return path ? { ...common, action: "open", target: { path } } : undefined;
-  }
-  if (typeof params.method === "string" && typeof params.url === "string") {
-    const target = requestTarget(params.method, params.url, "test");
-    return target ? { ...common, action: "call", target } : undefined;
-  }
-  const action = Object.hasOwn(actions, verb)
-    ? actions[verb as keyof typeof actions]
-    : undefined;
-  if (action && typeof locator === "string")
-    return { ...common, action, target: locatorTarget(locator) };
+    ...(context.hook && { hook: true as const }),
+    ...action,
+  } as RunEvent;
 }
 
-export function recordedSteps(steps: TestStep[], base: number): RunEvent[] {
+export function recordedSteps(
+  steps: TestStep[],
+  base: number,
+  options: RecordOptions = {},
+) {
+  const recording = { ...options, values: new ExpectedValues() };
   let nextGroup = 0;
+  let unrecorded = 0;
   function walk(nodes: TestStep[], context: StepContext): RunEvent[] {
     return nodes.flatMap((step) => {
-      if (step.category === "test.step") {
-        return walk(step.steps ?? [], {
+      const children = step.steps ?? [];
+      if (step.category === "test.step")
+        return walk(children, {
           ...context,
           titles: [...context.titles, step.title || "Step"],
           group: context.group ?? nextGroup++,
         });
-      }
-      const event = eventOf(step, context);
+      if (isBefore(step)) return walk(children, { ...context, hook: true });
+      if (isRunner(step)) return context.hook ? walk(children, context) : [];
+      if (isGesture(step)) unrecorded++;
+      const event = eventOf(step, context, recording);
       return event ? [event] : [];
     });
   }
-  return walk(steps, { base, titles: [] });
+  const events = settleLabels(walk(steps, { base, titles: [] }));
+  return { events, unrecorded };
 }
 
 export function stepTitlesAt(steps: TestStep[], time: number): string[] {

@@ -1,7 +1,7 @@
 import * as z from "zod/mini";
 import { Id, Point } from "./primitives.js";
 const strength = z._default(z.enum(["preferred", "required"]), "preferred");
-/** Stated distances are exact on the 1/64 layout grid (ADR 0025). */
+/** Stated distances are exact on the 1/64 layout grid (ADR 0043). */
 const Gap = z.number().check(z.gte(0), z.lte(1_000_000), z.multipleOf(1 / 64));
 const Axis = z.enum(["x", "y"]);
 /** Position k of n parts between two centres; n is kept small and exact. */

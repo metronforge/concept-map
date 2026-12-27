@@ -1,27 +1,19 @@
-# ADR 0002: the boundary is the resolved map
+# ADR 0002: The player takes a resolved map
 
-Status: accepted; amended by ADR 0011 (the library also accepts a source map
-without geometry). The resolved map stays the input of the player.
+Status: accepted
 
 ## Context
 
-The book authors maps in YAML with references to Playwright sources and to
-spreads; link titles come from pages. The player needs none of that.
+Hosts may author maps with domain-specific references. The player needs plain geometry and text.
 
 ## Decision
 
-- The library accepts only a resolved map and validates it with
-  `ResolvedMapSchema`.
-- `mapSchema(leaf)` is a shared kernel: the book derives its authored schema
-  from it, so the structure is defined once. It is public API and follows
-  the format version.
-- The book owns the anti-corruption layer (`authored-schema`, `resolve-map`,
-  `get-map`) and the YAML.
+Resolve host references outside the library. Validate the player input with `ResolvedMapSchema`. Layout also accepts source maps under [ADR 0011](0011-source-map-and-layout.md).
 
-Rejected: moving the authored format into the library (it would import the
-book's world); a separate package for the schema (one consumer today).
+## Reason
 
-## Consequences
+The player can render the same map on the server and in the browser.
 
-- A format change is a library release plus an adapter change in the book.
-- The library tests use exported resolved maps of the book as fixtures.
+## Cost
+
+A host supplies its own authored-format adapter.

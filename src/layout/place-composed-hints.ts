@@ -41,7 +41,7 @@ async function finishPlacement(
 }
 
 /** The other hints are placed first; stated relations, required pins and
- * same-rank groups then go through the placement state (ADR 0034). */
+ * same-rank groups then go through the placement state (ADR 0043). */
 export async function placeComposed(
   runOther: typeof placeOthers,
   map: SourceMap,

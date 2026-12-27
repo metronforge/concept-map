@@ -48,7 +48,7 @@ function addSameRank(parts: Parts, o: ModelOptions): void {
 }
 
 /** Source lanes cannot overlap, and may touch: like the source rows of the
- * placement state (ADR 0034), the source model charges no room for empty
+ * placement state (ADR 0043), the source model charges no room for empty
  * lanes. Engine padding and empty-lane room are conditional choices. */
 function addLanePair(
   parts: Parts,

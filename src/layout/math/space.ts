@@ -1,5 +1,5 @@
 /**
- * Changes of space for exact placement (ADR 0032, decision 6). Drawing units
+ * Changes of space for exact placement (ADR 0043). Drawing units
  * are what the SVG carries; ticks are integer multiples of 1/64 unit, the
  * library's grid. Every conversion between them, and every rounding of an
  * exact rational onto the grid, belongs here, with its direction in the name.

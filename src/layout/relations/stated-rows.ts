@@ -80,7 +80,7 @@ function relationRows(
 /** Anchors are doubled (2x + anchor offset) so a centre may sit half a tick
  * off. Every alignment is the difference x_id − x_base = ⌊offset / 2⌋ in
  * whole ticks, which the flow mode places: a centre is rounded down by at
- * most half a tick (ADR 0035, amendment on simpler presentation rules). */
+ * most half a tick (ADR 0043). */
 function alignRows(hint: Of<"align">, add: Add, size: Size) {
   const axis = hint.same;
   const [base, ...rest] = hint.nodes;

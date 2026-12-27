@@ -1,24 +1,19 @@
-# ADR 0003: one dependency rule, enforced by tools
+# ADR 0003: One dependency rule
 
-Status: accepted (approved by the author by merging the pull request that set this status)
+Status: accepted
+
+## Context
+
+Core logic runs without a browser.
 
 ## Decision
 
-`schema ◄ model ◄ render ◄ dom`, no cycles, core without DOM types, ports
-without DOM types, `.` exports the core and `./dom` the shell.
+Keep dependencies acyclic: schema, model, render, then DOM. Keep port types independent of DOM APIs. Package root exports core and `./dom` exports the shell. CI checks the import graph, core TypeScript build and package entries.
 
-Enforcement, all in CI:
+## Reason
 
-- `dependency-cruiser` with the rule set in the repository;
-- `tsconfig.core.json` with `lib: ["ES2023"]` over `schema`, `model`,
-  `render`, `dom/ports`;
-- `publint` and `@arethetypeswrong/cli` for the entry points.
+An import check catches coupling at the boundary.
 
-Stage A ships one entry point `.` (debt D6); the split is stage B.
+## Cost
 
-In stage A the rule set runs with the known violations listed as
-exceptions (ARCHITECTURE §7). An exception is removed in the pull request
-that fixes it; adding one needs an ADR.
-
-Rejected: a hand-written import test (the book has one today): it checks
-less and nobody reads its failures.
+DOM-specific work needs an adapter.

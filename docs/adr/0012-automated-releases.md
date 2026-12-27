@@ -1,41 +1,19 @@
-# ADR 0012: versions and changelog by release-please
+# ADR 0012: Release from reviewed titles
 
-Status: accepted for 0.2.0
+Status: accepted
 
 ## Context
 
-Releases need a version decision and a changelog. A person forgets; an AI
-agent decides differently each time. The decision should follow from the
-merged changes by fixed rules that a reviewer can check.
+Release versions and changelog entries should be reproducible.
 
 ## Decision
 
-- Pull request titles follow Conventional Commits: `feat: …`, `fix: …`,
-  `docs: …`, `refactor: …`, `test: …`, `chore: …`; `!` after the type for a
-  breaking change. A CI check rejects other titles. Pull requests are
-  squash-merged with the title as the commit message.
-- `release.yml`, on every push to `main`, runs release-please. It keeps one
-  open release pull request with the next version in `package.json` and the
-  new `CHANGELOG.md` section, built from the merged titles.
-- Merging the release pull request makes release-please tag `vX.Y.Z` and
-  create the GitHub Release. The same workflow run then runs the full CI
-  and `npm publish` through trusted publishing.
-- Before 1.0: a breaking change raises the minor version, `feat` the minor,
-  `fix` the patch (`bump-minor-pre-major`).
+Squash PRs with Conventional Commit titles. Release-please keeps one release PR. Merging it tags the release and runs CI before trusted npm publishing from the same workflow. See [Releasing](../../RELEASING.md).
 
-Publishing stays in `release.yml` for two reasons: events created with the
-workflow's own token do not start other workflows, and the npm trusted
-publisher is bound to this file name.
+## Reason
 
-Rejected: Changesets (one more file per pull request to write by hand);
-semantic-release (publishes on every merge, no review point); an AI agent
-choosing versions (not reproducible).
+The release PR gives the author a review point.
 
-## Consequences
+## Cost
 
-- The author's part of a release is merging the release pull request.
-- CI does not start on the release pull request (created with the workflow
-  token); it only changes the version and the changelog, and the publish job
-  runs the full CI before `npm publish`.
-- Repository settings: Actions may create pull requests; squash merge uses
-  the pull request title. RELEASING.md describes the procedure.
+The author merges the release PR and CI must pass before publishing.

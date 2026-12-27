@@ -1,5 +1,5 @@
 /**
- * The joint search for arrows (ADR 0035). When required hints are placed but
+ * The joint search for arrows (ADR 0043). When required hints are placed but
  * an arrow cannot be routed, a box in the corridor between its ends is a pair to
  * choose a side for, like two boxes in a conflict: it is kept apart from one
  * end of the arrow on one axis, in one order. Sides closer to the placed

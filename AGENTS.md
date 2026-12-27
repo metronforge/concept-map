@@ -6,7 +6,7 @@ Do not add tool-specific copies. If one tool ever needs extra rules, its own
 file imports this one (for Claude Code: a `CLAUDE.md` whose first line is
 `@AGENTS.md`) and adds only the difference.
 
-Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and the ADRs in
+Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and the records that concern your change in
 [docs/adr/](docs/adr/) before changing code. The current task is under
 [docs/tasks/](docs/tasks/).
 
@@ -21,7 +21,7 @@ a central function to grow, say so in the pull request and ask first.
 
 ## Design: an object's geometry is everything it draws
 
-(ADR 0031.) Every drawn object has two geometries: what others attach to
+(ADR 0043.) Every drawn object has two geometries: what others attach to
 (a node's rectangle, an arrow's path) and its occupied extent — everything
 it draws in any reachable state: attached numbers and markers, overflowing
 text, headings, arrowheads, stroke width.

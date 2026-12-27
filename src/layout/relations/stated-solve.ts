@@ -124,7 +124,7 @@ function placeAt(
     ? third
     : ([first, second, third].find(({ status }) => status === "grid") ?? first);
   // Required hints the engine's order cannot hold: choose the sides of the
-  // conflicting pairs jointly over both axes (ADR 0035).
+  // conflicting pairs jointly over both axes (ADR 0043).
   const outcome =
     (settled.status === "branch" &&
       requiredPlacement(input, accepted) &&

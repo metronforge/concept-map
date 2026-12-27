@@ -6,7 +6,6 @@ import { describeHintDefects } from "../layout/defect-words.js";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { viewport } from "../schema/viewport.js";
 import { escapeHtml } from "../render/inline.js";
 import { renderFigure } from "../render/figure.js";
 import {
@@ -26,14 +25,13 @@ import type { Program } from "./program.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-function stylesheet(width: number): string {
+function stylesheet(): string {
   const base = readFileSync(
     fileURLToPath(import.meta.resolve("@metronforge/concept-map/css")),
     "utf8",
   );
   return `${base}\nbody { margin: 0; padding: 1rem; font-family: system-ui, sans-serif; }
 #map-host { container-type: inline-size; max-width: 52rem; margin: 0 auto; }
-#map-host .map svg:not([font-size]) { min-width: ${width}px; }
 #map-host .map-figure {
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: "map" "head" "more";
@@ -72,8 +70,7 @@ export async function previewPage(
   const onUnsupportedHints =
     warn && hintWarnings(warn, places, names, describeHintDefects);
   const resolved = await layout(source, dagreEngine, { onUnsupportedHints });
-  const width = viewport(resolved.viewBox)[2];
-  const figure = renderFigure(resolved, { id: source.id, fit: true });
+  const figure = renderFigure(resolved, { id: source.id });
   const script = playerScript();
   const sourceJson = JSON.stringify(source).replace(/</g, "\\u003c");
   const html = `<!DOCTYPE html>
@@ -83,7 +80,7 @@ export async function previewPage(
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)}</title>
 <style>
-${stylesheet(width)}
+${stylesheet()}
 </style>
 </head>
 <body>

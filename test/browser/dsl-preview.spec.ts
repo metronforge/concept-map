@@ -36,6 +36,16 @@ for (const example of ["auto-waiting", "kitchen"])
       expect(reachable.endsInside).toBe(true);
       if (example === "auto-waiting" && width === 375)
         expect(reachable.scrolled).toBe(true);
+
+      await page.locator('[data-mode="all"]').click();
+      const cut = await diagram.evaluate((column) => {
+        const { left, right } = column.getBoundingClientRect();
+        return [...column.querySelectorAll(".node rect")].filter((node) => {
+          const box = node.getBoundingClientRect();
+          return box.left < left || box.right > right;
+        }).length;
+      });
+      expect(cut).toBe(0);
     });
 
 async function openPreview(
@@ -57,7 +67,7 @@ async function openPreview(
   await page.route("**/*", (route) => route.abort());
   await page.setContent(readFileSync(file, "utf8"));
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
-  const diagram = page.locator("figure[data-map-fit] .map");
+  const diagram = page.locator("#map-host .map");
   await expect(diagram.locator("svg")).toBeVisible();
   return diagram;
 }

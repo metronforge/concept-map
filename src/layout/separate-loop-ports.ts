@@ -112,7 +112,9 @@ function spaceAtCorners({ route, across }: Loop, box: LayoutBox) {
   const ports = [route.points[0][across], route.points[3][across]];
   const roomBefore = Math.min(...ports) - box[across];
   const roomAfter = box[across] + box[across + 2] - Math.max(...ports);
-  return Math.min(roomBefore, roomAfter) - arrowheadSize / 2;
+  const room = Math.min(roomBefore, roomAfter);
+  // On a very short side, share the remaining space between the heads and corners.
+  return room - Math.min(arrowheadSize / 2, room / 2);
 }
 
 function moveToFreeSide(

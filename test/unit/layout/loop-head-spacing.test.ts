@@ -2,12 +2,12 @@ import { expect, test } from "vitest";
 import { separateLoopPorts } from "../../../src/layout/separate-loop-ports.js";
 import type { LayoutGraph, LayoutResult } from "../../../src/layout/types.js";
 
-function threeLoops(blocked: boolean) {
-  const nodes: LayoutResult["nodes"] = { call: [0, 0, 72, 36] };
+function threeLoops(blocked: boolean, height = 36) {
+  const nodes: LayoutResult["nodes"] = { call: [0, 0, 72, height] };
   if (blocked) {
     nodes.left = [-40, 0, 28, 36];
     nodes.top = [0, -40, 72, 28];
-    nodes.bottom = [0, 48, 72, 28];
+    nodes.bottom = [0, height + 12, 72, 28];
   }
   const edges = [1, 2, 3].map((n) => ({
     id: `loop${n}`,
@@ -15,7 +15,11 @@ function threeLoops(blocked: boolean) {
     to: "call",
   }));
   const graph: LayoutGraph = {
-    nodes: Object.keys(nodes).map((id) => ({ id, width: 72, height: 36 })),
+    nodes: Object.entries(nodes).map(([id, [, , width, height]]) => ({
+      id,
+      width,
+      height,
+    })),
     edges,
     lanes: [],
   };
@@ -29,10 +33,10 @@ function threeLoops(blocked: boolean) {
           id,
           {
             points: [
-              [72, 12],
-              [depth, 12],
-              [depth, 24],
-              [72, 24],
+              [72, height / 3],
+              [depth, height / 3],
+              [depth, (2 * height) / 3],
+              [72, (2 * height) / 3],
             ],
           },
         ];
@@ -57,5 +61,13 @@ test("uses the largest even gap when the other sides are blocked", () => {
     [72, 22],
     [72, 27],
     [72, 32],
+  ]);
+});
+
+test("keeps ports separate when the side is shorter than an arrowhead", () => {
+  expect(threeLoops(true, 6)).toEqual([
+    [72, 4],
+    [72, 4.5],
+    [72, 5],
   ]);
 });

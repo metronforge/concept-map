@@ -27,8 +27,8 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Loop head spacing. Measured 54280 B + 100 B.
-    limit: "54380 B",
+    // Loop head spacing. Measured 54281 B + 100 B.
+    limit: "54381 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -69,15 +69,15 @@ const cases = [
       "dist/layout/index.js": "{ layout, fontTableMeasurer }",
     },
     gzip: true,
-    // Optional hint diagnostics. Measured 34447 B + 100 B.
-    limit: "34547 B",
+    // Loop head spacing. Measured 34446 B + 100 B.
+    limit: "34546 B",
   },
   {
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",
     path: "dist/layout/place-stated-request.js",
     gzip: true,
-    // Loop head spacing. Measured 55978 B + 100 B.
-    limit: "56078 B",
+    // Loop head spacing. Measured 55984 B + 100 B.
+    limit: "56084 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",

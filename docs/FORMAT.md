@@ -16,9 +16,9 @@ Pass a resolved map to `MapPlayer`. Use `layout()` or supply the geometry yourse
 
 ## Compatibility in 1.x
 
-Valid format 3 maps keep their meaning in 1.x. Minor releases may add fields or values. Older packages name the fields they reject. Removing or changing fields requires a new format and major release. Fixed objects reject unknown keys. Records accept user IDs. Custom leaves follow the host schema.
+Valid format 3 maps keep their meaning in 1.x. Minor releases may add optional fields or values. Older packages reject them and name the field. Removing or changing fields requires a new format and major release. Fixed objects reject unknown keys. Records accept user IDs. Custom leaves follow the host schema.
 
-Editors can use the optional root `$schema`. Layout omits it, and it has no effect on validation, certificates or drawings.
+Editors can use the optional root `$schema` string. Layout omits it, and it has no effect on validation, certificates or drawings.
 
 - https://unpkg.com/@metronforge/concept-map@1/source-map.schema.json
 - https://unpkg.com/@metronforge/concept-map@1/resolved-map.schema.json

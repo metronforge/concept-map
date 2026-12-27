@@ -27,7 +27,7 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Hint diagnostics in optional layout code. Measured 54281 B + 100 B.
+    // Loop head spacing. Measured 54281 B + 100 B.
     limit: "54381 B",
   },
   {
@@ -37,8 +37,8 @@ const cases = [
       "dist/dom/index.js": "{ MapPlayer, connectConcepts }",
     },
     gzip: true,
-    // Write valid SVG text. Measured 28392 B + 100 B.
-    limit: "28492 B",
+    // Loop head spacing. Measured 28389 B + 100 B.
+    limit: "28489 B",
   },
   {
     name: "server render (pre-resolved map)",
@@ -69,43 +69,43 @@ const cases = [
       "dist/layout/index.js": "{ layout, fontTableMeasurer }",
     },
     gzip: true,
-    // Optional hint diagnostics. Measured 34447 B + 100 B.
-    limit: "34547 B",
+    // Loop head spacing. Measured 34446 B + 100 B.
+    limit: "34546 B",
   },
   {
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",
     path: "dist/layout/place-stated-request.js",
     gzip: true,
-    // Report defects that refused a hint. Measured 55596 B + 100 B.
-    limit: "55696 B",
+    // Loop head spacing. Measured 55984 B + 100 B.
+    limit: "56084 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",
     path: "dist/layout/place-sketch.js",
     gzip: true,
-    // Preferred stated hint selection and reporting. Measured 42135 B + 100 B.
-    limit: "42235 B",
+    // Loop head spacing. Measured 42149 B + 100 B.
+    limit: "42249 B",
   },
   {
     name: "joint sketch selection (standalone on-demand entry)",
     path: "dist/layout/finish-sketch.js",
     gzip: true,
-    // Preferred stated hint selection and reporting. Measured 44536 B + 100 B.
-    limit: "44636 B",
+    // Loop head spacing. Measured 44573 B + 100 B.
+    limit: "44673 B",
   },
   {
     name: "channel routing (standalone on-demand entry)",
     path: "dist/layout/route/channel-layout.js",
     gzip: true,
-    // Bound channel routing. Measured 5365 B + 100 B.
-    limit: "5465 B",
+    // Loop head spacing. Measured 5386 B + 100 B.
+    limit: "5486 B",
   },
   {
     name: "box obstruction repair (standalone on-demand entry)",
     path: "dist/layout/route/repair-obstructions.js",
     gzip: true,
-    // Reroute an arrow around an unrelated box. Measured 22492 B + 100 B.
-    limit: "22592 B",
+    // Loop head spacing. Measured 22486 B + 100 B.
+    limit: "22586 B",
   },
   {
     name: "right-angled routing (standalone on-demand entry)",
@@ -121,8 +121,8 @@ const cases = [
       "dist/layout/index.js": "{ check }",
     },
     gzip: true,
-    // Right-angled routing. Measured 11925 B + 100 B.
-    limit: "12025 B",
+    // Loop head spacing. Measured 11937 B + 100 B.
+    limit: "12037 B",
   },
   {
     name: "node text containment (standalone; without DOM or Zod)",
@@ -131,8 +131,8 @@ const cases = [
       "dist/layout/index.js": "{ checkNodeText }",
     },
     gzip: true,
-    // Node shapes. Measured 3328 B + 100 B.
-    limit: "3428 B",
+    // Loop head spacing. Measured 3366 B + 100 B.
+    limit: "3466 B",
   },
   {
     name: "lane and frame heading contacts (standalone; without DOM or Zod)",
@@ -141,15 +141,15 @@ const cases = [
       "dist/layout/index.js": "{ checkHeadings }",
     },
     gzip: true,
-    // Node shapes. Measured 5591 B + 100 B.
-    limit: "5691 B",
+    // Loop head spacing. Measured 5575 B + 100 B.
+    limit: "5675 B",
   },
   {
     name: "complete root API (with Zod)",
     path: "dist/index.js",
     gzip: true,
-    // Arrow kinds. Measured 21804 B + 100 B.
-    limit: "21904 B",
+    // Loop head spacing. Measured 21902 B + 100 B.
+    limit: "22002 B",
   },
 ];
 export default cases.map((check) => ({

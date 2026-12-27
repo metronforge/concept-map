@@ -54,7 +54,7 @@ Otherwise resize up to six times with font tables, yielding between draws. Retur
 
 With `narrowLayout` (automatic for built-in engines on source maps), overflow beyond 1 px or
 placement defects trigger a retry. Prefer clean fitting wide, clean narrow, then narrow with
-panel labels. Overflow alone keeps wide labels visible if the retry fails ([ADR 0035](adr/0035-placement-mathematics.md)).
+panel labels. Overflow alone keeps wide labels visible if the retry fails ([ADR 0043](adr/0043-placement-routing-and-geometry.md)).
 
 ### Right-angled arrows
 
@@ -103,7 +103,7 @@ fitted real fonts. Zero uncertainty means no allowance. The browser adapter wait
 uses invisible styled SVG clones including tag fitting without navigating, and removes clones
 even on failure. Use on a connected visible player and recreate after font, style, width or map changes.
 
-[Occupied extents](adr/0031-object-geometry.md) combine rectangles, attachments and all supplied
+[Occupied extents](adr/0043-placement-routing-and-geometry.md) combine rectangles, attachments and all supplied
 variants. They are `measured` if all variants are measured, `estimated` otherwise. With no bounds,
 text is `unmeasured`, assumed to fit, and no tables load. Automatic sizing reserves tags and
 scenario labels. Initial and joint sketch annotations and refinement use the sizing measurer,
@@ -186,7 +186,7 @@ ELK routes orthogonally in layered partitions. Dagre stacks lanes and reroutes b
 Both try loops on all four sides with measured labels and 12 units of clearance from boxes and
 other loops. If any fails, keep all engine loops, which may exceed node size.
 
-[ADR 0025](adr/0025-layout-pipeline.md) defines the shared measured problem. Custom engines
+[ADR 0043](adr/0043-placement-routing-and-geometry.md) defines the shared measured problem. Custom engines
 use the same obligations and gap policy. Internally a strength covers both derived and stated
 constraints unless specified per origin. For example `free: { stated: "required" }` supports
 only stated exclusion. Missing origins inherit nothing. Both built-ins declare `free: {}`.
@@ -227,7 +227,7 @@ Compare the final width-aware drawing with one certified two-axis proposal. A sa
 meeting all requirements wins even with extra bends or lost order. Otherwise preserve kept preferences,
 the natural bend ceiling, and raw and refined hard and crossing counts and order within and across ranks.
 Improve a count or break a tie with lower pin distance or fewer bends. Exact ties keep the existing drawing.
-See [measurements](evidence/sketches/README.md) and [ADR 0029](adr/0029-preferred-sketch-placement.md).
+See [measurements](evidence/sketches/README.md) and [ADR 0043](adr/0043-placement-routing-and-geometry.md).
 
 For pin rank or order conflicts with arrows or lanes, `onUnsupportedHints` gives `reason: "contradiction"`
 and a checked cycle in `conflicts`. `check` independently gives centre distance and `holds: false` for missed
@@ -255,7 +255,7 @@ Release conflicting anchors prioritising hinted boxes. Try bounded nearby offset
 first checked feasible choice. Axis order, conditional separations, bounded row elimination
 and grid search can miss solutions. No guarantee of nearest placement, fewest moves, minimum
 area or uniqueness. Fixed coordinates require equal finite bounds ([ADR
-0027](adr/0027-two-sided-relation-bounds.md)).
+0027](adr/0043-placement-routing-and-geometry.md)).
 
 Retain free arrows, required sides and exact pins on rerouting. Stages check the hints they
 apply. After placement verify sides and centres independently, including isolated pins. Reject

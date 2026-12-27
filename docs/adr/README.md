@@ -1,0 +1,47 @@
+# Architecture decisions
+
+Numbers are permanent. Removed records link to their text before this edit.
+
+- [0001](0001-functional-core-object-shell.md) Pure core, object shell.
+- [0002](0002-boundary-resolved-map.md) The player takes a resolved map.
+- [0003](0003-dependency-rule.md) One dependency rule.
+- [0004](0004-public-contracts.md) Four public contracts.
+- [0005](https://github.com/metronforge/concept-map/blob/b5a6715d37d0/docs/adr/0005-playback-in-the-model.md) deleted. Open question in DEBT.
+- [0006](0006-no-book-vocabulary.md) Maps declare their own layers.
+- [0007](0007-packaging.md) Package ESM and shared schemas.
+- [0008](0008-tests-as-fitness-functions.md) Test architectural invariants.
+- [0009](https://github.com/metronforge/concept-map/blob/b5a6715d37d0/docs/adr/0009-stage-a-packaging-and-exceptions.md) deleted. Current exceptions in DEBT and Architecture.
+- [0010](0010-universal-integration.md) One integration for every framework.
+- [0011](0011-source-map-and-layout.md) Source maps and resolved maps.
+- [0012](0012-automated-releases.md) Release from reviewed titles.
+- [0013](0013-format-3-schema-details.md) Format 3 schema boundary.
+- [0014](0014-layout-port.md) Explicit engines and measurement.
+- [0015](0015-consumer-size-and-zod-mini.md) Measure what consumers download.
+- [0016](0016-frame-edge-endpoints.md) Frames can be arrow endpoints.
+- [0017](0017-layout-comparison-method.md) Compare layouts on the same inputs.
+- [0018](0018-state-panel.md) Show changing values beside the story.
+- [0019](0019-trace-from-execution.md) Record runs from executing code.
+- [0020](https://github.com/metronforge/concept-map/blob/b5a6715d37d0/docs/adr/0020-node-shapes-and-nesting.md) deleted. Open question in DEBT.
+- [0021](0021-layout-levels.md) Choose how much placement to author.
+- [0022](0022-default-layout-engine.md) Dagre is the default engine.
+- [0023](0023-figure-integration-lifecycle.md) Share markup and mount lifecycle.
+- [0024](0024-lazy-element-layout.md) Load engines only for source maps.
+- [0025](https://github.com/metronforge/concept-map/blob/b5a6715d37d0/docs/adr/0025-layout-pipeline.md) merged into [0043](0043-placement-routing-and-geometry.md).
+- [0026](0026-authored-annotations.md) Authored annotations keep their geometry.
+- [0027](https://github.com/metronforge/concept-map/blob/b5a6715d37d0/docs/adr/0027-two-sided-relation-bounds.md) merged into [0043](0043-placement-routing-and-geometry.md).
+- [0028](https://github.com/metronforge/concept-map/blob/b5a6715d37d0/docs/adr/0028-exact-placement-objectives-and-equalities.md) merged into [0043](0043-placement-routing-and-geometry.md).
+- [0029](https://github.com/metronforge/concept-map/blob/b5a6715d37d0/docs/adr/0029-preferred-sketch-placement.md) merged into [0043](0043-placement-routing-and-geometry.md).
+- [0030](0030-perceptual-colour.md) Use perceptual colour roles.
+- [0031](https://github.com/metronforge/concept-map/blob/b5a6715d37d0/docs/adr/0031-object-geometry.md) merged into [0043](0043-placement-routing-and-geometry.md).
+- [0032](https://github.com/metronforge/concept-map/blob/b5a6715d37d0/docs/adr/0032-shared-exact-placement-state.md) merged into [0043](0043-placement-routing-and-geometry.md).
+- [0033](https://github.com/metronforge/concept-map/blob/b5a6715d37d0/docs/adr/0033-authoritative-exact-placement.md) merged into [0043](0043-placement-routing-and-geometry.md).
+- [0034](https://github.com/metronforge/concept-map/blob/b5a6715d37d0/docs/adr/0034-one-placement-component.md) merged into [0043](0043-placement-routing-and-geometry.md).
+- [0035](https://github.com/metronforge/concept-map/blob/b5a6715d37d0/docs/adr/0035-placement-mathematics.md) merged into [0043](0043-placement-routing-and-geometry.md).
+- [0036](https://github.com/metronforge/concept-map/blob/b5a6715d37d0/docs/adr/0036-one-order-on-drawings.md) merged into [0043](0043-placement-routing-and-geometry.md).
+- [0037](0037-node-kinds-icons-and-shapes.md) Node kinds, icons and shapes.
+- [0038](0038-dsl.md) Write processes and draw their runs.
+- [0039](0039-arrow-kinds.md) Arrow kinds carry meaning.
+- [0040](0040-right-angled-arrows.md) Route right-angled arrows together.
+- [0041](0041-standing-rules.md) Check standing rules throughout a run.
+- [0042](0042-language-stability.md) what a stable process language promises.
+- [0043](0043-placement-routing-and-geometry.md) Placement, routing and object geometry.

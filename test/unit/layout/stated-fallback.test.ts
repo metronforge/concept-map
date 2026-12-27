@@ -20,7 +20,7 @@ const unobservedHost = {
   },
 };
 
-// ADR 0034: whichever measurer produced the problem, the refused preference
+// ADR 0043: whichever measurer produced the problem, the refused preference
 // and the required relation contradict each other in the source rows alone.
 test("an unqualified fallback preserves the required drawing and explains the refused preference", async () => {
   const source = exactSource(true);

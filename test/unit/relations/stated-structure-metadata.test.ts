@@ -161,7 +161,7 @@ test("candidate lane padding and group origins follow source strength and deferr
                     to: "d",
                     kind: "minimum",
                     size: from,
-                    // The source charges no room for empty lanes (ADR 0034).
+                    // The source charges no room for empty lanes (ADR 0043).
                     gap: usePadding ? room : 0,
                     metadata: {
                       path: facts.emptyCount
@@ -191,7 +191,7 @@ test("candidate lane padding and group origins follow source strength and deferr
 });
 
 // Structural lane rows only order members: the source charges no room for
-// empty bands between them (ADR 0034). Check nonadjacent rows directly.
+// empty bands between them (ADR 0043). Check nonadjacent rows directly.
 test("structural lane rows order members without charging empty bands", () => {
   fc.assert(
     fc.property(scene, (facts) => {

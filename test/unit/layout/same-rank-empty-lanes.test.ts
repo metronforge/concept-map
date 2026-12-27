@@ -99,7 +99,7 @@ for (const direction of ["down", "right"] as const) {
   });
 }
 
-// ADR 0034: the source rows alone, in the placement state, explain the
+// ADR 0043: the source rows alone, in the placement state, explain the
 // refusal; there is no separate proof replay to reject.
 test("an original member overlap is a contradiction of the declared lanes", async () => {
   const overlapping = source("down", [30, 36]);

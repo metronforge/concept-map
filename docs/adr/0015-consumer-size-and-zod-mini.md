@@ -1,109 +1,19 @@
-# ADR 0015: consumer bundle budgets and a Zod Mini decision
+# ADR 0015: Measure what consumers download
 
-Status: accepted — budgets and packaging as below; the classic Zod decision
-was replaced by the Zod Mini amendment below (2026-11-28)
+Status: accepted
 
-## Context and measurements
+## Context
 
-ADR 0009 measured the mixed entry with peer Zod external. That 9,936-byte result
-is not the download cost of schema validation. Size Limit 14 automatically
-externalizes every peer, even when the configuration has no `ignore` entry.
-Override its Rolldown `external` setting to an empty list for all consumer cases.
-An unused peer can then disappear through tree shaking, but is never omitted
-merely because it is a peer.
-
-Measured on base `2ce39e4`, Node 24, locked Zod 4.6.7, Size Limit 14/Rolldown,
-minified gzip bytes (the tool subtracts its tiny wrapper overhead):
-
-| Consumer imports                                                  | Before |  After | Limit (+10%, rounded up) |
-| ----------------------------------------------------------------- | -----: | -----: | -----------------------: |
-| MapPlayer, connectConcepts                                        | 34,332 |  7,711 |                    8,483 |
-| renderSvg, renderPanelParts, renderConcepts, derive, initialState | 30,580 |  3,807 |                    4,188 |
-| SourceMapSchema, ResolvedMapSchema                                | 26,943 | 26,943 |                   29,638 |
-| layout, measureLabel (host supplies engine)                       | 29,654 | 29,654 |                   32,620 |
-| complete root API                                                 | 35,599 | 35,599 |                   39,159 |
-
-The first two scenarios consume already resolved maps and need no validation.
-The latter three include the real Zod dependency. Engines are not imported by
-these consumers; their comparison belongs to task item 4. CSS is an independent
-host import, not included in JavaScript sizes.
-
-## Packaging correction
-
-Mark JavaScript modules side-effect-free while retaining `./css/*.css` in
-`sideEffects`. Import Zod as `import * as z from "zod"` in schema modules. No
-public entry point, schema behavior or engine selection changes. With the locked
-Zod version, the namespace spelling produces no additional measured reduction;
-the demonstrated savings come from dropping unused schema initialization when
-only playback or rendering is imported. Keep both explicit choices in source.
-
-The five executable limits in `.size-limit.js` replace the peer-external mixed
-entry budget. Dependency bundling is intentional for measurement only: published
-files remain unbundled ESM and Zod remains a shared peer (ADR 0007).
+Consumers can import independently usable entries.
 
 ## Decision
 
-The author accepted the packaging correction, the five budgets and classic Zod as the public schema kernel, until a
-measurement shows that validation makes the custom element too heavy. The amendment below replaced classic Zod.
-A private Mini validator beside classic public schemas was not recommended: two validators can drift apart, and both
-would ship.
+Set gzip budgets per consumer with its real dependencies. Keep layout engines and optional stages separately loaded. Use Zod Mini internally and keep the shared Zod 4 peer boundary. Measure the static entry with its real dependencies and each optional stage separately. Schema consumers compose with Mini helpers and inspect error issues. See [Architecture](../ARCHITECTURE.md#8-budgets).
 
-## Integration budget
+## Reason
 
-The browser player scenario now imports `MapPlayer` and `connectConcepts` from
-`./dom`; its measured 7,711 bytes gzip and 8,483-byte limit are unchanged.
-A sixth scenario loads the complete `./element` entry with a resolved map. It
-includes registration, markup, mounting, validation and Zod, with no engine:
-36,954 bytes gzip, limited to 40,650 bytes (10% headroom, rounded up). The peer
-externalization override applies to this scenario too. Existing limits are not
-raised. CSS remains a separate host import, as in the player scenario.
+A package total hides costs paid by particular consumers.
 
-For lazy element layout (ADR 0024), the component scenario selects the
-`element` build entry. Size Limit follows its static chunk imports and excludes
-its dynamic imports. All dependencies are still bundled, including Zod and the
-optional engines; only deferred downloads are excluded from the ready-map
-scenario. The 40,650-byte limit is unchanged.
+## Cost
 
-## Zod Mini amendment (2026-11-28)
-
-### Context
-
-A later comparison found that validation cost could be reduced while preserving
-map data, parsed outputs and validation messages. The migration shipped in [PR #87](https://github.com/metronforge/concept-map/pull/87).
-
-### Decision
-
-The exported map schemas now use `zod/mini`. Keep Zod as a shared peer dependency and continue to
-measure consumer bundles with that dependency included.
-
-### Consequences
-
-Schema consumers use Mini's functional helpers for composition and inspect
-error `issues` rather than checking for a classic `ZodError`. `parse` and
-`safeParse` remain available. The measured component fell from 48,182 to
-32,108 bytes gzip, and the validation consumer from 27,165 to 11,053 bytes
-gzip. The size limits above record the earlier baseline; current limits live
-in `.size-limit.js`.
-
-## On-demand layout size amendment (2026-11-28)
-
-### Context
-
-Most maps have no `sameRank` or `free` hint. Counting every optional solver and
-router in the ordinary layout download would obscure its cost, while excluding
-them entirely would leave their download sizes unchecked.
-
-### Decision
-
-Keep separate gzip budgets for the static layout entry, on-demand same-rank
-alignment, and on-demand channel routing in `.size-limit.js`. Measure each entry
-with Zod and shared imports included where they are used. The alignment and
-routing entries shipped in [PR #81](https://github.com/metronforge/concept-map/pull/81)
-and [PR #88](https://github.com/metronforge/concept-map/pull/88).
-
-### Consequences
-
-Maps without these hints pay only for the layout entry. Size checks still catch
-growth in the optional downloads. The current limits are 24,810 bytes for the
-layout entry, 29,032 for alignment, and 4,525 for channel routing; future
-changes must measure and explain any increase under the repository size rule.
+Each supported entry needs a separate measurement.

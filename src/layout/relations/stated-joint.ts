@@ -1,5 +1,5 @@
 /**
- * Joint search over both axes on conflict (ADR 0035). Each axis is solved on
+ * Joint search over both axes on conflict (ADR 0043). Each axis is solved on
  * its own first. When that ends in a conflict with the engine's order, the
  * search branches only on the pairs of boxes named in the conflict: each is
  * kept apart on one axis, in one order. Sides closer to the engine drawing

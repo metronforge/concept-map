@@ -1,6 +1,6 @@
 # Releasing
 
-[ADR 0012](docs/adr/0012-automated-releases.md) defines the release policy.
+[Release decision](docs/adr/0012-automated-releases.md) defines the release policy.
 Versions and changelog entries come from release-please; npm publishing uses
 GitHub Actions trusted publishing in `.github/workflows/release.yml`.
 No npm token or local publishing is needed.

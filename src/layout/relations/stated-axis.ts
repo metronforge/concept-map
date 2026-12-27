@@ -47,7 +47,7 @@ function positions(
 
 /** A trial that includes preferences fails on the selection itself when the
  * source rows of the required hints and the tried preferences contradict
- * each other in the placement state (ADR 0034). */
+ * each other in the placement state (ADR 0043). */
 function selectionFailure(search: AxisSearch): Failure | undefined {
   const { input, axis } = search.options;
   const preferred = triedPreferences(input, search.accepted);
@@ -125,7 +125,7 @@ function moved(
 /** Boxes no hint places keep their engine coordinates until a minimal
  * contradiction names their anchor; subjects are released first. Released
  * boxes are pulled towards the engine drawing in the placement state, which
- * replaces the trial of offsets (ADR 0032). An engine separation the rows
+ * replaces the trial of offsets (ADR 0043). An engine separation the rows
  * contradict is reversed first; the first axis may then leave it to the
  * other. Anything else is classified. */
 /** A required pin whose leading edge is off the 1/64 grid cannot be drawn

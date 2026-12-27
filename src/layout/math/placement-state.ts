@@ -1,5 +1,5 @@
 /**
- * One placement state per axis (ADR 0032, ADR 0034). Equality rows live in the
+ * One placement state per axis (ADR 0043). Equality rows live in the
  * affine state x = p + N t; inequality rows are kept with their source and
  * enter only when a point is found. Hint groups are inserted as a stack:
  * states are immutable, so the state before a group is the state after its

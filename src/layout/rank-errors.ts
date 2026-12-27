@@ -1,6 +1,6 @@
 /**
  * Maps with same-rank groups or required pins, and no stated relations, go
- * through the placement state like every other map (ADR 0034), but keep the
+ * through the placement state like every other map (ADR 0043), but keep the
  * error kinds they always had: a source contradiction is a same-rank
  * contradiction, an unroutable placement a same-rank routing failure, and
  * any other refusal a rejected engine result.

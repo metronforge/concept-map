@@ -28,6 +28,12 @@ vi.mock("../../src/dom/geometry.js", () => ({
   geometry: () => ({ pathLength: () => 60 }),
   sizeLabels: () => {},
 }));
+vi.mock("../../src/dom/map-view.js", () => ({
+  MapView: class {
+    natural = (measure: () => void) => measure();
+    show() {}
+  },
+}));
 vi.mock("../../src/dom/resize.js", () => ({
   observeDrawing: () => {},
 }));

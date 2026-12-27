@@ -14,7 +14,8 @@ test("clicking the example's current step seeks its audio and resumes following"
   await play.click();
   const elapsed = () =>
     slider.evaluate((input) => Number((input as HTMLInputElement).value));
-  await expect.poll(elapsed).toBeGreaterThan(900);
+  // Click well before the second step starts at 2000 ms.
+  await expect.poll(elapsed, { intervals: [50] }).toBeGreaterThan(600);
   await page.locator('[data-mode="step"]').click();
   await current.click();
   expect(await elapsed()).toBeLessThan(500);

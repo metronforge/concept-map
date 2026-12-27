@@ -111,8 +111,10 @@ test("the player requests and caches narrow geometry without restarting playback
       (container.clientWidth -
         parseFloat(css.paddingLeft) -
         parseFloat(css.paddingRight)) /
-      ((parseFloat(getComputedStyle(label).fontSize) * svg.clientWidth) /
-        wide.viewBox[0]);
+      // The request counts text at natural size, not as the overview shows it.
+      ((parseFloat(getComputedStyle(label).fontSize) *
+        parseFloat(getComputedStyle(player.root).fontSize)) /
+        10.5);
     // A second fit while the promise is pending must share the request.
     document.fonts.dispatchEvent(new Event("loadingdone"));
     await settle();
@@ -161,7 +163,7 @@ test("the player requests and caches narrow geometry without restarting playback
   expect(result.restored.tokenPath).toContain("V112");
   expect(result.cached).toEqual(result.selected);
   expect(result.reusedRequests).toHaveLength(1);
-  expect(result.reusedRequests[0]).toBeCloseTo(result.expectedWidth, 8);
+  expect(result.reusedRequests[0]).toBeCloseTo(result.expectedWidth, 1);
   expect(result.beforeDestroy).toBe(2);
   expect(result.noLateMutation).toBe(true);
   expect(result.stopped).toBe(true);

@@ -13,13 +13,13 @@ import { geometry, sizeLabels, type Geometry } from "./geometry.js";
 import { WebAnimator, type Animator, type Playback } from "./animator.js";
 import { bindings } from "./bindings.js";
 import { refineDrawing } from "./refine.js";
-import { followStep, NarrowLayout, probe } from "./narrowLayout.js";
+import { NarrowLayout, probe } from "./narrowLayout.js";
+import { MapView } from "./map-view.js";
 import { observeDrawing } from "./resize.js";
 import type { Timeline } from "@metronforge/concept-map/timeline";
 import { ClockPlayer } from "./clock.js";
 import { clickControl, keyControl, pressControl } from "./player-controls.js";
 import { playerFlow } from "./player-flow.js";
-
 export class MapPlayer {
   private current: PlayerState = { ...initialState };
   private readonly abort = new AbortController();
@@ -31,6 +31,7 @@ export class MapPlayer {
   private playback?: Playback;
   private flowId = 0;
   #clock?: ClockPlayer;
+  readonly #view: MapView;
   private destroyed = false;
   #panelLabels = false;
   #narrow?: NarrowLayout;
@@ -61,6 +62,7 @@ export class MapPlayer {
     this.reducedMotion =
       options.reducedMotion ??
       view.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.#view = new MapView(root, this.svg, this.reducedMotion);
     this.#observe(drawnMap, view, options.narrowLayout);
   }
   #observe(
@@ -96,11 +98,16 @@ export class MapPlayer {
         this.root,
       );
     this.render();
-    observeDrawing(this.svg.svg, signal, fit);
+    observeDrawing(this.svg.svg, signal, fit, () => this.#view.settled);
   }
   #switchedAt?: number;
   #fit(map: ResolvedMap) {
     if (this.destroyed) return;
+    this.#view.natural(() => this.#refine(map));
+    this.#view.show(this.map, this.current);
+    this.#clock?.redraw();
+  }
+  #refine(map: ResolvedMap) {
     const svg = this.svg.svg;
     const narrow = this.#narrow;
     if (narrow) svg.removeAttribute("font-size");
@@ -130,7 +137,6 @@ export class MapPlayer {
       const frame = derive(this.map, this.current, { labelsInPanel: panel });
       this.panel.refreshLabels(frame);
     }
-    this.#clock?.redraw();
   }
   private listen(view: Window) {
     view.addEventListener(
@@ -173,11 +179,6 @@ export class MapPlayer {
     if (action.type === "mode" && current.mode === before.mode) return;
     this.current = current;
     this.render();
-    if (
-      before.scenario !== this.current.scenario ||
-      before.step !== this.current.step
-    )
-      followStep(this.svg, this.map, this.current, this.reducedMotion);
     const generation = this.flowId;
     this.emitChange(before, interrupted);
     // Listeners may destroy the player or supersede this dispatch.
@@ -266,7 +267,8 @@ export class MapPlayer {
     });
     this.svg.applyFrame(frame);
     this.panel.applyFrame(this.map, frame, announce);
-    sizeLabels(this.root, this.map, this.geo);
+    this.#view.natural(() => sizeLabels(this.root, this.map, this.geo));
+    this.#view.show(this.map, this.current);
     pressControl(
       this.root,
       "scenario",

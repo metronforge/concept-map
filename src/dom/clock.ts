@@ -2,8 +2,6 @@ import type { ResolvedMap } from "../schema.js";
 import type { Moment, Timeline } from "../model/moment.js";
 import type { SvgDom } from "./svgDom.js";
 import type { PanelDom } from "./panelDom.js";
-import { followStep } from "./narrowLayout.js";
-import { trackDot } from "./follow-dot.js";
 import { paintMoment, panelMoment, sameState } from "./clock-moment.js";
 
 interface Surface {
@@ -20,7 +18,6 @@ export class ClockPlayer {
   private current?: { line: Timeline; moment: Moment };
   private run?: { stop(): void; readonly active: boolean };
   private prepared = false;
-  private scrolling?: ReturnType<typeof trackDot>;
 
   constructor(private readonly surface: Surface) {}
 
@@ -34,8 +31,6 @@ export class ClockPlayer {
 
   reset() {
     this.stop();
-    this.scrolling?.stop();
-    this.scrolling = undefined;
     this.current = undefined;
     this.prepared = false;
   }
@@ -106,7 +101,6 @@ export class ClockPlayer {
     this.current = { line, moment };
     paintMoment(surface.svg, moment, before);
     panelMoment(surface.panel, map, moment, before);
-    this.scroll(map, moment, changed, resized);
     notify?.();
   }
 
@@ -114,22 +108,5 @@ export class ClockPlayer {
     if (this.prepared) return;
     this.prepared = true;
     this.surface.prepare();
-  }
-
-  private scroll(
-    map: ResolvedMap,
-    moment: Moment,
-    changed: boolean,
-    resized: boolean,
-  ) {
-    if (moment.state.mode === "step") {
-      this.scrolling?.stop();
-      this.scrolling = undefined;
-      if (changed || resized)
-        followStep(this.surface.svg, map, moment.state, this.surface.reduced);
-    } else if (!this.surface.reduced) {
-      this.scrolling ??= trackDot(this.surface.svg.tokens[1]);
-      this.scrolling.update();
-    }
   }
 }

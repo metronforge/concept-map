@@ -121,7 +121,9 @@ for (const fontSize of [16, 20])
       for (const viewport of [1280, 390, 1280]) {
         await page.setViewportSize({ width: viewport, height: 1000 });
         const actual = await expectPageSize(page);
-        expect(actual.attr).toBeCloseTo((natural * fontSize) / 10.5, 4);
+        const full = (natural * fontSize) / 10.5;
+        if (full < actual.reach) expect(actual.attr).toBeCloseTo(full, 4);
+        else expect(actual.attr).toBeLessThan(full);
         expect(actual.inline).toBeNull();
         expect(Math.abs(actual.width - actual.attr)).toBeLessThan(1);
         expect(actual.font).toBe(fontSize);

@@ -17,6 +17,10 @@ for (const width of [1280, 390])
     );
     await page.goto("/integration/");
     await page.addStyleTag({ path: "css/concept-map.css" });
+    // Fonts are hinted anew at each scale, so keep the natural size of 500 units.
+    await page.addStyleTag({
+      content: `.map-ui .map svg { width: ${(500 * 16) / 10.5}px }`,
+    });
     const map = ResolvedMapSchema.parse(fixture);
     map.viewBox = [500, 200];
     map.conceptScenario = "base";

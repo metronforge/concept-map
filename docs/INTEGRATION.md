@@ -58,6 +58,17 @@ The player requests a narrow layout if the wide drawing has hard defects or
 exceeds the available width by more than one pixel. It prefers a clean narrow
 drawing, then a converged panel drawing. While waiting or if neither works,
 the wide drawing stays visible. Overflow alone never hides its arrow labels.
+
+A drawing that is still larger than its frame is shown like this:
+
+- "Whole map" makes all of it visible, however small its text becomes.
+- "Step by step" shows it whole if 80% of its natural size is enough. Otherwise
+  the player scrolls to the current step. All steps of a scenario share one scale,
+  between 60% and 100%. Readers can scroll by hand until the next step.
+
+Set `--cmap-map-height` to limit the height of the frame. Tall maps then follow
+the steps too. Maps with `fit` and maps whose width the host sets in CSS keep
+their size. The page itself never scrolls because of a step.
 One page em spans 10.5 drawing units. Node labels keep 12.5 units and tags 9.5.
 Returning to wide requires a clean fit and one em of growth since the switch.
 Switches preserve the scenario, step, URL, focus and active token animation.

@@ -16,30 +16,21 @@ Pass a resolved map to `MapPlayer`. Use `layout()` or supply the geometry yourse
 
 ## Compatibility in 1.x
 
-Every valid format 3 map stays valid and keeps its meaning. Minor releases may
-add optional fields or values. Older packages reject maps using them and name
-the field. Removing or changing a field requires a new format
-number and a major release. Fixed objects reject unknown keys. Records allow
-user IDs, and custom leaves keep the host schema's rules.
+Valid format 3 maps keep their meaning in 1.x. Minor releases may add optional fields or values. Older packages reject them and name the field. Removing or changing fields requires a new format and major release. Fixed objects reject unknown keys. Records accept user IDs. Custom leaves follow the host schema.
 
-The optional root `$schema` string helps editors. It has no effect on validation,
-certificates or drawings. `layout()` omits it. Editors can load the 1.x schemas at these URLs.
+Editors can use the optional root `$schema` string. Layout omits it, and it has no effect on validation, certificates or drawings.
 
 - https://unpkg.com/@metronforge/concept-map@1/source-map.schema.json
 - https://unpkg.com/@metronforge/concept-map@1/resolved-map.schema.json
 
-The exported schemas are Zod Mini schemas. `SourceMapSchema.parse(value)` and
-`SourceMapSchema.safeParse(value)` remain available, as do the corresponding
-resolved-map methods. Compose them with Mini:
+Use `parse` or `safeParse` on either exported Zod Mini schema. Compose them with Mini.
 
 ```js
 import * as z from "zod/mini";
 const envelope = z.object({ map: SourceMapSchema });
 ```
 
-Use a failed `safeParse` result's `error.issues` to inspect validation errors,
-and package errors' `kind` where applicable. Do not rely on `instanceof` a
-classic `ZodError` for Mini validation errors.
+Read `safeParse` errors through `error.issues` and package errors through `kind` where available. Classic `ZodError` identity is unreliable with Mini.
 
 ## Shared fields
 
@@ -80,10 +71,14 @@ Node `kind` names a `kinds` row `{ label, icon?, color?, shape? }`. Colour is `#
 Shapes are `box` (default), `rounded`, `circle`, `diamond`, `initial`, `final` and `bar`.
 The last three hide text, retain the accessible label and forbid icons. See [door](https://github.com/metronforge/concept-map/blob/main/examples/door/shapes.json).
 
+Keep icons in the map's `icons` table. Copy the [browser and API icons](https://github.com/metronforge/concept-map/blob/main/examples/icons/browser-api.cmp).
+`concept-map map` prints the `icons` table for the icons in use.
+
 ```json
 {
+  "icons": { "tick": { "path": "M5 12L10 17L19 7" } },
   "kinds": {
-    "store": { "label": "Storage", "icon": "database", "color": "#39766b" }
+    "store": { "label": "Storage", "icon": "tick", "color": "#39766b" }
   },
   "nodes": {
     "orders": { "label": "Orders", "layer": "service", "kind": "store" }
@@ -91,12 +86,11 @@ The last three hide text, retain the accessible label and forbid icons. See [doo
 }
 ```
 
-Built-ins are `database`, `cloud`, `service`, `server`, `script`, `queue`, `user`,
-`browser`, `file`, `message`, `clock` and `lock`. A map's optional `icons` record
-takes precedence. Each id maps to `{ path }` with SVG path data starting with
-`M` or `m` (up to 2,000 characters). Draw strokes on a 24 × 24 grid.
-Each table allows 100 entries. Unknown references are errors.
-Allow 26 extra units in a hand-drawn box for the 20-unit icon and gap.
+Each icon id maps to `{ path }`. Use SVG strokes on a 24 × 24 grid with up to 2,000 characters starting with `M` or `m`.
+Each table allows 100 entries. Unknown references are errors. Allow 26 extra units in a hand-drawn box for the 20-unit icon and gap.
+
+The twelve built-ins are deprecated: `database`, `cloud`, `service`, `server`, `script`, `queue`, `user`, `browser`, `file`, `message`, `clock` and `lock`.
+Map icons take precedence. The built-ins work in 1.x, the list is closed, and 2.0 removes them ([#596](https://github.com/metronforge/concept-map/issues/596)).
 See the [coffee example](https://github.com/metronforge/concept-map/blob/main/examples/coffee/kinds.json).
 
 ### Arrow kinds
@@ -136,18 +130,8 @@ nodes and repeated pins are reference errors.
 }
 ```
 
-The checker reports a preferred pin's distance from the drawn box centre and
-judges whether the drawing keeps shared sketch ranks and within-rank order.
-Affected preferred pins have `holds: false`; a missed preference adds no hard
-defect. A required pin holds when the centre is at the requested point within
-the measurement tolerance. For preferred sketches, dagre and ELK supply starting
-positions to the same shared solver and checked routing pass.
-
-On the six frozen sketches at natural size, ELK keeps 29 of 32 within-rank
-pairs and 438 of 460 rank pairs. These measured
-results do not promise the same agreement for every map; preferred pins may
-move or lose order. Use `required` for exact positions. See
-[sketch guarantees and measurements](https://github.com/metronforge/concept-map/blob/main/docs/LAYOUT.md#sketches-with-preferred-pins).
+The checker reports the centre's distance from each preferred pin and checks shared sketch ranks and within-rank order. A missed preference has `holds: false` and adds no hard defect. A required centre must match within measurement tolerance. Dagre and ELK start the same shared solver and checked router.
+ELK keeps 29 of 32 within-rank pairs and 438 of 460 rank pairs in the six natural-size frozen sketches. Preferred pins can move or lose order. Use `required` for exact positions. See the [sketch guarantees and measurements](https://github.com/metronforge/concept-map/blob/main/docs/LAYOUT.md#sketches-with-preferred-pins).
 
 `sameRank` names at least two distinct nodes. With direction `down`, their box
 `y` coordinates must agree (a row); with direction `right`, their `x` coordinates
@@ -181,19 +165,9 @@ must agree (a column). Widths and heights may differ.
 }
 ```
 
-Rank exclusion cannot be inferred from a drawing. The checker always reports
-`free` with `holds: null` and the message "not verifiable from the drawing",
-including for required hints and hand drawings. It never claims the hint is
-honoured, and the unknown verdict adds no hard defect. The reading report counts
-stated free arrows as returns, even if scenario intent classified them as forward.
+Rank exclusion cannot be read from geometry. The checker reports `holds: null` and “not verifiable from the drawing” for every `free`, including required hints and hand drawings. This adds no hard defect. The reading report counts stated free arrows as returns even when scenario intent marks them forward.
 
-For a map with a stated `free` hint, `layout()` places the full graph as a
-baseline, then places it without the free arrow and routes that arrow around
-the boxes. It accepts the new drawing only when it adds no hard defect in the
-raw or refined check. Otherwise a preferred hint is listed as unsupported and
-a required hint fails. When the map also states `sameRank`, the groups are
-placed afterwards from that drawing, like the other placement-state hints. Derived return-arrow reversal still applies; stated free hints do
-not reverse arrows.
+Layout places the full graph first, then places it without the stated free arrow and routes that arrow around the boxes. The second drawing must add no hard defects in the raw or refined check. Otherwise the preferred hint is unsupported or the required hint fails. Layout then places any `sameRank` groups like other placement-state hints. Only derived returns can reverse arrows.
 
 `side` names an edge, its `from` or `to` end, and the box side: `top`, `right`,
 `bottom` or `left`. For example:

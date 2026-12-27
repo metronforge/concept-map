@@ -1,5 +1,35 @@
 # Changelog
 
+## [1.7.0](https://github.com/metronforge/concept-map/compare/v1.6.0...v1.7.0) (2026-12-27)
+
+
+### Features
+
+* check the drawing of a process ([#591](https://github.com/metronforge/concept-map/issues/591)) ([e5d2b09](https://github.com/metronforge/concept-map/commit/e5d2b0990c312b0eb71bbde785ab56b83e1901d0))
+* fail the order check on an unreachable end ([894f179](https://github.com/metronforge/concept-map/commit/894f17993b22a5799b9c14b7d72b499e179a4167))
+* fail the order check when it stops before all orders were tried ([894f179](https://github.com/metronforge/concept-map/commit/894f17993b22a5799b9c14b7d72b499e179a4167))
+* follow a hint that repairs the drawing and report the others ([1f7d0a6](https://github.com/metronforge/concept-map/commit/1f7d0a692e4ba8c2a88387dcb66d9c000182d88e))
+* keep blank lines and break long conditions in fmt ([d3ccbbd](https://github.com/metronforge/concept-map/commit/d3ccbbd257ef249d97a73342d0b32813594fa1e8))
+* name the first line that differs in fmt --check ([d3ccbbd](https://github.com/metronforge/concept-map/commit/d3ccbbd257ef249d97a73342d0b32813594fa1e8))
+* refuse two values for one property in one step ([4e65470](https://github.com/metronforge/concept-map/commit/4e65470645de15ccd449e7ab85ea0d1a4dad9c5b))
+* report several true outcomes and a start that reads itself ([11a561d](https://github.com/metronforge/concept-map/commit/11a561d558c075fbc0807d6ee8ce00080ae3c093))
+* reserve words for later expressions ([c10ca7b](https://github.com/metronforge/concept-map/commit/c10ca7bbc1592068129009da5e585eba3970281d))
+* say more in the messages of the process check ([ac71ead](https://github.com/metronforge/concept-map/commit/ac71eadcce8689e5accf23329cab81cc5e098916))
+
+
+### Bug Fixes
+
+* keep comments inside show and format files with several comments in one pass ([d3ccbbd](https://github.com/metronforge/concept-map/commit/d3ccbbd257ef249d97a73342d0b32813594fa1e8))
+* keep optional route searches out of the narrow budget ([#600](https://github.com/metronforge/concept-map/issues/600)) ([ee2ecdc](https://github.com/metronforge/concept-map/commit/ee2ecdc4d24869763ed422a817f91bcdfe6ffff4))
+* leave unchanged values out of the step text ([c0d5517](https://github.com/metronforge/concept-map/commit/c0d5517ce3b594447af337f75aca0ccb4065da38))
+* never let a preferred hint stop the layout ([a063bbe](https://github.com/metronforge/concept-map/commit/a063bbe4adeb3607d9320dc0e8323cec51bf11c3))
+* route an arrow around a box that it passes through ([dac9945](https://github.com/metronforge/concept-map/commit/dac99451143829bf8802bd8beeb4f0350ecf7dc4))
+
+
+### Performance Improvements
+
+* search for right-angled arrows with less work ([07808c0](https://github.com/metronforge/concept-map/commit/07808c07c5709804afeaa5d9e4882ae3ad533fe2))
+
 ## [1.6.0](https://github.com/metronforge/concept-map/compare/v1.5.0...v1.6.0) (2026-12-26)
 
 

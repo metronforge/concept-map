@@ -103,8 +103,7 @@ dinner. The order describes logical time. Elapsed time matters only when the mod
 
 ## Grammar and stability
 
-The language is preparing for stability. Until the author declares it stable, it can change in a minor version. Then
-this promise holds for 1.x: **a file that passed keeps passing with the same result.** [The decision record](https://github.com/metronforge/concept-map/blob/main/docs/adr/0042-language-stability.md) gives reasons and costs.
+Minor releases can change the language until the author declares it stable. Thereafter, 1.x keeps passing files working with the same result. See the [decision record](https://github.com/metronforge/concept-map/blob/main/docs/adr/0042-language-stability.md).
 
 - New findings about such a file are warnings with exit code 0. Minor versions can add new forms.
 - Old forms are removed only in 2.0. Before that, a form works for one more version with a warning, and `fmt` rewrites
@@ -192,18 +191,18 @@ both forms, the parser reports `composite values are not supported yet` at the o
 
 ### Appearance and playback
 
+Copy the [browser and API icon file](https://github.com/metronforge/concept-map/blob/main/examples/icons/browser-api.cmp) and import it as in the [sign-in example](https://github.com/metronforge/concept-map/blob/main/examples/icons/sign-in.cmp).
+
 ```cmp
-icon flame "M12 3L18 16L15 21H9L6 16Z"
-look Burner icon flame shape rounded color "#b55324"
-look Cook icon user
+use "browser-api.cmp"
+look Page icon tab shape rounded
 ```
 
-A `look` needs at least one attribute. Use a built-in icon or declare an
-[SVG outline](../FORMAT.md#node-kinds). Shapes are `box`, `rounded`, `circle`
-and `diamond`. A look can target an imported entity. The main file's look
-replaces the imported look, and a file can define only one look per entity.
-The type becomes a map kind. Actual-result nodes have no kind.
-`look`, `icon`, `shape`, `color` and `show` remain valid names.
+Declare an icon with `icon NAME "PATH"` using an [SVG outline](../FORMAT.md#node-kinds).
+A `look` needs an attribute and can target an imported entity. Shapes are `box`, `rounded`, `circle` and `diamond`.
+Each file can define one look per entity. A main-file look replaces an imported look.
+The type becomes a map kind. Actual-result nodes have no kind. `look`, `icon`, `shape`, `color` and `show` remain valid names.
+The [twelve built-ins](../FORMAT.md#node-kinds) are deprecated. They work in 1.x, the list is closed, and 2.0 removes them ([#596](https://github.com/metronforge/concept-map/issues/596)).
 
 After `view` in a scenario, `show burner1.heat, steak.coreTemp` selects table
 rows in that order. Select direct instance properties once each. Paths

@@ -1,0 +1,49 @@
+use "browser-api.cmp"
+
+entity Test {}
+
+entity Page {
+  filled: boolean = false
+}
+
+entity Api {
+  requested: boolean = false
+}
+
+entity Token {
+  issued: boolean = false
+}
+
+look Test icon test
+look Page icon tab
+look Api icon api
+look Token icon token
+
+signInTest: Test "Sign-in test"
+page: Page "Sign-in page"
+api: Api "Sign-in API"
+token: Token "Session token"
+
+op fill(p: Page) by t: Test {
+  effect p.filled := true
+}
+
+op request(a: Api) by p: Page {
+  requires p.filled
+  effect a.requested := true
+}
+
+op issue(t: Token) by a: Api {
+  requires a.requested
+  effect t.issued := true
+}
+
+scenario "Sign in" {
+  step "Submit an empty form": request(api) by page refused
+  step "Fill the form": fill(page) by signInTest
+  step "Send the request": request(api) by page
+  step "Return the token": issue(token) by api
+  end "Signed in" {
+    token.issued
+  }
+}

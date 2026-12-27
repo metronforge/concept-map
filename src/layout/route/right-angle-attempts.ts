@@ -4,7 +4,11 @@ import { polylines } from "../stages/paths.js";
 import type { LayoutBox, LayoutPoint, LayoutResult } from "../types.js";
 import { atWidth, drawingSize } from "../width.js";
 import { fontTableMeasurer } from "../measure.js";
-import { routeEdges, publishRoutes } from "./right-angle-annotations.js";
+import {
+  drawRoutes,
+  routeEdges,
+  publishRoutes,
+} from "./right-angle-annotations.js";
 import { narrowWidthEm, type DrawingOptions } from "../work.js";
 import { routeLayout } from "./channel-layout.js";
 import { statedHints } from "../hints.js";
@@ -32,16 +36,21 @@ export function routeTrials(
   if (!original) return;
   const scale = drawingSize(display) / 10.5;
   const plans = rightAngledGraph(graph, source, display, work);
-  const publish = async (candidate: LayoutResult) => {
+  const propose = async (candidate: LayoutResult) => {
     const attached = await finishPorts(
       source,
       drawing,
       space.restore(candidate),
     );
-    return attached && publishRoutes(drawing, graph, attached, display);
+    return (
+      attached && {
+        paths: drawRoutes(drawing, attached),
+        publish: () => publishRoutes(drawing, graph, attached, display),
+      }
+    );
   };
   return {
-    publish,
+    propose,
     display,
     scale,
     room: roomAttempts(source, plans, original, space.viewBox, scale, visit),

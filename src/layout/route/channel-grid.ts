@@ -57,17 +57,14 @@ function axis(
     .sort((a, b) => a - b);
 }
 
+/** The obstacle already meets the line of this link; see alongLines. */
 function blocked(
   a: Point,
   b: Point,
-  { id, box, circle, along: track }: Obstacle,
+  along: number,
+  { id, box, circle }: Obstacle,
   ends: Terminal[],
 ) {
-  const along = a[0] === b[0] ? 1 : 0,
-    across = 1 - along;
-  if (track !== undefined && track !== along) return false;
-  if (a[across] < box[across] || a[across] > box[across] + box[across + 2])
-    return false;
   const lo = Math.max(Math.min(a[along], b[along]), box[along]);
   const hi = Math.min(
     Math.max(a[along], b[along]),
@@ -120,7 +117,10 @@ function alongLines(nodes: readonly Obstacle[]) {
     let found = cache.get(value);
     if (!found) {
       found = nodes.filter(
-        ({ box }) => box[axis] <= value && value <= box[axis] + box[axis + 2],
+        ({ box, along }) =>
+          along !== axis &&
+          box[axis] <= value &&
+          value <= box[axis] + box[axis + 2],
       );
       cache.set(value, found);
     }
@@ -136,27 +136,25 @@ function neighbours(
   ends: Terminal[],
 ) {
   const x = at % width;
-  const indexes = [
-    x + 1 < width ? at + 1 : -1,
-    at + width,
-    x > 0 ? at - 1 : -1,
-    at - width,
-  ];
-  return indexes.flatMap((next, direction) => {
-    if (next < 0 || next >= points.length) return [];
-    const a = points[at],
-      b = points[next];
-    const across = (direction + 1) % 2;
-    if (nearby(across, a[across]).some((shape) => blocked(a, b, shape, ends)))
-      return [];
-    return [
-      {
-        next,
-        direction,
-        length: Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]),
-      },
-    ];
-  });
+  const a = points[at];
+  const links = [];
+  for (let direction = 0; direction < 4; direction++) {
+    const along = direction % 2;
+    const back = direction > 1;
+    if (!along && (back ? !x : x + 1 === width)) continue;
+    const next = at + (along ? width : 1) * (back ? -1 : 1);
+    const b = points[next];
+    if (
+      !b ||
+      nearby(1 - along, a[1 - along]).some((shape) =>
+        blocked(a, b, along, shape, ends),
+      )
+    )
+      continue;
+    const length = Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]);
+    links.push({ next, direction, length });
+  }
+  return links;
 }
 
 export function permits(terminal: Terminal, direction: number) {

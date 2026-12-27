@@ -31,6 +31,21 @@ export function routeEdges(
   }));
 }
 
+/** Show the proposed paths alone. The checks that read only paths and boxes can
+ * refuse a proposal before the search for clear label and number positions. */
+export function drawRoutes(
+  drawing: ResolvedMap,
+  { edges: routes }: LayoutResult,
+): ResolvedMap {
+  const edges = Object.fromEntries(
+    Object.entries(drawing.edges).map(([id, edge]) => [
+      id,
+      { ...edge, path: polylinePath(routes[id].points) },
+    ]),
+  );
+  return { ...drawing, edges };
+}
+
 export function publishRoutes(
   drawing: ResolvedMap,
   graph: Pick<LayoutGraph, "edges">,

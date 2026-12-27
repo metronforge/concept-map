@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { hintWarnings } from "../../src/dsl/hint-warnings.js";
 import { loadProgram, runAll, toSourceMap } from "../../src/dsl/index.js";
 import { dagreEngine } from "../../src/layout/dagre.js";
 import { elkEngine } from "../../src/layout/elk.js";
@@ -47,8 +48,8 @@ test("the kitchen preference removes the hard defect and the stated relation hol
 });
 
 test.each([
-  [crossings, "it would add crossings"],
-  ["place burner1 below potatoes", "it would add hard defects"],
+  [crossings, 'it would add crossings (arrow "'],
+  ["place burner1 below potatoes", 'it would add hard defects (arrow "'],
 ])("a refused preference says why: %s", (place, reason) => {
   const { file } = writing(place);
   const result = command("check", "--drawing", file);
@@ -100,3 +101,40 @@ test.each([[], ["--drawing"]])(
     );
   },
 );
+
+test("a refused hint names what layout found in its way", () => {
+  const seen: string[] = [];
+  const say = hintWarnings(
+    ({ message }) => seen.push(message.replace(/.*not followed: /, "")),
+    [],
+    (id) => ({ text: `<${id}>` }),
+  );
+  const hint = {
+    kind: "relation" as const,
+    node: "a",
+    side: "right" as const,
+    of: "b",
+    strength: "preferred" as const,
+    origin: "stated" as const,
+    path: "layout.hints[0]",
+  };
+  const hard = {
+    ...hint,
+    reason: "unsupported" as const,
+    message: "it would add hard defects",
+  };
+  say([
+    { ...hard, conflicts: ["pay", "node:shop"] },
+    { ...hard, conflicts: ["a", "b", "c", "d", "e", "f"] },
+    { ...hard, conflicts: [] },
+    { ...hint, reason: "contradiction", conflicts: ["lanes.a", hint.path] },
+    { ...hint, reason: "undecided", conflicts: ["layout.hints[1]"] },
+  ]);
+  expect(seen).toEqual([
+    "it would add hard defects (<pay>, <node:shop>)",
+    "it would add hard defects (<a>, <b>, <c>, <d> and 2 more)",
+    "it would add hard defects",
+    "it contradicts <lanes.a>",
+    "layout could not find a drawing that follows it",
+  ]);
+});

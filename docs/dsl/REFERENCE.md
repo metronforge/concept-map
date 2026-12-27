@@ -280,7 +280,7 @@ Install `@metronforge/concept-map` and add `@dagrejs/dagre` for preview and watc
 | `concept-map check [--json] <files>`              | Loads and runs every scenario. Reports reached ends, the first failure of each scenario, and up to 20 wrong types per file.                                          |
 | `concept-map check <map.json>...`                 | Checks the fields, names and drawing of JSON maps, laid out with dagre at their natural width. Does not check the logic of the story.                                |
 | `concept-map check --drawing [--json] <files>`    | Also lays each process out with dagre and lists hard defects and dropped hints. Cannot combine with `--coverage` or `--all-orders`.                                  |
-| `concept-map check --coverage [--json] <files>`   | Reports unused operations, unreached outcomes and ends, and unseen enum values by file. Incomplete coverage exits 0.                                                 |
+| `concept-map check --coverage [--json] <files>`   | Reports unused operations, unreached outcomes and ends, and unseen enum values by file. Runs one order of the lanes. Incomplete coverage exits 0.                    |
 | `concept-map check --all-orders [--json] <files>` | Tries all lane orders, up to 50,000 states per scenario. Exits 1 with a shortest failure, unreachable ends or an incomplete check. Cannot combine with `--coverage`. |
 | `concept-map fmt <files>`                         | Formats each file in place, preserving comments. Only the file's syntax is needed.                                                                                   |
 | `concept-map fmt --check <files>`                 | Lists the files that would change and exits with 1 if any need formatting. Writes no files.                                                                          |
@@ -315,6 +315,7 @@ An ellipsis shortens a path, position or list of facts. See the [authoring guide
 Where available, the tools prefix the message with `file:line:column`, `scenario "…"` and `step "…"`. For
 `unexpected end of file`, the parser reports `-1:-1` because there is no next token. The `check` command prefixes
 failures with `FAIL`. Failed conditions report up to four facts read from the state, with false facts first.
+For a broken rule, the facts that the step has just changed come before all others.
 
 `DslError.kind` (`syntax`, `model` or `scenario`) and `DslError.code` stay stable across versions, while message wording may change.
 The data includes the span, scenario and step when known. `check --json` writes LSP diagnostics grouped by file, including imports, with no error count limit.

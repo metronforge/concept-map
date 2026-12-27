@@ -1,7 +1,8 @@
-import type { Program } from "../program.js";
+import type { FlatScenario, Program } from "../program.js";
 import { runAll, type Trace } from "../interpreter.js";
 import { isDslError } from "../errors.js";
 import { enumObservations } from "./enum-coverage.js";
+import { severalOrders } from "./order-graph.js";
 import { loadProgram } from "./read.js";
 
 interface CoverageGroup {
@@ -14,7 +15,7 @@ interface CoverageGroup {
 }
 
 type FileCoverage =
-  | { file: string; groups: CoverageGroup[] }
+  | { file: string; groups: CoverageGroup[]; open: readonly FlatScenario[] }
   | { file: string; error: string; fix?: string };
 
 function groupByFile(main: string, groups: Map<string, CoverageGroup>) {
@@ -81,12 +82,38 @@ function unseenValues(
 
 function examine(file: string): FileCoverage {
   try {
-    const program = loadProgram(file);
-    return { file, groups: coverage(program, runAll(program)) };
+    const program = loadProgram(file, true);
+    const groups = coverage(program, runAll(program));
+    return { file, groups, open: program.scenarios.filter(severalOrders) };
   } catch (error) {
     if (!isDslError(error)) throw error;
     return { file, error: error.message, fix: error.fix };
   }
+}
+
+/** `open` holds the scenarios whose lanes could also run in another order. */
+function coverageLines(
+  group: CoverageGroup,
+  open: readonly FlatScenario[],
+): string[] {
+  const oneOrder = (uses: (scenario: FlatScenario) => boolean) =>
+    open.some(uses) ? " (only one order of the lanes ran)" : "";
+  return [
+    ...group.operations.map((operation) => `unused operation ${operation}`),
+    ...group.outcomes.map(
+      ({ operation, outcome }) =>
+        `unreached outcome ${operation}.${outcome}` +
+        oneOrder(({ steps }) => steps.some(({ op }) => op === operation)),
+    ),
+    ...group.ends.map(
+      ({ scenario, end }) =>
+        `unreached end "${end}" in "${scenario}"` +
+        oneOrder(({ name }) => name === scenario),
+    ),
+    ...group.enumValues.map(
+      ({ type, value }) => `unseen value ${type}.${value}`,
+    ),
+  ];
 }
 
 function printCoverage(result: FileCoverage): void {
@@ -98,18 +125,7 @@ function printCoverage(result: FileCoverage): void {
   console.log(`Coverage for ${result.file}`);
   for (const group of result.groups) {
     console.log(`  ${group.imported ? "imported" : "main"} ${group.file}`);
-    const lines = [
-      ...group.operations.map((operation) => `unused operation ${operation}`),
-      ...group.outcomes.map(
-        ({ operation, outcome }) => `unreached outcome ${operation}.${outcome}`,
-      ),
-      ...group.ends.map(
-        ({ scenario, end }) => `unreached end "${end}" in "${scenario}"`,
-      ),
-      ...group.enumValues.map(
-        ({ type, value }) => `unseen value ${type}.${value}`,
-      ),
-    ];
+    const lines = coverageLines(group, result.open);
     for (const line of lines.length ? lines : ["all covered"])
       console.log(`    ${line}`);
   }
@@ -121,7 +137,9 @@ export function checkCoverage(args: readonly string[]): number | undefined {
   const results = files.map(examine);
   if (args.includes("--json")) {
     const json = results.map((result) =>
-      "error" in result ? { file: result.file, error: result.error } : result,
+      "error" in result
+        ? { file: result.file, error: result.error }
+        : { file: result.file, groups: result.groups },
     );
     console.log(JSON.stringify(json, null, 2));
   } else for (const file of results) printCoverage(file);

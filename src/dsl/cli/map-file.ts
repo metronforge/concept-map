@@ -1,23 +1,34 @@
 /// <reference types="node" />
 import { readFileSync } from "node:fs";
 import { dagreEngine } from "../../layout/dagre.js";
-import { check, describeDefects, layout } from "../../layout/index.js";
+import {
+  check,
+  describeDefects,
+  layout,
+  type LayoutReport,
+} from "../../layout/index.js";
 import {
   ResolvedMapSchema,
   SourceMapSchema,
   type ResolvedMap,
   type SourceMap,
 } from "../../schema.js";
-import type { PlaceDecl } from "../ast.js";
+import { placeHints } from "../adapter.js";
+import { DslModelError } from "../errors.js";
 import { hintWarnings } from "../hint-warnings.js";
 import type { LayoutOptions } from "../../layout/types.js";
+import type { Program } from "../program.js";
 import type { CheckOutput } from "./diagnostics.js";
+import { namedDefects } from "./drawing-defects.js";
+import { drawingNames } from "./drawing-names.js";
 import {
   mapError,
   type MapDiagnostic,
   referenceDiagnostics,
   schemaDiagnostics,
 } from "./map-diagnostics.js";
+
+type Diagnostic = MapDiagnostic | DslModelError;
 
 function readMap(file: string): SourceMap | ResolvedMap | MapDiagnostic[] {
   let text: string;
@@ -47,24 +58,25 @@ function readMap(file: string): SourceMap | ResolvedMap | MapDiagnostic[] {
 async function inspect(
   file: string,
   options: LayoutOptions,
-): Promise<string | MapDiagnostic[]> {
+): Promise<string | Diagnostic[]> {
   const map = readMap(file);
   if (Array.isArray(map)) return map;
   const references = referenceDiagnostics(map);
   return references.length ? references : inspectDrawing(map, options);
 }
 
+const mapDefects = (report: LayoutReport) =>
+  describeDefects(report).map((text) => mapError("drawing-defect", text));
+
 /** Lay the map out at its natural width; its size, or its hard defects. */
-export async function inspectDrawing(
+async function inspectDrawing(
   map: SourceMap | ResolvedMap,
   options: LayoutOptions,
-): Promise<string | MapDiagnostic[]> {
+  defects: (report: LayoutReport) => Diagnostic[] = mapDefects,
+): Promise<string | Diagnostic[]> {
   try {
     const report = check(map, await layout(map, dagreEngine, options));
-    if (report.hard)
-      return describeDefects(report).map((message) =>
-        mapError("drawing-defect", message),
-      );
+    if (report.hard) return defects(report);
   } catch (error) {
     if (!(error instanceof Error)) throw error;
     return [mapError("drawing-defect", error.message)];
@@ -84,12 +96,14 @@ const SHOWN = 10;
 
 function textReport(
   file: string,
-  errors: readonly MapDiagnostic[],
+  errors: readonly Diagnostic[],
   output: CheckOutput,
 ) {
   for (const [i, { data, message, fix }] of errors.slice(0, SHOWN).entries()) {
-    const path = data.path ? `${data.path}: ` : "";
-    output.line(`${i === 0 ? `FAIL  ${file}: ` : "      "}${path}${message}`);
+    const path = "path" in data && data.path ? `${data.path}: ` : "";
+    // A message with a place in a .cmp file already begins with the file.
+    const start = data.span ? "FAIL  " : `FAIL  ${file}: `;
+    output.line(`${i === 0 ? start : "      "}${path}${message}`);
     if (fix) output.line(`      fix: ${fix}`);
   }
   if (errors.length > SHOWN)
@@ -115,18 +129,30 @@ export async function checkMapFile(
 /** Check the drawing of a process whose scenarios have passed. */
 export async function checkDrawing(
   file: string,
+  program: Program,
   map: SourceMap,
   output: CheckOutput,
-  places: readonly PlaceDecl[],
 ): Promise<boolean> {
+  const names = drawingNames(program, map);
   return report(
     file,
-    await inspectDrawing(map, {
-      onUnsupportedHints: hintWarnings(
-        (warning) => output.warning(file, warning),
-        places,
-      ),
-    }),
+    await inspectDrawing(
+      map,
+      {
+        onUnsupportedHints: hintWarnings(
+          (warning) => output.warning(file, warning),
+          placeHints(program, map.nodes).map(({ place }) => place),
+          names,
+        ),
+      },
+      (drawn) =>
+        namedDefects(drawn, names, describeDefects).map(
+          ({ message, span }) =>
+            new DslModelError(message, span, undefined, {
+              code: "drawing-defect",
+            }),
+        ),
+    ),
     output,
     "drawing, ",
   );
@@ -134,7 +160,7 @@ export async function checkDrawing(
 
 function report(
   file: string,
-  result: string | MapDiagnostic[],
+  result: string | Diagnostic[],
   output: CheckOutput,
   what = "",
 ): boolean {

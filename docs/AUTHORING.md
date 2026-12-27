@@ -148,7 +148,7 @@ Use short labels, one action per step and about 12 nodes at most. Write one run 
 - **Outcomes** name different results of one operation. Use a guard for each.
 - **Variables** expose values readers need. Use `show` in `.cmp` or `variables` and hop `set` in JSON.
 - **Races** need one `end` for each result. The first `end` that matches counts. Plain `check` and the map show one run, and the lane written first moves first.
-  `--all-orders` tries the others. If it says `needs after` and both results are allowed, add an `end`. The `after` would remove the race.
+  `--all-orders` tries the others. When a result fits no `end`, it offers two ways: add an `end` if the result is allowed, or an `after`, which removes the race.
 - **Shared instances** can be named inside an operation, as in `effect shelf.full := true`. In `view interaction`, arrows go only to arguments.
 - **Constants** are definitions without parameters. Write `define maxTries() = 2` and use `maxTries()`.
 - **Kinds** explain what nodes stand for with icons or colours. Use `look` in `.cmp` or `kinds` in JSON.

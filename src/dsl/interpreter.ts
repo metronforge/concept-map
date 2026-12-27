@@ -58,7 +58,7 @@ export function runStep(
   const op = machine.program.ops.find((o) => o.name === step.op)!;
   const args = step.args.map((a) => machine.evaluate(a, new Map()));
   const { outcome, changes } = apply(machine, op, step, args);
-  checkRules(machine);
+  checkRules(machine, "", changes);
   return {
     index,
     label: step.label,

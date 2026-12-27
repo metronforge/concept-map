@@ -21,7 +21,7 @@ test("the commands keep their output and error status", () => {
   const check = command("check", kitchen);
   expect(check.status).toBe(0);
   expect(check.stdout).toBe(
-    `ok    ${kitchen}: "Dinner" (9 steps) -> Dinner is served\n`,
+    `ok    ${kitchen}: "Dinner" (9 steps) -> Dinner is served; one order checked, --all-orders tries the others\n`,
   );
   expect(JSON.parse(command("compile", kitchen).stdout).file).toBe(kitchen);
   expect(

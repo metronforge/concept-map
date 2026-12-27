@@ -8,11 +8,19 @@ import { fileURLToPath } from "node:url";
 import { viewport } from "../schema/viewport.js";
 import { escapeHtml } from "../render/inline.js";
 import { renderFigure } from "../render/figure.js";
-import { check, describeDefects, layout } from "../layout/index.js";
+import {
+  check,
+  describeDefects,
+  layout,
+  type LayoutReport,
+} from "../layout/index.js";
 import { dagreEngine } from "../layout/dagre.js";
 import { hintWarnings, type HintWarning } from "./hint-warnings.js";
 import { placeHints, toSourceMap } from "./adapter.js";
+import { namedDefects } from "./cli/drawing-defects.js";
+import { drawingNames, type NameOf } from "./cli/drawing-names.js";
 import type { Trace } from "./interpreter.js";
+import { DslModelError } from "./errors.js";
 import type { Program } from "./program.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -43,14 +51,10 @@ function playerScript(): string {
   );
 }
 
-function previewHints(
-  program: Program,
-  nodes: object,
-  warn: (warning: HintWarning) => void,
-) {
-  return hintWarnings(
-    warn,
-    placeHints(program, nodes).map(({ place }) => place),
+/** The same words and places as the drawing check prints. */
+function defectLines(report: LayoutReport, names: NameOf): string[] {
+  return namedDefects(report, names, describeDefects).map(
+    ({ message, span }) => new DslModelError(message, span).message,
   );
 }
 
@@ -62,7 +66,9 @@ export async function previewPage(
   warn?: (warning: HintWarning) => void,
 ): Promise<{ html: string; defects: string[] }> {
   const source = toSourceMap(program, traces, title);
-  const onUnsupportedHints = warn && previewHints(program, source.nodes, warn);
+  const names = drawingNames(program, source);
+  const places = placeHints(program, source.nodes).map(({ place }) => place);
+  const onUnsupportedHints = warn && hintWarnings(warn, places, names);
   const resolved = await layout(source, dagreEngine, { onUnsupportedHints });
   const width = viewport(resolved.viewBox)[2];
   const figure = renderFigure(resolved, { id: source.id, fit: true });
@@ -89,5 +95,5 @@ ${script}
 </body>
 </html>
 `;
-  return { html, defects: describeDefects(check(source, resolved)) };
+  return { html, defects: defectLines(check(source, resolved), names) };
 }

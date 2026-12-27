@@ -10,7 +10,8 @@ flow. You never write coordinates; the layout is automatic.
 **Try it:** [an AI agent with a policy check](https://metronforge.github.io/concept-map/examples/agent/) ·
 [coffee shop](https://metronforge.github.io/concept-map/examples/coffee/) ·
 [door, a state machine](https://metronforge.github.io/concept-map/examples/door/) ·
-[Euclid's algorithm](https://metronforge.github.io/concept-map/examples/gcd/)
+[Euclid's algorithm](https://metronforge.github.io/concept-map/examples/gcd/) ·
+[agent map with an audio clock](https://metronforge.github.io/concept-map/examples/clock/)
 
 ## A story that cannot happen
 

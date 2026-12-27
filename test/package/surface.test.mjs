@@ -29,6 +29,7 @@ const expected = {
     "createDomMeasurer createHeadingMeasurer createNodeTextMeasurer domMeasurer",
   "./dom": "MapPlayer MountOptions connectConcepts mount",
   "./element": "ConceptMapElement MapInput MapLayout MapNarrowLayout",
+  "./timeline": "Moment Timeline TimelineOptions timeline",
   "./trace": "recorder",
   "./color":
     "ColorDefect ColorError ColorReport ContrastMetric PairMetric Palette PaletteOptions Theme Vision checkColors palette",

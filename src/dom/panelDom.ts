@@ -21,7 +21,7 @@ export class PanelDom {
     this.more = root.querySelector('[data-role="more"]')!;
     this.status = root.querySelector("[data-map-status]");
   }
-  applyFrame(map: ResolvedMap, frame: Frame) {
+  applyFrame(map: ResolvedMap, frame: Frame, announce = true) {
     const focused = this.root.ownerDocument.activeElement;
     const owned = focused instanceof HTMLElement && this.root.contains(focused);
     const role = owned ? focused.dataset.role : undefined;
@@ -32,7 +32,7 @@ export class PanelDom {
     // The server renders the initial text, so the first frame changes nothing
     // and the page load stays silent.
     const status = statusText(frame);
-    if (this.status && this.status.textContent !== status)
+    if (announce && this.status && this.status.textContent !== status)
       this.status.textContent = status;
     if (focused instanceof HTMLElement && !focused.isConnected) {
       const replacement = role
@@ -67,9 +67,10 @@ export class PanelDom {
         .insertAdjacentHTML("afterend", renderPanelLabels(labels));
     }
   }
-  togglePrevious(target: Element) {
+  togglePrevious(target: Element, beforeToggle?: () => void) {
     const button = target.closest(".state button");
     if (!button || !this.head.contains(button)) return false;
+    beforeToggle?.();
     const previous = button.nextElementSibling as HTMLElement;
     previous.hidden = !previous.hidden;
     button.setAttribute("aria-expanded", String(!previous.hidden));
@@ -82,7 +83,12 @@ export class PanelDom {
         e.classList.toggle("now", Number(e.dataset.li) === index),
       );
   }
-  setLog(lines: LogLine[], story?: ResolvedMap["scenarios"][number], to = 0) {
+  setLog(
+    lines: LogLine[],
+    story?: ResolvedMap["scenarios"][number],
+    to = 0,
+    announce = true,
+  ) {
     if (story?.variables?.length) {
       const rows = variableRows(story, { from: to ? to - 1 : 0, to });
       const ui = { ...defaultStrings, ...this.strings };
@@ -93,7 +99,7 @@ export class PanelDom {
           tr.cells[1].innerHTML = cell(rows[i], ui);
         });
       const delta = changes(rows);
-      if (this.status && delta) this.status.textContent = delta;
+      if (announce && this.status && delta) this.status.textContent = delta;
     }
     const log = this.root.querySelector<HTMLElement>('[data-role="flowlog"]');
     if (!log) return;

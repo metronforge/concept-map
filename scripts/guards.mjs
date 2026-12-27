@@ -19,6 +19,7 @@ assert.deepEqual(Object.keys(pkg.exports), [
   "./layout/browser",
   "./dom",
   "./element",
+  "./timeline",
   "./trace",
   "./color",
   "./dsl",

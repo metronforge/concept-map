@@ -8,6 +8,7 @@ import type { Action } from '@metronforge/concept-map';
 import type { FigureOptions } from '@metronforge/concept-map';
 import type { PlayerState } from '@metronforge/concept-map';
 import type { ResolvedMap } from '@metronforge/concept-map';
+import type { Timeline } from '@metronforge/concept-map/timeline';
 import type { UiStrings } from '@metronforge/concept-map';
 
 // @public (undocumented)
@@ -25,6 +26,10 @@ export class MapPlayer {
     destroy(): void;
     // (undocumented)
     dispatch(action: Action): void;
+    follow(line: Timeline, clock: () => number): {
+        stop(): void;
+        readonly active: boolean;
+    };
     // (undocumented)
     get map(): ResolvedMap;
     // (undocumented)
@@ -33,6 +38,7 @@ export class MapPlayer {
     replay(): void;
     // (undocumented)
     readonly root: HTMLElement;
+    show(line: Timeline, time: number): void;
     // (undocumented)
     get state(): PlayerState;
 }

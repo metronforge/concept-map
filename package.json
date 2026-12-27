@@ -49,6 +49,13 @@
     "LICENSE"
   ],
   "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "timeline": [
+        "./dist/timeline/index.d.ts"
+      ]
+    }
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -80,6 +87,10 @@
     "./element": {
       "types": "./dist/element.d.ts",
       "import": "./dist/element.js"
+    },
+    "./timeline": {
+      "types": "./dist/timeline/index.d.ts",
+      "import": "./dist/timeline/index.js"
     },
     "./trace": {
       "types": "./dist/trace/index.d.ts",

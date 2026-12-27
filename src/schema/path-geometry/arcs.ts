@@ -1,4 +1,4 @@
-import type { Vec } from "./plane.js";
+import type { Vec } from "./point.js";
 import { flattenArc, type Flattened } from "./flatten.js";
 
 /** SVG endpoint-to-centre conversion, followed by the same 16 chords as curves.

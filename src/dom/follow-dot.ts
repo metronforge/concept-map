@@ -90,3 +90,32 @@ function scrollToDot(
   if (left !== scrollLeft) area.scrollLeft = left;
   if (top !== scrollTop) area.scrollTop = top;
 }
+
+/** Reuse the scroll policy when the host is already supplying animation frames. */
+export function trackDot(dot: SVGCircleElement) {
+  const area = dot.ownerSVGElement!.parentElement!;
+  const events = new AbortController();
+  let left = area.scrollLeft;
+  let top = area.scrollTop;
+  let touched = false;
+  watchInput(area, events.signal, () => {
+    touched = true;
+  });
+  return {
+    stop: () => events.abort(),
+    update() {
+      const { scrollLeft, scrollTop } = area;
+      if (
+        touched &&
+        (Math.abs(scrollLeft - left) > 1 || Math.abs(scrollTop - top) > 1)
+      ) {
+        events.abort();
+      }
+      if (events.signal.aborted) return;
+      if (dot.getAttribute("visibility") === "visible")
+        scrollToDot(area, dot, scrollLeft, scrollTop);
+      left = area.scrollLeft;
+      top = area.scrollTop;
+    },
+  };
+}

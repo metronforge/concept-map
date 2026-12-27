@@ -1,4 +1,4 @@
-import type { Vec } from "./plane.js";
+import type { Vec } from "./point.js";
 
 /** Parameters of interior axis extrema, merged with the usual chord samples. */
 export function bezierTimes(points: Vec[]): number[] {

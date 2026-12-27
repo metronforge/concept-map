@@ -4,6 +4,7 @@
 
 ```ts
 
+import type { Moment } from '@metronforge/concept-map/timeline';
 import * as z from 'zod/mini';
 
 // @public (undocumented)
@@ -433,6 +434,7 @@ export function renderPanelParts(map: ResolvedMap, frame: Frame, strings?: Parti
 // @public (undocumented)
 export function renderSvg(map: ResolvedMap, options?: {
     frame?: Frame;
+    moment?: Moment;
     markerId?: string;
     lineJumps?: boolean;
 }): string;

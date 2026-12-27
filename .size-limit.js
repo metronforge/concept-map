@@ -2,6 +2,13 @@
 // Public API review: reserve 100 bytes above each measured gzip size.
 const cases = [
   {
+    name: "outside clock timeline (without DOM or Zod)",
+    path: "dist/timeline/index.js",
+    gzip: true,
+    // Measured 5421 B + 100 B.
+    limit: "5521 B",
+  },
+  {
     // Measured 10420 B + 100 B.
     name: "Playwright reporter and request fixture (with Zod)",
     path: "dist/playwright/index.js",
@@ -48,8 +55,8 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Loop head spacing. Measured 54281 B + 100 B.
-    limit: "54381 B",
+    // Outside clock support. Measured 55708 B + 100 B.
+    limit: "55808 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -58,8 +65,8 @@ const cases = [
       "dist/dom/index.js": "{ MapPlayer, connectConcepts }",
     },
     gzip: true,
-    // Loop head spacing. Measured 28389 B + 100 B.
-    limit: "28489 B",
+    // Outside clock support. Measured 29661 B + 100 B.
+    limit: "29761 B",
   },
   {
     name: "server render (pre-resolved map)",
@@ -69,8 +76,8 @@ const cases = [
         "{ renderSvg, renderPanelParts, renderConcepts, derive, initialState }",
     },
     gzip: true,
-    // Write valid SVG text. Measured 8569 B + 100 B.
-    limit: "8669 B",
+    // Outside clock support. Measured 8780 B + 100 B.
+    limit: "8880 B",
   },
   {
     name: "source and resolved validation (with Zod)",
@@ -169,8 +176,8 @@ const cases = [
     name: "complete root API (with Zod)",
     path: "dist/index.js",
     gzip: true,
-    // Loop head spacing. Measured 21902 B + 100 B.
-    limit: "22002 B",
+    // Outside clock support. Measured 22128 B + 100 B.
+    limit: "22228 B",
   },
 ];
 export default cases.map((check) => ({

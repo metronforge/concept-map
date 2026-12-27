@@ -1,3 +1,4 @@
+import { buildClockExample } from "../build-clock-example.mjs";
 import {
   mkdirSync,
   rmSync,
@@ -167,3 +168,5 @@ console.log(
 
 // Copy runnable CDN pages unchanged: no bundler or generated geometry.
 cpSync("examples", `${destination}/examples`, { recursive: true });
+
+await buildClockExample(destination);

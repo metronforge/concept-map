@@ -14,7 +14,12 @@ import { test } from "node:test";
 import { checkPackLinks } from "./authoring-links.mjs";
 
 const guidePath = "docs/AUTHORING.md";
-const docs = [guidePath, "docs/FORMAT.md", "docs/dsl/REFERENCE.md"];
+const docs = [
+  guidePath,
+  "docs/FORMAT.md",
+  "docs/PLAYWRIGHT.md",
+  "docs/dsl/REFERENCE.md",
+];
 const kitchen = "examples/dsl/corpus/kitchen.cmp";
 const examples = [kitchen, "examples/dsl/stdlib/playwright.cmp"];
 const repository = resolve(".");
@@ -173,6 +178,19 @@ function checkDiagnostics(cli, guide) {
   }
 }
 
+function checkReporterImport(root) {
+  execFileSync(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      `const {default: Reporter, recordRequests} = await import("@metronforge/concept-map/playwright");
+    if (typeof Reporter !== "function" || typeof recordRequests !== "function") process.exit(1);`,
+    ],
+    { cwd: root },
+  );
+}
+
 test("the packed authoring guide ships and its examples and diagnostics work", () => {
   const root = mkdtempSync(join(tmpdir(), "concept-map-authoring-"));
   try {
@@ -183,6 +201,7 @@ test("the packed authoring guide ships and its examples and diagnostics work", (
     runExamples(root, cli, guide);
     checkShippedExample(installed, cli, guide);
     checkDiagnostics(cli, guide);
+    checkReporterImport(root);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

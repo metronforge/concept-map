@@ -1,4 +1,4 @@
-import type { RunEvent } from "../../../schema/playwright-run.js";
+import { eventTime, type RunEvent } from "../../../schema/playwright-run.js";
 
 const phrases: Partial<Record<RunEvent["action"], string>> = {
   doubleClick: "double click",
@@ -40,11 +40,11 @@ function edits(a: string, b: string) {
   return row[b.length]!;
 }
 
-export function missingEvent(
-  rule: string,
-  key: string,
-  available: string[],
-): never {
+export function orderedEvents(events: readonly RunEvent[]) {
+  return [...events].sort((a, b) => eventTime(a) - eventTime(b));
+}
+
+export function closestEvent(key: string, available: Iterable<string>) {
   let closest: string | undefined;
   let best = Infinity;
   for (const event of available) {
@@ -53,9 +53,35 @@ export function missingEvent(
     closest = event;
     best = difference;
   }
+  return closest;
+}
+
+export function missingEvent(
+  rule: string,
+  key: string,
+  available: string[],
+): never {
+  const closest = closestEvent(key, available);
   const hint =
     closest === undefined
       ? "The run contains no events."
       : `Closest event is ${JSON.stringify(closest)}.`;
   throw new Error(`${rule} matches no event ${JSON.stringify(key)}. ${hint}`);
+}
+
+export function checkedEvents(
+  events: RunEvent[],
+  rules: { hide?: string[]; names?: Record<string, string> },
+) {
+  const keys = [...new Set(events.map(eventKey))];
+  const present = new Set(keys);
+  for (const key of rules.hide ?? [])
+    if (!present.has(key)) missingEvent("Hide rule", key, keys);
+  for (const key of Object.keys(rules.names ?? {}))
+    if (!present.has(key)) missingEvent("Name rule", key, keys);
+  const hidden = new Set(rules.hide);
+  return {
+    visible: events.filter((event) => !hidden.has(eventKey(event))),
+    keys,
+  };
 }

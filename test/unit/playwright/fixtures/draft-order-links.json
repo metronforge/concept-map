@@ -1,0 +1,6 @@
+{
+  "hide": ["GET /orders/hint"],
+  "groups": {
+    "Search": { "box": "Order form", "events": ["fill Order", "see Order 7"] }
+  }
+}

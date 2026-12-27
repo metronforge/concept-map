@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { checkRecordedReplays } from "./playwright-replay.js";
 import { runFile } from "../../src/schema/playwright-run.js";
 
 const run = promisify(execFile);
@@ -155,6 +156,7 @@ test("drafts and checks four real Playwright attempts", async ({ page }) => {
     const files = await capture(folder, url);
     expect(files).toHaveLength(4);
     await checkAttempts(folder, files);
+    await checkRecordedReplays(folder, files[1]!, files[2]!);
     await checkHtmlReport(page, url);
   } finally {
     server.close();

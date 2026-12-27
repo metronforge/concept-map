@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.10.0](https://github.com/metronforge/concept-map/compare/v1.9.0...v1.10.0) (2026-12-27)
+
+
+### Features
+
+* replay a Playwright run on a written process ([a46ec47](https://github.com/metronforge/concept-map/commit/a46ec4759c47860cf2b62c77bc06f7008dcbaff6))
+
 ## [1.9.0](https://github.com/metronforge/concept-map/compare/v1.8.0...v1.9.0) (2026-12-27)
 
 

@@ -7,17 +7,16 @@ function escapeInline(text: string): string {
 }
 
 function stepText(
-  builder: Builder,
   step: StepTrace,
+  changes: readonly string[],
   isLast: boolean,
   end: string | undefined,
 ): string {
-  const parts: string[] = [];
-  if (step.changes.length === 0) parts.push("Nothing changes.");
-  else
-    parts.push(
-      `${escapeInline(step.changes.map((c) => builder.describe(c)).join("; "))}.`,
-    );
+  const parts = [
+    changes.length === 0
+      ? "Nothing changes."
+      : `${escapeInline(changes.join("; "))}.`,
+  ];
   if (step.outcome !== undefined)
     parts.push(`Outcome: *${escapeInline(step.outcome)}*.`);
   if (step.actual !== undefined) {
@@ -42,14 +41,15 @@ export function baseStep(
   isLast: boolean,
   end?: string,
 ): MapStep {
+  const changes = builder.describe(step.changes);
   return {
     id: unique(slug(step.label), ids),
     title: step.label,
-    text: stepText(builder, step, isLast, end),
+    text: stepText(step, changes, isLast, end),
     show: [],
     current: [],
     edges: [],
-    log: step.changes.map((c) => builder.describe(c)),
+    log: changes,
     ...(step.details !== undefined
       ? { deeper: [{ title: step.details, href: `#${slug(step.details)}` }] }
       : {}),

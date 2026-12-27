@@ -255,7 +255,7 @@ Release conflicting anchors prioritising hinted boxes. Try bounded nearby offset
 first checked feasible choice. Axis order, conditional separations, bounded row elimination
 and grid search can miss solutions. No guarantee of nearest placement, fewest moves, minimum
 area or uniqueness. Fixed coordinates require equal finite bounds ([ADR
-0027](adr/0043-placement-routing-and-geometry.md)).
+0043](adr/0043-placement-routing-and-geometry.md)).
 
 Retain free arrows, required sides and exact pins on rerouting. Stages check the hints they
 apply. After placement verify sides and centres independently, including isolated pins. Reject

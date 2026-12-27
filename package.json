@@ -1,6 +1,6 @@
 {
   "name": "@metronforge/concept-map",
-  "version": "1.12.0",
+  "version": "1.12.1",
   "description": "Step-by-step maps of processes, with a check that the story can really happen",
   "keywords": [
     "diagram",

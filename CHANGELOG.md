@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.1](https://github.com/metronforge/concept-map/compare/v1.12.0...v1.12.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* fit large maps into the preview page ([#657](https://github.com/metronforge/concept-map/issues/657)) ([20ea4c5](https://github.com/metronforge/concept-map/commit/20ea4c5b65989036b4e6b8c1c4bac09a7367186c))
+
 ## [1.12.0](https://github.com/metronforge/concept-map/compare/v1.11.0...v1.12.0) (2026-12-27)
 
 

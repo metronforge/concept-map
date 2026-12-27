@@ -66,7 +66,7 @@ export function scenario(s: ScenarioDecl): string {
   body.push(...items(s.items, 2));
   for (const end of s.ends) {
     const checks = conditions(end.conditions).map((text, i) =>
-      line(end.conditions[i]!, text),
+      line(end.conditions[i]!, text, 4),
     );
     body.push(block(end.span, "end " + quote(end.label), checks));
   }

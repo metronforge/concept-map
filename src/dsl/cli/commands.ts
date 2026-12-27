@@ -1,53 +1,18 @@
 /// <reference types="node" />
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { basename } from "node:path";
 import type { SourceMap } from "../../schema.js";
 import { variables } from "../adapter/variables.js";
 import type { Trace } from "../interpreter.js";
 import { toSourceMap } from "../adapter.js";
-import { DslError, errorMessages } from "../errors.js";
 import { warningLine } from "../hint-warnings.js";
 import type { CheckOutput } from "./diagnostics.js";
 import { runAll, runScenario } from "../interpreter.js";
-import { parse } from "../parser.js";
 import type { Program } from "../program.js";
 import { severalOrders } from "./order-graph.js";
 import { isMapFile, loadProgram } from "./read.js";
-import { print } from "../print/index.js";
 
 const titleOf = (file: string) => basename(file, ".cmp");
-
-export function format(files: string[], checkOnly: boolean): number {
-  let status = 0;
-  let needsFormatting = false;
-  for (const file of files) {
-    try {
-      const source = readFileSync(file, "utf8");
-      const formatted = print(parse(source, file));
-      if (source === formatted) continue;
-      if (checkOnly) {
-        console.log(file);
-        needsFormatting = true;
-        status = 1;
-      } else {
-        writeFileSync(file, formatted);
-      }
-    } catch (error) {
-      if (!(
-        error instanceof DslError ||
-        (error instanceof Error && "code" in error)
-      ))
-        throw error;
-      for (const line of error instanceof DslError
-        ? errorMessages(error)
-        : [error.message])
-        console.error(line);
-      status = 1;
-    }
-  }
-  if (needsFormatting) console.error('run "concept-map fmt" with these files.');
-  return status;
-}
 
 function reportOmitted(file: string, traces: readonly Trace[]): void {
   for (const trace of traces) {
@@ -176,4 +141,5 @@ export async function watch(
   return 0;
 }
 
+export { format } from "./format.js";
 export { run } from "./run.js";

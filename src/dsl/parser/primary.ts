@@ -11,7 +11,6 @@ export function unary(reader: Reader, expression: Expression): Node {
   return reader.node(
     (text) => ({ kind: "unary", op: "-", operand: operand.expr, text }),
     minus.startOffset,
-    operand.end,
   );
 }
 
@@ -23,7 +22,6 @@ function postfix(reader: Reader, expression: Expression): Node {
     base = reader.node(
       (text) => ({ kind: "member", object, property: property.image, text }),
       base.start,
-      property.endOffset,
     );
   }
   return base;
@@ -44,11 +42,7 @@ function primary(reader: Reader, expression: Expression): Node {
     "false",
     "none",
   );
-  return reader.node(
-    (text) => literal(token, text),
-    token.startOffset,
-    token.endOffset,
-  );
+  return reader.node((text) => literal(token, text), token.startOffset);
 }
 
 function literal(token: Token, text: string): Expr {
@@ -66,11 +60,10 @@ function setLiteral(reader: Reader, expression: Expression): Node {
   const items = reader.at("}")
     ? []
     : reader.commaList(() => expression(reader).expr);
-  const close = reader.take("}");
+  reader.take("}");
   return reader.node(
     (text) => ({ kind: "set", items, text }),
     open.startOffset,
-    close.startOffset,
   );
 }
 
@@ -80,14 +73,12 @@ function nameOrCall(reader: Reader, expression: Expression): Node {
     return reader.node(
       (text) => ({ kind: "name", name: name.image, text }),
       name.startOffset,
-      name.endOffset,
     );
   const args = argumentsUntilClose(reader, expression);
-  const close = reader.take(")");
+  reader.take(")");
   return reader.node(
     (text) => ({ kind: "call", callee: name.image, args, text }),
     name.startOffset,
-    close.startOffset,
   );
 }
 

@@ -8,6 +8,8 @@ import { isDslError } from "../../src/dsl/errors.js";
 import { runAll } from "../../src/dsl/interpreter.js";
 import { parse } from "../../src/dsl/parser.js";
 import { print } from "../../src/dsl/print/index.js";
+import { expression } from "../../src/dsl/print/expressions.js";
+import type { Expr, FileAst } from "../../src/dsl/ast.js";
 import { loadProgram } from "../../src/dsl/program.js";
 import { legacyFileAst } from "../dsl/arbitrary.js";
 import { parse as reference } from "../dsl/reference/parser.js";
@@ -120,6 +122,22 @@ test("the corpus, library and every rejection match the reference at the same po
   }
 });
 
+/** The reference cuts an expression's text out of the source, with its line
+ * breaks and sometimes half a pair of parentheses. Ours is what `fmt` prints. */
+function withPrintedText(ast: FileAst): FileAst {
+  const visit = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(visit);
+    if (typeof value !== "object" || value === null) return value;
+    const copy = Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, visit(item)]),
+    );
+    return "text" in value && "kind" in value
+      ? { ...copy, text: expression(value as Expr) }
+      : copy;
+  };
+  return visit(ast) as FileAst;
+}
+
 function mutate(
   source: string,
   seed: number,
@@ -157,12 +175,12 @@ test("matches 6250 printed programs and single-token changes", () => {
   fc.assert(
     fc.property(legacyFileAst, fc.nat(), (ast, seed) => {
       const text = print(ast);
-      assert.deepEqual(parse(text), reference(text));
+      assert.deepEqual(parse(text), withPrintedText(reference(text)));
       for (const kind of ["remove", "double", "swap", "cut"] as const) {
         const edited = mutate(text, seed, kind);
         compare(
           outcome(() => parse(edited)),
-          outcome(() => reference(edited)),
+          outcome(() => withPrintedText(reference(edited))),
           kind + ":\n" + edited,
         );
       }

@@ -67,25 +67,32 @@ function unchangedStep(
   current: ReadonlyMap<string, string>,
   out: MapStep,
 ): string | undefined {
-  // Nothing changed: a loop on the state of the first entity the step names.
-  // The step's entities in argument order, each followed by the entities it
-  // links to (a locator leads to its element).
+  // Nothing changed: a loop on the state of the first visible subject.
+  const subject = stateSubjects(step).find((r) => current.has(r));
+  const node = subject === undefined ? undefined : current.get(subject);
+  if (node !== undefined) {
+    out.current.push(node);
+    const refused = step.refused !== undefined;
+    if (!refused || step.by !== undefined)
+      out.edges.push(builder.edge(node, node, edgeLabel(step), refused));
+  } else {
+    // The step acts on something outside the view: keep the current states lit.
+    out.current.push(...current.values());
+  }
+  return node;
+}
+
+function stateSubjects(step: StepTrace): string[] {
+  // Each entity argument is followed by the entities it links to.
   const candidates = step.args.filter(isRef).flatMap((a) => [
     a.ref,
     ...Object.values(step.state[a.ref] ?? {})
       .filter(isRef)
       .map((v) => v.ref),
   ]);
-  const subject = candidates.find((r) => current.has(r));
-  const node = subject === undefined ? undefined : current.get(subject);
-  if (node !== undefined) {
-    out.current.push(node);
-    out.edges.push(builder.edge(node, node, edgeLabel(step)));
-  } else {
-    // The step acts on something outside the view: keep the current states lit.
-    out.current.push(...current.values());
-  }
-  return node;
+  if (step.refused !== undefined && step.by !== undefined)
+    candidates.push(step.by);
+  return candidates;
 }
 
 export function statesSteps(
@@ -121,15 +128,25 @@ function startingNodes(
   props: Map<string, string[]>,
 ) {
   // Listed entities are drawn even when this scenario leaves them unchanged.
-  const touched = new Set(
-    trace.viewOf ?? trace.steps.flatMap((s) => s.changes.map((c) => c.entity)),
-  );
+  const touched = trace.viewOf ?? touchedStates(trace);
   return new Map(
     Array.from(touched, (entity) => [
       entity,
       stateNode(builder, entity, props.get(entity) ?? [], trace.start),
     ]),
   );
+}
+
+function touchedStates(trace: Trace): Set<string> {
+  const touched = new Set(
+    trace.steps.flatMap((step) => step.changes.map((c) => c.entity)),
+  );
+  for (const step of trace.steps) {
+    if (step.refused === undefined || step.by === undefined) continue;
+    const subjects = stateSubjects(step);
+    if (!subjects.some((ref) => touched.has(ref))) touched.add(subjects[0]!);
+  }
+  return touched;
 }
 
 function changedStates(

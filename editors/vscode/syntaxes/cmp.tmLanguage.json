@@ -7,6 +7,7 @@
     { "include": "#string" },
     { "include": "#presentation" },
     { "include": "#declaration" },
+    { "include": "#step" },
     { "include": "#keyword" },
     { "include": "#constant" },
     { "include": "#number" },
@@ -69,6 +70,45 @@
             "2": { "name": "entity.name.type.cmp" }
           }
         }
+      ]
+    },
+    "step": {
+      "begin": "\\bstep\\b",
+      "beginCaptures": { "0": { "name": "keyword.control.cmp" } },
+      "end": "(\\brefused\\b)|(?=\\b(?:outcome|actual|note|after|step|parallel|lane|repeat|end)\\b|\\})",
+      "endCaptures": { "1": { "name": "keyword.control.cmp" } },
+      "patterns": [
+        { "include": "#comment" },
+        { "include": "#string" },
+        {
+          "begin": ":",
+          "end": "(?<=\\))",
+          "patterns": [
+            { "include": "#comment" },
+            { "include": "#call" },
+            { "include": "#arguments" }
+          ]
+        },
+        {
+          "begin": "\\bby\\b",
+          "beginCaptures": { "0": { "name": "keyword.control.cmp" } },
+          "end": "[A-Za-z_][A-Za-z0-9_]*|(?=\\})",
+          "patterns": [{ "include": "#comment" }]
+        }
+      ]
+    },
+    "arguments": {
+      "begin": "\\(",
+      "end": "\\)",
+      "patterns": [
+        { "include": "#comment" },
+        { "include": "#string" },
+        { "include": "#arguments" },
+        { "include": "#keyword" },
+        { "include": "#constant" },
+        { "include": "#number" },
+        { "include": "#operator" },
+        { "include": "#call" }
       ]
     },
     "keyword": {

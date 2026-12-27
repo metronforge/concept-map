@@ -7,6 +7,7 @@ import {
 } from "../interpreter.js";
 import { equal } from "../interpreter/values.js";
 import type { Program } from "../program.js";
+import { refusalReason } from "./refusal.js";
 
 interface MapNode {
   label: string;
@@ -141,6 +142,10 @@ export class Builder {
     return id;
   }
 
+  refusalReason(step: StepTrace): string {
+    return refusalReason(this.program, step);
+  }
+
   /**
    * Draws what actually happened beside the expected step: a failure-styled
    * node reached by a dashed arrow from where the step started.
@@ -151,7 +156,12 @@ export class Builder {
     out: MapStep,
     scenario: string,
   ): void {
-    if (step.actual === undefined || anchor === undefined) return;
+    if (
+      step.actual === undefined ||
+      anchor === undefined ||
+      (step.refused !== undefined && step.by === undefined)
+    )
+      return;
     const anchorNode = this.nodes[anchor];
     const id = unique(
       slug(`${scenario}-${step.label}-actual`),

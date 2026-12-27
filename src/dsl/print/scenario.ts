@@ -7,6 +7,7 @@ function step(s: Step, indent: number): string {
   const attributes: string[] = [];
   if (s.by) attributes.push("by " + s.by);
   if (s.outcome) attributes.push("outcome " + s.outcome);
+  if (s.refused) attributes.push("refused");
   if (s.actual !== undefined) attributes.push("actual " + quote(s.actual));
   if (s.note !== undefined) attributes.push("note " + quote(s.note));
   if (s.after) attributes.push("after " + s.after.map(quote).join(", "));

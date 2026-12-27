@@ -38,6 +38,7 @@ function advice(
   error: DslError,
   after: ReturnType<typeof allOrders>["after"],
 ) {
+  if (error.code === "ambiguous-refusal") return;
   const wait = afterFix(scenario, after);
   if (error.code !== "no-end") return wait;
   const end = "add an end for this result";

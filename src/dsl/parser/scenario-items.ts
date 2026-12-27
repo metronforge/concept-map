@@ -1,4 +1,5 @@
 import type { Lane, ScenarioItem, Step } from "../ast.js";
+import { DslSyntaxError } from "../errors.js";
 import { placeStep } from "../ast/step-position.js";
 import { expression } from "./expressions.js";
 import { argumentsUntilClose } from "./primary.js";
@@ -62,9 +63,16 @@ function stepAttributes(
   reader: Reader,
   tokens: Token[],
   names: Map<"op" | "by" | "outcome", Token>,
-): Pick<Step, "by" | "outcome" | "actual" | "note" | "after"> {
+): Pick<Step, "by" | "outcome" | "refused" | "actual" | "note" | "after"> {
   const by = stepAttribute(reader, tokens, "by", "name", names);
   const outcome = stepAttribute(reader, tokens, "outcome", "name", names);
+  const marker = reader.peek();
+  const refused = marker.kind === "name" && marker.image === "refused";
+  if (refused) {
+    if (outcome !== undefined) exclusiveRefusal(reader, marker);
+    tokens.push(reader.take("name"));
+    if (reader.at("outcome")) exclusiveRefusal(reader, reader.peek());
+  }
   const actual = stepAttribute(reader, tokens, "actual", "string literal");
   const note = stepAttribute(reader, tokens, "note", "string literal");
   const after = reader.accept("after");
@@ -72,10 +80,19 @@ function stepAttributes(
   return {
     ...(by !== undefined ? { by } : {}),
     ...(outcome !== undefined ? { outcome } : {}),
+    ...(refused ? { refused: true } : {}),
     ...(actual !== undefined ? { actual } : {}),
     ...(note !== undefined ? { note } : {}),
     ...(after ? { after: reader.commaList(() => reader.string()) } : {}),
   };
+}
+
+function exclusiveRefusal(reader: Reader, token: Token): never {
+  const start = reader.place(token);
+  throw new DslSyntaxError("a step can have either outcome or refused", start, {
+    code: "unexpected-token",
+    end: { ...start, column: token.endColumn + 1 },
+  });
 }
 
 function stepAttribute(

@@ -1,0 +1,6 @@
+// expect-error: run was not refused: it has no requires
+op run()
+
+scenario "An allowed call" {
+  step "Expect refusal": run() refused
+}

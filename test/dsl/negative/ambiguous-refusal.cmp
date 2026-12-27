@@ -1,0 +1,8 @@
+// expect-error: run has several false conditions: approved; ready
+op run(approved: boolean, ready: boolean) {
+  requires approved and ready
+}
+
+scenario "Two false conditions" {
+  step "Expect refusal": run(false, false) refused
+}

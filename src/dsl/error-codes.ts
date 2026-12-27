@@ -40,6 +40,8 @@ export const errorCodes = [
   "ambiguous-outcome",
   "invalid-start",
   "double-assignment",
+  "not-refused",
+  "ambiguous-refusal",
   "unreachable-end",
   "orders-incomplete",
   "invalid-json",

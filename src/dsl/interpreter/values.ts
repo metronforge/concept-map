@@ -41,6 +41,7 @@ export interface StepTrace {
   readonly args: readonly Val[];
   readonly by?: string;
   readonly outcome?: string;
+  readonly refused?: string;
   readonly details?: string;
   readonly actual?: string;
   readonly note?: string;

@@ -55,8 +55,8 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Labels beside headings. Measured 56275 B + 100 B.
-    limit: "56375 B",
+    // Labels beside headings. Measured 56866 B + 100 B.
+    limit: "56966 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -65,8 +65,8 @@ const cases = [
       "dist/dom/index.js": "{ MapPlayer, connectConcepts }",
     },
     gzip: true,
-    // Labels beside headings. Measured 30080 B + 100 B.
-    limit: "30180 B",
+    // Labels beside headings. Measured 30563 B + 100 B.
+    limit: "30663 B",
   },
   {
     name: "server render (pre-resolved map)",

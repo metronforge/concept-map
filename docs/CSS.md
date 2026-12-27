@@ -31,6 +31,7 @@ Set these properties on the figure or a host rule. Defaults are neutral.
 
 - `--cmap-min-text` — minimum screen size for each kind of fitted text (default 10.5px).
 - `--cmap-kind-<id>` — public stroke colour of the node’s `.kind-icon`. It overrides the kind colour, which defaults to the layer colour. Select the node by `data-kind`.
+- `--cmap-map-height` — the largest height of the map area, such as `70vh`. No limit by default.
 - `--cmap-accent` — host colour.
 - `--cmap-accent-low` — host colour.
 - `--cmap-frame` — frame outline colour.

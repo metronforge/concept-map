@@ -101,7 +101,9 @@ async function exercise(page: Page, map: ResolvedMap) {
     expect(result.count).toBeGreaterThan(0);
     expect(result.clipped).toEqual([]);
     expect(result.origin).toEqual(view.slice(0, 2));
-    expect(Number(result.width)).toBeCloseTo((view[2] * 16) / 10.5, 4);
+    // expectPageSize checks how much smaller a small frame may show it.
+    const natural = (view[2] * 16) / 10.5;
+    expect(Number(result.width)).toBeLessThanOrEqual(natural + 0.001);
     expect(result.centres).toEqual(centres);
     await expectPageSize(page);
   };

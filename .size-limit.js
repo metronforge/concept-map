@@ -55,8 +55,8 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Outside clock support. Measured 55874 B + 100 B.
-    limit: "55974 B",
+    // Labels beside headings. Measured 56275 B + 100 B.
+    limit: "56375 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -65,8 +65,8 @@ const cases = [
       "dist/dom/index.js": "{ MapPlayer, connectConcepts }",
     },
     gzip: true,
-    // Outside clock support. Measured 29760 B + 100 B.
-    limit: "29860 B",
+    // Labels beside headings. Measured 30080 B + 100 B.
+    limit: "30180 B",
   },
   {
     name: "server render (pre-resolved map)",
@@ -97,29 +97,29 @@ const cases = [
       "dist/layout/index.js": "{ layout, fontTableMeasurer }",
     },
     gzip: true,
-    // Loop head spacing. Measured 34446 B + 100 B.
-    limit: "34546 B",
+    // Labels beside headings. Measured 37134 B + 100 B.
+    limit: "37234 B",
   },
   {
     name: "placement state: pins, same-rank groups, stated relations (on-demand entry)",
     path: "dist/layout/place-stated-request.js",
     gzip: true,
-    // Loop head spacing. Measured 55984 B + 100 B.
-    limit: "56084 B",
+    // Labels beside headings. Measured 56374 B + 100 B.
+    limit: "56474 B",
   },
   {
     name: "preferred sketch placement (standalone on-demand entry)",
     path: "dist/layout/place-sketch.js",
     gzip: true,
-    // Loop head spacing. Measured 42149 B + 100 B.
-    limit: "42249 B",
+    // Labels beside headings. Measured 42546 B + 100 B.
+    limit: "42646 B",
   },
   {
     name: "joint sketch selection (standalone on-demand entry)",
     path: "dist/layout/finish-sketch.js",
     gzip: true,
-    // Loop head spacing. Measured 44573 B + 100 B.
-    limit: "44673 B",
+    // Labels beside headings. Measured 44879 B + 100 B.
+    limit: "44979 B",
   },
   {
     name: "channel routing (standalone on-demand entry)",
@@ -132,15 +132,15 @@ const cases = [
     name: "box obstruction repair (standalone on-demand entry)",
     path: "dist/layout/route/repair-obstructions.js",
     gzip: true,
-    // Loop head spacing. Measured 22486 B + 100 B.
-    limit: "22586 B",
+    // Labels beside headings. Measured 22824 B + 100 B.
+    limit: "22924 B",
   },
   {
     name: "right-angled routing (standalone on-demand entry)",
     path: "dist/layout/route/right-angled.js",
     gzip: true,
-    // Refuse a proposal before its labels are placed. Measured 31331 B + 100 B.
-    limit: "31431 B",
+    // Labels beside headings. Measured 31644 B + 100 B.
+    limit: "31744 B",
   },
   {
     name: "layout check (quality report with font tables, without Zod)",

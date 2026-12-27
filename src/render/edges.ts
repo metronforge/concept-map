@@ -1,3 +1,4 @@
+import { arrowheadSize } from "../schema/arrowhead.js";
 import type { ResolvedMap } from "../schema.js";
 import type { Frame } from "../frame.js";
 import { escapeHtml as esc } from "./inline.js";
@@ -7,7 +8,9 @@ function color(id: string, fallback: string) {
 }
 
 function marker(id: string, refX: number, fill: string, attrs = "") {
-  return `<marker id="${id}" viewBox="0 0 8 8" refX="${refX}" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"${attrs}><path d="M0,0 L8,4 L0,8 z" fill="${fill}"></path></marker>`;
+  const size = arrowheadSize;
+  const half = size / 2;
+  return `<marker id="${id}" viewBox="0 0 ${size} ${size}" refX="${refX}" refY="${half}" markerWidth="${size}" markerHeight="${size}" markerUnits="userSpaceOnUse" orient="auto-start-reverse"${attrs}><path d="M0,0 L${size},${half} L0,${size} z" fill="${fill}"></path></marker>`;
 }
 
 function kindMarker(base: string, kind: string) {
@@ -15,7 +18,9 @@ function kindMarker(base: string, kind: string) {
 }
 
 export function arrowMarkers(map: ResolvedMap, base: string) {
-  const refX = Object.values(map.kinds ?? {}).some((k) => k.shape) ? 8 : 7;
+  const refX = Object.values(map.kinds ?? {}).some((k) => k.shape)
+    ? arrowheadSize
+    : arrowheadSize - 1;
   let html = marker(base, refX, "var(--cmap-muted-fg)");
   if (map.edgeKinds) {
     const used = new Set(Object.values(map.edges).map((edge) => edge.kind));

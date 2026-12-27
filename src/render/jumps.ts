@@ -1,11 +1,9 @@
+import { arrowheadSize } from "../schema/arrowhead.js";
 import { pathPen } from "../model/path.js";
 import type { ResolvedMap } from "../schema.js";
 import type { PathSegment } from "../schema/path-syntax.js";
 
 const R = 4;
-/** Length of the arrowhead drawn at a path's last point. */
-const HEAD = 8;
-
 interface Stretch {
   id: string;
   axis: number;
@@ -61,7 +59,7 @@ function collect(id: string, path: string, axes: Stretch[][]) {
       from: a[axis],
       to: b[axis],
       fixed: a[1 - axis],
-      end: index === segments.length - 1 ? R + HEAD : R,
+      end: index === segments.length - 1 ? R + arrowheadSize : R,
       jumps: [],
     };
     axes[axis].push(lines[index]);

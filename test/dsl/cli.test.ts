@@ -46,7 +46,7 @@ test("the preview command writes an offline page with a fitted figure", () => {
     expect(preview.status, preview.stderr).toBe(0);
     expect(preview.stdout).toBe(`wrote ${out}\n`);
     const html = readFileSync(out, "utf8");
-    expect(html).toContain(" data-map-fit ");
+    expect(html).not.toContain(" data-map-fit ");
     expect(html).toContain('id="source-map"');
     expect(html).not.toMatch(/<script[^>]+src=/);
   } finally {

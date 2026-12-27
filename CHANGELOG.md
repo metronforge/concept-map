@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.9.0](https://github.com/metronforge/concept-map/compare/v1.8.0...v1.9.0) (2026-12-27)
+
+
+### Features
+
+* draft a process from a Playwright run ([faa4272](https://github.com/metronforge/concept-map/commit/faa42720f73d2f18e8a29c60499d496cad32b790))
+
+
+### Bug Fixes
+
+* give loops on one box more room ([#637](https://github.com/metronforge/concept-map/issues/637)) ([7658699](https://github.com/metronforge/concept-map/commit/76586996d559c83b5996e527779af03f1b8caa4d))
+
 ## [1.8.0](https://github.com/metronforge/concept-map/compare/v1.7.0...v1.8.0) (2026-12-27)
 
 

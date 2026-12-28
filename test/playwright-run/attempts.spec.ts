@@ -94,3 +94,14 @@ test("wrong visibility", async ({ page }) => {
     timeout: 600,
   });
 });
+
+test("yield while checking Continue", async ({ page }) => {
+  await page.goto("/");
+  const enabled = expect(
+    page.getByRole("button", { name: "Continue" }),
+  ).toBeEnabled();
+  // Keep the two start times distinct on a millisecond clock.
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  await page.getByRole("button", { name: "Prepare" }).click();
+  await enabled;
+});

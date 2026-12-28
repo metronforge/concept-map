@@ -42,7 +42,24 @@ const checks = fc.array(
   { minLength: 1, maxLength: 12 },
 );
 
+function overlappingRuns() {
+  fc.assert(
+    fc.property(events, fc.integer({ min: 2, max: 1000 }), (list, overlap) => {
+      const recorded = run([
+        ...list,
+        { ...enabled, duration: 100 + overlap },
+        clear,
+      ]);
+      const result = replay(recorded, recorded);
+      expect(result.ok, result.report.join("\n")).toBe(true);
+      expect(result.source).toContain("ran beside");
+    }),
+    { seed: 678, numRuns: 60 },
+  );
+}
+
 test("a run passes on its own draft, whatever it contains", () => {
+  overlappingRuns();
   fc.assert(
     fc.property(checks, (list) => {
       const file = runFile.parse(run(list.flatMap((check) => [clear, check])));

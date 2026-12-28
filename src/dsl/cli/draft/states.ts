@@ -2,6 +2,7 @@ import type { RunEvent } from "../../../schema/playwright-run.js";
 import type { DraftRules } from "../../../schema/playwright-rules.js";
 import { checkedEvents, orderedEvents } from "./events.js";
 import { explicitGroups } from "./groups.js";
+import { beside } from "./beside.js";
 import {
   actionText,
   checkText,
@@ -9,7 +10,7 @@ import {
   expectation,
   knownExpectation,
 } from "./phrases.js";
-import { actualText, stateNote } from "./notes.js";
+import { actualText, stateNote, besideNote } from "./notes.js";
 import { after, partsOf, type Part } from "./parts.js";
 import { segmentsOf } from "./segments.js";
 import { unitReader, type Unit } from "./units.js";
@@ -24,6 +25,7 @@ export interface StateStep {
   title: string;
   events: RunEvent[];
   note?: string;
+  beside?: number;
   failed?: RunEvent;
 }
 
@@ -159,7 +161,13 @@ export function stateSteps(
       last.state = label(last.failed) + ` +${checks.length - 1}`;
     return parts;
   });
-  // A later visit can turn the failed state into a loop.
+  const actionFor = beside(visible);
+  for (const step of steps) besideNote(step, actionFor, label, rules.names);
+  return resolveNames(steps, names);
+}
+
+// A later visit can turn the failed state into a loop.
+function resolveNames(steps: StateStep[], names: StateNames) {
   for (const step of steps) {
     if (step.state === step.usual) continue;
     // The usual name can already be the failed check, with a number.

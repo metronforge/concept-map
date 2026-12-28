@@ -38,6 +38,8 @@ The reporter, run format and draft command are experimental and outside [the lan
 
 A box is what the test checks. The arrow to it shows the last action before the checks, and `+4` counts the actions before that one. The step lists them all. Equal checks lead back to the same box only when the run identifies every expected value. For styles and attributes the run names the property alone. Repeated checks with unknown values get separate numbered boxes. An arrow takes the name of a `test.step`, or `before the test` for hooks, if it covers all of their actions. A long stretch without checks also breaks where a form is sent. Such a box begins with `After:`. A test without assertions on the page uses the answers to its requests.
 
+A note asks about a missing `await` when a check runs beside a later action (possibly on purpose with `Promise.all`), but the run cannot reveal an unawaited action or a check Playwright dropped when the test ended.
+
 Add `--rules rules.json` to hide events, name targets or group consecutive test actions. A name rule takes an event or only its target. Use it for CSS locators.
 
 ```json

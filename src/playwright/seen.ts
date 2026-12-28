@@ -18,7 +18,7 @@ export function seen(check: Check, message: string, text?: boolean) {
   if (!body || !/^Timeout: *\d+ms/m.test(body)) return;
   const line = /^Received(?: string)?: *(.+)$/m.exec(body);
   if (!line) {
-    if (/^- Expected +- \d+\r?\n\+ Received +\+ \d+/m.test(body))
+    if (/^- Expected[a-z ]* +- \d+\r?\n\+ Received[a-z ]* +\+ \d+/m.test(body))
       check.seen = "opposite";
     else if (/^Error: element\(s\) not found$/m.test(body))
       check.seen = "missing";

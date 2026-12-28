@@ -79,6 +79,7 @@ test("reads only certain single-line values", () => {
   ).toBe("/path");
   for (const body of [
     "- Expected  - 1\n+ Received  + 2",
+    "- Expected substring  - 1\n+ Received string     + 2",
     'Received: ["a"]',
     'Received: "unfinished',
     'Received: ""',

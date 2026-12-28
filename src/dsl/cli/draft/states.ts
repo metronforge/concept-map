@@ -137,9 +137,11 @@ export function stateSteps(
   // A later visit can turn the failed state into a loop.
   for (const step of steps) {
     if (step.state === step.usual) continue;
-    step.state = names.repeated.has(step.usual)
-      ? step.usual
-      : names.unused(step.state);
+    // The usual name can already be the failed check, with a number.
+    step.state =
+      names.repeated.has(step.usual) || step.usual.startsWith(step.state + " (")
+        ? step.usual
+        : names.unused(step.state);
   }
   return steps;
 }

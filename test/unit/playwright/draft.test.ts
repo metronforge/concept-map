@@ -159,6 +159,24 @@ test("shows where a failed test stops", () => {
   );
 });
 
+test("a failed check that already names its box does not number it again", () => {
+  const list = state("List", "toBeVisible");
+  const failed = { ...list, failed: true };
+  const run = { ...observed(), status: "failed" as const };
+  const events = inOrder([
+    list,
+    state("First", "toBeVisible"),
+    visit("click", "Next"),
+    state("Page", "toBeHidden"),
+    visit("click", "Back"),
+    failed,
+    state("Second", "toBeVisible"),
+  ]);
+  expect(makeDraft({ ...run, events })).toContain(
+    'end "Expected: List is shown +1 (2)"',
+  );
+});
+
 test("reports unmatched rules with the closest event, and rejects nonconsecutive groups", () => {
   expect(() => makeDraft(observed(), { hide: ["GET /resit"] })).toThrow(
     'Hide rule matches no event "GET /resit". Closest event is "GET /reset".',

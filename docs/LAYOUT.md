@@ -14,6 +14,25 @@ const source = SourceMapSchema.parse(json);
 const resolved = await layout(source, dagreEngine);
 ```
 
+## Size of a map
+
+We test drawings with up to **60 boxes and 70 arrows at natural width**.
+Above either count, `concept-map check map.json` and `concept-map check --drawing file.cmp`
+warn and continue. Larger maps can be slow or hard to read.
+
+The table shows hard defects for dagre / ELK on sample maps without pins.
+
+| Shape                    | Boxes | Arrows | Natural width |      39 em |
+| ------------------------ | ----: | -----: | ------------: | ---------: |
+| Tree                     |    15 |     14 |         0 / 0 |      0 / 0 |
+| Tree                     |    30 |     29 |         0 / 0 |   109 / 55 |
+| Tree                     |    60 |     59 |         0 / 0 | 1003 / 918 |
+| Chain with return arrows |    60 |     70 |         0 / 0 |      0 / 0 |
+
+For a narrow column, use `"direction": "down"` (the default), put fewer branches
+side by side or [show arrow labels in the panel](#arrow-labels-in-the-panel).
+If the drawing is still crowded, split it into smaller stories.
+
 ## Validation boundary
 
 `layout` parses and checks references before measurement or placement. It preserves complete hand geometry, rejects partial geometry and leaves input untouched.

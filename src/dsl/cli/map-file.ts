@@ -19,6 +19,7 @@ import { DslModelError } from "../errors.js";
 import { hintWarnings } from "../hint-warnings.js";
 import type { LayoutOptions } from "../../layout/types.js";
 import type { Program } from "../program.js";
+import { sizeWarning } from "./map-size.js";
 import type { CheckOutput } from "./diagnostics.js";
 import { namedDefects } from "./drawing-defects.js";
 import { drawingNames } from "./drawing-names.js";
@@ -54,16 +55,6 @@ function readMap(file: string): SourceMap | ResolvedMap | MapDiagnostic[] {
   return result.success
     ? result.data
     : schemaDiagnostics(result.error.issues, input);
-}
-
-async function inspect(
-  file: string,
-  options: LayoutOptions,
-): Promise<string | Diagnostic[]> {
-  const map = readMap(file);
-  if (Array.isArray(map)) return map;
-  const references = referenceDiagnostics(map);
-  return references.length ? references : inspectDrawing(map, options);
 }
 
 const mapDefects = (report: LayoutReport) =>
@@ -116,9 +107,15 @@ export async function checkMapFile(
   file: string,
   output: CheckOutput,
 ): Promise<boolean> {
+  const map = readMap(file);
+  if (Array.isArray(map)) return report(file, map, output);
+  const references = referenceDiagnostics(map);
+  if (references.length) return report(file, references, output);
+  const warning = sizeWarning(map);
+  if (warning) output.warning(file, warning);
   return report(
     file,
-    await inspect(file, {
+    await inspectDrawing(map, {
       onUnsupportedHints: hintWarnings(
         (warning) => output.warning(file, warning),
         undefined,
@@ -137,6 +134,8 @@ export async function checkDrawing(
   map: SourceMap,
   output: CheckOutput,
 ): Promise<boolean> {
+  const warning = sizeWarning(map);
+  if (warning) output.warning(file, { ...warning, path: undefined });
   const names = drawingNames(program, map);
   return report(
     file,

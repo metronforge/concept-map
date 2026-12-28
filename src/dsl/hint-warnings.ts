@@ -2,7 +2,7 @@ import type { UnsupportedHint } from "../layout/types.js";
 import type { PlaceDecl, Span } from "./ast.js";
 
 export interface HintWarning {
-  readonly path: string;
+  readonly path?: string;
   readonly message: string;
   readonly span?: Span;
 }
@@ -86,6 +86,8 @@ export function warningLine(file: string, warning: HintWarning) {
   const { span, path, message } = warning;
   const at = span
     ? `${span.file}:${span.line}:${span.column}`
-    : `${file}:${path}`;
+    : path
+      ? `${file}:${path}`
+      : file;
   return `warning  ${at}: ${message}`;
 }

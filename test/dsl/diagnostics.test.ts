@@ -1,3 +1,4 @@
+import { scaleMap } from "../../scripts/layout-scale.mjs";
 import { spawnSync } from "node:child_process";
 import {
   mkdtempSync,
@@ -57,9 +58,9 @@ function orderCodes(covered: Set<string>) {
 }
 
 async function mapCodes(covered: Set<string>) {
-  const source = JSON.parse(
-    readFileSync(join(repo, "examples/coffee/map.json"), "utf8"),
-  );
+  const source = JSON.parse(readFileSync("examples/coffee/map.json", "utf8"));
+  const large = scaleMap({ count: 61, shape: "tree", pins: false });
+  write("large.json", JSON.stringify(large));
   write("syntax.json", "{");
   write("keys.json", JSON.stringify({ ...source, extra: true }));
   write(
@@ -71,6 +72,7 @@ async function mapCodes(covered: Set<string>) {
   second!.box = [...first!.box];
   write("drawn.json", JSON.stringify(drawing));
   const { status, files } = checkJson(
+    "large.json",
     "syntax.json",
     "keys.json",
     "reference.json",

@@ -1,3 +1,4 @@
+import { sizeWarning } from "../../src/dsl/cli/map-size.js";
 import { describe, expect, test } from "vitest";
 import {
   runScaleCase,
@@ -47,4 +48,23 @@ describe.each(["dagre", "elk"])("layout measurement with %s", (engine) => {
     expect(result.status).toBe("same-rank-routing");
     expect(result).not.toHaveProperty("hard");
   });
+});
+
+describe.each(["dagre", "elk"])("tested map sizes with %s", (engine) => {
+  for (const [shape, widthEm] of [
+    ["tree", null],
+    ["returns", null],
+    ["returns", 39],
+  ] as const) {
+    test.each([15, 30, 60])(
+      `${shape} at ${widthEm ?? "natural"} width draws %i boxes without defects or size warnings`,
+      async (count) => {
+        const input = { count, engine, shape, widthEm, pins: false };
+        const row = await runScaleCase(input);
+        expect(row).toMatchObject({ status: "drawn", hard: 0 });
+        expect(sizeWarning(scaleMap(input))).toBeUndefined();
+      },
+      65_000,
+    );
+  }
 });

@@ -49,6 +49,7 @@ export const errorCodes = [
   "unknown-field",
   "drawing-defect",
   "hint-not-followed",
+  "map-too-large",
 ] as const;
 
 /** Stable diagnostic identifier. @beta @experimental */

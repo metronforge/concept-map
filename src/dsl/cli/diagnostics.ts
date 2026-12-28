@@ -64,7 +64,7 @@ export class CheckOutput {
     }
   }
 
-  warning(file: string, warning: HintWarning) {
+  warning(file: string, warning: HintWarning & { code?: "map-too-large" }) {
     if (!this.json) {
       this.line(warningLine(file, warning));
       return;
@@ -72,7 +72,7 @@ export class CheckOutput {
     const name = warning.span?.file ?? file;
     this.file(name);
     const error = new DslModelError(warning.message, warning.span, undefined, {
-      code: "hint-not-followed",
+      code: warning.code ?? "hint-not-followed",
     });
     const item = diagnostic(error);
     this.files.get(name)!.push({

@@ -53,3 +53,34 @@ test("sign in fails", async ({ page }) => {
     timeout: 600,
   });
 });
+
+test("watch requests across pages", async ({ page, browser }) => {
+  await page.goto("/");
+  const opened = page.waitForEvent("popup");
+  await page.evaluate(() => {
+    window.open("/");
+  });
+  const popup = await opened;
+  await popup.waitForLoadState();
+  const context = await browser.newContext();
+  try {
+    const second = await context.newPage();
+    await second.goto(page.url());
+    for (const [target, path] of [
+      [popup, "/popup"],
+      [second, "/second"],
+    ] as const) {
+      const status = await target.evaluate(async (path) => {
+        const reply = await fetch(path + "?token=secret-query-value", {
+          headers: { "X-Proof": "secret-header-value" },
+        });
+        await reply.text();
+        return reply.status;
+      }, path);
+      expect(status).toBe(200);
+    }
+    await expect(second.getByTestId("status")).toHaveText("Ready");
+  } finally {
+    await context.close();
+  }
+});

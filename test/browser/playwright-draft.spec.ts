@@ -128,6 +128,20 @@ async function checkAttempts(folder: string, files: string[]) {
   for (const draft of drafts) expect(draft).not.toMatch(/secret-|127\.0\.0\.1/);
 }
 
+function checkOtherPages(file: string) {
+  const attempt = runFile.parse(JSON.parse(readFileSync(file, "utf8")));
+  expect(attempt.status).toBe("passed");
+  expect(attempt.pageRequests).toBe(true);
+  expect(
+    attempt.events.flatMap((event) =>
+      event.action === "call" ? [event.target] : [],
+    ),
+  ).toEqual([
+    { method: "GET", path: "/popup", from: "page" },
+    { method: "GET", path: "/second", from: "page" },
+  ]);
+}
+
 async function checkHtmlReport(page: Page, address: string) {
   await page.goto(address + "/report");
   await page.getByText("sign in", { exact: true }).click();
@@ -140,7 +154,7 @@ test.skip(
   "The nested recorder test runs once in Chromium.",
 );
 
-test("drafts and checks four real Playwright attempts", async ({ page }) => {
+test("drafts and checks five real Playwright attempts", async ({ page }) => {
   test.setTimeout(90_000);
   const folder = mkdtempSync(join(tmpdir(), "concept-map-runs-"));
   const server = site(folder);
@@ -152,7 +166,8 @@ test("drafts and checks four real Playwright attempts", async ({ page }) => {
       throw new Error("No test server address.");
     const url = `http://127.0.0.1:${address.port}`;
     const files = await capture(folder, url);
-    expect(files).toHaveLength(4);
+    expect(files).toHaveLength(5);
+    checkOtherPages(join(folder, files[4]!));
     await checkAttempts(folder, files);
     await checkRecordedReplays(folder, files[1]!, files[2]!);
     await checkHtmlReport(page, url);

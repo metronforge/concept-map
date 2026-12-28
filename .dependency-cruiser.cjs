@@ -222,10 +222,21 @@ module.exports = {
       severity: "error",
       // The SVG path grammar is part of the format and has no dependencies;
       // playback and the geometry checker share it.
-      from: { path: "^src/model/" },
+      from: { path: "^src/model/", pathNot: "^src/model/flow-points[.]ts$" },
       to: {
         path: "^src/schema([.]ts$|/)",
         pathNot: "^src/schema/path-syntax[.]ts$",
+        dependencyTypesNot: ["type-only"],
+      },
+    },
+    {
+      // The dot waits on the same outline that the renderer draws.
+      name: "flow-points-only-outline-at-runtime",
+      severity: "error",
+      from: { path: "^src/model/flow-points[.]ts$" },
+      to: {
+        path: "^src/schema([.]ts$|/)",
+        pathNot: "^src/schema/outline[.]ts$",
         dependencyTypesNot: ["type-only"],
       },
     },

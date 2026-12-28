@@ -32,8 +32,16 @@ class Operations {
 }
 
 function comments(run: RunFile, steps: StateStep[]) {
+  const count = steps.reduce((total, step) => total + (step.beside ?? 0), 0);
   return [
     `// Playwright test ${dslText(run.title)} (${run.status}). A box is what the test checks, an arrow is what it does before.`,
+    ...(count
+      ? [
+          count === 1
+            ? "// 1 check ran beside an action. Is an await missing? The note names it."
+            : `// ${count} checks ran beside an action. Is an await missing? The notes name them.`,
+        ]
+      : []),
     ...(steps.some(({ state }) => /^After: /.test(state))
       ? ["// The test does not check a box that begins with After."]
       : []),

@@ -106,3 +106,30 @@ export function httpOutcome(event: RunEvent) {
     return event.response < 400 ? "ok" : "failed";
   if (event.failed) return "failed";
 }
+
+/** Count checks before removing identical questions from this step's note. */
+export function besideNote(
+  step: { events: RunEvent[]; note?: string; beside?: number },
+  actionFor: (event: RunEvent) => RunEvent | undefined,
+  label: (event: RunEvent) => string,
+  names: DraftRules["names"],
+) {
+  const questions = new Set<string>();
+  let count = 0;
+  for (const check of step.events) {
+    const action = actionFor(check);
+    if (!action) continue;
+    count++;
+    questions.add(
+      `The check "${label(check)}" ran beside "${actionText(action, names)}". Is an await missing?`,
+    );
+  }
+  if (!count) return;
+  step.beside = count;
+  const sentences = [...questions].slice(0, 3);
+  if (questions.size > 3)
+    sentences.push(
+      `and ${questions.size - 3} more checks ran beside an action.`,
+    );
+  step.note = (step.note ? step.note + ". " : "") + sentences.join(" ");
+}

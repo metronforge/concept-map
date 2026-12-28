@@ -16,18 +16,18 @@ const cases = [
     limit: "12565 B",
   },
   {
-    // Show failed checks (+203 B). Measured 22545 B + 100 B.
+    // Flag overlapping checks (+322 B). Measured 22867 B + 100 B.
     name: "Playwright draft command (with Zod)",
     path: "dist/dsl/cli/draft/command.js",
     gzip: true,
-    limit: "22645 B",
+    limit: "22967 B",
   },
   {
-    // Match both state names and show failed checks (+254 B). Measured 39241 B + 100 B.
+    // Replay overlap notes (+225 B). Measured 39466 B + 100 B.
     name: "Playwright replay command (with Zod)",
     path: "dist/dsl/cli/replay/command.js",
     gzip: true,
-    limit: "39341 B",
+    limit: "39566 B",
   },
   {
     name: "experimental DSL (with Zod)",

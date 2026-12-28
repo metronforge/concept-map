@@ -99,6 +99,7 @@ async function checkAttempts(folder: string, files: string[]) {
       return draftAndCheck(file, file.replace(/\.json$/, ".cmp"));
     }),
   );
+  checkOverlap(drafts);
   const [retry, signIn, failed, waiting] = drafts;
   const retryRun = runFile.parse(
     JSON.parse(readFileSync(join(folder, files[0]!), "utf8")),
@@ -129,6 +130,14 @@ async function checkAttempts(folder: string, files: string[]) {
   for (const draft of drafts) expect(draft).not.toMatch(/secret-|127\.0\.0\.1/);
 }
 
+function checkOverlap(drafts: string[]) {
+  expect(drafts[6]).toContain(
+    String.raw`The check \"Continue is enabled\" ran beside \"click Prepare\". Is an await missing?`,
+  );
+  for (const draft of drafts.slice(0, 6))
+    expect(draft).not.toContain("ran beside");
+}
+
 function checkOtherPages(file: string) {
   const attempt = runFile.parse(JSON.parse(readFileSync(file, "utf8")));
   expect(attempt.status).toBe("passed");
@@ -155,7 +164,7 @@ test.skip(
   "The nested recorder test runs once in Chromium.",
 );
 
-test("drafts and checks six real Playwright attempts", async ({ page }) => {
+test("drafts and checks seven real Playwright attempts", async ({ page }) => {
   test.setTimeout(90_000);
   const folder = mkdtempSync(join(tmpdir(), "concept-map-runs-"));
   const server = site(folder);
@@ -167,7 +176,7 @@ test("drafts and checks six real Playwright attempts", async ({ page }) => {
       throw new Error("No test server address.");
     const url = `http://127.0.0.1:${address.port}`;
     const files = await capture(folder, url);
-    expect(files).toHaveLength(6);
+    expect(files).toHaveLength(7);
     checkOtherPages(join(folder, files[4]!));
     await checkAttempts(folder, files);
     await checkRecordedReplays(folder, files[1]!, files[2]!);

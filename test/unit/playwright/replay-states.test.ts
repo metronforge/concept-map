@@ -30,7 +30,24 @@ const clear = visit("clear", "Title");
 const open = visit("open", "/");
 const form = [open, disabled, fill, enabled];
 
+function overlappingRuns() {
+  fc.assert(
+    fc.property(events, fc.integer({ min: 2, max: 1000 }), (list, overlap) => {
+      const recorded = run([
+        ...list,
+        { ...enabled, duration: 100 + overlap },
+        clear,
+      ]);
+      const result = replay(recorded, recorded);
+      expect(result.ok, result.report.join("\n")).toBe(true);
+      expect(result.source).toContain("ran beside");
+    }),
+    { seed: 678, numRuns: 60 },
+  );
+}
+
 test("a run passes on its own draft, whatever it contains", () => {
+  overlappingRuns();
   fc.assert(
     fc.property(events, fc.nat(), (list, at) => {
       const passed = replay(run(list), run(list));

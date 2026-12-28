@@ -117,16 +117,14 @@ async function checkAttempts(folder: string, files: string[]) {
         : [],
     ),
   ).toEqual(["/retry", "/retry"]);
-  expect(retry).toContain("HTTP 503");
-  expect(retry).toContain("HTTP 200");
-  expect(retry).toMatch(
-    /GET \/health[\s\S]*by test outcome ok[\s\S]*?HTTP 200/,
-  );
-  expect(signIn).toContain("Enter credentials");
-  expect(signIn).toContain("Fill Password");
+  expect(retry).toContain('"GET /health answers 200"');
+  expect(retry).toContain("The page sent GET /retry (503), GET /retry (200)");
+  expect(signIn).toContain("Enter credentials (fill Email → fill Password");
+  expect(signIn).toContain('end "status has the expected text"');
   expect(failed).toContain('actual "Not there after');
-  expect(failed).toContain('end "Expected: See status"');
+  expect(failed).toContain('end "Expected: status has the expected text"');
   expect(waiting).toContain("Took ");
+  expect(waiting).toContain('"Continue is enabled"');
   for (const draft of drafts) expect(draft).not.toMatch(/secret-|127\.0\.0\.1/);
 }
 

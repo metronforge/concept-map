@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import type { ReplayLinks } from "../../../src/schema/playwright-links.js";
 import type { RunEvent, RunFile } from "../../../src/schema/playwright-run.js";
-import { makeDraft } from "../../../src/dsl/cli/draft/process.js";
+import { eventProcess } from "./event-process/process.js";
 import { makeReplay } from "../../../src/dsl/cli/replay/replay.js";
 import { programFromSource } from "../../../src/dsl/program.js";
 
@@ -42,7 +42,7 @@ const links: ReplayLinks = {
     "Later work": { events: ["see Ready"], call: "see(ready) by test" },
   },
 };
-const process = programFromSource(makeDraft(run([open, see])));
+const process = programFromSource(eventProcess(run([open, see])));
 
 test.each(["failed", "timedOut"] as const)(
   "counts unused rules on a %s run",
@@ -79,7 +79,7 @@ test.each(["see(", "nonexistent(ready) by test"])(
 
 test("chooses separate performers for the same request from the test and page", () => {
   const recorded = run([open, request("test", 150), request("page", 300)]);
-  const draft = programFromSource(makeDraft(recorded));
+  const draft = programFromSource(eventProcess(recorded));
   const replay = makeReplay(draft, recorded, {}, "draft.cmp");
   expect(replay.ok, replay.report.join("\n")).toBe(true);
   expect(replay.source).toMatch(/call\(.*\) by test outcome ok/);
@@ -91,7 +91,7 @@ test("never substitutes the page for a test or the test for a page", () => {
   for (const from of ["page", "test"] as const) {
     const opposite = from === "page" ? "test" : "page";
     const draft = programFromSource(
-      makeDraft(run([open, request(opposite, 150)])),
+      eventProcess(run([open, request(opposite, 150)])),
     );
     const replay = makeReplay(
       draft,
@@ -111,7 +111,7 @@ test("automatically links a draft group and then its intervening page request", 
     request("page", 120),
     { ...see, ...group },
   ]);
-  const draft = programFromSource(makeDraft(observed));
+  const draft = programFromSource(eventProcess(observed));
   const replay = makeReplay(draft, observed, {}, "draft.cmp");
   expect(replay.ok, replay.report.join("\n")).toBe(true);
   expect(replay.source).toMatch(/step "Get ready": getReady\(.*\) by test/);
@@ -127,7 +127,7 @@ test("an explicit step takes precedence over the recorded group", () => {
     { ...open, ...group },
     { ...see, ...group },
   ]);
-  const draft = programFromSource(makeDraft(observed));
+  const draft = programFromSource(eventProcess(observed));
   const op = draft.ops[0]!;
   const target = draft.instances.find(({ label }) => label === "Get ready")!;
   const rules = {

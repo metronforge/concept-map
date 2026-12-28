@@ -3,6 +3,7 @@ import type { TestResult, TestStep } from "@playwright/test/reporter";
 import { expect, test } from "vitest";
 import { recordedRun } from "../../../src/playwright/recorded-run.js";
 import { makeDraft } from "../../../src/dsl/cli/draft/process.js";
+import { eventProcess } from "./event-process/process.js";
 import { runFile } from "../../../src/schema/playwright-run.js";
 import { eventKey } from "../../../src/dsl/cli/draft/events.js";
 import { makeReplay } from "../../../src/dsl/cli/replay/replay.js";
@@ -156,7 +157,8 @@ test("replays captured values with and without links without forwarding private 
         steps: [],
         failed: false,
       }));
-      const program = programFromSource(makeDraft(run), "draft.cmp");
+      const draft = programFromSource(makeDraft(run), "draft.cmp");
+      const program = programFromSource(eventProcess(run), "written.cmp");
       const fill = program.scenarios[0]!.steps[0]!;
       const links = {
         steps: {
@@ -166,8 +168,12 @@ test("replays captured values with and without links without forwarding private 
           },
         },
       };
-      for (const rules of [{}, links]) {
-        const replay = makeReplay(program, run, rules, "draft.cmp");
+      for (const [process, rules] of [
+        [draft, {}],
+        [program, {}],
+        [program, links],
+      ] as const) {
+        const replay = makeReplay(process, run, rules, "process.cmp");
         expect(replay.ok, replay.report.join("\n")).toBe(true);
         const printed = JSON.stringify(replay);
         for (const secret of [marker, ...privateSegments(marker)])

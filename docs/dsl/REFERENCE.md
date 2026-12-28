@@ -227,7 +227,8 @@ to `interaction`. An entity's type determines its layer and its instance label d
 Use `arrow checkAccess outcome denied "Denied" line dashed color "#b3261e"`
 to style a named operation or outcome. An outcome takes precedence over the
 operation, and the main file replaces an imported declaration for the same
-target. `arrow`, `line` and `color` remain valid identifiers.
+target. `arrow`, `line` and `color` remain valid identifiers. Without `line` and
+`color`, the label replaces the operation's name on the arrow and needs no legend.
 
 ### Interaction view
 
@@ -251,6 +252,8 @@ instances it changes and subjects of refused attempts. Each distinct set of valu
 | Empty text      | `<name> empty`   |
 | `none`          | `no <name>`      |
 | Any other value | `<name> <value>` |
+
+If an instance changes only one property and it holds text, the node shows this text alone.
 
 A “Start” step shows the initial states. Arrows connect each changed instance's previous state to its new state.
 When no watched instance changes, the adapter looks for a watched entity among the arguments, checking each

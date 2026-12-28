@@ -1,8 +1,12 @@
-import type { RunEvent } from "../../../schema/playwright-run.js";
-import type { DraftRules } from "../../../schema/playwright-rules.js";
-import { lex } from "../../parser/tokens.js";
-import { capitalized, dslText, nameStem } from "./names.js";
-import { eventKey, eventLabel } from "./events.js";
+import type { RunEvent } from "../../../../src/schema/playwright-run.js";
+import type { DraftRules } from "../../../../src/schema/playwright-rules.js";
+import { lex } from "../../../../src/dsl/parser/tokens.js";
+import {
+  capitalized,
+  dslText,
+  nameStem,
+} from "../../../../src/dsl/cli/draft/names.js";
+import { eventKey, eventLabel } from "../../../../src/dsl/cli/draft/events.js";
 import { icons } from "./icons.js";
 
 const typeIcons = {

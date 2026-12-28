@@ -1,6 +1,9 @@
 import type { RunEvent } from "../../../schema/playwright-run.js";
-import { eventTitle } from "./events.js";
+import type { DraftRules } from "../../../schema/playwright-rules.js";
+import { eventTitle, isPageRequest } from "./events.js";
+import { actionText } from "./phrases.js";
 import type { EventStep } from "./event-groups.js";
+import type { Unit } from "./units.js";
 
 export const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
 
@@ -37,11 +40,57 @@ export function stepNote({
     : [];
   const status = statusNote(events[0]!);
   if (status && !group) parts.push(status);
+  const took = tookNote(events);
+  if (took) parts.push(took);
+  if (parts.length) return parts.join(". ");
+}
+
+function tookNote(events: RunEvent[]) {
   const start = Math.min(...events.map((event) => event.start));
   const end = Math.max(...events.map((event) => event.start + event.duration));
   const duration = end - start;
   if (duration > 500 && !events.some((event) => event.failed))
-    parts.push(`Took ${seconds(duration)}`);
+    return `Took ${seconds(duration)}`;
+}
+
+function listed(items: string[], limit: number, separator: string) {
+  const more = items.length - limit;
+  return more > 0
+    ? `${items.slice(0, limit).join(separator)}${separator}${more} more`
+    : items.join(separator);
+}
+
+function requestsNote(events: RunEvent[], names: DraftRules["names"]) {
+  const counts = new Map<string, number>();
+  for (const event of events) {
+    if (!isPageRequest(event)) continue;
+    const { response } = event as Extract<RunEvent, { action: "call" }>;
+    const text = `${actionText(event, names)} (${response ?? "no HTTP status"})`;
+    counts.set(text, (counts.get(text) ?? 0) + 1);
+  }
+  const items = [...counts].map(([text, count]) =>
+    count > 1 ? `${text} ×${count}` : text,
+  );
+  if (items.length) return `The page sent ${listed(items, 6, ", ")}`;
+}
+
+/** What the box and the arrow have no room for. */
+export function stateNote(
+  events: RunEvent[],
+  units: Unit[],
+  checks: string[],
+  names: DraftRules["names"],
+): string | undefined {
+  const test = units.map(({ text, actions }) =>
+    actions.length ? `${text} (${actions.join(" → ")})` : text,
+  );
+  const parts = [
+    (units.length > 1 || units[0]?.actions.length) &&
+      `Test: ${listed(test, 24, " → ")}`,
+    checks.length > 3 && `Checks: ${listed(checks, 24, ", ")}`,
+    requestsNote(events, names),
+    tookNote(events),
+  ].filter((part) => typeof part === "string");
   if (parts.length) return parts.join(". ");
 }
 

@@ -77,10 +77,12 @@ export function checkedEvents(
 ) {
   const keys = [...new Set(events.map(eventKey))];
   const present = new Set(keys);
+  const labels = new Set(events.map(eventLabel));
   for (const key of rules.hide ?? [])
     if (!present.has(key)) missingEvent("Hide rule", key, keys);
   for (const key of Object.keys(rules.names ?? {}))
-    if (!present.has(key)) missingEvent("Name rule", key, keys);
+    if (!present.has(key) && !labels.has(key))
+      missingEvent("Name rule", key, keys);
   const hidden = new Set(rules.hide);
   return {
     visible: events.filter((event) => !hidden.has(eventKey(event))),

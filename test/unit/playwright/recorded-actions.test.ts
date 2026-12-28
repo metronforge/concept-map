@@ -105,6 +105,20 @@ test("tells equal and different expected values apart without recording them", (
   expect(JSON.stringify(run)).not.toMatch(/driver|flight/);
 });
 
+test("a plain check names the element that the test has just read", () => {
+  const { events } = recorded([
+    act("Query count", { locator: save }),
+    expected('Expect "toBe"', { expected: 1 }),
+    act("Reload"),
+    expected('Expect "toBe"', { expected: 1 }),
+  ]);
+  expect(events.map(({ target }) => target)).toEqual([
+    { role: "element", label: "Save" },
+    { role: "page", label: "page" },
+    { role: "element", label: "Result" },
+  ]);
+});
+
 test("records drags, files, shortcuts and page actions, but no typed text", () => {
   const { events, unrecorded } = recorded([
     act("Drag and drop", { source: save, target: "locator('#list')" }),

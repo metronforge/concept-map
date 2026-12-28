@@ -25,7 +25,7 @@ The reporter, run format and draft command are experimental and outside [the lan
    });
    ```
 
-3. Draft from one run file, review the result, and add the `requires` and `rule` clauses you want to test.
+3. Draft from one run file, and review the result.
 
    ```sh
    npx concept-map draft concept-map-runs/default-sign-in-attempt-1.json -o sign-in.cmp
@@ -34,19 +34,18 @@ The reporter, run format and draft command are experimental and outside [the lan
 
    Omit `-o` for standard output. Use `--force` to replace an existing draft.
 
-## Shape the draft
+## Read and shape the draft
 
-Add `--rules rules.json` to hide events, name boxes or group consecutive test actions. Each group makes one box and one step. Its note lists the actions. Page requests between those actions appear after the group. An explicit group takes priority over an outermost `test.step` block.
+A box is what the test checks. The arrow to it shows the last action before the checks, and `+4` counts the actions before that one. The step lists them all. Equal checks lead back to the same box. An arrow takes the name of a `test.step`, or `before the test` for hooks, if it covers all of their actions. A long stretch without checks also breaks where a form is sent. Such a box begins with `After:`. A test without assertions on the page uses the answers to its requests.
+
+Add `--rules rules.json` to hide events, name targets or group consecutive test actions. A name rule takes an event or only its target. Use it for CSS locators.
 
 ```json
 {
   "hide": ["GET /reset"],
-  "names": { "GET /api/orders": "Orders API" },
+  "names": { "locator('.c-row')": "Order row" },
   "groups": {
-    "Sign in": {
-      "box": "Sign-in form",
-      "events": ["fill Email", "fill Password", "click Sign in"]
-    }
+    "Sign in": { "events": ["fill Email", "fill Password", "click Sign in"] }
   }
 }
 ```
@@ -55,11 +54,15 @@ Add `--rules rules.json` to hide events, name boxes or group consecutive test ac
 
 Version 1 keeps the test title and status, actions and targets, relative times, failures, enclosing step titles, and available HTTP status codes. It names the assertion, such as `toBeDisabled`, numbers the different expected values of one target, and marks actions of hooks and fixtures before the test body. It leaves out typed and expected values, typed keys, file names, error text, headers, bodies, cookies, attachments, hosts, queries and fragments. Path segments become `…` if they cannot be percent-decoded, contain `@` after decoding, or are at least 16 characters long and contain only letters and digits. Segments of that length may also contain `- _ . ~ = + :` and are redacted when they contain a digit. Plain words joined by hyphens stay. Use the redacted path in a naming rule, for example `"POST /reset-password/…": "Password reset API"`. Text written by the author in test names, locators and step titles stays. Keep secrets out of those labels.
 
-The reporter cannot tell which click caused a request. The fixture records only page `fetch` and XHR requests. Those arrows start at the page. The open step shows navigation. Requests made by the test start at the test. The fixture can read responses from the built-in `request` and `page.request` contexts. Playwright's reporter alone has no HTTP status for those calls, or for separately created request contexts. The draft marks unknown statuses without guessing an outcome. Mouse gestures without a target are only counted. Other unsupported actions, steps after the test body, and plain-value assertions in hooks are left out. A run with no recorded events gives a comment-only draft. The reporter warns once if it cannot record, and leaves the Playwright result alone.
+The reporter cannot tell which click caused a request. The fixture records only page `fetch` and XHR requests, and the step lists them. The fixture can read responses from the built-in `request` and `page.request` contexts. Playwright's reporter alone has no HTTP status for those calls, or for separately created request contexts. Mouse gestures without a target are only counted. Other unsupported actions, steps after the test body, and plain-value assertions in hooks are left out. A run with no recorded events gives a comment-only draft. The reporter warns once if it cannot record, and leaves the Playwright result alone.
 
 ## Replay a run on a written process
 
-Draft starts with a run and writes a process you can edit. Experimental replay checks an observed run against a written process.
+Draft starts with a run and writes a process you can edit. Experimental replay checks an observed run against a process.
+
+For a draft, pass a later run and the same rules. Replay follows its arrows and names the first step that the process does not have. A `requires` that you add to an operation is checked too.
+
+The rest of this section is about a process that you write with your own entities.
 
 ```sh
 npx concept-map replay sign-in.cmp run.json --scenario "Sign in" --rules links.json -o observed.cmp
@@ -70,8 +73,8 @@ Replay uses the start, view, show list, and ends of the selected scenario. Omit
 A replay file uses the written process through a relative `use`. Replay writes
 the file even when a linked step breaks the process. Use `--force` to replace an existing file.
 
-Automatic links match labels, operation names and types, including draft names
-such as `clickElement` and groups named for their outermost `test.step`. Page
+Automatic links match labels, operation names and types, and groups named for
+their outermost `test.step`. Page
 requests use opened pages. Test actions use other performers. Explicit links win.
 
 ```json

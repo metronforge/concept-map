@@ -38,10 +38,14 @@ function stateNode(
     if (v === null) return `no ${p}`;
     return `${p} ${formatValue(v, builder.labelOf)}`;
   });
+  // One changing text describes the state by itself.
+  const [only] = values;
   const label =
-    parts.length === 0
-      ? builder.labelOf(entity)
-      : `${builder.labelOf(entity)}: ${parts.join(" · ")}`;
+    values.length === 1 && typeof only === "string" && only
+      ? only
+      : parts.length === 0
+        ? builder.labelOf(entity)
+        : `${builder.labelOf(entity)}: ${parts.join(" · ")}`;
   const id = builder.stateId(entity, values, parts);
   return builder.node(id, label, builder.typeOf(entity));
 }

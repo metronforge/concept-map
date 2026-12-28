@@ -172,6 +172,11 @@ function styleArrows(program: Program, edges: Builder["edges"]) {
       : edge.label.split(" / ")[0]!;
     const row = styles.get(target);
     if (!row) continue;
+    // A label without a style needs no legend. It goes on the arrow.
+    if (row.line === undefined && row.color === undefined) {
+      edge.label = row.label + edge.label.slice(target.length);
+      continue;
+    }
     const id = ids.get(target) ?? unique(slug(target), taken);
     ids.set(target, id);
     edge.kind = id;

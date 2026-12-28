@@ -1,0 +1,125 @@
+import type { RunEvent } from "../../../schema/playwright-run.js";
+import type { DraftRules } from "../../../schema/playwright-rules.js";
+import { checkedEvents, orderedEvents } from "./events.js";
+import { explicitGroups } from "./groups.js";
+import { actionText, checkText, shorten } from "./phrases.js";
+import { stateNote } from "./notes.js";
+import { after, partsOf, type Part } from "./parts.js";
+import { segmentsOf } from "./segments.js";
+import { unitReader, type Unit } from "./units.js";
+
+/** One arrow of the drawing and the state of the page where it ends. */
+export interface StateStep {
+  arrow: string;
+  state: string;
+  title: string;
+  events: RunEvent[];
+  note?: string;
+  failed?: RunEvent;
+}
+
+export const startState = "Start";
+const lastState = "The test ends";
+
+/** Checks that expect different values of one target need the number. */
+function severalValues(events: readonly RunEvent[]) {
+  const key = (event: RunEvent) =>
+    "check" in event && JSON.stringify([event.target, event.check?.is]);
+  const several = new Set(
+    events
+      .filter((event) => "check" in event && (event.check?.value ?? 0) > 1)
+      .map(key),
+  );
+  return (event: RunEvent) => several.has(key(event));
+}
+
+/** The same checks mean the same state, whatever their order. */
+class StateNames {
+  private readonly names = new Map<string, string>();
+  private readonly taken = new Set([startState]);
+  private previous: string[] = [];
+
+  state(checks: string[]) {
+    const key = JSON.stringify([...checks].sort());
+    const known = this.names.get(key);
+    const fresh = checks.find((text) => !this.previous.includes(text));
+    this.previous = checks;
+    if (known) return known;
+    const more = checks.length > 1 ? ` +${checks.length - 1}` : "";
+    const name = this.unused((fresh ?? checks[0]!) + more);
+    this.names.set(key, name);
+    return name;
+  }
+
+  /** Without a check nothing says that two states are the same. */
+  unchecked(text: string) {
+    this.previous = [];
+    return this.unused(text);
+  }
+
+  private unused(base: string) {
+    let name = base;
+    for (let i = 2; this.taken.has(name); i++) name = `${base} (${i})`;
+    this.taken.add(name);
+    return name;
+  }
+}
+
+const arrowOf = (units: Unit[]) => {
+  if (!units.length) return "start the test";
+  const more = units.length > 1 ? ` +${units.length - 1}` : "";
+  return shorten(units.at(-1)!.text) + more;
+};
+
+function titleOf(checks: string[]) {
+  if (checks.length <= 3) return checks.join(", ");
+  return `${checks.slice(0, 2).join(", ")} and ${checks.length - 2} more`;
+}
+
+function stateStep(
+  { units, done, events, reached, times }: Part,
+  found: string[],
+  names: StateNames,
+  rules: DraftRules,
+): StateStep {
+  const checks = reached === undefined ? found : [];
+  const failed = events.find((event) => event.failed);
+  const stop = failed && units.length ? after(units.at(-1)!) : lastState;
+  const state = checks.length
+    ? names.state(checks)
+    : names.unchecked(reached ?? stop);
+  const note = stateNote(events, done, checks, rules.names);
+  return {
+    arrow: arrowOf(units) + (times > 1 ? `, ${times} times` : ""),
+    state,
+    title: checks.length ? titleOf(checks) : state,
+    events,
+    ...(note && { note }),
+    ...(failed && { failed }),
+  };
+}
+
+export function stateSteps(
+  events: readonly RunEvent[],
+  rules: DraftRules,
+): StateStep[] {
+  const { visible, keys } = checkedEvents(orderedEvents(events), rules);
+  const segments = segmentsOf(visible);
+  const unitsOf = unitReader(
+    segments,
+    explicitGroups(visible, rules, keys),
+    (event) => actionText(event, rules.names),
+  );
+  const several = severalValues(visible);
+  const names = new StateNames();
+  return segments.flatMap((segment) => {
+    const checks = new Set(
+      segment.checks.map((event) =>
+        checkText(event, several(event), rules.names),
+      ),
+    );
+    return partsOf(segment, unitsOf(segment)).map((part) =>
+      stateStep(part, [...checks], names, rules),
+    );
+  });
+}

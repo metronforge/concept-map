@@ -1,0 +1,120 @@
+import * as fc from "fast-check";
+import { expect, test } from "vitest";
+import { makeDraft } from "../../../src/dsl/cli/draft/process.js";
+import { makeReplay } from "../../../src/dsl/cli/replay/replay.js";
+import { programFromSource } from "../../../src/dsl/program.js";
+import type { ReplayLinks } from "../../../src/schema/playwright-links.js";
+import type { RunEvent, RunFile } from "../../../src/schema/playwright-run.js";
+import { inOrder, observed, state, visit } from "./draft-cases.js";
+
+const run = (
+  events: RunEvent[],
+  status: RunFile["status"] = "passed",
+): RunFile => ({ ...observed(), status, events: inOrder(events) });
+
+function replay(
+  draft: RunFile | string,
+  later: RunFile,
+  rules: ReplayLinks = {},
+) {
+  const source = typeof draft === "string" ? draft : makeDraft(draft);
+  const program = programFromSource(source, "draft.cmp");
+  return makeReplay(program, later, rules, "draft.cmp");
+}
+
+const disabled = state("Save", "toBeDisabled");
+const enabled = state("Save", "toBeEnabled");
+const fill = visit("fill", "Title");
+const clear = visit("clear", "Title");
+const open = visit("open", "/");
+const form = [open, disabled, fill, enabled];
+
+const events = fc.array(
+  fc
+    .tuple(
+      fc.constantFrom("Save", "名前", 'A "quote"', "end", "5 things"),
+      fc.constantFrom("open", "click", "fill", "select", "see", "plain"),
+      fc.constantFrom("toBeVisible", "toBeHidden", "toHaveText"),
+      fc.record({ hook: fc.boolean(), group: fc.integer({ min: 0, max: 2 }) }),
+    )
+    .map(([label, action, is, { hook, group }]): RunEvent => {
+      if (action === "plain")
+        return { ...state("Result", is), check: undefined };
+      return {
+        ...(action === "see" ? state(label, is) : visit(action, label)),
+        group,
+        steps: group ? ["Step " + group] : [],
+        ...(hook && { hook: true as const }),
+      };
+    }),
+  { minLength: 1, maxLength: 24 },
+);
+
+test("a run passes on its own draft, whatever it contains", () => {
+  fc.assert(
+    fc.property(events, fc.nat(), (list, at) => {
+      const passed = replay(run(list), run(list));
+      expect(passed.ok, passed.report.join("\n")).toBe(true);
+      const stopped = list.map((event, i) =>
+        i === at % list.length ? { ...event, failed: true } : event,
+      );
+      const failed = run(stopped, "failed");
+      const own = replay(
+        run(stopped.slice(0, (at % list.length) + 1), "failed"),
+        failed,
+      );
+      expect(own.ok, own.report.join("\n")).toBe(true);
+    }),
+    { seed: 661, numRuns: 120 },
+  );
+});
+
+test("names the first step that the process does not have", () => {
+  const draft = run(form);
+  expect(replay(draft, run([open, disabled, clear, enabled])).report).toEqual([
+    'FAIL  event 3 "clear Title" at 0.2 s: the process has no arrow "clear Title". Closest is "fill Title".',
+  ]);
+  expect(
+    replay(draft, run([open, disabled, fill, state("Save", "toBeHidden")]))
+      .report[0],
+  ).toContain('the process has no state "Save is hidden".');
+  expect(replay(draft, run([open, enabled])).report[0]).toContain(
+    'in the process "open /" does not lead from "Start" to "Save is enabled".',
+  );
+});
+
+test("a run that stops half way still follows the process", () => {
+  const { ok, report, source } = replay(
+    run([open, visit("click", "Create"), disabled, enabled]),
+    run([{ ...open, failed: true }], "failed"),
+  );
+  expect(ok).toBe(true);
+  expect(report).toEqual([
+    "ok    1 step -> Stopped at Save is disabled +1 (0 events hidden)",
+    'Test failed at event 1 "open /" at 0.0 s. The process allowed everything before it.',
+  ]);
+  expect(source).toContain('actual "Action did not finish after 0.0 s"');
+});
+
+test("an added condition rejects the run at its step", () => {
+  const source = makeDraft(run(form)).replace(
+    "op fillTitle(target: Page, next: text) {",
+    'op fillTitle(target: Page, next: text) {\n  requires target.shows == "Start"',
+  );
+  const { ok, report } = replay(source, run(form));
+  expect(ok).toBe(false);
+  expect(report[0]).toContain('event 3 "fill Title"');
+  expect(report[0]).toContain("precondition failed");
+});
+
+test("takes the rules of the draft, and no links by event", () => {
+  const rules = { names: { Save: "The button" }, hide: ["open /"] };
+  const draft = makeDraft(run(form), rules);
+  expect(replay(draft, run(form), rules).report).toEqual([
+    "ok    2 steps -> The button is enabled (1 event hidden)",
+  ]);
+  const steps = { Open: { events: ["open /"], call: "open(page)" } };
+  expect(() => replay(draft, run(form), { steps })).toThrow(/remove `steps`/);
+  const other = 'scenario "Other" { end "Done" { true } }';
+  expect(() => replay(other, run(form), rules)).toThrow(/`names` and `groups`/);
+});

@@ -68,6 +68,28 @@ test("records which check a test makes", () => {
   expect(events[4]!.target).toEqual({ role: "element", label: "Result" });
 });
 
+test("an option set to false turns a check round", () => {
+  const checkOf = (title: string, value: unknown) => {
+    const [event] = recorded([
+      expected(`Expect "${title}"`, { locator: save, expected: value }),
+    ]).events;
+    return "check" in event! && event.check;
+  };
+  for (const [is, option] of [
+    ["toBeAttached", "attached"],
+    ["toBeChecked", "checked"],
+    ["toBeEditable", "editable"],
+    ["toBeEnabled", "enabled"],
+    ["toBeVisible", "visible"],
+  ] as const) {
+    expect(checkOf(is, { [option]: true })).toEqual({ is });
+    expect(checkOf(is, { [option]: false })).toEqual({ is, not: true });
+    expect(checkOf("soft not " + is, { [option]: false })).toEqual({ is });
+  }
+  // Neither ticked nor unticked.
+  expect(checkOf("toBeChecked", { indeterminate: true })).toBe(false);
+});
+
 test("records the expected text only on request", () => {
   const steps = [
     expected('Expect "toHaveText"', { locator: save, expected: "Saved" }),

@@ -15,8 +15,7 @@ function observed(run: RunFile): Observed {
   const events = orderedEvents(run.events);
   if (run.status === "passed") return { events };
   const index = events.findIndex(({ failed }) => failed);
-  if (index < 0)
-    throw new Error("the test failed without a recorded failed event");
+  if (index < 0) return { events, stopped: events.at(-1) };
   return { events: events.slice(0, index + 1), stopped: events[index]! };
 }
 
@@ -52,20 +51,25 @@ export function planReplay(
   const seen = observed(run);
   const { stopped } = seen;
   const process = stateProcess(program, scenario);
-  const { steps, problems, hidden, unused } = process
+  const plan = process
     ? planStates(process, scenario, run, rules, seen)
-    : planEvents(program, run, rules, seen);
+    : { ...planEvents(program, run, rules, seen), missing: undefined };
+  const { steps, problems, hidden, unused } = plan;
   const report = problems.slice(0, 20);
   if (problems.length > 20)
     report.push(`and ${problems.length - 20} more unlinked events`);
-  const stopStep = stopped && steps.find(({ event }) => event === stopped);
+  const stopStep = stopped?.failed
+    ? steps.find(({ event }) => event === stopped)
+    : steps.at(-1);
   return {
     steps,
+    missing: plan.missing,
     report,
     hidden,
     unused,
     ...(stopped && {
       stopped: {
+        after: !stopped.failed,
         label: stopStep?.step.label ?? escapedText(eventTitle(stopped)),
         description: eventDescription(stopped, run.events.indexOf(stopped) + 1),
       },

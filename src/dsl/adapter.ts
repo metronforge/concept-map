@@ -16,7 +16,7 @@ import { changingProperties, statesSteps } from "./adapter/states.js";
 import { startKind } from "./adapter/start-mark.js";
 import { scenarioFlow } from "./adapter/flow.js";
 import { variables } from "./adapter/variables.js";
-import { appearance, arrowStyles } from "./presentation.js";
+import { appearance, arrowStyles, operationLabel } from "./presentation.js";
 import { repeatBadges } from "./adapter/steps.js";
 import { DslModelError } from "./errors.js";
 import type { Trace } from "./interpreter.js";
@@ -175,7 +175,12 @@ function styleArrows(program: Program, edges: Builder["edges"]) {
   const taken = new Set<string>();
   const edgeKinds: NonNullable<SourceMap["edgeKinds"]> = {};
   for (const edge of Object.values(edges)) {
-    if (!edge.label || edge.dashed) continue;
+    if (!edge.label) continue;
+    if (edge.dashed) {
+      const op = / refused$/.test(edge.label) && edge.label.slice(0, -8);
+      if (op) edge.label = `${operationLabel(program, op)} refused`;
+      continue;
+    }
     const target = styles.has(edge.label)
       ? edge.label
       : edge.label.split(" / ")[0]!;

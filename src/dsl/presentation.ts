@@ -118,6 +118,12 @@ function arrowRow({ label, line, color, span }: ArrowDecl): EdgeKind {
   return { label, ...(pattern && { line: pattern }), ...(color && { color }) };
 }
 
+/** The reader sees the label of an arrow, or the name of its operation. */
+export function operationLabel(program: Program, op: string) {
+  const style = arrowStyles(program).get(op);
+  return style && !style.line && !style.color ? style.label : op;
+}
+
 export function arrowStyles(program: Program) {
   const kinds = new Map<string, EdgeKind>();
   if (!program.arrows) return kinds;

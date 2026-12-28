@@ -105,7 +105,7 @@ test("an exact status beats a class, including refused; other statuses choose th
   );
   expect(replay.source).toContain('call(api) by one refused note "HTTP 401"');
   expect(replay.source).toContain(
-    'call(api) by one outcome failed note "HTTP 503"',
+    'call(api) by one refused actual "outcome failed" note "HTTP 503"',
   );
   expect(replay.ok).toBe(false);
   expect(replay.report[0]).toContain(

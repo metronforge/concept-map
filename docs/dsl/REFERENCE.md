@@ -264,7 +264,7 @@ argument's links before moving to the next. It loops on the first match or keeps
 
 - Step text reports changes and the outcome. The log records the changes. The last step names the end reached.
 - A refused step explains the false condition with up to four facts. Its dashed arrow has the label `run refused` for
-  operation `run`. In the states view it loops on the current state. With no performer, the explanation appears by itself.
+  operation `run`. It always loops on the current state in the states view. Without a performer, the interaction view shows only the explanation.
 - The player numbers an arrow's first use. Each later use adds an `{ edge, step }` pair to the scenario's `repeatBadges`.
 - `actual` keeps the expected transition and adds the observed result to the text. When the step has a starting
   node, a dashed arrow labelled “actual” leads from it to a node with `fail: true`. The observation leaves the

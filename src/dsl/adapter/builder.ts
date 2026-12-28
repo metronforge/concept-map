@@ -64,7 +64,7 @@ export class Builder {
   private readonly instanceTypes: Map<string, string>;
   private readonly labels: Map<string, string>;
 
-  constructor(private readonly program: Program) {
+  constructor(readonly program: Program) {
     this.instanceTypes = new Map(
       program.instances.map((i) => [i.name, i.type]),
     );
@@ -155,12 +155,7 @@ export class Builder {
     out: MapStep,
     scenario: string,
   ): void {
-    if (
-      step.actual === undefined ||
-      anchor === undefined ||
-      (step.refused !== undefined && step.by === undefined)
-    )
-      return;
+    if (step.actual === undefined || anchor === undefined) return;
     const anchorNode = this.nodes[anchor];
     const id = unique(
       slug(`${scenario}-${step.label}-actual`),

@@ -72,7 +72,7 @@ async function checkFailed(folder: string, file: string) {
   }
   const source = readFileSync(output, "utf8");
   expect(source).toContain('actual "Not there after');
-  expect(source).toContain('end "Stopped at See signed-in status"');
+  expect(source).toContain('end "Refused: See signed-in status"');
   expect(source).not.toContain("secret-");
 }
 

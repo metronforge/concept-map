@@ -48,7 +48,7 @@ test.each(["interaction", "states deleteCall"])(
   },
 );
 
-test.each(["interaction", "states deleteCall"])(
+test.each(["interaction", "states deleteCall", "states"])(
   "explains a performerless refusal in %s",
   (view) => {
     const program = programFromSource(
@@ -59,7 +59,16 @@ test.each(["interaction", "states deleteCall"])(
         .replace("a.owner == none", "false"),
     );
     const map = toSourceMap(program, runAll(program));
-    expect(Object.values(map.edges)).toEqual([]);
+    if (view === "interaction") expect(Object.values(map.edges)).toEqual([]);
+    else {
+      const [loop] = Object.values(map.edges);
+      expect(Object.values(map.edges)).toHaveLength(1);
+      expect(loop).toMatchObject({
+        label: "run refused",
+        from: loop.to,
+        dashed: true,
+      });
+    }
     expect(map.scenarios[0]!.steps.at(-1)!.text).toContain(
       "Refused: deleteCall.approved is false.",
     );

@@ -17,12 +17,13 @@ export function interactionSteps(builder: Builder, trace: Trace): MapStep[] {
     const targets = step.args.filter(isRef).map((a) => a.ref);
     showParticipants(builder, step, targets, shown, out);
     interactionEdges(builder, step, targets, out);
-    builder.conflict(
-      step,
-      step.by !== undefined ? slug(step.by) : out.current[0],
-      out,
-      trace.scenario,
-    );
+    if (step.refused === undefined || step.by !== undefined)
+      builder.conflict(
+        step,
+        step.by !== undefined ? slug(step.by) : out.current[0],
+        out,
+        trace.scenario,
+      );
     return out;
   });
 }

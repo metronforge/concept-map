@@ -8,6 +8,7 @@ export interface LinkedStep {
   event: RunEvent;
   number: number;
   rule?: string;
+  state?: string;
 }
 
 export function eventDescription(event: RunEvent, number: number) {

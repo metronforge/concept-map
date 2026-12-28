@@ -3,7 +3,7 @@ import { edgeColor, usedKinds } from "./edges.js";
 import { escapeHtml as esc } from "./inline.js";
 import { defaultStrings } from "./panel.js";
 
-export function renderLegend(map: ResolvedMap, title = defaultStrings.arrows) {
+export function renderLegend(map: ResolvedMap, title = defaultStrings.arrows!) {
   if (!map.legend || !map.edgeKinds) return "";
   let items = "";
   for (const [id, { label, color, line = "solid" }] of usedKinds(map)) {

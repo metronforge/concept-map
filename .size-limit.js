@@ -176,7 +176,7 @@ const cases = [
     name: "complete root API (with Zod)",
     path: "dist/index.js",
     gzip: true,
-    // Outside clock support. Measured 22183 B + 100 B.
+    // Arrow legend (+276 B). Measured 22459 B + 100 B.
     limit: "22559 B",
   },
 ];

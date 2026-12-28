@@ -85,6 +85,9 @@ test("lists three distinct questions after existing details and counts the rest"
       " and 2 more checks ran beside an action.",
   ]);
   expect(draft.match(/^\/\/ 5 checks ran beside/gm)).toHaveLength(1);
+  expect(notes(makeDraft(file([...list.slice(1), click])))[0]).toMatch(
+    / and 1 more check ran beside an action\.$/,
+  );
 });
 
 test("only draft replay adds the question and its report stays the same", () => {

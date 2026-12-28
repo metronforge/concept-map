@@ -2,8 +2,14 @@ import type { RunEvent } from "../../../schema/playwright-run.js";
 import type { DraftRules } from "../../../schema/playwright-rules.js";
 import { checkedEvents, orderedEvents } from "./events.js";
 import { explicitGroups } from "./groups.js";
-import { actionText, checkText, shorten } from "./phrases.js";
 import { beside } from "./beside.js";
+import {
+  actionText,
+  checkText,
+  shorten,
+  expectation,
+  knownExpectation,
+} from "./phrases.js";
 import { actualText, stateNote, besideNote } from "./notes.js";
 import { after, partsOf, type Part } from "./parts.js";
 import { segmentsOf } from "./segments.js";
@@ -15,6 +21,7 @@ export interface StateStep {
   state: string;
   usual: string;
   actual?: string;
+  uncertain?: boolean;
   title: string;
   events: RunEvent[];
   note?: string;
@@ -36,26 +43,43 @@ function severalValues(events: readonly RunEvent[]) {
   return (event: RunEvent) => several.has(key(event));
 }
 
-/** The same checks mean the same state, whatever their order. */
+/** Display labels can coincide even for different targets or values. */
+function identity(event: RunEvent) {
+  const check = expectation(event);
+  return JSON.stringify([
+    event.target,
+    event.action === "call" ? event.response : check?.is,
+    check?.not,
+    check?.property,
+    check?.value,
+    check?.text,
+  ]);
+}
+
+/** Only equal sets of known checks can lead back to a box. */
 class StateNames {
-  private readonly names = new Map<string, string>();
+  private readonly names = new Map<string, { state: string; base: string }>();
   private readonly taken = new Set<string>();
   private previous: string[] = [];
   readonly repeated = new Set<string>();
 
-  state(checks: string[]) {
-    const key = JSON.stringify([...checks].sort());
+  state(checks: string[], events: RunEvent[]) {
+    const key = JSON.stringify([...new Set(events.map(identity))].sort());
     const known = this.names.get(key);
     const fresh = checks.find((text) => !this.previous.includes(text));
     this.previous = checks;
     if (known) {
-      this.repeated.add(known);
-      return known;
+      this.repeated.add(known.state);
+      if (events.every(knownExpectation)) return { state: known.state };
+      const state = this.unused(known.base);
+      this.repeated.add(state);
+      return { state, uncertain: true };
     }
     const more = checks.length > 1 ? ` +${checks.length - 1}` : "";
-    const name = this.unused((fresh ?? checks[0]!) + more);
-    this.names.set(key, name);
-    return name;
+    const base = (fresh ?? checks[0]!) + more;
+    const state = this.unused(base);
+    this.names.set(key, { state, base });
+    return { state };
   }
 
   /** Without a check nothing says that two states are the same. */
@@ -86,21 +110,22 @@ function titleOf(checks: string[]) {
 function stateStep(
   { units, done, events, reached, times }: Part,
   found: string[],
+  assertions: RunEvent[],
   names: StateNames,
   rules: DraftRules,
 ): StateStep {
   const checks = reached === undefined ? found : [];
   const failed = events.find((event) => event.failed);
   const stop = failed && units.length ? after(units.at(-1)!) : lastState;
-  const state = checks.length
-    ? names.state(checks)
-    : names.unchecked(reached ?? stop);
+  const box = checks.length
+    ? names.state(checks, assertions)
+    : { state: names.unchecked(reached ?? stop) };
   const note = stateNote(events, done, checks, rules.names);
   return {
     arrow: arrowOf(units) + (times > 1 ? `, ${times} times` : ""),
-    state,
-    usual: state,
-    title: checks.length ? titleOf(checks) : state,
+    ...box,
+    usual: box.state,
+    title: checks.length ? titleOf(checks) : box.state,
     events,
     ...(note && { note }),
     ...(failed && { failed, actual: actualText(failed, rules.names) }),
@@ -125,7 +150,7 @@ export function stateSteps(
   const steps = segments.flatMap((segment) => {
     const checks = [...new Set(segment.checks.map(label))];
     const parts = partsOf(segment, unitsOf(segment)).map((part) =>
-      stateStep(part, checks, names, rules),
+      stateStep(part, checks, segment.checks, names, rules),
     );
     const last = parts.at(-1)!;
     if (

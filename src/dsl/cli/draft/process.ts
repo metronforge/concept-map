@@ -35,6 +35,11 @@ function comments(run: RunFile, steps: StateStep[]) {
   const count = steps.reduce((total, step) => total + (step.beside ?? 0), 0);
   return [
     `// Playwright test ${dslText(run.title)} (${run.status}). A box is what the test checks, an arrow is what it does before.`,
+    ...(steps.some((step) => step.uncertain)
+      ? [
+          "// Boxes with a number in brackets can be the same state. The test does not say so.",
+        ]
+      : []),
     ...(count
       ? [
           count === 1

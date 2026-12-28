@@ -127,9 +127,10 @@ export function besideNote(
   if (!count) return;
   step.beside = count;
   const sentences = [...questions].slice(0, 3);
-  if (questions.size > 3)
+  const more = questions.size - 3;
+  if (more > 0)
     sentences.push(
-      `and ${questions.size - 3} more checks ran beside an action.`,
+      `and ${more} more ${more === 1 ? "check" : "checks"} ran beside an action.`,
     );
   step.note = (step.note ? step.note + ". " : "") + sentences.join(" ");
 }

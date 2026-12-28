@@ -68,6 +68,21 @@ export class ExpectedValues {
 
 export interface Recording extends RecordOptions {
   values: ExpectedValues;
+  /** The element that the test has just read, as in
+   * `expect(await row.count()).toBe(2)`. */
+  read?: string;
+}
+
+const reads =
+  /^(?:Query count|Is \w+|Get (?:attribute|HTML|inner text|input value|text content))/;
+
+/** Remembers a read until the next action, and tells if the step was a read. */
+export function noteRead(step: TestStep, recording: Recording) {
+  if (step.category !== "pw:api") return false;
+  const locator: unknown = step.params?.locator ?? step.subtitle;
+  const read = reads.test(step.title) && typeof locator === "string";
+  recording.read = read ? locator : undefined;
+  return read;
 }
 
 function checkOf(
@@ -95,11 +110,14 @@ function assertion(
   recording: Recording,
 ): Action {
   const locator = typeof params.locator === "string" ? params.locator : "";
-  const check = checkOf(step.title, locator, params.expected, recording);
+  // Playwright leaves out an expected count of zero.
+  const none = step.title.includes("toHaveCount") ? 0 : undefined;
+  const expected = params.expected ?? none;
+  const check = checkOf(step.title, locator, expected, recording);
   const target =
     !locator && (check?.is === "toHaveURL" || check?.is === "toHaveTitle")
       ? page
-      : locatorTarget(locator);
+      : locatorTarget(locator || (recording.read ?? ""));
   return { action: "see", target, ...(check && { check }) };
 }
 

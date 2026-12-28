@@ -79,7 +79,9 @@ async function checkFailed(folder: string, file: string) {
 async function checkOwnDraft(file: string) {
   const draft = file.replace(/\.json$/, ".cmp");
   const result = await run(process.execPath, [cli, "replay", draft, file]);
-  expect(result.stdout).toMatch(/^ok    4 steps -> See status /);
+  expect(result.stdout).toMatch(
+    /^ok    1 step -> status has the expected text /,
+  );
 }
 
 export async function checkRecordedReplays(

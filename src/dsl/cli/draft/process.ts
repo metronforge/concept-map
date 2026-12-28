@@ -1,78 +1,91 @@
 import type { RunFile } from "../../../schema/playwright-run.js";
 import type { DraftRules } from "../../../schema/playwright-rules.js";
 import { parse } from "../../parser.js";
+import { lex } from "../../parser/tokens.js";
 import { print } from "../../print/index.js";
-import {
-  eventLabel,
-  eventTitle,
-  isPageRequest,
-  orderedEvents,
-} from "./events.js";
-import { groupSteps, type DraftStep } from "./groups.js";
-import { boxLabel, Model } from "./model.js";
-import { dslText } from "./names.js";
-import { actualText, httpOutcome, stepNote } from "./notes.js";
+import { capitalized, dslText, nameStem } from "./names.js";
+import { actualText } from "./notes.js";
+import { startState, stateSteps, type StateStep } from "./states.js";
 
-function stepSource(model: Model, step: DraftStep, rules: DraftRules) {
-  const event = step.events[0]!;
-  for (const member of step.events)
-    if (member.action === "open") model.setPage(boxLabel(member, rules));
-  const test = () => model.box("Test", "Test");
-  const actor = isPageRequest(event) ? model.page() : test();
-  const group = step.group;
-  const outcome = group ? undefined : httpOutcome(event);
-  const groupOp =
-    group && model.operation(group.title, "Group", actor.entity, false, true);
-  const target = group
-    ? model.box("Group", group.box)
-    : model.target(event, rules);
-  const op =
-    groupOp ||
-    model.operation(
-      event.action,
-      target.entity,
-      actor.entity,
-      outcome !== undefined,
-    );
-  const failure = step.events.find(({ failed }) => failed);
-  const note = stepNote(step);
-  return [
-    `step ${dslText(step.group?.title ?? eventTitle(event))}: ${op}(${target.name}) by ${actor.name}`,
-    outcome && `outcome ${outcome}`,
-    failure && `actual ${dslText(actualText(failure))}`,
-    note && `note ${dslText(note)}`,
-  ]
-    .filter(Boolean)
-    .join(" ");
+/** Gives every arrow of the drawing its own operation. */
+class Operations {
+  private readonly names = new Map<string, string>();
+  private readonly taken = new Set(["page", "target", "next"]);
+
+  name(arrow: string) {
+    const known = this.names.get(arrow);
+    if (known) return known;
+    let stem = nameStem(arrow.replace(" +", " and "), "action");
+    if (lex(stem).tokens[0]?.kind !== "name") stem = `do${capitalized(stem)}`;
+    let name = stem;
+    for (let i = 2; this.taken.has(name); i++) name = stem + i;
+    this.taken.add(name);
+    this.names.set(arrow, name);
+    return name;
+  }
+
+  declarations() {
+    return [...this.names].flatMap(([arrow, name]) => [
+      `arrow ${name} ${dslText(arrow)}`,
+      `op ${name}(target: Page, next: text) { effect target.shows := next }`,
+    ]);
+  }
 }
 
-export function makeDraft(run: RunFile, rules: DraftRules = {}): string {
-  const comment = [
-    `// Playwright test ${dslText(run.title)} (${run.status}). Values are left out. Add requires and rule as needed.`,
-    ...(!run.pageRequests
-      ? [
+function comments(run: RunFile, steps: StateStep[]) {
+  return [
+    `// Playwright test ${dslText(run.title)} (${run.status}). A box is what the test checks, an arrow is what it does before.`,
+    ...(steps.some(({ state }) => /^After: /.test(state))
+      ? ["// The test does not check a box that begins with After."]
+      : []),
+    ...(run.pageRequests
+      ? []
+      : [
           "// Page requests were not recorded. Enable the recordRequests fixture to include them.",
+        ]),
+    ...(run.unrecorded
+      ? [
+          `// The run also has ${run.unrecorded} mouse gestures without a target.`,
         ]
       : []),
   ];
-  const groups = groupSteps(orderedEvents(run.events), rules);
-  if (!groups.length)
-    return [...comment, "// No test events to draw.", ""].join("\n");
-  const model = new Model();
-  const steps = groups.map((step) => stepSource(model, step, rules));
-  const last = groups
-    .flatMap(({ events }) => events)
-    .findLast(({ action }) => action === "see");
-  const end = last ? `See ${eventLabel(last)}` : "Page is open";
-  const endLabel = run.status === "passed" ? end : `Expected: ${end}`;
+}
+
+const stepSource = (step: StateStep, operation: string) =>
+  [
+    `step ${dslText(step.title)}: ${operation}(page, ${dslText(step.state)})`,
+    step.failed && `actual ${dslText(actualText(step.failed))}`,
+    step.note && `note ${dslText(step.note)}`,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+export function makeDraft(run: RunFile, rules: DraftRules = {}): string {
+  const steps = stateSteps(run.events, rules);
+  if (!steps.length)
+    return [...comments(run, steps), "// No test events to draw.", ""].join(
+      "\n",
+    );
+  const operations = new Operations();
+  const body = steps.map((step) =>
+    stepSource(step, operations.name(step.arrow)),
+  );
+  const { state } = steps.at(-1)!;
+  const end = run.status === "passed" ? state : `Expected: ${state}`;
   return print(
     parse(
       [
-        ...comment,
-        ...model.declarations(),
+        ...comments(run, steps),
+        "entity Page { shows: text }",
+        "look Page shape rounded",
+        "page: Page",
+        ...operations.declarations(),
         `scenario ${dslText(run.title)} {`,
-        ...steps,
-        `end ${dslText(endLabel)} { true }`,
+        "view states page",
+        "show none",
+        `start { page.shows = ${dslText(startState)} }`,
+        ...body,
+        `end ${dslText(end)} { page.shows == ${dslText(state)} }`,
         "}",
         "",
       ].join("\n"),

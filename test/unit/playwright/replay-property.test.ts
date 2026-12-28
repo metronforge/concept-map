@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { expect, test } from "vitest";
-import { makeDraft } from "../../../src/dsl/cli/draft/process.js";
+import { eventProcess } from "./event-process/process.js";
 import { eventKey } from "../../../src/dsl/cli/draft/events.js";
 import { makeReplay } from "../../../src/dsl/cli/replay/replay.js";
 import { programFromSource } from "../../../src/dsl/program.js";
@@ -100,7 +100,7 @@ test("round trips random drafts with grouped actions and requests from both acto
       (rows, calls, title) => {
         const plain = observed(rows);
         const observedRun = withRequests(plain, calls, title);
-        const draft = programFromSource(makeDraft(observedRun));
+        const draft = programFromSource(eventProcess(observedRun));
         const replay = makeReplay(draft, observedRun, {}, "draft.cmp");
         expect(replay.ok, replay.report.join("\n")).toBe(true);
         expect(replay.report[0]).toContain("0 events hidden");
@@ -115,7 +115,7 @@ test("a new requires rejects exactly the random event it constrains", () => {
     fc.property(actions, fc.nat(), (rows, random) => {
       const run = observed(rows);
       const index = random % rows.length;
-      const draft = makeDraft(run);
+      const draft = eventProcess(run);
       const model = programFromSource(draft);
       const step = model.scenarios[0]!.steps[index]!;
       const lines = draft.split("\n");

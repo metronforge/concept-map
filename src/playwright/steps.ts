@@ -4,6 +4,7 @@ import {
   actionOf,
   ExpectedValues,
   isGesture,
+  noteRead,
   type RecordOptions,
   type Recording,
 } from "./actions.js";
@@ -51,7 +52,7 @@ export function recordedSteps(
   base: number,
   options: RecordOptions = {},
 ) {
-  const recording = { ...options, values: new ExpectedValues() };
+  const recording: Recording = { ...options, values: new ExpectedValues() };
   let nextGroup = 0;
   let unrecorded = 0;
   function walk(nodes: TestStep[], context: StepContext): RunEvent[] {
@@ -65,6 +66,7 @@ export function recordedSteps(
         });
       if (isBefore(step)) return walk(children, { ...context, hook: true });
       if (isRunner(step)) return context.hook ? walk(children, context) : [];
+      if (noteRead(step, recording)) return [];
       if (isGesture(step)) unrecorded++;
       const event = eventOf(step, context, recording);
       return event ? [event] : [];

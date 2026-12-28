@@ -8,7 +8,8 @@ export const draftRules = z.strictObject({
     z.record(
       name,
       z.strictObject({
-        box: name,
+        /** Not used since drafts show states. Older rule files have it. */
+        box: z.optional(name),
         events: z.array(name).check(z.minLength(1)),
       }),
     ),

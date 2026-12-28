@@ -64,7 +64,7 @@ export function makeReplay(
   name?: string,
 ) {
   const selected = template(program, name);
-  const plan = planReplay(program, run, links);
+  const plan = planReplay(program, selected, run, links);
   const unused = plan.unused
     ? [`Skipped ${plan.unused} unused ${plan.unused === 1 ? "rule" : "rules"}.`]
     : [];

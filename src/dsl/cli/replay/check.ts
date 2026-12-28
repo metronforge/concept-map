@@ -14,7 +14,7 @@ import {
 import { Machine } from "../../interpreter/evaluation.js";
 import type { FlatScenario, Program } from "../../program.js";
 import { validate } from "../../validation.js";
-import { eventDescription, type LinkedStep } from "./plan.js";
+import { eventDescription, type LinkedStep } from "./linked-step.js";
 
 const location = (span: Span) => `${span.file}:${span.line}:${span.column}`;
 

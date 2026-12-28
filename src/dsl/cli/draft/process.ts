@@ -57,7 +57,7 @@ function comments(run: RunFile, steps: StateStep[]) {
         ]),
     ...(run.unrecorded
       ? [
-          `// The run also has ${run.unrecorded} mouse gestures without a target.`,
+          `// The run also has ${run.unrecorded} mouse ${run.unrecorded === 1 ? "gesture" : "gestures"} without a target.`,
         ]
       : []),
   ];

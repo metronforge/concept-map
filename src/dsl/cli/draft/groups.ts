@@ -8,16 +8,13 @@ export function explicitGroups(
   events: RunEvent[],
   rules: DraftRules,
   keys: string[],
+  matched?: Set<string>,
 ) {
   const actions = testActions(events);
   const titles = new Map<RunEvent, string>();
   for (const [title, { events: pattern }] of Object.entries(
     rules.groups ?? {},
   )) {
-    const rule = `Group ${JSON.stringify(title)}`;
-    for (const key of pattern)
-      if (!actions.some((event) => event.key === key))
-        missingEvent(rule, key, keys);
     const members = (start: number) =>
       actions
         .slice(start, start + pattern.length)
@@ -27,11 +24,28 @@ export function explicitGroups(
         matchesAt(actions, i, pattern) &&
         members(i).every((event) => !titles.has(event)),
     );
-    if (start < 0)
-      throw new Error(
-        `${rule} needs consecutive test actions that belong to no other group.`,
-      );
+    if (start < 0) {
+      if (matched) continue;
+      missingGroup(title, pattern, events, keys);
+    }
+    matched?.add(title);
     for (const event of members(start)) titles.set(event, title);
   }
   return titles;
+}
+
+export function missingGroup(
+  title: string,
+  pattern: string[],
+  events: RunEvent[],
+  keys: string[],
+): never {
+  const rule = `Group ${JSON.stringify(title)}`;
+  const actions = testActions(events);
+  for (const key of pattern)
+    if (!actions.some((event) => event.key === key))
+      missingEvent(rule, key, keys);
+  throw new Error(
+    `${rule} needs consecutive test actions that belong to no other group.`,
+  );
 }

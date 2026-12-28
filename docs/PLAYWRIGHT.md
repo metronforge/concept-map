@@ -34,6 +34,8 @@ The reporter, run format and draft command are experimental and outside [the lan
 
    Omit `-o` for standard output. Use `--force` to replace an existing draft.
 
+   To draft a whole folder, run `npx concept-map draft concept-map-runs -o drafts` and read the list with the most steps first. Each rule must match at least one run, and `--force` replaces only the drafts drawn this time.
+
 ## Read and shape the draft
 
 A box is what the test checks. The arrow to it shows the last action before the checks, and `+4` counts the actions before that one. The step lists them all. Equal checks lead back to the same box only when the run identifies every expected value. For styles and attributes the run names the property alone. Repeated checks with unknown values get separate numbered boxes. An arrow takes the name of a `test.step`, or `before the test` for hooks, if it covers all of their actions. A long stretch without checks also breaks where a form is sent. Such a box begins with `After:`. A test without assertions on the page uses the answers to its requests.

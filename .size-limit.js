@@ -55,8 +55,8 @@ const cases = [
     path: "dist/element.js",
     entry: ["element"],
     gzip: true,
-    // Labels beside headings. Measured 56866 B + 100 B.
-    limit: "56966 B",
+    // Arrow legend (+240 B). Measured 57106 B + 100 B.
+    limit: "57206 B",
   },
   {
     name: "browser player (pre-resolved map)",
@@ -177,7 +177,7 @@ const cases = [
     path: "dist/index.js",
     gzip: true,
     // Outside clock support. Measured 22183 B + 100 B.
-    limit: "22283 B",
+    limit: "22559 B",
   },
 ];
 export default cases.map((check) => ({

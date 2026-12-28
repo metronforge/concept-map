@@ -6,7 +6,7 @@ import { escapeHtml as esc } from "./inline.js";
 import type { Moment } from "../model/moment.js";
 import { edgeTrail } from "../model/moment-marks.js";
 
-function color(id: string, fallback: string) {
+export function edgeColor(id: string, fallback: string) {
   return esc(`var(--cmap-edge-kind-${id},${fallback})`);
 }
 
@@ -20,19 +20,23 @@ function kindMarker(base: string, kind: string) {
   return `${base}-kind-${esc(kind)}`;
 }
 
+export function usedKinds(map: ResolvedMap) {
+  const used = new Set(Object.values(map.edges).map((edge) => edge.kind));
+  return Object.entries(map.edgeKinds ?? {}).filter(([id]) => used.has(id));
+}
+
 export function arrowMarkers(map: ResolvedMap, base: string) {
   const refX = Object.values(map.kinds ?? {}).some((k) => k.shape)
     ? arrowheadSize
     : arrowheadSize - 1;
   let html = marker(base, refX, "var(--cmap-muted-fg)");
   if (map.edgeKinds) {
-    const used = new Set(Object.values(map.edges).map((edge) => edge.kind));
-    for (const [kind, row] of Object.entries(map.edgeKinds)) {
-      if (row.color && used.has(kind))
+    for (const [kind, row] of usedKinds(map)) {
+      if (row.color)
         html += marker(
           kindMarker(base, kind),
           refX,
-          color(kind, row.color),
+          edgeColor(kind, row.color),
           ` data-kind="${esc(kind)}"`,
         );
     }
@@ -60,7 +64,7 @@ function arrow(
       ? ` data-kind="${esc(kind)}" role="img" aria-label="${esc(row.label)}"`
       : "";
   const style = painted
-    ? ` style="--cmap-edge-stroke:${color(kind, row.color!)}"`
+    ? ` style="--cmap-edge-stroke:${edgeColor(kind, row.color!)}"`
     : "";
   const end = painted ? kindMarker(base, kind) : base;
   return `<g class="edge${pattern}${state.revealed ? "" : " ghost"}${state.current ? " cur" : ""}${edgeTrail(moment, id)}" data-edge="${esc(id)}"${attrs}${style}><path d="${esc(path)}" marker-end="url(#${end})"></path></g>`;

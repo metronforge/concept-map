@@ -9,6 +9,7 @@ const BLANK = ` target="_blank" rel="noopener"`;
 export const defaultStrings = {
   ...variableStrings,
   replay: "Replay the flow",
+  arrows: "Arrows",
   callLog: "Call log",
   fix: "Fix:",
   source: "Source",
@@ -27,6 +28,7 @@ export type UiStrings = {
   previousValue: string;
   unset: string;
   replay: string;
+  arrows?: string;
   callLog: string;
   fix: string;
   source: string;

@@ -474,6 +474,10 @@
       },
       "maxProperties": 100
     },
+    "legend": {
+      "type": "boolean",
+      "const": true
+    },
     "icons": {
       "type": "object",
       "propertyNames": {

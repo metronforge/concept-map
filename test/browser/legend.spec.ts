@@ -46,9 +46,7 @@ for (const width of [1280, 390]) {
   });
 }
 
-test("legend survives hydration and matches mounted arrows and host colours", async ({
-  page,
-}) => {
+async function mountBoth(page: Page) {
   await open(page);
   const map = { ...(await layout(agent, dagreEngine)), legend: true as const };
   const kept = await page.evaluate(
@@ -65,6 +63,12 @@ test("legend survives hydration and matches mounted arrows and host colours", as
     { html: renderFigure(map), map },
   );
   expect(kept).toBe(true);
+}
+
+test("legend survives hydration and matches mounted arrows and host colours", async ({
+  page,
+}) => {
+  await mountBoth(page);
   const list = page.locator("#server .legend");
   await expect(list).toHaveCount(1);
   expect(await page.locator("#fresh .legend").innerHTML()).toBe(

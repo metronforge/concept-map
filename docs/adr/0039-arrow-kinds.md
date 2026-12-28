@@ -8,7 +8,7 @@ Arrows may have different roles in one map.
 
 ## Decision
 
-Use optional `edgeKinds` with a label, line style and colour. Keep the kind colour on arrows and heads through playback states. A process can style an operation or one outcome. Geometry stays the same. See [Format](../FORMAT.md).
+Use optional `edgeKinds` with a label, line style and colour. Keep the kind colour on arrows and heads through playback states. A process can style an operation or one outcome. Geometry stays the same. Authors can show the used arrow kinds in a legend below the map. See [Format](../FORMAT.md).
 
 ## Reason
 

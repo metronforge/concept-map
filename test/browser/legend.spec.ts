@@ -20,6 +20,8 @@ for (const width of [1280, 390]) {
       async (map) => {
         const { ConceptMapElement } = await import("/assets/integration.js");
         const element = new ConceptMapElement();
+        // The integration page fixes every concept-map at 700px.
+        element.style.width = "auto";
         element.setAttribute("layout", "dagre");
         element.map = map;
         document.body.replaceChildren(element);

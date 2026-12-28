@@ -153,7 +153,11 @@ export async function inspectPresentationReports(
 }
 
 function pageSize(page: Page) {
-  return page.locator(".map svg").evaluate((element) => {
+  return page.locator(".map svg").evaluate(async (element) => {
+    // The player refits the drawing in the frame after a change of size.
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
     const svg = element as SVGSVGElement;
     const box = svg.getBoundingClientRect();
     const figure = svg.closest(".map-ui")!;

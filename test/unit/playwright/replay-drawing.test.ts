@@ -24,7 +24,7 @@ test("a draft refusal shows the actual state beside a dashed loop", () => {
   expect(loop).toMatchObject({
     from: loop.to,
     dashed: true,
-    label: "open refused",
+    label: "open / refused",
   });
   expect(actual).toMatchObject({
     from: loop.to,
@@ -58,13 +58,16 @@ test.each([
         on,
       ]),
     );
-    const { steps } = draw(
+    const { steps, map } = draw(
       model,
       run([open, off, action, hidden]),
       "The process has no such step",
       2,
     );
     expect(steps[1]).toMatchObject({ label, actual });
+    expect(map.scenarios[0].steps.at(-1)!.text).toMatch(
+      /Expected:\*\* (fill Title|click Next)\./,
+    );
   },
 );
 

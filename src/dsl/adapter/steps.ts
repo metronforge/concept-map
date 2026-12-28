@@ -1,4 +1,5 @@
 import type { StepTrace } from "../interpreter.js";
+import { operationLabel } from "../presentation.js";
 import { slug, unique, type Builder, type MapStep } from "./builder.js";
 
 /** Step text allows `code`, *em* and **strong**; escape those marks in user text. */
@@ -25,8 +26,12 @@ function stepText(
   if (step.outcome !== undefined)
     parts.push(`Outcome: *${escapeInline(step.outcome)}*.`);
   if (step.actual !== undefined) {
+    const expected =
+      step.refused === undefined
+        ? operationLabel(builder.program, step.op)
+        : "refused";
     parts.push(
-      `**Expected:** ${escapeInline(step.outcome ?? (step.refused !== undefined ? "refused" : step.op))}. **Actual:** ${escapeInline(step.actual)}.`,
+      `**Expected:** ${escapeInline(step.outcome ?? expected)}. **Actual:** ${escapeInline(step.actual)}.`,
     );
   }
   if (step.note !== undefined) parts.push(`*${escapeInline(step.note)}*`);

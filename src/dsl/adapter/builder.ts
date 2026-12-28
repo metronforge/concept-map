@@ -64,7 +64,7 @@ export class Builder {
   private readonly instanceTypes: Map<string, string>;
   private readonly labels: Map<string, string>;
 
-  constructor(private readonly program: Program) {
+  constructor(readonly program: Program) {
     this.instanceTypes = new Map(
       program.instances.map((i) => [i.name, i.type]),
     );

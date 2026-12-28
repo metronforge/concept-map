@@ -1,6 +1,8 @@
 import type { TestStep } from "@playwright/test/reporter";
 import {
   checks,
+  propertyCheck,
+  propertyName,
   keyName,
   type Check,
   type RunEvent,
@@ -103,16 +105,22 @@ function checkOf(
 ) {
   const match = /^Expect "(?:(?:soft|poll) )*(not )?(\w+)"$/.exec(title);
   const is = checks.find((name) => name === match?.[2]);
-  if (!is || isMixed(expected)) return;
-  const not = Boolean(match?.[1]) !== turnedRound(is, expected);
+  if (!is) return;
+  const check: Check = { is };
+  const not = Boolean(match?.[1]);
+  if (propertyCheck(is)) {
+    if (not) check.not = true;
+    const property = propertyName.safeParse(expected).data;
+    if (property) check.property = property;
+    return check;
+  }
+  if (isMixed(expected)) return;
+  if (not !== turnedRound(is, expected)) check.not = true;
   const text = asked ? checkValue(is, expected) : undefined;
   const value = values.number(is, locator, expected);
-  return {
-    is,
-    ...(not && { not: true as const }),
-    ...(value && { value }),
-    ...(text && { text }),
-  };
+  if (value) check.value = value;
+  if (text) check.text = text;
+  return check;
 }
 
 function assertion(

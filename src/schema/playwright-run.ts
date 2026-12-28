@@ -72,9 +72,16 @@ export const checks = [
   "toHaveValues",
   "toMatchAriaSnapshot",
 ] as const;
+export const propertyName = z
+  .string()
+  .check(z.regex(/^[A-Za-z0-9_:.-]{1,60}$/));
+export const propertyCheck = (is: string) =>
+  is === "toHaveCSS" || is === "toHaveAttribute";
+
 const checkText = z.optional(z.string().check(z.regex(/^[^\r\n]{1,80}$/)));
 const check = z.strictObject({
   is: z.enum(checks),
+  property: z.optional(propertyName),
   not: z.optional(z.literal(true)),
   /** Which of the different values that the run expects of this target. */
   value: z.optional(z.int().check(z.gte(1))),

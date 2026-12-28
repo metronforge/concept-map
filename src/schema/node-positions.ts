@@ -9,10 +9,10 @@ export function nodeText(
 ) {
   const [, y, , h] = node.box;
   const s = shape(map, node),
-    centered = s === "diamond" || s === "circle";
+    slot = iconSpace(map, node),
+    centered = s === "diamond" || s === "circle" || (s === "rounded" && !slot);
   const { cx, a, r } = outline(s, node.box);
   const icon = iconBox(node.box),
-    slot = iconSpace(map, node),
     start = centered
       ? cx + slot / 2
       : icon[0] + slot + (s === "rounded" ? r : 0),

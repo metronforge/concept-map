@@ -49,6 +49,8 @@ test("draws what the test checks as boxes and its actions as arrows", () => {
     "Save is disabled +1 -fill Title-> Save is enabled",
     "Save is enabled -clear Title-> Save is disabled +1",
   ]);
+  expect(Object.values(map.nodes)[0]!.kind).toBe("start-mark");
+  expect(map.kinds!["start-mark"]!.shape).toBe("initial");
   expect(map.edgeKinds).toBeUndefined();
   expect(map.scenarios[0]!.variables).toBeUndefined();
   expect(source).toContain('step "Save is disabled, Title is shown"');

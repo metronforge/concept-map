@@ -18,7 +18,6 @@ export interface StateStep {
   failed?: RunEvent;
 }
 
-export const startState = "Start";
 const lastState = "The test ends";
 
 /** Checks that expect different values of one target need the number. */
@@ -36,7 +35,7 @@ function severalValues(events: readonly RunEvent[]) {
 /** The same checks mean the same state, whatever their order. */
 class StateNames {
   private readonly names = new Map<string, string>();
-  private readonly taken = new Set([startState]);
+  private readonly taken = new Set<string>();
   private previous: string[] = [];
 
   state(checks: string[]) {

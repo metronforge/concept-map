@@ -137,10 +137,19 @@ export function stateSteps(
   rules: DraftRules,
 ): StateStep[] {
   const { visible, keys } = checkedEvents(orderedEvents(events), rules);
+  return visibleSteps(visible, rules, keys);
+}
+
+export function visibleSteps(
+  visible: RunEvent[],
+  rules: DraftRules,
+  keys: string[],
+  matched?: Set<string>,
+) {
   const segments = segmentsOf(visible);
   const unitsOf = unitReader(
     segments,
-    explicitGroups(visible, rules, keys),
+    explicitGroups(visible, rules, keys, matched),
     (event) => actionText(event, rules.names),
   );
   const several = severalValues(visible);

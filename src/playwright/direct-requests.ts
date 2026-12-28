@@ -2,10 +2,20 @@ import type { APIRequestContext } from "@playwright/test";
 import type { RequestSample } from "../schema/playwright-run.js";
 import { requestTarget } from "./request-target.js";
 
-export function observeDirectRequests(
-  context: APIRequestContext,
-  samples: RequestSample[],
-) {
+/** Pages and their browser context can share the same request client. */
+export function observeDirectRequests(samples: RequestSample[]) {
+  const clients = new Map<APIRequestContext, () => void>();
+  return {
+    watch(client: APIRequestContext) {
+      if (!clients.has(client)) clients.set(client, wrapFetch(client, samples));
+    },
+    stop() {
+      for (const restore of clients.values()) restore();
+    },
+  };
+}
+
+function wrapFetch(context: APIRequestContext, samples: RequestSample[]) {
   const fetch = context.fetch;
   const fetchPage = fetch.bind(context) as typeof fetch;
   const observe: APIRequestContext["fetch"] = async (input, options) => {

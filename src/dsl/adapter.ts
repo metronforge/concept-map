@@ -13,6 +13,7 @@ import { SourceMapSchema } from "../schema.js";
 import { Builder, slug, unique } from "./adapter/builder.js";
 import { assignLanes, interactionSteps } from "./adapter/interaction.js";
 import { changingProperties, statesSteps } from "./adapter/states.js";
+import { startKind } from "./adapter/start-mark.js";
 import { scenarioFlow } from "./adapter/flow.js";
 import { variables } from "./adapter/variables.js";
 import { appearance, arrowStyles } from "./presentation.js";
@@ -21,7 +22,8 @@ import { DslModelError } from "./errors.js";
 import type { Trace } from "./interpreter.js";
 import type { Program } from "./program.js";
 
-export { formatValue, slug } from "./adapter/builder.js";
+export { slug } from "./adapter/builder.js";
+export { formatValue } from "./adapter/format-value.js";
 
 type View = "interaction" | "states";
 
@@ -105,6 +107,16 @@ export function placeHints(program: Program, nodes: object) {
   });
 }
 
+function nodeStyles(program: Program, builder: Builder) {
+  const { kinds: looks, ...styling } = appearance(program);
+  const kinds: SourceMap["kinds"] = { ...looks };
+  for (const node of Object.values(builder.nodes))
+    if (node.kind === startKind.id) kinds[startKind.id] = startKind.row;
+    else if (!node.fail && Object.hasOwn(kinds, node.layer))
+      node.kind = node.layer;
+  return { ...(Object.keys(kinds).length && { kinds }), ...styling };
+}
+
 /** Builds one source map from all scenarios of a program.
  * @beta
  * @experimental
@@ -124,10 +136,7 @@ export function toSourceMap(
       ? placeHints(program, builder.nodes).map(({ hint }) => hint)
       : [];
 
-  const styling = appearance(program);
-  for (const node of Object.values(builder.nodes))
-    if (!node.fail && styling.kinds && Object.hasOwn(styling.kinds, node.layer))
-      node.kind = node.layer;
+  const styling = nodeStyles(program, builder);
 
   const map = {
     format: 3,

@@ -35,17 +35,26 @@ function setsState(op: OpDecl | undefined, property: string) {
   );
 }
 
+/** The first text, or an empty one if the page starts at the mark. */
+function startOf({ start }: FlatScenario, state: string) {
+  if (!start.length) return "";
+  const [{ target, value }] = start as [FlatScenario["start"][number]];
+  return start.length === 1 && target.join(".") === state
+    ? textOf(value)
+    : undefined;
+}
+
 /** Reads a process that has the form of a draft. Others have no result. */
 export function stateProcess(
   program: Program,
   scenario: FlatScenario,
 ): StateProcess | undefined {
   const [page] = scenario.viewOf ?? [];
-  const [initial] = scenario.start;
-  const start = textOf(initial?.value);
-  if (scenario.view !== "states" || !page || start === undefined) return;
-  if (initial!.target[0] !== page || initial!.target.length !== 2) return;
-  const property = initial!.target[1]!;
+  const first = program.ops.find(({ name }) => name === scenario.steps[0]?.op);
+  const property = first?.effects[0]?.target[1];
+  if (scenario.view !== "states" || !page || !property) return;
+  const start = startOf(scenario, `${page}.${property}`);
+  if (start === undefined) return;
   const transitions: Transition[] = [];
   let from = start;
   for (const { op: name, args } of scenario.steps) {
@@ -100,7 +109,7 @@ export function problem(process: StateProcess, from: string, step: StateStep) {
       step.state,
       transitions.map(({ to }) => to),
     );
-  return `in the process ${quote(step.arrow)} does not lead from ${quote(from)} to ${quote(step.state)}.`;
+  return `in the process ${quote(step.arrow)} does not lead from ${from ? quote(from) : "the start"} to ${quote(step.state)}.`;
 }
 
 export function replayStep(

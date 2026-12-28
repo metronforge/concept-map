@@ -7,6 +7,7 @@ import {
 } from "../interpreter.js";
 import { equal } from "../interpreter/values.js";
 import type { Program } from "../program.js";
+import { formatValue } from "./format-value.js";
 import { refusalReason } from "./refusal.js";
 
 interface MapNode {
@@ -52,21 +53,6 @@ export function unique(base: string, taken: Set<string>): string {
   return id;
 }
 
-export function formatValue(
-  v: Val | undefined,
-  labelOf: (ref: string) => string,
-): string {
-  if (v === undefined) return "unset";
-  if (v === null) return "none";
-  if (typeof v === "object") {
-    if ("enum" in v) return v.enum;
-    if ("ref" in v) return labelOf(v.ref);
-    if (!v.set.length) return "{ }";
-    return `{ ${v.set.map((x) => formatValue(x, labelOf)).join(", ")} }`;
-  }
-  return String(v);
-}
-
 export class Builder {
   readonly nodes: Record<string, MapNode> = {};
   readonly edges: Record<string, MapEdge> = {};
@@ -97,15 +83,23 @@ export class Builder {
     return this.valueOrImplicit(state[entity]?.[name], entity, name);
   }
 
+  private propertyOf(entity: string, name: string) {
+    const type = this.typeOf(entity);
+    const decl = this.program.entities.find((e) => e.name === type);
+    return decl?.properties.find((p) => p.name === name);
+  }
+
+  isText(entity: string, name: string): boolean {
+    return this.propertyOf(entity, name)?.type.kind === "text";
+  }
+
   private valueOrImplicit(
     value: Val | undefined,
     entity: string,
     name: string,
   ) {
     if (value !== undefined) return value;
-    const type = this.typeOf(entity);
-    const decl = this.program.entities.find((e) => e.name === type);
-    const property = decl?.properties.find((p) => p.name === name);
+    const property = this.propertyOf(entity, name);
     return property && implicitValue(property.type);
   }
 

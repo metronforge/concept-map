@@ -1,7 +1,8 @@
 import type { Trace } from "../interpreter.js";
 import type { Program } from "../program.js";
 import { propertyType } from "../presentation.js";
-import { formatValue, type Builder } from "./builder.js";
+import { type Builder } from "./builder.js";
+import { formatValue } from "./format-value.js";
 
 export interface Variable {
   readonly instance: string;

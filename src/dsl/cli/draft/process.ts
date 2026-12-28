@@ -5,7 +5,7 @@ import { lex } from "../../parser/tokens.js";
 import { print } from "../../print/index.js";
 import { capitalized, dslText, nameStem } from "./names.js";
 import { actualText } from "./notes.js";
-import { startState, stateSteps, type StateStep } from "./states.js";
+import { stateSteps, type StateStep } from "./states.js";
 
 /** Gives every arrow of the drawing its own operation. */
 class Operations {
@@ -83,7 +83,6 @@ export function makeDraft(run: RunFile, rules: DraftRules = {}): string {
         `scenario ${dslText(run.title)} {`,
         "view states page",
         "show none",
-        `start { page.shows = ${dslText(startState)} }`,
         ...body,
         `end ${dslText(end)} { page.shows == ${dslText(state)} }`,
         "}",

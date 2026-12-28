@@ -254,6 +254,7 @@ instances it changes and subjects of refused attempts. Each distinct set of valu
 | Any other value | `<name> <value>` |
 
 If an instance changes only one property and it holds text, the node shows this text alone.
+If the scenario starts without a value for it, the first node is a filled circle, as in UML.
 
 A “Start” step shows the initial states. Arrows connect each changed instance's previous state to its new state.
 When no watched instance changes, the adapter looks for a watched entity among the arguments, checking each

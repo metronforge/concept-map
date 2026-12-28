@@ -79,7 +79,7 @@ test("names the first step that the process does not have", () => {
       .report[0],
   ).toContain('the process has no state "Save is hidden".');
   expect(replay(draft, run([open, enabled])).report[0]).toContain(
-    'in the process "open /" does not lead from "Start" to "Save is enabled".',
+    'in the process "open /" does not lead from the start to "Save is enabled".',
   );
 });
 
@@ -99,7 +99,7 @@ test("a run that stops half way still follows the process", () => {
 test("an added condition rejects the run at its step", () => {
   const source = makeDraft(run(form)).replace(
     "op fillTitle(target: Page, next: text) {",
-    'op fillTitle(target: Page, next: text) {\n  requires target.shows == "Start"',
+    'op fillTitle(target: Page, next: text) {\n  requires target.shows == "Other"',
   );
   const { ok, report } = replay(source, run(form));
   expect(ok).toBe(false);

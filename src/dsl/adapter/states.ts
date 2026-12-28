@@ -1,6 +1,8 @@
 import type { State, StepTrace, Trace } from "../interpreter.js";
 import { isRef } from "../interpreter/values.js";
-import { formatValue, unique, type Builder, type MapStep } from "./builder.js";
+import { unique, type Builder, type MapStep } from "./builder.js";
+import { formatValue } from "./format-value.js";
+import { startMark } from "./start-mark.js";
 import { baseStep, edgeLabel } from "./steps.js";
 
 /**
@@ -38,15 +40,22 @@ function stateNode(
     if (v === null) return `no ${p}`;
     return `${p} ${formatValue(v, builder.labelOf)}`;
   });
-  // One changing text describes the state by itself.
+  const id = builder.stateId(entity, values, parts);
+  // One changing text describes the state by itself. Without a text there is
+  // nothing to say yet, so the state is only the mark where the story starts.
   const [only] = values;
+  if (
+    values.length === 1 &&
+    only === undefined &&
+    builder.isText(entity, props[0]!)
+  )
+    return startMark(builder, id, builder.typeOf(entity));
   const label =
     values.length === 1 && typeof only === "string" && only
       ? only
       : parts.length === 0
         ? builder.labelOf(entity)
         : `${builder.labelOf(entity)}: ${parts.join(" · ")}`;
-  const id = builder.stateId(entity, values, parts);
   return builder.node(id, label, builder.typeOf(entity));
 }
 

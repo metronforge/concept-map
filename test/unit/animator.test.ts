@@ -100,7 +100,7 @@ test("animator exposes step-start, travel, arrival and dwell-end in the old orde
     "done",
   ]);
   expect(tokens[0].animations.map((a) => a.options.duration)).toEqual([
-    400, 280, 120, 220, 280,
+    400, 280, 220, 280,
   ]);
   expect(tokens[0].attrs.get("cx")).toBe("35");
   expect(tokens[0].attrs.get("cy")).toBe("100");
@@ -179,7 +179,7 @@ test("a cancelled playback cannot clear the next playback's path styles", async 
 });
 
 for (const reverse of [false, true])
-  for (const phase of [0, 1, 2, 3, 4])
+  for (const phase of reverse ? [0, 1, 2, 3, 4] : [0, 1, 2, 3])
     test(`retargets phase ${phase}, reverse=${reverse}, without replaying hooks`, async () => {
       const { map, tokens, animator } = setup();
       map.scenarios[0].flow![1].reverse = reverse;
@@ -214,17 +214,13 @@ for (const reverse of [false, true])
         expect(animations[i].cancelled).toBe(false);
         if (phase < 2) {
           expect(token.attrs.get("cx")).toBe("90");
-          expect(token.attrs.get("cy")).toBe("85");
-        } else if (phase === 2) {
+          expect(token.attrs.get("cy")).toBe(reverse ? "60" : "110");
+        } else if (reverse && phase === 2) {
           expect(animations[i].frames).toEqual([
-            { transform: "translate(90px, 85px)" },
-            {
-              transform: reverse
-                ? "translate(250px, 160px)"
-                : "translate(90px, 110px)",
-            },
+            { transform: "translate(90px, 60px)" },
+            { transform: "translate(250px, 160px)" },
           ]);
-        } else if (phase === 3) {
+        } else if (phase === (reverse ? 3 : 2)) {
           expect(token.style.offsetPath).toBe('path("M90 110 L250 160")');
           expect(animations[i].frames).toEqual([
             { offsetDistance: reverse ? "100%" : "0%" },
@@ -269,9 +265,10 @@ test("stopping an older playback cannot remove the current retarget callback", a
   await first.finished;
   const next = structuredClone(map);
   next.nodes.a.box = [50, 60, 80, 50];
+  next.edges.ab.path = "M90 110 L250 160";
   animator.retarget(next, 0);
   expect(tokens[0].attrs.get("cx")).toBe("90");
-  expect(tokens[0].attrs.get("cy")).toBe("85");
+  expect(tokens[0].attrs.get("cy")).toBe("110");
   expect(tokens[0].animations.at(-1)!.cancelled).toBe(false);
   second.stop();
   await second.finished;

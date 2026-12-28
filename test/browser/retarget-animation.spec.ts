@@ -102,9 +102,16 @@ for (const reverse of [false, true])
     const from = reverse ? [250, 160] : [90, 110];
     const to = reverse ? [90, 110] : [250, 160];
     const expected = [
-      [90, 85],
-      [90, 85],
-      [90 + (from[0] - 90) / 4, 85 + (from[1] - 85) / 4],
+      ...(reverse
+        ? [
+            [90, 60],
+            [90, 60],
+            [130, 85],
+          ]
+        : [
+            [90, 110],
+            [90, 110],
+          ]),
       [from[0] + (to[0] - from[0]) / 4, from[1] + (to[1] - from[1]) / 4],
       to,
     ];
@@ -165,7 +172,7 @@ test("a mounted player's resize retargets its active travel without restarting p
           ".token, .token-glow",
         ),
       ];
-      for (let phase = 0; phase < 3; phase++) {
+      for (let phase = 0; phase < 2; phase++) {
         tokens.forEach((token) => token.getAnimations()[0].finish());
         await frame();
       }

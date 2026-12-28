@@ -52,7 +52,7 @@ test("the player requests and caches narrow geometry without restarting playback
     const tokens = [
       ...player.root.querySelectorAll<SVGCircleElement>(".token, .token-glow"),
     ];
-    for (let phase = 0; phase < 3; phase++) {
+    for (let phase = 0; phase < 2; phase++) {
       const previous = tokens.map((token) => token.getAnimations()[0]);
       previous.forEach((animation) => animation.finish());
       for (let attempt = 0; attempt < 10; attempt++) {

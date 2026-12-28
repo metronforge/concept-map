@@ -70,8 +70,12 @@ npx concept-map replay sign-in.cmp run.json --scenario "Sign in" --rules links.j
 
 Replay uses the start, view, show list, and ends of the selected scenario. Omit
 `--scenario` when the process has one scenario. Omit `-o` for the report alone.
-A replay file uses the written process through a relative `use`. Replay writes
-the file even when a linked step breaks the process. Use `--force` to replace an existing file.
+The file refers to the process with a relative `use`. Use `--force` to replace it.
+An event without a link to your entities leaves no file.
+
+A broken run still draws. A false `requires` shows the refusal and what the test did as `actual`.
+For an unknown draft transition, the drawing shows an expected step beside the observed arrow and state.
+If neither step can run, the drawing stops before the break. The end says where the run stopped or that it missed the process end.
 
 Automatic links match labels, operation names and types, and groups named for
 their outermost `test.step`. Page
@@ -99,5 +103,6 @@ requests use opened pages. Test actions use other performers. Explicit links win
 ```
 
 Rules apply each time their events occur consecutively. Page requests between actions follow the group. An exact status wins over a class. Replay rejects overlapping rules and reports unmatched events.
-Passed tests must reach an authored end and use every rule. Failed or timed-out tests stop at the recorded failure, show it as `actual`, and report how many rules had no events to match. Invalid calls are always errors.
+Passed tests must reach an authored end and use every rule. Failed or timed-out tests report unused rules and stop at the recorded failure. A status linked as `refused` needs no `actual`.
+If the failure itself was not recorded, replay stops after the last event without adding `actual`. An unfinished last step is allowed.
 The report names the event, time, and operation when a step breaks the process. Replay exits with 0 when the process allows it, 1 for a replay error, or 2 for wrong usage.

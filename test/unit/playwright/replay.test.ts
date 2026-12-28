@@ -159,7 +159,7 @@ test("reports at most twenty unlinked events, once each", () => {
   expect(replay.report[19]).toContain('event 20 "click Unknown 19"');
 });
 
-test("rejects skipped, interrupted, empty and unobserved failed runs", () => {
+test("rejects skipped, interrupted and empty runs and checks unobserved failures", () => {
   for (const status of ["skipped", "interrupted"] as const)
     expect(() =>
       makeReplay(process, file([click("Help", 0)], status), {}, "written.cmp"),
@@ -167,9 +167,10 @@ test("rejects skipped, interrupted, empty and unobserved failed runs", () => {
   expect(() => makeReplay(process, file([]), {}, "written.cmp")).toThrow(
     "no events",
   );
-  expect(() =>
-    makeReplay(process, file([click("Help", 0)], "failed"), {}, "written.cmp"),
-  ).toThrow("without a recorded failed event");
+  const failed = file([click("Help", 0)], "failed");
+  const broken = makeReplay(process, failed, {}, "written.cmp");
+  expect(broken.ok).toBe(false);
+  expect(broken.report[0]).toContain("precondition failed");
 });
 
 test("replays a waiting assertion after actions that finish before it", () => {

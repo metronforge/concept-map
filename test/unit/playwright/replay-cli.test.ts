@@ -111,3 +111,21 @@ test("checks run and links JSON, and writes only its report without output", () 
     rmSync(f.dir, { recursive: true, force: true });
   }
 });
+
+test("a timeout after the last event writes a successful partial replay", () => {
+  const f = fixture();
+  const log = vi.spyOn(console, "log").mockImplementation(() => {});
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+  try {
+    writeFileSync(f.input, JSON.stringify({ ...f.run, status: "timedOut" }));
+    expect(replay([f.process, f.input, "-o", f.output])).toBe(0);
+    expect(runAll(loadProgram(f.output))[0].end).toBe("Stopped after Click Go");
+    expect(log.mock.calls[1][0]).toBe(
+      'Test failed after event 1 "click Go" at 0.0 s. The failure itself was not recorded. The process allowed everything before it.',
+    );
+  } finally {
+    log.mockRestore();
+    error.mockRestore();
+    rmSync(f.dir, { recursive: true, force: true });
+  }
+});

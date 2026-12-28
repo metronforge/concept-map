@@ -27,7 +27,7 @@ const cases = [
     name: "Playwright replay command (with Zod)",
     path: "dist/dsl/cli/replay/command.js",
     gzip: true,
-    limit: "38514 B",
+    limit: "39087 B",
   },
   {
     name: "experimental DSL (with Zod)",

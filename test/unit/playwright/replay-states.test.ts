@@ -1,3 +1,4 @@
+import { events } from "./replay-generators.js";
 import * as fc from "fast-check";
 import { expect, test } from "vitest";
 import { makeDraft } from "../../../src/dsl/cli/draft/process.js";
@@ -28,27 +29,6 @@ const fill = visit("fill", "Title");
 const clear = visit("clear", "Title");
 const open = visit("open", "/");
 const form = [open, disabled, fill, enabled];
-
-const events = fc.array(
-  fc
-    .tuple(
-      fc.constantFrom("Save", "名前", 'A "quote"', "end", "5 things"),
-      fc.constantFrom("open", "click", "fill", "select", "see", "plain"),
-      fc.constantFrom("toBeVisible", "toBeHidden", "toHaveText"),
-      fc.record({ hook: fc.boolean(), group: fc.integer({ min: 0, max: 2 }) }),
-    )
-    .map(([label, action, is, { hook, group }]): RunEvent => {
-      if (action === "plain")
-        return { ...state("Result", is), check: undefined };
-      return {
-        ...(action === "see" ? state(label, is) : visit(action, label)),
-        group,
-        steps: group ? ["Step " + group] : [],
-        ...(hook && { hook: true as const }),
-      };
-    }),
-  { minLength: 1, maxLength: 24 },
-);
 
 test("a run passes on its own draft, whatever it contains", () => {
   fc.assert(

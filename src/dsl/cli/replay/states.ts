@@ -132,3 +132,22 @@ export function replayStep(
     span: { ...scenario.span },
   };
 }
+
+/** Show the expected transition beside what the test actually observed. */
+export function missingStep(
+  process: StateProcess,
+  from: string,
+  step: StateStep,
+  scenario: FlatScenario,
+) {
+  const onward = process.transitions.filter((t) => t.from === from);
+  const known = onward.find((t) => t.arrow === step.arrow) ?? onward[0];
+  return {
+    title: escapedText(step.title),
+    expected: known && {
+      ...replayStep(process, known, step, scenario),
+      label: escapedText(known.to),
+      actual: escapedText(`${step.arrow}: ${step.state}`),
+    },
+  };
+}

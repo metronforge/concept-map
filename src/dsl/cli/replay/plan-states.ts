@@ -6,6 +6,7 @@ import { eventKey, eventLabel } from "../draft/events.js";
 import { stateSteps } from "../draft/states.js";
 import type { LinkedStep } from "./linked-step.js";
 import {
+  missingStep,
   problem,
   replayStep,
   transitionOf,
@@ -64,9 +65,11 @@ export function linkStates(
       return {
         steps,
         unused: 0,
+        missing: missingStep(process, from, step, scenario),
         problems: [`FAIL  ${text}: ${problem(process, from, step)}`],
       };
     steps.push({
+      state: step.state,
       step: replayStep(process, known, step, scenario),
       event,
       number,

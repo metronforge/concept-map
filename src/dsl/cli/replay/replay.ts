@@ -1,3 +1,5 @@
+import type { Step } from "../../ast.js";
+import { brokenSource } from "./broken.js";
 import type { RunFile } from "../../../schema/playwright-run.js";
 import type { ReplayLinks } from "../../../schema/playwright-links.js";
 import { flattenScenario } from "../../lanes.js";
@@ -30,14 +32,15 @@ function template(program: Program, name?: string) {
 
 function scenarioSource(
   selected: ReturnType<typeof template>,
-  plan: ReturnType<typeof planReplay>,
+  items: Step[],
   title: string,
   use: string,
+  label?: string,
 ) {
-  const ends = plan.stopped
+  const ends = label
     ? [
         {
-          label: `Stopped at ${plan.stopped.label}`,
+          label,
           conditions: [{ kind: "boolean" as const, value: true, text: "true" }],
           span: { ...selected.span },
         },
@@ -48,12 +51,48 @@ function scenarioSource(
       `use ${dslText(use)}\n\n${printScenario({
         ...selected,
         name: escapedText(`Run: ${title}`),
-        items: plan.steps.map(({ step }) => step),
+        items,
         ends,
         span: { ...selected.span },
       })}\n`,
     ),
   );
+}
+
+function replayFile(
+  program: Program,
+  selected: ReturnType<typeof template>,
+  plan: ReturnType<typeof planReplay>,
+  title: string,
+  use: string,
+) {
+  const check = (items: Step[], label?: string) => {
+    const view = items.length
+      ? selected
+      : {
+          ...selected,
+          view: "states" as const,
+          viewOf: selected.viewOf ?? program.instances.map((i) => i.name),
+        };
+    const source = scenarioSource(view, items, title, use, label);
+    const scenario = flattenScenario(parse(source, "<replay>").scenarios[0]!);
+    return {
+      source,
+      ...checkReplay(program, scenario, plan.steps, selected.span),
+    };
+  };
+  const stop = plan.stopped;
+  const result = check(
+    plan.steps.map((link) => link.step),
+    stop && `Stopped ${stop.after ? "after" : "at"} ${stop.label}`,
+  );
+  if (!plan.missing && !("error" in result)) return result;
+  const index = "index" in result ? result.index : undefined;
+  const source = brokenSource(plan, index, (items, label) => {
+    const candidate = check(items, label);
+    return "error" in candidate ? undefined : candidate.source;
+  });
+  return { ...result, source };
 }
 
 export function makeReplay(
@@ -68,29 +107,31 @@ export function makeReplay(
   const unused = plan.unused
     ? [`Skipped ${plan.unused} unused ${plan.unused === 1 ? "rule" : "rules"}.`]
     : [];
-  if (plan.report.length)
+  if (plan.report.length && !plan.missing)
     return { ok: false, report: [...plan.report, ...unused] };
-  const source = scenarioSource(selected, plan, run.title, use);
-  const replay = flattenScenario(parse(source, "<replay>").scenarios[0]!);
-  const result = checkReplay(program, replay, plan.steps, selected.span);
+  const result = replayFile(program, selected, plan, run.title, use);
+  const { source } = result;
+  if (plan.missing) return { source, ok: false, report: plan.report };
+  const stop = plan.stopped;
+  const failure =
+    stop &&
+    (stop.after
+      ? `Test failed after ${stop.description}. The failure itself was not recorded.`
+      : `Test failed at ${stop.description}.`);
   if ("error" in result)
     return {
       source,
       ok: false,
       report: [
         `FAIL  ${result.error}`,
-        ...(plan.stopped
-          ? [`Test failed at ${plan.stopped.description}.`]
-          : []),
+        ...(failure ? [failure] : []),
         ...unused,
       ],
     };
   const count = plan.steps.length;
   const summary = `ok    ${count} ${count === 1 ? "step" : "steps"} -> ${result.end} (${plan.hidden} ${plan.hidden === 1 ? "event" : "events"} hidden)`;
   const report = [summary];
-  if (plan.stopped)
-    report.push(
-      `Test failed at ${plan.stopped.description}. The process allowed everything before it.`,
-    );
+  if (failure)
+    report.push(`${failure} The process allowed everything before it.`);
   return { source, ok: true, report: [...report, ...unused] };
 }

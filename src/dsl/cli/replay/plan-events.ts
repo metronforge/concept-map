@@ -43,12 +43,13 @@ function unlinked(
 function decorate(step: Step, entry: EventStep<LinkRule>): Step {
   const failed = entry.events.find((event) => event.failed);
   const group = entry.events.length > 1 ? entry.group : undefined;
+  const outcome = entry.group && ruleOutcome(entry.group, entry.events);
   const note = stepNote({ events: entry.events, group });
   return {
     ...step,
-    ...(entry.group && ruleOutcome(entry.group, entry.events)),
+    ...outcome,
     label: escapedText(entry.group?.title ?? step.label),
-    ...(failed && { actual: actualText(failed) }),
+    ...(failed && !outcome?.refused && { actual: actualText(failed) }),
     ...(note && { note: escapedText(note) }),
     span: { ...step.span },
   };

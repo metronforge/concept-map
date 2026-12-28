@@ -86,8 +86,7 @@ function unchangedStep(
   if (node !== undefined) {
     out.current.push(node);
     const refused = step.refused !== undefined;
-    if (!refused || step.by !== undefined)
-      out.edges.push(builder.edge(node, node, edgeLabel(step), refused));
+    out.edges.push(builder.edge(node, node, edgeLabel(step), refused));
   } else {
     // The step acts on something outside the view: keep the current states lit.
     out.current.push(...current.values());
@@ -155,9 +154,10 @@ function touchedStates(trace: Trace): Set<string> {
     trace.steps.flatMap((step) => step.changes.map((c) => c.entity)),
   );
   for (const step of trace.steps) {
-    if (step.refused === undefined || step.by === undefined) continue;
+    if (step.refused === undefined) continue;
     const subjects = stateSubjects(step);
-    if (!subjects.some((ref) => touched.has(ref))) touched.add(subjects[0]!);
+    if (subjects.length && !subjects.some((ref) => touched.has(ref)))
+      touched.add(subjects[0]!);
   }
   return touched;
 }

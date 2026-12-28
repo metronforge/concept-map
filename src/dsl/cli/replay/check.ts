@@ -59,7 +59,10 @@ function validateReplay(
           (step) => step.span.file === span.file && step.span.line <= span.line,
         )
       : -1;
-    return failure(error, program, scenario, original, links[index]);
+    return {
+      index,
+      error: failure(error, program, scenario, original, links[index]),
+    };
   }
 }
 
@@ -70,12 +73,13 @@ export function checkReplay(
   original: Span,
 ) {
   const validation = validateReplay(program, scenario, links, original);
-  if (validation) return { error: validation };
+  if (validation) return validation;
   const machine = new Machine(program);
   try {
     withContext(scenario, undefined, () => initialize(machine, scenario));
   } catch (error) {
     return {
+      index: -1,
       error: `at the start: ${failure(error, program, scenario, original)}`,
     };
   }
@@ -84,10 +88,20 @@ export function checkReplay(
       withContext(scenario, step, () => runStep(machine, step, index));
     } catch (error) {
       return {
+        index,
         error: failure(error, program, scenario, original, links[index]),
       };
     }
   }
+  return checkEnd(machine, program, scenario, original);
+}
+
+function checkEnd(
+  machine: Machine,
+  program: Program,
+  scenario: FlatScenario,
+  original: Span,
+) {
   try {
     const end = withContext(scenario, undefined, () =>
       reachedEnd(machine, scenario),

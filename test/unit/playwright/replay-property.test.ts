@@ -1,3 +1,4 @@
+import { actions, observed } from "./replay-generators.js";
 import * as fc from "fast-check";
 import { expect, test } from "vitest";
 import { eventProcess } from "./event-process/process.js";
@@ -5,43 +6,6 @@ import { eventKey } from "../../../src/dsl/cli/draft/events.js";
 import { makeReplay } from "../../../src/dsl/cli/replay/replay.js";
 import { programFromSource } from "../../../src/dsl/program.js";
 import type { RunEvent, RunFile } from "../../../src/schema/playwright-run.js";
-
-const actions = fc.array(
-  fc.record({
-    action: fc.constantFrom("click", "fill", "see", "wait"),
-    role: fc.constantFrom("button", "textbox", "element"),
-    duration: fc.integer({ min: 0, max: 1000 }),
-  }),
-  { minLength: 2, maxLength: 8 },
-);
-
-function observed(rows: fc.ArbitraryValue<typeof actions>): RunFile {
-  const labels = [
-    "Réserver",
-    "Power",
-    "Order 7",
-    "名前",
-    "Confirm",
-    "type",
-    "Continue",
-    "Save",
-  ];
-  const events = rows.map(({ role, action, duration }, i): RunEvent => ({
-    action,
-    target: { role, label: labels[i]! },
-    start: i * 1500,
-    duration,
-    failed: false,
-    steps: [],
-  }));
-  return {
-    title: "A recorded run",
-    status: "passed",
-    version: 1,
-    pageRequests: false,
-    events,
-  };
-}
 
 const requests = fc.array(
   fc.record({

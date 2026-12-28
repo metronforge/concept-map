@@ -16,11 +16,11 @@ const cases = [
     limit: "12565 B",
   },
   {
-    // Name elements by their attributes. Measured 23920 B + 100 B.
+    // Draft a folder of runs (+855 B). Measured 24775 B + 100 B.
     name: "Playwright draft command (with Zod)",
     path: "dist/dsl/cli/draft/command.js",
     gzip: true,
-    limit: "24020 B",
+    limit: "24875 B",
   },
   {
     // Name elements by their attributes. Measured 40386 B + 100 B.

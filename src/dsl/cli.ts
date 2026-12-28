@@ -16,6 +16,7 @@ const USAGE = `Usage:
   concept-map preview <file.cmp> [-o OUT.html] write a laid-out page with the player
   concept-map watch <file.cmp> [--port N]      serve a live preview that rebuilds on save
   concept-map draft <run.json> [--rules RULES.json] [-o OUT.cmp] [--force] write a process draft
+  concept-map draft <folder> -o <folder> [--rules RULES.json] [--force] draft all runs and list the longest first
   concept-map replay <process.cmp> <run.json> [--rules LINKS.json] [--scenario NAME] [-o OUT.cmp] [--force] check a run against a process`;
 
 function missingPeer(

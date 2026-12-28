@@ -66,7 +66,7 @@ async function capture(folder: string, address: string) {
         },
       },
     );
-    throw new Error("The inner Playwright run should have one failed test.");
+    throw new Error("The inner Playwright run should have two failed tests.");
   } catch (error) {
     if (!(error instanceof Error) || !("code" in error) || error.code !== 1)
       throw error;
@@ -121,7 +121,8 @@ async function checkAttempts(folder: string, files: string[]) {
   expect(retry).toContain("The page sent GET /retry (503), GET /retry (200)");
   expect(signIn).toContain("Enter credentials (fill Email → fill Password");
   expect(signIn).toContain('end "status has the expected text"');
-  expect(failed).toContain('actual "Not there after');
+  expect(drafts[5]).toContain('actual "Prepare is shown"');
+  expect(failed).toContain('actual "status does not have the expected text"');
   expect(failed).toContain('end "Expected: status has the expected text"');
   expect(waiting).toContain("Took ");
   expect(waiting).toContain('"Continue is enabled"');
@@ -154,7 +155,7 @@ test.skip(
   "The nested recorder test runs once in Chromium.",
 );
 
-test("drafts and checks five real Playwright attempts", async ({ page }) => {
+test("drafts and checks six real Playwright attempts", async ({ page }) => {
   test.setTimeout(90_000);
   const folder = mkdtempSync(join(tmpdir(), "concept-map-runs-"));
   const server = site(folder);
@@ -166,7 +167,7 @@ test("drafts and checks five real Playwright attempts", async ({ page }) => {
       throw new Error("No test server address.");
     const url = `http://127.0.0.1:${address.port}`;
     const files = await capture(folder, url);
-    expect(files).toHaveLength(5);
+    expect(files).toHaveLength(6);
     checkOtherPages(join(folder, files[4]!));
     await checkAttempts(folder, files);
     await checkRecordedReplays(folder, files[1]!, files[2]!);

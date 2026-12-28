@@ -5,6 +5,7 @@ import {
   type Check,
   type RunEvent,
 } from "../schema/playwright-run.js";
+import { checkValue, seen } from "./seen.js";
 import { locatorTarget, type Target } from "./locator.js";
 import { pagePath, requestTarget } from "./request-target.js";
 
@@ -38,19 +39,13 @@ type Without<Event> = Event extends unknown ? Omit<Event, Common> : never;
 export type Action = Without<RunEvent>;
 
 export interface RecordOptions {
-  /** Record the text that an assertion expects. */
+  /** Record expected and received text. */
   expectedText?: boolean;
 }
 
 const page: Target = { role: "page", label: "page" };
 const own = <T extends object>(table: T, key: string) =>
   Object.hasOwn(table, key) ? table[key as keyof T] : undefined;
-
-function expectedText(is: string, expected: unknown) {
-  if (is === "toHaveURL") return pagePath(expected);
-  const text = typeof expected === "number" ? String(expected) : expected;
-  if (typeof text === "string" && /^[^\r\n]{1,80}$/.test(text)) return text;
-}
 
 /** Tells equal and different expected values apart without recording them. */
 export class ExpectedValues {
@@ -110,7 +105,7 @@ function checkOf(
   const is = checks.find((name) => name === match?.[2]);
   if (!is || isMixed(expected)) return;
   const not = Boolean(match?.[1]) !== turnedRound(is, expected);
-  const text = asked ? expectedText(is, expected) : undefined;
+  const text = asked ? checkValue(is, expected) : undefined;
   const value = values.number(is, locator, expected);
   return {
     is,
@@ -130,6 +125,8 @@ function assertion(
   const none = step.title.includes("toHaveCount") ? 0 : undefined;
   const expected = params.expected ?? none;
   const check = checkOf(step.title, locator, expected, recording);
+  if (check && step.error?.message && !step.title.includes("poll "))
+    seen(check, step.error.message, recording.expectedText);
   const target =
     !locator && (check?.is === "toHaveURL" || check?.is === "toHaveTitle")
       ? page

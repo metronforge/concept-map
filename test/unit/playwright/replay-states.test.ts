@@ -38,12 +38,23 @@ test("a run passes on its own draft, whatever it contains", () => {
       const stopped = list.map((event, i) =>
         i === at % list.length ? { ...event, failed: true } : event,
       );
+      const last = stopped[at % list.length]!;
+      if (last.action === "see" && last.check) {
+        last.check = {
+          ...last.check,
+          seen: at % 3 ? "opposite" : "missing",
+          ...(at % 3 === 1 &&
+            last.check.is === "toHaveText" && { seenText: "observed" }),
+        };
+      }
       const failed = run(stopped, "failed");
       const own = replay(
         run(stopped.slice(0, (at % list.length) + 1), "failed"),
         failed,
       );
       expect(own.ok, own.report.join("\n")).toBe(true);
+      if (last.action === "see" && last.check?.seen)
+        expect(own.source).toContain("Waited ");
     }),
     { seed: 661, numRuns: 120 },
   );

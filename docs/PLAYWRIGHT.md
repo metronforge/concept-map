@@ -14,7 +14,7 @@ The reporter, run format and draft command are experimental and outside [the lan
    });
    ```
 
-2. To include page requests, use the automatic fixture in your test files. Run Playwright as usual. The reporter writes one JSON file per attempt, including retries. Pass `{ outputDir: "runs" }` as the second item in the reporter entry to change the default `concept-map-runs` folder. Add `expectedText: true` to record the text that assertions expect. Use it only if those texts are public.
+2. To include page requests, use the automatic fixture in your test files. Run Playwright as usual. The reporter writes one JSON file per attempt, including retries. Pass `{ outputDir: "runs" }` as the second item in the reporter entry to change the default `concept-map-runs` folder. Add `expectedText: true` to record expected values and the text or number a failed check received. Use it only if both are public.
 
    ```ts
    import { test as base } from "@playwright/test";

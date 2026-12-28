@@ -49,7 +49,8 @@ function decorate(step: Step, entry: EventStep<LinkRule>): Step {
     ...step,
     ...outcome,
     label: escapedText(entry.group?.title ?? step.label),
-    ...(failed && !outcome?.refused && { actual: actualText(failed) }),
+    ...(failed &&
+      !outcome?.refused && { actual: escapedText(actualText(failed)) }),
     ...(note && { note: escapedText(note) }),
     span: { ...step.span },
   };

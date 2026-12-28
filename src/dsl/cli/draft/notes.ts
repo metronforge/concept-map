@@ -1,13 +1,15 @@
 import type { RunEvent } from "../../../schema/playwright-run.js";
 import type { DraftRules } from "../../../schema/playwright-rules.js";
 import { eventTitle, isPageRequest } from "./events.js";
-import { actionText } from "./phrases.js";
+import { actionText, checkText } from "./phrases.js";
 import type { EventStep } from "./event-groups.js";
 import type { Unit } from "./units.js";
 
 export const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
 
-export function actualText(event: RunEvent) {
+export function actualText(event: RunEvent, names?: DraftRules["names"]) {
+  if (event.action === "see" && event.check?.seen)
+    return checkText(event, false, names, true);
   const reason =
     event.action === "see"
       ? "Not there"
@@ -46,11 +48,15 @@ export function stepNote({
 }
 
 function tookNote(events: RunEvent[]) {
+  const failure = events.find((event) => event.failed);
+  if (failure)
+    return failure.action === "see" && failure.check?.seen
+      ? `Waited ${seconds(failure.duration)}`
+      : undefined;
   const start = Math.min(...events.map((event) => event.start));
   const end = Math.max(...events.map((event) => event.start + event.duration));
   const duration = end - start;
-  if (duration > 500 && !events.some((event) => event.failed))
-    return `Took ${seconds(duration)}`;
+  if (duration > 500) return `Took ${seconds(duration)}`;
 }
 
 function listed(items: string[], limit: number, separator: string) {

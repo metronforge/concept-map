@@ -4,7 +4,6 @@ import { parse } from "../../parser.js";
 import { lex } from "../../parser/tokens.js";
 import { print } from "../../print/index.js";
 import { capitalized, dslText, nameStem } from "./names.js";
-import { actualText } from "./notes.js";
 import { stateSteps, type StateStep } from "./states.js";
 
 /** Gives every arrow of the drawing its own operation. */
@@ -54,7 +53,7 @@ function comments(run: RunFile, steps: StateStep[]) {
 const stepSource = (step: StateStep, operation: string) =>
   [
     `step ${dslText(step.title)}: ${operation}(page, ${dslText(step.state)})`,
-    step.failed && `actual ${dslText(actualText(step.failed))}`,
+    step.actual && `actual ${dslText(step.actual)}`,
     step.note && `note ${dslText(step.note)}`,
   ]
     .filter(Boolean)

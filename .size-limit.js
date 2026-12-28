@@ -5,8 +5,8 @@ const cases = [
     name: "outside clock timeline (without DOM or Zod)",
     path: "dist/timeline/index.js",
     gzip: true,
-    // Measured 5437 B + 100 B.
-    limit: "5537 B",
+    // Wait on the node outline (+193 B). Measured 5630 B + 100 B.
+    limit: "5730 B",
   },
   {
     // Measured 11962 B + 100 B.

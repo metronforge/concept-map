@@ -91,6 +91,7 @@ test("keeps natural step time, and changes only coordinates on a different drawi
   expect(line.steps.every(({ start, end }) => end - start >= 2000)).toBe(true);
   const moved = structuredClone(map);
   for (const n of Object.values(moved.nodes)) n.box[0] += 100;
+  moved.edges.ab.path = "M135 40 V100";
   const { dot, ...moment } = line.at(1);
   expect(line.at(1, moved)).toEqual({
     ...moment,

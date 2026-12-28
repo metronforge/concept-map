@@ -1,6 +1,7 @@
 import type { ResolvedMap } from "../schema.js";
 import type { LogLine } from "./frame.js";
-import { pathEnds, type Point } from "./path.js";
+import type { Point } from "./path.js";
+import { flowPoints } from "./flow-points.js";
 export type Segment =
   | { type: "pause"; duration: number; at: Point }
   | { type: "jump"; duration: number; from: Point; to: Point }
@@ -31,25 +32,13 @@ export function planFlow(
   const s = map.scenarios[scenario],
     flow = s.flow ?? [];
   const plan: FlowPlan = { segments: [], hops: [] };
-  if (!flow.length) return plan;
-  const center = (id: string): Point => {
-    const [x, y, w, h] = map.nodes[id].box;
-    return [x + w / 2, y + h / 2];
-  };
-  let pos = center(flow[0].node);
-  plan.segments.push({ type: "pause", duration: 400, at: pos });
-  const jump = (to: Point) => {
-    const segment = jumpSegment(pos, to);
-    if (!segment) return;
-    plan.segments.push(segment);
-    pos = to;
-  };
-  for (const h of flow) {
+  let pos: Point | undefined;
+  for (const [i, h] of flow.entries()) {
+    const { from, to, jump } = flowPoints(map, flow, i, pos);
+    if (!pos) plan.segments.push({ type: "pause", duration: 400, at: from });
     const startSegment = plan.segments.length;
+    if (jump) plan.segments.push(jump);
     if (h.edge) {
-      const ends = pathEnds(map.edges[h.edge].path);
-      const [from, to] = h.reverse ? [ends[1], ends[0]] : ends;
-      jump(from);
       plan.segments.push({
         type: "travel",
         duration: Math.max(220, geo.length(h.edge) / 0.28),
@@ -58,8 +47,8 @@ export function planFlow(
         from,
         to,
       });
-      pos = to;
-    } else jump(center(h.node));
+    }
+    pos = to;
     plan.hops.push({
       startSegment,
       segment: plan.segments.length,
@@ -114,20 +103,4 @@ export function reducedFlow(
     log,
     lastStep,
   };
-}
-
-/** The same short-jump rule applies when initially planning and retargeting. */
-export function jumpSegment(
-  from: Point,
-  to: Point,
-): Extract<Segment, { type: "jump" }> | undefined {
-  const distance = Math.hypot(to[0] - from[0], to[1] - from[1]);
-  return distance < 2
-    ? undefined
-    : {
-        type: "jump",
-        duration: Math.max(120, distance / 0.28),
-        from,
-        to,
-      };
 }

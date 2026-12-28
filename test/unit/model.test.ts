@@ -220,7 +220,7 @@ test("flow timings, initial pause, reverse path and failed dwell", () => {
   expect(plan.segments[0]).toMatchObject({
     type: "pause",
     duration: 400,
-    at: [35, 25],
+    at: [35, 40],
   });
   expect(
     plan.segments.filter((s) => s.type === "pause").map((s) => s.duration),
@@ -236,9 +236,7 @@ test("flow timings, initial pause, reverse path and failed dwell", () => {
     from: [35, 100],
     to: [35, 40],
   });
-  expect(plan.segments.filter((s) => s.type === "jump")).toEqual([
-    { type: "jump", duration: 120, from: [35, 25], to: [35, 40] },
-  ]);
+  expect(plan.segments.filter((s) => s.type === "jump")).toEqual([]);
 });
 test("reduced flow preserves failure-without-visit and empty-log ageing", () => {
   const m = resolvedFixture();
@@ -304,10 +302,11 @@ test("label fitting restores baselines and wraps words exactly", () => {
 });
 
 property.prop([fc.integer({ min: -10000, max: 10000 })])(
-  "jump duration follows center-to-path distance and its minimum",
+  "jump duration follows outline-to-path distance and its minimum",
   (x) => {
     const m = resolvedFixture();
-    m.nodes.a.box[0] = x;
+    m.scenarios[0].flow![0].node = "b";
+    m.nodes.b.box = [x, 25, 50, 30];
     const plan = planFlow(m, 0, { length: () => 60 });
     const jump = plan.segments.find((s) => s.type === "jump")!;
     expect(jump.duration).toBe(
@@ -317,6 +316,8 @@ property.prop([fc.integer({ min: -10000, max: 10000 })])(
 );
 test("jumps under two units are skipped", () => {
   const m = resolvedFixture();
+  m.scenarios[0].flow![0].node = "b";
+  m.nodes.b.box = [10, 25, 50, 30];
   m.edges.ab.path = "M35 26 V100";
   expect(
     planFlow(m, 0, { length: () => 74 }).segments.some(

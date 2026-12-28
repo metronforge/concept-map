@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.15.0](https://github.com/metronforge/concept-map/compare/v1.14.0...v1.15.0) (2026-12-28)
+
+
+### Features
+
+* draft a folder of Playwright runs and list the longest first ([ebca714](https://github.com/metronforge/concept-map/commit/ebca714ba02f3756172cdd913208e9d28f1b86e3))
+* flag checks that run beside a test action ([d2bea3c](https://github.com/metronforge/concept-map/commit/d2bea3c55934cd2148dc8200085839ca3cc0445e))
+* name elements of a draft by their attributes ([6bb2d5f](https://github.com/metronforge/concept-map/commit/6bb2d5f92dfa672e8e19c3a17e4c1bc49348e1a8))
+* show an optional arrow legend below the map ([629ecca](https://github.com/metronforge/concept-map/commit/629eccace79058de8d01a7a10782ff32041906f0))
+* show what a failed Playwright check saw ([c0cb058](https://github.com/metronforge/concept-map/commit/c0cb058b64efc3a7b9102a194750a869c5d4bf2c))
+* warn when a map exceeds the tested size ([0e9e79d](https://github.com/metronforge/concept-map/commit/0e9e79d868a17a5221abdbf8ac9728c33fba87a3))
+
+
+### Bug Fixes
+
+* keep states apart when a test omits the expected value ([4432fb5](https://github.com/metronforge/concept-map/commit/4432fb56fd2278341b6a349acd80a2c8add9e385))
+* read a check whose option is false the right way round ([e012be3](https://github.com/metronforge/concept-map/commit/e012be399d4b7d0d9f9a5e166f65e04c112c6e30))
+
 ## [1.14.0](https://github.com/metronforge/concept-map/compare/v1.13.0...v1.14.0) (2026-12-28)
 
 

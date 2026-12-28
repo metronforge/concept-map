@@ -85,6 +85,21 @@ export function noteRead(step: TestStep, recording: Recording) {
   return read;
 }
 
+/** Such as `toBeChecked({ checked: false })`, which wants an empty box. */
+function turnedRound(is: string, expected: unknown) {
+  if (typeof expected !== "object" || expected === null) return false;
+  const option = is.slice("toBe".length).toLowerCase();
+  return Object.entries(expected).some(
+    ([name, value]) => name === option && value === false,
+  );
+}
+
+const isMixed = (expected: unknown) =>
+  typeof expected === "object" &&
+  expected !== null &&
+  "indeterminate" in expected &&
+  expected.indeterminate === true;
+
 function checkOf(
   title: string,
   locator: string,
@@ -93,12 +108,13 @@ function checkOf(
 ) {
   const match = /^Expect "(?:(?:soft|poll) )*(not )?(\w+)"$/.exec(title);
   const is = checks.find((name) => name === match?.[2]);
-  if (!is) return;
+  if (!is || isMixed(expected)) return;
+  const not = Boolean(match?.[1]) !== turnedRound(is, expected);
   const text = asked ? expectedText(is, expected) : undefined;
   const value = values.number(is, locator, expected);
   return {
     is,
-    ...(match?.[1] && { not: true as const }),
+    ...(not && { not: true as const }),
     ...(value && { value }),
     ...(text && { text }),
   };

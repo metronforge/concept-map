@@ -3,9 +3,9 @@
 Concept maps animate processes, protocols, state machines and algorithms.
 See [released versions](../CHANGELOG.md) and [open implementation debt](DEBT.md).
 
-## Next in 1.14
+## Next in 1.15
 
-- Real tests on written processes: draw a run that breaks its process, record every page, link elements with the same label ([#649](https://github.com/metronforge/concept-map/issues/649), [#650](https://github.com/metronforge/concept-map/issues/650), [#642](https://github.com/metronforge/concept-map/issues/642)).
+- Say what was seen when a check fails ([#673](https://github.com/metronforge/concept-map/issues/673)), and try the tests of more open source projects.
 - A stable process language ([#617](https://github.com/metronforge/concept-map/issues/617)).
 
 ## Later

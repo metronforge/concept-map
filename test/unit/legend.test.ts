@@ -108,3 +108,18 @@ test("legend labels are exactly the used kinds in table order", () => {
     ),
   );
 });
+
+test.each([
+  ["a kind takes the line of its dashed arrows", [true, true], "dashed"],
+  ["arrows that differ get a solid sample", [true, false], "solid"],
+] as const)("%s", (_, dashed, line) => {
+  const map = example();
+  map.edgeKinds = { retry: { label: "Retry" } };
+  map.edges = Object.fromEntries(
+    dashed.map((d, i) => [
+      `e${i}`,
+      { ...map.edges.ab, kind: "retry", dashed: d },
+    ]),
+  );
+  expect(renderFigure(map)).toContain(`data-line="${line}"`);
+});

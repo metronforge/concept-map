@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.13.0](https://github.com/metronforge/concept-map/compare/v1.12.1...v1.13.0) (2026-12-28)
+
+
+### Features
+
+* draft a test as the states it checks ([#665](https://github.com/metronforge/concept-map/issues/665)) ([4fb5d4c](https://github.com/metronforge/concept-map/commit/4fb5d4cf57d7f6d3c7c4d576fd923a8b5867419e))
+* record hooks, kinds of checks and more actions ([#663](https://github.com/metronforge/concept-map/issues/663)) ([c5700c0](https://github.com/metronforge/concept-map/commit/c5700c0a18172bc742130efef1f86c02cc821001))
+* start a states view at a filled circle ([#666](https://github.com/metronforge/concept-map/issues/666)) ([95da963](https://github.com/metronforge/concept-map/commit/95da963e4c8dabb1a1c11f5a3210a6ef28c5df24))
+
 ## [1.12.1](https://github.com/metronforge/concept-map/compare/v1.12.0...v1.12.1) (2026-12-27)
 
 

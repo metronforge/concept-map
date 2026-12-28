@@ -126,11 +126,11 @@ for example with `python3 -m http.server`:
     <title>Coffee shop</title>
     <link
       rel="stylesheet"
-      href="https://esm.sh/@metronforge/concept-map@1.12.1/css"
+      href="https://esm.sh/@metronforge/concept-map@1.13.0/css"
     />
     <script
       type="module"
-      src="https://esm.sh/@metronforge/concept-map@1.12.1/element"
+      src="https://esm.sh/@metronforge/concept-map@1.13.0/element"
     ></script>
   </head>
   <body>

@@ -48,7 +48,10 @@ test("request with a retry", async ({ page, request }) => {
 });
 
 test("sign in fails", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?proof=secret-address");
+  await page.evaluate(() => {
+    document.querySelector("#status")!.textContent = "secret-page-text";
+  });
   await expect(page.getByTestId("status")).toHaveText("secret-failed-value", {
     timeout: 600,
   });
@@ -83,4 +86,11 @@ test("watch requests across pages", async ({ page, browser }) => {
   } finally {
     await context.close();
   }
+});
+
+test("wrong visibility", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Prepare" })).toBeHidden({
+    timeout: 600,
+  });
 });

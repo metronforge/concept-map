@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.14.0](https://github.com/metronforge/concept-map/compare/v1.13.0...v1.14.0) (2026-12-28)
+
+
+### Features
+
+* draw a test run that breaks its process ([ff99688](https://github.com/metronforge/concept-map/commit/ff9968847eedc543110b655d4e33ecc26452658c))
+* replay a test that failed after its last recorded event ([ff99688](https://github.com/metronforge/concept-map/commit/ff9968847eedc543110b655d4e33ecc26452658c))
+
+
+### Bug Fixes
+
+* keep the moving dot off the labels ([de66f03](https://github.com/metronforge/concept-map/commit/de66f03418fb87c0b33f2ff69cd34c913c4c100a))
+* loop back on a refusal without a performer in the states view ([ff99688](https://github.com/metronforge/concept-map/commit/ff9968847eedc543110b655d4e33ecc26452658c))
+* record requests from every page of a Playwright test ([03e5802](https://github.com/metronforge/concept-map/commit/03e5802581f8aac944153603bf64f2b5aefcb720))
+
 ## [1.13.0](https://github.com/metronforge/concept-map/compare/v1.12.1...v1.13.0) (2026-12-28)
 
 

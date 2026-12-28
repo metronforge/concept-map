@@ -9,25 +9,25 @@ const cases = [
     limit: "5730 B",
   },
   {
-    // Record all pages (+116 B). Measured 12078 B + 100 B.
+    // Read failed checks (+387 B). Measured 12465 B + 100 B.
     name: "Playwright reporter and request fixture (with Zod)",
     path: "dist/playwright/index.js",
     gzip: true,
-    limit: "12178 B",
+    limit: "12565 B",
   },
   {
-    // Measured 22342 B + 100 B.
+    // Show failed checks (+203 B). Measured 22545 B + 100 B.
     name: "Playwright draft command (with Zod)",
     path: "dist/dsl/cli/draft/command.js",
     gzip: true,
-    limit: "22442 B",
+    limit: "22645 B",
   },
   {
-    // Measured 38414 B + 100 B.
+    // Match both state names and show failed checks (+254 B). Measured 39241 B + 100 B.
     name: "Playwright replay command (with Zod)",
     path: "dist/dsl/cli/replay/command.js",
     gzip: true,
-    limit: "39087 B",
+    limit: "39341 B",
   },
   {
     name: "experimental DSL (with Zod)",

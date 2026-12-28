@@ -15,8 +15,8 @@ export { recordRequests } from "./fixture.js";
  */
 export interface ReporterOptions {
   outputDir?: string;
-  /** Also record the text, value or number that an assertion expects. Off by
-   * default, because it can hold private data. */
+  /** Record expected values and the text or number a failed check received.
+   * Off by default because these values can hold private data. */
   expectedText?: boolean;
 }
 

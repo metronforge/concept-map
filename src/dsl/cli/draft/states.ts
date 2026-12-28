@@ -3,7 +3,7 @@ import type { DraftRules } from "../../../schema/playwright-rules.js";
 import { checkedEvents, orderedEvents } from "./events.js";
 import { explicitGroups } from "./groups.js";
 import { actionText, checkText, shorten } from "./phrases.js";
-import { stateNote } from "./notes.js";
+import { actualText, stateNote } from "./notes.js";
 import { after, partsOf, type Part } from "./parts.js";
 import { segmentsOf } from "./segments.js";
 import { unitReader, type Unit } from "./units.js";
@@ -12,6 +12,8 @@ import { unitReader, type Unit } from "./units.js";
 export interface StateStep {
   arrow: string;
   state: string;
+  usual: string;
+  actual?: string;
   title: string;
   events: RunEvent[];
   note?: string;
@@ -37,13 +39,17 @@ class StateNames {
   private readonly names = new Map<string, string>();
   private readonly taken = new Set<string>();
   private previous: string[] = [];
+  readonly repeated = new Set<string>();
 
   state(checks: string[]) {
     const key = JSON.stringify([...checks].sort());
     const known = this.names.get(key);
     const fresh = checks.find((text) => !this.previous.includes(text));
     this.previous = checks;
-    if (known) return known;
+    if (known) {
+      this.repeated.add(known);
+      return known;
+    }
     const more = checks.length > 1 ? ` +${checks.length - 1}` : "";
     const name = this.unused((fresh ?? checks[0]!) + more);
     this.names.set(key, name);
@@ -56,7 +62,7 @@ class StateNames {
     return this.unused(text);
   }
 
-  private unused(base: string) {
+  unused(base: string) {
     let name = base;
     for (let i = 2; this.taken.has(name); i++) name = `${base} (${i})`;
     this.taken.add(name);
@@ -91,10 +97,11 @@ function stateStep(
   return {
     arrow: arrowOf(units) + (times > 1 ? `, ${times} times` : ""),
     state,
+    usual: state,
     title: checks.length ? titleOf(checks) : state,
     events,
     ...(note && { note }),
-    ...(failed && { failed }),
+    ...(failed && { failed, actual: actualText(failed, rules.names) }),
   };
 }
 
@@ -111,14 +118,28 @@ export function stateSteps(
   );
   const several = severalValues(visible);
   const names = new StateNames();
-  return segments.flatMap((segment) => {
-    const checks = new Set(
-      segment.checks.map((event) =>
-        checkText(event, several(event), rules.names),
-      ),
+  const label = (event: RunEvent) =>
+    checkText(event, several(event), rules.names);
+  const steps = segments.flatMap((segment) => {
+    const checks = [...new Set(segment.checks.map(label))];
+    const parts = partsOf(segment, unitsOf(segment)).map((part) =>
+      stateStep(part, checks, names, rules),
     );
-    return partsOf(segment, unitsOf(segment)).map((part) =>
-      stateStep(part, [...checks], names, rules),
-    );
+    const last = parts.at(-1)!;
+    if (
+      checks.length > 1 &&
+      last.failed &&
+      segment.checks.includes(last.failed)
+    )
+      last.state = label(last.failed) + ` +${checks.length - 1}`;
+    return parts;
   });
+  // A later visit can turn the failed state into a loop.
+  for (const step of steps) {
+    if (step.state === step.usual) continue;
+    step.state = names.repeated.has(step.usual)
+      ? step.usual
+      : names.unused(step.state);
+  }
+  return steps;
 }

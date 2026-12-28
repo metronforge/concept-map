@@ -83,20 +83,23 @@ export function checkText(
   /** The run expects several values of this target. */
   several: boolean,
   names?: DraftRules["names"],
+  observed = false,
 ) {
   const name = targetName(event, names);
   if (event.action === "call") return `${name} answers ${event.response}`;
   const check = "check" in event ? event.check : undefined;
   if (!check) return `${name} is as expected`;
-  const state = states[check.is]?.[check.not ? 1 : 0];
+  if (observed && check.seen === "missing") return `${name} is not found`;
+  const not = observed ? !check.seenText && !check.not : check.not;
+  const text = observed ? (check.seenText ?? check.text) : check.text;
+  const state = states[check.is]?.[not ? 1 : 0];
   if (state) return `${name} ${state}`;
   const value = values[check.is] ?? "value";
-  if (check.text !== undefined) {
-    const shown =
-      check.is === "toHaveCount" ? `${value} ${check.text}` : check.text;
-    return `${name}${check.not ? " is not" : ""}: ${shorten(withoutIds(shown))}`;
+  if (text !== undefined) {
+    const shown = check.is === "toHaveCount" ? `${value} ${text}` : text;
+    return `${name}${not ? " is not" : ""}: ${shorten(withoutIds(shown))}`;
   }
-  const has = check.not ? "does not have" : "has";
+  const has = not ? "does not have" : "has";
   return several && check.value
     ? `${name} ${has} ${value} ${check.value}`
     : `${name} ${has} the expected ${value}`;

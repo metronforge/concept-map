@@ -2,7 +2,6 @@ import type { Expr, OpDecl, Step } from "../../ast.js";
 import type { FlatScenario, Program } from "../../program.js";
 import { closestEvent } from "../draft/events.js";
 import { escapedText } from "../draft/names.js";
-import { actualText } from "../draft/notes.js";
 import type { StateStep } from "../draft/states.js";
 
 interface Transition {
@@ -75,9 +74,9 @@ export function transitionOf(
   stopped: boolean,
 ) {
   const onward = transitions.filter((known) => known.from === from);
-  const exact = onward.find(
-    ({ arrow, to }) => arrow === step.arrow && to === step.state,
-  );
+  const match = (state: string) =>
+    onward.find(({ arrow, to }) => arrow === step.arrow && to === state);
+  const exact = match(step.usual) ?? match(step.state);
   if (exact || !stopped) return exact;
   // The run stopped on the way, so its last arrow can be unfinished.
   const same = onward.filter(({ arrow }) => arrow === step.arrow);
@@ -103,13 +102,13 @@ export function problem(process: StateProcess, from: string, step: StateStep) {
       step.arrow,
       transitions.map(({ arrow }) => arrow),
     );
-  if (!drawn("to", step.state))
+  if (!drawn("to", step.usual))
     return missing(
       "state",
-      step.state,
+      step.usual,
       transitions.map(({ to }) => to),
     );
-  return `in the process ${quote(step.arrow)} does not lead from ${from ? quote(from) : "the start"} to ${quote(step.state)}.`;
+  return `in the process ${quote(step.arrow)} does not lead from ${from ? quote(from) : "the start"} to ${quote(step.usual)}.`;
 }
 
 export function replayStep(
@@ -121,13 +120,17 @@ export function replayStep(
   const state = JSON.stringify(known.to);
   return {
     kind: "step",
-    label: escapedText(known.to === step.state ? step.title : known.to),
+    label: escapedText(
+      known.to === step.state || known.to === step.usual
+        ? step.title
+        : known.to,
+    ),
     op: known.op,
     args: [
       { kind: "name", name: page, text: page },
       { kind: "string", value: known.to, text: state },
     ],
-    ...(step.failed && { actual: actualText(step.failed) }),
+    ...(step.actual && { actual: escapedText(step.actual) }),
     ...(step.note && { note: escapedText(step.note) }),
     span: { ...scenario.span },
   };

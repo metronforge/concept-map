@@ -16,18 +16,18 @@ const cases = [
     limit: "12565 B",
   },
   {
-    // Show failed checks (+203 B). Measured 22545 B + 100 B.
+    // Separate unknown expectations (+267 B). Measured 22812 B + 100 B.
     name: "Playwright draft command (with Zod)",
     path: "dist/dsl/cli/draft/command.js",
     gzip: true,
-    limit: "22645 B",
+    limit: "22912 B",
   },
   {
-    // Match both state names and show failed checks (+254 B). Measured 39241 B + 100 B.
+    // Replay separate states (+216 B). Measured 39457 B + 100 B.
     name: "Playwright replay command (with Zod)",
     path: "dist/dsl/cli/replay/command.js",
     gzip: true,
-    limit: "39341 B",
+    limit: "39557 B",
   },
   {
     name: "experimental DSL (with Zod)",

@@ -34,6 +34,11 @@ class Operations {
 function comments(run: RunFile, steps: StateStep[]) {
   return [
     `// Playwright test ${dslText(run.title)} (${run.status}). A box is what the test checks, an arrow is what it does before.`,
+    ...(steps.some((step) => step.uncertain)
+      ? [
+          "// Boxes with a number in brackets can be the same state. The test does not say so.",
+        ]
+      : []),
     ...(steps.some(({ state }) => /^After: /.test(state))
       ? ["// The test does not check a box that begins with After."]
       : []),

@@ -6,6 +6,7 @@ import { makeReplay } from "../../../src/dsl/cli/replay/replay.js";
 import { programFromSource } from "../../../src/dsl/program.js";
 import type { ReplayLinks } from "../../../src/schema/playwright-links.js";
 import type { RunEvent, RunFile } from "../../../src/schema/playwright-run.js";
+import { runFile } from "../../../src/schema/playwright-run.js";
 import { inOrder, observed, state, visit } from "./draft-cases.js";
 
 const run = (
@@ -30,7 +31,26 @@ const clear = visit("clear", "Title");
 const open = visit("open", "/");
 const form = [open, disabled, fill, enabled];
 
+const checks = fc.array(
+  fc.constantFrom(
+    state("Save", "toHaveCSS", { property: "color" }),
+    state("Save", "toHaveAttribute", { property: "title" }),
+    state("Role", "toHaveText"),
+    state("Role", "toHaveText", { value: 1 }),
+    state("Role", "toHaveText", { value: 2 }),
+  ),
+  { minLength: 1, maxLength: 12 },
+);
+
 test("a run passes on its own draft, whatever it contains", () => {
+  fc.assert(
+    fc.property(checks, (list) => {
+      const file = runFile.parse(run(list.flatMap((check) => [clear, check])));
+      const result = replay(file, file);
+      expect(result.ok, result.report.join("\n")).toBe(true);
+    }),
+    { seed: 677, numRuns: 80 },
+  );
   fc.assert(
     fc.property(events, fc.nat(), (list, at) => {
       const passed = replay(run(list), run(list));

@@ -1,4 +1,8 @@
-import type { Check, RunEvent } from "../../../schema/playwright-run.js";
+import {
+  propertyCheck,
+  type Check,
+  type RunEvent,
+} from "../../../schema/playwright-run.js";
 import type { DraftRules } from "../../../schema/playwright-rules.js";
 import { eventKey, eventLabel } from "./events.js";
 import { locatorName, withoutIds } from "./locator-name.js";
@@ -78,6 +82,21 @@ const values: Partial<Record<Check["is"], string>> = {
   toMatchAriaSnapshot: "structure",
 };
 
+/** Older recorders mistook the property name for the expected value. */
+export function expectation(event: RunEvent) {
+  const check = "check" in event ? event.check : undefined;
+  return check && propertyCheck(check.is)
+    ? { ...check, value: undefined, text: undefined }
+    : check;
+}
+
+export function knownExpectation(event: RunEvent) {
+  const check = expectation(event);
+  return (
+    event.action === "call" || !!(check && (states[check.is] || check.value))
+  );
+}
+
 export function checkText(
   event: RunEvent,
   /** The run expects several values of this target. */
@@ -87,7 +106,7 @@ export function checkText(
 ) {
   const name = targetName(event, names);
   if (event.action === "call") return `${name} answers ${event.response}`;
-  const check = "check" in event ? event.check : undefined;
+  const check = expectation(event);
   if (!check) return `${name} is as expected`;
   if (observed && check.seen === "missing") return `${name} is not found`;
   const not = observed ? !check.seenText && !check.not : check.not;
@@ -96,11 +115,12 @@ export function checkText(
   if (state) return `${name} ${state}`;
   const value = values[check.is] ?? "value";
   if (text !== undefined) {
-    const shown = check.is === "toHaveCount" ? `${value} ${text}` : text;
+    const prefix = check.is === "toHaveCount" ? value : check.property;
+    const shown = prefix ? `${prefix} ${text}` : text;
     return `${name}${not ? " is not" : ""}: ${shorten(withoutIds(shown))}`;
   }
   const has = not ? "does not have" : "has";
   return several && check.value
     ? `${name} ${has} ${value} ${check.value}`
-    : `${name} ${has} the expected ${value}`;
+    : `${name} ${has} the expected ${value}${check.property ? ` (${check.property})` : ""}`;
 }

@@ -33,6 +33,7 @@ test("server markup keeps natural coordinates for every example", async () => {
     const source = JSON.parse(readFileSync(file, "utf8"));
     if (file === "examples/agent/map.json") {
       // Recreate the original unstyled input for the existing digest.
+      delete source.legend;
       delete source.edgeKinds;
       for (const edge of Object.values<{ kind?: string }>(source.edges))
         delete edge.kind;

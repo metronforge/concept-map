@@ -292,6 +292,7 @@ export function mapSchema<T extends z.core.$ZodType, S extends z.core.$ZodType, 
             dotted: "dotted";
         }>>;
     }, z.core.$strict>>>;
+    legend: z.ZodMiniOptional<z.ZodMiniLiteral<true>>;
     icons: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         path: z.ZodMiniString<string>;
     }, z.core.$strict>>>;
@@ -605,6 +606,7 @@ export const ResolvedMapSchema: z.ZodMiniObject<{
             dotted: "dotted";
         }>>;
     }, z.core.$strict>>>;
+    legend: z.ZodMiniOptional<z.ZodMiniLiteral<true>>;
     icons: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         path: z.ZodMiniString<string>;
     }, z.core.$strict>>>;
@@ -893,6 +895,7 @@ export const SourceMapSchema: z.ZodMiniObject<{
             dotted: "dotted";
         }>>;
     }, z.core.$strict>>>;
+    legend: z.ZodMiniOptional<z.ZodMiniLiteral<true>>;
     icons: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         path: z.ZodMiniString<string>;
     }, z.core.$strict>>>;
@@ -1149,6 +1152,7 @@ export function sourceMapSchema<T extends z.core.$ZodType, S extends z.core.$Zod
             dotted: "dotted";
         }>>;
     }, z.core.$strict>>>;
+    legend: z.ZodMiniOptional<z.ZodMiniLiteral<true>>;
     icons: z.ZodMiniOptional<z.ZodMiniRecord<z.ZodMiniString<string>, z.ZodMiniObject<{
         path: z.ZodMiniString<string>;
     }, z.core.$strict>>>;
@@ -1241,6 +1245,7 @@ export type UiStrings = {
     previousValue: string;
     unset: string;
     replay: string;
+    arrows?: string;
     callLog: string;
     fix: string;
     source: string;

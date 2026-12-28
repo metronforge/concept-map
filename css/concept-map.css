@@ -86,6 +86,27 @@
   margin-inline: auto;
   height: auto;
 }
+.map-ui .legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em 1.25em;
+  margin: 0.75em 0 0;
+  padding: 0;
+  font-family: var(--cmap-font-sans);
+  color: var(--cmap-muted-fg);
+  overflow-wrap: anywhere;
+}
+.map-ui .legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  min-width: 0;
+  break-inside: avoid;
+}
+.map-ui .legend svg {
+  flex: none;
+  stroke-width: 1.4;
+}
 .map-ui .lane rect {
   fill: color-mix(in srgb, var(--cmap-local-color) 6%, var(--cmap-bg));
   stroke: color-mix(in srgb, var(--cmap-local-color) 70%, var(--cmap-bg));
@@ -163,10 +184,12 @@
   stroke: var(--cmap-edge-stroke, var(--cmap-muted-fg));
   stroke-width: 1.4;
 }
-.map-ui .edge.dash path {
+.map-ui .edge.dash path,
+.map-ui .legend [data-line="dashed"] path:first-child {
   stroke-dasharray: 4 3;
 }
-.map-ui .edge.dotted path {
+.map-ui .edge.dotted path,
+.map-ui .legend [data-line="dotted"] path:first-child {
   stroke-dasharray: 1 4;
   stroke-linecap: round;
 }
@@ -249,6 +272,13 @@
     grid-template-areas: "bar" "head" "map" "more";
     grid-template-rows: auto;
     row-gap: 12px;
+  }
+  .map-figure:where(:has(> section > .legend)) {
+    grid-template-areas: "bar" "head" "map" "legend" "more";
+  }
+  .map-ui .legend {
+    grid-area: legend;
+    margin-top: 0;
   }
   .map-figure > section {
     display: contents;
@@ -759,11 +789,18 @@
 .map-ui .edge.trail {
   opacity: 1;
 }
+@media print {
+  .map-ui .legend {
+    color: CanvasText;
+  }
+}
 @media (forced-colors: active) {
-  .map-ui .edge[data-kind] path {
+  .map-ui .edge[data-kind] path,
+  .map-ui .legend path[stroke] {
     stroke: CanvasText;
   }
-  .map-ui marker[data-kind] path {
+  .map-ui marker[data-kind] path,
+  .map-ui .legend path[fill] {
     fill: CanvasText;
   }
 }

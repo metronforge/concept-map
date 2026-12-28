@@ -50,6 +50,9 @@ test("arrow meanings survive hydration, playback and host colours", async ({
     await paint(page.locator('#fresh g.edge[data-edge="allowed"]')),
   );
   await expect(edge("allowed")).toHaveAttribute("aria-label", "Approved");
+  await expect(
+    figure.getByRole("list", { name: "Arrows" }).getByRole("listitem"),
+  ).toHaveText(["Approved", "Rejected", "Feedback"]);
   await expect(figure.getByRole("img", { name: "Approved" })).toHaveCount(2);
   expect(await paint(edge("read"))).toMatchObject({
     stroke: "rgb(40, 91, 181)",

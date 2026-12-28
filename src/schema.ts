@@ -33,6 +33,7 @@ export function sourceMapSchema<
     layout: LayoutHints,
     kinds: Kinds,
     edgeKinds: EdgeKinds,
+    legend: z.optional(z.literal(true)),
     icons: Icons,
     layers: record(z.strictObject({ label: z.string() })),
     lanes: z._default(record(Lane), {}),

@@ -98,6 +98,7 @@ See the [coffee example](https://github.com/metronforge/concept-map/blob/main/ex
 Edge `kind` names an `edgeKinds` row `{ label, color?, line? }` (up to 100 rows).
 The label is accessible text. Colour is `#rrggbb` and can be overridden with
 `--cmap-edge-kind-<id>` on the figure. Line is `solid`, `dashed` or `dotted` and overrides `dashed`.
+Set `"legend": true` at the top of the map to list the used kinds below the drawing in `edgeKinds` order. Set `strings.arrows` to translate “Arrows”.
 See the [agent example](https://github.com/metronforge/concept-map/blob/main/examples/agent/map.json).
 
 ### Layout hints

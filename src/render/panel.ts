@@ -6,9 +6,10 @@ import { changes, table, variableStrings } from "./variables.js";
 import { link } from "./url.js";
 
 const BLANK = ` target="_blank" rel="noopener"`;
-export const defaultStrings = {
+export const defaultStrings: UiStrings = {
   ...variableStrings,
   replay: "Replay the flow",
+  arrows: "Arrows",
   callLog: "Call log",
   fix: "Fix:",
   source: "Source",
@@ -21,12 +22,13 @@ export const defaultStrings = {
   step: "Step",
   nextScenario: "Next scenario:",
   hint: "Use ‹ › or the bars to move through this figure. Keyboard: ← →.",
-} satisfies UiStrings;
+};
 export type UiStrings = {
   variables: string;
   previousValue: string;
   unset: string;
   replay: string;
+  arrows?: string;
   callLog: string;
   fix: string;
   source: string;

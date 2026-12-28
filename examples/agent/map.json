@@ -36,6 +36,7 @@
     "verify": { "label": "Verify", "layer": "host", "kind": "verify" },
     "answer": { "label": "Answer", "layer": "model", "kind": "answer" }
   },
+  "legend": true,
   "edgeKinds": {
     "approved": { "label": "Approved", "color": "#2e7d4f", "line": "solid" },
     "rejected": { "label": "Rejected", "color": "#b3261e", "line": "dashed" },

@@ -134,3 +134,10 @@ test("a sequential run never gets a question or a comment", () => {
     { seed: 678, numRuns: 80 },
   );
 });
+
+test("counts one gesture and several gestures", () => {
+  const comment = (unrecorded: number) =>
+    makeDraft({ ...file([click]), unrecorded });
+  expect(comment(1)).toContain("has 1 mouse gesture without a target");
+  expect(comment(2)).toContain("has 2 mouse gestures without a target");
+});

@@ -26,6 +26,7 @@
   ],
   "type": "module",
   "license": "MIT",
+  "homepage": "https://metronforge.dev/projects/concept-map/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/metronforge/concept-map.git"

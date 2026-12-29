@@ -3,7 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Seek through the agent's run</title>
+    <title>
+      Sync a diagram with audio: seek through an agent's run | concept-map
+    </title>
+    <meta
+      name="description"
+      content="An experimental example: an audio clock drives a step-by-step diagram, and seeking moves the diagram to the same moment."
+    />
     <style>
       body {
         margin: 1rem auto;
@@ -28,6 +34,11 @@
       <label for="time">Time</label>
       <input id="time" type="range" min="0" value="0" step="any" />
       <div id="map"></div>
+      <p>
+        <a href="https://metronforge.dev/projects/concept-map/"
+          >About concept-map</a
+        >
+      </p>
     </main>
     <script type="module" src="./clock.js"></script>
   </body>
